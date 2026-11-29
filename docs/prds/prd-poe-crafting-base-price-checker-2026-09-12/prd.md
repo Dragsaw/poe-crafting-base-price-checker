@@ -178,9 +178,9 @@ Item Classes that `core` cannot rank honestly appear in a separate group, each w
   - the producer published the class, and the tracked entries contradict it
   - a slot of the class's pool holds nothing that can roll, either in the published pool or after a Craft Recipe's restriction at the Crafting Item Level (AD-17)
   - under a Craft Recipe at the Crafting Item Level, the augment has nothing left to add after the transmute (AD-17)
-- A cause that holds under one Craft Recipe only reads differently from a cause that holds under every recipe *(PRD-owned)*. The player can tell that such a class may rank under another recipe.
 
   FR-9's rule against collapsing distinct causes into one state applies here too. `EXPERIENCE.md` owns the words.
+- A cause that holds under one Craft Recipe only reads differently from a cause that holds under every recipe *(PRD-owned)*. The player can tell that such a class may rank under another recipe.
 - **One reason covers every cross-file check** *(PRD-owned; the checks: AD-17)*. The failed check and the failed entry are diagnosis, not a player-facing reason. The player asks which classes he cannot rank. He does not ask why each one broke. `EXPERIENCE.md` decides where the diagnosis shows.
 - The count of Unrankable Item Classes is visible without expanding the group *(PRD-owned)*.
 - A probability derived from a `partial` pool renders as unknown, not as a number, because it carries Provenance `absent` (AD-17, AD-10, FR-10).
@@ -465,7 +465,7 @@ A sync problem is visible without going to look for it.
 - A Craft Recipe is a currency composition the player declares by hand, and adding one is a data edit that needs no code change (AD-3).
 - v1 ships exactly **two** Craft Recipes: one greater transmute plus one greater augment, and one perfect transmute plus one perfect augment *(PRD-owned)*. Larger currency quantities and partial-craft abandonment are not modelled.
 - A recipe whose currency has no current rate for the active league is reported as uncostable, never costed at zero (AD-20).
-- An uncostable recipe removes no row from the list and makes no Item Class Unrankable. FR-4's reason enum is not extended for it, because a missing currency rate is none of FR-4's causes *(PRD-owned)* (FR-4, AD-17).
+- An uncostable recipe removes no row from the list and makes no Item Class Unrankable. FR-4's reason enum is not extended for it, because a missing currency rate says nothing about the class's pool or what its recipes reach, so none of FR-4's causes is true of it *(PRD-owned)* (FR-4, AD-17).
 - While the active recipe is uncostable the player still sees each of FR-3's two ranked units in its own order, and no ordering between them. The page states that limit and never implies an order across the two that it cannot compute *(PRD-owned)* (FR-1, FR-3, FR-5).
 - A jewel's Craft Cost is 0 under every recipe: greater and perfect currency does not affect jewel mods, so jewels are crafted with basic currency *(PRD-owned)*.
 - A Craft Recipe changes which outcomes are reachable, not only what an attempt costs. Two recipes over the same Tracked List therefore produce genuinely different orderings — not one ordering shifted by a constant — and an Item Class's Chase Combinations can differ between them (AD-17).

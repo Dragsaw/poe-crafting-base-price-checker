@@ -234,7 +234,7 @@ prints is the curator's declaration.
 | Write this | Never this | Why |
 |---|---|---|
 | The EV header carries the unit, and the row cell holds the figure alone | `div` after every row figure | Twenty copies of an invariant unit are noise in `{spacing.col-ev}` |
-| `ilvl` before an item level, wherever the page shows one. The sell-as-is line keeps `item level 82+` (Copy Deck) | `ILVL`, `iLvl`, `lvl`, `il` | `ilvl` is the game's own short form, so the player reads it at a glance. One spelling, always lowercase |
+| `ilvl` may stand before an item level wherever the page shows one. Where the Copy Deck writes `item level`, as in the sell-as-is line `item level 82+`, that wording stands | `ILVL` | `ilvl` is the game's own short form, so the player reads it at a glance. It keeps one spelling, lowercase |
 | **entries not reached in the last sync pass** | "in this Chunk" | *Chunk* is back-end only |
 | `no published weight for one mod tier` | "prior", "uniform prior", "weight source" | The cue speaks about roll odds in the player's words |
 | No `Price trust` label | a `PRICE TRUST` column header or legend heading | The marks sit in the EV slot, and the legend names each one by its word |
