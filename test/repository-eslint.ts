@@ -9,16 +9,26 @@ process.env.LINT_FAST = '1';
 
 const REPO_ROOT = fileURLToPath(new URL('..', import.meta.url));
 
-/** The cold load: about 3 s alone, 14 to 17 s while two `pnpm check` runs share the machine. */
+/** A wide margin over the measured cold load (`docs/stories/plan-gh-201-eslint-test-cold-load.md`). */
 export const WARM_UP_TIMEOUT_MS = 60_000;
+
+async function loadRepositoryEslint(): Promise<ESLint> {
+  const eslint = new ESLint({ cwd: REPO_ROOT });
+  await eslint.calculateConfigForFile('eslint.config.mjs');
+  return eslint;
+}
 
 /** The repo-config ESLint instance with its config loaded. Await it in `beforeAll` first. */
 export const warmRepositoryEslint = ((): (() => Promise<ESLint>) => {
   let instance: Promise<ESLint> | undefined;
-  return () =>
-    (instance ??= (async () => {
-      const eslint = new ESLint({ cwd: REPO_ROOT });
-      await eslint.calculateConfigForFile('eslint.config.mjs');
-      return eslint;
-    })());
+  return async () => {
+    instance ??= loadRepositoryEslint();
+    try {
+      return await instance;
+    } catch (error) {
+      // A failed load is not kept, so each file of the shared worker can retry it.
+      instance = undefined;
+      throw error;
+    }
+  };
 })();

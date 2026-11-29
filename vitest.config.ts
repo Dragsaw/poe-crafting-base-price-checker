@@ -48,7 +48,7 @@ export default defineConfig({
       },
       {
         // One reused worker, so the plugin graph of `eslint.config.mjs` loads once (`test/repository-eslint.ts`).
-        // Vitest runs a project with its own `maxWorkers` in a separate group, here after the rest.
+        // Vitest refuses projects that differ in `maxWorkers` but share a `groupOrder`; this group runs last.
         test: {
           name: 'eslint-config',
           root: import.meta.dirname,

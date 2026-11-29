@@ -3,14 +3,14 @@ title: 'gh-201: in-process ESLint tests load the repo config once per run'
 type: bugfix
 ticket: ''
 created: '2026-11-29'
-status: in-progress
+status: built
 baseline_revision: 'c840066b6f70cf42c0ef3a11ce17eca9d747a637'
 route: oneshot
 route_source: auto
 risk: low
-review: ''
-review_source: ''
-lenses_ran: []
+review: quick
+review_source: auto
+lenses_ran: [quick, deferred-ledger-audit, must-discharge-audit, ocr-delegate]
 review_loop_iteration: 0
 context: []
 ---
@@ -38,7 +38,17 @@ The route is oneshot because the change is about 60 lines across five files and 
 - **Surprise.** Vitest 5 refuses projects that differ in `maxWorkers` and share a `sequence.groupOrder`. So `eslint-config` takes `groupOrder: 1` and runs after the other projects. That adds about 4 s of wall time to `pnpm test`. In exchange, the cold load runs after the busiest part of the suite.
 - **Proof of sharing.** With a temporary timing log in the helper, a run of `--project=eslint-config` showed one warm-up of about 3,100 ms for all three files.
 - **Same pattern elsewhere: none.** `tools/eslint-rules/*.test.ts` uses `RuleTester` and loads no config. `tools/lint-on-edit/lint-on-edit.e2e.test.ts` spawns the hook as a child process under a 90 s budget, and under load it took at most 7 s.
-- **Timeout.** `WARM_UP_TIMEOUT_MS` is 60 s. The measured worst case of one cold load was about 17 s under two checks. The ledger saw about 30 s with three loads contending, so 60 s gives about 2× headroom over that. The per-test 20 s and 30 s limits are removed, so each test is back to the default.
+- **Timeout.** `WARM_UP_TIMEOUT_MS` is 60 s. After the fix, the single cold load took 3.1 s alone and 3.2 to 4.4 s under two concurrent checks. Before the fix, three loads contending under two checks took 13 to 17 s each. The ledger saw failures at about 28 to 32 s, but those were the 30 s limit firing, so the true worst case is unknown. 60 s is a wide margin over every measured load, not a multiple of a known worst case. The per-test 20 s and 30 s limits are removed, so each test is back to the default.
+- **Unrelated flake.** One of four paired after-runs failed two tests in `packages/sync/src/shell-fetch.test.ts` on the 5 s default timeout. That file is slow under load before this change too. It is recorded in the ledger, not fixed here.
+
+## Review Triage Log
+
+Pass 1 (quick, deferred-ledger-audit, must-discharge-audit, ocr-delegate): 4 low, 0 false. The other three lenses had no findings.
+
+- low, patched: the timeout comment called a cut-off sample (the 30 s limit firing) a measured worst case. The comment now cites this plan, and the Timeout note states what 60 s rests on.
+- low, patched: the timeout comment narrated measurements, which breaks the AGENTS.md comment rule. It now cites this plan.
+- low, patched: the `eslint-config` comment said Vitest groups the project by itself. It now says Vitest refuses a shared `groupOrder`, so the setting must stay.
+- low, patched: a rejected warm-up stayed cached for the other files of the shared worker. `warmRepositoryEslint` now clears it on rejection.
 
 ## Verification
 
