@@ -33,7 +33,7 @@ context: []
 - The fix is a timeout, not a speed-up. The cost of each child is the real live composition, and it grows with `data/`: master's recent commits are all dataset syncs. Running the two children concurrently would not help when the cores are already saturated. A frozen-data copy is also wrong, because AGENT-WORKFLOW.md keeps the "writes nothing" snapshot guards on the live `data/`.
 - Files changed: `packages/sync/src/dry-run/script.test.ts` (the options argument of one `it`). After review, also `packages/sync/src/dry-run.data.test.ts` (the `--at` test, which has the same cause) and one entry in `docs/stories/deferred-work.md`.
 
-### Other CLI-spawning tests (mention only, not changed)
+### Other CLI-spawning tests
 
 - `tools/lint-on-edit/lint-on-edit.e2e.test.ts` reached 13 s under the doubled load. It already has `SLOW_MS` (90 s) on each `it`.
 - `packages/sync/src/curation/check.script.test.ts` "writes nothing to disk over the committed data/" took 1.6 s under stage-B load. It has the same live-data spawn pattern but a smaller cost, so the risk is low for now.
@@ -44,6 +44,7 @@ context: []
 ### After the fix
 
 - Under the same doubled load, the patched `writes nothing to disk` passed at 10,333 ms and 9,784 ms. In `test:data`, the two-child test passed at 8,783 ms and 10,183 ms, and the `--at` test passed at 4,093 ms and 5,803 ms.
+- Full `pnpm check` on commit `4cd8039`, three runs: all green, in 125.9 s, 128.5 s and 126.4 s.
 - The four failures on master were seen in the pre-push hook. Their machine load is not recorded.
 
 ## Review Triage Log
@@ -54,6 +55,6 @@ context: []
 - Blind + ledger audit: `check.script.test.ts` has no ledger entry. Verdict false. It took 1.6 s under stage-B load. No work is owed, only a mention.
 - Blind: spawn the write guard once, not twice. Verdict low, rejected. It would drop the `--at` write guard from `pnpm test`, and this fix needs no change of coverage.
 - Blind: share the 30 s constant across the two files. Verdict low, rejected. The files are in two vitest projects, and the sibling precedent (`fc0a713`) uses a literal.
-- Blind: there is no evidence the fix works. Verdict real, done. See *After the fix*. The three green `pnpm check` runs are recorded in the commit and the PR.
+- Blind: there is no evidence the fix works. Verdict real, done. See *After the fix*. The three green `pnpm check` runs are under *After the fix*.
 - Blind: the load during the four failures is unknown. Verdict low, real. Noted under *After the fix*. The pre-push hook keeps no record of the load.
 - OCR: no findings above Low.
