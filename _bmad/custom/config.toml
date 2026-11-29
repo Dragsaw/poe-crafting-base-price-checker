@@ -5,7 +5,5 @@
 
 [core]
 output_folder = "{project-root}/docs"
-
-[modules.bmm]
-planning_artifacts = "{project-root}/docs"
-implementation_artifacts = "{project-root}/docs/stories"
+# Build plans, build-auto results and deferred-work.md resolve to docs/stories.
+active_initiative = "stories"

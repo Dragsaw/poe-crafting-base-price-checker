@@ -68,7 +68,7 @@
   "defaultShell": "bash",
   "enabledPlugins": {
     "bmad-method@bmad": true,
-    "bmad-toolbox@bmad": true,
+    "bmad-core-tools@bmad": true,
     "impeccable@impeccable": true,
     "open-code-review@open-code-review": true
   }

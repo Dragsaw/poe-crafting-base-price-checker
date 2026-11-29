@@ -1,6 +1,8 @@
 [agent]
 persistent_facts = [
-  "For UX documents, run the CU workflow (bmad-ux). It calls impeccable at its own steps. For direct work on a built UI or a mockup, use impeccable through the menu.",
+  "For UX documents, use your document workflow on bmad-facilitate. It calls impeccable through the creative tools, the design handoffs and the finalize reviewer. For direct work on a built UI or a mockup, use impeccable through the menu.",
+  "PRODUCT.md at the project root is a distillation of the PRD. Do not run `/impeccable init`.",
+  "impeccable output is advice. A decision enters DESIGN.md or EXPERIENCE.md only after the user confirms it in .memlog.md.",
   "When you invoke impeccable, pass `--target <file>`. For a doc-level pass, use `--target docs/ux-designs/ux-poe-crafting-base-price-checker-2026-09-13/DESIGN.md`. impeccable does not find that file by itself.",
   "Apply the Accessibility Floor of EXPERIENCE.md and the Review brief of AGENT-WORKFLOW.md to every impeccable finding. Do not edit DESIGN.md, EXPERIENCE.md or the mockups from an impeccable pass without the user's yes.",
   "For a browser pass with impeccable, use pnpm dev and agent-browser in a named session (AGENTS.md). Stop the server with pnpm dev:stop.",
@@ -35,3 +37,13 @@ prompt = "Ask the user for the target file or surface. Invoke the impeccable ski
 code = "HA"
 description = "Harden edge cases, overflow and error states with impeccable"
 prompt = "Ask the user for the target file or surface. Invoke the impeccable skill with `harden` and `--target <file>`. EXPERIENCE.md owns the states. Do not add a state that EXPERIENCE.md does not name."
+
+[workflow]
+
+creative_tools = [
+  "skill:impeccable: render visual directions or key-screen HTML variants for an Operate-mode surface. Pass `--target {run}/DESIGN.md` or `--target <mockup path>`. Write under {run}/.working/. Return only the file path and one line for each variant.",
+]
+
+design_handoffs = [
+  "skill:impeccable: the user runs `/impeccable shape`, then new-work, in a separate session with `--target {run}/DESIGN.md`, and saves the outputs to {run}/imports/.",
+]
