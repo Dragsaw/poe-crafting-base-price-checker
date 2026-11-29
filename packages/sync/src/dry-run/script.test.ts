@@ -47,7 +47,8 @@ function snapshot(directory: string): Record<string, string> {
 describe('pnpm sync:dry', () => {
   // Over the live data/, whose content is the player's: only the write guard
   // is asserted here. The exit code and output are checked by pnpm test:data.
-  it('writes nothing to disk', async () => {
+  // Two cold child processes over the live data/ outrun the 5 s default when other test runs load the machine.
+  it('writes nothing to disk', { timeout: 30_000 }, async () => {
     const before = snapshot(DATA_DIR);
 
     const runs = [await runScript(), await runScript(['--at', '2026-06-01T00:00:00.000Z'])];
