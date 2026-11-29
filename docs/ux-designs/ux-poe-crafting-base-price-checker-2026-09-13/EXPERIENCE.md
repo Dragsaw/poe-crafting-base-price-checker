@@ -1,9 +1,9 @@
 ---
 title: PoE2 Crafting Base Price Checker — Experience
 status: final
-revision: 35
+revision: 36
 created: 2026-09-13
-updated: 2026-11-15
+updated: 2026-11-29
 sources:
   - docs/prds/prd-poe-crafting-base-price-checker-2026-09-12/prd.md
   - docs/briefs/brief-poe-crafting-base-price-checker-2026-09-12/brief.md
@@ -234,7 +234,7 @@ prints is the curator's declaration.
 | Write this | Never this | Why |
 |---|---|---|
 | The EV header carries the unit, and the row cell holds the figure alone | `div` after every row figure | Twenty copies of an invariant unit are noise in `{spacing.col-ev}` |
-| `item level 82+` in the sell-as-is line | `ilvl 82`, `ILVL` | An abbreviation that the player must decode at a glance. The header's level label `ilvl` is the one abbreviation, because it sits in front of its two figures and the header has a width budget (Copy Deck) |
+| `ilvl` may stand before an item level wherever the page shows one. Where the Copy Deck writes `item level`, as in the sell-as-is line `item level 82+`, that wording stands | `ILVL` | `ilvl` is the game's own short form, so the player reads it at a glance. It keeps one spelling, lowercase |
 | **entries not reached in the last sync pass** | "in this Chunk" | *Chunk* is back-end only |
 | `no published weight for one mod tier` | "prior", "uniform prior", "weight source" | The cue speaks about roll odds in the player's words |
 | No `Price trust` label | a `PRICE TRUST` column header or legend heading | The marks sit in the EV slot, and the legend names each one by its word |
@@ -540,11 +540,13 @@ The headings, figure groups and diagnosis lead:
 | Place | String |
 |---|---|
 | Appendix title | `Appendix: Unrankable — N Item Classes` |
-| Appendix reasons | `pool partial` · `class absent from weights file` · `class disagrees with weights file`. FR-4 owns the three causes, and this row owns their words. One string covers every cross-file check (AD-17) |
+| Appendix reasons | `pool partial` · `class absent from weights file` · `class disagrees with weights file` · `pool empty` · `augment exhausted`. FR-4 owns the five causes, and this row owns their words. One string covers every cross-file check (AD-17). `pool empty` covers a slot with nothing to roll, under every recipe or under one |
 | Appendix lead | `Tracked, but kept out of the ordering.` |
 | Appendix note, state 14 | `ranks once the weights file covers its whole pool` |
 | Appendix note, state 15 | `may return after the next weights run` |
 | Appendix note, state 15a | `fixable in data/tracked.json · the sync report has the detail` |
+| Appendix note, state 15b | `ranks once the weights file gives each slot a mod that rolls` |
+| Appendix note, state 15c | `with <recipe> orbs at ilvl <level> only · may rank under another recipe` |
 | Appendix note, state 16 | `some of its bases still rank, sold as is` |
 | Refusal eyebrow | `✕ The page will not render this` (set uppercase) |
 | Refusal title | `A required file cannot be used.` |
@@ -669,8 +671,10 @@ the states, their thresholds and their words. DESIGN.md owns each mark's colour.
 
 **A price is unreliable (◐ rough) on either of two triggers:**
 
-1. **It is old**: 3 days old or older, 72 hours from its observation. The 3-day threshold sits above the partial refresh cycle of about
-   15 hours. Thus normal rotation never marks a row.
+1. **It is old**: 3 days old or older, 72 hours from its observation. The 3-day threshold sits above the full refresh
+   of about 36 hours with the session cookie (PRD UJ-6, SM-C1). Thus normal rotation with the cookie never marks a row.
+   Without the cookie, the estimated full refresh of about 70 hours comes within hours of the mark, so a slow pass
+   can mark a row old before the rotation reaches it. The mark is then true: the price is that old.
 2. **It is thin**: it rests on fewer than 3 listings.
 
 **Listing counts print only as the thin reason**, `only 1 listing` or
@@ -866,6 +870,8 @@ number.
 | 14 | Unrankable, `pool partial` | Appendix | Reason verbatim, plus its note (Copy Deck) |
 | 15 | Unrankable, `class absent from weights file` | Appendix | Reason verbatim. A freshly scraped class carries its note (Copy Deck) |
 | 15a | Unrankable, `class disagrees with weights file` | Appendix | Reason verbatim, **one string for every cross-file check** (state 27, FR-4). This class's pool is `complete` and published. Thus this is the Unrankable row that the player can fix without help, and its note says so (Copy Deck). The note never names the check, the entry or its key, which are diagnosis |
+| 15b | Unrankable, `pool empty`, under every recipe | Appendix | Reason verbatim, plus its note (Copy Deck). A slot of the published pool has nothing that can roll |
+| 15c | Unrankable under the active recipe only: `pool empty` or `augment exhausted` | Appendix | Reason verbatim, plus the note that sets it apart from a class-wide reason (Copy Deck, FR-4). The recipe at this Crafting Item Level leaves a slot empty, or leaves the augment nothing to add. `augment exhausted` always takes this state |
 | 16 | Unrankable class whose Base Types still rank | Appendix + ranked list | The class sits in the appendix with its reason. Its note **names the fact, not a rank** (Copy Deck). Those Base Types rank normally as Raw Base rows |
 | 17 | Rough row | Ranked row | ◐ in the mark slot, and the reason in `{components.mark-tooltip}`. Crafted: the 70% rule. Raw Base: its own price is old or thin (*Price trust*) |
 | 18 | Pending row | Ranked row | ○ in the mark slot, EV `—`. Raw Base: its entry is pending, and the tooltip carries the entry's reason. Crafted: no combination is priced, reason `no prices yet`, or no entry counts at the Crafting Item Level, reason `nothing rolls at ilvl <level>` (state 48). This holds in every state, not only in state 23. States 35 and 43 take their own reasons (*Price trust*). **Outside states 23, 35 and 43, a pending or broken row has no rank numeral and sits after every ranked row**, in tier 3 (FR-1). The trail order is pending crafted rows, pending Raw Bases (no listings, then not yet synced), broken crafted rows (state 41), broken Raw Bases (state 40). Each block keeps `core`'s key order |
@@ -873,7 +879,7 @@ number.
 | 20 | Below-threshold entry | Expansion line | **Dimmed**, with `below threshold` in the trust cell and no mark. Shown, never hidden (FR-8). **It prints only `below threshold`**, even when its price is also unreliable |
 | 21 | Item Class whose priced Combinations all fall below the threshold | Ranked row | Chase cells empty. Its EV is negative by its Craft Cost and prints at 2 decimal places, **dimmed**, or `< 0.00` when it rounds to zero (*Money*). A jewel subtracts no Craft Cost, so its EV is `0.00`, dimmed the same way. It is a known figure and bad news, not missing news. Thus it is never `—` and never a phrase. It is **ranked, not Unrankable** (FR-1) |
 | 22 | Cold load / skeleton | Whole page | `{components.header-bar}`, the column header with its final labels, and twenty skeleton rows paint at once in the final layout. The eyebrow stays blank until the league is known. The page never jumps. `[ASSUMPTION]` Every artifact resolves in a **single transition**, never row by row |
-| 23 | Honest empty: league reset | Whole list | Every tracked unit, every Item Class and every Raw Base, renders in **canonical order**. The list refills over the following day. `[ASSUMPTION]` Rank numerals are **suppressed**, and the list statement says that the order is canonical (Copy Deck). Every row reads ○ pending, or ✕ broken for a broken entry, and every EV cell reads `—`. After a pure reset, the pending reason is `price from last league`. After a mixed reset, some rows carry a new-league reason such as `no listings found`. Each expansion keeps its entries' own reasons. The statement drops `yet` when every listed row is broken, and keeps it while one row is pending. It names no cause, because the sync button's count already carries broken entries |
+| 23 | Honest empty: league reset | Whole list | Every tracked unit, every Item Class and every Raw Base, renders in **canonical order**. The list refills over one full refresh: about a day and a half with the session cookie, longer without it (PRD UJ-6). `[ASSUMPTION]` Rank numerals are **suppressed**, and the list statement says that the order is canonical (Copy Deck). Every row reads ○ pending, or ✕ broken for a broken entry, and every EV cell reads `—`. After a pure reset, the pending reason is `price from last league`. After a mixed reset, some rows carry a new-league reason such as `no listings found`. Each expansion keeps its entries' own reasons. The statement drops `yet` when every listed row is broken, and keeps it while one row is pending. It names no cause, because the sync button's count already carries broken entries |
 | 24 | Partially refreshed dataset | Whole list | Renders normally. Per-row price trust makes that honest. No global "stale" treatment |
 | 25 | Nothing clears the threshold | Whole list | **The one state the player typed**. Every crafted Item Class with a priced Combination is still ranked, at minus its Craft Cost (FR-1), and dimmed (state 21). A jewel ranks at `0.00`, above the negative figures. One with none trails unnumbered (state 18). Raw Bases under the threshold leave the ranking. **Rank numerals stay.** The order is computed and the figures tie, so AD-17's declared tiebreak orders them. Thus the order is identical across loads. A plain list statement names the live threshold at 2 decimal places. It states the condition with no instruction, because the remedy is on screen in the header. It is not a missing figure, so it is not a phrase in any cell |
 | 26 | Refused artifact | Whole page | The refusal variant of `{components.failure-screen}` replaces everything (FR-33, NFR-8). The cause is one of three: a fetched artifact is schema-invalid, declares a version that the page does not read, or is required and not published. The title names no cause. The body names which artifact and why. No retry: the fix for a refusal is a valid published set, and the fixed sentence says so (Copy Deck). An invalid recipe set takes this treatment (*Recipe option words*) |
@@ -1350,7 +1356,7 @@ AD-3). The player does this a handful of times a league.
 5. Their bases now drop at item level 79, so they click `79` in
    `{components.level-toggle}` (FR-38). Nothing visible changes yet, because no
    row has a figure. The setting persists into every later session.
-6. Over the following day, rows lose their ○ as the sync rotation reaches them. The
+6. Over the next day and a half (longer without the session cookie), rows lose their ○ as the sync rotation reaches them. The
    ranking takes shape row by row, because the refresh is long and partial. It
    ranks each crafted class for the bases they have.
 7. **Climax:** the ranking refills in front of the player rather than appearing

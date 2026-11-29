@@ -1,9 +1,9 @@
 ---
 title: PoE2 Crafting Base Price Checker
 status: final
-revision: 40
+revision: 41
 created: 2026-09-12
-updated: 2026-11-15
+updated: 2026-11-29
 sources:
   - docs/briefs/brief-poe-crafting-base-price-checker-2026-09-12/brief.md
   - docs/briefs/brief-poe-crafting-base-price-checker-2026-09-12/addendum.md
@@ -68,7 +68,7 @@ There is a single operator, a single role, no authentication and no multi-device
 - **UJ-3. The drill-down.** The player is unsure why an unfamiliar Item Class ranks third. He expands that row and reads the full tracked Combination list. The list shows which Combinations have a price, at what price, whether each price can be trusted, and which Combinations returned no listings.
 - **UJ-4. The trust check.** The player notices a row that ranks suspiciously high. The row itself says that its price is not current enough to act on, and that its odds are estimated. He discounts that row rather than acting on it.
 - **UJ-5. The curation pass.** The player reviews deliberately after a few weeks, working through the Combinations he tracks against each Item Class. He sees three Combinations that have returned no listings all league, and one Combination flagged unresolvable since the last patch. He opens `data/tracked.json`, tombstones the dead Combinations with a reason, pins one Combination he wants watched closely, and commits. The next sync run reflects the edit.
-- **UJ-6. The league reset.** A new league starts. The player edits the active league in `data/config.json` and commits. The ranking goes honestly empty rather than quietly serving last league's numbers, and the ranking refills in about a day and a half (about 36 hours) when sync uses the optional session cookie. Without it, the refill takes longer. The player accepts both paces (FR-20, SM-C1).
+- **UJ-6. The league reset.** A new league starts. The player edits the active league in `data/config.json` and commits. The ranking goes honestly empty rather than quietly serving last league's numbers, and the ranking refills in about a day and a half (about 36 hours) when sync uses the optional session cookie. Without it, the refill takes an estimated three days (about 70 hours), inferred from about 50 searches an hour and not measured. The player accepts both paces (FR-20, SM-C1).
 - **UJ-7. The filter refresh.** After the pre-session read, the Payout Threshold and Craft Recipe stay where he left them. The player saves a fresh Pick-up Filter over last session's and reloads it in the game. For the rest of the session, his Base Filter hides what he never wants. The bases worth picking up show in a treatment that says whether to craft on them, sell them raw or identify them and check the rolls. He reads no list in the middle of a map.
 
 ## 3. Glossary
@@ -106,7 +106,7 @@ Downstream readers and workflows use these terms exactly. A synonym introduced a
 - **Trade Catalogue** — the committed mirror of the trade API's own data endpoints, refreshed on command at patch cadence. It is an identity and validation authority only and contributes nothing to the Eligible Pool (AD-25).
 - **Eligible Pool** — the set of Modifier Weights that can roll in one Item Class and slot, scoped to the Crafting Item Level before any probability is computed (AD-11, AD-17). A pool declared anything other than `complete` makes its Item Class Unrankable.
 - **Provenance** — what a derived figure rests on, in a three-value order from weakest to strongest: `absent` (an upper bound from a partial pool, not an estimate), `uniform-prior` (an invented weight), `measured` (a weight someone measured, never ground truth; R-3) (AD-10). Every derived figure carries the weakest Provenance and the oldest timestamp of its inputs.
-- **Unrankable** — an Item Class the tool excludes from the ordering because its Eligible Pool is incomplete or absent, or because its Tracked List entries contradict the Weights File; it appears in a separate group with the reason (AD-17, FR-4).
+- **Unrankable** — an Item Class the tool excludes from the ordering because its Eligible Pool is incomplete or absent, because its Tracked List entries contradict the Weights File, or because a slot has nothing to roll, under every Craft Recipe or under one; it appears in a separate group with the reason (AD-17, FR-4).
 - **Chunk** — one bounded, resumable unit of sync work, sized at runtime and never configured (AD-7).
 - **Dataset** — the published snapshot of the latest Price Observation per Tracked Entry, together with the current exchange rates (AD-19, AD-20).
 - **Base Filter** — the player's own third-party item filter, which decides everything the Pick-up Filter does not name. The tool neither reads nor edits it.
@@ -172,12 +172,15 @@ Item Classes that `core` cannot rank honestly appear in a separate group, each w
 - An Item Class whose Eligible Pool for either slot is not `complete`, or for which the Weights File publishes no pool at all, is Unrankable and leaves the ordering. `core` never substitutes an invented pool (AD-17).
 - An Item Class whose Tracked List entries fail a cross-file check against the Weights File is Unrankable for that reason and leaves the ordering, **even though its pool is `complete` and published**. This is a third cause, not a variant of the first two: the producer published what it promised and the curation disagrees with it (AD-17).
 - Unrankability governs the crafted branch only. A Raw Base needs no Eligible Pool and ranks regardless, so an Item Class can sit in the Unrankable group while Base Types belonging to that class rank on the raw branch, each labelled for what it is (AD-17, AD-11, FR-3).
-- The view shows a reason for each Unrankable Item Class *(PRD-owned)*. The reason tells apart exactly three causes:
+- The view shows a reason for each Unrankable Item Class *(PRD-owned)*. The reason tells apart exactly five causes:
   - the producer declared a pool it could not guarantee
   - the producer never published the class
   - the producer published the class, and the tracked entries contradict it
+  - a slot of the class's pool holds nothing that can roll, either in the published pool or after a Craft Recipe's restriction at the Crafting Item Level (AD-17)
+  - under a Craft Recipe at the Crafting Item Level, the augment has nothing left to add after the transmute (AD-17)
 
   FR-9's rule against collapsing distinct causes into one state applies here too. `EXPERIENCE.md` owns the words.
+- A cause that holds under one Craft Recipe only reads differently from a cause that holds under every recipe *(PRD-owned)*. The player can tell that such a class may rank under another recipe.
 - **One reason covers every cross-file check** *(PRD-owned; the checks: AD-17)*. The failed check and the failed entry are diagnosis, not a player-facing reason. The player asks which classes he cannot rank. He does not ask why each one broke. `EXPERIENCE.md` decides where the diagnosis shows.
 - The count of Unrankable Item Classes is visible without expanding the group *(PRD-owned)*.
 - A probability derived from a `partial` pool renders as unknown, not as a number, because it carries Provenance `absent` (AD-17, AD-10, FR-10).
@@ -462,7 +465,7 @@ A sync problem is visible without going to look for it.
 - A Craft Recipe is a currency composition the player declares by hand, and adding one is a data edit that needs no code change (AD-3).
 - v1 ships exactly **two** Craft Recipes: one greater transmute plus one greater augment, and one perfect transmute plus one perfect augment *(PRD-owned)*. Larger currency quantities and partial-craft abandonment are not modelled.
 - A recipe whose currency has no current rate for the active league is reported as uncostable, never costed at zero (AD-20).
-- An uncostable recipe removes no row from the list and makes no Item Class Unrankable. FR-4's reason enum is not extended for it, because such a class's Eligible Pool is complete and agrees with the Weights File, so none of FR-4's three strings is true of it *(PRD-owned)* (FR-4, AD-17).
+- An uncostable recipe removes no row from the list and makes no Item Class Unrankable. FR-4's reason enum is not extended for it, because a missing currency rate says nothing about the class's pool or what its recipes reach, so none of FR-4's causes is true of it *(PRD-owned)* (FR-4, AD-17).
 - While the active recipe is uncostable the player still sees each of FR-3's two ranked units in its own order, and no ordering between them. The page states that limit and never implies an order across the two that it cannot compute *(PRD-owned)* (FR-1, FR-3, FR-5).
 - A jewel's Craft Cost is 0 under every recipe: greater and perfect currency does not affect jewel mods, so jewels are crafted with basic currency *(PRD-owned)*.
 - A Craft Recipe changes which outcomes are reachable, not only what an attempt costs. Two recipes over the same Tracked List therefore produce genuinely different orderings — not one ordering shifted by a constant — and an Item Class's Chase Combinations can differ between them (AD-17).
@@ -709,7 +712,7 @@ Behavioural, not numeric. There is one user, and instrumenting the tool would be
 - **SM-6: Agents ship without a human unblocking them.** Development proceeds with tests passing offline and no live API in the loop. Validates NFR-1, NFR-2, NFR-4.
 
 **Counter-metrics (do not optimise)**
-- **SM-C1: Searches per full refresh.** A larger Tracked List makes the tool appear comprehensive and makes every entry's price older, because the rate limit refreshes the list one entry at a time. Held at about 3,500 **searches**, because the player needs all of that data. With the optional session cookie, a full refresh takes about a day and a half (about 36 hours). Without it, the refresh takes longer. The player accepts both paces (UJ-6, FR-20, AD-12). It counts searches, the quantity the rate limit actually constrains, because an entry count would miss a curator who splits one entry into two bands (AD-12, FR-22). Counterbalances SM-4.
+- **SM-C1: Searches per full refresh.** A larger Tracked List makes the tool appear comprehensive and makes every entry's price older, because the rate limit refreshes the list one entry at a time. Held at about 3,500 **searches**, because the player needs all of that data. With the optional session cookie, a full refresh takes about a day and a half (about 36 hours). Without it, the refresh takes an estimated three days (about 70 hours), inferred from about 50 searches an hour and not measured. The player accepts both paces (UJ-6, FR-20, AD-12). It counts searches, the quantity the rate limit actually constrains, because an entry count would miss a curator who splits one entry into two bands (AD-12, FR-22). Counterbalances SM-4.
 - **SM-C3: Number of ranked rows shown.** A longer list is not a better one. Bounded by FR-5. Counterbalances SM-2.
 - **SM-C4: Apparent confidence.** Suppose the view presents a figure on estimated odds or an old price as cleanly as a measured, current one. That would make the tool feel more authoritative and make it more dangerous. Counterbalances SM-4, and is why FR-10 to FR-12 exist.
 

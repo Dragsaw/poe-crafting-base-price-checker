@@ -6,9 +6,9 @@ altitude: feature
 paradigm: 'functional core / imperative shell with ports-and-adapters at the edges'
 scope: 'Whole system: trade-API sync, price estimation, valuation and ranking, published dataset, web view, and the weights-file contract.'
 status: final
-revision: 51
+revision: 52
 created: '2026-09-12'
-updated: '2026-11-15'
+updated: '2026-11-29'
 binds: []
 sources:
   - docs/stories/archive/spec-tracked-hybrid-mods/SPEC.md
@@ -1337,16 +1337,15 @@ never import each other.
   never consults a pool, and under AD-5 a raw entry names a base type that no class's
   unrankability can reach.
 
-  **`core` distinguishes the causes, because `prd.md` FR-4 spells two reasons and a reason
+  **`core` distinguishes the causes, because `prd.md` FR-4 spells each one and a reason
   the code cannot produce is a string nobody can trust.** The named `(categoryId, className)`
   is either present in `bases` or it is not, which separates *absent from the weights file*
   from *the producer declared a pool it could not guarantee* on a direct lookup with nothing
-  inferred. **A third cause exists and the spine does not invent a string for it**: a pool
+  inferred. **A further cause is FR-4's empty slot**: a pool
   present and declaring `complete` whose **total weight is `0`** (no entries, or only
   weight-0 tiers such as `not-in-game`) is excluded by this AD while
-  matching neither published reason. `core` reports the cause it observed and `web` maps it
-  to FR-4's enum; if that enum has no member for the empty pool, that is a finding for the
-  PRD and not a licence for `core` to relabel it as `partial`.
+  matching neither of those two. `core` reports the cause it observed and `web` maps it to
+  FR-4's reason; `core` never relabels it as `partial`.
 
   **A recipe restricts the pool from below, one modifier at a time, and that is its
   whole distribution term.** A `CraftRecipe` declares a **`modifierLevelMin`** — the game's
@@ -1370,8 +1369,8 @@ never import each other.
   `(entry, recipe, L)`. An entry that a recipe cannot reach at `L` is not a summand of that
   `(itemClass, recipe, L)`, and it is neither a defect nor a reason for unrankability
   (`prd.md` FR-26). `pnpm tracked:check` fails only for an entry that no recipe in
-  `data/recipes.json` reaches at any offered `L` (`prd.md` FR-38), because such an entry
-  can never count (`AGENT-WORKFLOW.md`).
+  `data/recipes.json` reaches at any offered `L` at or above the entry's floor (`prd.md`
+  FR-38), because such an entry can never count (`AGENT-WORKFLOW.md`).
 
   **Ordering is therefore recipe-dependent**, and the cross product AD-3 ranks is a real
   cross product rather than one distribution repeated at different cost offsets. The floors
