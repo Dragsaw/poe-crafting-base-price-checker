@@ -1,12 +1,12 @@
 {
   "schemaVersion": "1.0.0",
   "rates": [
-    { "currencyId": "divine", "rate": 1, "source": "measured", "league": "Forbidden Rites", "asOf": "2026-11-29T11:00:08Z" },
-    { "currencyId": "exalted", "rate": 0.00237, "source": "measured", "league": "Forbidden Rites", "asOf": "2026-11-29T11:00:08Z" },
-    { "currencyId": "chaos", "rate": 0.0699, "source": "measured", "league": "Forbidden Rites", "asOf": "2026-11-29T11:00:08Z" },
-    { "currencyId": "greater-orb-of-transmutation", "rate": 0.00143, "source": "measured", "league": "Forbidden Rites", "asOf": "2026-11-29T11:00:08Z" },
-    { "currencyId": "greater-orb-of-augmentation", "rate": 0.00189, "source": "measured", "league": "Forbidden Rites", "asOf": "2026-11-29T11:00:08Z" },
-    { "currencyId": "perfect-orb-of-transmutation", "rate": 0.04, "source": "measured", "league": "Forbidden Rites", "asOf": "2026-11-29T11:00:08Z" },
-    { "currencyId": "perfect-orb-of-augmentation", "rate": 0.213, "source": "measured", "league": "Forbidden Rites", "asOf": "2026-11-29T11:00:08Z" }
+    { "currencyId": "divine", "rate": 1, "source": "measured", "league": "Forbidden Rites", "asOf": "2026-11-29T15:00:14Z" },
+    { "currencyId": "exalted", "rate": 0.00201, "source": "measured", "league": "Forbidden Rites", "asOf": "2026-11-29T15:00:14Z" },
+    { "currencyId": "chaos", "rate": 0.0736, "source": "measured", "league": "Forbidden Rites", "asOf": "2026-11-29T15:00:14Z" },
+    { "currencyId": "greater-orb-of-transmutation", "rate": 0.00364, "source": "measured", "league": "Forbidden Rites", "asOf": "2026-11-29T15:00:14Z" },
+    { "currencyId": "greater-orb-of-augmentation", "rate": 0.00124, "source": "measured", "league": "Forbidden Rites", "asOf": "2026-11-29T15:00:14Z" },
+    { "currencyId": "perfect-orb-of-transmutation", "rate": 0.0372, "source": "measured", "league": "Forbidden Rites", "asOf": "2026-11-29T15:00:14Z" },
+    { "currencyId": "perfect-orb-of-augmentation", "rate": 0.191, "source": "measured", "league": "Forbidden Rites", "asOf": "2026-11-29T15:00:14Z" }
   ]
 }
