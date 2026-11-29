@@ -2,3 +2,6 @@
 doc_standards = [
   "skill:asd-ste100",
 ]
+
+# core.active_initiative points build plans at docs/stories; research stays at the docs/ root.
+research_output_path = "{output_folder}"

@@ -2,10 +2,6 @@
 project_name = "poe-crafting-base-price-checker"
 output_folder = "{project-root}/_bmad-output"
 
-[modules.bmm]
-planning_artifacts = "{project-root}/_bmad-output/planning-artifacts"
-implementation_artifacts = "{project-root}/_bmad-output/implementation-artifacts"
-project_knowledge = "{project-root}/docs"
 
 [agents.bmad-agent-analyst]
 module = "bmm"
@@ -46,3 +42,9 @@ name = "Amelia"
 title = "Senior Software Engineer"
 icon = "💻"
 description = "Test-first discipline (red, green, refactor), 100% pass before review, no fluff all precision. Speaks like a terminal prompt: exact file paths, AC IDs, and commit-message brevity — every statement citable."
+
+[modules.core-tools]
+design_system = "{project-root}/docs/ux-designs/ux-poe-crafting-base-price-checker-2026-09-13/DESIGN.md"
+
+[modules.method]
+repo_topology = "monorepo"

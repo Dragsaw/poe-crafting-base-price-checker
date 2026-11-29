@@ -1,0 +1,4 @@
+[workflow]
+
+# core.active_initiative points build plans at docs/stories; this output stays at the docs/ root.
+output_dir = "{output_folder}"

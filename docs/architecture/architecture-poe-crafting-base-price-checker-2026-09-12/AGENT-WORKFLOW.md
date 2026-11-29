@@ -177,7 +177,7 @@ Every must-discharge line therefore needs one of two anchors, written before the
 1. **An AC.** A story spec of the epic holds an acceptance criterion that observes the discharge. The line names that story.
 2. **An owner and a due story.** The line names the role that owns it and the story before which it must be done. A line with an owner and no story is not anchored.
 
-The `must-discharge-audit` review layer (`_bmad/custom/bmad-build-auto.toml`) checks this for the epic of the spec under review. A story that closes a must-discharge line removes the line from the context in the same commit.
+The `must-discharge-audit` review lens (`_bmad/custom/bmad-build-auto.toml`, `_bmad/custom/prompts/must-discharge-audit.md`) checks this for the epic of the plan under review. A story that closes a must-discharge line removes the line from the context in the same commit.
 
 ## A change to the stories of an epic
 
@@ -185,18 +185,18 @@ The `must-discharge-audit` review layer (`_bmad/custom/bmad-build-auto.toml`) ch
 
 1. In `epics.md`, add or remove the story section, and edit the *Order* paragraph of epic N so that it states the full new order without a citation of the proposal.
 2. In `docs/stories/sprint-status.yaml`, add the key of each new story as `backlog` and remove the key of each removed story that has not started.
-3. If `docs/stories/epic-N-context.md` exists, regenerate it from `epics.md` with `compile-epic-context.md` of the installed bmad-build skill. Do not patch the order or the story list of the context by hand. The "Edit freely" header of the compiler does not cancel this rule.
+3. If `docs/stories/epic-N-context.md` exists, make its story list and story order match `epics.md`. BMad v7 ships no epic-context compiler, so this edit is by hand until the v7 artifact migration (`bmad migrate method`) replaces epic contexts.
    - Keep each must-discharge line of the old file. Check that the story it names still exists and still comes at or after the point the line needs. Report each line that fails the check to the user.
    - Compare the bullets of the old and the new file. Show the user each constraint that the new file dropped, and add back each one that the user keeps.
 
-The `on_complete` of `_bmad/custom/bmad-correct-course.toml` runs these steps at the end of correct-course.
+A replan with the product owner agent (`bmad-agent-po`) does these steps. No customisation runs them.
 
 ## Story acceptance
 
-Only acceptance moves a story key in `docs/stories/sprint-status.yaml` from `review` to `done`. `_bmad/custom/prompts/story-acceptance.md` holds the edit and the commit. It also sets `epic-N` to `done` when the accepted story was the last open story of epic N. The sequence is: build, accept, then finish-worktree.
+Only acceptance sets a story key in `docs/stories/sprint-status.yaml` to `done`. `_bmad/custom/prompts/story-acceptance.md` holds the edit and the commit. It also sets `epic-N` to `done` when the accepted story was the last open story of epic N. The sequence is: build, accept, then finish-worktree.
 
-1. **bmad-build** asks the human at the end of its run and HALTs for the answer. A no leaves the key at `review`.
-2. **bmad-build-auto** accepts on its own when its run ends `done` and the agent browser record check has passed. A deferred-work-sweep run never edits `sprint-status.yaml`, so it never accepts.
+1. **bmad-build** asks the human at the end of its run and HALTs for the answer. A no sets the key to `review`.
+2. **bmad-build-auto** accepts on its own when its run ends `built` and the agent browser record check has passed. A deferred-work-sweep run never edits `sprint-status.yaml`, so it never accepts.
 3. **finish-worktree** (a user-level skill) refuses to push a branch that leaves a story key it changed at `review`. Accept the story first, then run finish-worktree again.
 
 ## Definition of done for an agent task

@@ -1,0 +1,17 @@
+[workflow]
+
+doc_standards = [
+  "skill:asd-ste100",
+]
+
+finalize_reviewers = [
+  "For a UX document only (the run folder holds DESIGN.md): skill:impeccable critique: critique each file in {run}/mockups/ against {run}/DESIGN.md (pass --target). Drop each finding that the Accessibility Floor of EXPERIENCE.md rules out. Write review-impeccable.md in {run}/reviews/. Do not edit DESIGN.md, EXPERIENCE.md or the mockups.",
+]
+
+activation_steps_append = [
+  "Save each review-*.md, reconcile-*.md, review-rubric.md and validation-report.* file in {run}/reviews/.",
+  "Save each handover note in {run}/handovers/.",
+]
+
+# core.active_initiative points build plans at docs/stories; planning documents stay at the docs/ root.
+output = "{output_folder}/{id}-{slug}"

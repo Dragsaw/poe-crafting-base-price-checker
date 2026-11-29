@@ -2,23 +2,45 @@
 
 persistent_facts = [
   "Before you triage, reject or fix any review finding, read the Review brief section of {project-root}/docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/AGENT-WORKFLOW.md and apply it. It covers the Accessibility Floor ruling and the rule that a reviewer does not edit an owner document.",
+  "Each entry you append to docs/stories/deferred-work.md uses the format in the comment at the top of that file: the bullet starts with `- source_spec:` (never `source_plan:`) naming the plan or spec, then `summary:` and `evidence:`. pnpm deferred:issues skips an entry without these three fields.",
 ]
 
-[[workflow.review_layers]]
+# Each custom lens is in both sets, so it runs whatever review selection the run resolves.
+
+[[workflow.quick_lenses]]
 id = "impeccable-design-review"
 name = "Impeccable Design Reviewer"
 when = "The diff changes a file under packages/web/src/ or a UX mockup."
 instruction = """
 Launch a context-free subagent with this prompt:
 
-Read `{project-root}/_bmad/custom/prompts/impeccable-design-review.md` and follow it. The diff is at `{diff_file}`. The spec is at `{spec_file}`. If the spec path is empty, there is no spec.
+Read `{project-root}/_bmad/custom/prompts/impeccable-design-review.md` and follow it. The diff is at `{diff_file}`. The plan is at `{plan_file}`. If the plan path is empty, there is no plan.
 """
 
-[[workflow.review_layers]]
+[[workflow.thorough_lenses]]
+id = "impeccable-design-review"
+name = "Impeccable Design Reviewer"
+when = "The diff changes a file under packages/web/src/ or a UX mockup."
+instruction = """
+Launch a context-free subagent with this prompt:
+
+Read `{project-root}/_bmad/custom/prompts/impeccable-design-review.md` and follow it. The diff is at `{diff_file}`. The plan is at `{plan_file}`. If the plan path is empty, there is no plan.
+"""
+
+[[workflow.quick_lenses]]
 id = "ocr-delegate"
 name = "OCR Delegate Reviewer"
 instruction = """
 Launch a context-free subagent on the Sonnet model (set the subagent's model to `sonnet`) with this prompt:
 
-Read `{project-root}/_bmad/custom/prompts/ocr-delegate-review.md` and follow it. The diff is at `{diff_file}`. The spec is at `{spec_file}`. If the spec path is empty, there is no spec.
+Read `{project-root}/_bmad/custom/prompts/ocr-delegate-review.md` and follow it. The diff is at `{diff_file}`. The plan is at `{plan_file}`. If the plan path is empty, there is no plan.
+"""
+
+[[workflow.thorough_lenses]]
+id = "ocr-delegate"
+name = "OCR Delegate Reviewer"
+instruction = """
+Launch a context-free subagent on the Sonnet model (set the subagent's model to `sonnet`) with this prompt:
+
+Read `{project-root}/_bmad/custom/prompts/ocr-delegate-review.md` and follow it. The diff is at `{diff_file}`. The plan is at `{plan_file}`. If the plan path is empty, there is no plan.
 """

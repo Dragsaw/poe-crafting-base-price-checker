@@ -90,7 +90,7 @@ Set `PRIMARY` and `RUN_ID` now. Set `CLAIMED` = `false` and `IN_ORCA` = `false`.
       - a decision that belongs to a human, for example the value of a hand-edited `data/` entry
 
       `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/AGENT-WORKFLOW.md` forbids an agent to use the first three unattended.
-   4. The entry needs a change to a PRD requirement, an architecture decision (`AD-n`) or a scope boundary. These changes go through `bmad-correct-course` with a human, not through this sweep. Exception: some entries ask only for a text edit to a mechanism. If a story already decided and recorded that edit as owed, the entry is eligible.
+   4. The entry needs a change to a PRD requirement, an architecture decision (`AD-n`) or a scope boundary. These changes go through a replan with the product owner agent (`bmad-agent-po`) and a human, not through this sweep. Exception: some entries ask only for a text edit to a mechanism. If a story already decided and recorded that edit as owed, the entry is eligible.
    5. The entry cites a `Story n.n` id, and `docs/stories/sprint-status.yaml` does not list that story as `done`. Apply this condition only to an entry that cites such an id.
    6. The text of the entry says that it waits for a precondition that is not yet true. Examples are "a machine-readable Stack table" and "revisit when Story 3.3 lands". This condition also covers the `retryWhen` of the entry (its ledger `retry_when:` line, one of the forms in step 5.2): skip the entry while that condition is not true, judged from the repository as in condition 2.
    7. You judge that the entry needs more than one implementation session. One session must be sufficient to understand, implement, review and test it. Record each entry that you skip for this reason, with one line of reason, for the `notes` line of the report.
@@ -170,20 +170,20 @@ Scope: do exactly what the entry describes. Make the smallest change that makes 
 
 Wait until the workflow halts. Then find the result file that this run wrote. Only a file that is new or changed since `START_SHA` counts. Do not select a file by its modification time or by a predicted name.
 
-1. Collect the candidates: the output of `git diff --name-only <START_SHA> -- docs/stories` (committed and uncommitted changes to tracked files), plus the output of `git ls-files --others --exclude-standard -- docs/stories` (untracked files). Keep only the names `docs/stories/spec-*.md` and `docs/stories/bmad-build-auto-result-*.md`.
-2. If exactly one `spec-*.md` candidate remains, use it. If more than one remains, use the one whose name starts with `docs/stories/spec-deferred-<ITEM_SLUG>` and continues with `.md` or `-<digit>`. If that does not give exactly one file, set `BUILD_STATUS` = `blocked` and `BLOCKER` = `ambiguous result file`, and go to section 5.
-3. If no `spec-*.md` candidate remains, use the one `bmad-build-auto-result-*.md` candidate.
+1. Collect the candidates: the output of `git diff --name-only <START_SHA> -- docs/stories` (committed and uncommitted changes to tracked files), plus the output of `git ls-files --others --exclude-standard -- docs/stories` (untracked files). Keep only the names `docs/stories/plan-*.md` and `docs/stories/bmad-build-auto-result-*.md`.
+2. If exactly one `plan-*.md` candidate remains, use it. If more than one remains, use the one whose name starts with `docs/stories/plan-deferred-<ITEM_SLUG>` and continues with `.md` or `-<digit>`. If that does not give exactly one file, set `BUILD_STATUS` = `blocked` and `BLOCKER` = `ambiguous result file`, and go to section 5.
+3. If no `plan-*.md` candidate remains, use the one `bmad-build-auto-result-*.md` candidate.
 4. If no candidate remains, set `BUILD_STATUS` = `blocked` and `BLOCKER` = `build-auto left no result file`, and go to section 5.
 
 Set `SPEC_FILE` to the path of that file. Then read it:
 
-- `BUILD_STATUS` = the `status` value in its frontmatter. If the value is missing, or is not one of `draft`, `ready-for-dev`, `in-progress`, `in-review`, `done` or `blocked`, set `BUILD_STATUS` = `blocked` and `BLOCKER` = `unreadable result status`.
+- `BUILD_STATUS` = the `status` value in its frontmatter. If the value is missing, or is not one of `draft`, `ready-for-dev`, `in-progress`, `in-review`, `built`, `done`, `dropped` or `blocked`, set `BUILD_STATUS` = `blocked` and `BLOCKER` = `unreadable result status`.
 - `BLOCKER` = the text after the first line that starts with `Blocking condition:`, anywhere in the file. If there is no such line, or its text is empty, use `none recorded`. Join the text into one line: the `sweep-attempt` comment in step 5.3 gives each value one line.
 - `FOLLOWUP` = the `followup_review_recommended` value in its frontmatter, or `false` if it is missing.
 
 Route:
 
-- If `BUILD_STATUS` is `done`, go to section 4. A `FOLLOWUP` of `true` does not block: the PR is the review, and step 4.4 opens it as a draft.
+- If `BUILD_STATUS` is `built` or `done`, set `BUILD_STATUS` = `done` and go to section 4. A `FOLLOWUP` of `true` does not block: the PR is the review, and step 4.4 opens it as a draft.
 - Otherwise go to section 5.
 
 ## 4. Outcome `done`: open the work PR
@@ -201,7 +201,7 @@ Do the steps below in sequence. All steps run in the worktree. If a step before 
 Steps:
 
 1. **Remove the entry.** In the worktree:
-   1. `git status --porcelain` must print nothing. build-auto commits its work when it ends with `done`, so a dirty tree is a failure.
+   1. `git status --porcelain` must print nothing. build-auto commits its work when it ends with `built`, so a dirty tree is a failure.
    2. `git diff --name-only <START_SHA> HEAD -- docs/stories/deferred-work.md docs/stories/sprint-status.yaml` must print nothing. The intent forbids build-auto to edit these files.
    3. Edit `LEDGER`. Find the entry whose three fields equal `ITEM_SOURCE_SPEC`, `ITEM_SUMMARY` and `ITEM_EVIDENCE`. A field that spans several lines equals its lines joined with single spaces. If no entry or more than one entry matches, the step fails. Remove the whole bullet: its `- source_spec:` line and every line after it up to the next blank line or the next top-level bullet. This removes each field of the bullet, its `retry_when` line and any other field (for example `code_owed:`) included. Remove nothing else.
    4. If the `deferred:` list in the frontmatter of `SPEC_FILE` has items, append one entry at the end of `LEDGER` for each item. Its `source_spec:` is ``<SPEC_FILE>``. Its `summary:` and `evidence:` come from the item. Use the indent of the other entries. Join each value into one line. Do not add an id, an issue number or any run state: the next sync creates the issue.
@@ -250,7 +250,7 @@ Do the steps in this order. All steps run in the worktree.
 2. **Set `RETRY_WHEN`.** Use exactly one of these forms. Each form is a condition that a later run can check from the repository alone:
    - `Story <n.n> is done in sprint-status.yaml` — the blocker is work that a story owns.
    - `master has moved past <sha>` — use the current sha of `origin/master`. Use this form for a failure in section 4, and for a re-integration conflict: a later base can remove the cause.
-   - `never — needs a human` — use this form for an intent gap, a planning change (`bmad-correct-course`), a human decision, and every other blocker.
+   - `never — needs a human` — use this form for an intent gap, a planning change (a `bmad-agent-po` replan), a human decision, and every other blocker.
 
     A human who resolves the blocker removes the label `sweep:blocked` from the issue. Condition 2 then no longer applies, and the next run may build the issue.
 
