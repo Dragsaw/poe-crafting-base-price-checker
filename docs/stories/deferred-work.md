@@ -113,3 +113,10 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   summary: [NOTE FOR UX] `mockups/key-filter-modal.html` names `at ilvl 82` in the lead, but its header draws no level toggle.
   evidence: The header of the mock (`mockups/key-filter-modal.html`, about lines 160-177) predates `{components.level-toggle}` (`ilvl` · `79` `82`, EXPERIENCE.md rev 34), and no mockup draws that toggle. The mock also has no state-43 lead. UX owns the mockups.
   retry_when: never — needs a human
+
+## Deferred from: spec-fix-sync-dry-timeout (2026-11-29)
+
+- source_spec: `docs/stories/spec-fix-sync-dry-timeout.md`
+  summary: Decide whether the in-process ESLint tests need more than their 30 s timeout when a second worktree's tests run on the machine at the same time.
+  evidence: On 2026-11-29 (Windows 11, 12 logical cores, `ffe4d5c`), a stage-B emulation of `pnpm check` plus one more concurrent `pnpm test` failed `test/css-comment-run-lint.test.ts` "reports a 4-line CSS comment", `test/core-purity-lint.test.ts` "the core block applies to core source only" and `test/hand-listed-coverage.test.ts` "eslint.config.mjs lints every file" at about 28 to 32 s, in both runs. ESLint runs inside the test and no child process starts, so this is not the sync:dry cause. One `pnpm check` alone passed them. Both `pnpm test` runs shared one worktree. In one run, `tools/lint-on-edit/lint-on-edit.e2e.test.ts` also failed on a lint finding in its shared temporary file. So the cause may be two runs in one worktree interfering with each other, not CPU load. Measure first with two separate worktrees. A human decides whether two concurrent pushes are a load the gate must survive.
+  retry_when: never — needs a human

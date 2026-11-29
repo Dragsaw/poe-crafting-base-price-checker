@@ -104,7 +104,8 @@ describe('pnpm sync:dry over the live data/', () => {
     expect(snapshot(DATA_DIR)).toEqual(before);
   });
 
-  it('--at sets the clock explicitly and writes nothing to disk', async () => {
+  // One cold child over the live data/ nears the 5 s default when other test runs load the machine.
+  it('--at sets the clock explicitly and writes nothing to disk', { timeout: 30_000 }, async () => {
     const before = snapshot(DATA_DIR);
     const at = '2026-06-01T00:00:00.000Z';
 
