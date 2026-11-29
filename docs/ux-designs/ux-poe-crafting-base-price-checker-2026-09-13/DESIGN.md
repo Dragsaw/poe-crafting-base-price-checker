@@ -6,9 +6,9 @@ description: >-
   The game's rarity colours say what each row is, bronze marks what the player
   can operate, and every other colour appears only when a price needs attention.
 status: final
-revision: 24
+revision: 25
 created: 2026-09-13
-updated: 2026-11-14
+updated: 2026-11-29
 sources:
   - docs/prds/prd-poe-crafting-base-price-checker-2026-09-12/prd.md
   - docs/briefs/brief-poe-crafting-base-price-checker-2026-09-12/brief.md
@@ -174,7 +174,7 @@ components:
     position: 'sticky at the top of the viewport, above the list'
     background: '{colors.ground}'
     borderBottom: '1px solid {colors.line-strong}'
-    layout: 'one flex row, items centred, 22px between groups, no control wraps or shrinks: brand block (takes the free space and never narrows below the eyebrow; the title cuts with an ellipsis when the free space is too narrow; the eyebrow never cuts) · {components.recipe-toggle} · {components.level-toggle} · {components.threshold-control} · {components.filter-button} · {components.sync-button}'
+    layout: 'one flex row, items centred, 22px between groups, no control wraps: brand block · {components.recipe-toggle} · {components.level-toggle} · {components.threshold-control} · {components.filter-button} · {components.sync-button}. Short of width, three things give way in order: 1. the title cuts with an ellipsis, down to the eyebrow''s width; 2. the threshold slider shrinks from 75px, only as far as the full eyebrow needs, to its 24px floor; 3. then the eyebrow cuts with an ellipsis. No other control shrinks. The header''s width budget measures each step'
     eyebrow: '{typography.eyebrow}, uppercase, {colors.text-secondary}. Never the accent'
     title: '{typography.title} in {colors.text}'
     brandLineHeight: '1.15, eyebrow above title'
@@ -203,7 +203,7 @@ components:
     unit: '{typography.label} in {colors.text-secondary}, inside the box after the figure, outside the editable region'
     figureHover: 'border goes to {colors.accent}; cursor text'
     figureEditing: 'border {colors.accent}, caret {colors.text}, selection {colors.accent-soft}'
-    slider: '75px track, 4px tall, {colors.line-strong}, 2px radius; the filled part {colors.accent}; cursor pointer on the track'
+    slider: '75px track, 4px tall, {colors.line-strong}, 2px radius; the filled part {colors.accent}; cursor pointer on the track. The track shrinks to a 24px floor when the header is short of width (header-bar.layout)'
     sliderThumb: '12px circle in {colors.accent} with a 3px {colors.ground} ring; cursor grab, grabbing while dragged'
     sliderEndpoints: 'none drawn'
   sync-button:
@@ -634,13 +634,24 @@ where EXPERIENCE.md, *What may be cut*, allows it.
   combination cell at `{spacing.content-min}` (about 464px).
 - The longest reason (EXPERIENCE.md, *Price trust*) against
   `{spacing.expansion-trust-cell}`.
-- The header bar against its width budget, below: the controls plus the full
-  league eyebrow, at the target and at `{spacing.content-min}`.
+- The header bar against its width budget, below: the controls, the slider's
+  width and the league eyebrow, at the target and at `{spacing.content-min}`.
 - Each mark's drawing against its line: ◐ and ○ at one diameter.
 
-**The header's width budget**. The controls never wrap or shrink. The eyebrow
-never cuts, so the brand block never narrows below it. The title takes what is
-left and cuts with an ellipsis when that is too little. The figures without the
+**The header's width budget**. No control wraps. When the bar is short of
+width, three things give way, in this order:
+
+1. **The title** cuts with an ellipsis, until the brand block is as narrow as the
+   full eyebrow.
+2. **The threshold slider** shrinks from 75px, only as far as the full eyebrow
+   needs, down to a **24px floor**. 24px is the smallest pointer target the page
+   already has (the trade-link cell). The 18px thumb, ring included, still sits
+   inside it. The slider is a coarse sweep at that width; the typed figure stays
+   the exact input (EXPERIENCE.md, Interaction 1).
+3. **The eyebrow** cuts with an ellipsis, once the slider is at its floor.
+
+No other control shrinks. The eyebrow stays whole at the target frame and on any
+wider frame, for a league name as wide as `Forbidden Rites` (about 111px in Inter). The figures without the
 level toggle come from the browser, with `Orbs`, `Items worth ≥`, a 75px slider
 and `{components.filter-button}` (64.4px, plus its gap). The level toggle with
 `ilvl` and its gap adds about 121px, measured in the system-ui fallback. They are
@@ -655,13 +666,20 @@ the controls alone, gaps included, without the brand block:
 
 `[ASSUMPTION — re-measure the whole bar in Inter at build]` The target frame
 leaves 1015px inside the gutters, so `Worth picking up` cuts on the target
-monitor too. The eyebrow must still print in full there and at
-`{spacing.content-min}` (952px inside the gutters). Report an overrun if it does
-not.
+monitor too. What the slider gives, with a 111px eyebrow:
+
+| Frame (inside the gutters) | Controls as measured in Inter (913px) | Reserved slot widths of the build (951px with the gaps) |
+|---|---|---|
+| target, 1063px (1015px) | slider about 44px, eyebrow whole | slider about 28px, eyebrow whole |
+| `{spacing.content-min}`, 1000px (952px) | slider at 24px, eyebrow cut to about 68px | slider at 24px, eyebrow cut to about 52px |
+
+The reserved widths hold each slot at its widest content (state 22), so they
+are the binding column. The eyebrow stays whole down to a frame of about 1059px.
+Report an overrun if the eyebrow cuts at the target.
 
 The sync button keeps one 134px slot across its age and problem forms, so the
 Craft Cost slot is the only text that moves the controls. A wider cost takes its
-width from the title. The sync button's slot must hold its widest form, but `Synced 365d ago ▾` measures
+width from the title, then from the slider, in the order above. The sync button's slot must hold its widest form, but `Synced 365d ago ▾` measures
 136.1px, 2.1px over the 134px slot `[OPEN]`.
 Re-measure the bar at build against these forms.
 
@@ -737,8 +755,9 @@ A mark takes the help cursor alone, with no underline under it.
 ### Header bar
 
 The brand block takes the free space and pushes the controls right. No control
-wraps or shrinks. Only the title gives way, with an ellipsis, the target frame
-included. The eyebrow never gives way (Layout & Spacing). Attribution and the sync time are not in the bar. They are in the sync
+wraps. The title gives way first, with an ellipsis, the target frame included.
+Then the threshold slider shrinks to its floor, and only then does the eyebrow
+cut (Layout & Spacing, *The header's width budget*). Attribution and the sync time are not in the bar. They are in the sync
 report.
 
 ### Recipe toggle

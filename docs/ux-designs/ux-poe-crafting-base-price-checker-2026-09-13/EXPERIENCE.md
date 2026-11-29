@@ -1,7 +1,7 @@
 ---
 title: PoE2 Crafting Base Price Checker — Experience
 status: final
-revision: 36
+revision: 37
 created: 2026-09-13
 updated: 2026-11-29
 sources:
@@ -363,10 +363,14 @@ Truncation is legitimate only where the text has somewhere to go.
   stands in for text that did not fit. The trust cell is wide enough for the
   longest reason to clear the ↗.
 - **The header title may end in an ellipsis, the target monitor included.** It is
-  the one exception to the rule above. The title is fixed text, so nothing is
-  lost. **The league eyebrow is never cut**, because it is the one signal that the
-  page reads last league (UJ-6). No header control is ever cut. DESIGN.md, *The
-  header's width budget*, measures the bar.
+  the first exception to the rule above. The title is fixed text, so nothing is
+  lost. **The league eyebrow stays whole at the target monitor and wider**, because
+  it is the one signal that the page reads last league (UJ-6). To keep it whole,
+  the threshold slider gives up width after the title does, down to its floor; the
+  typed figure still sets any value. Only on a narrower frame, with the slider at
+  its floor, may the eyebrow end in an ellipsis: the second exception. No header
+  control is ever cut. DESIGN.md, *The header's width budget*, orders the steps and
+  measures the bar.
 - **Never cut:** a trust mark, ≈, the EV figure and a column-header label.
 Each mark *is* its non-colour cue. A long name yields before the EV
   cell does.
