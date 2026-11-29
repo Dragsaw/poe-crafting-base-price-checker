@@ -1,0 +1,4 @@
+[workflow]
+
+# core.active_initiative points build plans at docs/stories; forge runs stay in docs/forge.
+forge_output_path = "{output_folder}/forge"

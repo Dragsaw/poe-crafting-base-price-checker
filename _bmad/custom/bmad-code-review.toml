@@ -2,6 +2,7 @@
 
 persistent_facts = [
   "Before you triage, reject or fix any review finding, read the Review brief section of {project-root}/docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/AGENT-WORKFLOW.md and apply it. It covers the Accessibility Floor ruling and the rule that a reviewer does not edit an owner document.",
+  "Each entry you append to docs/stories/deferred-work.md uses the format in the comment at the top of that file: the bullet starts with `- source_spec:` (never `source_plan:`) naming the plan or spec, then `summary:` and `evidence:`. pnpm deferred:issues skips an entry without these three fields.",
 ]
 
 # Each custom lens is in both sets, so it runs whatever review selection the run resolves.

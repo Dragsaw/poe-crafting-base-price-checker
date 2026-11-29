@@ -35,6 +35,9 @@ Agent browser record check (rule: `_bmad/custom/prompts/agent-browser-checks.md`
 Auto-accept. Do this only when the agent browser record check above did not HALT, the plan status is `built` or `done`, and the story acceptance rule (`_bmad/custom/prompts/story-acceptance.md`) finds a story key for this run that is not `done`. Skip it when the intent of the run forbids edits to `sprint-status.yaml`, as a deferred-work-sweep run does. Do not ask. Accept the story by the story acceptance rule, and name the accept commit, and the closed epic if any, in the final report.
 """
 
+# The full route runs the thorough lenses and oneshot the quick one, as the v6 review layers did.
+review = "auto"
+
 # Each custom lens is in both sets, so it runs whatever review selection the run resolves.
 
 [[workflow.quick_lenses]]

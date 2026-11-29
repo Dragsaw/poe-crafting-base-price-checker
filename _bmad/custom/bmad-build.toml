@@ -5,6 +5,7 @@ persistent_facts = [
   "file:{project-root}/_bmad/custom/prompts/agent-browser-checks.md",
   "file:{project-root}/_bmad/custom/prompts/story-acceptance.md",
   "Each deferred entry you append either has no `retry_when` or uses one of the three sweep forms. A `Story <n.n>` form names a story already in sprint-status.yaml. Never tie an entry to a future planning event (epic 4 retro L2).",
+  "Each entry you append to docs/stories/deferred-work.md uses the format in the comment at the top of that file: the bullet starts with `- source_spec:` (never `source_plan:`) naming the plan or spec, then `summary:` and `evidence:`. pnpm deferred:issues skips an entry without these three fields.",
 ]
 
 activation_steps_prepend = [
@@ -36,6 +37,9 @@ Agent browser record check (rule: `_bmad/custom/prompts/agent-browser-checks.md`
 
 Accept step. Do this only when the plan status is `built` or `done` and the story acceptance rule (`_bmad/custom/prompts/story-acceptance.md`) finds a story key for this run that is not `done`. Ask the user: "Accept story <story key>? Answer yes to set it to done." HALT for the answer. An answer that clearly accepts (yes, accept, or a misspelling of accept) accepts the story by the story acceptance rule, which also closes the epic when this was its last open story. If the answer is unclear, ask once more. If the answer is no, set the key to `review` by the same rule, and tell the user that the user-level finish-worktree skill, where it has the review guard, refuses to push a branch that leaves a story at `review`.
 """
+
+# The full route runs the thorough lenses and oneshot the quick one, as the v6 review layers did.
+review = "auto"
 
 # Each custom lens is in both sets, so it runs whatever review selection the run resolves.
 
