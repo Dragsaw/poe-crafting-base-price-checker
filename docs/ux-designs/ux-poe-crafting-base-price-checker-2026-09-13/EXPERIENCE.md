@@ -1,7 +1,7 @@
 ---
 title: PoE2 Crafting Base Price Checker — Experience
 status: final
-revision: 42
+revision: 43
 created: 2026-09-13
 updated: 2026-11-30
 sources:

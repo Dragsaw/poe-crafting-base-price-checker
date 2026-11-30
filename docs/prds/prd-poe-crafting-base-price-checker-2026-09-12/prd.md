@@ -1,7 +1,7 @@
 ---
 title: PoE2 Crafting Base Price Checker
 status: final
-revision: 45
+revision: 46
 created: 2026-09-12
 updated: 2026-11-30
 sources:
