@@ -3,7 +3,7 @@ title: 'Unit filter on the column header and a two-row header bar'
 type: feature
 ticket: ''
 created: '2026-11-30'
-status: in-review
+status: built
 baseline_revision: '3497d8fba99f5b1fd7c4942d005df59f5d0ee552'
 route: full
 route_source: auto
@@ -76,6 +76,15 @@ context:
 - Measured in Inter in the browser (frame inner 1015px at 1063, 952px at 1000): controls row 657–682px across Craft Cost forms, league-row actions 224px, slider 75px at both frames.
 - `unit-view.ts` lives in `list/ranked-list/` because `list/` hit its 25-file cap (`test/directory-structure.test.ts`).
 - State 50's `Bases` copy names the settings and no cause (`No base is on the list at your Payout Threshold of N.NN div and ilvl <level>.`), after review showed the first wording blamed the threshold when no base is tracked.
+
+### Agent browser checks (after review)
+
+- Session `poe-a69e1cc0936b`, `pnpm dev` on port 5173, run 2026-11-30 12:53 local, against `35957a8028fe8494a665c49f080d9e76ca74886e` with a clean tree.
+- 1063 px frame (1015 px inner) and 1000 px frame (952 px inner): header 80 px; league row = league, Filter, Synced; controls row = recipe, level, threshold; slider 75 px; unit control 204 px inside the 220 px name column. Pass.
+- `Item classes`: crafted rows only; numerals 1, 11 (Bows), 14 (Gloves (Int)), 17, 19, 20; `+ Read the remaining 20 rows`. Pass at both frames.
+- Grow under `All` (56 rows) with a Raw Base panel open; `Bases` 16 rows, panel shown; `Item classes` 40 rows, still grown, panel hidden; `All` 56 rows, panel open again. Pass.
+- Reload: `All`, 20 rows, `+ Read the remaining 36 rows`, no panel, localStorage empty. Pass.
+- Screenshots: `C:/Users/ilyal/AppData/Local/Temp/claude/ddd6ff51b08695ad/774332c2-753b-4c3a-a149-8283e9d1a409/scratchpad/shots/ready-all-1063.png`, `C:/Users/ilyal/AppData/Local/Temp/claude/ddd6ff51b08695ad/774332c2-753b-4c3a-a149-8283e9d1a409/scratchpad/shots/ready-all-1000.png`, `C:/Users/ilyal/AppData/Local/Temp/claude/ddd6ff51b08695ad/774332c2-753b-4c3a-a149-8283e9d1a409/scratchpad/shots/item-classes-1063.png`, `C:/Users/ilyal/AppData/Local/Temp/claude/ddd6ff51b08695ad/774332c2-753b-4c3a-a149-8283e9d1a409/scratchpad/shots/item-classes-1000.png`, `C:/Users/ilyal/AppData/Local/Temp/claude/ddd6ff51b08695ad/774332c2-753b-4c3a-a149-8283e9d1a409/scratchpad/shots/bases-1063.png`.
 
 ## Plan Change Log
 

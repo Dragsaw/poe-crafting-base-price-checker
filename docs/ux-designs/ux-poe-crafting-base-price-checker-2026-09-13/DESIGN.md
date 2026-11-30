@@ -257,7 +257,7 @@ components:
     borderBottom: '1px solid {colors.line-strong}'
     layout: 'the same grid as {components.ranked-row}'
     rankLabel: 'right-aligned'
-    unitControl: 'the name column''s label: the recipe toggle''s frame, {colors.surface} fill, 1px solid {colors.line-strong}, radius {rounded.control}, 2px padding, in {typography.column-header}, uppercase. Segment padding 2px 8px, radius {rounded.segment}; inactive weight 500 in {colors.text-secondary}, cursor pointer; active weight 650, {colors.accent-soft} fill, {colors.accent} text, cursor default. Hover and pressed as the recipe toggle''s segments. About 190px wide inside the 220px {spacing.col-name}'
+    unitControl: 'the name column''s label: the recipe toggle''s frame, {colors.surface} fill, 1px solid {colors.line-strong}, radius {rounded.control}, 2px padding, in {typography.column-header}, uppercase. Segment padding 2px 8px, radius {rounded.segment}; inactive weight 500 in {colors.text-secondary}, cursor pointer; active weight 650, {colors.accent-soft} fill, {colors.accent} text, cursor default. Hover and pressed as the recipe toggle''s segments. About 204px wide, uppercase in Inter, inside the 220px {spacing.col-name}'
     evLabel: 'right-aligned, padding-right {spacing.mark-slot}; {colors.text-secondary} with a 1px dotted {colors.text-tertiary} underline and cursor help; it anchors {components.ev-tooltip}'
     neverEllipsises: 'true'
   ev-tooltip:
