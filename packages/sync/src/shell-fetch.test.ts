@@ -11,9 +11,22 @@ import { isTransportFailure } from './trade/transport-failure.ts';
 
 type Handler = (request: IncomingMessage, response: ServerResponse) => void;
 
-const HIGHEST_BAD_PORT = 10_080;
+// The WHATWG bad ports, which fetch refuses (https://fetch.spec.whatwg.org/#port-blocking). Only
+// these are drawn again: on Windows `listen(0)` hands out ports in sequence from a low range.
+const BAD_PORTS: ReadonlySet<number> = new Set([
+  1, 7, 9, 11, 13, 15, 17, 19, 20, 21, 22, 23, 25, 37, 42, 43, 53, 69, 77, 79, 87, 95, 101, 102,
+  103, 104, 109, 110, 111, 113, 115, 117, 119, 123, 135, 137, 139, 143, 161, 179, 389, 427, 465,
+  512, 513, 514, 515, 526, 530, 531, 532, 540, 548, 554, 556, 563, 587, 601, 636, 989, 990, 993,
+  995, 1719, 1720, 1723, 2049, 3659, 4045, 4190, 5060, 5061, 6000, 6566, 6665, 6666, 6667, 6668,
+  6669, 6679, 6697, 10_080,
+]);
+const MAX_PORT_DRAWS = 20;
 const servers: Server[] = [];
 const sockets = new Set<Socket>();
+
+function isFetchablePort(port: number): boolean {
+  return !BAD_PORTS.has(port);
+}
 
 async function startServer(handler: Handler): Promise<{ server: Server; origin: string }> {
   const server = createServer(handler);
@@ -22,19 +35,21 @@ async function startServer(handler: Handler): Promise<{ server: Server; origin: 
     socket.on('close', () => sockets.delete(socket));
   });
   servers.push(server);
-  // fetch refuses the WHATWG bad ports, all of them <= 10080, and an ephemeral range can start at 1024.
-  for (;;) {
+  const drawn: number[] = [];
+  while (drawn.length < MAX_PORT_DRAWS) {
     /* eslint-disable no-await-in-loop -- retry: each drawn port decides whether the next listen runs */
     await new Promise<void>((listening) => {
       server.listen(0, '127.0.0.1', listening);
     });
     const { port } = server.address() as AddressInfo;
-    if (port > HIGHEST_BAD_PORT) {
+    if (isFetchablePort(port)) {
       return { server, origin: `http://127.0.0.1:${port}` };
     }
+    drawn.push(port);
     await closeServer(server);
     /* eslint-enable no-await-in-loop -- end of the retry */
   }
+  throw new Error(`no fetchable loopback port in ${String(MAX_PORT_DRAWS)} draws: ${drawn.join(', ')}`);
 }
 
 function closeServer(server: Server): Promise<void> {
@@ -62,6 +77,24 @@ afterEach(async () => {
   }
   sockets.clear();
   await Promise.all(servers.splice(0).map((server) => closeServer(server)));
+});
+
+describe('the loopback port draw', () => {
+  it('keeps a low port that fetch accepts, so startServer does not walk the ephemeral range', () => {
+    expect([1024, 2000, 6001, 10_079].every((port) => isFetchablePort(port))).toBe(true);
+    expect([6000, 6665, 10_080].some((port) => isFetchablePort(port))).toBe(false);
+  });
+
+  it('lists only ports the runtime fetch refuses before it connects', async () => {
+    const accepted = await Promise.all(
+      [...BAD_PORTS].map(async (port) => {
+        const error = await rejectionOf(fetch(`http://127.0.0.1:${String(port)}/`));
+        return ((error as Error).cause as Error | undefined)?.message === 'bad port' ? undefined : port;
+      }),
+    );
+
+    expect(accepted.filter((port) => port !== undefined)).toEqual([]);
+  });
 });
 
 describe('createFetchHttpPort against a loopback server', () => {
