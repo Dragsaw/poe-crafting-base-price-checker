@@ -1,7 +1,7 @@
 ---
 title: PoE2 Crafting Base Price Checker — Experience
 status: final
-revision: 39
+revision: 40
 created: 2026-09-13
 updated: 2026-11-30
 sources:
@@ -96,10 +96,10 @@ One surface. Everything below is a region of it, in fixed vertical order.
 
 | Region | Reached from | Purpose |
 |---|---|---|
-| `{components.header-bar}` | Always visible, sticky | League eyebrow and title on the left. On the right: `{components.recipe-toggle}` with Craft Cost beside it, `{components.level-toggle}`, `{components.threshold-control}`, `{components.filter-button}` and `{components.sync-button}`. The bar never grows a second line. Problems speak through the sync button |
+| `{components.header-bar}` | Always visible, sticky | Two rows and no title. The first row holds the league alone. The second row holds the controls, on the right: `{components.recipe-toggle}` with Craft Cost beside it, `{components.level-toggle}`, `{components.threshold-control}`, `{components.filter-button}` and `{components.sync-button}`. No control wraps. Problems speak through the sync button |
 | `{components.sync-report-panel}` | Interaction 5 | The Sync Report, the attribution facts and any absence lines (FR-24, FR-25, FR-4, FR-18). Content: Epistemics, *The sync report* |
-| `{components.list-statement}` | States 23, 25 and 35 | One plain declarative above the column header |
-| `{components.column-header}` + twenty `{components.ranked-row}` | Always visible | The product. Crafted rows name an **Item Class**, and Raw Base rows name a **Base Type**, in one list (FR-3). UJ-1, UJ-2, UJ-4 |
+| `{components.list-statement}` | States 23, 25, 35 and 50 | One plain declarative above the column header |
+| `{components.column-header}` + twenty `{components.ranked-row}` | Always visible | The product. Crafted rows name an **Item Class**, and Raw Base rows name a **Base Type**, in one list (FR-3). The name column's label is the unit control (Interaction 10). UJ-1, UJ-2, UJ-4 |
 | `{components.expansion-panel}` | Interaction 2 | Every Tracked Entry on that Item Class, or the one entry that a Raw Base names. UJ-3, UJ-5 |
 | `{components.show-more}` (list) | Below row 20, past 20 rows only | The remainder of the ranked list (FR-5; Interaction 4) |
 | `{components.unrankable-appendix}` | Foot, above the footer | **Item Classes** kept out of the ordering, with their reason and count (FR-4). Every row is an Item Class. A Raw Base needs no Eligible Pool and ranks regardless |
@@ -124,7 +124,7 @@ game's rarity colour: `{colors.rarity-magic}` for a crafted Item Class and
 `{colors.rarity-normal}` for a Raw Base, as the trade site prints magic and normal
 items. Second, for a reader who cannot see colour, a Raw Base row prints the
 sell-as-is line where a crafted row prints its Best combinations.
-`{components.column-header}` names both units (Copy Deck).
+`{components.column-header}` names both units, and its unit control shows one of them alone (Interaction 10).
 
 **The appendix stays at the foot**. FR-4 leaves its prominence to UX.
 **The page never switches layout on a data measurement.** It has one arrangement in
@@ -140,7 +140,14 @@ coverage fraction with its denominator is one click down, in the sync report.
   Raw Base renders under every recipe (AD-17). A Raw Base under the Payout
   Threshold leaves the ranking. It is absent from the top 20 and from the grown
   list.
-- **Emphasis.** Ranks 1–5 are emphasised, and the rest are plain. Emphasis depends on rank position only, never on branch. Under state 35
+- **Unit.** The unit control (Interaction 10) shows every row, the crafted rows
+  alone or the Raw Base rows alone. It never re-ranks. A row keeps the rank
+  numeral and the emphasis it has in the whole list, so the gaps in a narrowed
+  list show where the other unit sits. FR-5's bound applies to the rows shown:
+  the top 20 of the narrowed list, then the list affordance, whose N counts the
+  narrowed list. The Unrankable appendix and the Pick-up Filter download ignore
+  the control (FR-35).
+- **Emphasis.** Ranks 1–5 are emphasised, and the rest are plain. Emphasis depends on rank position in the whole list only, never on branch or on the unit control. Under state 35
   it runs per branch.
 - **The EV cell** reads, left to right: ≈ when it applies (Epistemics,
   *Estimated odds*), the figure, then the mark slot. The mark slot holds the row's
@@ -362,15 +369,10 @@ Truncation is legitimate only where the text has somewhere to go.
 - **Nothing in an expansion line is cut.** There is no ellipsis, and no tooltip
   stands in for text that did not fit. The trust cell is wide enough for the
   longest reason to clear the ↗.
-- **The header title may end in an ellipsis, the target monitor included.** It is
-  the first exception to the rule above. The title is fixed text, so nothing is
-  lost. **The league eyebrow stays whole at the target monitor and wider**, because
-  it is the one signal that the page reads last league (UJ-6). To keep it whole,
-  the threshold slider gives up width after the title does, down to its floor; the
-  typed figure still sets any value. Only on a narrower frame, with the slider at
-  its floor, may the eyebrow end in an ellipsis: the second exception. No header
-  control is ever cut. DESIGN.md, *The header's width budget*, orders the steps and
-  measures the bar.
+- **The header cuts nothing.** The league has a row of its own, so it stays
+  whole, because it is the one signal that the page reads last league (UJ-6). Only
+  a league name wider than the whole frame could end in an ellipsis. No header
+  control is ever cut. DESIGN.md, *The header's width budget*, measures the bar.
 - **Never cut:** a trust mark, ≈, the EV figure and a column-header label.
 Each mark *is* its non-colour cue. A long name yields before the EV
   cell does.
@@ -416,8 +418,8 @@ Tracked List edit date says whether it came from a commit (Copy Deck).
 | `Read-only. Curation lives in data/tracked.json.` | "Editing is disabled" |
 
 **`worth` carries the threshold's meaning only**. It
-appears in the title, in the threshold label, and in the EV tooltip's count of
-outcomes worth at least the threshold. No copy says that a figure *is worth* an
+appears in the threshold label, in the filter modal's lead, and in the EV
+tooltip's count of outcomes worth at least the threshold. No copy says that a figure *is worth* an
 amount or *sells for* it.
 
 **FR-13's asking-price framing prints twice**: as the
@@ -452,8 +454,7 @@ Braces in this document always mean a DESIGN.md token, never a placeholder.
 
 | Place | String |
 |---|---|
-| Header eyebrow | `<league>` alone, e.g. `Forbidden Rites`. A control never sits in the eyebrow |
-| Header title | `Worth picking up` |
+| Header league row | `<league>` alone, e.g. `Forbidden Rites`. A control never sits in the league row. The header has no title |
 | Recipe | `Orbs` · the option word (`greater`, `perfect`, `regular`). One recipe published: `Orbs` · its word, as plain text (state 42). None published: nothing (state 43) |
 | Craft Cost | `N.NN div / craft`; uncostable: `no figure yet` (state 35) |
 | Item level | `ilvl` · the segments `79` and `82` |
@@ -461,7 +462,8 @@ Braces in this document always mean a DESIGN.md token, never a placeholder.
 | Sync button, healthy | `Synced <age> ▾` |
 | Sync button, sync time unknown | `Not synced yet ▾` |
 | Sync button, a problem holds | `✕ N problems ▾` (`✕ 1 problem ▾`) or `◐ N problems ▾` (`◐ 1 problem ▾`), in place of the age (Epistemics, *Loud when wrong*) |
-| Column headers | `#` · `Item class / base` · `EV (Divine)` · `Best combinations` |
+| Column headers | `#` · the unit control · `EV (Divine)` · `Best combinations` |
+| Unit control | The segments `All` · `Item classes` · `Bases`, with no label before them. No word of the control says `filter`: the header's `Filter ▾` already names the Pick-up Filter |
 | EV tooltip | ¶1 `Expected value per craft.` `What one craft on this item class returns on average, in Divine. It counts only outcomes worth at least <threshold> div and subtracts the <craft cost> div craft cost.` ¶2 `For a base you sell as is, it is that base's asking price. Every price is a live asking price, not a sale.` ¶3 `≈ some roll odds are estimated · ◐ unreliable price · ○ no price yet · ✕ broken. Hover a mark for the reason.` |
 | EV tooltip, recipe uncostable | ¶1's last sentence ends at `<threshold> div.` and is followed by `Craft cost is unknown for this recipe, so crafted rows have no figure yet.` ¶2 and ¶3 are unchanged |
 | EV tooltip, no recipe published | ¶1's last sentence ends at `<threshold> div.` and is followed by `No recipe is published, so crafted rows have no figure yet.` ¶2 and ¶3 are unchanged |
@@ -477,6 +479,7 @@ Braces in this document always mean a DESIGN.md token, never a placeholder.
 | List statement, state 23 | `In canonical order, not ranked: no tracked unit has a price from <league> yet.` (without `yet` when every listed row is broken) |
 | List statement, state 25 | `Nothing clears your Payout Threshold of N.NN div.` |
 | List statement, state 35 | `The <recipe> orbs have no Craft Cost figure yet: Item Classes and Raw Bases are ordered apart, not ranked against each other.` |
+| List statement, state 50 | `Bases`: `No base clears your Payout Threshold of N.NN div at ilvl <level>.` `Item classes`: `No item class is on the list. The appendix below names any kept out of the ranking.` |
 
 ### Pick-up Filter
 
@@ -580,8 +583,8 @@ that this table names. DESIGN.md, Components, owns its look under the same name.
 | `{components.filter-modal}` | Over the page, when open | Interaction 9; states 44–47; *What survives a reload*; Copy Deck, *Pick-up Filter* |
 | `{components.sync-button}` | Header bar, right end | Epistemics, *Loud when wrong*; states 30 and 31; Interaction 5 |
 | `{components.sync-report-panel}` | Under the header, when open | Epistemics, *The sync report*; Interaction 5; state 32 |
-| `{components.list-statement}` | Above the column header | States 23, 25 and 35; Copy Deck. Not interactive |
-| `{components.column-header}` | Above the list | Information Architecture, *The ranked list*; Copy Deck. Static and not sortable |
+| `{components.list-statement}` | Above the column header | States 23, 25, 35 and 50; Copy Deck. Not interactive |
+| `{components.column-header}` | Above the list | Information Architecture, *The ranked list*; Interaction 10; state 50; Copy Deck. Not sortable. Its one control is the unit control |
 | `{components.ev-tooltip}` | Hover on the EV header | Interaction 8; Copy Deck |
 | `{components.ranked-row}` | Ranked list | Information Architecture, *The ranked list*; Interaction 2; states 17, 18, 21, 40 and 41 |
 | `{components.trust-mark}` | Ranked rows and expansion lines | Epistemics, *Price trust* |
@@ -882,7 +885,7 @@ number.
 | 19 | Retired | — | The global estimated-odds banner, its dismiss control and its copy are retired. ≈ is per row only (state 12) |
 | 20 | Below-threshold entry | Expansion line | **Dimmed**, with `below threshold` in the trust cell and no mark. Shown, never hidden (FR-8). **It prints only `below threshold`**, even when its price is also unreliable |
 | 21 | Item Class whose priced Combinations all fall below the threshold | Ranked row | Chase cells empty. Its EV is negative by its Craft Cost and prints at 2 decimal places, **dimmed**, or `< 0.00` when it rounds to zero (*Money*). A jewel subtracts no Craft Cost, so its EV is `0.00`, dimmed the same way. It is a known figure and bad news, not missing news. Thus it is never `—` and never a phrase. It is **ranked, not Unrankable** (FR-1) |
-| 22 | Cold load / skeleton | Whole page | `{components.header-bar}`, the column header with its final labels, and twenty skeleton rows paint at once in the final layout. The eyebrow stays blank until the league is known, and holds a budget width meanwhile. The page never jumps, with one exception: at ready, on a frame short of width, a league name narrower or wider than the budget may shift the threshold slider's width once, and the header controls before it move by the difference. That small shift is accepted (DESIGN.md, *The header's width budget*). `[ASSUMPTION]` Every artifact resolves in a **single transition**, never row by row |
+| 22 | Cold load / skeleton | Whole page | `{components.header-bar}`, the column header with its final labels, and twenty skeleton rows paint at once in the final layout. The league row stays blank until the league is known and keeps its height meanwhile. The unit control paints at `All`. The page never jumps. `[ASSUMPTION]` Every artifact resolves in a **single transition**, never row by row |
 | 23 | Honest empty: league reset | Whole list | Every tracked unit, every Item Class and every Raw Base, renders in **canonical order**. The list refills over one full refresh: about a day and a half with the session cookie, longer without it (PRD UJ-6). `[ASSUMPTION]` Rank numerals are **suppressed**, and the list statement says that the order is canonical (Copy Deck). Every row reads ○ pending, or ✕ broken for a broken entry, and every EV cell reads `—`. After a pure reset, the pending reason is `price from last league`. After a mixed reset, some rows carry a new-league reason such as `no listings found`. Each expansion keeps its entries' own reasons. The statement drops `yet` when every listed row is broken, and keeps it while one row is pending. It names no cause, because the sync button's count already carries broken entries |
 | 24 | Partially refreshed dataset | Whole list | Renders normally. Per-row price trust makes that honest. No global "stale" treatment |
 | 25 | Nothing clears the threshold | Whole list | **The one state the player typed**. Every crafted Item Class with a priced Combination is still ranked, at minus its Craft Cost (FR-1), and dimmed (state 21). A jewel ranks at `0.00`, above the negative figures. One with none trails unnumbered (state 18). Raw Bases under the threshold leave the ranking. **Rank numerals stay.** The order is computed and the figures tie, so AD-17's declared tiebreak orders them. Thus the order is identical across loads. A plain list statement names the live threshold at 2 decimal places. It states the condition with no instruction, because the remedy is on screen in the header. It is not a missing figure, so it is not a phrase in any cell |
@@ -893,9 +896,9 @@ number.
 | 30 | Sync button at rest, healthy | `{components.sync-button}` | `Synced <age> ▾` and nothing else: no dot, no colour, no count. This is the state on most loads |
 | 31 | Sync button, a problem holds | `{components.sync-button}` | The count in place of the age (*Loud when wrong*; Copy Deck). Attribution never raises it |
 | 32 | Sync report open | `{components.sync-report-panel}` | Interaction 5 opens it. Its content follows *The sync report*. It caps its height and scrolls inside past the cap (DESIGN.md) |
-| 33 | Ranked list grown past 20 | Ranked list | Interaction 4 grows it. The list holds every ranked unit. Ranks 21+ are plain. The appendix and footer stay below. A click caused the growth, so it may scroll the page |
+| 33 | Ranked list grown past 20 | Ranked list | Interaction 4 grows it. The list holds every row that the unit control shows. Ranks 21+ are plain. The appendix and footer stay below. A click caused the growth, so it may scroll the page |
 | 34 | Craft Recipe switched | Whole list + `{components.recipe-toggle}` | Interaction 1a. A row's ≈ swaps silently when the new pair differs |
-| 35 | Active recipe uncostable | `{components.recipe-toggle}` + ranked list | A recipe that names a currency with no current rate is **uncostable**. It is never costed at zero (FR-26, AD-20). Craft Cost reads `no figure yet`. **Every row stays**, and no class becomes Unrankable. **Each branch keeps its own order, and no rank numeral spans the two.** Rank numerals are suppressed, and the top-five emphasis runs **per branch**. A list statement names the active recipe. It says that the two branches are not comparable while the state holds. Every crafted row reads ○ with EV `—` (*Price trust*). **FR-5's bound applies per branch**: up to 20 rows of each, with one list affordance under each. Thus the resting page can hold 40 rows and scroll. **The branch boundary has no chrome of its own**: the raw branch's list affordance ends it, and the crafted branch follows. The rank cell stays reserved and blank (spec-4-6, Decision 2) |
+| 35 | Active recipe uncostable | `{components.recipe-toggle}` + ranked list | A recipe that names a currency with no current rate is **uncostable**. It is never costed at zero (FR-26, AD-20). Craft Cost reads `no figure yet`. **Every row stays**, and no class becomes Unrankable. **Each branch keeps its own order, and no rank numeral spans the two.** Rank numerals are suppressed, and the top-five emphasis runs **per branch**. A list statement names the active recipe. It says that the two branches are not comparable while the state holds. Every crafted row reads ○ with EV `—` (*Price trust*). **FR-5's bound applies per branch**: up to 20 rows of each, with one list affordance under each. Thus the resting page can hold 40 rows and scroll. **The branch boundary has no chrome of its own**: the raw branch's list affordance ends it, and the crafted branch follows. The rank cell stays reserved and blank (spec-4-6, Decision 2). **The unit control still works**: `Item classes` or `Bases` shows that branch alone, in its own order, with its own list affordance, under the same list statement (Interaction 10) |
 | 36 | Retired | — | The recipe-scoped Unrankable is retired (FR-26). An entry that the active recipe cannot reach is a not-counted line (Information Architecture, *The expansion*) |
 | 37 | Unrankable appendix with no rows | `{components.unrankable-appendix}` | No recipe published (state 43), or `recipes.json` absent. The appendix keeps its place and shows its title alone, `Appendix: Unrankable — 0 Item Classes`, with a neutral count. **It does not say why it is empty.** It never prints `class absent from weights file` while a weights envelope is loaded |
 | 38 | A tolerable file absent | `{components.sync-report-panel}` | One plain `Not published` line per absent file in the Built from column, with no mark and no colour. **Not a counted problem.** The line gives the reason once. Nothing else on the page repeats it: not the appendix (state 37) and not the `unknown` fields. An absent `weights.json` also turns the *Weights File* fields to `unknown`. An absent `recipes.json` also gives state 43 |
@@ -910,12 +913,13 @@ number.
 | 47 | Filter with nothing to name | `{components.filter-modal}` | No base qualifies, for example under state 23 or 25. The file holds only the `Import` line. The download stays enabled, and one line above it says so (Copy Deck). Its line replaces state 46's line when both hold |
 | 48 | Crafting Item Level switched | Whole list + `{components.level-toggle}` | Interaction 1b. A row's ≈ swaps silently when the new pair differs. **The level is a cap** (FR-38): a Raw Base row, a crafted row, an Unrankable row and an expansion line whose Item Level Floor is above the level leave the page silently, with no count and no note, and come back when the level rises to the floor. A base tracked at several floors keeps its rows at or below the level. Group counts and `+ N more` count only what remains; a group left empty is not shown, as when it has no row. In each open panel, the lines the active recipe stops or starts reaching move into or out of `+ N not counted`. A crafted Item Class whose lines at or below the level are all not counted reads as one with no priced Combination (FR-38): a pending row that trails as state 18 states, with the reason `nothing rolls at ilvl <level>` in place of `no prices yet` (*Price trust*). Its panel holds only `+ N not counted` |
 | 49 | Not-counted entry | Inside the expansion, behind `+ N not counted` | Collapsed by default (Interaction 3a). When opened: the Combination and its tiers **dimmed**, not struck through, because nothing was decided against it. Price `—`, because it adds nothing to EV at this level. The trust cell holds its reason alone, with no mark (Copy Deck). One line, no second line. No trade link, as on a pruned line |
+| 50 | A unit with no row | `{components.list-statement}` + ranked list | The unit control shows a unit of which the list holds no row, ranked or trailing: `Bases` while no Raw Base is on the list, or `Item classes` while no Item Class is. One list statement says so (Copy Deck), and no row and no list affordance follow. It is never an empty table: the column header stays, with the control, so `All` is one click away. While it holds, its statement replaces any other list statement, because the other statement speaks of rows that are not shown |
 
 ## Interaction Primitives
 
 Mouse only, with three keyboard exceptions: typing in the threshold figure, typing
 in the filter's file-name field, and Esc, which closes the filter modal as Mantine
-ships it. Interactions 1–7 and 9 are clicks or a drag. Interaction 6 is the only
+ships it. Interactions 1–7, 9 and 10 are clicks or a drag. Interaction 6 is the only
 one that leaves the page, and Interaction 9 is the only one that downloads. Interaction 8 is the one hover.
 The numbers are stable identifiers.
 
@@ -975,9 +979,13 @@ The numbers are stable identifiers.
 
 4. **Read the remainder of the list.** The list affordance below row 20 is
    `+ Read the remaining N rows` / `− Show only the top 20`. It names no unit,
-   because the remainder holds both units. It is reversible. It grows the list in
-   place to the full ranked length, and a second click restores the top 20
-   exactly. `core` ranks the full Tracked List and the page truncates. Thus the
+   because under `All` the remainder holds both units. It is reversible. It grows
+   the list in place to the full length of the rows shown, and a second click
+   restores the top 20 exactly. N counts the rows that the unit control shows.
+   **The grown state is shared across the unit control's values**: a change of
+   unit neither grows nor shortens the list, and a narrowed list of 20 rows or
+   fewer shows no affordance while it keeps the state for the next value. A reload
+   resets it. `core` ranks the full Tracked List and the page truncates. Thus the
    threshold, the recipe and the item level reorder across everything (FR-5). A list of 20 rows or
    fewer shows them all, with no affordance, and the appendix follows the last row,
    as a short panel does (state 39).
@@ -1042,6 +1050,18 @@ Click again to close.
    - Moving a dial after a download marks nothing as out of date. The next
      download uses the new ranking.
 
+10. **Show one unit.** The name column's label in `{components.column-header}`
+   is the unit control: `All` · `Item classes` · `Bases` (Copy Deck). Click the
+   inactive segment. The active segment is not a target. `All` is the default and
+   opens no menu. The list narrows in place, at once, with no network and no
+   re-rank (Information Architecture, *The ranked list*): the rank numerals stay
+   those of the whole list, and FR-5's bound counts the rows shown. **Open panels
+   stay open**: a panel whose row the control hides is hidden with its row, and
+   shows again, still open, when the row returns. The grown state survives the
+   change (Interaction 4). The Pick-up Filter download and the Unrankable appendix
+   ignore the control. A unit with no row on the list gives state 50. Under
+   state 35 the control shows one branch alone.
+
 **One interaction vocabulary: four looks, plus the ranked row**. A look means one thing everywhere, so the player learns it once.
 DESIGN.md specifies each look.
 
@@ -1050,7 +1070,7 @@ DESIGN.md specifies each look.
 | Dotted underline + help cursor | Hover for an explanation | `EV (Divine)`. A row's trust mark takes the help cursor alone |
 | Accent ▾ + outline on hover | Click to open | `{components.sync-button}`, `{components.filter-button}` |
 | Accent text | Show more, or act | `{components.show-more}` in all its uses, and the filter modal's download and copy actions. ↗ turns accent on hover |
-| Accent-filled control | A setting | `{components.recipe-toggle}`, `{components.level-toggle}`, `{components.threshold-control}` |
+| Accent-filled control | A setting | `{components.recipe-toggle}`, `{components.level-toggle}`, `{components.threshold-control}`, the unit control in `{components.column-header}` |
 | Row hover highlight + open-row bar | A ranked row opens on click | `{components.ranked-row}` |
 
 **Hover and persistent states.** Nothing lifts, glows or bounces. DESIGN.md owns
@@ -1067,14 +1087,14 @@ the tones.
 | `{components.filter-modal}` download action | Cursor pointer, while enabled | Disabled under states 44 and 45 |
 | `{components.filter-modal}` field | The field invites typing | While editing, the field shows its editing look |
 | `{components.filter-modal}` copy action | Cursor pointer | Copy Deck, *Pick-up Filter* |
-| `{components.recipe-toggle}` and `{components.level-toggle}`, inactive segment | Cursor pointer | The active segment is not a target |
+| `{components.recipe-toggle}`, `{components.level-toggle}` and the unit control, inactive segment | Cursor pointer | The active segment is not a target |
 | `{components.threshold-control}` | The figure invites typing. The thumb invites a drag | While editing, the figure shows its editing look |
 | `{components.show-more}` | Cursor pointer | — |
 | `{components.trade-link}` | Turns accent, with cursor pointer. Nothing else in the line responds | — |
 | `{components.expansion-line}`, appendix rows, panel contents | **No hover state.** They are not interactive | — |
 
 **Pointer-down**. A pressed `{components.ranked-row}`,
-`{components.sync-button}`, `{components.filter-button}`, or inactive `{components.recipe-toggle}` or `{components.level-toggle}` segment shows
+`{components.sync-button}`, `{components.filter-button}`, or inactive `{components.recipe-toggle}`, `{components.level-toggle}` or unit-control segment shows
 its pressed look until release (DESIGN.md). Text-only targets
 (`{components.show-more}`, `{components.trade-link}`) and the slider have no
 pressed state. Any colour change is instantaneous or at most a fast linear step.
@@ -1083,9 +1103,13 @@ pressed state. Any colour change is instantaneous or at most a fast linear step.
 Recipe, the Crafting Item Level and the Base Filter's file name** persist, in the
 viewer's own browser storage (FR-7, AD-15). The file name saves on each edit that leaves a
 usable name (not state 44 or 45). Everything else resets. The filter modal, open panels, the lines revealed and the pruned and not-counted lines shown inside
-them, the grown list and the sync report all start closed. The test: a value that
-the player deliberately sets persists, and a value that records how far the player
-read does not. The recipe is a deliberate setting, like the threshold.
+them, the grown list and the sync report all start closed, and the unit control
+starts at `All`. The test: **a control in the header bar is a setting and
+persists; a control inside the list is reading state and resets on reload.** A
+setting is a value the player deliberately sets, and the ranking depends on it.
+Reading state records how far and in what the player read. The recipe is a
+setting, like the threshold. The unit control sits in the list and changes no
+figure, so it is reading state.
 FR-7 hands that decision to this document by name. **If a saved recipe is no
 longer published, the page silently uses the first published recipe**.
 **A first visit shows the recipe whose option word is `perfect`** when one is
@@ -1369,9 +1393,9 @@ AD-3). The player does this a handful of times a league.
    league's numbers as this league's.
 
 Failure path: the player opens the page before they edit the active
-league in `data/config.json`. The header eyebrow still names last league (Copy
-Deck), and the ranking is last league's. The eyebrow is the signal, and step 1 is
-the fix.
+league in `data/config.json`. The header's league row still names last league
+(Copy Deck), and the ranking is last league's. The league row is the signal, and
+step 1 is the fix.
 
 ### UJ-7 — The filter refresh
 
@@ -1406,10 +1430,11 @@ download again.
   with numbered steps, a climax beat and a failure path. UJ-5's
   partial support and UJ-6's honest-empty landing are stated as such. The
   protagonist is "the player" by override.
-- **State coverage: 51 numbered rows, 49 live.** States 1–49 plus 12a and 15a.
+- **State coverage: 52 numbered rows, 50 live.** States 1–50 plus 12a and 15a.
   States 19 and 36 are retired. States 42 and 43 cover one published recipe
   and none. States 44–47 cover the filter modal. State 48 covers a switch of the
-  Crafting Item Level, and state 49 a not-counted line.
+  Crafting Item Level, state 49 a not-counted line, and state 50 a unit with no
+  row.
 - **Component coverage.** Every component in DESIGN.md's token sheet has a row in
   the Component Patterns index under the same name: header-bar, recipe-toggle,
   level-toggle, threshold-control, filter-button, filter-modal, sync-button, sync-report-panel, list-statement, column-header,

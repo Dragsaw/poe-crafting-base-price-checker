@@ -6,7 +6,7 @@ description: >-
   The game's rarity colours say what each row is, bronze marks what the player
   can operate, and every other colour appears only when a price needs attention.
 status: final
-revision: 26
+revision: 27
 created: 2026-09-13
 updated: 2026-11-30
 sources:
@@ -50,7 +50,7 @@ typography:
   stack-mono:
     fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, "Cascadia Mono", monospace'
 
-  # header bar
+  # header bar (the league row) and the failure screen
   title:
     fontFamily: '{typography.stack-sans.fontFamily}'
     fontSize: 18px
@@ -155,7 +155,7 @@ spacing:
   content-max: '1120px'          # the frame's max width, gutters included
   content-min: '1000px'          # the frame's min width; narrower viewports scroll sideways
   gutter: '24px'                 # left and right of the frame
-  header-height: '64px'          # sticky
+  header-height: '80px'          # sticky; the league row over the controls row
   row-height: '38px'
   line-height-expansion: '32px'
   col-rank: '32px'
@@ -174,10 +174,8 @@ components:
     position: 'sticky at the top of the viewport, above the list'
     background: '{colors.ground}'
     borderBottom: '1px solid {colors.line-strong}'
-    layout: 'one flex row, items centred, 22px between groups, no control wraps: brand block · {components.recipe-toggle} · {components.level-toggle} · {components.threshold-control} · {components.filter-button} · {components.sync-button}. Short of width, three things give way in order: 1. the title cuts with an ellipsis, down to the eyebrow''s width; 2. the threshold slider shrinks from 75px, only as far as the full eyebrow needs, to its 24px floor; 3. then the eyebrow cuts with an ellipsis. No other control shrinks. The header''s width budget measures each step'
-    eyebrow: '{typography.eyebrow}, uppercase, {colors.text-secondary}. Never the accent'
-    title: '{typography.title} in {colors.text}'
-    brandLineHeight: '1.15, eyebrow above title'
+    layout: 'two rows, centred as a block in the bar height, 8px apart. Row 1: the league alone, left-aligned. Row 2: the controls, one flex row, items centred, right-aligned, 22px between groups, no control wraps: {components.recipe-toggle} · {components.level-toggle} · {components.threshold-control} · {components.filter-button} · {components.sync-button}. No title. The controls row fits whole from {spacing.content-min} up, so nothing gives way; the header''s width budget measures it'
+    league: '{typography.eyebrow}, uppercase, {colors.text-secondary}. Never the accent. A blank league keeps the row''s height'
   recipe-toggle:
     label: '{typography.label} in {colors.text-secondary}, 10px before the toggle'
     frame: '{colors.surface} fill, 1px solid {colors.line-strong}, radius {rounded.control}, 2px padding'
@@ -203,7 +201,7 @@ components:
     unit: '{typography.label} in {colors.text-secondary}, inside the box after the figure, outside the editable region'
     figureHover: 'border goes to {colors.accent}; cursor text'
     figureEditing: 'border {colors.accent}, caret {colors.text}, selection {colors.accent-soft}'
-    slider: '75px track, 4px tall, {colors.line-strong}, 2px radius; the filled part {colors.accent}; cursor pointer on the track. The track shrinks to a 24px floor when the header is short of width (header-bar.layout)'
+    slider: '75px track, 4px tall, {colors.line-strong}, 2px radius; the filled part {colors.accent}; cursor pointer on the track. The track shrinks to a 24px floor only if the controls row runs short of width, which no frame from {spacing.content-min} up does'
     sliderThumb: '12px circle in {colors.accent} with a 3px {colors.ground} ring; cursor grab, grabbing while dragged'
     sliderEndpoints: 'none drawn'
   sync-button:
@@ -259,6 +257,7 @@ components:
     borderBottom: '1px solid {colors.line-strong}'
     layout: 'the same grid as {components.ranked-row}'
     rankLabel: 'right-aligned'
+    unitControl: 'the name column''s label: the recipe toggle''s frame, {colors.surface} fill, 1px solid {colors.line-strong}, radius {rounded.control}, 2px padding, in {typography.column-header}, uppercase. Segment padding 2px 8px, radius {rounded.segment}; inactive weight 500 in {colors.text-secondary}, cursor pointer; active weight 650, {colors.accent-soft} fill, {colors.accent} text, cursor default. Hover and pressed as the recipe toggle''s segments. About 190px wide inside the 220px {spacing.col-name}'
     evLabel: 'right-aligned, padding-right {spacing.mark-slot}; {colors.text-secondary} with a 1px dotted {colors.text-tertiary} underline and cursor help; it anchors {components.ev-tooltip}'
     neverEllipsises: 'true'
   ev-tooltip:
@@ -445,7 +444,7 @@ in a ranked row one step quieter than the name beside it, so the name leads.
 
 **Interactive: one accent.** `{colors.accent}` marks what the player can operate.
 **It marks controls only**. It never marks a state of the data or a
-label. For this reason the league eyebrow is `{colors.text-secondary}`.
+label. For this reason the league row is `{colors.text-secondary}`.
 
 **Attention: three colours, each always with a mark.**
 
@@ -503,13 +502,13 @@ each of those weights. The page sets no italic.
 
 | Role | Use |
 |---|---|
-| `{typography.title}` | header title, failure-screen title |
-| `{typography.eyebrow}` | the league name, failure-screen eyebrow |
+| `{typography.title}` | failure-screen title |
+| `{typography.eyebrow}` | the league row, failure-screen eyebrow |
 | `{typography.control}` | recipe and level segments, a single recipe's word |
 | `{typography.control-figure}` | threshold figure |
 | `{typography.craft-cost}` | Craft Cost beside the recipe |
 | `{typography.label}` | control labels, the sync button, the threshold unit, the list statement |
-| `{typography.column-header}` | column headers, sync-report headings |
+| `{typography.column-header}` | column headers and the unit control, sync-report headings |
 | `{typography.row-name}` | Item Class and Base Type names, the appendix title |
 | `{typography.row-figure}` | EV |
 | `{typography.row-rank}` | rank numerals |
@@ -634,63 +633,42 @@ where EXPERIENCE.md, *What may be cut*, allows it.
   combination cell at `{spacing.content-min}` (about 464px).
 - The longest reason (EXPERIENCE.md, *Price trust*) against
   `{spacing.expansion-trust-cell}`.
-- The header bar against its width budget, below: the controls, the slider's
-  width and the league eyebrow, at the target and at `{spacing.content-min}`.
+- The header's controls row against its width budget, below, at the target and
+  at `{spacing.content-min}`.
+- The unit control against `{spacing.col-name}`, uppercase in Inter.
 - Each mark's drawing against its line: ◐ and ○ at one diameter.
 
-**The header's width budget**. No control wraps. When the bar is short of
-width, three things give way, in this order:
+**The header's width budget**. No control wraps, and the header has no title. The
+league has the first row to itself, so it never shares width with a control. The
+controls row holds the controls alone, right-aligned. Measured in Inter in the
+browser, with two recipes, `ilvl 79 82`, `Items worth ≥`, a 75px slider,
+`{components.filter-button}` and the sync button's 134px slot, gaps included:
 
-1. **The title** cuts with an ellipsis, until the brand block is as narrow as the
-   full eyebrow.
-2. **The threshold slider** shrinks from 75px, only as far as the full eyebrow
-   needs, down to a **24px floor**. 24px is the smallest pointer target the page
-   already has (the trade-link cell). The 18px thumb, ring included, still sits
-   inside it. The slider is a coarse sweep at that width; the typed figure stays
-   the exact input (EXPERIENCE.md, Interaction 1).
-3. **The eyebrow** cuts with an ellipsis, once the slider is at its floor.
+| Craft Cost slot | Controls row |
+|---|---|
+| `no figure yet` | 899.7px |
+| `0.25 div / craft` | 913.0px |
+| `10.00 div / craft` | 921.5px |
+| `< 0.01 div / craft`, the widest form | 924.9px |
 
-No other control shrinks. The eyebrow stays whole at the target frame and on any
-wider frame, for a league name as wide as `Forbidden Rites` (about 111px in Inter). The figures without the
-level toggle come from the browser, with `Orbs`, `Items worth ≥`, a 75px slider
-and `{components.filter-button}` (64.4px, plus its gap). The level toggle with
-`ilvl` and its gap adds about 121px, measured in the system-ui fallback. They are
-the controls alone, gaps included, without the brand block:
+The build's reserved slot widths, which hold each slot at its widest content
+while the page loads (state 22), sum to 929px with the gaps.
 
-| Craft Cost slot | Controls, without the level toggle | Controls, with it |
-|---|---|---|
-| `no figure yet` | 795.6px | about 917px |
-| `0.42 div / craft` | 809.0px | about 930px |
-| `10.00 div / craft` | 817.4px | about 938px |
-| `< 0.01 div / craft`, the widest form | 820.9px | about 942px |
+| Frame (inside the gutters) | What gives way |
+|---|---|
+| target, 1063px (1015px) | nothing: the slider stays 75px |
+| `{spacing.content-min}`, 1000px (952px) | nothing: the slider stays 75px |
 
-`[ASSUMPTION — re-measure the whole bar in Inter at build]` The target frame
-leaves 1015px inside the gutters, so `Worth picking up` cuts on the target
-monitor too. What the slider gives, with a 111px eyebrow:
-
-| Frame (inside the gutters) | Controls as measured in Inter (913px) | Reserved slot widths of the build (951px with the gaps) |
-|---|---|---|
-| target, 1063px (1015px) | slider about 44px, eyebrow whole | slider about 28px, eyebrow whole |
-| `{spacing.content-min}`, 1000px (952px) | slider at 24px, eyebrow cut to about 68px | slider at 24px, eyebrow cut to about 52px |
-
-The reserved widths hold each slot at its widest content (state 22), so they
-are the binding column. The eyebrow stays whole down to a frame of about 1059px.
-Report an overrun if the eyebrow cuts at the target.
-
-**The cold load reserves a budget eyebrow.** Until the league is known, the blank
-eyebrow holds the width of `Forbidden Rites` (about 111px in Inter), so the
-slider takes the width it will have for that league. At ready the real league
-name takes its own width. A league of that width moves nothing. A narrower or
-wider league, on a frame short of width, changes the slider's width once, and the
-controls before the slider move by the difference. The slider stays between its
-24px floor and 75px, so the move is at most 51px. That small shift at ready is
-accepted (EXPERIENCE.md, state 22).
+The slider's 24px floor stays as a guard: should the controls row ever run short,
+the slider alone shrinks, and no other control does. 24px is the smallest pointer
+target the page already has (the trade-link cell), and the typed figure stays the
+exact input (EXPERIENCE.md, Interaction 1). Report an overrun if the slider
+shrinks at either frame.
 
 The sync button keeps one 134px slot across its age and problem forms, so the
-Craft Cost slot is the only text that moves the controls. A wider cost takes its
-width from the title, then from the slider, in the order above. The sync button's slot must hold its widest form, but `Synced 365d ago ▾` measures
-136.1px, 2.1px over the 134px slot `[OPEN]`.
-Re-measure the bar at build against these forms.
+Craft Cost slot is the only text that moves the controls. The sync button's slot
+must hold its widest form, but `Synced 365d ago ▾` measures 136.1px, 2.1px over
+the 134px slot `[OPEN]`. Re-measure the bar at build against these forms.
 
 **The expansion-line grid** gives the longest reason room to clear the trade link.
 At `{spacing.content-min}` the combination cell is about 464px.
@@ -754,8 +732,9 @@ The YAML specifies the looks on these parts:
   outline on hover
 - the download and copy actions of `{components.filter-modal}`: accent text
 - `{components.show-more}`: accent text
-- the active segment of `{components.recipe-toggle}` and of
-  `{components.level-toggle}`, and the slider of
+- the active segment of `{components.recipe-toggle}`, of
+  `{components.level-toggle}` and of the unit control in
+  `{components.column-header}`, and the slider of
   `{components.threshold-control}`: accent fill
 - `{components.ranked-row}`: hover tone, then the open-row bar
 
@@ -763,10 +742,12 @@ A mark takes the help cursor alone, with no underline under it.
 
 ### Header bar
 
-The brand block takes the free space and pushes the controls right. No control
-wraps. The title gives way first, with an ellipsis, the target frame included.
-Then the threshold slider shrinks to its floor, and only then does the eyebrow
-cut (Layout & Spacing, *The header's width budget*). Attribution and the sync time are not in the bar. They are in the sync
+The league sits on a row of its own, above the controls, in the small uppercase
+eyebrow role. It is the page's one identifying text, and the bar needs no title
+for its one reader. The row keeps its height while the league is unknown, so
+nothing moves at ready. The controls row takes the bar's full width and pushes
+the controls right. No control wraps (Layout & Spacing, *The header's width
+budget*). Attribution and the sync time are not in the bar. They are in the sync
 report.
 
 ### Recipe toggle
@@ -820,6 +801,12 @@ take the rough mark, not the broken one. They are unreliable, not broken.
 
 The EV label has `{spacing.mark-slot}` of padding on its right, so it sits over the
 figures and not over the marks.
+
+The name column's label is the unit control. It takes the recipe toggle's look,
+because it is the same kind of control: an accent fill means a setting, and its
+state shows at rest. It is set in the column-header role, so it sits in the 30px
+header and reads as the column's label. Weight, and not colour alone, marks the
+active segment.
 
 ### EV tooltip
 

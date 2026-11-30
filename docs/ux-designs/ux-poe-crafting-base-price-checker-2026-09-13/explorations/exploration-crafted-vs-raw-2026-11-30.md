@@ -1,6 +1,6 @@
 ---
 title: Crafted vs raw — a unit filter on the ranked list
-status: direction chosen by the owner, no open owner points. Not yet in EXPERIENCE.md or DESIGN.md; no PRD change
+status: direction chosen by the owner and landed in EXPERIENCE.md revision 40 and DESIGN.md revision 27; no PRD change
 date: 2026-11-30
 facilitator: Sally (bmad-agent-ux-designer)
 inputs:
