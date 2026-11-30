@@ -92,10 +92,10 @@ export const CraftedRankedRowSchema = z
       .union([z.number().min(0), UncostableSchema])
       .describe('The expected cost of one attempt, in divine: the transmute, plus the augment times the share of useful first draws (AD-17); or uncostable (AD-20).'),
     ev: z.number().nullable().describe('`grossPayout − craftCost`; `null` exactly when the recipe is uncostable.'),
-    summands: z.array(CraftedSummandSchema).describe('By contribution descending, then canonical key.'),
+    summands: z.array(CraftedSummandSchema).describe('By price descending, then contribution descending, then canonical key (FR-2).'),
     combinations: z
       .array(CraftedCombinationSchema)
-      .describe('Counted before not counted; then below-threshold, pending, broken; then canonical key.'),
+      .describe('Counted before not counted; then below-threshold by price descending, then contribution descending; then pending, broken; then canonical key.'),
     provenance: ProvenanceSchema.exclude(['absent']).describe(
       'The weakest Provenance over the pair’s inputs: the recipe’s eligible set over both slots (AD-10). A ranked row is never absent.',
     ),

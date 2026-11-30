@@ -2,6 +2,16 @@ import { canonicalKey, compareCanonicalKeys, type CraftedTrackedEntry, type Cura
 
 import { combinationText, type AffixPart, type StatTexts } from '../combination-text';
 
+/** A summand's figures for its odds and their tooltip (FR-8); `web` only divides them for display (AD-17). */
+export interface LineOdds {
+  /** `core`'s `combinationProbability`, verbatim. */
+  readonly probability: number;
+  /** `probability × price`, from `core`. */
+  readonly contribution: number;
+  /** The row's payout before Craft Cost, from `core`. */
+  readonly grossPayout: number;
+}
+
 /** One non-pruned crafted Tracked Entry as its expansion line prints it. */
 export interface CraftedCombination {
   /** The entry's canonical key. */
@@ -14,6 +24,8 @@ export interface CraftedCombination {
   readonly trust: PriceTrust;
   /** A priced member of `core`'s `combinations`: below the threshold (state 20). */
   readonly isBelowThreshold: boolean;
+  /** Set on a summand only: every other line prints no odds. */
+  readonly odds: LineOdds | undefined;
   /** The entry's dataset entry, for its stored search. `undefined` when never synced. */
   readonly entry: DatasetEntry | undefined;
 }
@@ -33,7 +45,7 @@ export interface NotCountedCombination {
   readonly reason: string;
 }
 
-type LineFigures = Pick<CraftedCombination, 'trust' | 'price' | 'isBelowThreshold'>;
+type LineFigures = Pick<CraftedCombination, 'trust' | 'price' | 'isBelowThreshold' | 'odds'>;
 
 /** One class's line builders and its pruned lines; an entry key the tracked list lacks makes no line. */
 export function classLines({
@@ -55,11 +67,11 @@ export function classLines({
     const entry = tracked.get(entryKey);
     return entry === undefined ? [] : combinationText(entry, stats);
   };
-  const line = (entryKey: string, { trust, price, isBelowThreshold }: LineFigures): CraftedCombination[] => {
+  const line = (entryKey: string, { trust, price, isBelowThreshold, odds }: LineFigures): CraftedCombination[] => {
     const entry = tracked.get(entryKey);
     return entry === undefined
       ? []
-      : [{ key: entryKey, text: text(entryKey), status: entry.status, price, trust, isBelowThreshold, entry: byKey.get(entryKey) }];
+      : [{ key: entryKey, text: text(entryKey), status: entry.status, price, trust, isBelowThreshold, odds, entry: byKey.get(entryKey) }];
   };
   const notCountedLine = (entryKey: string, reason: string): NotCountedCombination[] => {
     const entry = tracked.get(entryKey);

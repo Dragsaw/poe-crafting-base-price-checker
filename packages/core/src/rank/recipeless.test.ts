@@ -66,6 +66,21 @@ describe('rank: the recipeless group (state 43)', () => {
     expect(result.recipeless[0]?.combinations.map((line) => line.entryKey)).toEqual(byTrust);
   });
 
+  // EXPERIENCE.md *Line order*: priced lines by price, highest first, then canonical key; as a crafted row's.
+  it('orders a recipeless class’s priced combinations by price, then canonical key', () => {
+    const entries = [chase('Bows'), chase('Bows', FILLER), chase('Bows', 'explicit.stat_low')];
+    const [cheap, ...tied] = entries.toSorted((left, right) => compareCanonicalKeys(canonicalKey(left), canonicalKey(right)));
+    if (cheap === undefined) {
+      throw new Error('three entries');
+    }
+    const result = rankCrafted({
+      tracked: entries,
+      dataset: [published(cheap, priced(1)), ...tied.map((entry) => published(entry, priced(5)))],
+      recipes: [],
+    });
+    expect(result.recipeless[0]?.combinations.map((line) => line.entryKey)).toEqual([...tied, cheap].map((entry) => canonicalKey(entry)));
+  });
+
   it('puts the price on an active-league priced entry only', () => {
     const withPrice = chase('Bows');
     const otherLeague = chase('Bows', 'explicit.stat_low');

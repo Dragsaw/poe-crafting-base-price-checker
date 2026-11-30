@@ -310,7 +310,7 @@ describe('the summands in web', () => {
     // Each code use of `summands` in web source, verbatim. Prose in comments starts with no `.` or `(`.
     const allowed = new Set([
       './display-rows.ts: summands.slice(0, CHASE_CELLS).map((summand) => text(summand.entryKey)),',
-      './display-rows.ts: summands.flatMap((summand) => line(summand.entryKey, { trust: summand.trust, price: summand.priceDivine, isBelowThreshold: false })),',
+      './display-rows.ts: summands.flatMap(({ entryKey, trust, priceDivine, probability, contribution }) =>',
       // State 21 dims a crafted EV with no summand, a jewel's `0.00` included (FR-26).
       './display-rows.ts: summands.length === 0),',
       // State 25 reads whether any summand survives (Story 3.4).
@@ -319,8 +319,16 @@ describe('the summands in web', () => {
     const code = uses.filter((use) => /: summands[.)]/.test(use));
     expect(code.length).toBeGreaterThan(0);
     expect(code.filter((use) => !allowed.has(use))).toEqual([]);
+    // A summand's figures reach only its odds cell, which formats them for display (FR-8, AD-17).
+    const reads: Readonly<Record<string, readonly string[]>> = {
+      './display-rows.ts': ['.grossPayout'],
+      './expansion/ExpansionLine.tsx': ['.probability', '.contribution', '.grossPayout', '.contribution'],
+    };
     for (const [path, text] of Object.entries(sources)) {
-      expect(text, path).not.toMatch(/\.(contribution|probability|grossPayout)\b/);
+      expect(
+        Array.from(text.matchAll(/\.(contribution|probability|grossPayout)\b/g), ([match]) => match),
+        path,
+      ).toEqual(reads[path] ?? []);
     }
   });
 });

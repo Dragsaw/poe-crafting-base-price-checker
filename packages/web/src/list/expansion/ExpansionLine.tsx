@@ -1,18 +1,20 @@
 import './expansion.css';
 
+import { Tooltip } from '@mantine/core';
 import type { PriceTrust } from '@poe/contracts';
 import type { CSSProperties, JSX } from 'react';
 
 import { TradeLinkMark, VerdictMark } from '../../marks/marks';
 import { formatDivine } from '../../shared/money';
 import { colors, expansionLineGrid, expansionLineWidths, typeStyle } from '../../theme/tokens';
-import type { NotCountedCombination } from './class-lines';
+import type { LineOdds, NotCountedCombination } from './class-lines';
 import type { AffixPart } from '../combination-text';
-import { BELOW_THRESHOLD_NOTE, CURATION_MARKS } from '../format';
+import { addsPerAttempt, BELOW_THRESHOLD_NOTE, CURATION_MARKS, oddsText, SHARE_OF_PAYOUT, shareText } from '../format';
 import { MISSING_FIGURE } from '../row/ExpectedValueCell';
 import { lineTrustParts } from '../row/trust-words';
 import { TrustWords } from '../row/TrustWords';
 import { CombinationText } from './CombinationText';
+import { JOINER } from '../../shared/text';
 
 /** One expansion line as it prints; every fact on it comes from `core` or the dataset. */
 export interface LineView {
@@ -24,6 +26,8 @@ export interface LineView {
   readonly price: number | undefined;
   readonly trust: PriceTrust;
   readonly isBelowThreshold: boolean;
+  /** A summand's odds; `undefined` leaves the odds cell empty. */
+  readonly odds: LineOdds | undefined;
   /** The trade search, or `undefined` for an empty cell (Interaction 6). */
   readonly tradeHref: string | undefined;
   /** The link's accessible name. */
@@ -35,7 +39,7 @@ const TABULAR: CSSProperties = { fontVariantNumeric: 'tabular-nums' };
 /** DESIGN.md `expansion-line.pinnedMark`: a lookup key at 600, never an attention colour. */
 const CURATION_MARK: CSSProperties = { fontWeight: 600, color: colors['text-tertiary'] };
 
-/** One line high, a hairline above, nothing cut and nothing that answers the pointer but ↗. */
+/** One line high, a hairline above, nothing cut and nothing that answers the pointer but the odds and ↗. */
 const LINE: CSSProperties = {
   ...expansionLineGrid,
   borderTop: `1px solid ${colors.line}`,
@@ -56,6 +60,40 @@ function PriceCell({ price, isDimmed }: { readonly price: number | undefined; re
       }}
     >
       {isMissing ? MISSING_FIGURE : formatDivine(price)}
+    </div>
+  );
+}
+
+/** Opens above the odds, right edges aligned, so its own line stays readable (DESIGN.md `odds-tooltip`). */
+const ODDS_TOOLTIP_OFFSET = 4;
+
+/** DESIGN.md `expansion-line.odds`: `1 in N`, and `{components.odds-tooltip}` on hover (Interaction 8). */
+function OddsCell({ odds }: { readonly odds: LineOdds | undefined }): JSX.Element {
+  const style: CSSProperties = { ...typeStyle('trust'), ...TABULAR, textAlign: 'right', color: colors['text-secondary'] };
+  if (odds === undefined) {
+    return <div data-cell="odds" style={style} />;
+  }
+  const text = oddsText(odds.probability);
+  return (
+    <div data-cell="odds" style={style}>
+      <Tooltip
+        position="top-end"
+        offset={ODDS_TOOLTIP_OFFSET}
+        label={
+          <span data-odds-tooltip="">
+            <span style={{ fontWeight: 600, color: colors.text }}>{shareText(odds.contribution, odds.grossPayout)}</span>
+            {SHARE_OF_PAYOUT}
+            {JOINER}
+            {text}
+            {JOINER}
+            {addsPerAttempt(formatDivine(odds.contribution))}
+          </span>
+        }
+      >
+        <span data-odds="" style={{ cursor: 'help', borderBottom: `1px dotted ${colors['text-tertiary']}` }}>
+          {text}
+        </span>
+      </Tooltip>
     </div>
   );
 }
@@ -125,6 +163,7 @@ export function ExpansionLine({ line }: { readonly line: LineView }): JSX.Elemen
         />
       </div>
       <PriceCell price={line.price} isDimmed={isDimmed} />
+      <OddsCell odds={line.odds} />
       <TrustCell trust={line.trust} isBelowThreshold={isDimmed} />
       <TradeLinkCell href={line.tradeHref} label={line.tradeLabel} />
     </div>
@@ -145,6 +184,7 @@ export function PrunedLine({ text, reason }: { readonly text: readonly AffixPart
           </span>
         </div>
         <PriceCell price={undefined} isDimmed />
+        <OddsCell odds={undefined} />
         <div data-cell="trust" />
         <div data-cell="trade-link" />
       </div>
@@ -172,6 +212,7 @@ export function NotCountedLine({ line }: { readonly line: NotCountedCombination 
         <CombinationText parts={line.text} tones={{ tier: colors['text-tertiary'], joiner: colors['text-tertiary'] }} />
       </div>
       <PriceCell price={undefined} isDimmed />
+      <OddsCell odds={undefined} />
       <div data-cell="trust" style={{ ...typeStyle('trust'), color: colors['text-secondary'] }}>
         <span data-not-counted-reason="">{line.reason}</span>
       </div>

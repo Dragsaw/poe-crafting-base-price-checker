@@ -18,9 +18,13 @@ import type { CraftingItemLevel } from './crafting-item-level.ts';
 import { combinationSplit, type RecipeScope } from './probability.ts';
 import { foldPair, oldestOf } from './provenance.ts';
 
-/** Contribution descending, then the entry's canonical key (AD-17). */
+/** Price descending, then contribution descending, then the entry's canonical key (FR-2, AD-17). */
 function compareSummands(left: CraftedSummand, right: CraftedSummand): number {
-  return left.contribution === right.contribution ? compareCanonicalKeys(left.entryKey, right.entryKey) : right.contribution - left.contribution;
+  return (
+    right.priceDivine - left.priceDivine ||
+    right.contribution - left.contribution ||
+    compareCanonicalKeys(left.entryKey, right.entryKey)
+  );
 }
 
 interface CraftedRowOptions {
@@ -50,12 +54,27 @@ interface SummandScan {
 
 const COMBINATION_GROUP = { current: 0, rough: 0, pending: 1, broken: 2 } as const;
 
-/** Counted before not counted, then priced (current or rough), pending, broken, then the entry's canonical key (EXPERIENCE.md *The expansion*). */
+/** Counted before not counted, then priced (current or rough) by price descending, pending, broken, then the entry's canonical key (FR-2, EXPERIENCE.md *The expansion*). */
 export function compareCombinations(left: CraftedCombination, right: CraftedCombination): number {
   return (
     Number(left.notCounted !== undefined) - Number(right.notCounted !== undefined) ||
     COMBINATION_GROUP[left.trust.verdict] - COMBINATION_GROUP[right.trust.verdict] ||
+    (right.priceDivine ?? 0) - (left.priceDivine ?? 0) ||
     compareCanonicalKeys(left.entryKey, right.entryKey)
+  );
+}
+
+interface BelowThreshold {
+  readonly combination: CraftedCombination & { readonly priceDivine: number };
+  readonly contribution: number;
+}
+
+/** FR-2's order, as summands take it: price, then contribution, both descending, then the canonical key. */
+function compareBelowThreshold(left: BelowThreshold, right: BelowThreshold): number {
+  return (
+    right.combination.priceDivine - left.combination.priceDivine ||
+    right.contribution - left.contribution ||
+    compareCanonicalKeys(left.combination.entryKey, right.combination.entryKey)
   );
 }
 
@@ -105,9 +124,10 @@ function scanSummands({ recipe, itemLevel, pools, keyed, byKey, activeLeague, th
   // Summands only: the rates' asOf is not a timestamp input (AD-10).
   const stamps: string[] = [];
   const splits: FirstDrawSplit[] = [];
-  const scope = { itemLevel, modifierLevelMin: recipe.modifierLevelMin };
+  // Counted and priced, so they sort ahead of every other combination.
+  const belowThreshold: BelowThreshold[] = [];
   for (const { entry, entryKey } of keyed) {
-    const counted = countedProbability(pools, entry, scope);
+    const counted = countedProbability(pools, entry, { itemLevel, modifierLevelMin: recipe.modifierLevelMin });
     if ('kind' in counted) {
       return counted;
     }
@@ -127,14 +147,20 @@ function scanSummands({ recipe, itemLevel, pools, keyed, byKey, activeLeague, th
     const contribution = counted.p * priceDivine;
     trusted.push({ trust, gross: contribution });
     if (priceDivine < threshold) {
-      combinations.push({ entryKey, trust, priceDivine });
+      belowThreshold.push({ combination: { entryKey, trust, priceDivine }, contribution });
       continue;
     }
     stamps.push(observedAt);
     splits.push(counted);
     summands.push({ entryKey, probability: counted.p, priceDivine, contribution, trust });
   }
-  return { summands, combinations: combinations.toSorted(compareCombinations), trusted, stamps, usefulShare: usefulShareOf(splits) };
+  return {
+    summands,
+    combinations: [...belowThreshold.toSorted(compareBelowThreshold).map(({ combination }) => combination), ...combinations.toSorted(compareCombinations)],
+    trusted,
+    stamps,
+    usefulShare: usefulShareOf(splits),
+  };
 }
 
 /** The lowest floor among the class's non-pruned crafted entries: the jewel-kind floor of FR-36. */

@@ -67,8 +67,8 @@ const byName = (a: string, b: string): number => a.localeCompare(b);
 const RETIRED = /^(surround|paper|ink|rule|edge|sepia|ochre|rust)(-|$)/;
 
 describe('the DESIGN.md transcription', () => {
-  it('reads DESIGN.md revision 28', () => {
-    expect(design).toMatch(/^revision: 28$/m);
+  it('reads DESIGN.md revision 29', () => {
+    expect(design).toMatch(/^revision: 29$/m);
   });
 
   it('transcribes every colour exactly, and nothing else', () => {
@@ -147,14 +147,14 @@ describe('the ranked-row grid', () => {
 });
 
 describe('the expansion-line grid', () => {
-  it('transcribes DESIGN.md `expansion-line`: combination 1fr, price, trust cell and link, one line high', () => {
+  it('transcribes DESIGN.md `expansion-line`: combination 1fr, price, odds, trust cell and link, one line high', () => {
     const line = (tokens['components'] ?? {})['expansion-line'] as Record<string, string>;
     expect(line['grid']).toBe(
-      `combination 1fr · price ${expansionLineWidths.price} · trust {spacing.expansion-trust-cell} · link ${expansionLineWidths.link}, column gap {spacing.col-gap}, padding-right ${expansionLineWidths.paddingRight}`,
+      `combination 1fr · price ${expansionLineWidths.price} · odds ${expansionLineWidths.odds} · trust {spacing.expansion-trust-cell} · link ${expansionLineWidths.link}, column gap {spacing.col-gap}, padding-right ${expansionLineWidths.paddingRight}`,
     );
     expect(line['height']).toBe('{spacing.line-height-expansion}');
     expect(expansionLineGrid.gridTemplateColumns).toBe(
-      `1fr ${expansionLineWidths.price} ${spacing['expansion-trust-cell']} ${expansionLineWidths.link}`,
+      `1fr ${expansionLineWidths.price} ${expansionLineWidths.odds} ${spacing['expansion-trust-cell']} ${expansionLineWidths.link}`,
     );
     expect(expansionLineGrid.columnGap).toBe(spacing['col-gap']);
     expect(expansionLineGrid.paddingRight).toBe(expansionLineWidths.paddingRight);

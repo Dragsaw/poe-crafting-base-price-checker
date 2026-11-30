@@ -87,7 +87,7 @@ Downstream readers and workflows use these terms exactly. A synonym introduced a
   The two kinds are told apart by **what the entry names**, never by craftedness inferred from absent fields, so a crafted entry and a Raw Base are never confused (AD-5). Each Modifier Reference carries a hand-written, display-only **Accepted Tier** label (FR-22).
 - **Raw Base** — a raw Tracked Entry: an uncrafted white base, the one case where selling the base may beat crafting on it. The Raw Bases of an Item Class are also the bases of that class the player would craft on. For this reason, they are the bases the Pick-up Filter names (FR-36) *(PRD-owned)*.
 - **Combination** — the outcome a Tracked Entry describes: this Item Class carrying this prefix and this suffix. A Raw Base describes the degenerate Combination of an uncrafted base, and the Payout Threshold applies to it exactly as to any other (FR-3, AD-17).
-- **Chase Combination** — one of the Combinations on an Item Class that contribute most to its EV. The collapsed ranked row shows it, so the player knows what to look for without expanding the row (FR-2).
+- **Chase Combination** — one of the most expensive Combinations that count toward an Item Class's EV. The collapsed ranked row shows it, so the player knows what to look for without expanding the row (FR-2).
 - **Tracked List** — the complete curated set of Tracked Entries, held in `data/tracked.json`. It is at once what the tool watches and the tool's entire request budget (AD-12).
 - **Item Level Floor** — the lowest item level at which a Tracked Entry's outcome can roll, declared per entry by the curator from its Accepted Tier (FR-22). A crafted entry counts toward its Item Class's EV only when its floor is at or below the Crafting Item Level (FR-38). A Raw Base's floor scopes its price (FR-3).
 - **Crafting Item Level** — the item level the player crafts at, chosen in the view. It scopes the Eligible Pool of every crafted EV and decides which crafted entries count. It is a cap: no Tracked Entry whose Item Level Floor is above it shows anywhere (FR-38, AD-17).
@@ -149,7 +149,7 @@ EV = ( Σ P(combo) × price(combo) over Combinations that are priced and whose p
 Each crafted row names the Combinations most worth chasing on that Item Class, without the player expanding the row. Realises UJ-1.
 
 **Consequences (testable):**
-- Chase Combinations are ordered by their contribution to EV, not by raw price, because an ordering by price alone would advertise a Combination the player will essentially never roll (AD-17).
+- Chase Combinations are ordered by price, highest first; a tie breaks by contribution to EV, then by Combination (AD-17). A price-first order could advertise a Combination the player will essentially never roll, so the expansion prints each one's odds per attempt (FR-8).
 - The collapsed row shows a small, scannable number of Chase Combinations. The player expands the row to see the rest. `EXPERIENCE.md` sets the number *(PRD-owned)*.
 - Only Combinations at or above the Payout Threshold appear, so the set changes with the Payout Threshold.
 - An Item Class whose priced Combinations all fall below the Payout Threshold shows no Chase Combination, and its EV is negative by its Craft Cost.
@@ -236,6 +236,7 @@ Opening a row shows every Combination behind its figure, each with whether its p
 - `pruned` tombstones are included, set apart from live entries and each showing its prune reason, so UJ-5's review need not open the file (AD-12; treatment `EXPERIENCE.md`).
 - Each entry shows its Combination, its Price State, its price in Divine where priced, and the listing count the estimate rested on. It also shows whether its price can be trusted (AD-9, AD-16, FR-12).
 - Each entry below the Payout Threshold is visibly marked as contributing nothing to the EV; it is shown, never hidden (AD-17; treatment `EXPERIENCE.md`).
+- Each entry that counts toward the EV shows its odds per attempt and its share of the payout before Craft Cost. An entry that counts for nothing, or has no price, shows no odds (AD-17; treatment `EXPERIENCE.md`).
 
 #### FR-9: Never present a missing price as worthless, and make the cause knowable
 
