@@ -1,7 +1,7 @@
 ---
 title: PoE2 Crafting Base Price Checker — Experience
 status: final
-revision: 43
+revision: 44
 created: 2026-09-13
 updated: 2026-11-30
 sources:
@@ -56,7 +56,7 @@ document records only the behavioural deltas. DESIGN.md records the visual ones.
 |---|---|
 | `Collapse` animates height on open | Every expansion and the sync report open **in place, instantly**. |
 | `Accordion` ships chevrons, padding and its own hover | Not used. A ranked row opens on its own click (Interaction 2). |
-| `SegmentedControl` animates its indicator | `{components.recipe-toggle}` and `{components.level-toggle}` are segmented controls. Their indicator moves instantly or by a fast linear step. |
+| `SegmentedControl` animates its indicator | `{components.recipe-toggle}`, `{components.level-toggle}` and the unit control are segmented controls. Their indicator moves instantly or by a fast linear step. |
 | `NumberInput` fires `onChange` on every keystroke | Kept, because FR-6 needs it. Re-ranking is debounced (Interaction 1). |
 | `Slider` shows a floating value label while dragged | Off. The typed figure beside the slider shows the value. Snapping: Interaction 1. |
 | `Tooltip` may wrap any element | Four kinds only (Interaction 8). A tooltip never holds a control. |
@@ -174,8 +174,7 @@ coverage fraction with its denominator is one click down, in the sync report.
   A jewel row with a figure then continues with the jewel clause (Copy Deck). Where the jewel row's EV is `—`, it has no clause, as with ≈.
   A panel with at least one odds figure adds the odds cue (Copy Deck) on a line
   of its own under the context line, so `1 in N` reads as odds per attempt and
-  never as a count or a price. Beside the ≈ sentence the cue would not fit one
-  line at `{spacing.content-min}`. A panel with no odds figure, a Raw Base's
+  never as a count or a price. A panel with no odds figure, a Raw Base's
   included, has no cue.
 There is no title and no sub-line, because the sticky header always shows the
   threshold, the recipe and the Crafting Item Level that the figures depend on.
@@ -220,7 +219,7 @@ not ship.
 | Chase Combination | The Best combinations column |
 | Payout Threshold | The threshold label, figure and unit |
 | Craft Recipe | The recipe label and the option word (*Recipe option words*) |
-| Craft Cost | The orb price beside the recipe: one transmute plus one augment. An Item Class's own Craft Cost is not shown (FR-26) |
+| Craft Cost | The orb price beside the recipe (*Money*) |
 | Crafting Item Level | The level label and its two figures (Copy Deck) |
 | Expected Value (EV) | The EV column header and the EV tooltip |
 | Divine | Spelled out in the EV header. `div` after a figure in the header bar and the tooltip. A row figure carries no unit |
@@ -295,10 +294,9 @@ negative figure takes the minus sign U+2212, not a hyphen. A negative figure tha
 rounds to `0.00` prints **`< 0.00`**, dimmed: a loss too small to print.
 
 **The orb price prints once**, beside the recipe, under the Craft Cost
-label: one transmute plus one augment (FR-26). A crafted EV subtracts less than
-it, because the player buys the augment only after a transmute worth augmenting.
-The page never prints an Item Class's own Craft Cost (FR-26). A jewel subtracts no
-Craft Cost (FR-26), and its expansion says so (*The expansion*). Where
+label: one transmute plus one augment. The page never prints an Item Class's own
+Craft Cost, which is what a crafted EV subtracts (FR-26). A jewel's expansion
+states its cost (*The expansion*). Where
 the recipe is **uncostable**, the slot holds the uncostable phrase and never a
 number (FR-26, AD-20; state 35).
 
@@ -906,11 +904,11 @@ number.
 | 18 | Pending row | Ranked row | ○ in the mark slot, EV `—`. Raw Base: its entry is pending, and the tooltip carries the entry's reason. Crafted: no combination is priced, reason `no prices yet`, or no entry counts at the Crafting Item Level, reason `nothing rolls at ilvl <level>` (state 48). This holds in every state, not only in state 23. States 35 and 43 take their own reasons (*Price trust*). **Outside states 23, 35 and 43, a pending or broken row has no rank numeral and sits after every ranked row**, in tier 3 (FR-1). The trail order is pending crafted rows, pending Raw Bases (no listings, then not yet synced), broken crafted rows (state 41), broken Raw Bases (state 40). Each block keeps `core`'s key order |
 | 19 | Retired | — | The global estimated-odds banner, its dismiss control and its copy are retired. ≈ is per row only (state 12) |
 | 20 | Below-threshold entry | Expansion line | **Dimmed**, with `below threshold` in the trust cell and no mark. Shown, never hidden (FR-8). **It prints only `below threshold`**, even when its price is also unreliable |
-| 21 | Item Class whose priced Combinations all fall below the threshold | Ranked row | Chase cells empty. Its EV is negative by its Craft Cost, which is the transmute alone, since no transmute is worth augmenting (FR-26). It prints at 2 decimal places, **dimmed**, or `< 0.00` when it rounds to zero (*Money*). A jewel subtracts no Craft Cost, so its EV is `0.00`, dimmed the same way. It is a known figure and bad news, not missing news. Thus it is never `—` and never a phrase. It is **ranked, not Unrankable** (FR-1) |
+| 21 | Item Class whose priced Combinations all fall below the threshold | Ranked row | Chase cells empty. Its EV is minus its Craft Cost (FR-26). It prints at 2 decimal places, **dimmed**, or `< 0.00` when it rounds to zero (*Money*). A jewel's EV is `0.00` (FR-26), dimmed the same way. It is a known figure and bad news, not missing news. Thus it is never `—` and never a phrase. It is **ranked, not Unrankable** (FR-1) |
 | 22 | Cold load / skeleton | Whole page | `{components.header-bar}`, the column header with its final labels, and twenty skeleton rows paint at once in the final layout. The league row stays blank until the league is known and keeps its height meanwhile. The unit control paints at `All`. The page never jumps. `[ASSUMPTION]` Every artifact resolves in a **single transition**, never row by row |
 | 23 | Honest empty: league reset | Whole list | Every tracked unit, every Item Class and every Raw Base, renders in **canonical order**. The list refills over one full refresh: about a day and a half with the session cookie, longer without it (PRD UJ-6). `[ASSUMPTION]` Rank numerals are **suppressed**, and the list statement says that the order is canonical (Copy Deck). Every row reads ○ pending, or ✕ broken for a broken entry, and every EV cell reads `—`. After a pure reset, the pending reason is `price from last league`. After a mixed reset, some rows carry a new-league reason such as `no listings found`. Each expansion keeps its entries' own reasons. The statement drops `yet` when every listed row is broken, and keeps it while one row is pending. It names no cause, because the sync button's count already carries broken entries |
 | 24 | Partially refreshed dataset | Whole list | Renders normally. Per-row price trust makes that honest. No global "stale" treatment |
-| 25 | Nothing clears the threshold | Whole list | **The one state the player typed**. Every crafted Item Class with a priced Combination is still ranked, at minus its Craft Cost (FR-1), the transmute alone (FR-26), and dimmed (state 21). A jewel ranks at `0.00`, above the negative figures. One with none trails unnumbered (state 18). Raw Bases under the threshold leave the ranking. **Rank numerals stay.** The order is computed and the figures tie, so AD-17's declared tiebreak orders them. Thus the order is identical across loads. A plain list statement names the live threshold at 2 decimal places. It states the condition with no instruction, because the remedy is on screen in the header. It is not a missing figure, so it is not a phrase in any cell |
+| 25 | Nothing clears the threshold | Whole list | **The one state the player typed**. Every crafted Item Class with a priced Combination is still ranked, at minus its Craft Cost (FR-1, FR-26), and dimmed (state 21). A jewel ranks at `0.00`, above the negative figures. One with none trails unnumbered (state 18). Raw Bases under the threshold leave the ranking. **Rank numerals stay.** The order is computed and the figures tie, so AD-17's declared tiebreak orders them. Thus the order is identical across loads. A plain list statement names the live threshold at 2 decimal places. It states the condition with no instruction, because the remedy is on screen in the header. It is not a missing figure, so it is not a phrase in any cell |
 | 26 | Refused artifact | Whole page | The refusal variant of `{components.failure-screen}` replaces everything (FR-33, NFR-8). The cause is one of three: a fetched artifact is schema-invalid, declares a version that the page does not read, or is required and not published. The title names no cause. The body names which artifact and why. No retry: the fix for a refusal is a valid published set, and the fixed sentence says so (Copy Deck). An invalid recipe set takes this treatment (*Recipe option words*) |
 | 27 | Cross-file policy check failure | Report, never refusal | The cross-file checks of AD-17 run at load. The page still renders. The affected Item Classes are Unrankable with `class disagrees with weights file` (state 15a). **The sync report's Problems column lists the diagnosis**, in the file's register, and **does not count it** |
 | 28 | Artifact fetch failure | Whole page | The fetch-failure variant of `{components.failure-screen}`, shown when an artifact does not arrive (AD-24). Its title and body name the file (Copy Deck). `+ Try again` re-attempts the whole set, never a partial one. **A partial set is never rendered** (FR-33) |
@@ -1092,10 +1090,10 @@ DESIGN.md specifies each look.
 
 | Look | Means | Where |
 |---|---|---|
-| Dotted underline + help cursor | Hover for an explanation | `EV (Divine)`. A row's trust mark takes the help cursor alone |
+| Dotted underline + help cursor | Hover for an explanation | `EV (Divine)`, and the odds on `{components.expansion-line}`. A row's trust mark takes the help cursor alone |
 | Accent ▾ + outline on hover | Click to open | `{components.sync-button}`, `{components.filter-button}` |
 | Accent text | Show more, or act | `{components.show-more}` in all its uses, and the filter modal's download and copy actions. ↗ turns accent on hover |
-| Accent-filled control | A setting | `{components.recipe-toggle}`, `{components.level-toggle}`, `{components.threshold-control}`, the unit control in `{components.column-header}` |
+| Accent-filled control | A setting | `{components.recipe-toggle}`, `{components.level-toggle}`, `{components.threshold-control}`. The unit control in `{components.column-header}` borrows the settings' segmented look, but it is reading state (*What survives a reload*) |
 | Row hover highlight + open-row bar | A ranked row opens on click | `{components.ranked-row}` |
 
 **Hover and persistent states.** Nothing lifts, glows or bounces. DESIGN.md owns
@@ -1116,8 +1114,8 @@ the tones.
 | `{components.recipe-toggle}`, `{components.level-toggle}` and the unit control, inactive segment | Cursor pointer | The active segment is not a target |
 | `{components.threshold-control}` | The figure invites typing. The thumb invites a drag | While editing, the figure shows its editing look |
 | `{components.show-more}` | Cursor pointer | — |
-| `{components.trade-link}` | Turns accent, with cursor pointer. Nothing else in the line responds | — |
-| `{components.expansion-line}`, appendix rows, panel contents | **No hover state.** They are not interactive | — |
+| `{components.trade-link}` | Turns accent, with cursor pointer. Nothing else in the line responds but the odds | — |
+| `{components.expansion-line}`, appendix rows, panel contents | **No hover state**, apart from the odds and the trade link above | — |
 
 **Pointer-down**. A pressed `{components.ranked-row}`,
 `{components.sync-button}`, `{components.filter-button}`, or inactive `{components.recipe-toggle}`, `{components.level-toggle}` or unit-control segment shows

@@ -6,7 +6,7 @@ description: >-
   The game's rarity colours say what each row is, bronze marks what the player
   can operate, and every other colour appears only when a price needs attention.
 status: final
-revision: 29
+revision: 30
 created: 2026-09-13
 updated: 2026-11-30
 sources:
@@ -201,7 +201,7 @@ components:
     unit: '{typography.label} in {colors.text-secondary}, inside the box after the figure, outside the editable region'
     figureHover: 'border goes to {colors.accent}; cursor text'
     figureEditing: 'border {colors.accent}, caret {colors.text}, selection {colors.accent-soft}'
-    slider: '75px track, 4px tall, {colors.line-strong}, 2px radius; the filled part {colors.accent}; cursor pointer on the track. The track shrinks to a 24px floor only if the controls row runs short of width, which no frame from {spacing.content-min} up does'
+    slider: '75px track, 4px tall, {colors.line-strong}, 2px radius; the filled part {colors.accent}; cursor pointer on the track. The track shrinks to a 24px floor only if the controls row runs short of width (Layout & Spacing, The header''s width budget)'
     sliderThumb: '12px circle in {colors.accent} with a 3px {colors.ground} ring; cursor grab, grabbing while dragged'
     sliderEndpoints: 'none drawn'
   sync-button:
@@ -270,7 +270,7 @@ components:
     shadow: '0 8px 24px rgba(0,0,0,.6)'
     typography: '{typography.tooltip} in {colors.text}; sentence case, no letter-spacing'
     textAlign: 'left'
-    emphasis: 'the live threshold at weight 600; it prints no Craft Cost figure'
+    emphasis: 'the live threshold at weight 600'
     lastParagraph: '{colors.text-secondary}; each mark it decodes in its own colour'
   ranked-row:
     height: '{spacing.row-height}'
@@ -339,7 +339,7 @@ components:
     padding: '6px 0 14px {spacing.expansion-indent}'
     bar: 'the row''s inset {spacing.open-row-bar} {colors.accent} bar continues down the panel'
     title: 'none, and no sub-line'
-    contextLine: '{typography.note}, padding 4px 0 8px; the full name in the row''s name colour ({colors.rarity-magic} or {colors.rarity-normal}), then any cue sentence in {colors.text-tertiary} with ≈ in {colors.trust-rough}; the odds cue on a line of its own below, in {colors.text-tertiary}'
+    contextLine: '{typography.note}, padding 4px 0 8px; the full name in the row''s name colour ({colors.rarity-magic} or {colors.rarity-normal}), then any cue sentence in {colors.text-tertiary} with ≈ in {colors.trust-rough}; the odds cue on a line of its own below, in {colors.text-tertiary}, because beside the cue sentence it would not fit one line at {spacing.content-min}'
     content: 'context line, then {components.expansion-line} rows, then {components.show-more}'
   expansion-line:
     height: '{spacing.line-height-expansion}'
@@ -666,9 +666,9 @@ Measured in Inter in the browser, gaps included:
 | target, 1063px (1015px) | nothing: the slider stays 75px |
 | `{spacing.content-min}`, 1000px (952px) | nothing: the slider stays 75px |
 
-The slider's 24px floor stays as a guard: should the controls row ever run short,
-the slider alone shrinks, and no other control does. 24px is the smallest pointer
-target the page already has (the trade-link cell), and the typed figure stays the
+The slider's floor (`threshold-control.slider`) stays as a guard: should the
+controls row ever run short, the slider alone shrinks, and no other control does.
+The floor is the smallest pointer target the page already has (the trade-link cell), and the typed figure stays the
 exact input (EXPERIENCE.md, Interaction 1). Report an overrun if the slider
 shrinks at either frame.
 
@@ -735,7 +735,8 @@ There are four looks, plus the ranked row, and each look means one thing.
 EXPERIENCE.md, Interaction Primitives, owns the meanings.
 The YAML specifies the looks on these parts:
 
-- the EV label of `{components.column-header}`: dotted underline, help cursor
+- the EV label of `{components.column-header}` and the odds of
+  `{components.expansion-line}`: dotted underline, help cursor
 - `{components.sync-button}` and `{components.filter-button}`: accent open sign,
   outline on hover
 - the download and copy actions of `{components.filter-modal}`: accent text
@@ -743,7 +744,8 @@ The YAML specifies the looks on these parts:
 - the active segment of `{components.recipe-toggle}`, of
   `{components.level-toggle}` and of the unit control in
   `{components.column-header}`, and the slider of
-  `{components.threshold-control}`: accent fill
+  `{components.threshold-control}`: accent fill. The unit control borrows it and
+  is reading state (EXPERIENCE.md, Interaction Primitives)
 - `{components.ranked-row}`: hover tone, then the open-row bar
 
 A mark takes the help cursor alone, with no underline under it.
@@ -762,8 +764,8 @@ report.
 
 With one recipe, the word prints as plain text with no frame, because there is
 nothing to choose. **Craft Cost** sits beside the recipe and nowhere
-else. It is a property of the recipe, not of a row: `core` subtracts the same
-figure from every crafted EV (AD-17). An uncostable recipe prints a phrase in that
+else. It is the recipe's orb price, not a row's figure: each crafted EV subtracts
+its own Craft Cost (FR-26). An uncostable recipe prints a phrase in that
 slot and never a number. A zero would look free and inflate every crafted EV.
 
 ### Level toggle
@@ -810,9 +812,9 @@ take the rough mark, not the broken one. They are unreliable, not broken.
 The EV label has `{spacing.mark-slot}` of padding on its right, so it sits over the
 figures and not over the marks.
 
-The name column's label is the unit control. It takes the recipe toggle's look,
-because it is the same kind of control: an accent fill means a setting, and its
-state shows at rest. It is set in the column-header role, so it sits in the 30px
+The name column's label is the unit control. It borrows the recipe toggle's
+segmented look, because it too picks one segment whose state shows at rest. It is
+reading state, not a setting (EXPERIENCE.md, *What survives a reload*). It is set in the column-header role, so it sits in the 30px
 header and reads as the column's label. Weight, and not colour alone, marks the
 active segment.
 

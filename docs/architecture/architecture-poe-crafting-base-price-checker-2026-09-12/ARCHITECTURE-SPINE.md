@@ -6,7 +6,7 @@ altitude: feature
 paradigm: 'functional core / imperative shell with ports-and-adapters at the edges'
 scope: 'Whole system: trade-API sync, price estimation, valuation and ranking, published dataset, web view, and the weights-file contract.'
 status: final
-revision: 56
+revision: 57
 created: '2026-09-12'
 updated: '2026-11-30'
 binds: []
@@ -1100,14 +1100,12 @@ never import each other.
   is above zero — the tier is in the combination's contained set for its slot, and the other
   slot's contained set keeps positive weight after the tier's exclusion. A tier useful to
   several summands is in `U` once. A summand is exactly FR-1's counted Combination, so the
-  share moves with prices and the threshold, and a pair with no summand has `share = 0`
-  and costs the transmute alone. Every summed outcome starts from a tier in `U`, so the
-  rule changes the cost and never the gross. The split is `combinationSplit` in
-  `packages/core/src/probability.ts`, and the share and cost are `usefulShareOf` in
-  `packages/core/src/rank-crafted-row.ts` and `expectedCraftCost` in
-  `packages/core/src/craft-cost.ts`, binding under AD-0. A jewel's cost is `0` (FR-26). The
-  row's `craftCost` field carries this figure. `web` prints the recipe's full orb price,
-  from `core`'s `craftCost` function, beside the recipe (`EXPERIENCE.md`).
+  share moves with prices and the threshold. FR-26 owns the rule's cases. The split is
+  `combinationSplit` in `packages/core/src/probability.ts`, and the share and cost are
+  `usefulShareOf` in `packages/core/src/rank-crafted-row.ts` and `expectedCraftCost` in
+  `packages/core/src/craft-cost.ts`, binding under AD-0. The row's `craftCost` field carries
+  this figure, and `core`'s `craftCost` function returns the recipe's full orb price. `web`
+  owns how and where either is shown (AD-4, `EXPERIENCE.md`).
   **Threshold, all prices and craft cost are denominated in divine** (AD-20), and no other
   unit may cross a package boundary. `web` supplies the threshold as a value, renders the
   result, and computes no term.
@@ -1118,9 +1116,9 @@ never import each other.
   tie-break, "by Combination", compares the canonical entry key under the byte-wise ordering
   the Conventions table fixes. Below-threshold combinations keep FR-2's order inside their
   group. `web` renders a prefix of that list and **chooses only how many to show**,
-  which is a view constant. It prints a summand's `P(combo)` as odds and its contribution over
-  `grossPayout` as a share (FR-8). Both are display transforms of returned values, not ranking
-  terms. **The ranked list itself breaks ties the same
+  which is a view constant. What `web` derives from a summand's `P(combo)` and its
+  contribution over `grossPayout` for FR-8 is a display transform of returned values, not a
+  ranking term (AD-4); `EXPERIENCE.md` owns the display. **The ranked list itself breaks ties the same
   way** — on the row's unit key, then the recipe id — so two builders produce the same order
   from the same files rather than the same *set* in two orders. **Because the two branches
   produce two key shapes, the tie-break compares the serialised canonical key of AD-5's
@@ -1129,8 +1127,7 @@ never import each other.
   total across the mixed list rather than only within each branch. At an equal `EV` the
   kind therefore orders first, raw before crafted, and the serialised canonical key breaks
   ties only within a kind, so the key's own leading kind tag never decides between kinds.
-  **A class whose summands all fall below the threshold ranks at `EV = −craftCost`**, the
-  transmute alone, with an empty summand list — it is ranked, not unrankable, because the threshold excluding
+  **A class whose summands all fall below the threshold ranks at `EV = −craftCost`** (FR-26), with an empty summand list — it is ranked, not unrankable, because the threshold excluding
   every outcome is an answer about that class and not an absence of data. **A class with no
   priced entry that counts at `L` is outside the ordering** (FR-1, `prd.md` FR-38): `core` returns it in its own group, sorted
   by the tie-break above. `EXPERIENCE.md` state 18 places it.
