@@ -19,7 +19,7 @@ export type Check = (files: readonly string[]) => Promise<string>;
 /** The overall budget. A check that is still running then reports a timeout. */
 export const TIMEOUT_MS = 30_000;
 
-/** The most files the `git diff` fallback hands to the checks. */
+/** The most TypeScript and CSS files, and apart from them the most other files, the `git diff` fallback hands to the checks. */
 export const MAX_DIFF_FILES = 20;
 
 const MAX_BUFFER = 64 * 1024 * 1024;
@@ -71,7 +71,7 @@ function insideRoot(root: string, candidate: string): string | undefined {
 
 function wantedFile(candidate: string, dependencies: SelectionDependencies): string | undefined {
   const relativePath = insideRoot(dependencies.root, candidate);
-  if (relativePath === undefined || !LINTED_FILE.test(relativePath) || SKIPPED_SEGMENT.test(relativePath)) {
+  if (relativePath === undefined || SKIPPED_SEGMENT.test(relativePath)) {
     return undefined;
   }
   return dependencies.kindOf(path.resolve(dependencies.root, relativePath)) === 'file' ? relativePath : undefined;
@@ -83,26 +83,36 @@ function canReachOtherFiles(payload: HookPayload, namedKind: PathKind): boolean 
   return payload.toolName.startsWith(SERENA_PREFIX) && (name === 'rename_symbol' || (name === 'replace_in_files' && namedKind !== 'file'));
 }
 
-/** The edited TypeScript and CSS files, repository-relative with forward slashes. Ignores other extensions and missing files. */
+/** The edited files of any extension, repository-relative with forward slashes. Ignores missing files and directories. */
 export async function selectFiles(payload: HookPayload, dependencies: SelectionDependencies): Promise<string[]> {
   const named = payload.path === '' ? undefined : wantedFile(payload.path, dependencies);
   const namedKind = payload.path === '' ? 'missing' : dependencies.kindOf(path.resolve(dependencies.root, payload.path));
   const files = new Set<string>(named === undefined ? [] : [named]);
   if (!canReachOtherFiles(payload, namedKind)) {return [...files];}
+  // Each group has its own cap, so edited docs never push a linted file out of the selection.
+  const sameGroup = (file: string): number => [...files].filter((other) => LINTED_FILE.test(other) === LINTED_FILE.test(file)).length;
   const changed = await dependencies.changedFiles();
   for (const candidate of changed) {
     const file = wantedFile(candidate, dependencies);
-    if (file !== undefined && files.size < MAX_DIFF_FILES) {files.add(file);}
+    if (file !== undefined && sameGroup(file) < MAX_DIFF_FILES) {files.add(file);}
   }
   return [...files];
 }
 
 /** Which of `files` a check applies to. */
 export function checkedBy(check: CheckName, files: readonly string[]): string[] {
-  // dependency-cruiser's rules name `packages/` only, and a CSS file has no imports to cruise.
-  return check === 'depcruise'
-    ? files.filter((file) => file.startsWith('packages/') && TYPESCRIPT_FILE.test(file))
-    : [...files];
+  switch (check) {
+    case 'lint': {
+      return files.filter((file) => LINTED_FILE.test(file));
+    }
+    // dependency-cruiser's rules name `packages/` only, and a CSS file has no imports to cruise.
+    case 'depcruise': {
+      return files.filter((file) => file.startsWith('packages/') && TYPESCRIPT_FILE.test(file));
+    }
+    case 'crlf': {
+      return [...files];
+    }
+  }
 }
 
 /** Compares paths of edited files and tool output: both use forward slashes, and Windows ignores case. */
@@ -130,10 +140,18 @@ export function filterDepcruiseViolations(json: string, files: readonly string[]
     .join('\n');
 }
 
-/** One line for each of `files` that holds a carriage return (AGENT-WORKFLOW.md, *The gate runs in four places*). */
-export function carriageReturnFindings(files: readonly string[], readText: (file: string) => string): string {
+/** A NUL byte in the first 8000 bytes marks a binary file, as git's own diff probe does. Any CR in a text file is a finding. */
+const BINARY_PROBE_BYTES = 8000;
+const CARRIAGE_RETURN = 0x0D;
+
+function isTextWithCarriageReturn(bytes: Uint8Array): boolean {
+  return !bytes.subarray(0, BINARY_PROBE_BYTES).includes(0) && bytes.includes(CARRIAGE_RETURN);
+}
+
+/** One line for each text file of `files` that holds a carriage return (AGENT-WORKFLOW.md, *The gate runs in four places*). */
+export function carriageReturnFindings(files: readonly string[], readBytes: (file: string) => Uint8Array): string {
   return files
-    .filter((file) => readText(file).includes('\r'))
+    .filter((file) => isTextWithCarriageReturn(readBytes(file)))
     .map((file) => `${file}: holds a carriage return. Convert its line endings to LF.`)
     .join('\n');
 }
@@ -248,8 +266,12 @@ export function realChecks(root: string): Record<CheckName, Check> {
       if (result.stdout.trim() === '') {return result.code === 0 ? '' : result.stderr;}
       return filterDepcruiseViolations(result.stdout, files);
     },
-    crlf(files) {
-      return Promise.resolve(carriageReturnFindings(files, (file) => readFileSync(path.join(root, file), 'utf8')));
+    // Git never normalises an ignored file such as `.env`, so a CR there is no fault.
+    async crlf(files) {
+      const ignored = await run('git', ['check-ignore', '--', ...files], root);
+      const skipped = new Set(ignored.stdout.split(/\r?\n/).filter((line) => line !== '').map((line) => samePathKey(line)));
+      const kept = files.filter((file) => !skipped.has(samePathKey(file)));
+      return carriageReturnFindings(kept, (file) => readFileSync(path.join(root, file)));
     },
   };
 }

@@ -123,11 +123,15 @@ describe('selectFiles', () => {
     expect(await selected(payload('Edit', { file_path: abs('packages/web/src/a.css') }), entries)).toEqual(['packages/web/src/a.css']);
   });
 
-  it('ignores a file that is neither TypeScript nor CSS, a missing file and a directory', async () => {
-    const entries = ['README.md', 'data/', 'tools/a.mjs'];
-    const files = ['README.md', 'tools/a.mjs', 'tools/gone.ts', 'data'];
-    const results = await Promise.all(files.map((file) => selected(payload('Write', { file_path: abs(file) }), entries)));
-    expect(results).toEqual([[], [], [], []]);
+  it('takes an edited file of any other extension, for the crlf check', async () => {
+    const files = ['README.md', 'tools/a.mjs', 'data/x.json', '.github/w.yml'];
+    const results = await Promise.all(files.map((file) => selected(payload('Write', { file_path: abs(file) }), files)));
+    expect(results).toEqual(files.map((file) => [file]));
+  });
+
+  it('ignores a missing file and a directory', async () => {
+    const results = await Promise.all(['tools/gone.ts', 'data'].map((file) => selected(payload('Write', { file_path: abs(file) }), ['data/'])));
+    expect(results).toEqual([[], []]);
   });
 
   it('ignores a file outside the repository, in node_modules or in dist', async () => {
@@ -150,10 +154,10 @@ describe('selectFiles', () => {
     expect(results.map((result) => result.diffCalls)).toEqual(tools.map(() => 0));
   });
 
-  it('adds the TypeScript files of git diff for rename_symbol', async () => {
+  it('adds the existing files of git diff for rename_symbol', async () => {
     const entries = ['a.ts', 'b.ts', 'c.tsx', 'notes.md'];
     const text = payload('mcp__serena__rename_symbol', { relative_path: 'a.ts', name_path: 'f', new_name: 'g' });
-    expect(await selected(text, entries, ['b.ts', 'c.tsx', 'notes.md', 'deleted.ts', 'a.ts'])).toEqual(['a.ts', 'b.ts', 'c.tsx']);
+    expect(await selected(text, entries, ['b.ts', 'c.tsx', 'notes.md', 'deleted.ts', 'a.ts'])).toEqual(['a.ts', 'b.ts', 'c.tsx', 'notes.md']);
   });
 
   it('falls back to git diff for replace_in_files with a directory or no path', async () => {
@@ -175,6 +179,15 @@ describe('selectFiles', () => {
     const files = await selected(payload('mcp__serena__rename_symbol', { relative_path: 'f0.ts' }), names, names);
     expect(files).toHaveLength(MAX_DIFF_FILES);
     expect(files[0]).toBe('f0.ts');
+  });
+
+  it('caps linted and other files apart, so edited docs never push a TypeScript file out', async () => {
+    const markdown = Array.from({ length: MAX_DIFF_FILES + 5 }, (_, index) => `d${index}.md`);
+    const code = Array.from({ length: MAX_DIFF_FILES + 5 }, (_, index) => `f${index}.ts`);
+    const all = [...markdown, ...code];
+    const files = await selected(payload('mcp__serena__rename_symbol', { relative_path: 'f0.ts' }), all, all);
+    expect(files.filter((file) => file.endsWith('.ts'))).toEqual(code.slice(0, MAX_DIFF_FILES));
+    expect(files.filter((file) => file.endsWith('.md'))).toEqual(markdown.slice(0, MAX_DIFF_FILES));
   });
 });
 
@@ -201,13 +214,29 @@ describe('filterDepcruiseViolations', () => {
 });
 
 describe('carriageReturnFindings', () => {
-  const texts: Readonly<Record<string, string>> = { 'a.ts': 'a\r\nb\r\n', 'b.css': 'a {}\n', 'c.ts': 'x;\ry;\n' };
-  const read = (file: string): string => texts[file] ?? '';
+  const texts: Readonly<Record<string, string>> = {
+    'a.ts': 'a\r\nb\r\n',
+    'b.css': 'a {}\n',
+    'c.ts': 'x;\ry;\n',
+    'docs/n.md': '# n\r\n',
+    'data/x.json': '{}\n',
+  };
+  /** A PNG signature: it holds a carriage return, and the NUL bytes after it mark the file as binary. */
+  const png = Uint8Array.from([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0]);
+  const read = (file: string): Uint8Array => (file === 'logo.png' ? png : Buffer.from(texts[file] ?? ''));
 
   it('names each file that holds a carriage return', () => {
     expect(carriageReturnFindings(['a.ts', 'b.css', 'c.ts'], read)).toBe(
       'a.ts: holds a carriage return. Convert its line endings to LF.\nc.ts: holds a carriage return. Convert its line endings to LF.',
     );
+  });
+
+  it('names a Markdown file that holds a carriage return', () => {
+    expect(carriageReturnFindings(['docs/n.md', 'data/x.json'], read)).toBe('docs/n.md: holds a carriage return. Convert its line endings to LF.');
+  });
+
+  it('skips a binary file, which git does not normalise', () => {
+    expect(carriageReturnFindings(['logo.png'], read)).toBe('');
   });
 
   it('is empty for files with LF line endings only', () => {
@@ -234,10 +263,10 @@ describe('formatReport', () => {
 });
 
 describe('checkedBy', () => {
-  it('limits dependency-cruiser to TypeScript under packages/ and gives lint every file', () => {
-    const files = ['packages/a/a.ts', 'packages/a/a.css', 'tools/x.ts'];
+  it('limits dependency-cruiser to TypeScript under packages/, lint to TypeScript and CSS, and gives crlf every file', () => {
+    const files = ['packages/a/a.ts', 'packages/a/a.css', 'tools/x.ts', 'README.md', 'tools/a.mjs', 'pnpm-lock.yaml'];
     expect(checkedBy('depcruise', files)).toEqual(['packages/a/a.ts']);
-    expect(checkedBy('lint', files)).toEqual(files);
+    expect(checkedBy('lint', files)).toEqual(['packages/a/a.ts', 'packages/a/a.css', 'tools/x.ts']);
     expect(checkedBy('crlf', files)).toEqual(files);
   });
 });
@@ -250,12 +279,18 @@ describe('runHook', () => {
     expect(await runHook(edit('tools/a.ts'), dependencies)).toEqual({ code: 0, report: '' });
   });
 
-  it('runs no check for a non-TypeScript file, a missing file or a bad payload', async () => {
-    const state = probe(['notes.md']);
-    const texts = [edit('notes.md'), edit('tools/gone.ts'), 'garbage'];
+  it('runs no check for a missing file or a bad payload', async () => {
+    const state = probe([]);
+    const texts = [edit('tools/gone.ts'), 'garbage'];
     const results = await Promise.all(texts.map((text) => runHook(text, state.dependencies)));
     expect(results).toEqual(texts.map(() => ({ code: 0, report: '' })));
     expect(Object.values(state.received).flat()).toEqual([]);
+  });
+
+  it('runs only crlf for a file that is neither TypeScript nor CSS', async () => {
+    const state = probe(['notes.md']);
+    expect(await runHook(edit('notes.md'), state.dependencies)).toEqual({ code: 0, report: '' });
+    expect(state.received).toEqual({ lint: [], depcruise: [], crlf: [['notes.md']] });
   });
 
   it('exits 2 and groups the findings under the check that found them', async () => {
