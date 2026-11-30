@@ -7,6 +7,7 @@ import {
   ownAncestry,
   parseListenerJson,
   parsePort,
+  parsePowerShellJson,
   planStop,
   type ProcessInfo,
   windowsTool,
@@ -218,6 +219,24 @@ describe('parseListenerJson', () => {
 
   it.each(['"x"', '{}', '[1.5]', '["1708"]'])('throws on %s and names the value', (json) => {
     expect(() => parseListenerJson(JSON.parse(json))).toThrow(json);
+  });
+});
+
+describe('parsePowerShellJson', () => {
+  it('reads a command line that holds raw control characters, and keeps them', () => {
+    const commandLine = 'node\u{1} a\tb \u{1B}[0m\u{1F}';
+    const out = `{"listeners":[1708],"processes":[{"pid":1708,"ppid":4,"commandLine":"${commandLine}"}]}\r\n`;
+    expect(() => JSON.parse(out) as unknown).toThrow(/control character/);
+    expect(parsePowerShellJson(out)).toEqual({ listeners: [1708], processes: [{ pid: 1708, ppid: 4, commandLine }] });
+  });
+
+  it('reads valid JSON unchanged', () => {
+    const json = String.raw`{"commandLine":"say \"hi\"\n","pid":1}`;
+    expect(parsePowerShellJson(json)).toEqual(JSON.parse(json));
+  });
+
+  it('reads the free-port answer with its trailing line break', () => {
+    expect(parseListenerJson(parsePowerShellJson('[]\r\n'))).toEqual([]);
   });
 });
 
