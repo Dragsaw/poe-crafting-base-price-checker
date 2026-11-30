@@ -54,7 +54,7 @@ export interface RankInput {
 }
 
 /**
- * FR-4's three reasons (PRD-owned), and the two causes `core` observed that FR-4 names no words for (AD-17).
+ * FR-4's five causes (PRD-owned); the EXPERIENCE.md Copy Deck owns their words.
  */
 export type UnrankableReason =
   | 'class absent from weights file'

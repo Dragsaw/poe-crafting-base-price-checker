@@ -16,7 +16,7 @@ function klass(className: string, reason: UnrankableReason = REASON): Unrankable
 }
 
 function mountAppendix(classes: readonly UnrankableClass[], rawRanks?: ReadonlySet<string>): HTMLElement {
-  const container = mount(<UnrankableAppendix classes={classes} rawRanks={rawRanks} />);
+  const container = mount(<UnrankableAppendix classes={classes} rawRanks={rawRanks} recipeWord="greater" itemLevel={82} />);
   const panel = container.querySelector<HTMLElement>('[data-unrankable-appendix]');
   if (panel === null) {
     throw new Error('no appendix rendered');
@@ -165,7 +165,7 @@ describe('the non-empty appendix', () => {
 const noteOf = (item: UnrankableClass, rawRanks?: ReadonlySet<string>): string =>
   cell(mountAppendix([item], rawRanks).querySelector('[data-appendix-row]'), 'note')?.textContent ?? '';
 
-describe('the note cell (states 14 to 16, 36)', () => {
+describe('the note cell (states 14 to 16)', () => {
   it.each(['pool partial', 'class absent from weights file', 'class disagrees with weights file'] as const)(
     'prints the deck note for %s',
     (reason) => {
@@ -188,13 +188,31 @@ describe('the note cell (states 14 to 16, 36)', () => {
     expect(noteOf(item, new Set([appendixClassKey(klass('Wands'))]))).toBe(APPENDIX_NOTES['pool partial']);
   });
 
-  // Matrix: a pair failure (AD-17); state 36 is retired.
-  it.each(['pool empty', 'augment exhausted'] as const)('prints the %s reason with no reason note, and state 16 note when a base ranks', (reason) => {
-    const item = { ...klass('Bows', reason), recipeId: 'greater' };
-    const panel = mountAppendix([item], new Set([appendixClassKey(item)]));
-    const row = panel.querySelector('[data-appendix-row]');
-    expect(cell(row, 'reason')?.textContent).toBe(reason);
-    expect(cell(row, 'note')?.textContent).toBe(RAW_RANKS_NOTE);
-    expect(noteOf(item, new Set())).toBe('');
+  // State 15b: a slot with nothing to roll under every recipe.
+  it('prints the state 15b note on a class-wide pool empty row, then state 16 note when a base ranks', () => {
+    const item = klass('Bows', 'pool empty');
+    expect(noteOf(item)).toBe('ranks once the weights file gives each slot a mod that rolls');
+    expect(noteOf(item, new Set([appendixClassKey(item)]))).toBe(
+      ['ranks once the weights file gives each slot a mod that rolls', RAW_RANKS_NOTE].join(JOINER),
+    );
+  });
+
+  // State 15c: a pair failure under the active recipe only (FR-4).
+  it.each(['pool empty', 'augment exhausted'] as const)(
+    'prints the %s reason with the state 15c note of the active recipe and level, then state 16 note when a base ranks',
+    (reason) => {
+      const item = { ...klass('Bows', reason), recipeId: 'greater' };
+      const scoped = 'with greater orbs at ilvl 82 only · may rank under another recipe';
+      const row = mountAppendix([item], new Set([appendixClassKey(item)])).querySelector('[data-appendix-row]');
+      expect(cell(row, 'reason')?.textContent).toBe(reason);
+      expect(cell(row, 'note')?.textContent).toBe(`${scoped}${JOINER}${RAW_RANKS_NOTE}`);
+      expect(noteOf(item, new Set())).toBe(scoped);
+    },
+  );
+
+  it('never gives a recipe-scoped row the class-wide note when no recipe word is known', () => {
+    const item = { ...klass('Bows', 'pool empty'), recipeId: 'greater' };
+    const row = mount(<UnrankableAppendix classes={[item]} recipeWord={undefined} itemLevel={82} />).querySelector('[data-appendix-row]');
+    expect(cell(row, 'note')?.textContent).toBe('');
   });
 });

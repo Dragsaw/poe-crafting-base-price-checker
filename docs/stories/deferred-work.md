@@ -33,10 +33,6 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
 
 ## Deferred from: spec-7-1 (2026-11-14)
 
-- source_spec: `docs/stories/spec-7-1-the-recipe-floor-per-modifier-after-the-level-scope.md`
-  summary: Adopt the FR-4 and Copy Deck words for the pair failures `pool empty` and `augment exhausted` in `core` and `web`, with the recipe-scoped note of state 15c.
-  evidence: PRD rev 41 FR-4 names the two causes and says a cause under one Craft Recipe reads differently from a class-wide one. `EXPERIENCE.md` rev 36 Copy Deck adds the reasons and the notes of states 15b (`ranks once the weights file gives each slot a mod that rolls`) and 15c (`with <recipe> orbs at ilvl <level> only · may rank under another recipe`). `APPENDIX_NOTES` in `packages/web/src/list/UnrankableAppendix.tsx` has no note for either reason and prints a row with `recipeId` the same as a class-wide one. The comments on `UnrankableReason` in `packages/core/src/rank.ts` and on `APPENDIX_NOTES` still say FR-4 names no words for them. Done when a class-wide `pool empty` row prints the state-15b note, a row with `recipeId` (`pool empty` or `augment exhausted`) prints the state-15c note with the active recipe word and Crafting Item Level, the state-16 note still follows, the two comments cite FR-4 and the Copy Deck, and web tests cover all three cases.
-
 ## Deferred from: spec-7-3 review (2026-11-15)
 
 - source_spec: `docs/stories/spec-7-3-regenerate-tracked-json-for-t1-and-t2.md`
