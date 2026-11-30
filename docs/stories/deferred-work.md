@@ -43,10 +43,6 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
 
 ## Deferred from: plan-gh-201-eslint-test-cold-load (2026-11-29)
 
-- source_spec: `docs/stories/plan-gh-201-eslint-test-cold-load.md`
-  summary: Find why loopback requests in `packages/sync/src/shell-fetch.test.ts` stall for seconds, and make the file pass reliably while two `pnpm check` runs share the machine.
-  evidence: On 2026-11-29 (Windows 11, 12 logical cores, `be54e41`), one of four `pnpm check` runs made in pairs across two worktrees failed "rejects with a TimeoutError that yields when the server sends headers and never ends the body" (5,965 ms) and "uses REQUEST_TIMEOUT_MS when called with no options" (5,030 ms) on the 5 s default timeout. Vitest's own timer fired on time, so the worker's event loop ran, yet a 100 ms `AbortSignal.timeout` did not reject and a plain loopback GET did not complete. The slowness predates `be54e41`: on `c840066` the file's first test, "round-trips the method, headers and body, …", took 4,152 ms in a concurrent pair and 4,476 ms in a solo run on `be54e41`. The cause is unknown, so a longer timeout is not yet justified.
-
 ## Deferred from: plan-deferred-guard-against-crlf-in-edited-files (2026-11-30)
 
 ## Deferred from: plan-deferred-keep-league-eyebrow-whole-at-1063px (2026-11-30)
