@@ -35,7 +35,7 @@ const ranking: Ranking = {
 function filterClasses(recipeId: string | undefined): Set<string> {
   const classOfBase = new Map(tracked.map((entry) => [entry.baseTypeId, classKeyOf(entry.categoryId, entry.className)]));
   return new Set(
-    pickUpPurposes({ ranking, tracked, recipeId })
+    pickUpPurposes({ ranking, tracked, recipeId, craftingItemLevel: 82 })
       .filter((entry) => entry.purpose === 'check-rolls')
       .map((entry) => classOfBase.get(entry.baseTypeId) ?? entry.baseTypeId),
   );

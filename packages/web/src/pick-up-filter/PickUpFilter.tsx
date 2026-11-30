@@ -190,7 +190,7 @@ function FilterModalBody({
 }: PickUpFilterProperties & { readonly field: FilterNameField; readonly onDownloaded: () => void }): JSX.Element {
   const fieldId = useId();
   const recipeId = recipe?.id;
-  const entries = useMemo(() => pickUpPurposes({ ranking, tracked, recipeId }), [ranking, tracked, recipeId]);
+  const entries = useMemo(() => pickUpPurposes({ ranking, tracked, recipeId, craftingItemLevel: level }), [ranking, tracked, recipeId, level]);
   const stateLine = filterStateLine({ entryCount: entries.length, recipeWord: recipe?.word, isUncostable });
   const { check } = field;
   const download = useCallback(() => {

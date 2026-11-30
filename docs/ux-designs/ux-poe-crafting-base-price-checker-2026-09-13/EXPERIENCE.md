@@ -1,9 +1,9 @@
 ---
 title: PoE2 Crafting Base Price Checker — Experience
 status: final
-revision: 37
+revision: 38
 created: 2026-09-13
-updated: 2026-11-29
+updated: 2026-11-30
 sources:
   - docs/prds/prd-poe-crafting-base-price-checker-2026-09-12/prd.md
   - docs/briefs/brief-poe-crafting-base-price-checker-2026-09-12/brief.md
@@ -174,9 +174,9 @@ There is no title and no sub-line, because the sticky header always shows the
   EV, largest first. Then come below-threshold lines, then pending, then broken.
   Pruned lines come next, behind `+ N pruned` (Interaction 3). Not-counted lines
   come last, behind `+ N not counted` (Interaction 3a). A not-counted line is an
-  entry whose Item Level Floor is above the Crafting Item Level, or that the
-  active recipe cannot reach at that level (FR-38, FR-26). A pruned entry is a
-  pruned line, whatever its floor. A panel whose every line is pruned cannot
+  entry that the active recipe cannot reach at the Crafting Item Level (FR-26).
+  An entry whose Item Level Floor is above the level has no line at all, pruned
+  or not (FR-38). A panel whose every line is pruned cannot
   occur (spec-4-4, Design Notes). A panel whose every line is not counted can
   (state 48).
 - **Top lines.** The panel opens on the top 8 lines of that order (state 39).
@@ -470,7 +470,7 @@ Braces in this document always mean a DESIGN.md token, never a placeholder.
 | Chase cell, cut | the cell's full Combination text on hover; no other string |
 | Expansion context line | `<name>`, e.g. `Body Armours (Str/Dex/Int)`. With ≈ it continues: `<name> · ≈ Some roll odds are estimated: no published weight for one mod tier. All prices below come from real listings.` A jewel row with a figure ends with ` · No Craft Cost: jewels craft with basic orbs.`, after the ≈ sentence when both apply |
 | Expansion line, below threshold | `below threshold` |
-| Expansion line, not counted (state 49) | Floor above the level: `needs ilvl <floor>`. Not reachable under the active recipe at the level: `<recipe> orbs can't roll this at ilvl <level>`. The floor reason wins when both hold |
+| Expansion line, not counted (state 49) | Not reachable under the active recipe at the level: `<recipe> orbs can't roll this at ilvl <level>` |
 | Curation marks | `* pinned` · `† pruned` |
 | `{components.show-more}` | `+ N more combinations` / `− show fewer` · `+ N pruned` · `+ N not counted` · `+ Read the remaining N rows` / `− Show only the top 20` · `+ Try again` |
 | Footer legend | Nine items, in this order: (1) `■ craft this class` (2) `■ sell this base as is` (3) `no mark = current price` (4) `◐ rough unreliable price (a row: 70%+ of its EV)` (5) `○ pending no price yet` (6) `✕ broken can no longer be priced` (7) `† pruned · * pinned` (8) `≈ some roll odds estimated` (9) `Prices are live asking prices, not sales. Read-only. Curation lives in data/tracked.json.` |
@@ -908,7 +908,7 @@ number.
 | 45 | Filter modal, a name it cannot use | `{components.filter-modal}` | The name holds a double quote (`"`), `/` or `\`, or, after `.filter` is added and ignoring case, it is `crafting-bases.filter` itself, so the generated filter would import itself. The error prints under the field (Copy Deck). While the name is unusable, the download action is disabled. The error shows on blur, never on each keystroke. A name without `.filter` is not an error: the page adds `.filter` at generation, and the field shows what the player typed |
 | 46 | Filter with no EV | `{components.filter-modal}` | Under state 35 or 43, no Item Class has an EV, so the filter holds only sell-as-is bases (FR-36). One line above the download action says so (Copy Deck). The download stays enabled |
 | 47 | Filter with nothing to name | `{components.filter-modal}` | No base qualifies, for example under state 23 or 25. The file holds only the `Import` line. The download stays enabled, and one line above it says so (Copy Deck). Its line replaces state 46's line when both hold |
-| 48 | Crafting Item Level switched | Whole list + `{components.level-toggle}` | Interaction 1b. A row's ≈ swaps silently when the new pair differs. In each open panel, the lines that stop or start counting move into or out of `+ N not counted`. A crafted Item Class with no entry that counts at the level reads as one with no priced Combination (FR-38): a pending row that trails as state 18 states, with the reason `nothing rolls at ilvl <level>` in place of `no prices yet` (*Price trust*). Its panel holds only `+ N not counted` |
+| 48 | Crafting Item Level switched | Whole list + `{components.level-toggle}` | Interaction 1b. A row's ≈ swaps silently when the new pair differs. **The level is a cap** (FR-38): a Raw Base row, a crafted row, an Unrankable row and an expansion line whose Item Level Floor is above the level leave the page silently, with no count and no note, and come back when the level rises to the floor. A base tracked at several floors keeps its rows at or below the level. Group counts and `+ N more` count only what remains; a group left empty is not shown, as when it has no row. In each open panel, the lines the active recipe stops or starts reaching move into or out of `+ N not counted`. A crafted Item Class whose lines at or below the level are all not counted reads as one with no priced Combination (FR-38): a pending row that trails as state 18 states, with the reason `nothing rolls at ilvl <level>` in place of `no prices yet` (*Price trust*). Its panel holds only `+ N not counted` |
 | 49 | Not-counted entry | Inside the expansion, behind `+ N not counted` | Collapsed by default (Interaction 3a). When opened: the Combination and its tiers **dimmed**, not struck through, because nothing was decided against it. Price `—`, because it adds nothing to EV at this level. The trust cell holds its reason alone, with no mark (Copy Deck). One line, no second line. No trade link, as on a pruned line |
 
 ## Interaction Primitives
@@ -957,8 +957,9 @@ The numbers are stable identifiers.
    ranking dial** (FR-38). It behaves as Interaction 1a: click the inactive
    segment, and the ranking re-runs synchronously, with no network, no sync and
    no debounce. Ranks, EV figures, trust verdicts **and Best combinations**
-   change together. A Raw Base keeps its own price (FR-3), but its rank can move
-   as crafted rows move around it. **Open panels stay open** and re-render
+   change together. A Raw Base at or below the level keeps its own price (FR-3),
+   but its rank can move as crafted rows move around it. Every row and line whose
+   floor is above the level leaves the page (FR-38). **Open panels stay open** and re-render
    (state 48).
 
 2. **Expand a ranked row.** Click anywhere on `{components.ranked-row}`. Click it

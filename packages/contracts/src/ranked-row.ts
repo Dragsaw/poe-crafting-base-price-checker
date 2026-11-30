@@ -61,12 +61,9 @@ export const CraftedSummandSchema = z
   })
   .describe('One summand of a crafted EV (AD-17).');
 
-/** Why an entry does not count at the level: its floor is above it, or the recipe cannot reach it there. The floor wins when both hold. */
+/** Why an entry does not count at the level: the recipe cannot reach it there. An entry above the level is in no row (FR-38). */
 export const NotCountedSchema = z
-  .discriminatedUnion('kind', [
-    z.strictObject({ kind: z.literal('floor'), itemLevelMin: ItemLevelSchema.describe('The entry’s Item Level Floor, above the level.') }),
-    z.strictObject({ kind: z.literal('unreached') }),
-  ])
+  .strictObject({ kind: z.literal('unreached') })
   .describe('A not-counted combination’s reason (FR-38, FR-26).');
 
 export const CraftedCombinationSchema = z

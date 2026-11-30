@@ -17,7 +17,7 @@ const craftedAt75 = (entry: TrackedEntry): TrackedEntry => ({ ...entry, itemLeve
 /** Bows tiers at floor 1 only, so every offered level ranks the class. */
 const ALL_LEVELS = poolsFile(['weapon.bow', 'Bows', [[tierOf(TARGET, 10)], [tierOf(SUFFIX_STAT, 10)]]]);
 
-const HIGH_FLOOR = 86;
+const HIGH_FLOOR = 81;
 const ITEM_LEVELS = Array.from({ length: 100 }, (_, index) => index + 1);
 const high = atFloor(HIGH_FLOOR);
 
@@ -101,7 +101,7 @@ describe('pickUpPurposes through rank: per-entry crafted floors (FR-36, FR-38; A
     const tracked = [low, top, base];
     const dataset = [published(low, priced(30)), published(top, priced(30)), published(base, priced(1))];
     const ranking = rankCrafted({ tracked, dataset, recipes: [GREATER] });
-    expect(pickUpPurposes({ ranking, tracked, recipeId: RECIPE })).toEqual([white('craft', 75), checkRolls(75)]);
+    expect(pickUpPurposes({ ranking, tracked, recipeId: RECIPE, craftingItemLevel: 82 })).toEqual([white('craft', 75), checkRolls(75)]);
   });
 
   it('a jewel kind with crafted floors 75 and 82 qualifies at 75, the lowest floor', () => {
@@ -114,7 +114,7 @@ describe('pickUpPurposes through rank: per-entry crafted floors (FR-36, FR-38; A
       weights: poolsFile(['jewel', 'Emerald', BOWS_POOLS]),
       recipes: [GREATER],
     });
-    expect(pickUpPurposes({ ranking, tracked, recipeId: RECIPE })).toEqual([
+    expect(pickUpPurposes({ ranking, tracked, recipeId: RECIPE, craftingItemLevel: 82 })).toEqual([
       { baseTypeId: 'Emerald', rarity: 'magic', itemLevelMin: 75, purpose: 'check-rolls' },
     ]);
   });
@@ -125,7 +125,7 @@ describe('pickUpPurposes through rank: per-entry crafted floors (FR-36, FR-38; A
     const tracked = [top, base];
     const dataset = [published(top, priced(30)), published(base, priced(1))];
     const at = (craftingItemLevel: CraftingItemLevel): readonly PickUpEntry[] =>
-      pickUpPurposes({ ranking: rankCrafted({ tracked, dataset, weights: ALL_LEVELS, recipes: [GREATER], craftingItemLevel }), tracked, recipeId: RECIPE });
+      pickUpPurposes({ ranking: rankCrafted({ tracked, dataset, weights: ALL_LEVELS, recipes: [GREATER], craftingItemLevel }), tracked, recipeId: RECIPE, craftingItemLevel });
     expect(at(79)).toEqual([white('sell-raw', 75)]);
     expect(at(82)).toEqual([white('craft', 75), checkRolls(75)]);
   });
@@ -139,8 +139,24 @@ describe('pickUpPurposes through rank: per-entry crafted floors (FR-36, FR-38; A
         ranking: rankCrafted({ tracked, dataset: [published(top, priced(30))], weights, recipes: [GREATER], craftingItemLevel }),
         tracked,
         recipeId: RECIPE,
+        craftingItemLevel,
       });
     expect(at(79)).toEqual([]);
     expect(at(82)).toEqual([{ baseTypeId: 'Emerald', rarity: 'magic', itemLevelMin: 82, purpose: 'check-rolls' }]);
+  });
+});
+
+describe('pickUpPurposes through rank: the Crafting Item Level caps the Raw Bases (FR-36, FR-38)', () => {
+  const floors = [68, 75, 82].map((floor) => atFloor(floor));
+  const dataset = floors.map((entry) => published(entry, priced(1)));
+  const at = (craftingItemLevel: CraftingItemLevel): readonly PickUpEntry[] =>
+    pickUpPurposes({ ranking: rankCrafted({ tracked: floors, dataset, weights: ALL_LEVELS, recipes: [GREATER], craftingItemLevel }), tracked: floors, recipeId: RECIPE, craftingItemLevel });
+
+  it('names no drop for a Raw Base above `L`, and the highest kept floor owns every drop above it', () => {
+    expect(at(79)).toEqual([bounded(white('sell-raw', 68), 74), white('sell-raw', 75)]);
+  });
+
+  it('keeps every floor at or below `L`, each bounded below the next', () => {
+    expect(at(82)).toEqual([bounded(white('sell-raw', 68), 74), bounded(white('sell-raw', 75), 81), white('sell-raw', 82)]);
   });
 });

@@ -3,6 +3,7 @@ import type { RawTrackedEntry, TrackedEntry } from '@poe/contracts';
 
 import { isJewelCategory } from '../craft-cost.ts';
 import { classKeyOf } from '../crafted-classes.ts';
+import { type CraftingItemLevel, withinCraftingItemLevel } from '../crafting-item-level.ts';
 import { isUnderRecipe } from '../rank-order.ts';
 import type { Ranking } from '../rank.ts';
 
@@ -25,6 +26,8 @@ export interface PickUpInput {
   readonly tracked: readonly TrackedEntry[];
   /** The active Craft Recipe; `undefined` when none is published (state 43). */
   readonly recipeId: string | undefined;
+  /** The level `ranking` was ranked at: a Raw Base above it names no drop (FR-36, FR-38). */
+  readonly craftingItemLevel: CraftingItemLevel;
 }
 
 /** A class with an EV under the active recipe, and the lowest floor among its crafted entries (FR-36). */
@@ -81,7 +84,7 @@ function whitePurpose(value: ClassValue | undefined, rawValue: number | undefine
   return rawValue !== undefined && rawValue > 0 ? 'sell-raw' : undefined;
 }
 
-/** Every purpose qualifies at the Raw Base's own floor, whatever the Crafting Item Level (FR-36, AD-31). */
+/** Every purpose qualifies at the Raw Base's own floor (FR-36, AD-31). */
 function rawBaseEntries(
   entry: RawTrackedEntry,
   value: ClassValue | undefined,
@@ -130,10 +133,11 @@ const compareKeyed = (left: KeyedEntry, right: KeyedEntry): number =>
 
 /** The one FR-36 evaluator (AD-31): each named drop with exactly one purpose, by canonical key then rarity. */
 export function pickUpPurposes(input: PickUpInput): readonly PickUpEntry[] {
-  const { ranking, tracked, recipeId } = input;
+  const { ranking, tracked, recipeId, craftingItemLevel } = input;
   const byClass = classValuesOf(ranking, recipeId);
   const rawValues = rawValuesOf(ranking);
-  const raws = tracked.filter((entry): entry is RawTrackedEntry => entry.kind === 'raw' && entry.status !== 'pruned');
+  // The highest kept floor then owns every drop above it, so a capped-out Raw Base leaves no gap (FR-36).
+  const raws = withinCraftingItemLevel(tracked, craftingItemLevel).filter((entry): entry is RawTrackedEntry => entry.kind === 'raw' && entry.status !== 'pruned');
   const maxByKey = itemLevelMaxByKey(raws);
   const keyed: KeyedEntry[] = [];
 

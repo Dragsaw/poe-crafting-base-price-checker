@@ -44,8 +44,8 @@ const SAMPLES: Readonly<Record<PriceTrustReason['kind'], { readonly reason: Pric
 };
 
 describe('the reason words of a ranked row', () => {
-  it('reads EXPERIENCE.md revision 37', () => {
-    expect(experience).toMatch(/^revision: 37$/m);
+  it('reads EXPERIENCE.md revision 38', () => {
+    expect(experience).toMatch(/^revision: 38$/m);
   });
 
   it('samples every reason kind core can return', () => {
@@ -60,9 +60,7 @@ describe('the reason words of a ranked row', () => {
 
   it('words each not-counted reason as the Copy Deck writes it (state 49)', () => {
     const scope = { recipeWord: 'greater', itemLevel: 79 };
-    expect(notCountedWords({ kind: 'floor', itemLevelMin: 82 }, scope)).toBe('needs ilvl 82');
-    expect(isWrittenInExperience('needs ilvl 82', 82, '<floor>')).toBe(true);
-    const unreached = notCountedWords({ kind: 'unreached' }, scope);
+    const unreached = notCountedWords(scope);
     expect(unreached).toBe("greater orbs can't roll this at ilvl 79");
     expect(experience).toContain(`\`${unreached.replace('greater', '<recipe>').replace('79', '<level>')}\``);
   });
