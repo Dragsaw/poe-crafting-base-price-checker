@@ -56,13 +56,3 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   summary: Decide whether Craft Cost may assume a player who augments only when the transmute result makes the augment worth its price, instead of charging the whole recipe on every attempt (FR-1, FR-26, AD-17).
   evidence: Finding F1. `docs/prds/prd-poe-crafting-base-price-checker-2026-09-12/prd.md:101` and AD-17 charge transmute plus augment on every attempt. The perfect augment is 0.228 of the 0.2462 div recipe. With the per-first-draw stop rule EV_opt = Σ P(m)·max(0, V(m) − augment) − transmute, Talismans perfect L82 goes from −0.1103 to +0.1067, Sceptres perfect L79 from −0.0372 to +0.1766, Wands perfect L79 from −0.1222 to +0.0635. 11 of 36 negative rows at L82 and 17 of 56 at L79 become positive. This changes a PRD business rule, so the owner must decide.
   retry_when: never — needs a human
-
-- source_spec: `docs/reviews/investigations/crafted-ev-2026-11-30/crafted-ev-2026-11-30.md`
-  summary: Decide how to value a crafted attempt that lands one chase modifier beside an untracked affix, which the EV counts as 0 today (Risk R-2, FR-34).
-  evidence: Finding F2. A crafted entry must name both affixes (`prd.md:83`), so a near miss has no price. P(near miss) is 10.4% (Sceptres perfect L79), 7.7% (Talismans perfect L82) and 12.5% (Wands perfect L79). A near-miss sale price of 0.36, 1.43 and 0.98 div would bring each row to EV 0. The dataset holds no price for such an item. Resale value as a crafting base is also not counted.
-  retry_when: never — needs a human
-
-- source_spec: `docs/reviews/investigations/crafted-ev-2026-11-30/crafted-ev-2026-11-30.md`
-  summary: Confirm the minimum modifier level of the Greater Orbs of Transmutation and Augmentation, and correct `data/recipes.json` greater `modifierLevelMin` (44 today) if the game says 55.
-  evidence: Finding F3. `data/recipes.json:10` has 44, added in `e7a10ec` with dummy orb rates and no cited source. poe2wiki (Greater Orb of Augmentation) and a mobalytics guide give 55, but both were read only through a web search summary: a bot wall blocked the wiki. With 55, greater EVs rise 2-4x (Wands greater L82 0.0688 to 0.1690), and negative greater rows at L82 go from 10 to 2. Perfect rows do not change.
-  retry_when: never — needs a human
