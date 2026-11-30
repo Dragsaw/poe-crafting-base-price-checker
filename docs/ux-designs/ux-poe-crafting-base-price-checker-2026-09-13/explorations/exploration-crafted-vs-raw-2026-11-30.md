@@ -1,6 +1,6 @@
 ---
 title: Crafted vs raw — a unit filter on the ranked list
-status: direction chosen by the owner; items marked *proposed* await the owner's yes. Not yet in EXPERIENCE.md, DESIGN.md or the PRD
+status: direction chosen by the owner, no open owner points. Not yet in EXPERIENCE.md or DESIGN.md; no PRD change
 date: 2026-11-30
 facilitator: Sally (bmad-agent-ux-designer)
 inputs:
@@ -13,7 +13,7 @@ inputs:
 # Crafted vs raw — a unit filter on the ranked list
 
 This exploration record holds the outcome of one interview with the owner. It is
-the input for the EXPERIENCE.md, DESIGN.md and PRD edits listed under *What
+the input for the EXPERIENCE.md and DESIGN.md edits listed under *What
 follows*. When those edits land, the spines own the decisions, and the confirmations
 go to the `.memlog.md` of this UX folder.
 
@@ -89,7 +89,7 @@ comparison as FR-36).
 - The grown or short state of the list is shared across filter values. Changing
   the filter does not reset it. A reload does.
 - The filter itself is not remembered across reloads.
-- *Proposed:* open panels stay open when the filter changes, as with the recipe
+- Open panels stay open when the filter changes, as with the recipe
   and level toggles. A panel whose row the filter hides is hidden with its row,
   and shows again, still open, when the row returns.
 - The Pick-up Filter download ignores the unit filter. It follows the whole ranking
@@ -167,15 +167,11 @@ the eyebrow's width. Resolve the entry in the commit that lands the header chang
 
 **`.memlog.md`**: record the owner's confirmations there when the spines change.
 
-**PRD** — *proposed, the owner decides:* is narrowing the list a new capability
-(a PRD edit under the four-things test in AGENTS.md) or only a control (EXPERIENCE
-alone)? FR-1 says the player "sees one list". If it is a capability, one bullet at
-PRD altitude, with no control mechanics:
-
-- FR-5: the player can narrow the list to one ranked unit. Narrowing is a
-  display concern. The ranking stays one, the ranks shown are those of the whole
-  list, and the Pick-up Filter follows the whole ranking (FR-35).
-- FR-7 needs no edit: the unit filter is not promised persistence.
+**PRD** — no change. The owner ruled that narrowing the list is a UX control, not
+a new capability, under the four-things test in AGENTS.md. The ranking stays the
+one list of FR-1, and EXPERIENCE.md owns the control. A proposed FR-5 bullet was
+dropped. FR-7 needs no edit either, because the unit filter is not promised
+persistence.
 
 **Architecture**: none expected. `core` already ranks the whole list and the page
 truncates (AD-4, AD-17). The filter is page state.
