@@ -6,7 +6,7 @@ description: >-
   The game's rarity colours say what each row is, bronze marks what the player
   can operate, and every other colour appears only when a price needs attention.
 status: final
-revision: 27
+revision: 28
 created: 2026-09-13
 updated: 2026-11-30
 sources:
@@ -318,6 +318,12 @@ components:
     typography: '{typography.trust} in {colors.text-secondary}, one line, no wrap'
     textAlign: 'left'
     word: 'weight 600 in the mark colour, then a middle dot and the reason'
+  odds-tooltip:
+    anchor: 'the odds on an {components.expansion-line}; opens above them, right edges aligned, 4px clear, so its own line stays readable'
+    shell: 'the {components.mark-tooltip} shell: padding, background, border, radius and shadow'
+    typography: '{typography.trust} in {colors.text-secondary}, one line, no wrap'
+    textAlign: 'left'
+    share: 'the lead share at weight 600 in {colors.text}, then the rest with middle-dot joiners'
   chase-cell:
     grid: 'three equal cells, or two (Layout & Spacing, The chase column), gap {spacing.chase-gap}, each one line with ellipsis'
     typography: '{typography.chase}'
@@ -333,14 +339,15 @@ components:
     padding: '6px 0 14px {spacing.expansion-indent}'
     bar: 'the row''s inset {spacing.open-row-bar} {colors.accent} bar continues down the panel'
     title: 'none, and no sub-line'
-    contextLine: '{typography.note}, padding 4px 0 8px; the full name in the row''s name colour ({colors.rarity-magic} or {colors.rarity-normal}), then any cue sentence in {colors.text-tertiary} with ≈ in {colors.trust-rough}'
+    contextLine: '{typography.note}, padding 4px 0 8px; the full name in the row''s name colour ({colors.rarity-magic} or {colors.rarity-normal}), then any cue sentence in {colors.text-tertiary} with ≈ in {colors.trust-rough}; the odds cue on a line of its own below, in {colors.text-tertiary}'
     content: 'context line, then {components.expansion-line} rows, then {components.show-more}'
   expansion-line:
     height: '{spacing.line-height-expansion}'
-    grid: 'combination 1fr · price 90px · trust {spacing.expansion-trust-cell} · link 24px, column gap {spacing.col-gap}, padding-right 16px'
+    grid: 'combination 1fr · price 90px · odds 80px · trust {spacing.expansion-trust-cell} · link 24px, column gap {spacing.col-gap}, padding-right 16px'
     borderTop: '1px solid {colors.line}'
     combination: '{typography.line-text} in {colors.rarity-magic}; tiers in {typography.tier} {colors.text-secondary}; joiner in {colors.text-tertiary}; one line, white-space nowrap'
     price: '{typography.line-text} at weight 500 in {colors.text}, right-aligned, tabular'
+    odds: '{typography.trust} in {colors.text-secondary}, right-aligned, tabular; on a summand only, with a 1px dotted {colors.text-tertiary} underline and cursor help; it anchors {components.odds-tooltip}. Every other line leaves the cell empty'
     trust: '{components.trust-mark} in its line form'
     link: '{components.trade-link}'
     priced: 'trust cell empty'
@@ -630,7 +637,10 @@ where EXPERIENCE.md, *What may be cut*, allows it.
 - The longest Item Class label, `Body Armours (Str/Dex/Int)`, at 15px and 600,
   against `{spacing.col-name}`.
 - The longest hybrid combination led by `* pinned`, against an expansion line's
-  combination cell at `{spacing.content-min}` (about 464px).
+  combination cell at `{spacing.content-min}` (about 370px).
+- The widest odds form, `1 in 990,000` (EXPERIENCE.md Copy Deck), against the
+  80px odds cell. Tabular digits give every six-digit form one width, measured at
+  77.2px in Inter.
 - The longest reason (EXPERIENCE.md, *Price trust*) against
   `{spacing.expansion-trust-cell}`.
 - The header's controls row against its width budget, below, at the target and
@@ -668,7 +678,8 @@ only text that moves the controls. Re-measure the bar at build against these
 forms.
 
 **The expansion-line grid** gives the longest reason room to clear the trade link.
-At `{spacing.content-min}` the combination cell is about 464px.
+At `{spacing.content-min}` the combination cell is about 370px, and about 433px at
+the target. The odds cell takes 94px of it, gap included.
 
 **What may be cut:** EXPERIENCE.md (Domain Vocabulary) owns this. A cut looks like
 a trailing ellipsis, and nothing else.
@@ -852,6 +863,10 @@ identify a pruned line. A pruned line carries no removal date.
 it is a lookup key. A player who reads about starved pinned entries in the sync
 report scans open panels for it. A curation status says nothing about a figure, so
 it takes no attention colour and no accent.
+
+**Odds**. The odds sit after the price, so the price stays next to the name.
+They take the trust role and its secondary colour, quieter than the price. The
+dotted underline is the EV header's: it marks the one hover inside a line.
 
 ### Show more
 

@@ -6,7 +6,7 @@ altitude: feature
 paradigm: 'functional core / imperative shell with ports-and-adapters at the edges'
 scope: 'Whole system: trade-API sync, price estimation, valuation and ranking, published dataset, web view, and the weights-file contract.'
 status: final
-revision: 53
+revision: 54
 created: '2026-09-12'
 updated: '2026-11-30'
 binds: []
@@ -1086,10 +1086,13 @@ never import each other.
 
   **`core` returns the summands, not only the total.** Each `RankedRow` carries its
   surviving summands — the combinations that passed the threshold — each with its own
-  `P(combo) × price(combo)` contribution, **ordered by that contribution, descending**, ties
-  breaking on the canonical entry key under the byte-wise ordering the Conventions table
-  fixes. `web` renders a prefix of that list and **chooses only how many to show**, which is a
-  view constant. **The ranked list itself breaks ties the same
+  `P(combo)` and its `P(combo) × price(combo)` contribution, **in FR-2's order**: price
+  descending, then contribution descending, then the canonical entry key under the byte-wise
+  ordering the Conventions table fixes. A below-threshold combination keeps the same order
+  inside its group. `web` renders a prefix of that list and **chooses only how many to show**,
+  which is a view constant. It prints a summand's `P(combo)` as odds and its contribution over
+  `grossPayout` as a share (FR-8). Both are display transforms of returned values, not ranking
+  terms. **The ranked list itself breaks ties the same
   way** — on the row's unit key, then the recipe id — so two builders produce the same order
   from the same files rather than the same *set* in two orders. **Because the two branches
   produce two key shapes, the tie-break compares the serialised canonical key of AD-5's
