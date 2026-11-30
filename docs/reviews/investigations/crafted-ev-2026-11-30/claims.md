@@ -24,3 +24,5 @@ created: 2026-11-30T12:30
 - (source) mobalytics.gg 0.3 crafting changes, via web search summary 2026-11-30: greater transmute/augment 55, perfect 70
 - (decision) Verdict: real under the model; two model gaps (F1 whole-recipe cost, F2 near-miss value) and one unverified input (F3 greater floor 44 vs 55); three deferred-work entries filed, never — needs a human.
 - (event) Closed: anchors exit 0 (29 anchored), doc_standards asd-ste100 applied inline, status complete.
+- (event) Correction to the closing event: the asd-ste100 skill was not loaded. The prose was written by hand to short-sentence rules; no skill pass ran.
+- (event) Advisor follow-up applied: per-row missing prices, share of kept tiers below the floor, first-visit view (perfect, L82), corrected F3 ratio, F4 listing counts, F5 net move, source URLs.

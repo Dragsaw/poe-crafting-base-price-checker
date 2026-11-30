@@ -27,6 +27,17 @@ recipe costs 0.2462 div for each attempt, and the perfect augmentation alone is 
 that. The EV is a figure for one attempt, in divine. A row at -0.11 div loses about one tenth
 of a divine for each attempt.
 
+The view on first visit is the perfect recipe at Crafting Item Level 82
+(`packages/web/src/recipe/recipe-storage.ts:8 (FIRST_VISIT_RECIPE_WORD) @ 3497d8f`,
+`packages/web/src/shared/product.ts:15 (FIRST_VISIT_CRAFTING_ITEM_LEVEL) @ 3497d8f`). In the
+committed data, four rows have a Combination priced at 100 div or more and a negative EV, and all
+four are perfect rows: Talismans (225 div, −0.1103) and Body_Armours_int (101.5 div, −0.0220)
+at level 82, and Sceptres (275 div, −0.0372) and Wands (200 div, −0.1222) at level 79. No
+greater row matches the complaint.
+
+The sign of the three example rows comes from the F1 charge. Under the model's own odds and
+prices, each row is positive when the player buys the augment only after a useful transmute.
+
 The figure is real under the model. It is not the best figure that a player can get. Two model
 gaps undervalue crafts, and one recipe input is probably wrong:
 
@@ -34,9 +45,9 @@ gaps undervalue crafts, and one recipe input is probably wrong:
 |---|---|---|---|
 | F1 | The whole recipe is charged on every attempt. A player who stops after a bad transmute does not pay for the augment. | Model gap | +0.19 to +0.22 div for each attempt on the three example rows. All three become positive. 8 of 26 negative perfect rows at level 82 and 14 of 34 at level 79 become positive. |
 | F2 | An outcome with one chase modifier and an untracked other affix has no value. | Model gap (Risk R-2, FR-34) | Not priced. The break-even near-miss price is 0.36-1.43 div. |
-| F3 | The greater recipe floor is `modifierLevelMin: 44`. A secondary source gives 55. | Input, unverified | Greater rows only: EV rises 2-4x. Negative greater rows go from 10 to 2 at level 82. The perfect rows do not change. |
-| F4 | The chase prices rest on 1-4 listings. | Input quality | Uncertain in both directions. Nothing is dropped. |
-| F5 | The perfect augmentation rate in the dataset is 0.228 div. `currencies.json` has 0.194 div four hours later. | Input staleness | Small. |
+| F3 | The greater recipe floor is `modifierLevelMin: 44`. A secondary source gives 55. | Input, unverified | Greater rows only: EV rises 2-5x. Negative greater rows go from 10 to 2 at level 82. The perfect rows do not change. |
+| F4 | Several chase prices rest on 1-4 listings. | Input quality | Uncertain in both directions. Nothing is dropped. |
+| F5 | The dataset's perfect rates (07:00Z) lag `currencies.json` (11:00Z). | Input staleness | About +0.027 div. The example rows stay negative. |
 
 Ruled out: a unit mistake, a threshold cut, a trust or age drop, a wrong pool total, double
 counting, and a wrong item level. See *Checks that found nothing*.
@@ -78,7 +89,8 @@ codebase mode gives none.
 - `P(combo)` is one transmute and one augment. The transmute draws from the prefix and suffix
   pools combined, by weight. The augment draws from the other slot, minus the excluded
   entries. The eligible set is the tiers at or below `L`, minus the tiers below the recipe
-  floor. A modifier keeps its highest tier below `L`.
+  floor. A modifier whose tiers in scope are all below the floor keeps its highest tier in
+  scope, even though that tier is below the floor.
   - AD-17: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md:1212 (transmute) @ 3497d8f`
   - `packages/core/src/probability.ts:357 (combinationProbability) @ 3497d8f`
   - `packages/core/src/probability.ts:386 (combinationProbability) @ 3497d8f`
@@ -210,7 +222,10 @@ out the price of the base that each attempt uses up, and that omission makes the
 Augmentation, from a web search summary, gives "minimum modifier level of 55". A guide gives
 55 for greater transmutation and 70 for perfect. The wiki itself could not be read: a
 bot wall blocked it, and the browser fallback was denied. The weights file is game patch
-0.5.5.4.2.
+0.5.5.4.2. Sources, accessed 2026-11-30 through web search summaries only:
+<https://www.poe2wiki.net/wiki/Greater_Orb_of_Augmentation>,
+<https://mobalytics.gg/poe-2/guides/0-3-crafting-changes>, and the forum report
+<https://de.pathofexile.com/forum/view-thread/3863869> on a highest tier below the minimum.
 
 With greater = 55 (core rerun, level 82): Wands greater 0.0688 → 0.1690, Sceptres 0.0149 →
 0.0437, Talismans 0.0052 → 0.0268. Negative greater rows go from 10 to 2. At level 79,
@@ -219,16 +234,20 @@ complaint. The perfect value of 70 agrees with both sources.
 
 ### F4 — Thin chase prices
 
-The 140, 200 and 225 div prices above rest on 1-3 listings. `pricedTrust` marks a price on
-fewer than 3 listings as `rough` (`packages/core/src/price-trust.ts`, `THIN_BELOW_LISTINGS`).
-A rough price still counts in full. Its effect on EV can go either way, but it is not the cause
+The 140 div (Talismans) and 200 div (Wands) prices rest on 1 listing. The 225 div (Talismans)
+price rests on 3, and the 275 div (Sceptres) price on 4. `pricedTrust` marks a price on fewer
+than 3 listings as `rough`
+(`packages/core/src/price-trust.ts:9 (THIN_BELOW_LISTINGS) @ 3497d8f`). A rough price still
+counts in full. Its effect on EV can go either way, but it is not the cause
 of a negative EV.
 
 ### F5 — Rate lag
 
 The dataset rates are from 07:00Z. `data/currencies.json:10 (perfect-orb-of-augmentation) @ 3497d8f` has perfect augmentation at 0.194
-div at 11:00Z. With 0.194 the example rows move by +0.034 and stay negative. The break-even
-augment price is 0.1177 (Talismans), 0.1908 (Sceptres) and 0.1058 (Wands) div.
+div at 11:00Z, and perfect transmutation at 0.0248 (dataset: 0.0182). With those rates the
+perfect cost is 0.2188 div, so the example rows move by +0.0274: Sceptres L79 goes to −0.0098,
+and all three stay negative. With the transmute rate held, the break-even augment price is
+0.1177 (Talismans), 0.1908 (Sceptres) and 0.1058 (Wands) div.
 
 ## Checks that found nothing
 
@@ -241,12 +260,23 @@ augment price is 0.1177 (Talismans), 0.1908 (Sceptres) and 0.1058 (Wands) div.
 - **Trust and age:** neither drops a priced summand. `resolvedPrice` changes only a league
   mismatch (`packages/core/src/price-trust.ts:26 (resolvedPrice) @ 3497d8f`), and `craftedTrust` (`packages/core/src/price-trust.ts:105 (craftedTrust) @ 3497d8f`) sets only a verdict.
 - **Pool totals, weight-0 tiers, double counting:** the recomputed totals match core. Weight-0
-  tiers add 0 to a total and are never contained.
+  tiers add 0 to a total and are never contained. This proves the implementation, not the
+  inputs: the hand script reads the same `weights.json` and applies the same AD-17 floor rule.
+- **Kept tiers below the floor:** under perfect (floor 70), the top tiers kept below the floor
+  are 50% of T_S for Talismans L82, 60% of T_S for Sceptres L79, and 52% of T_P and 36% of
+  T_S for Wands L79. If the game removed those tiers, T_S would be about halved, and the
+  perfect probabilities would be roughly 1.5-2x higher. Forum reports agree with keeping them
+  (see F3 sources), but no primary source confirms it. This is the largest input sensitivity of
+  the perfect rows.
 - **Item level and floor:** a tier above `L` and a tier below the floor are excluded as
   AD-17 states. For example, under perfect, Wands tier-2 25-27 cold damage (item level 60) is
   not reached when tier 1 is in scope. Such entries show as `unreached`, which is correct.
-- **Missing prices:** at level 82, 174 Combination listings across all rows are `no-listings`.
-  0 are never synced. An earlier harness run showed 67 never-synced hybrids, because it skipped
+- **Missing prices:** at level 82, 174 Combinations across all rows are `no-listings`, and 0
+  are never synced. Of the example rows, only Talismans L82 has an unpriced Combination that
+  counts: phys% 155-169 + 26-28 (item level 77), p = 2.295e-4, no listings for 68 hours. That
+  one Combination would need a price of 481 div to close the row's deficit. Sceptres L79 and
+  Wands L79 have no unpriced Combination that counts. Missing prices do not explain the
+  three rows. An earlier harness run showed 67 never-synced hybrids, because it skipped
   the schema parse that sorts hybrid lines. That result was an artefact and was discarded.
 
 ## Open questions
