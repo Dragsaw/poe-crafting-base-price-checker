@@ -12,7 +12,9 @@ import type {
 } from '@poe/contracts';
 
 import { memoByPool } from './probability/pool-memo.ts';
-import { lineDigits, nextOnGrid } from './probability/value-grid.ts';
+import { lineSet, ownInterval } from './probability/own-interval.ts';
+
+export { type Interval, interval, lineSet, ownInterval } from './probability/own-interval.ts';
 
 /**
  * The probability term (AD-11, AD-17): no epsilon in edge comparisons (AD-5).
@@ -21,12 +23,6 @@ import { lineDigits, nextOnGrid } from './probability/value-grid.ts';
 export type Slot = 'prefix' | 'suffix';
 
 const SLOTS: readonly Slot[] = ['prefix', 'suffix'];
-
-/** The one filter-comparable interval of a banded line. */
-export interface Interval {
-  readonly min: number;
-  readonly max: number;
-}
 
 export type ProbabilityReason =
   | { readonly kind: 'class-absent' }
@@ -45,82 +41,6 @@ export type PoolLookup =
 /** The two affixes of a combination. A `CraftedTrackedEntry` satisfies it. */
 export type CombinationInput = Pick<CraftedTrackedEntry, 'prefix' | 'suffix'>;
 
-/**
- * A line's derived interval: two pairs give each edge's midpoint, pending OQ-12.
- */
-export function interval(line: WeightsLine): Interval {
-  const [first, second] = line.ranges;
-  if (first === undefined) {
-    return { min: 1, max: 1 };
-  }
-  return second === undefined ? { min: first[0], max: first[1] } : { min: (first[0] + second[0]) / 2, max: (first[1] + second[1]) / 2 };
-}
-
-// Keyed by tier identity: `ownInterval` compares each tier's line set once per pool.
-const lineSetKeys = new WeakMap<ModifierWeight, string>();
-
-function lineSetKey(entry: ModifierWeight): string {
-  let key = lineSetKeys.get(entry);
-  if (key === undefined) {
-    key = JSON.stringify(lineSet(entry));
-    lineSetKeys.set(entry, key);
-  }
-  return key;
-}
-
-// Per pool: its tiers that can roll grouped by line set, and each line's own interval once derived.
-const ownIntervals = new WeakMap<WeightsPool, { readonly bySet: Map<string, ModifierWeight[]>; readonly own: Map<WeightsLine, Interval> }>();
-
-/** A tier's own interval on one line, over the unscoped slot pool's tiers whose weight is above 0 (AD-11). */
-export function ownInterval(line: WeightsLine, tier: ModifierWeight, pool: WeightsPool): Interval {
-  let memo = ownIntervals.get(pool);
-  if (memo === undefined) {
-    const rolling = pool.entries.filter((entry) => entry.weight > 0);
-    memo = { bySet: Map.groupBy(rolling, (entry) => lineSetKey(entry)), own: new Map() };
-    ownIntervals.set(pool, memo);
-  }
-  let own = memo.own.get(line);
-  if (own === undefined) {
-    own = deriveOwnInterval(line, tier, memo.bySet.get(lineSetKey(tier)) ?? []);
-    memo.own.set(line, own);
-  }
-  return own;
-}
-
-function deriveOwnInterval(line: WeightsLine, tier: ModifierWeight, entries: readonly ModifierWeight[]): Interval {
-  const derived = interval(line);
-  if (line.statId === null || line.ranges.length === 0) {
-    return derived;
-  }
-  let digits = lineDigits(line);
-  let highest = -Infinity;
-  for (const other of entries) {
-    const theirs = sameLine(line, tier, other);
-    if (theirs === undefined) {
-      continue;
-    }
-    digits = Math.max(digits, lineDigits(theirs));
-    const span = interval(theirs);
-    if (span.min <= derived.min && derived.min <= span.max) {
-      highest = Math.max(highest, span.max);
-    }
-  }
-  if (highest === -Infinity) {
-    return derived;
-  }
-  const min = nextOnGrid(highest, digits, line.ranges.length);
-  return min > derived.max ? derived : { min, max: derived.max };
-}
-
-/** The banded line on `line`'s `statId` of `other`, a tier of the same line set, or `undefined` for the tier itself. */
-function sameLine(line: WeightsLine, tier: ModifierWeight, other: ModifierWeight): WeightsLine | undefined {
-  if (other === tier) {
-    return undefined;
-  }
-  const theirs = other.lines.find((candidate) => candidate.statId === line.statId);
-  return theirs === undefined || theirs.ranges.length === 0 ? undefined : theirs;
-}
-
 /** `untrackable(entry)`: reads the weights file alone. */
 export function isUntrackable(entry: ModifierWeight, pool: Pick<WeightsPool, 'poolCoverage'>): boolean {
   return untrackableReason(entry, pool) !== undefined;
@@ -138,11 +58,6 @@ export function untrackableReason(
     return 'not-in-game';
   }
   return pool.poolCoverage === 'partial' && entry.lines.some((line) => line.statId === null) ? 'partial-pool-null-line' : undefined;
-}
-
-/** `lineSet(entry)`: the non-null `statId`s by code unit; `untrackable` decides `null`. */
-export function lineSet(entry: ModifierWeight): readonly string[] {
-  return entry.lines.flatMap((line) => line.statId ?? []).toSorted(compareByCodeUnit);
 }
 
 /** `statIds(ref)`: the `statId`s a reference names, sorted by code unit. */
@@ -334,9 +249,10 @@ function exclusionSums(sets: SlotSets): (first: ModifierWeight) => { readonly el
 function orderedTerm(
   first: SlotSets,
   second: SlotSets,
-): { readonly ok: true; readonly sum: number } | { readonly ok: false; readonly reason: ProbabilityReason } {
+): { readonly ok: true; readonly sum: number; readonly useful: readonly ModifierWeight[] } | { readonly ok: false; readonly reason: ProbabilityReason } {
   const without = exclusionSums(second);
   let sum = 0;
+  const useful: ModifierWeight[] = [];
   // `contains` never admits a weight-0 tier, so every first draw here is positive-weight.
   for (const entry of first.contained) {
     const rest = without(entry);
@@ -346,9 +262,12 @@ function orderedTerm(
         reason: { kind: 'augment-exhausted', firstDrawSlot: first.slot, modGroup: entry.modGroup },
       };
     }
+    if (rest.contained > 0) {
+      useful.push(entry);
+    }
     sum += (entry.weight * rest.contained) / rest.eligible;
   }
-  return { ok: true, sum };
+  return { ok: true, sum, useful };
 }
 
 /**
@@ -357,8 +276,23 @@ function orderedTerm(
 export function combinationProbability(
   pools: WeightsClassPools,
   combination: CombinationInput,
-  { itemLevel, modifierLevelMin }: RecipeScope,
+  scope: RecipeScope,
 ): ProbabilityResult {
+  const split = combinationSplit(pools, combination, scope);
+  return split.ok ? { ok: true, p: split.p } : split;
+}
+
+/** `P(combo)` with its first-draw split: each transmuted tier whose term is above `0`, over `T_P + T_S` (AD-17). */
+export type CombinationSplit =
+  | { readonly ok: true; readonly p: number; readonly useful: readonly ModifierWeight[]; readonly drawTotal: number }
+  | { readonly ok: false; readonly reason: ProbabilityReason };
+
+/** `combinationProbability` and the first draws that can still complete the combination (AD-17). */
+export function combinationSplit(
+  pools: WeightsClassPools,
+  combination: CombinationInput,
+  { itemLevel, modifierLevelMin }: RecipeScope,
+): CombinationSplit {
   const setsOf = (slot: Slot, reference: ModifierReference): SlotSets => {
     const { eligibleSet, total } = eligibleSets(pools[slot], `${String(itemLevel)}:${String(modifierLevelMin)}`, () => {
       const entries = eligible(pools[slot], itemLevel, modifierLevelMin);
@@ -383,5 +317,9 @@ export function combinationProbability(
     return prefixFirst;
   }
   const suffixFirst = orderedTerm(suffix, prefix);
-  return suffixFirst.ok ? { ok: true, p: (prefixFirst.sum + suffixFirst.sum) / (prefix.total + suffix.total) } : suffixFirst;
+  if (!suffixFirst.ok) {
+    return suffixFirst;
+  }
+  const drawTotal = prefix.total + suffix.total;
+  return { ok: true, p: (prefixFirst.sum + suffixFirst.sum) / drawTotal, useful: [...prefixFirst.useful, ...suffixFirst.useful], drawTotal };
 }

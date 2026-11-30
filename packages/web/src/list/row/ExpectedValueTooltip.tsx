@@ -6,9 +6,9 @@ import { DIV_UNIT } from '../../shared/product';
 import { colors } from '../../theme/tokens';
 import { JOINER } from '../../shared/text';
 
-/** The active recipe's Craft Cost as the EV tooltip states it (EXPERIENCE.md Copy Deck, three variants). */
+/** The EV tooltip's Craft Cost variant (EXPERIENCE.md Copy Deck): a row's own cost is never printed (FR-26). */
 export type ExpectedValueCost =
-  | { readonly kind: 'costed'; readonly text: string }
+  | { readonly kind: 'costed' }
   | { readonly kind: 'uncostable' }
   | { readonly kind: 'no-recipe' };
 
@@ -16,8 +16,7 @@ export type ExpectedValueCost =
 export const EXPECTED_VALUE_TOOLTIP_COPY = {
   head: 'Expected value per craft.',
   what: 'What one craft on this item class returns on average, in Divine. It counts only outcomes worth at least',
-  subtracts: 'and subtracts the',
-  craftCost: 'craft cost.',
+  subtracts: 'and subtracts the expected craft cost: a transmute on every craft, an augment only when the transmute can still complete a counted combination.',
   uncostable: 'Craft cost is unknown for this recipe, so crafted rows have no figure yet.',
   noRecipe: 'No recipe is published, so crafted rows have no figure yet.',
   raw: "For a base you sell as is, it is that base's asking price. Every price is a live asking price, not a sale.",
@@ -35,7 +34,7 @@ function Figure({ children }: { readonly children: ReactNode }): JSX.Element {
   return <span style={{ fontWeight: 600 }}>{children}</span>;
 }
 
-/** ¶1's last sentence: the live threshold, then the Craft Cost or the variant's sentence. */
+/** ¶1's last sentence: the live threshold, then the expected craft cost or the variant's sentence. */
 function CostSentence({ threshold, cost }: { readonly threshold: number; readonly cost: ExpectedValueCost }): JSX.Element {
   const atLeast = (
     <>
@@ -46,7 +45,7 @@ function CostSentence({ threshold, cost }: { readonly threshold: number; readonl
     case 'costed': {
       return (
         <>
-          {atLeast} {EXPECTED_VALUE_TOOLTIP_COPY.subtracts} <Figure>{cost.text}</Figure> {DIV_UNIT} {EXPECTED_VALUE_TOOLTIP_COPY.craftCost}
+          {atLeast} {EXPECTED_VALUE_TOOLTIP_COPY.subtracts}
         </>
       );
     }

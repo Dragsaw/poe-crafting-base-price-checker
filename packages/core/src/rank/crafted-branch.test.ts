@@ -23,13 +23,14 @@ import {
   everyKey,
   FILLER,
   GREATER,
-  GREATER_COST,
+  greaterCostAt,
+  GREATER_TRANSMUTE,
   LEAGUE,
   LEVEL,
   NOW,
   OLD_LEAGUE,
   PERFECT,
-  PERFECT_COST,
+  PERFECT_TRANSMUTE,
   permute,
   poolsFile,
   priced,
@@ -62,13 +63,14 @@ describe('rank: the crafted branch (AD-17, AD-20)', () => {
       className: 'Bows',
       itemLevelMin: 82,
       recipeId: 'greater',
-      craftCost: GREATER_COST,
     });
+    // Useful first draws: target 10 and filler 10 of the prefix pool, the suffix 10; over 100 + 10.
+    expect(row?.craftCost).toBeCloseTo(greaterCostAt(30 / 110), 12);
     expect(row?.summands.map((summand) => summand.entryKey)).toEqual([canonicalKey(filler), canonicalKey(target)]);
     expect(row?.summands.map((summand) => summand.probability)).toEqual([0.1, 0.1]);
     expect(row?.summands.map((summand) => summand.contribution)).toEqual([0.1 * 4, 0.1 * 2]);
     expect(String(row?.grossPayout)).toBe(String(0 + 0.1 * 4 + 0.1 * 2));
-    expect(String(row?.ev)).toBe(String(0 + 0.1 * 4 + 0.1 * 2 - GREATER_COST));
+    expect(row?.ev).toBeCloseTo(0.1 * 4 + 0.1 * 2 - greaterCostAt(30 / 110), 12);
     expect(RankedRowSchema.parse(row)).toEqual(row);
   });
 
@@ -96,17 +98,17 @@ describe('rank: the crafted branch (AD-17, AD-20)', () => {
     });
     const [row] = craftedRows(result.ordering);
     expect(row?.summands).toEqual([]);
-    expect(String(row?.ev)).toBe(String(-GREATER_COST));
+    expect(row?.ev).toBe(-GREATER_TRANSMUTE);
     // Crafted entries never enter the raw groups.
     expect(everyKey(result)).toEqual([row?.classKey]);
   });
 
-  it('nothing clears: every pair still ranks, at −craftCost, with summands: []', () => {
+  it('nothing clears: every pair still ranks, at minus the transmute alone, with summands: []', () => {
     const target = chase('Bows');
     const result = rankCrafted({ tracked: [target], dataset: [published(target, priced(0.1))] });
     expect(craftedRows(result.ordering).map((row) => [row.recipeId, row.ev, row.summands])).toEqual([
-      ['greater', -GREATER_COST, []],
-      ['perfect', -PERFECT_COST, []],
+      ['greater', -GREATER_TRANSMUTE, []],
+      ['perfect', -PERFECT_TRANSMUTE, []],
     ]);
   });
 
@@ -126,7 +128,7 @@ describe('rank: the crafted branch (AD-17, AD-20)', () => {
     });
     expect(reset.pricedInLeague).toBe(false);
     expect(reset.unpricedCrafted.map((row) => row.recipeId)).toEqual(['greater']);
-    expect(String(reset.unpricedCrafted[0]?.ev)).toBe(String(-GREATER_COST));
+    expect(reset.unpricedCrafted[0]?.ev).toBe(-GREATER_TRANSMUTE);
     const resetRows = craftedRows(reset.ordering);
     expect(resetRows.map((row) => row.recipeId)).toEqual(['perfect']);
     expect(resetRows[0]?.ev).toBeNull();

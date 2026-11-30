@@ -90,7 +90,7 @@ export const CraftedRankedRowSchema = z
     grossPayout: z.number().min(0).describe('Σ contribution over `summands`.'),
     craftCost: z
       .union([z.number().min(0), UncostableSchema])
-      .describe('Σ quantity × rate over the recipe’s currencies, in divine; or uncostable (AD-20).'),
+      .describe('The expected cost of one attempt, in divine: the transmute, plus the augment times the share of useful first draws (AD-17); or uncostable (AD-20).'),
     ev: z.number().nullable().describe('`grossPayout − craftCost`; `null` exactly when the recipe is uncostable.'),
     summands: z.array(CraftedSummandSchema).describe('By contribution descending, then canonical key.'),
     combinations: z
