@@ -148,7 +148,7 @@ EV = ( Σ P(combo) × price(combo) over Combinations that are priced and whose p
 Each crafted row names the Combinations most worth chasing on that Item Class, without the player expanding the row. Realises UJ-1.
 
 **Consequences (testable):**
-- Chase Combinations are ordered by price, highest first; a tie breaks by contribution to EV, then by Combination (AD-17). A price-first order could advertise a Combination the player will essentially never roll, so the expansion prints each one's odds per craft (FR-8).
+- Chase Combinations are ordered by price, highest first; a tie breaks by contribution to EV, then by Combination (AD-17). A price-first order could advertise a Combination the player will essentially never roll, so the expansion prints each one's odds per attempt (FR-8).
 - The collapsed row shows a small, scannable number of Chase Combinations. The player expands the row to see the rest. `EXPERIENCE.md` sets the number *(PRD-owned)*.
 - Only Combinations at or above the Payout Threshold appear, so the set changes with the Payout Threshold.
 - An Item Class whose priced Combinations all fall below the Payout Threshold shows no Chase Combination, and its EV is negative by its Craft Cost.
@@ -235,7 +235,7 @@ Opening a row shows every Combination behind its figure, each with whether its p
 - `pruned` tombstones are included, set apart from live entries and each showing its prune reason, so UJ-5's review need not open the file (AD-12; treatment `EXPERIENCE.md`).
 - Each entry shows its Combination, its Price State, its price in Divine where priced, and the listing count the estimate rested on. It also shows whether its price can be trusted (AD-9, AD-16, FR-12).
 - Each entry below the Payout Threshold is visibly marked as contributing nothing to the EV; it is shown, never hidden (AD-17; treatment `EXPERIENCE.md`).
-- Each entry that counts toward the EV shows its odds per craft and its share of the payout before Craft Cost. An entry that counts for nothing, or has no price, shows no odds (AD-17; treatment `EXPERIENCE.md`).
+- Each entry that counts toward the EV shows its odds per attempt and its share of the payout before Craft Cost. An entry that counts for nothing, or has no price, shows no odds (AD-17; treatment `EXPERIENCE.md`).
 
 #### FR-9: Never present a missing price as worthless, and make the cause knowable
 

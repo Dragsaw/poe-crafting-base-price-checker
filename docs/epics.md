@@ -2378,12 +2378,12 @@ So that I know what to look for without expanding anything.
 
 **Given** a ranked row `core` returns
 **When** `web` reads its summands
-**Then** each surviving summand carries its own `P(combo) × price(combo)` contribution, ordered by that contribution **descending**
-**And** ties break on the canonical entry key, under the byte-wise ordering the Consistency Conventions fix (FR-2, AD-17, §4.1).
+**Then** each surviving summand carries its own `P(combo)` and `P(combo) × price(combo)` contribution, in FR-2's order
+**And** the last tie-break is the canonical entry key, under the byte-wise ordering the Consistency Conventions fix (AD-17, §4.1).
 
 **Given** that ordering
 **When** a developer chooses it
-**Then** it is by contribution to EV, and never by raw price. An ordering by price alone advertises a Combination the player will essentially never roll (FR-2).
+**Then** it is FR-2's order, and the expansion prints each summand's odds (FR-8).
 
 **Given** `web`
 **When** it renders the chase cells

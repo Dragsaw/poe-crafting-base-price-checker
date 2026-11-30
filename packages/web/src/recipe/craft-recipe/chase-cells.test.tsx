@@ -47,6 +47,9 @@ afterEach(() => {
   localStorage.clear();
 });
 
+/** N of a `1 in N` cell below a million. */
+const oddsOf = (text: string | undefined): number => Number(text?.replace(/^1 in /, '').replaceAll(',', ''));
+
 describe('the chase cells', () => {
   it('prints the first three summands as three equal cells, tier plus short form, in the dim mod colour', async () => {
     serveWorld(ringsWorld());
@@ -210,8 +213,7 @@ describe('the chase cells', () => {
     const [lifeOdds, esOdds] = panelRows()
       .slice(2, 4)
       .map((row) => panelCell(row, 'odds'));
-    expect([lifeOdds, esOdds]).toEqual([expect.stringMatching(/^1 in [\d,.]+M?$/), expect.stringMatching(/^1 in [\d,.]+M?$/)]);
-    expect(lifeOdds).not.toBe(esOdds);
+    expect(oddsOf(lifeOdds)).toBeGreaterThan(oddsOf(esOdds));
     click(option('greater'));
     const field = frame().querySelector<HTMLInputElement>('[data-payout-threshold] input');
     if (field === null) {

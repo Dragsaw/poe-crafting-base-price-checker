@@ -1,15 +1,17 @@
 import type { PriceTrust } from '@poe/contracts';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { mount, unmount } from '../../test-support/dom';
+import { mount, mountList, NOW, rowsIn, unmount } from '../../test-support/dom';
 import { hover, leave } from '../../test-support/hover';
+import { hoursBefore, priced, rawEntry } from '../../test-support/list-fixtures';
 import { PageProvider } from '../../theme/PageProvider';
 import type { AffixPart } from '../combination-text';
 import type { ClassDisplayRow, CraftedCombination } from '../display-rows';
 import { ClassExpansionPanel } from '../ExpansionPanel';
 import { addsPerAttempt, ESTIMATED_ODDS_CONTEXT, ODDS_CUE, oddsText, SHARE_OF_PAYOUT, shareText } from '../format';
 import { JOINER } from '../../shared/text';
-import { linesIn } from './test-support';
+import { NotCountedLine, PrunedLine } from './ExpansionLine';
+import { click, linesIn } from './test-support';
 
 afterEach(unmount);
 
@@ -121,6 +123,25 @@ describe('the odds on an expansion line (FR-8)', () => {
     unmount();
     const withoutOdds = mountPanel(classRow([PENDING], { provenance: 'uniform-prior', ev: { kind: 'missing' } }));
     expect(withoutOdds.querySelector('[data-context-line]')?.textContent).toBe('Rings');
+  });
+
+  it('leaves the odds cell empty on a pruned and a not-counted line', () => {
+    const view = mount(
+      <PageProvider>
+        <PrunedLine text={affix('T2 Gone')} reason="no market" />
+        <NotCountedLine line={{ key: 'out', text: affix('T1 Out'), isPinned: false, reason: 'greater orbs can’t roll this at ilvl 82' }} />
+      </PageProvider>,
+    );
+    const cells = [...view.querySelectorAll('[data-cell="odds"]')];
+    expect(cells.map((cell) => cell.textContent)).toEqual(['', '']);
+  });
+
+  it('gives a Raw Base panel no odds and no cue', () => {
+    const belt = rawEntry('Wide Belt');
+    const view = mountList([belt], [priced(belt, 0.8, hoursBefore(NOW, 1))]);
+    click(rowsIn(view)[0]);
+    expect(oddsOf(view)).toEqual(['']);
+    expect(view.querySelector('[data-context-odds]')).toBeNull();
   });
 
   // EXPERIENCE.md *Estimated odds*: the ≈ sentence covers the per-line odds; no line repeats ≈.

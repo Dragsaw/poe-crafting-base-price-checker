@@ -98,4 +98,4 @@ export function addsPerAttempt(contribution: string): string {
 }
 
 /** The context line's last clause on a panel with an odds figure (EXPERIENCE.md *The expansion*). */
-export const ODDS_CUE = '1 in N: odds per attempt · hover one for its share of the payout';
+export const ODDS_CUE = `1 in N: odds per attempt${JOINER}hover one for its share of the payout`;
