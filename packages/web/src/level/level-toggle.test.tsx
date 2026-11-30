@@ -63,8 +63,9 @@ const belt = rawEntry('Wide Belt', 1);
 const amulet = rawEntry('Gold Amulet');
 const recurveBow = rawEntry('Recurve Bow', 82, { categoryId: 'weapon.bow', className: 'Bows' });
 
-// perfect (0.30 / craft), a third of the prefix pool each. At 82: Bows ⅓·1 + ⅓·2 − 0.30 = 0.70, Staves ⅓·2 − 0.30 = 0.37.
-// At 79 the floor-82 entries leave the page: Bows ⅓·1 − 0.30 = 0.03, nothing of Staves counts, two Raw Bases go.
+// perfect (0.10 + 0.20), a third of the prefix pool each; the augment only on a useful transmute, of 40 weight (AD-17).
+// At 82: Bows ⅓·1 + ⅓·2 − (0.10 + ¾·0.20) = 0.75, Staves ⅓·2 − (0.10 + ½·0.20) = 0.47.
+// At 79 the floor-82 entries leave the page: Bows ⅓·1 − (0.10 + ½·0.20) = 0.13, nothing of Staves counts, two Raw Bases go.
 function levelWorld(): NonNullable<Parameters<typeof ready>[0]> {
   const now = Date.now();
   return {
@@ -128,15 +129,15 @@ describe('the level toggle in the header (FR-38; Interaction 1b)', () => {
   // I/O matrix: "Switch to 79".
   it('re-ranks synchronously on a click, with no request: ranks, EV, verdicts and chase cells change in one render', async () => {
     await ready(levelWorld(), false);
-    expect(names()).toEqual(['Bows', 'Wide Belt', 'Staves', 'Gold Amulet', 'Recurve Bow']);
-    expect(cells('ev')).toEqual(['0.70', '0.40', '0.37', '0.30', '0.30']);
+    expect(names()).toEqual(['Bows', 'Staves', 'Wide Belt', 'Gold Amulet', 'Recurve Bow']);
+    expect(cells('ev')).toEqual(['0.75', '0.47', '0.40', '0.30', '0.30']);
     const chaseBefore = rowNamed('Bows').querySelector('[data-cell="chase"]')?.textContent;
     const fetches = vi.spyOn(globalThis, 'fetch');
     click(segment('79'));
     // No timer has run and nothing was awaited: the click is not debounced.
     expect(activeWords()).toEqual(['perfect', '79']);
     expect(names()).toEqual(['Wide Belt', 'Bows', 'Staves']);
-    expect(cells('ev')).toEqual(['0.40', '0.03', MISSING_FIGURE]);
+    expect(cells('ev')).toEqual(['0.40', '0.13', MISSING_FIGURE]);
     expect(frame().textContent).not.toContain('Gold Amulet');
     expect(frame().textContent).not.toContain('Recurve Bow');
     expect(rowNamed('Bows').querySelector('[data-cell="chase"]')?.textContent).not.toBe(chaseBefore);
@@ -188,7 +189,7 @@ describe('the level toggle in the header (FR-38; Interaction 1b)', () => {
     await settleTo('ready');
     expect(activeWords()).toEqual(['perfect', '79']);
     expect(names()).toEqual(['Wide Belt', 'Bows', 'Staves']);
-    expect(cells('ev')).toEqual(['0.40', '0.03', MISSING_FIGURE]);
+    expect(cells('ev')).toEqual(['0.40', '0.13', MISSING_FIGURE]);
   });
 
   // I/O matrix: "Raw Base above 79": the level caps every list, not only the crafted EV.

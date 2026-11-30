@@ -44,8 +44,8 @@ const SAMPLES: Readonly<Record<PriceTrustReason['kind'], { readonly reason: Pric
 };
 
 describe('the reason words of a ranked row', () => {
-  it('reads EXPERIENCE.md revision 40', () => {
-    expect(experience).toMatch(/^revision: 40$/m);
+  it('reads EXPERIENCE.md revision 41', () => {
+    expect(experience).toMatch(/^revision: 41$/m);
   });
 
   it('samples every reason kind core can return', () => {

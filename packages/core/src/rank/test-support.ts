@@ -233,8 +233,12 @@ export const RATES = [
   rateOf('perfect-orb-of-transmutation', 0.1),
   rateOf('perfect-orb-of-augmentation', 0.2),
 ];
-export const GREATER_COST = 0 + 0.01 + 0.02;
-export const PERFECT_COST = 0 + 0.1 + 0.2;
+const GREATER_COST = 0 + 0.01 + 0.02;
+/** The transmute alone: what an attempt with no useful first draw costs (AD-17). */
+export const GREATER_TRANSMUTE = 0.01;
+export const PERFECT_TRANSMUTE = 0.1;
+/** The greater stop-early cost when `usefulShare` of transmutes buy the augment (AD-17). */
+export const greaterCostAt = (usefulShare: number): number => GREATER_TRANSMUTE + usefulShare * (GREATER_COST - GREATER_TRANSMUTE);
 
 /** Bows: the target is 1 in 10 of the prefix pool at floor 0, and 1 in 4 at floor 70. */
 export const BOWS_POOLS: Pools = [
