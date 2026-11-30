@@ -24,6 +24,7 @@ const FILES: Readonly<Record<string, string>> = {
   options: { tsPreCompilationDeps: true },
 };`,
   'tools/clean.ts': 'export const clean = 1;\n',
+  'tools/crlf.ts': 'export const crlf = 1;\r\n',
   'tools/lint-bad.ts': 'export const isOne = (value: number): boolean => value == 1;\n',
   'tools/notes.md': '# notes\n',
   'packages/a/a.ts': "import { b } from '../b/b.ts';\n\nexport const a = b;\n",
@@ -97,6 +98,13 @@ describe('lint-on-edit, end to end', () => {
     expect(status).toBe(2);
     expect(stderr).toContain('== depcruise ==');
     expect(stderr).toContain('no-a-to-b: packages/a/a.ts -> packages/b/b.ts');
+    expect(stderr).not.toContain('== lint ==');
+  }, SLOW_MS);
+
+  it('reports a carriage return from a Serena edit under crlf only, and exits 2', () => {
+    const { status, stderr } = serena('tools/crlf.ts');
+    expect(status).toBe(2);
+    expect(stderr).toContain('== crlf ==\ntools/crlf.ts: holds a carriage return.');
     expect(stderr).not.toContain('== lint ==');
   }, SLOW_MS);
 });

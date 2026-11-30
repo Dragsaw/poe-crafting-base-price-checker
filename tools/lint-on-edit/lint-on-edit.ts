@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process';
-import { existsSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
@@ -10,7 +10,7 @@ import { isInvokedDirectly } from '../entry-guard/is-invoked-directly.ts';
 
 // Run by bare `node` (type stripping): imports only builtins and `.ts` files of other tools.
 
-export const CHECK_NAMES = ['lint', 'depcruise'] as const;
+export const CHECK_NAMES = ['lint', 'depcruise', 'crlf'] as const;
 export type CheckName = (typeof CHECK_NAMES)[number];
 
 /** A check returns its findings as text, or an empty string when the files are clean. */
@@ -130,6 +130,14 @@ export function filterDepcruiseViolations(json: string, files: readonly string[]
     .join('\n');
 }
 
+/** One line for each of `files` that holds a carriage return (AGENT-WORKFLOW.md, *The gate runs in four places*). */
+export function carriageReturnFindings(files: readonly string[], readText: (file: string) => string): string {
+  return files
+    .filter((file) => readText(file).includes('\r'))
+    .map((file) => `${file}: holds a carriage return. Convert its line endings to LF.`)
+    .join('\n');
+}
+
 /** The report for the checks that found something, grouped by check. Empty when all are clean. */
 export function formatReport(findings: Readonly<Partial<Record<CheckName, string>>>): string {
   const sections = CHECK_NAMES.filter((name) => (findings[name]?.trim() ?? '') !== '').map(
@@ -239,6 +247,9 @@ export function realChecks(root: string): Record<CheckName, Check> {
       const result = await run(node, [cruiser, ...files, '--config', '.dependency-cruiser.mjs', '--output-type', 'json'], root);
       if (result.stdout.trim() === '') {return result.code === 0 ? '' : result.stderr;}
       return filterDepcruiseViolations(result.stdout, files);
+    },
+    crlf(files) {
+      return Promise.resolve(carriageReturnFindings(files, (file) => readFileSync(path.join(root, file), 'utf8')));
     },
   };
 }

@@ -28,10 +28,6 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
 
 ## Deferred from: spec-retro-4-2 review (2026-10-10)
 
-- source_spec: `docs/stories/archive/spec-retro-4-2-state-23-verdict-and-recipeless-order.md`
-  summary: Guard against CRLF in edited files: Serena `replace_content` writes CRLF on Windows, so add a CR check to lint-on-edit or a Known pitfalls line in AGENTS.md.
-  evidence: Every Serena edit on this branch left CRLF in the working copy despite `.gitattributes` `eol=lf`; `packages/web/src/list/display-rows.test.ts`'s raw-source scan of `summands` uses then failed on a trailing `\r` until the files were normalised (Blind Hunter finding).
-  
 
 ## Deferred from: epic 6 retro (2026-11-01)
 
@@ -76,3 +72,9 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
 - source_spec: `docs/stories/plan-gh-201-eslint-test-cold-load.md`
   summary: Find why loopback requests in `packages/sync/src/shell-fetch.test.ts` stall for seconds, and make the file pass reliably while two `pnpm check` runs share the machine.
   evidence: On 2026-11-29 (Windows 11, 12 logical cores, `be54e41`), one of four `pnpm check` runs made in pairs across two worktrees failed "rejects with a TimeoutError that yields when the server sends headers and never ends the body" (5,965 ms) and "uses REQUEST_TIMEOUT_MS when called with no options" (5,030 ms) on the 5 s default timeout. Vitest's own timer fired on time, so the worker's event loop ran, yet a 100 ms `AbortSignal.timeout` did not reject and a plain loopback GET did not complete. The slowness predates `be54e41`: on `c840066` the file's first test, "round-trips the method, headers and body, …", took 4,152 ms in a concurrent pair and 4,476 ms in a solo run on `be54e41`. The cause is unknown, so a longer timeout is not yet justified.
+
+## Deferred from: plan-deferred-guard-against-crlf-in-edited-files (2026-11-30)
+
+- source_spec: `docs/stories/plan-deferred-guard-against-crlf-in-edited-files.md`
+  summary: Extend the lint-on-edit crlf check to edited files outside the .ts/.tsx/.css selection (Markdown, JSON, YAML, JS), without changing which files lint and depcruise see.
+  evidence: The crlf check in tools/lint-on-edit/lint-on-edit.ts runs on the files the hook already selects (LINTED_FILE: .ts, .tsx, .css). Serena replace_content writes CRLF on Windows to any file type despite .gitattributes eol=lf (BH10 of docs/stories/archive/spec-retro-4-2-state-23-verdict-and-recipeless-order.md). Done when the crlf check gets its own file selection that covers every text file .gitattributes normalises to LF, lint and depcruise keep their selection, and a unit test covers a non-TypeScript file with a carriage return.
