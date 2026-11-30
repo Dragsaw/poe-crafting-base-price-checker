@@ -3,7 +3,9 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import {
+  carriageReturnFindings,
   type Check,
+  CHECK_NAMES,
   type CheckName,
   checkedBy,
   filterDepcruiseViolations,
@@ -43,7 +45,7 @@ function probe(
   findings: Partial<Record<CheckName, string>> = {},
   changed: string[] = [],
 ): Probe {
-  const received: Record<CheckName, string[][]> = { lint: [], depcruise: [] };
+  const received: Record<CheckName, string[][]> = { lint: [], depcruise: [], crlf: [] };
   const diff = { calls: 0 };
   const check = (name: CheckName): Check => (files) => {
     received[name].push([...files]);
@@ -56,7 +58,7 @@ function probe(
       diff.calls++;
       return Promise.resolve(changed);
     },
-    checks: { lint: check('lint'), depcruise: check('depcruise') },
+    checks: { lint: check('lint'), depcruise: check('depcruise'), crlf: check('crlf') },
     timeoutMs: 1000,
   };
   return { dependencies, received, diff };
@@ -198,6 +200,21 @@ describe('filterDepcruiseViolations', () => {
   });
 });
 
+describe('carriageReturnFindings', () => {
+  const texts: Readonly<Record<string, string>> = { 'a.ts': 'a\r\nb\r\n', 'b.css': 'a {}\n', 'c.ts': 'x;\ry;\n' };
+  const read = (file: string): string => texts[file] ?? '';
+
+  it('names each file that holds a carriage return', () => {
+    expect(carriageReturnFindings(['a.ts', 'b.css', 'c.ts'], read)).toBe(
+      'a.ts: holds a carriage return. Convert its line endings to LF.\nc.ts: holds a carriage return. Convert its line endings to LF.',
+    );
+  });
+
+  it('is empty for files with LF line endings only', () => {
+    expect(carriageReturnFindings(['b.css'], read)).toBe('');
+  });
+});
+
 describe('formatReport', () => {
   it('is empty when no check found anything', () => {
     expect(formatReport({})).toBe('');
@@ -221,6 +238,7 @@ describe('checkedBy', () => {
     const files = ['packages/a/a.ts', 'packages/a/a.css', 'tools/x.ts'];
     expect(checkedBy('depcruise', files)).toEqual(['packages/a/a.ts']);
     expect(checkedBy('lint', files)).toEqual(files);
+    expect(checkedBy('crlf', files)).toEqual(files);
   });
 });
 
@@ -248,10 +266,17 @@ describe('runHook', () => {
     expect(result.report).toContain('== depcruise ==\ncruise text');
   });
 
+  it('exits 2 with the crlf finding for a file that holds a carriage return', async () => {
+    const { dependencies } = probe(['tools/a.ts'], { crlf: 'tools/a.ts: holds a carriage return. Convert its line endings to LF.' });
+    const result = await runHook(edit('tools/a.ts'), dependencies);
+    expect(result.code).toBe(2);
+    expect(result.report).toContain('== crlf ==\ntools/a.ts: holds a carriage return.');
+  });
+
   it('gives dependency-cruiser the files under packages/ only', async () => {
     const state = probe(['tools/a.ts']);
     await runHook(edit('tools/a.ts'), state.dependencies);
-    expect(state.received).toEqual({ lint: [['tools/a.ts']], depcruise: [] });
+    expect(state.received).toEqual({ lint: [['tools/a.ts']], depcruise: [], crlf: [['tools/a.ts']] });
   });
 
   it('starts the checks before any of them finishes', async () => {
@@ -263,9 +288,9 @@ describe('runHook', () => {
       return '';
     };
     const { dependencies } = probe(['packages/a/a.ts']);
-    const checks = { lint: slow('lint'), depcruise: slow('depcruise') };
+    const checks = { lint: slow('lint'), depcruise: slow('depcruise'), crlf: slow('crlf') };
     await runHook(edit('packages/a/a.ts'), { ...dependencies, checks });
-    expect(order.slice(0, 2).every((entry) => entry.startsWith('start'))).toBe(true);
+    expect(order.slice(0, CHECK_NAMES.length).every((entry) => entry.startsWith('start'))).toBe(true);
   });
 
   it('reports a check that throws, instead of passing the file', async () => {
