@@ -31,10 +31,6 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
 
 ## Deferred from: epic 6 retro (2026-11-01)
 
-- source_spec: `docs/stories/epic-6-retro-2026-11-01.md`
-  summary: VG-2: test that the pick-up filter download never calls the File System Access API.
-  evidence: `saveFilter` in `packages/web/src/pick-up-filter/PickUpFilter.tsx` saves through a Blob behind `<a download>` (AD-15, AD-24). jsdom defines no `showSaveFilePicker`, so a feature-detected picker branch would pass every test. Guard: stub `showSaveFilePicker` as a spy, download, and assert no call while the Blob download still happens (`docs/reviews/review-epic-6-diff.md` VG-2).
-
 ## Deferred from: spec-7-1 (2026-11-14)
 
 - source_spec: `docs/stories/spec-7-1-the-recipe-floor-per-modifier-after-the-level-scope.md`
