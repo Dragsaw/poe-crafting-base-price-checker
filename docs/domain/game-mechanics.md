@@ -32,6 +32,8 @@ search or the Pick-up Filter.**
   id from the decision that relies on it.
 - Do not add a fact from general knowledge. A fact needs a source that a reader can check.
 - A fact marked **unconfirmed** is a working belief. A decision that relies on it says so.
+  An **assumption** is a rule the model needs that no source confirms; it is marked
+  **assumption, unconfirmed** and names any competing belief.
 - **In scope:** how the game rolls and levels modifiers, what the crafting orbs do, item
   classes and base types, drops, the in-game item filter, the trade site's search
   semantics, and leagues. **Out of scope:** the trade API's HTTP plumbing (endpoints,
@@ -43,15 +45,15 @@ search or the Pick-up Filter.**
 | Id | Fact | Source | Confirmed |
 | --- | --- | --- | --- |
 | GM-1 | A craft starts with an Orb of Transmutation. It makes a normal item magic and adds one modifier. An Orb of Augmentation then adds the second modifier. | owner | 2026-11-30 |
-| GM-2 | The transmute draws its modifier from the prefix pool and the suffix pool combined, by weight. So the first modifier is a prefix with probability `W_prefix / (W_prefix + W_suffix)`. | owner | 2026-09-26 |
-| GM-3 | The augment draws from the pool of the slot the transmute left empty. A modifier that the first modifier excludes cannot roll (GM-15, GM-16). | follows from GM-1, GM-10, GM-15 and GM-16 | — |
+| GM-2 | **Assumption, unconfirmed.** The transmute picks one modifier from all eligible prefixes and suffixes together, by spawn weight. So the first modifier is a prefix with probability `W_prefix / (W_prefix + W_suffix)`. A competing player belief is that the transmute first picks prefix or suffix 50/50. `core`'s odds depend on this assumption (AD-17). | the owner stated it in 2026-09 and is now unsure; no official or wiki source was found; listed in the [recheck report](../reviews/investigations/recheck-odds-2026-11-30/recheck-odds-2026-11-30.md) | assumption, unconfirmed (2026-11-30) |
+| GM-3 | The augment adds a modifier to the slot that is still open. A modifier that the first modifier excludes cannot roll (GM-15, GM-16). | owner | 2026-11-30 |
 | GM-4 | The player sees the transmute's result before using the augment, so he can stop after the transmute. | owner | 2026-11-30 |
 | GM-5 | Greater Orbs of Transmutation and Augmentation impose a Minimum Modifier Level of 44: they cannot roll a modifier tier whose level is below 44. A poe2wiki search summary and a guide give 55; that value does not apply. | owner | 2026-09-19, again 2026-11-30 |
 | GM-6 | Perfect Orbs of Transmutation and Augmentation impose a Minimum Modifier Level of 70. | owner | 2026-09-19 |
 | GM-7 | A plain Orb of Transmutation or Augmentation imposes no Minimum Modifier Level. | first stated in the spine (AD-17) | unconfirmed (2026-09-20) |
 | GM-8 | A Minimum Modifier Level never removes a modifier. Where every tier of a modifier that can roll on the item is below the level, the highest of those tiers can still roll. "Modifier" means one modifier, not the family (GM-15) it shares with others. | owner (sprint change proposals) | 2026-10-10, per modifier 2026-11-14 |
 | GM-9 | Greater and perfect currency does not affect jewel modifiers. Jewels are crafted with basic currency. | first stated in commit `bc6062d` and PRD FR-26 | unconfirmed (2026-10-23) |
-| GM-10 | A magic item carries at most one prefix and one suffix. | owner (brief) | 2026-09-12 |
+| GM-10 | A magic item carries at most one prefix and one suffix. | owner | 2026-09-12, again 2026-11-30 |
 
 ## Item level and modifier levels
 
