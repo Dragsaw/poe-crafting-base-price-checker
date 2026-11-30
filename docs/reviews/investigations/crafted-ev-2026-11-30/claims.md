@@ -26,3 +26,4 @@ created: 2026-11-30T12:30
 - (event) Closed: anchors exit 0 (29 anchored), doc_standards asd-ste100 applied inline, status complete.
 - (event) Correction to the closing event: the asd-ste100 skill was not loaded. The prose was written by hand to short-sentence rules; no skill pass ran.
 - (event) Advisor follow-up applied: per-row missing prices, share of kept tiers below the floor, first-visit view (perfect, L82), corrected F3 ratio, F4 listing counts, F5 net move, source URLs.
+- (decision) [USER] 2026-11-30 owner decisions: F2 (#228) keeps the near-miss outcome at 0 for now, recorded against R-2 in PRD rev 43 with no behaviour change; F3 (#229) confirms greater `modifierLevelMin: 44` as correct, with the owner as its source, recorded in the architecture memlog. F3 is no longer an unverified input.

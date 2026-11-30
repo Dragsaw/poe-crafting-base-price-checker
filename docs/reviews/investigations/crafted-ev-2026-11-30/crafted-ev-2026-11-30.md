@@ -39,13 +39,13 @@ The sign of the three example rows comes from the F1 charge. Under the model's o
 prices, each row is positive when the player buys the augment only after a useful transmute.
 
 The figure is real under the model. It is not the best figure that a player can get. Two model
-gaps undervalue crafts, and one recipe input is probably wrong:
+gaps undervalue crafts, and one recipe input looked wrong until the owner confirmed it (F3):
 
 | # | Finding | Kind | Effect on EV |
 |---|---|---|---|
 | F1 | The whole recipe is charged on every attempt. A player who stops after a bad transmute does not pay for the augment. | Model gap | +0.19 to +0.22 div for each attempt on the three example rows. All three become positive. 8 of 26 negative perfect rows at level 82 and 14 of 34 at level 79 become positive. |
 | F2 | An outcome with one chase modifier and an untracked other affix has no value. | Model gap (Risk R-2, FR-34) | Not priced. The break-even near-miss price is 0.36-1.43 div. |
-| F3 | The greater recipe floor is `modifierLevelMin: 44`. A secondary source gives 55. | Input, unverified | Greater rows only: EV rises 2-5x. Negative greater rows go from 10 to 2 at level 82. The perfect rows do not change. |
+| F3 | The greater recipe floor is `modifierLevelMin: 44`. A secondary source gives 55. | Input, owner-confirmed 2026-11-30 (44 is correct) | Greater rows only: EV rises 2-5x. Negative greater rows go from 10 to 2 at level 82. The perfect rows do not change. |
 | F4 | Several chase prices rest on 1-4 listings. | Input quality | Uncertain in both directions. Nothing is dropped. |
 | F5 | The dataset's perfect rates (07:00Z) lag `currencies.json` (11:00Z). | Input staleness | About +0.027 div. The example rows stay negative. |
 
@@ -215,6 +215,9 @@ a crafting base (regal and exalt). The model does not count that value. The mode
 out the price of the base that each attempt uses up, and that omission makes the EV
 **higher**. The Pick-up Filter compares raw value with EV for that reason (FR-36).
 
+**Owner decision, 2026-11-30 (#228):** such an outcome stays valued at 0 for now, the
+conservative choice. Recorded against R-2 in PRD revision 43. No behaviour change.
+
 ### F3 — Input, unverified: the greater recipe floor
 
 `data/recipes.json:10 (modifierLevelMin) @ 3497d8f` sets greater `modifierLevelMin: 44`. The commit that added it (`e7a10ec "feat(rank): crafted EV, Craft Cost and the Craft Recipe control (story 3.4)"`) also added
@@ -231,6 +234,10 @@ With greater = 55 (core rerun, level 82): Wands greater 0.0688 → 0.1690, Scept
 0.0437, Talismans 0.0052 → 0.0268. Negative greater rows go from 10 to 2. At level 79,
 negative rows go from 56 to 49. This changes only greater rows, so it does not explain the
 complaint. The perfect value of 70 agrees with both sources.
+
+**Owner decision, 2026-11-30 (#229):** 44 is correct. The owner is the source for the greater
+`modifierLevelMin` and confirmed it; the 55 from the search summaries does not apply. Recorded
+in the architecture `.memlog.md`. A later review does not flag 44 as unsourced.
 
 ### F4 — Thin chase prices
 
@@ -281,10 +288,11 @@ and all three stay negative. With the transmute rate held, the break-even augmen
 
 ## Open questions
 
-- What is the minimum modifier level of Greater Orbs of Transmutation and Augmentation in game
-  patch 0.5? A human must read the in-game tooltip or the patch notes.
 - What does a magic item with one chase modifier sell for, for example tier-1 spirit with a
-  junk suffix on a Sceptre? The tool has no price for it today (R-2).
+  junk suffix on a Sceptre? The tool has no price for it today (R-2). The owner keeps it at 0
+  for now (F2).
+
+The greater minimum modifier level question is closed: the owner confirmed 44 (F3).
 
 ## Prior documents
 
