@@ -306,7 +306,7 @@ canonical key. `T1` names the tier that the player chose to chase. It is not a
 claim about any item that a search returned.
 
 **A label may name a mixture**. `T1–T2` is legal. For a multi-`#`
-modifier, the value axis does not partition the tier axis (AD-11). Thus the page
+modifier, the value axis does not partition the tier axis (GM-19, AD-11). Thus the page
 prints what the curator accepted.
 
 **Chase Combination text uses canonical short forms**. Each tracked

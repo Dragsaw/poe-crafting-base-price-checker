@@ -141,7 +141,7 @@ EV = ( Σ P(combo) × price(combo) over Combinations that are priced and whose p
 - **No Base Type outside the Item Class contributes to that price** *(PRD-owned)*. An Item Class is valued against its own Base Types alone, so an Item Class the player would never craft on can neither inflate nor depress one he would. The spread above is therefore bounded by a single Item Class, and the ranking separates two Item Classes that a coarser unit would have averaged into one row (AD-16, AD-17).
 - Changing the Payout Threshold reorders the list without a sync (AD-4).
 - The player chooses which Craft Recipe is active, and changing it reorders the list without a sync, as the Payout Threshold does. The ranking is read under one recipe at a time and is not recipe-invariant: the same Item Class can sit at a different rank under each recipe *(PRD-owned)* (FR-26, AD-17).
-- The price of a Combination is the asking price of any item in the Item Class whose rolls satisfy the Combination, at any item level, because a buyer pays for rolled values and not for item level *(PRD-owned)*. The probability of the Combination is scoped to the Crafting Item Level, because the level the player crafts at sets what can roll. A Combination whose Item Level Floor is above the Crafting Item Level contributes nothing to the sum — not zero, nothing (AD-17, FR-22, FR-38).
+- The price of a Combination is the asking price of any item in the Item Class whose rolls satisfy the Combination, at any item level, because a buyer pays for rolled values and not for item level *(PRD-owned)*. The probability of the Combination is scoped to the Crafting Item Level, because the level the player crafts at sets what can roll (GM-11). A Combination whose Item Level Floor is above the Crafting Item Level contributes nothing to the sum — not zero, nothing (AD-17, FR-22, FR-38).
 - A Tracked List in which two Tracked Entries on one Item Class could be satisfied by a single item is refused at load, because the sum is over a partition (AD-17, FR-16).
 
 #### FR-2: Show Chase Combinations on each collapsed row
@@ -513,7 +513,7 @@ A producer's completeness claim and the consumer's treatment of it are two halve
 *Architecture-owned.* Every probability in a ranking comes from the consumed Weights File, scoped to the Crafting Item Level, by one derivation two implementers cannot diverge on (AD-17).
 
 **Consequences (testable):**
-- Where adjacent tiers share values, a band on one tier still counts it whole, and its rolls among the shared values are priced with the tier below (AD-11).
+- Where adjacent tiers share values (GM-19), a band on one tier still counts it whole, and its rolls among the shared values are priced with the tier below (AD-11).
 - A tier only partly covered by a curated band contributes nothing to the probability, and that is not an error (AD-11, AD-17).
 - A Tracked Entry a Weights File cannot support is reported at load with the offending entry named, rather than ranked on a guess (AD-17).
 - The view reports such a failure at load and still renders the unaffected rows; a sync run treats the same check as a run-start gate and aborts before spending budget (AD-17, AD-12).
@@ -625,7 +625,7 @@ The player can tell craft, sell raw and check the rolls apart at a glance. Reali
 
 ### 4.12 The Crafting Item Level
 
-**Description.** The item level the player crafts at decides which modifier tiers can roll, and so which Combinations he can chase. At league start he crafts on lower-level bases than in the endgame, and the crafted ranking follows the level he chooses. Realises UJ-1, UJ-6.
+**Description.** The item level the player crafts at decides which modifier tiers can roll (GM-11), and so which Combinations he can chase. At league start he crafts on lower-level bases than in the endgame, and the crafted ranking follows the level he chooses. Realises UJ-1, UJ-6.
 
 **Functional Requirements:**
 

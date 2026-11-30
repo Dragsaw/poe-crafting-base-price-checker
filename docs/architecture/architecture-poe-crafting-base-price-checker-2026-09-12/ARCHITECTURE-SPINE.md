@@ -1574,12 +1574,11 @@ never import each other.
   carry spaces and an unencoded segment silently 404s.
 
   *[ASSUMPTION]* A stored identifier cannot go stale enough to matter, because the league
-  conjunct bounds its age below GGG's ~six-month expiry — a temporary league's whole
-  lifetime is shorter. The one configuration that breaks the argument is a **permanent
-  league**, accepted rather than handled: the cost is one wasted click onto the trade site's
-  own *"search is no longer valid"* page, and the row's age is on screen before the click.
-  *The expiry figure is GGG staff's (forum thread 3524729, PoE1): around 6 months **without
-  usage**, and a linked search is a used search. `trade2` applicability is inferred.*
+  conjunct bounds its age below the search identifier's expiry (GM-40) — a temporary
+  league's whole lifetime is shorter (GM-38). The one configuration that breaks the argument
+  is a **permanent league**, accepted rather than handled: the cost is one wasted click onto
+  the trade site's own *"search is no longer valid"* page, and the row's age is on screen
+  before the click.
 
 ### AD-25 — The trade catalogue is a committed artifact, refreshed on command
 
