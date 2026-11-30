@@ -1,19 +1,30 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { HEADER_GROUP_GAP, HEADER_SLOT_WIDTHS, HEADER_SLOTS, HEADER_TITLE, HEADER_TITLE_WIDTH } from '../frame/HeaderBar';
+import {
+  HEADER_EYEBROW_BUDGET_WIDTH,
+  HEADER_GROUP_GAP,
+  HEADER_SLOT_WIDTHS,
+  HEADER_SLOTS,
+  HEADER_TITLE,
+  HEADER_TITLE_WIDTH,
+  THRESHOLD_SLOT_SHRINK,
+} from '../frame/HeaderBar';
 import { LEVEL_LABEL } from '../level/LevelToggle';
 import { RECIPES } from '../recipe/craft-recipe/test-support';
 import { ROW_SLOT_COUNT } from '../frame/RowSlots';
 import { gatedArtifacts, serveArtifacts, TEST_LEAGUE, VALID_BODIES } from '../test-support/artifact-server';
 import { cssNumber } from '../test-support/css-number';
 import { rgb, settleTo, unmount } from '../test-support/dom';
-import { colors, px, spacing, typeRoles } from '../theme/tokens';
+import { colors, headerControls, px, spacing, typeRoles } from '../theme/tokens';
 import { frame, mount, server } from './test-support';
 
 afterEach(unmount);
 
 /** DESIGN.md, Layout & Spacing: the target monitor's frame width. */
 const TARGET_FRAME_WIDTH = 1063;
+
+/** The threshold slot gives width only, the label and figure stay whole. */
+const THRESHOLD_SLOT_SHRINK_FLEX = `0 ${String(THRESHOLD_SLOT_SHRINK)} auto`;
 
 function headerBar(): HTMLElement {
   const found = frame().querySelector<HTMLElement>(':scope > [data-header-bar]');
@@ -41,7 +52,7 @@ describe('the header bar', () => {
     expect(frame().querySelectorAll('[style*="sticky"]')).toHaveLength(1);
   });
 
-  it('lays one row that never wraps or shrinks: the brand block, then the recipe, level, threshold, filter and sync slots', async () => {
+  it('lays one row that never wraps: the brand block, then the recipe, level, threshold, filter and sync slots', async () => {
     serveArtifacts(server, { recipes: { kind: 'json', body: { schemaVersion: '1.0.0', recipes: RECIPES } } });
     mount();
     await settleTo('ready');
@@ -54,10 +65,12 @@ describe('the header bar', () => {
     expect(slots().map((slot) => slot.dataset['slot'])).toEqual(['recipe', 'level', 'threshold', 'filter', 'sync']);
     // A filled slot sizes to its control, so the brand block takes the free space.
     const [recipe, level, threshold, filter, sync] = slots();
-    for (const slot of [recipe, level, threshold]) {
+    for (const slot of [recipe, level]) {
       expect(slot?.style.flex).toBe('0 0 auto');
       expect(slot?.style.width).toBe('');
     }
+    expect(threshold?.style.flex).toBe(THRESHOLD_SLOT_SHRINK_FLEX);
+    expect(threshold?.style.width).toBe('');
     // The filter and sync slots hold their reserved widths with the button at the start.
     for (const [slot, width] of [
       [filter, HEADER_SLOT_WIDTHS.filter],
@@ -72,18 +85,28 @@ describe('the header bar', () => {
     }
   });
 
-  // The title cuts at the target frame too: an open overrun (deferred-work.md, spec-7-4).
-  it('leaves the brand block room beside the reserved slot widths, under the full title, at the target frame and at content-min', () => {
-    // DESIGN.md width budget: the 1063px target frame and `{spacing.content-min}`, each less its two gutters.
-    const titleRoom = (frameWidth: number): number =>
+  // DESIGN.md width budget: the title cuts, then the slider gives way to its floor, then the eyebrow cuts.
+  it('keeps the eyebrow whole at the target frame and cuts it only with the slider at its floor at content-min', () => {
+    const sliderGive = headerControls.sliderWidth - headerControls.sliderMinWidth;
+    // The brand block's room beside the reserved slot widths with a full slider, each frame less its two gutters.
+    const brandRoom = (frameWidth: number): number =>
       frameWidth -
       2 * cssNumber(spacing.gutter) -
       HEADER_SLOTS.reduce((sum, slot) => sum + HEADER_SLOT_WIDTHS[slot], 0) -
       HEADER_SLOTS.length * HEADER_GROUP_GAP;
-    expect(titleRoom(TARGET_FRAME_WIDTH)).toBeGreaterThan(0);
-    expect(titleRoom(TARGET_FRAME_WIDTH)).toBeLessThan(HEADER_TITLE_WIDTH);
-    expect(titleRoom(cssNumber(spacing['content-min']))).toBeGreaterThan(0);
-    expect(titleRoom(cssNumber(spacing['content-min']))).toBeLessThan(HEADER_TITLE_WIDTH);
+    const give = (frameWidth: number): { slider: number; eyebrow: number } => {
+      const shortfall = Math.max(0, HEADER_EYEBROW_BUDGET_WIDTH - brandRoom(frameWidth));
+      const slider = headerControls.sliderWidth - Math.min(shortfall, sliderGive);
+      return { slider, eyebrow: brandRoom(frameWidth) + headerControls.sliderWidth - slider };
+    };
+    expect(brandRoom(TARGET_FRAME_WIDTH)).toBeLessThan(HEADER_TITLE_WIDTH);
+    const target = give(TARGET_FRAME_WIDTH);
+    // DESIGN.md width budget table, reserved slot widths: slider about 28px, eyebrow whole.
+    expect(target).toEqual({ slider: 28, eyebrow: HEADER_EYEBROW_BUDGET_WIDTH });
+    const contentMin = give(cssNumber(spacing['content-min']));
+    expect(contentMin.slider).toBe(headerControls.sliderMinWidth);
+    // At content-min the slider is at its floor and the eyebrow cuts to about 52px.
+    expect(contentMin.eyebrow).toBe(52);
   });
 
   it('prints the league alone in the eyebrow and the Copy Deck title, with no dek', async () => {
@@ -110,6 +133,8 @@ describe('the header bar', () => {
     const brand = headerBar().querySelector<HTMLElement>('[data-brand]');
     expect(brand?.style.flex).toBe('1 1 auto');
     expect(brand?.style.minWidth).toBe('0px');
+    // The title adds no intrinsic width, so the brand block's flex base is the full eyebrow.
+    expect(headerBar().querySelector<HTMLElement>('h1')?.style.contain).toBe('inline-size');
     const eyebrow = headerBar().querySelector<HTMLElement>('[data-eyebrow]');
     expect(eyebrow?.textContent).toBe(league);
     for (const cut of [eyebrow, headerBar().querySelector<HTMLElement>('h1')]) {
@@ -121,7 +146,7 @@ describe('the header bar', () => {
     expect(recipe?.style.flex).toBe(`0 0 ${px(HEADER_SLOT_WIDTHS.recipe)}`);
     expect([level?.style.flex, threshold?.style.flex, filter?.style.flex, sync?.style.flex]).toEqual([
       '0 0 auto',
-      '0 0 auto',
+      THRESHOLD_SLOT_SHRINK_FLEX,
       `0 0 ${px(HEADER_SLOT_WIDTHS.filter)}`,
       `0 0 ${px(HEADER_SLOT_WIDTHS.sync)}`,
     ]);
@@ -200,7 +225,8 @@ describe('the cold load (state 22)', () => {
     expect(filter?.style.width).toBe(px(HEADER_SLOT_WIDTHS.filter));
     expect(filter?.childElementCount).toBe(0);
     expect(sync?.style.width).toBe(px(HEADER_SLOT_WIDTHS.sync));
-    expect(threshold?.style.flex).toBe('0 0 auto');
+    expect(threshold?.style.flex).toBe(THRESHOLD_SLOT_SHRINK_FLEX);
+    expect(headerBar().querySelector<HTMLElement>('[data-brand]')?.style.flex).toBe(`1 1 ${px(HEADER_EYEBROW_BUDGET_WIDTH)}`);
     expect(frame().querySelector('[data-column-header]')).not.toBeNull();
     const rows = frame().querySelectorAll<HTMLElement>('[data-row-slot]');
     expect(rows).toHaveLength(ROW_SLOT_COUNT);
