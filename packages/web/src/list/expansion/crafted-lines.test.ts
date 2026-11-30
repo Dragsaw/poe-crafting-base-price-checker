@@ -74,7 +74,7 @@ describe('the lines of a crafted row', () => {
     return only;
   }
 
-  // FR-8: `web` reorders nothing. Summands by contribution, then core's combinations.
+  // FR-8: `web` reorders nothing. Core's summands (by price), then its combinations.
   it('keeps core’s order, each line with its own trust and curation', () => {
     const lines = linesOf().combinations;
     expect(lines.map((line) => line.key)).toEqual([second, top, cheap, waiting, gone].map((entry) => canonicalKey(entry)));
@@ -87,6 +87,23 @@ describe('the lines of a crafted row', () => {
     const lines = linesOf().combinations;
     expect(lines.map((line) => line.isBelowThreshold)).toEqual([false, false, true, false, false]);
     expect(lines.map((line) => line.price)).toEqual([4, 4, 0.1, undefined, undefined]);
+  });
+
+  // FR-8: only a summand prints odds; its figures come from core verbatim.
+  it('gives odds to summand lines only, with core’s probability, contribution and payout', () => {
+    const lines = linesOf().combinations;
+    expect(lines.map((line) => line.odds)).toEqual([
+      { probability: 0.5, contribution: 2, grossPayout: 3 },
+      { probability: 0.25, contribution: 1, grossPayout: 3 },
+      undefined,
+      undefined,
+      undefined,
+    ]);
+  });
+
+  // FR-2: the chase cells are core's first summands, in its price order.
+  it('takes the chase cells from the first summands in core’s order', () => {
+    expect(linesOf().chase).toHaveLength(2);
   });
 
   // FR-15, state 10: the class's pruned entries, by canonical key, with the curator's reason.

@@ -69,3 +69,33 @@ export function prunedCopy(count: number, isOpen: boolean): string {
 export function notCountedCopy(count: number, isOpen: boolean): string {
   return groupCopy(count, isOpen, 'not counted');
 }
+
+// --- a summand's odds (FR-8; EXPERIENCE.md Copy Deck) -----------------------
+
+const TWO_FIGURES = new Intl.NumberFormat('en-US', { maximumSignificantDigits: 2 });
+const TWO_FIGURES_PLAIN = new Intl.NumberFormat('en-US', { maximumSignificantDigits: 2, useGrouping: false });
+const MILLION = 1_000_000;
+
+/** `1 in N` at two significant figures, in millions from a million up: `1 in 4,200`, `1 in 1.2M`. */
+export function oddsText(probability: number): string {
+  // Round before choosing the form, so 999,600 reads `1 in 1M`, not `1 in 1,000,000`.
+  const rounded = Number(TWO_FIGURES_PLAIN.format(1 / probability));
+  return rounded >= MILLION ? `1 in ${TWO_FIGURES.format(rounded / MILLION)}M` : `1 in ${TWO_FIGURES.format(rounded)}`;
+}
+
+/** The line's share of the payout before Craft Cost, in whole percent; a share under half a percent reads `< 1%`. */
+export function shareText(contribution: number, grossPayout: number): string {
+  const percent = grossPayout > 0 ? (contribution / grossPayout) * 100 : 0;
+  return percent > 0 && percent < 0.5 ? '< 1%' : `${String(Math.round(percent))}%`;
+}
+
+/** The odds tooltip after its lead share (EXPERIENCE.md Copy Deck). */
+export const SHARE_OF_PAYOUT = ' of the payout before Craft Cost';
+
+/** The odds tooltip's last clause: what the line adds to the payout on one attempt. */
+export function addsPerAttempt(contribution: string): string {
+  return `adds ${contribution} div per attempt`;
+}
+
+/** The context line's last clause on a panel with an odds figure (EXPERIENCE.md *The expansion*). */
+export const ODDS_CUE = '1 in N: odds per attempt · hover one for its share of the payout';

@@ -150,9 +150,11 @@ function craftedDetail(
   return {
     chase: row.summands.slice(0, CHASE_CELLS).map((summand) => text(summand.entryKey)),
     combinations: [
-      ...row.summands.flatMap((summand) => line(summand.entryKey, { trust: summand.trust, price: summand.priceDivine, isBelowThreshold: false })),
+      ...row.summands.flatMap(({ entryKey, trust, priceDivine, probability, contribution }) =>
+        line(entryKey, { trust, price: priceDivine, isBelowThreshold: false, odds: { probability, contribution, grossPayout: row.grossPayout } }),
+      ),
       ...row.combinations.flatMap(({ entryKey, trust, priceDivine, notCounted }) =>
-        notCounted === undefined ? line(entryKey, { trust, price: priceDivine, isBelowThreshold: priceDivine !== undefined }) : [],
+        notCounted === undefined ? line(entryKey, { trust, price: priceDivine, isBelowThreshold: priceDivine !== undefined, odds: undefined }) : [],
       ),
     ],
     pruned,
@@ -191,7 +193,7 @@ function recipelessRows(ranking: Ranking, byKey: ReadonlyMap<string, DatasetEntr
       trust: item.trust,
       chase: [],
       combinations: item.combinations.flatMap(({ entryKey, trust, priceDivine }) =>
-        line(entryKey, { trust, price: priceDivine, isBelowThreshold: false }),
+        line(entryKey, { trust, price: priceDivine, isBelowThreshold: false, odds: undefined }),
       ),
       pruned,
       notCounted: [],
