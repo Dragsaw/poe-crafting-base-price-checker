@@ -194,6 +194,10 @@ because the augment is 93% of the recipe's cost (0.228 of 0.2462). Under greater
 small. The rule "charge the whole recipe" is a PRD business rule (FR-1, FR-26) and AD-17. A
 change needs an owner decision, not a code fix.
 
+**Owner decision, 2026-11-30 (#227):** Craft Cost models stopping early. The augment is bought
+when the transmute can still complete a Combination the EV counts, not by the value rule above.
+Recorded in PRD revision 44 (FR-26) and AD-17; the three rows land at +0.0848, +0.1743, +0.0070.
+
 ### F2 — Model gap: outcomes with one chase modifier have no value
 
 A crafted entry must name both affixes (`docs/prds/prd-poe-crafting-base-price-checker-2026-09-12/prd.md:83 (crafted) @ 3497d8f`, FR-34). An attempt that lands one chase
