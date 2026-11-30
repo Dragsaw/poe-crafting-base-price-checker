@@ -14,9 +14,23 @@ import {
   ready,
 } from '../App/pick-up-filter-support';
 import { RECIPE_STORAGE_KEY } from '../recipe/recipe-storage';
-import { cells, chase, click, frame, names, rowNamed, SUFFIX, TARGET, tier, type Pools } from '../recipe/craft-recipe/test-support';
+import {
+  cells,
+  chase,
+  click,
+  frame,
+  mount,
+  names,
+  rowNamed,
+  serveWorld,
+  SUFFIX,
+  TARGET,
+  tier,
+  type Pools,
+} from '../recipe/craft-recipe/test-support';
 import { MISSING_FIGURE } from '../list/row/ExpectedValueCell';
-import { flush, rgb, unmount } from '../test-support/dom';
+import { gate } from '../test-support/artifact-server';
+import { flush, rgb, settleTo, unmount } from '../test-support/dom';
 import { hover, leave } from '../test-support/hover';
 import { hoursBefore, priced, rawEntry, unpriced } from '../test-support/list-fixtures';
 import { colors } from '../theme/tokens';
@@ -156,6 +170,22 @@ describe('the level toggle in the header (FR-38; Interaction 1b)', () => {
     click(segment('79'));
     expect(activeWords()).toEqual(['perfect', '79']);
     expect(names()[0]).toBe('Wide Belt');
+  });
+
+  // State 22: the toggle is live before the artifacts arrive.
+  it('stores a click made during the cold load and ranks the first ready render at it', async () => {
+    const held = gate();
+    serveWorld(levelWorld(), held.promise);
+    mount();
+    expect(frame().getAttribute('aria-busy')).toBe('true');
+    click(segment('79'));
+    expect(activeWords()).toEqual(['79']);
+    expect(localStorage.getItem(LEVEL_STORAGE_KEY)).toBe('79');
+    held.open();
+    await settleTo('ready');
+    expect(activeWords()).toEqual(['perfect', '79']);
+    expect(names()).toEqual(['Wide Belt', 'Gold Amulet', 'Recurve Bow', 'Bows', 'Staves']);
+    expect(cells('ev')).toEqual(['0.40', '0.30', '0.30', '0.03', MISSING_FIGURE]);
   });
 });
 

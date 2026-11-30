@@ -38,10 +38,6 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
 
 ## Deferred from: spec-7-4 (2026-11-15)
 
-- source_spec: `docs/stories/spec-7-4-the-item-level-toggle.md`
-  summary: Add a web test that clicks the level toggle during the cold load (state 22) and checks that the choice is stored and ranks the first ready render.
-  evidence: `pendingControls` in `packages/web/src/frame/header-controls.tsx` renders a live `LevelToggle` while pending. The cold-load test in `packages/web/src/App/header-bar.test.tsx` only finds `[data-level-toggle]`, and every test in `packages/web/src/level/level-toggle.test.tsx` clicks after `ready()`. A no-op `onLevelChange` in `renderPending` (`packages/web/src/App.tsx`) would pass every test. Found by the verification-gap layer of the spec-7-4 review.
-
 ## Deferred from: spec-epic-7-retro-item-2 (2026-11-15)
 
 - source_spec: `docs/stories/spec-epic-7-retro-item-2-inexact-midpoint-step.md`
