@@ -2,7 +2,7 @@
 title: 'Agent Development Workflow'
 status: final
 created: '2026-09-12'
-updated: '2026-11-29'
+updated: '2026-11-30'
 governed_by: [AD-1, AD-13]
 ---
 
@@ -87,6 +87,8 @@ An agent debugs badly when tests are unreliable. The design therefore excludes n
 
 ## What an agent needs to know before touching a package
 
+**Read `docs/domain/game-mechanics.md` before you work on the valuation model, the tracked list, the trade search or the Pick-up Filter.** It owns the facts about how Path of Exile 2 and its trade site work, each with a stable id (`GM-n`). When the owner confirms a new game fact, add it there with its source and date, and cite its id from the AD or FR that relies on it. Do not write the fact into an AD, an FR or a memlog entry.
+
 | Package | Its job | The rule most likely to be broken |
 | --- | --- | --- |
 | `contracts` | Zod schemas, derived types, port interfaces | Types are `z.infer`red from schemas, never declared in parallel |
@@ -108,7 +110,7 @@ Two activities run in sequence and not in parallel. Both activities are easy to 
 
    Three `core` traps, where the obvious implementation is the wrong one:
 
-   **Derive a line's filter-comparable interval in exactly one exported function** (AD-11). Both the containment test and the edge-alignment test call it. Two call sites that each divide are two chances to round differently, and the edge comparison is **exact, with no tolerance** — an epsilon readmits the sentinel defect AD-5 exists to close. For a two-`#` line the interval is the average of the two ranges, which is exact in binary; **two `#` is the maximum** (OQ-19, closed 2026-09-19), and `WEIGHTS-FILE-SCHEMA.md` rejects a three-`#` line at the file, so the function needs no branch for one. See `interval` in `packages/core/src/probability.ts`.
+   **Derive a line's filter-comparable interval in exactly one exported function** (AD-11). Both the containment test and the edge-alignment test call it. Two call sites that each divide are two chances to round differently, and the edge comparison is **exact, with no tolerance** — an epsilon readmits the sentinel defect AD-5 exists to close. For a two-`#` line the interval is the average of the two ranges, which is exact in binary; **two `#` is the maximum** (GM-18), and `WEIGHTS-FILE-SCHEMA.md` rejects a three-`#` line at the file, so the function needs no branch for one. See `interval` in `packages/core/src/probability.ts`.
 
    **Containment is whole-tier, and a partly-covered tier is not an error** (AD-11, AD-17). Derive a tier's own interval (AD-11) in one exported function beside `interval`, and let containment and edge alignment both call it. A tier whose own interval lies wholly inside the band contributes its **whole weight, once**, however many of its lines match. A tier only partly covered contributes **nothing to the numerator** and **still counts in the denominator**. The denominator is a **plain sum over entries** — do not group by `sourceModifierId`, which is a `4.x` shape that no longer applies.
 

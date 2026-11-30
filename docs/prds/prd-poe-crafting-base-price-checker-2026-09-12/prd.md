@@ -1,7 +1,7 @@
 ---
 title: PoE2 Crafting Base Price Checker
 status: final
-revision: 45
+revision: 46
 created: 2026-09-12
 updated: 2026-11-30
 sources:
@@ -14,6 +14,7 @@ sources:
   - docs/stories/archive/spec-tracked-hybrid-mods/SPEC.md
   - docs/forge/loot-filter-integration/forged-idea.md
   - docs/sprint-change-proposal-2026-11-14.md
+  - docs/domain/game-mechanics.md
 inherits:
   - docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md
   - docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/WEIGHTS-FILE-SCHEMA.md
@@ -36,7 +37,7 @@ This PRD is the requirements layer for a single-player tool that answers one que
 
 ## 1. Vision
 
-Farming crafting bases is among the most reliable ways to make currency in Path of Exile 2's endgame, and memory gates the method entirely. The method only pays once the player knows which Item Classes are worth crafting on, which Base Types are worth selling raw, and which modifier combinations sell. The player buys that knowledge with weeks of picking up everything, crafting on it, price-checking the result, and slowly committing the answers to memory. League resets destroy that learned knowledge three or four times a year, at exactly the moment the knowledge is worth the most.
+Farming crafting bases is among the most reliable ways to make currency in Path of Exile 2's endgame, and memory gates the method entirely. The method only pays once the player knows which Item Classes are worth crafting on, which Base Types are worth selling raw, and which modifier combinations sell. The player buys that knowledge with weeks of picking up everything, crafting on it, price-checking the result, and slowly committing the answers to memory. League resets destroy that learned knowledge several times a year (GM-38), at exactly the moment the knowledge is worth the most.
 
 This tool replaces the memorisation with a ranked list. A background sync prices a curated set of base-and-modifier combinations against the official trade API. A static web view ranks **Item Classes** by expected payout per craft, beside the Base Types worth selling uncrafted. The view counts only outcomes above a threshold that the player sets, and subtracts the expected cost of the craft: the player pays for the transmute on every attempt, including the failures, and buys the augment only when the transmute is worth augmenting. The player reads the list before a play session, or whenever the economy is worth a look. The list is precomputed, so it never blocks on a live API call.
 
@@ -56,7 +57,7 @@ The ranking is not "most expensive base," and everything else in the system exis
 
 - **Anyone who is not the author.** The author publishes the tool openly but does not advertise it. Friends with the link and passers-by are welcome and explicitly not courted — no growth goal, no monetisation, no advertising.
 - **Players wanting advice on an item already in hand.** The augment decision is excluded by design (§6).
-- **Rare-item crafters.** Magic bases only: at most one prefix and one suffix.
+- **Rare-item crafters.** Magic bases only (GM-10).
 - **Anyone needing their own settings.** No account, no per-user persistence, no sharing (AD-15). The tool may assume one player's thresholds, one player's playstyle, and one player's judgement about when to trust the tool. That freedom is load-bearing.
 
 ### 2.3 Key User Journeys
@@ -75,7 +76,7 @@ There is a single operator, a single role, no authentication and no multi-device
 
 Downstream readers and workflows use these terms exactly. A synonym introduced anywhere is a discipline violation. Each entry is a definition; the shape and the rules behind it are the cited decision's, and the spine's *Core entities* section carries the entity diagram.
 
-- **Item Class** — one of the classes of item the game distinguishes, and the unit the tool's crafted branch ranks (FR-3). A modifier pool belongs to a class, so the class is the level at which a Combination is curated, priced and valued (AD-5, AD-11). It is the finest unit the crafted branch values: a class holds several Base Types, and the branch does not descend to them (FR-1). The view names a class by the name the player already uses for it *(PRD-owned; naming in `EXPERIENCE.md`)*.
+- **Item Class** — one of the classes of item the game distinguishes, and the unit the tool's crafted branch ranks (FR-3). A modifier pool belongs to a class (GM-17), so the class is the level at which a Combination is curated, priced and valued (AD-5, AD-11). It is the finest unit the crafted branch values: a class holds several Base Types, and the branch does not descend to them (FR-1). The view names a class by the name the player already uses for it *(PRD-owned; naming in `EXPERIENCE.md`)*.
 - **Base Type** — a specific item base in PoE2, identified by the trade API's own id and never re-encoded (AD-5). A Base Type is what the **raw** branch ranks (FR-3).
 - **Modifier Reference** — the canonical identity of what a curator tracks in one affix slot. It is either one **Stat Line**, or every Stat Line of one **Hybrid Modifier** (AD-5, FR-34). Each Stat Line in it is a trade stat id with a closed value band, or a stat id with no value at all for a line that rolls no number. A Modifier Reference names what the trade API can filter on: its Stat Lines, never a game modifier's own identity.
 - **Hybrid Modifier** — a game modifier that publishes more than one Stat Line. A curator tracks it as one Modifier Reference, and the tool prices it as that modifier, not as one of its Stat Lines (FR-34).
@@ -100,7 +101,7 @@ Downstream readers and workflows use these terms exactly. A synonym introduced a
 - **Craft Recipe** — a named crafting currency composition. Which recipe is active changes the ordering, not only the cost. v1 ships two: greater transmute plus greater augment, and perfect transmute plus perfect augment *(PRD-owned; FR-26)*.
 - **Craft Cost** — the expected Divine cost of one Craft Recipe attempt on an Item Class, computed from synced exchange rates (AD-20). Every attempt pays for the transmute, failures included. The augment is paid only after a transmute worth augmenting (FR-26).
 - **Expected Value (EV)** — the ranking figure: the threshold-truncated expected payout of an Item Class under a Craft Recipe at the Crafting Item Level, less Craft Cost (FR-1, AD-17). A Raw Base's EV is its price (FR-3).
-- **Stat Line** — one trade-API-visible stat that a game modifier publishes; a modifier may publish several, and they roll together as one draw (AD-11). A Modifier Reference names one Stat Line, or every Stat Line of a Hybrid Modifier (FR-34).
+- **Stat Line** — one trade-API-visible stat that a game modifier publishes; a modifier may publish several, and they roll together (GM-14, AD-11). A Modifier Reference names one Stat Line, or every Stat Line of a Hybrid Modifier (FR-34).
 - **Modifier Weight** — one entry of the Weights File: one tier of one modifier in one Item Class and affix slot, carrying its spawn weight and its Stat Lines as published (AD-11, `WEIGHTS-FILE-SCHEMA.md`).
 - **Weights File** — the externally produced file of Modifier Weights that `WEIGHTS-FILE-SCHEMA.md` defines. It is a v1 prerequisite, not an enrichment: it is the only source of pool membership, tier value ranges and item-level availability (AD-11, FR-30).
 - **Trade Catalogue** — the committed mirror of the trade API's own data endpoints, refreshed on command at patch cadence. It is an identity and validation authority only and contributes nothing to the Eligible Pool (AD-25).
@@ -140,7 +141,7 @@ EV = ( Σ P(combo) × price(combo) over Combinations that are priced and whose p
 - **No Base Type outside the Item Class contributes to that price** *(PRD-owned)*. An Item Class is valued against its own Base Types alone, so an Item Class the player would never craft on can neither inflate nor depress one he would. The spread above is therefore bounded by a single Item Class, and the ranking separates two Item Classes that a coarser unit would have averaged into one row (AD-16, AD-17).
 - Changing the Payout Threshold reorders the list without a sync (AD-4).
 - The player chooses which Craft Recipe is active, and changing it reorders the list without a sync, as the Payout Threshold does. The ranking is read under one recipe at a time and is not recipe-invariant: the same Item Class can sit at a different rank under each recipe *(PRD-owned)* (FR-26, AD-17).
-- The price of a Combination is the asking price of any item in the Item Class whose rolls satisfy the Combination, at any item level, because a buyer pays for rolled values and not for item level *(PRD-owned)*. The probability of the Combination is scoped to the Crafting Item Level, because the level the player crafts at sets what can roll. A Combination whose Item Level Floor is above the Crafting Item Level contributes nothing to the sum — not zero, nothing (AD-17, FR-22, FR-38).
+- The price of a Combination is the asking price of any item in the Item Class whose rolls satisfy the Combination, at any item level, because a buyer pays for rolled values and not for item level *(PRD-owned)*. The probability of the Combination is scoped to the Crafting Item Level, because the level the player crafts at sets what can roll (GM-11). A Combination whose Item Level Floor is above the Crafting Item Level contributes nothing to the sum — not zero, nothing (AD-17, FR-22, FR-38).
 - A Tracked List in which two Tracked Entries on one Item Class could be satisfied by a single item is refused at load, because the sum is over a partition (AD-17, FR-16).
 
 #### FR-2: Show Chase Combinations on each collapsed row
@@ -327,7 +328,7 @@ Exactly three declared sources may generate a trade API request, and nothing els
 - Two entries overlap when one item could satisfy both. AD-17 binds the predicate that decides this, and its branch order.
 - The rejection names both offending entries and the slot on which they overlap (AD-17).
 - Overlap covers Hybrid Modifiers and a Stat Line named in both affixes (FR-34; AD-17).
-- A curator cannot track two Stat Lines of one game modifier as two entries in one slot: the two always roll together, so one item would be counted twice. The curator tracks that modifier as one Hybrid Modifier reference instead (FR-34).
+- A curator cannot track two Stat Lines of one game modifier as two entries in one slot: the two roll together (GM-14), so one item would be counted twice. The curator tracks that modifier as one Hybrid Modifier reference instead (FR-34).
 - Where the Weights File cannot answer the co-occurrence question, the Tracked List still loads; the affected Item Class is already Unrankable (AD-17, FR-4).
 - The check runs wherever the list is read: the view, `sync` and the curator's check (AD-17, AD-12).
 
@@ -454,7 +455,7 @@ A sync problem is visible without going to look for it.
 
 ### 4.7 Craft Cost
 
-**Description.** Craft Cost is the term that makes the ranking account for failures: the player pays for a transmute on every attempt, and most attempts produce nothing worth selling. He sees the transmute's result before he buys the augment, so he stops early when the transmute cannot lead to an outcome the EV counts. Currency prices move during a league, so Craft Cost is computed from synced rates and never configured as a constant. Realises UJ-1.
+**Description.** Craft Cost is the term that makes the ranking account for failures: the player pays for a transmute on every attempt, and most attempts produce nothing worth selling. He sees the transmute's result before he buys the augment (GM-4), so he stops early when the transmute cannot lead to an outcome the EV counts. Currency prices move during a league, so Craft Cost is computed from synced rates and never configured as a constant. Realises UJ-1.
 
 **Functional Requirements:**
 
@@ -477,9 +478,9 @@ Craft Cost = transmute + P(useful transmute) × augment
 - A recipe whose currency has no current rate for the active league is reported as uncostable, never costed at zero (AD-20).
 - An uncostable recipe removes no row from the list and makes no Item Class Unrankable. FR-4's reason enum is not extended for it, because a missing currency rate says nothing about the class's pool or what its recipes reach, so none of FR-4's causes is true of it *(PRD-owned)* (FR-4, AD-17).
 - While the active recipe is uncostable the player still sees each of FR-3's two ranked units in its own order, and no ordering between them. The page states that limit and never implies an order across the two that it cannot compute *(PRD-owned)* (FR-1, FR-3, FR-5).
-- A jewel's Craft Cost is 0 under every recipe: greater and perfect currency does not affect jewel mods, so jewels are crafted with basic currency *(PRD-owned)*.
+- A jewel's Craft Cost is 0 under every recipe, because jewels are crafted with basic currency (GM-9) *(PRD-owned)*.
 - A Craft Recipe changes which outcomes are reachable, not only what an attempt costs. Two recipes over the same Tracked List therefore produce genuinely different orderings — not one ordering shifted by a constant — and an Item Class's Chase Combinations can differ between them (AD-17).
-- A greater or perfect orb never removes a modifier from the pool. Where every tier of a modifier that can roll at the Crafting Item Level is below the orb's minimum modifier level, the best of those tiers can still roll. "Modifier" here means one modifier, not the family it shares with others *(PRD-owned)*.
+- A greater or perfect recipe keeps every modifier in the Eligible Pool, as GM-8 states: where every tier of a modifier that can roll at the Crafting Item Level is below the orb's minimum modifier level (GM-5, GM-6), the best of those tiers stays *(PRD-owned)*.
 - An outcome that a recipe cannot reach at the Crafting Item Level contributes nothing under that recipe, and it is not a curation defect (AD-17).
 - Craft Cost is shown in Divine, the unit of every price and the Payout Threshold (AD-20). The page shows the price of the recipe's orbs, one transmute plus one augment, beside the recipe. It never shows an Item Class's own Craft Cost *(PRD-owned)*.
 
@@ -513,7 +514,7 @@ A producer's completeness claim and the consumer's treatment of it are two halve
 *Architecture-owned.* Every probability in a ranking comes from the consumed Weights File, scoped to the Crafting Item Level, by one derivation two implementers cannot diverge on (AD-17).
 
 **Consequences (testable):**
-- Where adjacent tiers share values, a band on one tier still counts it whole, and its rolls among the shared values are priced with the tier below (AD-11).
+- Where adjacent tiers share values (GM-19), a band on one tier still counts it whole, and its rolls among the shared values are priced with the tier below (AD-11).
 - A tier only partly covered by a curated band contributes nothing to the probability, and that is not an error (AD-11, AD-17).
 - A Tracked Entry a Weights File cannot support is reported at load with the offending entry named, rather than ranked on a guess (AD-17).
 - The view reports such a failure at load and still renders the unaffected rows; a sync run treats the same check as a run-start gate and aborts before spending budget (AD-17, AD-12).
@@ -533,7 +534,7 @@ v1 ranks against a real file that satisfies the real contract, produced by the e
 
 ### 4.9 League Lifecycle
 
-**Description.** Three or four league resets a year wipe prices entirely, and the tool is least useful at league start, when the knowledge is worth most. The requirement is not to survive a reset gracefully but to fail *honestly*: an empty ranking is correct, and last league's numbers served as current are not. Realises UJ-6.
+**Description.** League resets wipe prices entirely (GM-38), and the tool is least useful at league start, when the knowledge is worth most. The requirement is not to survive a reset gracefully but to fail *honestly*: an empty ranking is correct, and last league's numbers served as current are not. Realises UJ-6.
 
 **Functional Requirements:**
 
@@ -579,7 +580,7 @@ The ranking treats a Price Observation from any league but the active one as abs
 
 ### 4.11 The Pick-up Filter
 
-**Description.** The Ranked List says what is worth picking up. But the player reads it before a session and then plays from memory for two hours. The Pick-up Filter carries the pick-up half of that knowledge into the game. The ground itself then shows which bases to keep and what each one is for. It does not carry the Combinations to chase. The filter cannot express them, and the view stays the place to read them. Realises UJ-7.
+**Description.** The Ranked List says what is worth picking up. But the player reads it before a session and then plays from memory for two hours. The Pick-up Filter carries the pick-up half of that knowledge into the game. The ground itself then shows which bases to keep and what each one is for. It does not carry the Combinations to chase. The filter cannot express them (GM-30), and the view stays the place to read them. Realises UJ-7.
 
 **Functional Requirements:**
 
@@ -607,7 +608,7 @@ Each drop the filter names carries exactly one purpose: craft on it, sell it raw
 - Crafting on a base forfeits its raw sale. The raw sale is worth its price at or above the Payout Threshold and nothing below it, as FR-3 truncates a Raw Base. Call that raw value(B). For a white Raw Base B of Item Class C *(PRD-owned)*:
   - **craft** when EV(C) > 0 and raw value(B) < EV(C).
   - **sell raw** when raw value(B) > 0 and raw value(B) ≥ EV(C).
-- A magic drop of a Raw Base B whose Item Class has EV > 0 is **check the rolls** when the game shows its unidentified tier as 4 or 5, the two best *(PRD-owned)*. Any magic jewel whose Item Class (its jewel kind) has EV > 0 is **check the rolls**. Jewels drop with no unidentified tier.
+- A magic drop of a Raw Base B whose Item Class has EV > 0 is **check the rolls** when its unidentified tier is 4 or 5, the two best (GM-23) *(PRD-owned)*. Any magic jewel whose Item Class (its jewel kind) has EV > 0 is **check the rolls**, because a jewel shows no unidentified tier (GM-23).
 - An Item Class with no EV, because it is Unrankable (FR-4) or has no priced Combination (FR-9), has no craft and no check-the-rolls entry. Its Raw Bases are **sell raw** when raw value(B) > 0, as the raw branch ranks them (FR-3).
 - While the active Craft Recipe is uncostable, no Item Class has an EV, so every class follows the bullet above (FR-26).
 - A Raw Base with no price has no sell-raw entry, because a missing price is never zero (FR-9). It is **craft** when EV(C) > 0, because nothing shows that its raw sale beats the craft. Its check-the-rolls entry depends on EV(C) alone.
@@ -625,7 +626,7 @@ The player can tell craft, sell raw and check the rolls apart at a glance. Reali
 
 ### 4.12 The Crafting Item Level
 
-**Description.** The item level the player crafts at decides which modifier tiers can roll, and so which Combinations he can chase. At league start he crafts on lower-level bases than in the endgame, and the crafted ranking follows the level he chooses. Realises UJ-1, UJ-6.
+**Description.** The item level the player crafts at decides which modifier tiers can roll (GM-11), and so which Combinations he can chase. At league start he crafts on lower-level bases than in the endgame, and the crafted ranking follows the level he chooses. Realises UJ-1, UJ-6.
 
 **Functional Requirements:**
 
@@ -634,7 +635,7 @@ The player can tell craft, sell raw and check the rolls apart at a glance. Reali
 The player chooses the item level he crafts at, and the crafted ranking follows it. Realises UJ-1 and UJ-6.
 
 **Consequences (testable):**
-- The player chooses between two levels: 79, the league-start level that the last-but-one map tier gives, and 82, the endgame level *(PRD-owned)*.
+- The player chooses between two levels: 79, the league-start level, and 82, the endgame level (GM-12, GM-13) *(PRD-owned)*.
 - The Crafting Item Level scopes the Eligible Pool of every crafted EV. A crafted entry counts only when its Item Level Floor is at or below the Crafting Item Level (FR-1, FR-22, AD-17).
 - Changing the level reorders the list without a sync, as the Payout Threshold and the Craft Recipe do (AD-4).
 - The level is a cap: at 79, 79 is the highest item level the player has. A Tracked Entry whose Item Level Floor is above the level, crafted or raw, shows nowhere. It is not ranked, it is in no group after the ranking, it is not in the Unrankable group, and the Pick-up Filter names no drop for it. It returns when the level rises to its floor *(PRD-owned)*.
@@ -661,7 +662,7 @@ These are engineering and workflow requirements. The cited owner states each one
 - **Producing modifier weight data.** The scraper is a separate project; this app consumes a file and is indifferent to its producer (AD-11). The file is a release dependency, not an optional input (§7.3).
 - **Advising whether to augment an item already in hand.** Excluded by design; the strongest v2 candidate if the pickup list proves its value.
 - **Combinations in the Pick-up Filter.** PoE2's filter syntax cannot express modifier Combinations, so the filter carries only which bases to pick up and for what (FR-35). The web view stays the place to read what to chase. The view generates the filter, and the filter does not replace the view.
-- **Rare items.** Magic only: at most one prefix and one suffix.
+- **Rare items.** Magic only (GM-10).
 - **Accounts, sharing, per-user preferences, anything multi-user.** Any requirement that appears to need a backend is escalated, not implemented (AD-15).
 - **Visual design beyond an off-the-shelf framework.** Appearance is explicitly not a priority *(PRD-owned)*.
 - **Price history features.** Git carries the history; no v1 feature reads it (AD-19). UJ-5's "no listings all league" judgement is the player's own recollection plus the current Price State.
@@ -674,7 +675,7 @@ These are engineering and workflow requirements. The cited owner states each one
 
 ### 7.1 In Scope
 
-- Magic items — one prefix, one suffix — tracked per Item Class, at per-entry Item Level Floors derived by the Accepted Tier rule (FR-22), and ranked at the Crafting Item Level the player chooses (FR-38). A tracked crafted entry names both affixes (FR-34).
+- Magic items (GM-10), tracked per Item Class, at per-entry Item Level Floors derived by the Accepted Tier rule (FR-22), and ranked at the Crafting Item Level the player chooses (FR-38). A tracked crafted entry names both affixes (FR-34).
 - Hybrid Modifiers, and one stat summed across both affixes, priced as the player reads them (FR-34).
 - Raw Bases, threshold-truncated like any other outcome.
 - One ranked list of Item Classes and raw Base Types (FR-3), bounded for readability, with Chase Combinations, expandable to the full tracked Combination list including tombstones.
@@ -736,7 +737,7 @@ R-1 through R-6 are carried from the brief, which named them and did not solve t
 - **R-3 — `measured` weights will carry the same listing bias.** Community weight sources derive from parsing trade listings, which skew toward desirable and higher-tier modifiers. `measured` therefore means *measured by someone*, not *ground truth*, and the honesty apparatus must not imply otherwise.
 - **R-4 — Request budget is the permanent binding constraint.** Every Tracked Entry costs a search every refresh. Discipline is an operating requirement, not a one-time tuning exercise (SM-C1).
 - **R-5 — Zero-listing Combinations are unresolvable in v1.** A Combination with no listings is either a jackpot or junk, and listings cannot distinguish the two cases. Segregation (FR-9) keeps such Combinations out of the ranking without resolving them.
-- **R-6 — League and patch churn.** Resets wipe prices, and patches move the modifier data underneath. The tool is least useful at league start, which is when the knowledge is worth most. This is the central threat to the one-year horizon.
+- **R-6 — League and patch churn.** Resets wipe prices (GM-38), and patches move the modifier data underneath (GM-39). The tool is least useful at league start, which is when the knowledge is worth most. This is the central threat to the one-year horizon.
 - **R-7 — Every endpoint the product depends on is undocumented.** GGG's developer documentation covers the OAuth API and makes no mention of the trade endpoints, so search, fetch and the catalogue endpoints are unsupported surface that happens to work and may change without notice (AD-8). The product makes a break **loud and cheap** rather than preventing it: one governed client (FR-20), committed fixtures whose re-record diff exposes a reshape (NFR-2), a committed catalogue whose refresh diff exposes a rename (FR-24), and no user-facing path that calls the API live (NFR-7).
 
 ## 10. Open Questions

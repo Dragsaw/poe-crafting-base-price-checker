@@ -1,13 +1,14 @@
 ---
 title: PoE2 Crafting Base Price Checker — Experience
 status: final
-revision: 42
+revision: 43
 created: 2026-09-13
 updated: 2026-11-30
 sources:
   - docs/prds/prd-poe-crafting-base-price-checker-2026-09-12/prd.md
   - docs/briefs/brief-poe-crafting-base-price-checker-2026-09-12/brief.md
   - docs/briefs/brief-poe-crafting-base-price-checker-2026-09-12/addendum.md
+  - docs/domain/game-mechanics.md
 peer-contract: DESIGN.md — the look and the token source. This document
   references its tokens by name and never restates their values.
 ---
@@ -120,9 +121,8 @@ nothing rather than a partial set.
 **One list, two ranked units**. The list is mixed by design.
 A crafted row names an Item Class, and a Raw Base row names a Base Type (FR-3).
 They are peers. A row states which it is in two ways. First, its name takes the
-game's rarity colour: `{colors.rarity-magic}` for a crafted Item Class and
-`{colors.rarity-normal}` for a Raw Base, as the trade site prints magic and normal
-items. Second, for a reader who cannot see colour, a Raw Base row prints the
+game's rarity colour (GM-24): `{colors.rarity-magic}` for a crafted Item Class and
+`{colors.rarity-normal}` for a Raw Base. Second, for a reader who cannot see colour, a Raw Base row prints the
 sell-as-is line where a crafted row prints its Best combinations.
 `{components.column-header}` names both units, and its unit control shows one of them alone (Interaction 10).
 
@@ -253,7 +253,7 @@ prints is the curator's declaration.
 | Write this | Never this | Why |
 |---|---|---|
 | The EV header carries the unit, and the row cell holds the figure alone | `div` after every row figure | Twenty copies of an invariant unit are noise in `{spacing.col-ev}` |
-| `ilvl` may stand before an item level wherever the page shows one. Where the Copy Deck writes `item level`, as in the sell-as-is line `item level 82+`, that wording stands | `ILVL` | `ilvl` is the game's own short form, so the player reads it at a glance. It keeps one spelling, lowercase |
+| `ilvl` may stand before an item level wherever the page shows one. Where the Copy Deck writes `item level`, as in the sell-as-is line `item level 82+`, that wording stands | `ILVL` | The game uses `ilvl` (GM-25), so the player reads it at a glance. It keeps one spelling, lowercase |
 | **entries not reached in the last sync pass** | "in this Chunk" | *Chunk* is back-end only |
 | `no published weight for one mod tier` | "prior", "uniform prior", "weight source" | The cue speaks about roll odds in the player's words |
 | No `Price trust` label | a `PRICE TRUST` column header or legend heading | The marks sit in the EV slot, and the legend names each one by its word |
@@ -318,7 +318,7 @@ canonical key. `T1` names the tier that the player chose to chase. It is not a
 claim about any item that a search returned.
 
 **A label may name a mixture**. `T1–T2` is legal. For a multi-`#`
-modifier, the value axis does not partition the tier axis (AD-11). Thus the page
+modifier, the value axis does not partition the tier axis (GM-19, AD-11). Thus the page
 prints what the curator accepted.
 
 **Chase Combination text uses canonical short forms**. Each tracked
@@ -1450,7 +1450,7 @@ that file's name, and the page keeps it from then on. They save
 
 Failure path: the player typed a name that does not match their export, for
 example after a FilterBlade re-export under a new strictness. The page cannot see
-the folder, so it cannot tell. The game refuses the filter and shows its own error, so the page adds no
+the folder, so it cannot tell. The game refuses the filter with its own error (GM-28), so the page adds no
 explanation. The fix is step 2: correct the name and
 download again.
 

@@ -46,7 +46,7 @@ that found nothing has no fetch file.
 
 The workload includes one summed-`statId` entry, an Amulets rarity T1 prefix and T1
 suffix. Its search carries the one summed filter, and its fetch leg is the capture that
-AD-16's summed-filter evidence rests on.
+GM-33 (`docs/domain/game-mechanics.md`) rests on.
 
 `poe2scout-currencies.json` is the `pnpm currencies:refresh` response for the league
 Forbidden Rites (slug `forbiddenrites`), captured 2026-10-11. No command records it.
