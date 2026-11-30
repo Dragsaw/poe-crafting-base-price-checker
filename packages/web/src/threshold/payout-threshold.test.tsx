@@ -84,7 +84,7 @@ describe('the threshold control at rest', () => {
     expect(box.style.justifyContent).toBe('flex-end');
   });
 
-  it('lays label, figure and slider in one row, 10px apart, with a 75px slider and no floating label', () => {
+  it('lays label, figure and slider in one row, 10px apart, with a 75px slider that shrinks to a 24px floor and no floating label', () => {
     mountControl(0.25);
     const control = part('[data-payout-threshold]');
     expect(control.style.gap).toBe(px(headerControls.labelGap));
@@ -93,7 +93,13 @@ describe('the threshold control at rest', () => {
       { thresholdFigure: '' },
       { thresholdSlider: '' },
     ]);
-    expect(part('[data-threshold-slider]').style.width).toBe(px(headerControls.sliderWidth));
+    expect(control.style.display).toBe('grid');
+    expect(control.style.whiteSpace).toBe('nowrap');
+    // A fixed width would hold the slot's min-content at 75px, so the slider could not give way.
+    expect(part('[data-threshold-slider]').style.width).toBe('');
+    expect(control.style.gridTemplateColumns).toBe(
+      `auto auto minmax(${px(headerControls.sliderMinWidth)}, ${px(headerControls.sliderWidth)})`,
+    );
     expect(thumb().getAttribute('aria-valuenow')).toBe('0.25');
     expect(thumb().className).toContain('fg-threshold-thumb');
     expect(thumb().style.boxShadow).toBe(`0 0 0 ${px(headerControls.thumbRing)} ${colors.ground}`);

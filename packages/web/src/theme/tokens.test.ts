@@ -183,6 +183,7 @@ describe('the header controls', () => {
     expect(threshold['slider']).toContain(
       `${String(headerControls.sliderWidth)}px track, ${String(headerControls.sliderHeight)}px tall, {colors.line-strong}, ${String(headerControls.sliderRadius)}px radius`,
     );
+    expect(threshold['slider']).toContain(`shrinks to a ${String(headerControls.sliderMinWidth)}px floor`);
     expect(threshold['sliderThumb']).toMatch(
       new RegExp(String.raw`^${String(headerControls.thumbSize)}px circle in \S+ with a ${String(headerControls.thumbRing)}px \S+ ring`),
     );

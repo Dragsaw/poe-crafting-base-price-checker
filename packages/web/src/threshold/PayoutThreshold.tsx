@@ -55,7 +55,18 @@ export function PayoutThreshold({
   const { draft, current, onDraftChange, onBlur, onSlide } = useThresholdDraft(value, onChange);
 
   return (
-    <div data-payout-threshold="" style={{ display: 'flex', alignItems: 'center', gap: px(headerControls.labelGap) }}>
+    <div
+      data-payout-threshold=""
+      style={{
+        // The slider's track gives the row a min-content at its floor and a max-content at its full width,
+        // so a short header bar shrinks the slider alone (DESIGN.md, *The header's width budget*).
+        display: 'grid',
+        gridTemplateColumns: `auto auto minmax(${px(headerControls.sliderMinWidth)}, ${px(headerControls.sliderWidth)})`,
+        alignItems: 'center',
+        gap: px(headerControls.labelGap),
+        whiteSpace: 'nowrap',
+      }}
+    >
       <label
         htmlFor={id}
         data-threshold-label=""
@@ -75,7 +86,6 @@ export function PayoutThreshold({
         data-threshold-slider=""
         classNames={{ root: 'fg-threshold-slider', thumb: 'fg-threshold-thumb' }}
         styles={{ thumb: { boxShadow: `0 0 0 ${px(headerControls.thumbRing)} ${colors.ground}` } }}
-        style={{ width: px(headerControls.sliderWidth), flex: '0 0 auto' }}
         size={headerControls.sliderHeight}
         radius={headerControls.sliderRadius}
         thumbSize={headerControls.thumbSize}

@@ -115,6 +115,8 @@ export const headerControls = {
   figurePadX: 8,
   figureMinWidth: 64,
   sliderWidth: 75,
+  /** The slider's floor when the header is short of width (DESIGN.md, *The header's width budget*). */
+  sliderMinWidth: 24,
   sliderHeight: 4,
   sliderRadius: 2,
   thumbSize: 12,
