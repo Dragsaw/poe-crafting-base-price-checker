@@ -57,6 +57,3 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
 
 ## Deferred from: plan-deferred-make-stop-listeners-test-deterministic (2026-11-30)
 
-- source_spec: `docs/stories/plan-deferred-make-stop-listeners-test-deterministic.md`
-  summary: Read the Windows process list in UTF-8, so `pnpm dev:stop` sees non-ASCII command lines as they are and not as OEM code page text.
-  evidence: `powershell()` in tools/dev-stop/development-stop.ts decodes stdout as UTF-8, but Windows PowerShell writes it in the console code page (437 on the 2026-11-30 run). Characters outside that code page are changed: → becomes the byte 0x1A and • becomes 0x07, which the stop-listeners.test.ts case "snapshot with → and • in each command line" shows. planStop matches the checkout path in each command line, so a checkout path with non-ASCII characters can fail to match and dev:stop can refuse its own Vite. Not observed yet; found while this run traced the JSON parse failure.
