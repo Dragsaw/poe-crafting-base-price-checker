@@ -4,8 +4,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { ESLint, type Linter } from 'eslint';
 import ts from 'typescript';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { type CliOptions, createVitest } from 'vitest/node';
+
+import { WARM_UP_TIMEOUT_MS, warmRepositoryEslint } from './repository-eslint';
 
 // Code outside every package is covered only by hand-written tsconfig, Vitest and ESLint entries,
 // and a dropped entry fails neither command. Each tool is asked whether it still covers every
@@ -131,7 +133,9 @@ async function eslintUncovered(
   config: readonly Linter.Config[] | undefined,
 ): Promise<string[]> {
   const eslint =
-    new ESLint(config === undefined ? { cwd: REPO_ROOT } : { cwd: REPO_ROOT, overrideConfigFile: true, overrideConfig: [...config] });
+    config === undefined
+      ? await warmRepositoryEslint()
+      : new ESLint({ cwd: REPO_ROOT, overrideConfigFile: true, overrideConfig: [...config] });
   const checked = await Promise.all(
     files.map(async (path) => {
       const isIgnored = await eslint.isPathIgnored(path);
@@ -182,6 +186,10 @@ async function loadRootProject(): Promise<RootProject | undefined> {
 }
 
 // --- Assertions -------------------------------------------------------------
+
+beforeAll(async () => {
+  await warmRepositoryEslint();
+}, WARM_UP_TIMEOUT_MS);
 
 describe('tsconfig.json references tsconfig.tools.json', () => {
   it('so `tsc -b` builds it', () => {
@@ -267,7 +275,7 @@ describe.each(TARGETS.map((target) => [target.path, target] as const))(
             await eslintUncovered(target.files, undefined),
             `ESLint: eslint.config.mjs (files ${eslint.files}${ignoresClause}) ignores or has no config for`,
           ).toEqual([]);
-        }, 30_000);
+        });
 
         it(`the checker reports every file when files glob ${eslint.files} is dropped`, async () => {
           const config = await loadEslintConfig();

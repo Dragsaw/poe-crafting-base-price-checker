@@ -1,11 +1,9 @@
-import { fileURLToPath } from 'node:url';
-import { ESLint } from 'eslint';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
+
+import { WARM_UP_TIMEOUT_MS, warmRepositoryEslint } from './repository-eslint';
 
 // AD-1: dependency-cruiser sees imports only, so a `core`-scoped ESLint block bans the impure
 // globals. These probes prove each ban fires and that the pure uses `core` needs stay legal.
-const REPO_ROOT = fileURLToPath(new URL('..', import.meta.url));
-
 const GLOBALS = 'no-restricted-globals';
 const PROPERTIES = 'no-restricted-properties';
 const SYNTAX = 'no-restricted-syntax';
@@ -16,10 +14,9 @@ const CORE_FILE = 'packages/core/src/purity-probe.ts';
 const CORE_TEST_FILE = 'packages/core/src/purity-probe.test.ts';
 const SYNC_FILE = 'packages/sync/src/purity-probe.ts';
 
-// The probes are virtual files outside any tsconfig, so the type-aware block of
-// the config (which needs a real project file) is skipped, as in the fast path.
-process.env.LINT_FAST = '1';
-const eslint = new ESLint({ cwd: REPO_ROOT });
+beforeAll(async () => {
+  await warmRepositoryEslint();
+}, WARM_UP_TIMEOUT_MS);
 
 interface PurityError {
   readonly ruleId: string;
@@ -27,6 +24,7 @@ interface PurityError {
 }
 
 async function purityErrors(code: string, filePath: string): Promise<PurityError[]> {
+  const eslint = await warmRepositoryEslint();
   const [result] = await eslint.lintText(code, { filePath });
   expect(result, `${filePath} produced no lint result`).toBeDefined();
   const messages = result?.messages ?? [];
@@ -77,10 +75,12 @@ const PURE: readonly (readonly [string, string])[] = [
   ['new Date(s)', "export const d = new Date('2026-09-26T00:00:00Z');"],
 ];
 
-const rulesFor = async (path: string): Promise<Record<string, unknown>> =>
-  ((await eslint.calculateConfigForFile(path)) as { rules?: Record<string, unknown> } | undefined)?.rules ?? {};
+async function rulesFor(path: string): Promise<Record<string, unknown>> {
+  const eslint = await warmRepositoryEslint();
+  return ((await eslint.calculateConfigForFile(path)) as { rules?: Record<string, unknown> } | undefined)?.rules ?? {};
+}
 
-describe('core purity lint (AD-1)', { timeout: 30_000 }, () => {
+describe('core purity lint (AD-1)', () => {
   it('the core block applies to core source only', async () => {
     const coreRules = await rulesFor(CORE_FILE);
     const coreTestRules = await rulesFor(CORE_TEST_FILE);
