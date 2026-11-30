@@ -11,9 +11,8 @@ import { isTransportFailure } from './trade/transport-failure.ts';
 
 type Handler = (request: IncomingMessage, response: ServerResponse) => void;
 
-// The WHATWG bad ports, which fetch refuses (https://fetch.spec.whatwg.org/#port-blocking). Draw
-// again only on these: on Windows `listen(0)` hands out ports in sequence, so re-drawing every port
-// up to 10080 walked thousands of them (plan-gh-208-shell-fetch-port-walk).
+// The WHATWG bad ports, which fetch refuses (https://fetch.spec.whatwg.org/#port-blocking). Only
+// these are drawn again: on Windows `listen(0)` hands out ports in sequence from a low range.
 const BAD_PORTS: ReadonlySet<number> = new Set([
   1, 7, 9, 11, 13, 15, 17, 19, 20, 21, 22, 23, 25, 37, 42, 43, 53, 69, 77, 79, 87, 95, 101, 102,
   103, 104, 109, 110, 111, 113, 115, 117, 119, 123, 135, 137, 139, 143, 161, 179, 389, 427, 465,
@@ -87,12 +86,14 @@ describe('the loopback port draw', () => {
   });
 
   it('lists only ports the runtime fetch refuses before it connects', async () => {
-    const errors = await Promise.all(
-      [...BAD_PORTS].map((port) => rejectionOf(fetch(`http://127.0.0.1:${String(port)}/`))),
+    const accepted = await Promise.all(
+      [...BAD_PORTS].map(async (port) => {
+        const error = await rejectionOf(fetch(`http://127.0.0.1:${String(port)}/`));
+        return ((error as Error).cause as Error | undefined)?.message === 'bad port' ? undefined : port;
+      }),
     );
 
-    const causes = errors.map((error) => ((error as Error).cause as Error | undefined)?.message);
-    expect(causes.every((cause) => cause === 'bad port')).toBe(true);
+    expect(accepted.filter((port) => port !== undefined)).toEqual([]);
   });
 });
 
