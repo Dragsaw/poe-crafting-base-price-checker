@@ -6,7 +6,7 @@ altitude: feature
 paradigm: 'functional core / imperative shell with ports-and-adapters at the edges'
 scope: 'Whole system: trade-API sync, price estimation, valuation and ranking, published dataset, web view, and the weights-file contract.'
 status: final
-revision: 54
+revision: 55
 created: '2026-09-12'
 updated: '2026-11-30'
 binds: []
@@ -21,6 +21,7 @@ sources:
   - docs/research/technical-poe2-no-tag-mod-blocking-2026-10-23/research.md
   - docs/forge/loot-filter-integration/forged-idea.md
   - docs/sprint-change-proposal-2026-11-14.md
+  - docs/domain/game-mechanics.md
   - .memlog.md
 companions:
   - WEIGHTS-FILE-SCHEMA.md
@@ -218,8 +219,8 @@ never import each other.
 
   **`valueMax` is required, everywhere, with no open-top form.** An omitted ceiling is a
   floor, and a floor spans tiers: AD-17 would sum two tiers' weight while AD-16 prices
-  the cheaper one. Every game modifier has a maximum roll, so a closed band is always
-  expressible. Presence alone is not sufficient — AD-17's edge-alignment check is what
+  the cheaper one. A closed band is always expressible, because every tier has a maximum
+  roll (GM-20). Presence alone is not sufficient — AD-17's edge-alignment check is what
   closes the sentinel loophole.
 
   **A tracked entry is one of exactly two kinds, and the kind is what the entry names —
@@ -281,8 +282,8 @@ never import each other.
   shape, and its `jewel` arm's output is checked against the catalogue before it is sent.
 
   **A reference names stat lines, not a game modifier.** One modifier may publish
-  several `statId`s that always roll together (AD-11). A `statId` identifies what the
-  trade filter can ask for; it does not identify the thing the game draws. A `hybrid`
+  several `statId`s, and they roll together (GM-14, AD-11). A `statId` identifies what the
+  trade filter can ask for, not the modifier the game draws. A `hybrid`
   reference names **every** line of one modifier and still names it by its lines: it
   carries no `sourceModifierId` and no `modGroup`, and the modifier it means is whatever
   AD-17's containment set resolves.
@@ -647,7 +648,7 @@ never import each other.
 - **Prevents:** every weight producer having to understand crafting recipes; two consumers
   normalising raw weights differently; the app growing a scraper of its own; a contract no
   producer can satisfy; a pool denominator that double-counts a multi-stat modifier; and
-  the permanent loss of the fact that two stats always roll together, which nobody can
+  the permanent loss of the fact that two stats always roll together (GM-14), which nobody can
   reconstruct once the source row is split.
 - **Rule:** The app consumes a file conforming to `WEIGHTS-FILE-SCHEMA.md` **`7.0.0`**,
   and never produces one. Any producer
@@ -655,8 +656,8 @@ never import each other.
   wrote the file.
 
   **`core` refuses a file of any other major version as unknown** (Consistency
-  Conventions). Every entry carries a required **`modGroup`** — the game's
-  mutual-exclusion group, which AD-17 needs to condition the second affix draw. The
+  Conventions). Every entry carries a required **`modGroup`** — the entry's mod group
+  (GM-15), which AD-17 needs to condition the second affix draw. The
   normative `className` grammar is part of the contract, because AD-16 derives a class
   discriminator from that key (`buildSearchBody`).
 
@@ -670,8 +671,7 @@ never import each other.
   pool's completeness under its own rule (`WEIGHTS-FILE-SCHEMA.md` `7.0.0`), and `core`
   never infers `partial` from a `null` line.
 
-  **All of one entry's lines roll together as a single draw**, because the game draws the
-  modifier rather than the line. That fact is the only thing `core` cannot reconstruct
+  **All of one entry's lines roll together as a single draw** (GM-14). That fact is the only thing `core` cannot reconstruct
   once it is lost, and it is why the lines are nested rather than flattened. `core` reads
   co-occurrence directly off one entry's `lines` (AD-17). In valuation `core` never reads
   `sourceModifierId` at all; it reads it at load, for the duplicate-entry check. **`core`
@@ -680,14 +680,14 @@ never import each other.
 
   **Tiers overlap in value space, and the file reports the overlap rather than resolving
   it.** For a modifier whose text carries more than one `#`, the value axis does not
-  partition the tier axis.
+  partition the tier axis (GM-19).
 
   **A line's filter-comparable interval is derived, and `core` derives it the one way, in
   one place — `interval` in `packages/core/src/probability.ts`, binding under AD-0.** The unit is the
   quantity the trade stat filter compares: for a two-`#` line, the **average** of its two
-  values (OQ-12). The derivation must be **exactly
+  values (GM-31). The derivation must be **exactly
   representable**, because AD-17 compares a curator's declared edge against a derived edge
-  for exact equality, and a line carries at most two `#` (`WEIGHTS-FILE-SCHEMA.md`), so the
+  for exact equality, and a line carries at most two `#` (GM-18, `WEIGHTS-FILE-SCHEMA.md`), so the
   division is exact.
 
   **A tier's own interval gives the overlap to the tier below.** Where a tier's interval
@@ -948,7 +948,7 @@ never import each other.
 
   **The price filter is emitted, and it narrows the population on purpose.**
   `trade_filters.filters.price` takes the **filter**
-  reading, not PoE1's inert-denomination reading: `{"option": "exalted_divine"}` restricts
+  reading (GM-34): `{"option": "exalted_divine"}` restricts
   the results to listings asking exalted or divine. Without it a result set carries vaal,
   chaos and every other denomination, and AD-20 would need a hand-maintained rate for each
   before the median could be taken — a per-currency maintenance burden on the player for
@@ -965,15 +965,13 @@ never import each other.
   carries `query.type` **except as its `jewel` discriminator**, which is the one place the
   two shapes legitimately meet; passing the band's
   `max` as well as its `min` is what keeps the priced population the one AD-17 weighed;
-  and a multi-`#` stat filters on one derived value, the average (AD-11).
+  and a multi-`#` stat filters on one derived value, the average (GM-31, AD-11).
 
   **A summed `statId` — one named by both affixes — is sent as one filter over the sum of
-  the two bands.** The trade site sums one `statId` across the item's mods, so two per-slot
-  filters on one id would each compare the summed value and match the wrong population.
-  The edges and the operand rules are `summedInterval` in `packages/contracts/src/overlap.ts`
-  and `buildSearchBody`, binding under AD-0. The premise that the trade site sums is a
-  measurement, not an assumption: the captured fetch leg described in `fixtures/README.md` is
-  its evidence.
+  the two bands.** The trade site sums one `statId` across the item's mods (GM-33), so two
+  per-slot filters on one id would each compare the summed value and match the wrong
+  population. The edges and the operand rules are `summedInterval` in
+  `packages/contracts/src/overlap.ts` and `buildSearchBody`, binding under AD-0.
 
   **Accepted effect: a summed filter prices a wider population than AD-17 weighs.** The
   summed interval admits value splits, and even single-slot items, that per-slot
@@ -1019,10 +1017,11 @@ never import each other.
     three containing armour. **No sibling shares a triple**, so a signature of `min 1` on
     each defence the class has and `max 0` on each it lacks admits exactly one class.
   - **`jewel`'s eight classes carry no defences at all** and are separated by `query.type`
-    instead, because a jewel class's name **is** a base type name (`buildSearchBody`).
+    instead, because a jewel class's name is a base type name (GM-22, `buildSearchBody`).
 
-  **The `max 0` half cannot be contradicted by the Combination's own stat filters.** The defence type *is* what determines the
-  rollable pool, and that is exactly what the weights file's inner rung encodes: no
+  **The `max 0` half cannot be contradicted by the Combination's own stat filters.** The
+  defence types decide the rollable pool (GM-21), and that is exactly what the weights
+  file's inner rung encodes: no
   energy-shield modifier sits in a `Body_Armours_dex` pool, so a dex chest cannot roll one
   and cannot be excluded by `es: {"max": 0}`. A curator cannot author the contradictory
   entry; were one authored anyway, the empty containment set (AD-17) rejects it at load with
@@ -1041,8 +1040,8 @@ never import each other.
   discriminator.** Separating jewel classes by stat filters instead discriminates only
   *usually*, so adopting it for any class must route back to `prd.md` FR-1 first.
 
-  Four further effects are accepted and recorded rather than corrected. The API's ascending sort
-  is per listing currency, so a result set spanning currencies may not be the globally
+  Four further effects are accepted and recorded rather than corrected. Under the API's
+  per-currency sort (GM-35), a result set spanning currencies may not be the globally
   cheapest ten — the price filter above holds that span to **two** currencies rather than
   removing it. Because the price is the first two results, this effect reaches the price
   directly: in a result set that spans both currencies, the pair priced may not be the two
@@ -1093,9 +1092,9 @@ never import each other.
   ```
 
   `transmute` is the cost of the recipe's **first** currency line and `augment` is the cost
-  of the rest (AD-20). **The first line is the transmute by game rule**: a craft starts with
-  the transmute, which adds one modifier to a normal item, so `recipes.json` lists that orb
-  first (owner, 2026-11-30). `W_prefix + W_suffix` is the
+  of the rest (AD-20). **Craft Cost charges a recipe's first currency line as the
+  transmute**, because a craft starts with the transmute (GM-1), so `recipes.json` lists
+  that orb first. `W_prefix + W_suffix` is the
   eligible weight the transmute draws from, below. `useful(combo)` is the **first-draw
   split** of `P(combo)`: the contained tiers of either slot whose term in the formula below
   is above zero — the tier is in the combination's contained set for its slot, and the other
@@ -1235,12 +1234,12 @@ never import each other.
   **The denominator is a plain sum over entries** — one entry is one tier is one source
   row, counted once (AD-11), so the double-counting reading is unreachable. `ModifierReference` itself carries no item level: the scope comes from
   `L` and the weights entry's `itemLevelMin`, and from no third source.
-  `P(combination)` is the probability that one crafting act lands both references: a
-  transmute rolls one affix and an augment adds the other, **and the second draw is
-  conditioned on the first by mod-group and blocking-tag exclusion** (`WEIGHTS-FILE-SCHEMA.md` *The
-  exclusivity rule*). **The transmute draws from the prefix and suffix pools combined, by
-  weight**, so the first affix is a prefix with probability `W_prefix / (W_prefix +
-  W_suffix)` over the eligible pools — a game fact. The
+  `P(combination)` is the probability that one crafting act lands both references, drawn
+  as GM-1 to GM-3 state: **the first affix from the prefix and suffix pools combined, by
+  weight** (GM-2), **and the second conditioned on the first by mod-group and blocking-tag
+  exclusion** (GM-15, GM-16; `WEIGHTS-FILE-SCHEMA.md` *The exclusivity rule*). Over the
+  eligible pools, the first affix is a prefix with probability `W_prefix / (W_prefix +
+  W_suffix)`. The
   augment draws from the other slot's pool with every entry that shares the first affix's
   `modGroup`, or whose `blockedByTags` meets its `addsTags`, removed, and renormalises the rest. **A hybrid reference is one modifier in
   this formula**: its probability is the weight of the tiers it contains, never a product
@@ -1378,13 +1377,13 @@ never import each other.
   FR-4's reason; `core` never relabels it as `partial`.
 
   **A recipe restricts the pool from below, one modifier at a time, and that is its
-  whole distribution term.** A `CraftRecipe` declares a **`modifierLevelMin`** — the game's
-  *Minimum Modifier Level*, which a greater or perfect orb imposes and a plain orb does not.
+  whole distribution term.** A `CraftRecipe` declares a **`modifierLevelMin`**: the
+  *Minimum Modifier Level* that its orbs impose (GM-5 to GM-7).
   After the scope to `L`, `core` takes each **modifier** of each slot of the scoped pool on
   its own. A modifier is one `modGroup` together with one set of stat ids. **Where the
   modifier has a tier at or above the floor, its tiers below the floor are removed. Where
   its highest tier in the scoped pool is below the floor, that tier alone survives at its
-  own weight**, because the floor never removes a modifier (`prd.md` FR-26). `core` then
+  own weight**, because the floor never removes a modifier (`prd.md` FR-26, GM-8). `core` then
   renormalises the surviving weights, before AD-11's containment and this AD's probability
   term run. The `modGroup` keeps its role in the exclusivity rule and plays no part in the
   floor. The transform is a truncation and a renormalisation; it is never a reweighting,
@@ -1411,7 +1410,7 @@ never import each other.
 
 - **Binds:** all
 - **Prevents:** the brief's *"central threat to the one-year horizon"* — a league reset
-  wiping prices while "latest observation per entry" silently serves last league's numbers
+  wiping prices (GM-38) while "latest observation per entry" silently serves last league's numbers
   as current. Also prevents page weight growing without bound, a retention policy nobody
   maintains, and a history feature v1 never asked for.
 - **Rule:** The active league id is configuration, held in `data/config.json`, which also
@@ -1453,8 +1452,8 @@ never import each other.
 
   **Rates are committed data, not a fetched observation.** `data/currencies.json`
   carries the rate itself, and `sync` makes **no request of any kind** to obtain one. The
-  `trade2` site publishes no currency-exchange surface, and the rates this product needs move slowly enough that a committed file
-  beats a fabricated substitute. **Divine's own rate is never
+  `trade2` site publishes no currency exchange, and the rates this product needs move
+  slowly (GM-36), so a committed file beats a fabricated substitute. **Divine's own rate is never
   sourced and is always written**: `sync` emits a `CurrencyRate` for divine of exactly `1`,
   so the set `core` reads is complete. Omitting it
   instead would make every divine-denominated recipe uncostable by this AD's own
@@ -1676,7 +1675,7 @@ never import each other.
   computed by `sync` and only rendered by `web`.
 
   **Coverage is re-measured on every weights-file regeneration**, not once before the view,
-  because the fraction moves across a game patch. The measurement is part of accepting a
+  because the fraction moves across a game patch (GM-39). The measurement is part of accepting a
   regenerated file, and `sync-report.json` carries the figure `sync` computed. The rule is
   **source-agnostic** and holds across a change of producer.
 
@@ -1740,16 +1739,16 @@ never import each other.
   - a `Class` match, which cannot express the attribute split of the app's item classes, or
     a substring `BaseType` match that also catches a longer base name.
 - **Rule:** **The layering.** The generated file is the filter the player selects in the game.
-  **Its last line is an `Import` of the Base Filter export**, after every block, so the
+  **Its last line is an `Import` of the Base Filter export** (GM-27), after every block, so the
   Base Filter sees only the items that no generated block caught. The player gives the
   export's filename when generating; `EXPERIENCE.md` owns how. The tool never reads or
   writes the Base Filter.
 
   **The generated file holds only `Show` blocks, with no `Continue` and no `Hide`.** The
-  game stops at the first matching block, so a block in this file is final for the item it
-  catches, and an item that no block catches falls through to the Base Filter (FR-35).
+  filter stops at the first matching block (GM-26), so a block in this file is final for the
+  item it catches, and an item that no block catches falls through to the Base Filter (FR-35).
 
-  **Every block matches by `BaseType ==` on the entry's `baseTypeId`**, the exact-match form,
+  **Every block matches by `BaseType ==` on the entry's `baseTypeId`** (GM-29), the exact-match form,
   plus the rarity, item-level and unidentified-tier conditions that FR-36 states. A jewel
   kind matches by its own `baseTypeId`. No block matches by `Class`.
 
@@ -2035,10 +2034,8 @@ poe-crafting-base-price-checker/
 ## Open Questions
 
 - **OQ-12 — the wire shape of a `valueless` stat filter.** **The unit is settled**
-  (2026-11-15, the operator): for a stat whose text carries two `#`, the `trade2` stat
-  filter compares the **average** of the two values (AD-11). **The non-integer edge is settled**
-  (2026-09-19): the minimum request body captured on that date carries
-  `"value": {"min": 4.5}`, so AD-16's no-rounding obligation is satisfiable. **What remains
+  (GM-31, AD-11). **The non-integer edge is settled** (GM-32), so AD-16's no-rounding
+  obligation is satisfiable. **What remains
   is the wire shape of a `valueless` stat filter.** AD-16 says it
   carries *"the stat id and no edges at all"*, but whether the filter object omits `value`,
   carries `"value": {}`, or is rejected by the API is unconfirmed against a live payload;
