@@ -248,7 +248,9 @@ function ReadyBody({
         activeLeague={set.config.league}
         note={note}
       />
-      <PageTail appendix={<UnrankableAppendix classes={unrankable} rawRanks={rawRanks} />} />
+      <PageTail
+        appendix={<UnrankableAppendix classes={unrankable} rawRanks={rawRanks} recipeWord={recipe?.word} itemLevel={level} />}
+      />
     </>
   );
 }

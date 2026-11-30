@@ -1,4 +1,4 @@
-import type { UnrankableClass, UnrankableReason } from '@poe/core';
+import type { CraftingItemLevel, UnrankableClass, UnrankableReason } from '@poe/core';
 import type { JSX } from 'react';
 
 import { plural, JOINER } from '../shared/text';
@@ -10,12 +10,18 @@ export const APPENDIX_TITLE = 'Appendix: Unrankable — ';
 /** The non-empty appendix's one lead line (EXPERIENCE.md Copy Deck). */
 export const APPENDIX_LEAD = 'Tracked, but kept out of the ordering.';
 
-/** The notes of states 14, 15 and 15a (EXPERIENCE.md Copy Deck); the other reasons have no Copy Deck words yet (AD-17; docs/stories/deferred-work.md). */
+/** The class-wide notes of states 14, 15, 15a and 15b (FR-4; EXPERIENCE.md Copy Deck). `augment exhausted` is always recipe-scoped (state 15c). */
 export const APPENDIX_NOTES: Readonly<Partial<Record<UnrankableReason, string>>> = {
   'pool partial': 'ranks once the weights file covers its whole pool',
   'class absent from weights file': 'may return after the next weights run',
   'class disagrees with weights file': `fixable in data/tracked.json${JOINER}the sync report has the detail`,
+  'pool empty': 'ranks once the weights file gives each slot a mod that rolls',
 };
+
+/** State 15c's note: the reason holds under the active recipe only (FR-4; EXPERIENCE.md Copy Deck). */
+function recipeScopedNote(recipeWord: string, itemLevel: CraftingItemLevel): string {
+  return `with ${recipeWord} orbs at ilvl ${String(itemLevel)} only${JOINER}may rank under another recipe`;
+}
 
 /** State 16's note: the class's Base Types still rank as Raw Base rows. */
 export const RAW_RANKS_NOTE = 'some of its bases still rank, sold as is';
@@ -30,9 +36,18 @@ export function appendixClassKey(item: Pick<UnrankableClass, 'categoryId' | 'cla
   return JSON.stringify([item.categoryId, item.className]);
 }
 
+/** The active recipe's option word and the Crafting Item Level, for state 15c. */
+interface NoteScope {
+  readonly recipeWord: string | undefined;
+  readonly itemLevel: CraftingItemLevel;
+}
+
 /** The row's note: its reason's note, then state 16's. */
-function appendixNote(item: UnrankableClass, hasRankingBases: boolean): string {
-  const notes = [APPENDIX_NOTES[item.reason], hasRankingBases ? RAW_RANKS_NOTE : undefined];
+function appendixNote(item: UnrankableClass, hasRankingBases: boolean, scope: NoteScope): string {
+  // A recipe-scoped row never takes a class-wide note, even with no recipe word to name.
+  const scopedNote = scope.recipeWord === undefined ? undefined : recipeScopedNote(scope.recipeWord, scope.itemLevel);
+  const reasonNote = item.recipeId === undefined ? APPENDIX_NOTES[item.reason] : scopedNote;
+  const notes = [reasonNote, hasRankingBases ? RAW_RANKS_NOTE : undefined];
   return notes.filter((note) => note !== undefined).join(JOINER);
 }
 
@@ -50,11 +65,13 @@ const NO_WRAP = { whiteSpace: 'nowrap' } as const;
 export function UnrankableAppendix({
   classes,
   rawRanks = new Set(),
+  recipeWord,
+  itemLevel,
 }: {
   readonly classes: readonly UnrankableClass[];
   /** The `appendixClassKey` of each class with a Raw Base row in the active ordering (state 16). */
   readonly rawRanks?: ReadonlySet<string>;
-}): JSX.Element {
+} & NoteScope): JSX.Element {
   const isEmpty = classes.length === 0;
   return (
     <section
@@ -83,7 +100,7 @@ export function UnrankableAppendix({
             <AppendixRow
               key={`${appendixClassKey(item)}${item.recipeId ?? ''}`}
               item={item}
-              note={appendixNote(item, rawRanks.has(appendixClassKey(item)))}
+              note={appendixNote(item, rawRanks.has(appendixClassKey(item)), { recipeWord, itemLevel })}
               last={index === classes.length - 1}
             />
           ))}
