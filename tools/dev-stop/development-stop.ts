@@ -160,8 +160,13 @@ export function windowsTool(name: string, directory = ''): string {
   return root === undefined || root === '' ? name : nodePath.join(root, 'System32', directory, name);
 }
 
+// Windows PowerShell writes piped stdout in the OEM console code page, which garbles non-ASCII
+// command lines (437: → becomes 0x1A, Ü a byte that is not UTF-8, 中 a ?). UTF-8 without a BOM
+// matches the decode below.
+const UTF8_OUTPUT = '[Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false; ';
+
 function powershell(script: string): string {
-  return execFileSync(windowsTool('powershell.exe', nodePath.join('WindowsPowerShell', 'v1.0')), ['-NoProfile', '-NonInteractive', '-Command', script], {
+  return execFileSync(windowsTool('powershell.exe', nodePath.join('WindowsPowerShell', 'v1.0')), ['-NoProfile', '-NonInteractive', '-Command', UTF8_OUTPUT + script], {
     encoding: 'utf8',
     maxBuffer: 64 * 1024 * 1024,
   });
@@ -182,8 +187,8 @@ export function parseListenerJson(value: unknown): number[] {
   throw new Error(`unexpected listener query result: ${JSON.stringify(value)}`);
 }
 
-// An OEM console code page writes characters such as → as raw control bytes, which JSON.parse
-// rejects. The scripts use -Compress, so after the trim each raw one sits inside a string.
+// Defensive: a non-UTF-8 code page writes characters such as → as raw control bytes, which
+// JSON.parse rejects. The scripts use -Compress, so after the trim each raw one sits inside a string.
 export function parsePowerShellJson(out: string): unknown {
   const escaped = out
     .trim()
