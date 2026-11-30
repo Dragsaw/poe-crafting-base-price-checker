@@ -9,7 +9,8 @@ import type {
 import { act } from 'react';
 
 import { App } from '../../App';
-import { serveArtifacts, sharedServer, TEST_LEAGUE, VALID_BODIES } from '../../test-support/artifact-server';
+import type { ArtifactKey } from '../../load/artifacts';
+import { serveArtifacts, sharedServer, TEST_LEAGUE, VALID_BODIES, type ArtifactAnswer } from '../../test-support/artifact-server';
 import { mount as mountNode, mountedContainer } from '../../test-support/dom';
 import { banded, hoursBefore, priced, rawEntry } from '../../test-support/list-fixtures';
 import { PageProvider } from '../../theme/PageProvider';
@@ -139,7 +140,8 @@ interface World {
   readonly stats?: readonly { readonly id: string; readonly text: string }[];
 }
 
-export function serveWorld(world: World): void {
+/** With `held`, the world's artifacts wait for it, so a test can act during the cold load (state 22). */
+export function serveWorld(world: World, held?: Promise<void>): void {
   const bases: Record<string, Record<string, unknown>> = {};
   for (const [categoryId, className, [prefix, suffix]] of world.classes) {
     bases[categoryId] = {
@@ -150,7 +152,7 @@ export function serveWorld(world: World): void {
       },
     };
   }
-  serveArtifacts(server, {
+  const answers: Partial<Record<ArtifactKey, ArtifactAnswer>> = {
     tracked: { kind: 'json', body: { ...(VALID_BODIES.tracked as object), entries: world.tracked } },
     dataset: {
       kind: 'json',
@@ -162,7 +164,13 @@ export function serveWorld(world: World): void {
       kind: 'json',
       body: { schemaVersion: '1.0.0', result: [{ id: 'explicit', label: 'Explicit', entries: world.stats ?? [] }] },
     },
-  });
+  };
+  serveArtifacts(
+    server,
+    held === undefined
+      ? answers
+      : Object.fromEntries(Object.entries(answers).map(([key, answer]) => [key, { kind: 'gated', gate: held, afterGate: answer }])),
+  );
 }
 
 // greater: Staves 0.5×2 − 0.03 = 0.97, Bows 0.5×1 − 0.03 = 0.47, Wide Belt 0.40, Gold Amulet 0.30.
