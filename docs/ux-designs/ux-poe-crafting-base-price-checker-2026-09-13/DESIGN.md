@@ -6,9 +6,9 @@ description: >-
   The game's rarity colours say what each row is, bronze marks what the player
   can operate, and every other colour appears only when a price needs attention.
 status: final
-revision: 25
+revision: 26
 created: 2026-09-13
-updated: 2026-11-29
+updated: 2026-11-30
 sources:
   - docs/prds/prd-poe-crafting-base-price-checker-2026-09-12/prd.md
   - docs/briefs/brief-poe-crafting-base-price-checker-2026-09-12/brief.md
@@ -676,6 +676,15 @@ monitor too. What the slider gives, with a 111px eyebrow:
 The reserved widths hold each slot at its widest content (state 22), so they
 are the binding column. The eyebrow stays whole down to a frame of about 1059px.
 Report an overrun if the eyebrow cuts at the target.
+
+**The cold load reserves a budget eyebrow.** Until the league is known, the blank
+eyebrow holds the width of `Forbidden Rites` (about 111px in Inter), so the
+slider takes the width it will have for that league. At ready the real league
+name takes its own width. A league of that width moves nothing. A narrower or
+wider league, on a frame short of width, changes the slider's width once, and the
+controls before the slider move by the difference. The slider stays between its
+24px floor and 75px, so the move is at most 51px. That small shift at ready is
+accepted (EXPERIENCE.md, state 22).
 
 The sync button keeps one 134px slot across its age and problem forms, so the
 Craft Cost slot is the only text that moves the controls. A wider cost takes its
