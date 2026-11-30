@@ -9,7 +9,7 @@ process.env.LINT_FAST = '1';
 
 const REPO_ROOT = fileURLToPath(new URL('..', import.meta.url));
 
-/** A wide margin over the measured cold load (`docs/stories/plan-gh-201-eslint-test-cold-load.md`). */
+/** A wide margin over the measured cold load (`docs/stories/archive/plan-gh-201-eslint-test-cold-load.md`). */
 export const WARM_UP_TIMEOUT_MS = 60_000;
 
 async function loadRepositoryEslint(): Promise<ESLint> {

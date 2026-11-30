@@ -1,7 +1,7 @@
 ---
 title: PoE2 Crafting Base Price Checker
 status: final
-revision: 46
+revision: 47
 created: 2026-09-12
 updated: 2026-11-30
 sources:
@@ -39,7 +39,7 @@ This PRD is the requirements layer for a single-player tool that answers one que
 
 Farming crafting bases is among the most reliable ways to make currency in Path of Exile 2's endgame, and memory gates the method entirely. The method only pays once the player knows which Item Classes are worth crafting on, which Base Types are worth selling raw, and which modifier combinations sell. The player buys that knowledge with weeks of picking up everything, crafting on it, price-checking the result, and slowly committing the answers to memory. League resets destroy that learned knowledge several times a year (GM-38), at exactly the moment the knowledge is worth the most.
 
-This tool replaces the memorisation with a ranked list. A background sync prices a curated set of base-and-modifier combinations against the official trade API. A static web view ranks **Item Classes** by expected payout per craft, beside the Base Types worth selling uncrafted. The view counts only outcomes above a threshold that the player sets, and subtracts the expected cost of the craft: the player pays for the transmute on every attempt, including the failures, and buys the augment only when the transmute is worth augmenting. The player reads the list before a play session, or whenever the economy is worth a look. The list is precomputed, so it never blocks on a live API call.
+This tool replaces the memorisation with a ranked list. A background sync prices a curated set of base-and-modifier combinations against the official trade API. A static web view ranks **Item Classes** by expected payout per craft, beside the Base Types worth selling uncrafted. The view counts only outcomes above a threshold that the player sets, and subtracts the expected cost of the craft, failures included (FR-26). The player reads the list before a play session, or whenever the economy is worth a look. The list is precomputed, so it never blocks on a live API call.
 
 The ranking is not "most expensive base," and everything else in the system exists to make that distinction hold. An Item Class with one jackpot Combination and an Item Class with many moderate Combinations swap places as the threshold moves. For that reason the threshold is a dial the player turns, rather than a constant that someone compiled in. The sync, the schemas and the view all exist to make that one number right, and to make that number honest about what it rests on.
 
@@ -99,7 +99,7 @@ Downstream readers and workflows use these terms exactly. A synonym introduced a
 - **Divine** — the single currency denomination that crosses every boundary: every price, every Craft Cost and the Payout Threshold (AD-20, AD-17).
 - **Payout Threshold** — the player-set gross price, in Divine, below which a Combination's outcome contributes nothing to a ranking (AD-17).
 - **Craft Recipe** — a named crafting currency composition. Which recipe is active changes the ordering, not only the cost. v1 ships two: greater transmute plus greater augment, and perfect transmute plus perfect augment *(PRD-owned; FR-26)*.
-- **Craft Cost** — the expected Divine cost of one Craft Recipe attempt on an Item Class, computed from synced exchange rates (AD-20). Every attempt pays for the transmute, failures included. The augment is paid only after a transmute worth augmenting (FR-26).
+- **Craft Cost** — the expected Divine cost of one Craft Recipe attempt on an Item Class, computed from synced exchange rates (AD-20) under the stop-early rule (FR-26).
 - **Expected Value (EV)** — the ranking figure: the threshold-truncated expected payout of an Item Class under a Craft Recipe at the Crafting Item Level, less Craft Cost (FR-1, AD-17). A Raw Base's EV is its price (FR-3).
 - **Stat Line** — one trade-API-visible stat that a game modifier publishes; a modifier may publish several, and they roll together (GM-14, AD-11). A Modifier Reference names one Stat Line, or every Stat Line of a Hybrid Modifier (FR-34).
 - **Modifier Weight** — one entry of the Weights File: one tier of one modifier in one Item Class and affix slot, carrying its spawn weight and its Stat Lines as published (AD-11, `WEIGHTS-FILE-SCHEMA.md`).
@@ -149,7 +149,7 @@ EV = ( Σ P(combo) × price(combo) over Combinations that are priced and whose p
 Each crafted row names the Combinations most worth chasing on that Item Class, without the player expanding the row. Realises UJ-1.
 
 **Consequences (testable):**
-- Chase Combinations are ordered by price, highest first; a tie breaks by contribution to EV, then by Combination (AD-17). A price-first order could advertise a Combination the player will essentially never roll, so the expansion prints each one's odds per attempt (FR-8).
+- Chase Combinations are ordered by price, highest first; a tie breaks by contribution to EV, then by Combination (AD-17). A price-first order could advertise a Combination the player will essentially never roll, which FR-8 answers.
 - The collapsed row shows a small, scannable number of Chase Combinations. The player expands the row to see the rest. `EXPERIENCE.md` sets the number *(PRD-owned)*.
 - Only Combinations at or above the Payout Threshold appear, so the set changes with the Payout Threshold.
 - An Item Class whose priced Combinations all fall below the Payout Threshold shows no Chase Combination, and its EV is negative by its Craft Cost.
@@ -455,7 +455,7 @@ A sync problem is visible without going to look for it.
 
 ### 4.7 Craft Cost
 
-**Description.** Craft Cost is the term that makes the ranking account for failures: the player pays for a transmute on every attempt, and most attempts produce nothing worth selling. He sees the transmute's result before he buys the augment (GM-4), so he stops early when the transmute cannot lead to an outcome the EV counts. Currency prices move during a league, so Craft Cost is computed from synced rates and never configured as a constant. Realises UJ-1.
+**Description.** Craft Cost is the term that makes the ranking account for failures: the player pays for a transmute on every attempt, and most attempts produce nothing worth selling. FR-26 states how an attempt is costed. Currency prices move during a league, so Craft Cost is computed from synced rates and never configured as a constant. Realises UJ-1.
 
 **Functional Requirements:**
 
@@ -466,7 +466,7 @@ A sync problem is visible without going to look for it.
 **Consequences (testable):**
 - A Craft Recipe is a currency composition the player declares by hand, and adding one is a data edit that needs no code change (AD-3).
 - v1 ships exactly **two** Craft Recipes: one greater transmute plus one greater augment, and one perfect transmute plus one perfect augment *(PRD-owned)*. Larger currency quantities are not modelled.
-- The player stops early. He always pays for the transmute and buys the augment only when the transmute is **useful**: the modifier it rolls can still complete, with the augment, a Combination that counts in FR-1's sum, which means priced and at or above the Payout Threshold *(PRD-owned)*. For an Item Class under a recipe at the Crafting Item Level (AD-17):
+- The player stops early, because the transmute's result shows before the augment is bought (GM-4). He always pays for the transmute and buys the augment only when the transmute is **useful**: the modifier it rolls can still complete, with the augment, a Combination that counts in FR-1's sum, which means priced and at or above the Payout Threshold *(PRD-owned)*. For an Item Class under a recipe at the Crafting Item Level (AD-17):
 
 ```
 Craft Cost = transmute + P(useful transmute) × augment
@@ -482,7 +482,7 @@ Craft Cost = transmute + P(useful transmute) × augment
 - A Craft Recipe changes which outcomes are reachable, not only what an attempt costs. Two recipes over the same Tracked List therefore produce genuinely different orderings — not one ordering shifted by a constant — and an Item Class's Chase Combinations can differ between them (AD-17).
 - A greater or perfect recipe keeps every modifier in the Eligible Pool, as GM-8 states: where every tier of a modifier that can roll at the Crafting Item Level is below the orb's minimum modifier level (GM-5, GM-6), the best of those tiers stays *(PRD-owned)*.
 - An outcome that a recipe cannot reach at the Crafting Item Level contributes nothing under that recipe, and it is not a curation defect (AD-17).
-- Craft Cost is shown in Divine, the unit of every price and the Payout Threshold (AD-20). The page shows the price of the recipe's orbs, one transmute plus one augment, beside the recipe. It never shows an Item Class's own Craft Cost *(PRD-owned)*.
+- Craft Cost is shown in Divine, the unit of every price and the Payout Threshold (AD-20). The page shows the full price of the recipe's orbs. It never shows an Item Class's own Craft Cost *(PRD-owned)*.
 
 ### 4.8 Weights File Consumption
 
