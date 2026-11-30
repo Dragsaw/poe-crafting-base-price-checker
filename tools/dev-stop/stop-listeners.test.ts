@@ -12,7 +12,7 @@ const failure = vi.hoisted(() => ({ inject: false, badShape: false, controlChara
 function injectedArguments(arguments_: readonly string[]): readonly string[] {
   if (failure.controlCharacter) {
     return arguments_.map((argument) =>
-      argument.replaceAll('[string]$_.CommandLine', () => '([string]$_.CommandLine + [char]0x2192 + [char]0x2022)'),
+      argument.replaceAll('[string]$_.CommandLine', () => '([string]$_.CommandLine + [char]0x2192 + [char]0x2022 + [char]0x4E2D + [char]0xDC)'),
     );
   }
   if (failure.inject) {
@@ -103,17 +103,17 @@ describe.skipIf(!canQuery)('snapshot', () => {
   );
 });
 
-// An OEM console code page such as 437 writes → and • as the raw bytes 0x1A and 0x07,
-// so PowerShell's JSON then holds control characters inside its strings.
-describe.runIf(process.platform === 'win32')('snapshot with → and • in each command line', () => {
+// Code page 437 writes → and • as the control bytes 0x1A and 0x07, Ü as 0x9A (not UTF-8)
+// and 中 as ?. The reader must return all four characters as they are.
+describe.runIf(process.platform === 'win32')('snapshot with →, •, 中 and Ü in each command line', () => {
   it(
-    'reads the process list instead of throwing on the transcoded text',
+    'reads each command line with the characters unchanged',
     async () => {
       const server = await listen();
       try {
         failure.controlCharacter = true;
         const own = snapshot(portOf(server)).processes.find((entry) => entry.pid === process.pid);
-        expect(own).toBeDefined();
+        expect(own?.commandLine).toMatch(/→•中Ü$/);
       } finally {
         failure.controlCharacter = false;
         await close(server);
