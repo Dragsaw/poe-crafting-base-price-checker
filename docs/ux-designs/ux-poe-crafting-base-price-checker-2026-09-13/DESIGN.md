@@ -50,7 +50,7 @@ typography:
   stack-mono:
     fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, "Cascadia Mono", monospace'
 
-  # header bar (the league row) and the failure screen
+  # the failure screen; the league row uses the eyebrow role below
   title:
     fontFamily: '{typography.stack-sans.fontFamily}'
     fontSize: 18px
@@ -174,8 +174,8 @@ components:
     position: 'sticky at the top of the viewport, above the list'
     background: '{colors.ground}'
     borderBottom: '1px solid {colors.line-strong}'
-    layout: 'two rows, centred as a block in the bar height, 8px apart. Row 1: the league alone, left-aligned. Row 2: the controls, one flex row, items centred, right-aligned, 22px between groups, no control wraps: {components.recipe-toggle} · {components.level-toggle} · {components.threshold-control} · {components.filter-button} · {components.sync-button}. No title. The controls row fits whole from {spacing.content-min} up, so nothing gives way; the header''s width budget measures it'
-    league: '{typography.eyebrow}, uppercase, {colors.text-secondary}. Never the accent. A blank league keeps the row''s height'
+    layout: 'two rows, centred as a block in the bar height, 6px apart, 22px between groups in each, no control wraps. The league row: the league, taking the free width, then {components.filter-button} · {components.sync-button}, right-aligned. The controls row: {components.recipe-toggle} · {components.level-toggle} · {components.threshold-control}, right-aligned. No title. Both rows fit whole from {spacing.content-min} up, so nothing gives way; the header''s width budget measures them'
+    league: '{typography.eyebrow}, uppercase, {colors.text-secondary}. Never the accent. It takes the league row''s free width and cuts with an ellipsis only past it. A blank league keeps the row''s height'
   recipe-toggle:
     label: '{typography.label} in {colors.text-secondary}, 10px before the toggle'
     frame: '{colors.surface} fill, 1px solid {colors.line-strong}, radius {rounded.control}, 2px padding'
@@ -638,21 +638,18 @@ where EXPERIENCE.md, *What may be cut*, allows it.
 - The unit control against `{spacing.col-name}`, uppercase in Inter.
 - Each mark's drawing against its line: ◐ and ○ at one diameter.
 
-**The header's width budget**. No control wraps, and the header has no title. The
-league has the first row to itself, so it never shares width with a control. The
-controls row holds the controls alone, right-aligned. Measured in Inter in the
-browser, with two recipes, `ilvl 79 82`, `Items worth ≥`, a 75px slider,
-`{components.filter-button}` and the sync button's 134px slot, gaps included:
+**The header's width budget**. No control wraps, and the header has no title.
+Measured in Inter in the browser, gaps included:
 
-| Craft Cost slot | Controls row |
-|---|---|
-| `no figure yet` | 899.7px |
-| `0.25 div / craft` | 913.0px |
-| `10.00 div / craft` | 921.5px |
-| `< 0.01 div / craft`, the widest form | 924.9px |
-
-The build's reserved slot widths, which hold each slot at its widest content
-while the page loads (state 22), sum to 929px with the gaps.
+- **The league row**: `{components.filter-button}` (65px slot) and the sync
+  button's 137px slot take 224px. The league takes the rest: about 791px at the
+  target and 728px at `{spacing.content-min}`, against about 111px for
+  `Forbidden Rites`.
+- **The controls row**: two recipes, `ilvl 79 82`, `Items worth ≥` and a 75px
+  slider take 657px to 682px across the Craft Cost forms (`no figure yet` to
+  `< 0.01 div / craft`; 670px at `0.25 div / craft`). The build's reserved slot
+  widths, which hold each slot at its widest content while the page loads
+  (state 22), sum to 686px. A third recipe segment adds about 70px.
 
 | Frame (inside the gutters) | What gives way |
 |---|---|
@@ -665,10 +662,10 @@ target the page already has (the trade-link cell), and the typed figure stays th
 exact input (EXPERIENCE.md, Interaction 1). Report an overrun if the slider
 shrinks at either frame.
 
-The sync button keeps one 134px slot across its age and problem forms, so the
-Craft Cost slot is the only text that moves the controls. The sync button's slot
-must hold its widest form, but `Synced 365d ago ▾` measures 136.1px, 2.1px over
-the 134px slot `[OPEN]`. Re-measure the bar at build against these forms.
+The sync button keeps one 137px slot across its age and problem forms, which
+holds its widest form, `Synced 365d ago ▾` at 136.1px. The Craft Cost slot is the
+only text that moves the controls. Re-measure the bar at build against these
+forms.
 
 **The expansion-line grid** gives the longest reason room to clear the trade link.
 At `{spacing.content-min}` the combination cell is about 464px.
@@ -742,12 +739,12 @@ A mark takes the help cursor alone, with no underline under it.
 
 ### Header bar
 
-The league sits on a row of its own, above the controls, in the small uppercase
-eyebrow role. It is the page's one identifying text, and the bar needs no title
-for its one reader. The row keeps its height while the league is unknown, so
-nothing moves at ready. The controls row takes the bar's full width and pushes
-the controls right. No control wraps (Layout & Spacing, *The header's width
-budget*). Attribution and the sync time are not in the bar. They are in the sync
+The league row leads with the league, in the small uppercase eyebrow role, and
+ends with the two actions, the filter button and the sync button. The controls
+row below holds the settings the ranking reads, pushed right. Settings and
+actions thus never share a row. The league row keeps its height while the league
+is unknown, so nothing moves at ready. No control wraps (Layout & Spacing, *The
+header's width budget*). Attribution and the sync time are not in the bar. They are in the sync
 report.
 
 ### Recipe toggle

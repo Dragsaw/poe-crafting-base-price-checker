@@ -57,11 +57,13 @@ body {
 
 /* ---------- header bar ---------- */
 header {
-  display: flex; flex-direction: column; justify-content: center; gap: 8px;
+  display: flex; flex-direction: column; justify-content: center; gap: 6px;
   height: 80px; border-bottom: 1px solid var(--line-strong);
   background: var(--ground);
 }
-.league-row { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.league-row { display: flex; align-items: center; gap: 22px; }
+.league-row > .sync { flex-shrink: 0; white-space: nowrap; }
+.league { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); line-height: 1.15; flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .controls { display: flex; align-items: center; justify-content: flex-end; gap: 22px; }
 .controls > * { flex-shrink: 0; white-space: nowrap; }
 .ctl { display: flex; align-items: center; gap: 10px; }
@@ -160,20 +162,26 @@ header {
 <div class="frame">
 
 <header>
-  <div class="league-row">Forbidden Rites</div>
+  <div class="league-row">
+    <span class="league">Forbidden Rites</span>
+    <div class="sync">Filter <span class="chev"><svg class="ic sm" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6h8l-4 5z" fill="currentColor"/></svg></span></div>
+    <div class="sync">Synced 1m ago <span class="chev"><svg class="ic sm" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6h8l-4 5z" fill="currentColor"/></svg></span></div>
+  </div>
   <div class="controls">
     <div class="ctl">
       <span class="lbl">Orbs</span>
       <div class="seg"><button class="on">greater</button><button>perfect</button></div>
       <span class="sub">0.01 div / craft</span>
     </div>
+    <div class="ctl">
+      <span class="lbl">ilvl</span>
+      <div class="seg"><button>79</button><button class="on">82</button></div>
+    </div>
     <div class="ctl thr">
       <span class="lbl">Items worth ≥</span>
       <span class="fig">0.25 <small>div</small></span>
       <div class="slider"></div>
     </div>
-    <div class="sync">Filter <span class="chev"><svg class="ic sm" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6h8l-4 5z" fill="currentColor"/></svg></span></div>
-    <div class="sync">Synced 1m ago <span class="chev"><svg class="ic sm" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6h8l-4 5z" fill="currentColor"/></svg></span></div>
   </div>
 </header>
 

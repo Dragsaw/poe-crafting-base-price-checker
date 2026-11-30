@@ -98,6 +98,7 @@ function headerLabel(column: RowColumn, note: ExpectedValueNote | undefined, con
         name="unit"
         label={UNIT_CONTROL_LABEL}
         look="column"
+        isInert={control === SKELETON_UNIT}
         segments={UNIT_SEGMENTS}
         activeId={control.unit}
         onChange={(id) => {

@@ -15,7 +15,7 @@ export type ListStatement =
 /** State 50's copy: the unit control shows a unit with no row on the list. */
 export function unitEmptyCopy(unit: 'class' | 'raw', threshold: number, level: number): string {
   return unit === 'raw'
-    ? `No base clears your Payout Threshold of ${formatThreshold(threshold)} ${DIV_UNIT} at ilvl ${String(level)}.`
+    ? `No base is on the list at your Payout Threshold of ${formatThreshold(threshold)} ${DIV_UNIT} and ilvl ${String(level)}.`
     : 'No item class is on the list. The appendix below names any kept out of the ranking.';
 }
 

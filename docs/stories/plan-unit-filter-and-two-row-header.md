@@ -3,14 +3,14 @@ title: 'Unit filter on the column header and a two-row header bar'
 type: feature
 ticket: ''
 created: '2026-11-30'
-status: in-progress
+status: in-review
 baseline_revision: '3497d8fba99f5b1fd7c4942d005df59f5d0ee552'
 route: full
 route_source: auto
 risk: medium
-review: ''
-review_source: ''
-lenses_ran: []
+review: thorough
+review_source: auto
+lenses_ran: [blind-hunter, edge-case-hunter, verification-gap, intent-alignment, deferred-ledger-audit, must-discharge-audit, impeccable-design-review, ocr-delegate]
 review_loop_iteration: 0
 context:
   - '{project-root}/docs/ux-designs/ux-poe-crafting-base-price-checker-2026-09-13/explorations/exploration-crafted-vs-raw-2026-11-30.md'
@@ -52,18 +52,18 @@ context:
 - `packages/web/src/frame/HeaderBar.tsx` -- `BrandBlock`, `HEADER_TITLE`, `HEADER_TITLE_WIDTH`, `HEADER_EYEBROW_BUDGET_WIDTH`, `THRESHOLD_SLOT_SHRINK`, `slotSize`. Becomes a league row over one controls row; the title, the budget eyebrow and the eyebrow-driven slider shrink retire.
 - `packages/web/src/theme/tokens.ts` -- `header-height` (64px) must follow DESIGN's new token.
 - `packages/web/src/list/ColumnHeader.tsx` -- `COLUMN_LABELS.name` becomes the unit control; reuse `shared/SegmentedGroup.tsx` (aria-current active span, buttons) in the column-header type role.
-- `packages/web/src/list/RankedList.tsx` -- `Branch` owns `grown` per positional key and clears it when `remaining <= 0`. Lift grown flags into `RankedList`, keyed by branch kind, and clear them on the unfiltered length only.
+- `packages/web/src/list/RankedList.tsx` -- `Branch` owns `grown` per positional key and clears it when `remaining <= 0`. Lift grown flags into `RankedList`, keyed by whole-branch position, and clear them on the unfiltered length only.
 - `packages/web/src/App.tsx` `ReadyBody` -- owns the filter state (it renders `ListStatement` above `RankedList`); the pick-up filter reads the ranking upstream and stays untouched.
-- `packages/web/src/list/list-statement.ts` -- add the empty-`Bases` statement; it replaces any other statement while it holds.
+- `packages/web/src/list/list-statement.ts` -- add the state 50 copy; `ReadyBody` makes it replace any other statement while it holds.
 - `packages/web/src/list/display-rows.ts` -- `ListRow.unit` is `'raw'` or the class unit; `toListBranches` returns `[raw, crafted]` under state 35. Unchanged.
 - Tests: `App/header-bar.test.tsx`, `App.test.tsx` (title), `App/page-chrome.test.tsx`, `list/ranked-list.test.tsx` (column labels).
 
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `docs/ux-designs/.../EXPERIENCE.md`, `DESIGN.md`, both header mockups, `.memlog.md` -- spine edits per the exploration's *What follows*; retire the rev 26/39 header shift at ready.
-- [ ] `HeaderBar.tsx`, `tokens.ts`, header tests -- the two-row header.
-- [ ] `ColumnHeader.tsx`, `RankedList.tsx`, `App.tsx`, `list-statement.ts` and new tests -- the unit control and the filtered view.
+- [x] `docs/ux-designs/.../EXPERIENCE.md`, `DESIGN.md`, both header mockups, `.memlog.md` -- spine edits per the exploration's *What follows*; retire the rev 26/39 header shift at ready.
+- [x] `HeaderBar.tsx`, `tokens.ts`, header tests -- the two-row header.
+- [x] `ColumnHeader.tsx`, `RankedList.tsx`, `App.tsx`, `list-statement.ts` and new tests -- the unit control and the filtered view.
 
 **Acceptance Criteria:**
 - Given the ready page at 1063 and 1000 px, when the header renders, then the league sits alone on the first row, no title renders, the controls fit one row and the slider is 75 px.
@@ -71,9 +71,35 @@ context:
 
 ## Implementation Notes
 
+- Implemented directly in this session, not by a coding subagent: the Orca dispatch forbids helper workers unless the task asks, and the spine edits needed the same context. The review lenses ran as subagents, as the task's bmad-build asks.
+- Owner addition mid-build (relayed by the coordinator, 2026-11-30): `Filter ▾` and the sync button move onto the league row; the controls row holds recipe, level and threshold. Spines, mockups, build and tests carry it. The sync slot widens to 137px, closing DESIGN's `[OPEN]` on `Synced 365d ago ▾`.
+- Measured in Inter in the browser (frame inner 1015px at 1063, 952px at 1000): controls row 657–682px across Craft Cost forms, league-row actions 224px, slider 75px at both frames.
+- `unit-view.ts` lives in `list/ranked-list/` because `list/` hit its 25-file cap (`test/directory-structure.test.ts`).
+- State 50's `Bases` copy names the settings and no cause (`No base is on the list at your Payout Threshold of N.NN div and ilvl <level>.`), after review showed the first wording blamed the threshold when no base is tracked.
+
 ## Plan Change Log
 
 ## Review Triage Log
+
+Pass 1: 8 lenses. Verdicts: high 0, medium 3, low 6, false 3, rejected by ruling 2.
+
+| Finding | Verdict | Route | Evidence / action |
+|---|---|---|---|
+| Grown flags keyed `single`/`raw`/`crafted` lose the first branch's flag entering state 35, and an inactive key's flag is never cleared (blind, edge, ocr, verification-gap) | medium | patch | Real: old positional key kept it. Flags now keyed by whole-branch index; stale check runs over every set flag, so a missing branch clears |
+| State 50 `Bases` copy blames the threshold when no base is tracked or the level hides it (blind, edge) | medium | patch | Real for `tracked: [bows, staves]`. Copy now names the settings, no cause; spine, memlog and test updated |
+| Skeleton segments look clickable but do nothing (impeccable, edge) | low | patch | `SegmentedGroup` gains `isInert`; skeleton buttons are `disabled`, CSS gives no pointer, hover or press |
+| No test: state 50 replacing state 25, the class copy, emphasis under a filter, active weight (verification-gap, blind) | medium | patch | Tests added in `App/unit-control.test.tsx` |
+| *What survives a reload* rule contradicts the persisted filter file name (blind) | low | patch | Rule restated: settings live on the controls row; the modal's file name is the one persisted value outside it |
+| DESIGN comment on the `title` role names the header; header prose carries rationale (blind) | low | patch | Comment and prose rewritten |
+| Sync slot `[OPEN]` (136.1px in a 134px slot) now cheap to close (blind) | low | patch | Slot 137px; DESIGN updated |
+| Mockups lack the level toggle and filter button; stale state 25 sample (blind) | low | patch | Added in both mockups with the owner's row split; sample uses the Copy Deck string |
+| Third recipe would overflow the controls row (blind, edge) | low | patch | After the row split the controls row has about 270px spare at 952px; DESIGN states a third segment adds about 70px |
+| Empty-string league collapses the league row (ocr, edge, blind) | false | reject | `LeagueIdSchema` is `z.string().min(1)`; an empty league is refused at load |
+| `unit-empty` hides `honest-empty` on a list with no rows (ocr) | false | reject | State 23 requires rows (`isHonestEmpty` counts > 0), so the list is not empty while it holds |
+| Unit control may overflow the 220px name column (edge) | false | reject | Measured about 187px uppercase in the browser at 1063 and 1000 |
+| Removed `h1` leaves no heading for assistive technology (blind, edge) | rejected | ruling | EXPERIENCE.md *Accessibility Floor* specifies no screen-reader behaviour (AGENT-WORKFLOW.md *Review brief* rule 1) |
+| `SegmentedGroup` look shapes differ (ocr) | low | reject | Maintainability only, no named harm; the column look is used once |
+| No test that the download and the appendix ignore the control (intent, blind) | low | reject | They take no `unit` input: `unit` lives in `ReadyBody` below the download's ranking and is not passed to `UnrankableAppendix` |
 
 ## Design Notes
 

@@ -4,11 +4,12 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { unitEmptyCopy } from '../list/list-statement';
 import { COLLAPSE_COPY, expandCopy } from '../list/RankedList';
 import { UNIT_CONTROL_LABEL, UNIT_SEGMENTS, type UnitView } from '../list/ranked-list/unit-view';
-import { BOWS, bows, chase, option, RATES, serveWorld, standardWorld, staves } from '../recipe/craft-recipe/test-support';
+import { belt, BOWS, bows, chase, option, RATES, serveWorld, standardWorld, staves } from '../recipe/craft-recipe/test-support';
 import { DEFAULT_THRESHOLD, FIRST_VISIT_CRAFTING_ITEM_LEVEL, TOP_ROWS } from '../shared/product';
 import { gatedArtifacts, serveArtifacts } from '../test-support/artifact-server';
 import { hoursBefore, priced, rawEntry } from '../test-support/list-fixtures';
 import { cellIn, rowsIn, settleTo, unmount } from '../test-support/dom';
+import { THRESHOLD_STORAGE_KEY } from '../threshold/threshold-storage';
 import { frame, mount, server } from './test-support';
 
 afterEach(unmount);
@@ -73,9 +74,9 @@ function rows(): HTMLElement[] {
   return rowsIn(frame());
 }
 
-/** Each row's name and its numeral as printed. */
+/** Each row's name, with its numeral as printed and its emphasis tier. */
 function numerals(): Map<string, string> {
-  return new Map(rows().map((row) => [cellIn(row, 'name').textContent, cellIn(row, 'rank').textContent]));
+  return new Map(rows().map((row) => [cellIn(row, 'name').textContent, `${cellIn(row, 'rank').textContent} tier ${row.dataset['tier'] ?? ''}`]));
 }
 
 describe('the unit control on the column header (Interaction 10)', () => {
@@ -86,12 +87,18 @@ describe('the unit control on the column header (Interaction 10)', () => {
     expect(group?.getAttribute('aria-label')).toBe(UNIT_CONTROL_LABEL);
     expect(`${group?.textContent ?? ''} ${UNIT_CONTROL_LABEL}`).not.toMatch(/filter/i);
     expect(activeUnit()).toBe('all');
+    // Weight, not colour alone, marks the active segment (DESIGN.md `column-header.unitControl`).
+    const weights = [...(group?.children ?? [])].map((segment) => (segment as HTMLElement).style.fontWeight);
+    expect(weights).toEqual(['650', '500', '500']);
   });
 
-  it('keeps the whole-list rank numerals under Item classes and Bases, and shows only that unit', async () => {
+  it('keeps the whole-list rank numerals and emphasis under Item classes and Bases, and shows only that unit', async () => {
     await readyOnLongList();
     grow();
     const whole = numerals();
+    // A Raw Base sits in the top five, so a re-derived emphasis would mark a crafted row ranked 6.
+    expect(whole.get('Raw Base 10')).toBe('3 tier 1');
+    expect(whole.get('Class 14')).toBe('6 tier 2');
     const rawCount = rows().filter((row) => isRaw(row)).length;
     const craftedCount = rows().length - rawCount;
     expect(rawCount).toBeGreaterThan(0);
@@ -159,11 +166,14 @@ describe('the unit control on the column header (Interaction 10)', () => {
     expect(Object.keys(localStorage).some((key) => /unit/i.test(key))).toBe(false);
   });
 
-  it('paints at All on the cold load, in the final layout (state 22)', () => {
+  it('paints at All on the cold load, in the final layout, with no target yet (state 22)', () => {
     const held = gatedArtifacts();
     serveArtifacts(server, held.answers);
     mount();
     expect(activeUnit()).toBe('all');
+    const inactive = [...frame().querySelectorAll<HTMLButtonElement>('[data-unit-option][data-inactive]')];
+    expect(inactive).toHaveLength(2);
+    expect(inactive.every((segment) => segment.disabled)).toBe(true);
     held.openAll();
   });
 });
@@ -177,12 +187,39 @@ describe('a unit with no row on the list (state 50)', () => {
     const statement = frame().querySelector<HTMLElement>('[data-list-statement]');
     expect(statement?.dataset['listStatement']).toBe('unit-empty');
     expect(statement?.textContent).toBe(unitEmptyCopy('raw', DEFAULT_THRESHOLD, FIRST_VISIT_CRAFTING_ITEM_LEVEL));
-    expect(statement?.textContent).toBe('No base clears your Payout Threshold of 0.25 div at ilvl 82.');
+    expect(statement?.textContent).toBe('No base is on the list at your Payout Threshold of 0.25 div and ilvl 82.');
     expect(rows()).toHaveLength(0);
     expect(frame().querySelector('[data-column-header] [data-unit-options]')).not.toBeNull();
     pick('all');
     expect(frame().querySelector('[data-list-statement]')).toBeNull();
     expect(rows()).toHaveLength(2);
+  });
+});
+
+describe('the state 50 statement against the other list statements', () => {
+  it('replaces state 25 under Bases and names the live threshold', async () => {
+    localStorage.setItem(THRESHOLD_STORAGE_KEY, '3');
+    serveWorld(standardWorld());
+    mount();
+    await settleTo('ready');
+    expect(frame().querySelector<HTMLElement>('[data-list-statement]')?.dataset['listStatement']).toBe('nothing-clears');
+    pick('raw');
+    const statement = frame().querySelector<HTMLElement>('[data-list-statement]');
+    expect(statement?.dataset['listStatement']).toBe('unit-empty');
+    expect(statement?.textContent).toBe(unitEmptyCopy('raw', 3, FIRST_VISIT_CRAFTING_ITEM_LEVEL));
+    expect(statement?.textContent).toContain('3.00 div');
+    pick('class');
+    expect(frame().querySelector<HTMLElement>('[data-list-statement]')?.dataset['listStatement']).toBe('nothing-clears');
+  });
+
+  it('prints the Item classes statement on a list with no Item Class', async () => {
+    serveWorld(standardWorld({ tracked: [belt] }));
+    mount();
+    await settleTo('ready');
+    pick('class');
+    const statement = frame().querySelector<HTMLElement>('[data-list-statement]');
+    expect(statement?.textContent).toBe('No item class is on the list. The appendix below names any kept out of the ranking.');
+    expect(rows()).toHaveLength(0);
   });
 });
 

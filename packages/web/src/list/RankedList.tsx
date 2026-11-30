@@ -18,9 +18,6 @@ export function expandCopy(remaining: number): string {
 
 export const COLLAPSE_COPY = `${glyphs.close} Show only the top ${String(TOP_ROWS)}`;
 
-/** A branch's grown flag is stored by this key, so hiding one branch never hands its flag to the other. */
-type BranchKey = 'single' | 'raw' | 'crafted';
-
 // The top-20 bound is a view slice after the recipe and unit filters (FR-5), per branch in state 35.
 // Grown flags and the open set reset on reload but survive a dial or unit change, so a hidden open
 // row reappears open (EXPERIENCE.md, Interactions 4 and 10).
@@ -43,23 +40,23 @@ export function RankedList({
   readonly control?: UnitControl;
 }): JSX.Element {
   const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set());
-  const [grown, setGrown] = useState<ReadonlySet<BranchKey>>(() => new Set());
+  // Grown flags by whole-branch position: the first keeps its flag when state 35 adds the second.
+  const [grown, setGrown] = useState<ReadonlySet<number>>(() => new Set());
 
   const toggle = useCallback((key: string) => {
     setOpen((current) => toggled(current, key));
   }, []);
 
   const whole = branches ?? [rows ?? []];
-  const keys: readonly BranchKey[] = whole.length > 1 ? ['raw', 'crafted'] : ['single'];
-  // A whole branch that drops to TOP_ROWS or fewer clears its grown flag, so a later rise opens
-  // collapsed; a unit change alone never clears it (React adjust-state-during-render pattern).
-  const stale = keys.filter((key, index) => grown.has(key) && (whole[index]?.length ?? 0) <= TOP_ROWS);
+  // A whole branch that drops to TOP_ROWS or fewer, or leaves, clears its grown flag, so a later rise
+  // opens collapsed; a unit change alone never clears it (React adjust-state-during-render pattern).
+  const stale = [...grown].filter((index) => (whole[index]?.length ?? 0) <= TOP_ROWS);
   if (stale.length > 0) {
-    setGrown((current) => new Set([...current].filter((key) => !stale.includes(key))));
+    setGrown((current) => new Set([...current].filter((index) => !stale.includes(index))));
   }
   const unit = control?.unit ?? 'all';
-  const shown = keys
-    .map((key, index) => ({ key, rows: (whole[index] ?? []).filter((row) => isRowShown(unit, row)) }))
+  const shown = whole
+    .map((branch, index) => ({ index, rows: branch.filter((row) => isRowShown(unit, row)) }))
     // Under state 35 a narrowed view drops the other branch whole (state 35, Interaction 10).
     .filter((branch) => unit === 'all' || branch.rows.length > 0);
   const { measured, count } = useChaseCellCount();
@@ -70,21 +67,29 @@ export function RankedList({
       {shown.map((branch, index) => (
         <Branch
           chaseCells={count}
-          key={branch.key}
+          key={branch.index}
           rows={branch.rows}
           open={open}
           onToggle={toggle}
-          grown={grown.has(branch.key)}
+          grown={grown.has(branch.index)}
           onGrow={() => {
-            setGrown((current) => toggled(current, branch.key));
+            setGrown((current) => toggled(current, branch.index));
           }}
           activeLeague={activeLeague}
-          kind={branch.key === 'single' ? undefined : branch.key}
+          kind={branchKind(whole.length, branch.index)}
           isFinal={index === shown.length - 1}
         />
       ))}
     </div>
   );
+}
+
+/** Set only in state 35, where the list holds two branches: the first is raw, the second crafted. */
+function branchKind(count: number, index: number): 'raw' | 'crafted' | undefined {
+  if (count <= 1) {
+    return undefined;
+  }
+  return index === 0 ? 'raw' : 'crafted';
 }
 
 function toggled<T>(current: ReadonlySet<T>, key: T): ReadonlySet<T> {

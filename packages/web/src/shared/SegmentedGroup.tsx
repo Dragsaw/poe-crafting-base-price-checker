@@ -43,6 +43,7 @@ export function SegmentedGroup({
   activeId,
   onChange,
   look = 'header',
+  isInert = false,
 }: {
   /** Names the data attributes: `data-<name>-options` on the frame, `data-<name>-option` on each segment. */
   readonly name: string;
@@ -52,6 +53,8 @@ export function SegmentedGroup({
   readonly onChange: (id: string) => void;
   /** `column` sets the group in the column-header role (`{components.column-header}.unitControl`). */
   readonly look?: 'header' | 'column';
+  /** Paints the group with no target, as the skeleton does before the list exists (state 22). */
+  readonly isInert?: boolean;
 }): JSX.Element {
   const box = look === 'column' ? COLUMN_LOOK : HEADER_LOOK;
   return (
@@ -79,6 +82,7 @@ export function SegmentedGroup({
             type="button"
             {...data}
             data-inactive=""
+            disabled={isInert}
             className="fg-segment"
             style={box.segment}
             onClick={() => {

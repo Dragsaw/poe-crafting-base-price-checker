@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { HEADER_GROUP_GAP, HEADER_ROW_GAP, HEADER_SLOT_WIDTHS, HEADER_SLOTS } from '../frame/HeaderBar';
+import { CONTROLS_ROW_SLOTS, HEADER_GROUP_GAP, HEADER_ROW_GAP, HEADER_SLOT_WIDTHS, LEAGUE_ROW_SLOTS, type HeaderSlot } from '../frame/HeaderBar';
 import { LEVEL_LABEL } from '../level/LevelToggle';
 import { RECIPES } from '../recipe/craft-recipe/test-support';
 import { ROW_SLOT_COUNT } from '../frame/RowSlots';
@@ -26,16 +26,27 @@ function headerBar(): HTMLElement {
   return found;
 }
 
-function controlsRow(): HTMLElement {
-  const found = headerBar().querySelector<HTMLElement>(':scope > [data-controls-row]');
+function headerRow(name: 'league-row' | 'controls-row'): HTMLElement {
+  const found = headerBar().querySelector<HTMLElement>(`:scope > [data-${name}]`);
   if (found === null) {
-    throw new Error('no controls row rendered');
+    throw new Error(`no ${name} rendered`);
   }
   return found;
 }
 
+function controlsRow(): HTMLElement {
+  return headerRow('controls-row');
+}
+
+const SLOT_ORDER: readonly HeaderSlot[] = ['recipe', 'level', 'threshold', 'filter', 'sync'];
+
+/** Every slot, in the order recipe, level, threshold, filter, sync, whichever row holds it. */
 function slots(): HTMLElement[] {
-  return [...controlsRow().querySelectorAll<HTMLElement>(':scope > [data-slot]')];
+  return SLOT_ORDER.flatMap((slot) => [...headerBar().querySelectorAll<HTMLElement>(`[data-slot="${slot}"]`)]);
+}
+
+function slotNames(row: HTMLElement): (string | undefined)[] {
+  return [...row.querySelectorAll<HTMLElement>(':scope > [data-slot]')].map((slot) => slot.dataset['slot']);
 }
 
 describe('the header bar', () => {
@@ -52,7 +63,7 @@ describe('the header bar', () => {
     expect(frame().querySelectorAll('[style*="sticky"]')).toHaveLength(1);
   });
 
-  it('lays two rows: the league alone, then one right-aligned controls row that never wraps, with no title', async () => {
+  it('lays two rows with no title: the league and the two actions, then the settings, right-aligned, never wrapping', async () => {
     serveArtifacts(server, { recipes: { kind: 'json', body: { schemaVersion: '1.0.0', recipes: RECIPES } } });
     mount();
     await settleTo('ready');
@@ -61,14 +72,24 @@ describe('the header bar', () => {
     expect(style.flexDirection).toBe('column');
     expect(style.gap).toBe(px(HEADER_ROW_GAP));
     expect(style.whiteSpace).toBe('nowrap');
-    expect([...headerBar().children].map((row) => Object.keys((row as HTMLElement).dataset))).toEqual([['league'], ['controlsRow']]);
+    expect([...headerBar().children].map((row) => Object.keys((row as HTMLElement).dataset))).toEqual([['leagueRow'], ['controlsRow']]);
     expect(headerBar().querySelector('h1, [data-brand]')).toBeNull();
-    const row = controlsRow().style;
-    expect(row.display).toBe('flex');
-    expect(row.flexWrap).toBe('nowrap');
-    expect(row.justifyContent).toBe('flex-end');
-    expect(row.gap).toBe(px(HEADER_GROUP_GAP));
-    expect(slots().map((slot) => slot.dataset['slot'])).toEqual(['recipe', 'level', 'threshold', 'filter', 'sync']);
+    const leagueRow = headerRow('league-row');
+    expect(leagueRow.firstElementChild?.hasAttribute('data-league')).toBe(true);
+    expect(slotNames(leagueRow)).toEqual([...LEAGUE_ROW_SLOTS]);
+    expect(slotNames(leagueRow)).toEqual(['filter', 'sync']);
+    expect(slotNames(controlsRow())).toEqual([...CONTROLS_ROW_SLOTS]);
+    expect(slotNames(controlsRow())).toEqual(['recipe', 'level', 'threshold']);
+    for (const row of [leagueRow.style, controlsRow().style]) {
+      expect(row.display).toBe('flex');
+      expect(row.flexWrap).toBe('nowrap');
+      expect(row.gap).toBe(px(HEADER_GROUP_GAP));
+    }
+    expect(controlsRow().style.justifyContent).toBe('flex-end');
+    // The league takes the league row's free width, so the actions sit at its right end.
+    const league = headerBar().querySelector<HTMLElement>('[data-league]');
+    expect(league?.style.flex).toBe('1 1 auto');
+    expect(league?.style.minWidth).toBe('0px');
     // A filled slot sizes to its control.
     const [recipe, level, threshold, filter, sync] = slots();
     for (const slot of [recipe, level]) {
@@ -91,17 +112,22 @@ describe('the header bar', () => {
     }
   });
 
-  // DESIGN.md, *The header's width budget*: every slot at its reserved width fits with a full slider.
+  // DESIGN.md, *The header's width budget*: each row, every slot at its reserved width, fits with a full slider.
   it.each([
     ['the target frame', TARGET_FRAME_WIDTH],
     ['content-min', cssNumber(spacing['content-min'])],
-  ])('fits the controls row with a full slider at %s', (_frame, frameWidth) => {
+  ])('fits both rows with a full slider at %s', (_frame, frameWidth) => {
     const inner = frameWidth - 2 * cssNumber(spacing.gutter);
-    const reserved =
-      HEADER_SLOTS.reduce((sum, slot) => sum + HEADER_SLOT_WIDTHS[slot], 0) + (HEADER_SLOTS.length - 1) * HEADER_GROUP_GAP;
-    expect(reserved).toBe(929);
-    expect(reserved).toBeLessThanOrEqual(inner);
+    const reserved = (row: readonly HeaderSlot[]): number =>
+      row.reduce((sum, slot) => sum + HEADER_SLOT_WIDTHS[slot], 0) + (row.length - 1) * HEADER_GROUP_GAP;
+    expect(reserved(CONTROLS_ROW_SLOTS)).toBe(686);
+    expect(reserved(LEAGUE_ROW_SLOTS)).toBe(224);
+    expect(reserved(CONTROLS_ROW_SLOTS)).toBeLessThanOrEqual(inner);
+    // The league keeps room for a name as wide as `Forbidden Rites` (about 111px).
+    expect(inner - reserved(LEAGUE_ROW_SLOTS) - HEADER_GROUP_GAP).toBeGreaterThan(111);
     expect(headerControls.sliderWidth).toBe(75);
+    // The sync slot holds `Synced 365d ago ▾`, measured at 136.1px.
+    expect(HEADER_SLOT_WIDTHS.sync).toBeGreaterThanOrEqual(137);
   });
 
   it('prints the league alone on its row, in the eyebrow role, with no title and no dek', async () => {
@@ -184,7 +210,7 @@ describe('the header bar', () => {
   });
 });
 
-/** The threshold and later slots' sizes, which decide where the threshold control sits. */
+/** The level, threshold and action slots' sizes, which decide where the threshold control sits. */
 function sizes(): string[] {
   return slots()
     .slice(1)

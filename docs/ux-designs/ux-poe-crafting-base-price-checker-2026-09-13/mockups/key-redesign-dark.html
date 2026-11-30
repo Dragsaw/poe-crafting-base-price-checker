@@ -41,11 +41,13 @@ body {
 
 /* ---------- compact header ---------- */
 header {
-  display: flex; flex-direction: column; justify-content: center; gap: 8px;
+  display: flex; flex-direction: column; justify-content: center; gap: 6px;
   height: 80px; border-bottom: 1px solid var(--line-strong);
   position: sticky; top: 0; background: var(--ground); z-index: 2;
 }
-.league-row { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.league-row { display: flex; align-items: center; gap: 22px; }
+.league-row > .sync { flex-shrink: 0; white-space: nowrap; }
+.league { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); line-height: 1.15; flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .controls { display: flex; align-items: center; justify-content: flex-end; gap: 22px; }
 .controls > * { flex-shrink: 0; white-space: nowrap; }
 .ctl { display: flex; align-items: center; gap: 10px; }
@@ -143,19 +145,26 @@ footer b { font-weight: 600; }
 <div class="frame">
 
 <header>
-  <div class="league-row">Forbidden Rites</div>
+  <div class="league-row">
+    <span class="league">Forbidden Rites</span>
+    <div class="sync">Filter <span class="chev"><svg class="ic sm" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6h8l-4 5z" fill="currentColor"/></svg></span></div>
+    <div class="sync">Synced 1m ago <span class="chev"><svg class="ic sm" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6h8l-4 5z" fill="currentColor"/></svg></span></div>
+  </div>
   <div class="controls">
     <div class="ctl">
       <span class="lbl">Orbs</span>
       <div class="seg"><button class="on">greater</button><button>perfect</button></div>
       <span class="sub">0.01 div / craft</span>
     </div>
+    <div class="ctl">
+      <span class="lbl">ilvl</span>
+      <div class="seg"><button>79</button><button class="on">82</button></div>
+    </div>
     <div class="ctl thr">
       <span class="lbl">Items worth ≥</span>
       <span class="fig">0.25 <small>div</small></span>
       <div class="slider"></div>
     </div>
-    <div class="sync">Synced 1m ago <span class="chev"><svg class="ic sm" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6h8l-4 5z" fill="currentColor"/></svg></span></div>
   </div>
 </header>
 
@@ -246,7 +255,7 @@ footer b { font-weight: 600; }
     <div><h3>Built from</h3>
       <p>Weights File by <b>poe-mod-weights-producer</b>, generated 2026-10-03, patch <b>0.5.5</b></p><p>Last synced <b>1 min ago</b></p><p>Tracked List last edited <b>2026-10-04</b></p></div>
   </div>
-  <div class="liststmt">Nothing clears 3.00 div. Every crafted class is ranked at minus its craft cost. <span class="note">(list statement slot — copy for this state is drafted at build)</span></div>
+  <div class="liststmt">Nothing clears your Payout Threshold of 3.00 div.</div>
   <div class="cols" style="border-top:0"><span class="r">#</span><span><span class="seg unit"><button class="on">All</button><button>Item classes</button><button>Bases</button></span></span><span class="r">EV (Divine)</span><span>Best combinations</span></div>
 </div>
 

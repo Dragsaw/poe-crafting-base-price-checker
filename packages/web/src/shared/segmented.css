@@ -25,10 +25,14 @@
   cursor: pointer;
 }
 
-.fg-segment[data-inactive]:hover {
+.fg-segment[data-inactive]:disabled {
+  cursor: default;
+}
+
+.fg-segment[data-inactive]:not(:disabled):hover {
   color: var(--fg-color-text);
 }
 
-.fg-segment[data-inactive]:active {
+.fg-segment[data-inactive]:not(:disabled):active {
   background: var(--fg-color-surface-raised);
 }

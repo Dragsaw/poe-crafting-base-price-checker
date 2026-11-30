@@ -96,7 +96,7 @@ One surface. Everything below is a region of it, in fixed vertical order.
 
 | Region | Reached from | Purpose |
 |---|---|---|
-| `{components.header-bar}` | Always visible, sticky | Two rows and no title. The first row holds the league alone. The second row holds the controls, on the right: `{components.recipe-toggle}` with Craft Cost beside it, `{components.level-toggle}`, `{components.threshold-control}`, `{components.filter-button}` and `{components.sync-button}`. No control wraps. Problems speak through the sync button |
+| `{components.header-bar}` | Always visible, sticky | Two rows and no title. The league row holds the league on the left and the two actions on the right: `{components.filter-button}`, then `{components.sync-button}`. The controls row holds the settings the ranking reads, on the right: `{components.recipe-toggle}` with Craft Cost beside it, `{components.level-toggle}` and `{components.threshold-control}`. No control wraps. Problems speak through the sync button |
 | `{components.sync-report-panel}` | Interaction 5 | The Sync Report, the attribution facts and any absence lines (FR-24, FR-25, FR-4, FR-18). Content: Epistemics, *The sync report* |
 | `{components.list-statement}` | States 23, 25, 35 and 50 | One plain declarative above the column header |
 | `{components.column-header}` + twenty `{components.ranked-row}` | Always visible | The product. Crafted rows name an **Item Class**, and Raw Base rows name a **Base Type**, in one list (FR-3). The name column's label is the unit control (Interaction 10). UJ-1, UJ-2, UJ-4 |
@@ -369,9 +369,10 @@ Truncation is legitimate only where the text has somewhere to go.
 - **Nothing in an expansion line is cut.** There is no ellipsis, and no tooltip
   stands in for text that did not fit. The trust cell is wide enough for the
   longest reason to clear the ↗.
-- **The header cuts nothing.** The league has a row of its own, so it stays
-  whole, because it is the one signal that the page reads last league (UJ-6). Only
-  a league name wider than the whole frame could end in an ellipsis. No header
+- **The header cuts nothing.** The league leads its row, and the two actions
+  after it take only their own width, so it stays whole, because it is the one
+  signal that the page reads last league (UJ-6). Only a league name wider than the
+  room the actions leave could end in an ellipsis. No header
   control is ever cut. DESIGN.md, *The header's width budget*, measures the bar.
 - **Never cut:** a trust mark, ≈, the EV figure and a column-header label.
 Each mark *is* its non-colour cue. A long name yields before the EV
@@ -454,7 +455,7 @@ Braces in this document always mean a DESIGN.md token, never a placeholder.
 
 | Place | String |
 |---|---|
-| Header league row | `<league>` alone, e.g. `Forbidden Rites`. A control never sits in the league row. The header has no title |
+| Header league row | `<league>`, e.g. `Forbidden Rites`, then the filter button and the sync button. No setting sits in the league row. The header has no title |
 | Recipe | `Orbs` · the option word (`greater`, `perfect`, `regular`). One recipe published: `Orbs` · its word, as plain text (state 42). None published: nothing (state 43) |
 | Craft Cost | `N.NN div / craft`; uncostable: `no figure yet` (state 35) |
 | Item level | `ilvl` · the segments `79` and `82` |
@@ -479,7 +480,7 @@ Braces in this document always mean a DESIGN.md token, never a placeholder.
 | List statement, state 23 | `In canonical order, not ranked: no tracked unit has a price from <league> yet.` (without `yet` when every listed row is broken) |
 | List statement, state 25 | `Nothing clears your Payout Threshold of N.NN div.` |
 | List statement, state 35 | `The <recipe> orbs have no Craft Cost figure yet: Item Classes and Raw Bases are ordered apart, not ranked against each other.` |
-| List statement, state 50 | `Bases`: `No base clears your Payout Threshold of N.NN div at ilvl <level>.` `Item classes`: `No item class is on the list. The appendix below names any kept out of the ranking.` |
+| List statement, state 50 | `Bases`: `No base is on the list at your Payout Threshold of N.NN div and ilvl <level>.` `Item classes`: `No item class is on the list. The appendix below names any kept out of the ranking.` |
 
 ### Pick-up Filter
 
@@ -576,12 +577,12 @@ that this table names. DESIGN.md, Components, owns its look under the same name.
 | Component | Use | Behaviour lives in |
 |---|---|---|
 | `{components.header-bar}` | Top of the page, sticky | Information Architecture |
-| `{components.recipe-toggle}` | Header bar | Interaction 1a; states 34, 35, 42 and 43; *What survives a reload*; Domain Vocabulary, *Recipe option words* |
-| `{components.level-toggle}` | Header bar | Interaction 1b; state 48; *What survives a reload* |
-| `{components.threshold-control}` | Header bar | Interaction 1 |
-| `{components.filter-button}` | Header bar, before the sync button | Interaction 9; Copy Deck, *Pick-up Filter* |
+| `{components.recipe-toggle}` | Header bar, controls row | Interaction 1a; states 34, 35, 42 and 43; *What survives a reload*; Domain Vocabulary, *Recipe option words* |
+| `{components.level-toggle}` | Header bar, controls row | Interaction 1b; state 48; *What survives a reload* |
+| `{components.threshold-control}` | Header bar, controls row | Interaction 1 |
+| `{components.filter-button}` | Header bar, league row, before the sync button | Interaction 9; Copy Deck, *Pick-up Filter* |
 | `{components.filter-modal}` | Over the page, when open | Interaction 9; states 44–47; *What survives a reload*; Copy Deck, *Pick-up Filter* |
-| `{components.sync-button}` | Header bar, right end | Epistemics, *Loud when wrong*; states 30 and 31; Interaction 5 |
+| `{components.sync-button}` | Header bar, league row, right end | Epistemics, *Loud when wrong*; states 30 and 31; Interaction 5 |
 | `{components.sync-report-panel}` | Under the header, when open | Epistemics, *The sync report*; Interaction 5; state 32 |
 | `{components.list-statement}` | Above the column header | States 23, 25, 35 and 50; Copy Deck. Not interactive |
 | `{components.column-header}` | Above the list | Information Architecture, *The ranked list*; Interaction 10; state 50; Copy Deck. Not sortable. Its one control is the unit control |
@@ -1104,12 +1105,15 @@ Recipe, the Crafting Item Level and the Base Filter's file name** persist, in th
 viewer's own browser storage (FR-7, AD-15). The file name saves on each edit that leaves a
 usable name (not state 44 or 45). Everything else resets. The filter modal, open panels, the lines revealed and the pruned and not-counted lines shown inside
 them, the grown list and the sync report all start closed, and the unit control
-starts at `All`. The test: **a control in the header bar is a setting and
-persists; a control inside the list is reading state and resets on reload.** A
-setting is a value the player deliberately sets, and the ranking depends on it.
-Reading state records how far and in what the player read. The recipe is a
-setting, like the threshold. The unit control sits in the list and changes no
-figure, so it is reading state.
+starts at `All`. The test: **a control on the header's controls row is a
+setting and persists; a control inside the list is reading state and resets on
+reload.** A setting is a value the player deliberately sets, and the ranking
+depends on it. Reading state records how far and in what the player read. The
+recipe is a setting, like the threshold. The unit control sits in the list and
+changes no figure, so it is reading state. The league row's two actions open the
+sync report and the filter modal, which start closed; the modal's file name is
+the one value outside the controls row that persists, because the download
+depends on it.
 FR-7 hands that decision to this document by name. **If a saved recipe is no
 longer published, the page silently uses the first published recipe**.
 **A first visit shows the recipe whose option word is `perfect`** when one is
