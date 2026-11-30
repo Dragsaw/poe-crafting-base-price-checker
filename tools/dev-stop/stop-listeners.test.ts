@@ -7,9 +7,14 @@ import { DEFAULT_PORT, listenerPids, listenersWindows, snapshot } from './develo
 
 /** While set, the mocked execFileSync runs the listener query against a missing cmdlet. */
 const MISSING_CMDLET = 'Get-NoSuchNetTCPConnection';
-const failure = vi.hoisted(() => ({ inject: false, badShape: false }));
+const failure = vi.hoisted(() => ({ inject: false, badShape: false, controlCharacter: false }));
 
 function injectedArguments(arguments_: readonly string[]): readonly string[] {
+  if (failure.controlCharacter) {
+    return arguments_.map((argument) =>
+      argument.replaceAll('[string]$_.CommandLine', () => '([string]$_.CommandLine + [char]0x2192 + [char]0x2022)'),
+    );
+  }
   if (failure.inject) {
     return arguments_.map((argument) => argument.replaceAll('Get-NetTCPConnection', () => MISSING_CMDLET));
   }
@@ -28,6 +33,7 @@ vi.mock('node:child_process', async (importOriginal) => {
 afterEach(() => {
   failure.inject = false;
   failure.badShape = false;
+  failure.controlCharacter = false;
 });
 
 /** The POSIX reader needs lsof; Windows always has the PowerShell query. */
@@ -92,6 +98,26 @@ describe.skipIf(!canQuery)('snapshot', () => {
         await close(server);
       }
       expect(snapshot(port).listeners).toEqual([]);
+    },
+    POWERSHELL_TIMEOUT_MS,
+  );
+});
+
+// An OEM console code page such as 437 writes → and • as the raw bytes 0x1A and 0x07,
+// so PowerShell's JSON then holds control characters inside its strings.
+describe.runIf(process.platform === 'win32')('snapshot with → and • in each command line', () => {
+  it(
+    'reads the process list instead of throwing on the transcoded text',
+    async () => {
+      const server = await listen();
+      try {
+        failure.controlCharacter = true;
+        const own = snapshot(portOf(server)).processes.find((entry) => entry.pid === process.pid);
+        expect(own).toBeDefined();
+      } finally {
+        failure.controlCharacter = false;
+        await close(server);
+      }
     },
     POWERSHELL_TIMEOUT_MS,
   );

@@ -40,9 +40,6 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
 
 ## Deferred from: spec-epic-7-retro-item-2 (2026-11-15)
 
-- source_spec: `docs/stories/spec-epic-7-retro-item-2-inexact-midpoint-step.md`
-  summary: Make `tools/dev-stop/stop-listeners.test.ts` deterministic: one `pnpm check` run failed it on a control character in the live process-list JSON.
-  evidence: On 2026-11-15 one full `pnpm check` on Windows failed two tests in that file, "snapshot > reads this process as the listener of a real port, then no listener once it closes" and "snapshot with an unreadable listener list > throws instead of passing a non-PID listener on", with `SyntaxError: Bad control character in string literal in JSON at position 94651 (line 1 column 94652)`. The second test expected `/unexpected listener query result/`. The file passed twice when run alone, and the next full `pnpm check` passed. The done gate therefore holds a nondeterministic failure that depends on the machine's live process state. The JSON comes from PowerShell `ConvertTo-Json` output parsed with `JSON.parse` (`tools/dev-stop/development-stop.ts:186-187`, or the snapshot path the test exercises). Done when the test no longer reads unescaped process text, or the parser tolerates it, and a test feeds it a control character.
 
 ## Deferred from: plan-gh-201-eslint-test-cold-load (2026-11-29)
 
@@ -61,3 +58,9 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
 - source_spec: `docs/stories/plan-deferred-keep-league-eyebrow-whole-at-1063px.md`
   summary: Decide whether the header may move at ready when the league eyebrow is not as wide as the 111px budget eyebrow (EXPERIENCE.md state 22 against DESIGN.md *The header's width budget*).
   evidence: In the cold load the brand block reserves the budget eyebrow (HEADER_EYEBROW_BUDGET_WIDTH, 111px) because the league is unknown. At ready its flex base becomes the real eyebrow. For Forbidden Rites nothing moves. For a league narrower or wider than 111px, and only on a frame short of width, the slider width changes at ready and the recipe, level and threshold label move by the difference (at most 51px). State 22 says the page never jumps; the width budget makes the slider depend on the eyebrow, which is known only at ready. A UX owner decides which document gives way.
+
+## Deferred from: plan-deferred-make-stop-listeners-test-deterministic (2026-11-30)
+
+- source_spec: `docs/stories/plan-deferred-make-stop-listeners-test-deterministic.md`
+  summary: Read the Windows process list in UTF-8, so `pnpm dev:stop` sees non-ASCII command lines as they are and not as OEM code page text.
+  evidence: `powershell()` in tools/dev-stop/development-stop.ts decodes stdout as UTF-8, but Windows PowerShell writes it in the console code page (437 on the 2026-11-30 run). Characters outside that code page are changed: → becomes the byte 0x1A and • becomes 0x07, which the stop-listeners.test.ts case "snapshot with → and • in each command line" shows. planStop matches the checkout path in each command line, so a checkout path with non-ASCII characters can fail to match and dev:stop can refuse its own Vite. Not observed yet; found while this run traced the JSON parse failure.

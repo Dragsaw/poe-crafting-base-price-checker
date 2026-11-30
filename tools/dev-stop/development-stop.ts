@@ -182,9 +182,19 @@ export function parseListenerJson(value: unknown): number[] {
   throw new Error(`unexpected listener query result: ${JSON.stringify(value)}`);
 }
 
+// An OEM console code page writes characters such as → as raw control bytes, which JSON.parse
+// rejects. The scripts use -Compress, so after the trim each raw one sits inside a string.
+export function parsePowerShellJson(out: string): unknown {
+  const escaped = out
+    .trim()
+    // eslint-disable-next-line no-control-regex -- matching raw control characters is the purpose
+    .replaceAll(/[\u{0}-\u{1F}]/gu, (character) => String.raw`\u` + (character.codePointAt(0) ?? 0).toString(16).padStart(4, '0'));
+  return JSON.parse(escaped);
+}
+
 export function listenersWindows(port: number): number[] {
   const out = powershell(`${listenerScript(port)}; ConvertTo-Json -Compress -InputObject $l`);
-  return parseListenerJson(JSON.parse(out));
+  return parseListenerJson(parsePowerShellJson(out));
 }
 
 function snapshotWindows(port: number): Snapshot {
@@ -193,7 +203,7 @@ function snapshotWindows(port: number): Snapshot {
     '$p = @(Get-CimInstance Win32_Process | ForEach-Object { $i = @{ pid = [int]$_.ProcessId; ppid = [int]$_.ParentProcessId; commandLine = [string]$_.CommandLine }; if ($_.CreationDate) { $i.started = ([DateTimeOffset]$_.CreationDate).ToUnixTimeMilliseconds() }; $i })',
     '@{ listeners = $l; processes = $p } | ConvertTo-Json -Compress -Depth 3',
   ].join('; ');
-  const parsed = JSON.parse(powershell(script)) as { listeners: unknown; processes: ProcessInfo[] };
+  const parsed = parsePowerShellJson(powershell(script)) as { listeners: unknown; processes: ProcessInfo[] };
   return { listeners: parseListenerJson(parsed.listeners), processes: parsed.processes };
 }
 
