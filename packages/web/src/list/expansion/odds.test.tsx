@@ -114,6 +114,15 @@ describe('the odds on an expansion line (FR-8)', () => {
     expect(without.querySelector('[data-context-odds]')).toBeNull();
   });
 
+  // EXPERIENCE.md *Estimated odds*: an uncostable ≈ pair has EV `—` but still prints odds, so ≈ stays for them.
+  it('keeps the ≈ sentence on a uniform-prior row with EV — whose lines print odds', () => {
+    const view = mountPanel(classRow([SUMMAND], { provenance: 'uniform-prior', ev: { kind: 'missing' } }));
+    expect(view.querySelector('[data-context-line]')?.textContent).toBe(`Rings${JOINER} ${ESTIMATED_ODDS_CONTEXT}${ODDS_CUE}`);
+    unmount();
+    const withoutOdds = mountPanel(classRow([PENDING], { provenance: 'uniform-prior', ev: { kind: 'missing' } }));
+    expect(withoutOdds.querySelector('[data-context-line]')?.textContent).toBe('Rings');
+  });
+
   // EXPERIENCE.md *Estimated odds*: the ≈ sentence covers the per-line odds; no line repeats ≈.
   it('states ≈ once, on the context line, never beside a line’s odds', () => {
     const view = mountPanel(classRow([SUMMAND], { provenance: 'uniform-prior' }));

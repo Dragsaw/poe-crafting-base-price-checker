@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { NOW } from '../../test-support/dom';
 import { craftedEntry, hoursBefore, priced } from '../../test-support/list-fixtures';
+import { combinationString } from '../combination-text';
 import { toDisplayRows, type ClassDisplayRow } from '../display-rows';
 
 const onRings = (statId: string, status: CurationStatus = 'active'): CraftedTrackedEntry => ({
@@ -103,7 +104,12 @@ describe('the lines of a crafted row', () => {
 
   // FR-2: the chase cells are core's first summands, in its price order.
   it('takes the chase cells from the first summands in core’s order', () => {
-    expect(linesOf().chase).toHaveLength(2);
+    const { chase, combinations } = linesOf();
+    expect(chase).toEqual(combinations.slice(0, 2).map((line) => line.text));
+    expect(chase.map((parts) => combinationString(parts))).toEqual([
+      expect.stringContaining('explicit.stat_b'),
+      expect.stringContaining('explicit.stat_a'),
+    ]);
   });
 
   // FR-15, state 10: the class's pruned entries, by canonical key, with the curator's reason.

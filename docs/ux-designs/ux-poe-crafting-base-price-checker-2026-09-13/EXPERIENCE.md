@@ -169,7 +169,8 @@ coverage fraction with its denominator is one click down, in the sync report.
 
 - **Context line.** Every panel opens with a context line that leads with the
   row's full name. Thus a name that the row cut has a full-text home.
-  When the row carries ≈, the line continues with the ≈ sentence (Copy Deck).
+  When the row carries ≈, or is `uniform-prior` and a line prints odds, the line
+  continues with the ≈ sentence (Copy Deck).
   A jewel row with a figure then continues with the jewel clause (Copy Deck). Where the jewel row's EV is `—`, it has no clause, as with ≈.
   A panel with at least one odds figure adds the odds cue (Copy Deck) on a line
   of its own under the context line, so `1 in N` reads as odds per attempt and
@@ -794,7 +795,9 @@ odds are estimated*. ≈ and ◐ share one colour and differ in shape (DESIGN.md
 - **A Raw Base never carries ≈**, because it rests on no modifier pool (FR-4).
 - **≈ sits only beside a figure**. A `uniform-prior` row whose EV cell
   is `—` (pending, broken or uncostable) carries no ≈, and its context line ends at
-  the name. ≈ qualifies a figure, and `—` has none to qualify.
+  the name. ≈ qualifies a figure, and `—` has none to qualify. A line's odds are
+  a figure too: when such a row's panel prints odds (an uncostable recipe keeps
+  its summands), the context line keeps the ≈ sentence for them.
 - AD-10's `absent` value cannot reach a ranked row. A `partial` pool makes the Item
   Class Unrankable, and the appendix prints its reason alone (state 13).
 
@@ -889,7 +892,7 @@ number.
 | 9 | Curation Status `pinned` | Expansion line | `* pinned` **leads** the line, ahead of tier plus short form. **It is a lookup key, not a badge.** The starvation problem names no entries, so this mark is what the player scans open panels for |
 | 10 | Curation Status `pruned` | Inside the expansion, behind `+ N pruned` | Collapsed by default (Interaction 3). When opened: the Combination struck through, `† pruned`, price `—`, and a **second line that carries the prune reason alone**. No age, because a prune is a decision, not a reading of either clock. No trade link |
 | 11 | Odds `measured` | Ranked row | Nothing before the EV. The absence is the statement |
-| 12 | Odds `uniform-prior` | Ranked row + expansion | ≈ before the EV (*Estimated odds*). Its expansion opens with the ≈ context line (Copy Deck). An EV cell of `—` takes no ≈, and its context line ends at the name |
+| 12 | Odds `uniform-prior` | Ranked row + expansion | ≈ before the EV (*Estimated odds*). Its expansion opens with the ≈ context line (Copy Deck). An EV cell of `—` takes no ≈, and its context line ends at the name unless a line prints odds (*Estimated odds*) |
 | 12a | Raw Base odds | Ranked row | **Nothing.** A Raw Base needs no Eligible Pool (FR-4), so no odds value reaches it. Not a gap |
 | 13 | Odds `absent` | Appendix only | The row prints its FR-4 reason and **no mark** |
 | 14 | Unrankable, `pool partial` | Appendix | Reason verbatim, plus its note (Copy Deck) |

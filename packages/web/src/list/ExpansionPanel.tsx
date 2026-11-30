@@ -49,11 +49,11 @@ function craftedLine(combination: CraftedCombination, className: string, activeL
 }
 
 /**
- * The name in the row's rarity colour, then the ≈ sentence when the row carries ≈ (state 12),
+ * The name in the row's rarity colour, then the ≈ sentence when the row carries ≈ or prints estimated odds (state 12),
  * then the jewel clause on a jewel row with a figure (memlog 294), then, on a line of its own, the odds cue when a line prints odds.
  */
 function ContextLine({ row, hasOdds }: { readonly row: DisplayRow | ClassDisplayRow; readonly hasOdds: boolean }): JSX.Element {
-  const isEstimated = hasEstimate(row);
+  const isEstimated = hasEstimate(row) || (row.unit === 'class' && row.provenance === 'uniform-prior' && hasOdds);
   const isJewelFigure = row.unit === 'class' && row.isJewel && row.ev.kind === 'figure';
   return (
     <div data-context-line="" style={{ ...typeStyle('note'), padding: '4px 0 8px', color: colors['text-tertiary'] }}>
