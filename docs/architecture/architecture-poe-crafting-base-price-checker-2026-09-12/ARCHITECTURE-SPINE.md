@@ -6,9 +6,9 @@ altitude: feature
 paradigm: 'functional core / imperative shell with ports-and-adapters at the edges'
 scope: 'Whole system: trade-API sync, price estimation, valuation and ranking, published dataset, web view, and the weights-file contract.'
 status: final
-revision: 52
+revision: 53
 created: '2026-09-12'
-updated: '2026-11-29'
+updated: '2026-11-30'
 binds: []
 sources:
   - docs/stories/archive/spec-tracked-hybrid-mods/SPEC.md
@@ -1182,8 +1182,9 @@ never import each other.
   **The scope of every crafted `EV` is the player's Crafting Item Level `L`, one value per
   ranking (`prd.md` FR-38).** `EV` is an expectation over one crafting act on one item
   population, so every summand of one `(itemClass, recipe, L)` is normalised against the
-  same pool. A crafted entry with `itemLevelMin > L` is not a summand. A raw entry takes no
-  part: its `itemLevelMin` scopes only its price search (AD-16).
+  same pool. `rank` drops every tracked entry with `itemLevelMin > L`, crafted or raw, before
+  any grouping, and the Pick-up Filter evaluator drops it too (`prd.md` FR-38, AD-31). For a
+  raw entry at or below `L`, `itemLevelMin` scopes only its price search (AD-16).
 
   **Probability is a ratio over a pool scoped by item level, and the same scope applies to
   both halves.** With `L` the Crafting Item Level and `cat` the entry's `(categoryId,

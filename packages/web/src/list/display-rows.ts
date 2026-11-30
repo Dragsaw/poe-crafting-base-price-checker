@@ -163,7 +163,7 @@ function craftedDetail(
       if (recipeWord === undefined) {
         throw new Error(`crafted row ${row.classKey} ranks under no active recipe`);
       }
-      return notCountedLine(entryKey, notCountedWords(notCounted, { recipeWord, itemLevel }));
+      return notCountedLine(entryKey, notCountedWords({ recipeWord, itemLevel }));
     }),
   };
 }

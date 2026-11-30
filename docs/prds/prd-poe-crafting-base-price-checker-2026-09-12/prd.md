@@ -1,9 +1,9 @@
 ---
 title: PoE2 Crafting Base Price Checker
 status: final
-revision: 41
+revision: 42
 created: 2026-09-12
-updated: 2026-11-29
+updated: 2026-11-30
 sources:
   - docs/briefs/brief-poe-crafting-base-price-checker-2026-09-12/brief.md
   - docs/briefs/brief-poe-crafting-base-price-checker-2026-09-12/addendum.md
@@ -89,7 +89,7 @@ Downstream readers and workflows use these terms exactly. A synonym introduced a
 - **Chase Combination** — one of the Combinations on an Item Class that contribute most to its EV. The collapsed ranked row shows it, so the player knows what to look for without expanding the row (FR-2).
 - **Tracked List** — the complete curated set of Tracked Entries, held in `data/tracked.json`. It is at once what the tool watches and the tool's entire request budget (AD-12).
 - **Item Level Floor** — the lowest item level at which a Tracked Entry's outcome can roll, declared per entry by the curator from its Accepted Tier (FR-22). A crafted entry counts toward its Item Class's EV only when its floor is at or below the Crafting Item Level (FR-38). A Raw Base's floor scopes its price (FR-3).
-- **Crafting Item Level** — the item level the player crafts at, chosen in the view. It scopes the Eligible Pool of every crafted EV and decides which crafted entries count (FR-38, AD-17).
+- **Crafting Item Level** — the item level the player crafts at, chosen in the view. It scopes the Eligible Pool of every crafted EV and decides which crafted entries count. It is a cap: no Tracked Entry whose Item Level Floor is above it shows anywhere (FR-38, AD-17).
 - **Accepted Tier** — for a modifier, the one tier worth chasing, expressed as the Modifier Reference's band and labelled beside it as a string such as `T1` or `T2` (AD-5, AD-11). The label is display-only: nothing derives it, validates it, joins it to the Weights File, or keys on it (FR-22).
 - **Curation Status** — exactly one of `active`, `pinned` or `pruned` (AD-12). A `pinned` entry is refreshed ahead of the rotation as AD-7 orders it, within the cap AD-7 sets; a `pruned` entry is a tombstone carrying its reason, excluded from sync and from the ranking (AD-7, FR-15).
 - **Refresh Rotation** — the deterministic order in which Chunks refresh the Tracked List over many runs (AD-7, FR-17).
@@ -591,8 +591,8 @@ Each drop the filter names carries exactly one purpose: craft on it, sell it raw
 
 **Consequences (testable):**
 - The bases are the Raw Bases of the Tracked List that are not pruned (FR-15). A jewel kind is the one exception. Jewels never drop white, so the jewel kind itself is the base *(PRD-owned)*.
-- A drop qualifies at or above its Raw Base's own Item Level Floor. The Crafting Item Level does not change which drops qualify. It changes only the EV that decides a drop's purpose, as it changes the ranking (FR-38, FR-1). A jewel kind qualifies at the lowest Item Level Floor among the non-pruned crafted entries of its Item Class *(PRD-owned)*.
-- Two Raw Bases can name one base at different Item Level Floors. A drop belongs to the Raw Base with the highest Item Level Floor that the drop reaches, and only that Raw Base gives the drop its purpose. When that Raw Base gives the drop no purpose, the filter does not name the drop *(PRD-owned)*.
+- A drop qualifies at or above its Raw Base's own Item Level Floor. A Raw Base whose floor is above the Crafting Item Level names no drop. Otherwise the Crafting Item Level changes only the EV that decides a drop's purpose, as it changes the ranking (FR-38, FR-1). A jewel kind qualifies at the lowest Item Level Floor among the non-pruned crafted entries of its Item Class *(PRD-owned)*.
+- Two Raw Bases can name one base at different Item Level Floors. A drop belongs to the Raw Base with the highest Item Level Floor that the drop reaches, among those at or below the Crafting Item Level, and only that Raw Base gives the drop its purpose. When that Raw Base gives the drop no purpose, the filter does not name the drop *(PRD-owned)*.
 - An Item Class is worth crafting when its EV under the current Payout Threshold, Craft Recipe and Crafting Item Level is above zero *(PRD-owned)*. The filter does not apply the Payout Threshold a second time as a cutoff, because the Payout Threshold already shapes EV (FR-1).
 - Crafting on a base forfeits its raw sale. The raw sale is worth its price at or above the Payout Threshold and nothing below it, as FR-3 truncates a Raw Base. Call that raw value(B). For a white Raw Base B of Item Class C *(PRD-owned)*:
   - **craft** when EV(C) > 0 and raw value(B) < EV(C).
@@ -627,9 +627,10 @@ The player chooses the item level he crafts at, and the crafted ranking follows 
 - The player chooses between two levels: 79, the league-start level that the last-but-one map tier gives, and 82, the endgame level *(PRD-owned)*.
 - The Crafting Item Level scopes the Eligible Pool of every crafted EV. A crafted entry counts only when its Item Level Floor is at or below the Crafting Item Level (FR-1, FR-22, AD-17).
 - Changing the level reorders the list without a sync, as the Payout Threshold and the Craft Recipe do (AD-4).
-- A Raw Base is unaffected. Its price stays scoped to its own floor (FR-3).
-- An Item Class with no entry that counts at the chosen level is treated as one with no priced Combination (FR-1).
-- The level does not change which drops the Pick-up Filter names, only the EV behind their purpose (FR-36).
+- The level is a cap: at 79, 79 is the highest item level the player has. A Tracked Entry whose Item Level Floor is above the level, crafted or raw, shows nowhere. It is not ranked, it is in no group after the ranking, it is not in the Unrankable group, and the Pick-up Filter names no drop for it. It returns when the level rises to its floor *(PRD-owned)*.
+- A Raw Base at or below the level keeps its price scoped to its own floor (FR-3). A base tracked at several floors keeps each floor at or below the level.
+- An Item Class with no entry at or below the level shows nowhere. An Item Class with entries at or below the level, none of which counts because the active Craft Recipe cannot reach them, is treated as one with no priced Combination (FR-1, FR-26).
+- The level changes which drops the Pick-up Filter names only through the cap above. Otherwise it changes only the EV behind their purpose (FR-36).
 
 ## 5. Cross-Cutting NFRs
 

@@ -64,12 +64,8 @@ export interface PairFailure {
 
 const UNREACHED: NotCounted = { kind: 'unreached' };
 
-/** An entry's probability at `L`, or why it does not count there; the floor wins over reach (FR-38, FR-26). */
+/** An entry's probability at `L`, or why it does not count there (FR-26). `rank` drops every entry above `L` first (FR-38). */
 function countedProbability(pools: WeightsClassPools, entry: CraftedTrackedEntry, scope: RecipeScope): PairFailure | { readonly p: number } | { readonly notCounted: NotCounted } {
-  // An entry above `L` is skipped before its probability runs, so its slot can never fail the pair (AD-17).
-  if (entry.itemLevelMin > scope.itemLevel) {
-    return { notCounted: { kind: 'floor', itemLevelMin: entry.itemLevelMin } };
-  }
   const probability = combinationProbability(pools, entry, scope);
   if (!probability.ok && probability.reason.kind !== 'empty-contained') {
     return { kind: 'pair-failure', reason: probability.reason.kind === 'augment-exhausted' ? 'augment exhausted' : 'pool empty' };

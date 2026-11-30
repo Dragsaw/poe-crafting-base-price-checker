@@ -106,4 +106,4 @@ export interface Recipe {
 export const ACTIVE: Recipe = { id: RECIPE };
 
 export const purposesOf = (ranking: Partial<Ranking>, tracked: readonly TrackedEntry[] = [B], recipe: Recipe = ACTIVE) =>
-  pickUpPurposes({ ranking: rankingOf(ranking), tracked, recipeId: recipe.id });
+  pickUpPurposes({ ranking: rankingOf(ranking), tracked, recipeId: recipe.id, craftingItemLevel: 82 });

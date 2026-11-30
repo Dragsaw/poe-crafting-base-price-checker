@@ -52,16 +52,16 @@ describe('the purposes in the downloaded file', () => {
   });
 
   it('a base at two floors: the lower floor stops below the higher one, and each floor keeps its own purpose', async () => {
-    // Recurve Bow at 86 sells for 5, above Bows EV, so its white drop is sell raw; at 82 it stays craft.
-    const upper = rawEntry('Recurve Bow', 86, { categoryId: 'weapon.bow', className: 'Bows' });
+    // Recurve Bow at 75 sells for 5, above Bows EV, so its white drop is sell raw; at 82 it stays craft.
+    const lower = rawEntry('Recurve Bow', 75, { categoryId: 'weapon.bow', className: 'Bows' });
     const world = pickUpWorld();
-    const text = await downloadedText({ ...world, tracked: [...world.tracked, upper], dataset: [...world.dataset, priced(upper, 5, hoursBefore(Date.now(), 1))] });
+    const text = await downloadedText({ ...world, tracked: [...world.tracked, lower], dataset: [...world.dataset, priced(lower, 5, hoursBefore(Date.now(), 1))] });
     expect(blocksOf(text)).toEqual(
       [
-        'Recurve Bow: Rarity Normal, ItemLevel >= 82, ItemLevel <= 85 → craft',
-        'Recurve Bow: Rarity Magic, ItemLevel >= 82, ItemLevel <= 85, UnidentifiedItemTier >= 4 → check-rolls',
-        'Recurve Bow: Rarity Normal, ItemLevel >= 86 → sell-raw',
-        'Recurve Bow: Rarity Magic, ItemLevel >= 86, UnidentifiedItemTier >= 4 → check-rolls',
+        'Recurve Bow: Rarity Normal, ItemLevel >= 75, ItemLevel <= 81 → sell-raw',
+        'Recurve Bow: Rarity Magic, ItemLevel >= 75, ItemLevel <= 81, UnidentifiedItemTier >= 4 → check-rolls',
+        'Recurve Bow: Rarity Normal, ItemLevel >= 82 → craft',
+        'Recurve Bow: Rarity Magic, ItemLevel >= 82, UnidentifiedItemTier >= 4 → check-rolls',
         ...SELL_RAW_AMULETS,
       ].toSorted(byCodeUnit),
     );

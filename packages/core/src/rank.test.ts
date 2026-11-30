@@ -152,13 +152,13 @@ describe('rank: the I/O matrix', () => {
   });
 
   it('breaks ties on the whole serialised key, not a bare base type id', () => {
-    const low: TrackedEntry = { kind: 'raw', baseTypeId: 'A', categoryId: 'accessory.amulet', className: 'Amulets', itemLevelMin: 86, status: 'active' };
-    const high: TrackedEntry = { kind: 'raw', baseTypeId: 'A', categoryId: 'accessory.amulet', className: 'Amulets', itemLevelMin: 100, status: 'active' };
+    const low: TrackedEntry = { kind: 'raw', baseTypeId: 'A', categoryId: 'accessory.amulet', className: 'Amulets', itemLevelMin: 8, status: 'active' };
+    const high: TrackedEntry = { kind: 'raw', baseTypeId: 'A', categoryId: 'accessory.amulet', className: 'Amulets', itemLevelMin: 10, status: 'active' };
     const result = ranked({
       tracked: [low, high],
       dataset: [published(low, priced(0.5)), published(high, priced(0.5))],
     });
-    // '["raw","A",100]' < '["raw","A",86]' by code unit.
+    // '["raw","A",10]' < '["raw","A",8]' by code unit.
     expect(keysOf(result.ordering)).toEqual([canonicalKey(high), canonicalKey(low)]);
   });
 

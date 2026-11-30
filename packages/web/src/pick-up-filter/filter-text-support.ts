@@ -82,4 +82,4 @@ const rankingOf = (ordering: Ranking['ordering']): Ranking => ({
 });
 
 export const purposesOf = (ordering: Ranking['ordering'], tracked: readonly TrackedEntry[]): readonly PickUpEntry[] =>
-  pickUpPurposes({ ranking: rankingOf(ordering), tracked, recipeId: RECIPE });
+  pickUpPurposes({ ranking: rankingOf(ordering), tracked, recipeId: RECIPE, craftingItemLevel: 82 });
