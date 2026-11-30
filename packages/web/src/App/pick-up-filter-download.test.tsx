@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { filterLead } from '../pick-up-filter/filter-copy';
 import { GENERATED_FILE_NAME } from '../pick-up-filter/filter-name';
@@ -91,6 +91,24 @@ describe('the download', () => {
     expect(filterModal()).toBeNull();
     expect(frame().outerHTML).toBe(page);
     expect(fetches).not.toHaveBeenCalled();
+  });
+
+  // VG-2: jsdom has no save picker, so a feature-detected picker branch would pass every other test (AD-15, AD-31).
+  it('saves through the Blob download and never calls a save picker the browser offers', async () => {
+    const picker = vi.fn();
+    vi.stubGlobal('showSaveFilePicker', picker);
+    onTestFinished(() => {
+      vi.unstubAllGlobals();
+    });
+    const capture = captureDownloads();
+    await ready();
+    openFilterModal();
+    enterName('My');
+    clickOn(downloadAction());
+    expect(capture.downloads).toHaveLength(1);
+    expect(capture.downloads[0]?.download).toBe(GENERATED_FILE_NAME);
+    await flush();
+    expect(picker).not.toHaveBeenCalled();
   });
 
   it('AC: a threshold change after a download marks nothing out of date, and the next download uses the new ranking', async () => {
