@@ -130,12 +130,12 @@ export const headerControls = {
 } as const;
 
 /** The px widths DESIGN.md `expansion-line.grid` writes inline rather than as `{spacing.*}`. */
-export const expansionLineWidths = { price: '90px', link: '24px', paddingRight: '16px' } as const;
+export const expansionLineWidths = { price: '90px', odds: '80px', link: '24px', paddingRight: '16px' } as const;
 
-/** DESIGN.md `expansion-line`: combination 1fr · price · trust · link, one line high. */
+/** DESIGN.md `expansion-line`: combination 1fr · price · odds · trust · link, one line high. */
 export const expansionLineGrid = {
   display: 'grid',
-  gridTemplateColumns: `1fr ${expansionLineWidths.price} ${spacing['expansion-trust-cell']} ${expansionLineWidths.link}`,
+  gridTemplateColumns: `1fr ${expansionLineWidths.price} ${expansionLineWidths.odds} ${spacing['expansion-trust-cell']} ${expansionLineWidths.link}`,
   columnGap: spacing['col-gap'],
   alignItems: 'center',
   paddingRight: expansionLineWidths.paddingRight,

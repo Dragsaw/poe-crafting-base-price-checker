@@ -14,7 +14,7 @@ import {
   type PrunedCombination,
 } from './display-rows';
 import { ExpansionLine, NotCountedLine, PrunedLine, type LineView } from './expansion/ExpansionLine';
-import { ESTIMATED_ODDS_CONTEXT, FEWER_LINES_COPY, JEWEL_CONTEXT, moreLinesCopy, notCountedCopy, prunedCopy } from './format';
+import { ESTIMATED_ODDS_CONTEXT, FEWER_LINES_COPY, JEWEL_CONTEXT, moreLinesCopy, notCountedCopy, ODDS_CUE, prunedCopy } from './format';
 import { NAME_COLORS } from './RankedRow';
 import { tradeSearchHref } from './trade-link';
 import { JOINER } from '../shared/text';
@@ -28,6 +28,7 @@ function rawLine(row: DisplayRow, activeLeague: string): LineView {
     price: row.price,
     trust: row.trust,
     isBelowThreshold: false,
+    odds: undefined,
     tradeHref: tradeSearchHref({ ...row.entry, status: row.status }, activeLeague),
     tradeLabel: `Open the trade search for ${row.label}`,
   };
@@ -41,17 +42,18 @@ function craftedLine(combination: CraftedCombination, className: string, activeL
     price: combination.price,
     trust: combination.trust,
     isBelowThreshold: combination.isBelowThreshold,
+    odds: combination.odds,
     tradeHref: tradeSearchHref({ ...combination.entry, status: combination.status }, activeLeague),
     tradeLabel: `Open the trade search for ${combinationString(combination.text)} on ${className}`,
   };
 }
 
 /**
- * The name in the row's rarity colour, then the ≈ sentence when the row carries ≈ (state 12),
- * then the jewel clause on a jewel row with a figure (memlog 294).
+ * The name in the row's rarity colour, then the ≈ sentence when the row carries ≈ or prints estimated odds (state 12),
+ * then the jewel clause on a jewel row with a figure (memlog 294), then, on a line of its own, the odds cue when a line prints odds.
  */
-function ContextLine({ row }: { readonly row: DisplayRow | ClassDisplayRow }): JSX.Element {
-  const isEstimated = hasEstimate(row);
+function ContextLine({ row, hasOdds }: { readonly row: DisplayRow | ClassDisplayRow; readonly hasOdds: boolean }): JSX.Element {
+  const isEstimated = hasEstimate(row) || (row.unit === 'class' && row.provenance === 'uniform-prior' && hasOdds);
   const isJewelFigure = row.unit === 'class' && row.isJewel && row.ev.kind === 'figure';
   return (
     <div data-context-line="" style={{ ...typeStyle('note'), padding: '4px 0 8px', color: colors['text-tertiary'] }}>
@@ -71,6 +73,11 @@ function ContextLine({ row }: { readonly row: DisplayRow | ClassDisplayRow }): J
         <span data-context-jewel="">
           {JOINER}
           {JEWEL_CONTEXT}
+        </span>
+      ) : undefined}
+      {hasOdds ? (
+        <span data-context-odds="" style={{ display: 'block' }}>
+          {ODDS_CUE}
         </span>
       ) : undefined}
     </div>
@@ -138,7 +145,7 @@ function ExpansionPanel({
         cursor: 'default',
       }}
     >
-      <ContextLine row={row} />
+      <ContextLine row={row} hasOdds={lines.some((line) => line.odds !== undefined)} />
       {visible.map((line) => (
         <ExpansionLine key={line.key} line={line} />
       ))}

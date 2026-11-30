@@ -1,7 +1,7 @@
 ---
 title: PoE2 Crafting Base Price Checker — Experience
 status: final
-revision: 41
+revision: 42
 created: 2026-09-13
 updated: 2026-11-30
 sources:
@@ -58,7 +58,7 @@ document records only the behavioural deltas. DESIGN.md records the visual ones.
 | `SegmentedControl` animates its indicator | `{components.recipe-toggle}` and `{components.level-toggle}` are segmented controls. Their indicator moves instantly or by a fast linear step. |
 | `NumberInput` fires `onChange` on every keystroke | Kept, because FR-6 needs it. Re-ranking is debounced (Interaction 1). |
 | `Slider` shows a floating value label while dragged | Off. The typed figure beside the slider shows the value. Snapping: Interaction 1. |
-| `Tooltip` may wrap any element | Three kinds only (Interaction 8). A tooltip never holds a control. |
+| `Tooltip` may wrap any element | Four kinds only (Interaction 8). A tooltip never holds a control. |
 | `Skeleton` animated shimmer | Flat bars, no shimmer, no animation (state 22). |
 | `Modal` fades and scales in, and closes on Esc, an overlay click or × | Used once, for `{components.filter-modal}`. It opens and closes **instantly**, with no transition. |
 | Focus ring and keyboard traversal | Out of scope (Accessibility Floor). |
@@ -154,31 +154,43 @@ coverage fraction with its denominator is one click down, in the sync report.
   trust mark or nothing (Epistemics, *Price trust*). A negative EV is dimmed and
   still printed as a real figure (state 21). For a missing figure, see
   Epistemics, *Missing figures*.
-- **Best combinations, crafted.** The Combinations that contribute most to EV
-  under the active threshold, recipe and Crafting Item Level. Each prints as tier plus short form, one
+- **Best combinations, crafted.** The most expensive Combinations that count
+  toward EV under the active threshold, recipe and Crafting Item Level, in the
+  order of the expansion's priced lines (FR-2). Each prints as tier plus short form, one
   per cell, in three cells or two (Responsive & Platform). Fewer qualifying
   Combinations leave cells empty. None leaves every cell empty (state 21).
 - **Raw Base rows.** The sell-as-is line replaces the chase cells. The EV is the
   base's own asking price, and the row never carries ≈.
 - **The row** is one click target, with no per-row controls and no hidden actions
   (Interaction 2). Hover shows only a mark's reason and a cut chase cell's text
-  (Interaction 8).
+  (Interaction 8). The expansion adds one hover, on a line's odds.
 
 ### The expansion
 
 - **Context line.** Every panel opens with a context line that leads with the
   row's full name. Thus a name that the row cut has a full-text home.
-  When the row carries ≈, the line continues with the ≈ sentence (Copy Deck).
+  When the row carries ≈, or is `uniform-prior` and a line prints odds, the line
+  continues with the ≈ sentence (Copy Deck).
   A jewel row with a figure then continues with the jewel clause (Copy Deck). Where the jewel row's EV is `—`, it has no clause, as with ≈.
+  A panel with at least one odds figure adds the odds cue (Copy Deck) on a line
+  of its own under the context line, so `1 in N` reads as odds per attempt and
+  never as a count or a price. Beside the ≈ sentence the cue would not fit one
+  line at `{spacing.content-min}`. A panel with no odds figure, a Raw Base's
+  included, has no cue.
 There is no title and no sub-line, because the sticky header always shows the
   threshold, the recipe and the Crafting Item Level that the figures depend on.
 - **Lines.** One line per Combination. The line holds the
   Combination (tier plus short form, led by `* pinned` when pinned), the price in
-  Divine or `—`, the trust cell, then the trade link (Interaction 6). An age
+  Divine or `—`, the odds cell, the trust cell, then the trade link (Interaction 6).
+  The odds cell holds `1 in N` on a line that counts toward EV (FR-8), and is
+  empty on every other line: below threshold, pending, broken, pruned, not
+  counted and a Raw Base's line. Hovering the odds opens
+  `{components.odds-tooltip}` (Interaction 8). An age
   prints only when there is a problem, inside the reason. Only a pruned line takes
   a second line, for its prune reason. Line treatments: states 1–10, 20 and 49.
-- **Line order**. Priced lines come first, by their contribution to
-  EV, largest first. Then come below-threshold lines, then pending, then broken.
+- **Line order**. Priced lines come first, by price, highest first (FR-2). A
+  price tie breaks by contribution to EV, then by the entry's canonical key. Then
+  come below-threshold lines in the same order, then pending, then broken.
   Pruned lines come next, behind `+ N pruned` (Interaction 3). Not-counted lines
   come last, behind `+ N not counted` (Interaction 3a). A not-counted line is an
   entry that the active recipe cannot reach at the Crafting Item Level (FR-26).
@@ -473,6 +485,9 @@ Braces in this document always mean a DESIGN.md token, never a placeholder.
 | Mark tooltip | `<word> · <reason>`, e.g. `rough · 74% of this EV rests on unreliable prices` |
 | Chase cell, cut | the cell's full Combination text on hover; no other string |
 | Expansion context line | `<name>`, e.g. `Body Armours (Str/Dex/Int)`. With ≈ it continues: `<name> · ≈ Some roll odds are estimated: no published weight for one mod tier. All prices below come from real listings.` A jewel row with a figure ends with ` · No Craft Cost: jewels craft with basic orbs.`, after the ≈ sentence when both apply |
+| Expansion line, odds | `1 in N`. N is one over the line's odds per attempt, at two significant figures: `1 in 2.5`, `1 in 48`, `1 in 4,200`, `1 in 11,000`, `1 in 990,000`. From a million up it prints in millions at two significant figures: `1 in 1.2M`, `1 in 34M`. A trailing `.0` drops: `1 in 1`, `1 in 2M` |
+| Expansion context line, odds cue | `1 in N: odds per attempt · hover one for its share of the payout`, on its own line under the context line |
+| Odds tooltip | `<share> of the payout before Craft Cost · 1 in N · adds <contribution> div per attempt`, e.g. `23% of the payout before Craft Cost · 1 in 2,600 · adds 0.13 div per attempt`. The share is the line's contribution over the row's payout before Craft Cost, in whole percent; under half a percent it reads `< 1%`. The contribution prints as Money does, so a tiny one reads `< 0.01` |
 | Expansion line, below threshold | `below threshold` |
 | Expansion line, not counted (state 49) | Not reachable under the active recipe at the level: `<recipe> orbs can't roll this at ilvl <level>` |
 | Curation marks | `* pinned` · `† pruned` |
@@ -592,6 +607,7 @@ that this table names. DESIGN.md, Components, owns its look under the same name.
 | `{components.trust-mark}` | Ranked rows and expansion lines | Epistemics, *Price trust* |
 | `{components.estimate-mark}` | Before a crafted row's EV | Epistemics, *Estimated odds* |
 | `{components.mark-tooltip}` | Hover on a row's trust mark | Interaction 8; Copy Deck |
+| `{components.odds-tooltip}` | Hover on an expansion line's odds | Interaction 8; Copy Deck |
 | `{components.chase-cell}` | Crafted rows | Information Architecture, *The ranked list*; Responsive & Platform; Interaction 8 |
 | `{components.expansion-panel}` | Below an open row | Information Architecture, *The expansion*; Interactions 2, 3a and 7; states 39 and 48 |
 | `{components.expansion-line}` | Inside the expansion | Information Architecture, *The expansion*; states 1–10, 20 and 49 |
@@ -771,14 +787,18 @@ odds are estimated*. ≈ and ◐ share one colour and differ in shape (DESIGN.md
   still states a true fact. ≈ has no tooltip of its own. The EV tooltip and the
   footer legend explain it.
 - **Stated once inside the expansion**, as the context line at the top of the
-  panel. It is never repeated per line. Every line in one panel shares the pair's
-  odds, so a per-line cue would repeat one fact and discriminate nothing.
+  panel. It is never repeated per line, and never beside a line's `1 in N` or in
+  `{components.odds-tooltip}`. Every line in one panel shares the pair's odds
+  basis, so the ≈ sentence covers every odds figure printed under it, and a
+  per-line cue would repeat one fact and discriminate nothing.
 - **≈ does not mean the pool is invented.** It states that something in the set is
   estimated. The cue, the context line and the tooltip must not say more.
 - **A Raw Base never carries ≈**, because it rests on no modifier pool (FR-4).
 - **≈ sits only beside a figure**. A `uniform-prior` row whose EV cell
   is `—` (pending, broken or uncostable) carries no ≈, and its context line ends at
-  the name. ≈ qualifies a figure, and `—` has none to qualify.
+  the name. ≈ qualifies a figure, and `—` has none to qualify. A line's odds are
+  a figure too: when such a row's panel prints odds (an uncostable recipe keeps
+  its summands), the context line keeps the ≈ sentence for them.
 - AD-10's `absent` value cannot reach a ranked row. A `partial` pool makes the Item
   Class Unrankable, and the appendix prints its reason alone (state 13).
 
@@ -873,7 +893,7 @@ number.
 | 9 | Curation Status `pinned` | Expansion line | `* pinned` **leads** the line, ahead of tier plus short form. **It is a lookup key, not a badge.** The starvation problem names no entries, so this mark is what the player scans open panels for |
 | 10 | Curation Status `pruned` | Inside the expansion, behind `+ N pruned` | Collapsed by default (Interaction 3). When opened: the Combination struck through, `† pruned`, price `—`, and a **second line that carries the prune reason alone**. No age, because a prune is a decision, not a reading of either clock. No trade link |
 | 11 | Odds `measured` | Ranked row | Nothing before the EV. The absence is the statement |
-| 12 | Odds `uniform-prior` | Ranked row + expansion | ≈ before the EV (*Estimated odds*). Its expansion opens with the ≈ context line (Copy Deck). An EV cell of `—` takes no ≈, and its context line ends at the name |
+| 12 | Odds `uniform-prior` | Ranked row + expansion | ≈ before the EV (*Estimated odds*). Its expansion opens with the ≈ context line (Copy Deck). An EV cell of `—` takes no ≈, and its context line ends at the name unless a line prints odds (*Estimated odds*) |
 | 12a | Raw Base odds | Ranked row | **Nothing.** A Raw Base needs no Eligible Pool (FR-4), so no odds value reaches it. Not a gap |
 | 13 | Odds `absent` | Appendix only | The row prints its FR-4 reason and **no mark** |
 | 14 | Unrankable, `pool partial` | Appendix | Reason verbatim, plus its note (Copy Deck) |
@@ -1019,13 +1039,16 @@ Click again to close.
    at the foot of an open panel's top 8 lines shows the rest. `− show fewer` hides
    them again. It is local to that panel and resets when the panel closes.
 
-8. **Read an explanation on hover**. There are three kinds, and
+8. **Read an explanation on hover**. There are four kinds, and
    nothing else on the page has a tooltip:
    - a ranked row's trust mark opens `{components.mark-tooltip}`, with its word and
      reason
    - `EV (Divine)` opens `{components.ev-tooltip}`
    - a chase cell that its width cut shows its full text, in the shared tooltip
      look
+   - an expansion line's odds open `{components.odds-tooltip}`, with the line's
+     share of the payout before Craft Cost, its odds and the divine it adds per
+     attempt. Only a line that prints odds has it
 
    Pointer leave closes them. A tooltip explains. It never holds a control.
 
@@ -1084,6 +1107,7 @@ the tones.
 | `{components.trust-mark}` on a row | Help cursor. Opens `{components.mark-tooltip}` | — |
 | `EV (Divine)` | Opens `{components.ev-tooltip}` | — |
 | `{components.chase-cell}`, cut | Shows its full text in the shared tooltip look. The cursor stays the row's | — |
+| The odds on `{components.expansion-line}` | Help cursor. Opens `{components.odds-tooltip}` | — |
 | `{components.sync-button}` | Outline and cursor pointer | While the panel is open, the button shows its open state |
 | `{components.filter-button}` | Outline and cursor pointer | The modal covers it while open |
 | `{components.filter-modal}` download action | Cursor pointer, while enabled | Disabled under states 44 and 45 |
@@ -1127,7 +1151,7 @@ shortcuts, access keys, right-click menus and touch gestures. Input is mouse-onl
 
 - Sorting by column.
 - Hover-revealed row actions.
-- Tooltips other than Interaction 8's three kinds, any tooltip that holds a
+- Tooltips other than Interaction 8's four kinds, any tooltip that holds a
   control, and any tooltip that stands in for cut text other than a chase cell's.
 - Modals, drawers, overlays and dropdown panels, except `{components.filter-modal}`.
 - Auto-refresh or polling that changes the list under the player's eyes.
@@ -1283,8 +1307,9 @@ is already under their hand in the header.
    full. Then it says in plain words that some roll odds are estimated and that
    every price below comes from real listings. The threshold, recipe and item level that
    the figures depend on are in the sticky header above.
-4. They read its top 8 lines. First come the priced Combinations, by what each adds
-   to the EV. They are quiet where the price is current, and one reads
+4. They read its top 8 lines. First come the priced Combinations, most expensive
+   first, each with its odds per attempt. Hovering one line's odds shows how much
+   of the payout it carries. They are quiet where the price is current, and one reads
    `◐ rough · priced 5 days ago`. Then a dimmed line reads `below threshold`. It
    shows what the ranking deliberately leaves out, as well as what the ranking
    uses. Then lines read `○ pending · tried 4 hours ago · no listings` and
@@ -1443,7 +1468,7 @@ download again.
 - **Component coverage.** Every component in DESIGN.md's token sheet has a row in
   the Component Patterns index under the same name: header-bar, recipe-toggle,
   level-toggle, threshold-control, filter-button, filter-modal, sync-button, sync-report-panel, list-statement, column-header,
-  ev-tooltip, ranked-row, trust-mark, estimate-mark, mark-tooltip, chase-cell,
+  ev-tooltip, ranked-row, trust-mark, estimate-mark, mark-tooltip, odds-tooltip, chase-cell,
   expansion-panel, expansion-line, show-more, trade-link, unrankable-appendix,
   footer-legend and failure-screen.
 - **Token references.** Every brace reference in this document resolves to a token

@@ -39,6 +39,7 @@ function combination(index: number): CraftedCombination {
     price: 1,
     trust: CURRENT,
     isBelowThreshold: false,
+    odds: undefined,
     entry: undefined,
   };
 }

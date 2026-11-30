@@ -47,6 +47,9 @@ afterEach(() => {
   localStorage.clear();
 });
 
+/** N of a `1 in N` cell below a million. */
+const oddsOf = (text: string | undefined): number => Number(text?.replace(/^1 in /, '').replaceAll(',', ''));
+
 describe('the chase cells', () => {
   it('prints the first three summands as three equal cells, tier plus short form, in the dim mod colour', async () => {
     serveWorld(ringsWorld());
@@ -198,15 +201,19 @@ describe('the chase cells', () => {
     const notes = (): string[] => panelRows().map((row) => panelCell(row, 'trust'));
     expect(notes()).toEqual(['', '', '', '', '']);
     click(option('perfect'));
-    // Life is mostly out of reach under perfect: its P is small, so it sorts last of the summands.
-    expect(chaseTexts(rowNamed('Rings'))).toEqual(['T1 Atk Dmg · T1 Cold Res', 'T1 Mana · T1 Cold Res', 'T1 ES · T1 Cold Res']);
+    // Life is mostly out of reach under perfect, but price orders the summands (FR-2): it stays third, its odds longer.
+    expect(chaseTexts(rowNamed('Rings'))).toEqual(['T1 Atk Dmg · T1 Cold Res', 'T1 Mana · T1 Cold Res', 'T1 Life · T1 Cold Res']);
     expect(panelRows().map((row) => panelCell(row, 'combination'))).toEqual([
       '* pinned T1 Atk Dmg · T1 Cold Res',
       'T1 Mana · T1 Cold Res',
+      'T1 Life · T1 Cold Res',
       'T1 ES · T1 Cold Res',
       'T1 Rarity · T1 Cold Res',
-      'T1 Life · T1 Cold Res',
     ]);
+    const [lifeOdds, esOdds] = panelRows()
+      .slice(2, 4)
+      .map((row) => panelCell(row, 'odds'));
+    expect(oddsOf(lifeOdds)).toBeGreaterThan(oddsOf(esOdds));
     click(option('greater'));
     const field = frame().querySelector<HTMLInputElement>('[data-payout-threshold] input');
     if (field === null) {
@@ -226,6 +233,6 @@ describe('the chase cells', () => {
     const row = rowNamed('Rings');
     expect(row.querySelector('[data-cell="ev"]')?.textContent).toBe(MISSING_FIGURE);
     expect(row.querySelector<HTMLElement>('[data-row-mark]')?.dataset['rowMark']).toBe('pending');
-    expect(chaseTexts(row)).toEqual(['T1 Atk Dmg · T1 Cold Res', 'T1 Mana · T1 Cold Res', 'T1 ES · T1 Cold Res']);
+    expect(chaseTexts(row)).toEqual(['T1 Atk Dmg · T1 Cold Res', 'T1 Mana · T1 Cold Res', 'T1 Life · T1 Cold Res']);
   });
 });
