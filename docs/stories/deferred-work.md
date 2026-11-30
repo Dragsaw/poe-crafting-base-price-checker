@@ -49,10 +49,6 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
 
 ## Deferred from: plan-deferred-guard-against-crlf-in-edited-files (2026-11-30)
 
-- source_spec: `docs/stories/plan-deferred-guard-against-crlf-in-edited-files.md`
-  summary: Extend the lint-on-edit crlf check to edited files outside the .ts/.tsx/.css selection (Markdown, JSON, YAML, JS), without changing which files lint and depcruise see.
-  evidence: The crlf check in tools/lint-on-edit/lint-on-edit.ts runs on the files the hook already selects (LINTED_FILE: .ts, .tsx, .css). Serena replace_content writes CRLF on Windows to any file type despite .gitattributes eol=lf (BH10 of docs/stories/archive/spec-retro-4-2-state-23-verdict-and-recipeless-order.md). Done when the crlf check gets its own file selection that covers every text file .gitattributes normalises to LF, lint and depcruise keep their selection, and a unit test covers a non-TypeScript file with a carriage return.
-
 ## Deferred from: plan-deferred-keep-league-eyebrow-whole-at-1063px (2026-11-30)
 
 - source_spec: `docs/stories/plan-deferred-keep-league-eyebrow-whole-at-1063px.md`

@@ -27,6 +27,9 @@ const FILES: Readonly<Record<string, string>> = {
   'tools/crlf.ts': 'export const crlf = 1;\r\n',
   'tools/lint-bad.ts': 'export const isOne = (value: number): boolean => value == 1;\n',
   'tools/notes.md': '# notes\n',
+  'tools/crlf-notes.md': '# notes\r\n',
+  '.gitignore': 'ignored.md\n',
+  'tools/ignored.md': '# local\r\n',
   'packages/a/a.ts': "import { b } from '../b/b.ts';\n\nexport const a = b;\n",
   'packages/b/b.ts': 'export const b = 1;\n',
 };
@@ -38,6 +41,9 @@ function createLayout(): string {
     writeFileSync(path.join(directory, name), text);
   }
   symlinkSync(REPO_NODE_MODULES, path.join(directory, 'node_modules'), 'junction');
+  // The crlf check asks git which files are ignored.
+  // eslint-disable-next-line sonarjs/no-os-command-from-path -- boundary: the hook under test resolves git through PATH the same way
+  spawnSync('git', ['init', '--quiet'], { cwd: directory, stdio: 'ignore' });
   return directory;
 }
 
@@ -78,7 +84,7 @@ describe('lint-on-edit, end to end', () => {
     expect(edit('tools/clean.ts')).toEqual({ status: 0, stderr: '', stdout: '' });
   }, SLOW_MS);
 
-  it('does not run on a non-TypeScript file or a missing file', () => {
+  it('stays silent for a clean non-TypeScript file or a missing file', () => {
     for (const run of [edit, write, serena]) {
       expect(run('tools/notes.md')).toEqual({ status: 0, stderr: '', stdout: '' });
       expect(run('tools/deleted.ts')).toEqual({ status: 0, stderr: '', stdout: '' });
@@ -106,5 +112,16 @@ describe('lint-on-edit, end to end', () => {
     expect(status).toBe(2);
     expect(stderr).toContain('== crlf ==\ntools/crlf.ts: holds a carriage return.');
     expect(stderr).not.toContain('== lint ==');
+  }, SLOW_MS);
+
+  it('reports a carriage return in an edited Markdown file under crlf only, and exits 2', () => {
+    const { status, stderr } = serena('tools/crlf-notes.md');
+    expect(status).toBe(2);
+    expect(stderr).toContain('== crlf ==\ntools/crlf-notes.md: holds a carriage return.');
+    expect(stderr).not.toContain('== lint ==');
+  }, SLOW_MS);
+
+  it('stays silent for a carriage return in a gitignored file, which git never normalises', () => {
+    expect(edit('tools/ignored.md')).toEqual({ status: 0, stderr: '', stdout: '' });
   }, SLOW_MS);
 });
