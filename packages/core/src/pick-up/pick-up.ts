@@ -3,6 +3,7 @@ import type { RawTrackedEntry, TrackedEntry } from '@poe/contracts';
 
 import { isJewelCategory } from '../craft-cost.ts';
 import { classKeyOf } from '../crafted-classes.ts';
+import { isUnderRecipe } from '../rank-order.ts';
 import type { Ranking } from '../rank.ts';
 
 export type PickUpPurpose = 'craft' | 'sell-raw' | 'check-rolls';
@@ -46,7 +47,7 @@ const RARITY_ORDER = { normal: 0, magic: 1 } as const;
 function classValuesOf(ranking: Ranking, recipeId: string | undefined): Map<string, ClassValue> {
   const byClass = new Map<string, ClassValue>();
   for (const row of ranking.ordering) {
-    if (row.kind !== 'crafted' || row.recipeId !== recipeId || row.ev === null) {
+    if (row.kind !== 'crafted' || !isUnderRecipe(row, recipeId) || row.ev === null) {
       continue;
     }
     const { classKey, categoryId, className, itemLevelMin } = row;

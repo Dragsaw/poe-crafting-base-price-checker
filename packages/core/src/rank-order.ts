@@ -30,3 +30,7 @@ export function compareOrdering(left: RankedRow, right: RankedRow): number {
   const rightFigure = rightEvent ?? (right.kind === 'crafted' ? right.grossPayout : 0);
   return leftFigure === rightFigure ? compareRankedRows(left, right) : rightFigure - leftFigure;
 }
+
+/** The one active-recipe narrowing, so the Pick-up Filter and the ranked list judge a recipe's rows alike (FR-35). */
+export const isUnderRecipe = (row: RankedRow, recipeId: string | undefined): boolean =>
+  row.kind === 'raw' || row.recipeId === recipeId;

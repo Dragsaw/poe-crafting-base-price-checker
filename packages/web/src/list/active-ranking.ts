@@ -1,4 +1,4 @@
-import type { Ranking } from '@poe/core';
+import { isUnderRecipe, type Ranking } from '@poe/core';
 
 /** The active Craft Recipe as the list needs it: its id and the one word the control prints. */
 export interface ListRecipe {
@@ -19,12 +19,12 @@ export interface ActiveRanking extends Ranking {
 /** Keeps Unrankable classes that hold under every recipe plus the active recipe's (state 36). */
 export function forRecipe(ranking: Ranking, recipe: ListRecipe | undefined): ActiveRanking {
   const id = recipe?.id;
-  const ordering = ranking.ordering.filter((row) => row.kind === 'raw' || row.recipeId === id);
+  const ordering = ranking.ordering.filter((row) => isUnderRecipe(row, id));
   const isUncostable = id !== undefined && ranking.uncostableRecipes.some((item) => item.recipeId === id);
   return {
     ...ranking,
     ordering,
-    unpricedCrafted: ranking.unpricedCrafted.filter((row) => row.recipeId === id),
+    unpricedCrafted: ranking.unpricedCrafted.filter((row) => isUnderRecipe(row, id)),
     unrankable: ranking.unrankable.filter((item) => item.recipeId === undefined || item.recipeId === id),
     recipe,
     uncostable: isUncostable,
