@@ -46,8 +46,7 @@ cost, not through the odds.**
   of useful first draws rises, the augment is bought more often, and the cost per attempt rises.
 
 No source read in this run states which rule the game uses (§4). One in-game test can tell them
-apart for about 1.5 div of Perfect Orbs of Transmutation, and it also settles the floor reading
-of the recheck's §4 (§4).
+apart for about 0.73 div of Perfect Orbs of Transmutation (§4).
 
 ## Questions
 
@@ -169,7 +168,8 @@ order carries `T_P/(T_P+T_S)` of a line's probability under the joint draw (29% 
 
 ## 4. Signals that can tell the two rules apart
 
-**No source read in this run states the rule.**
+**No source read in this run states the rule.** `docs/domain/game-mechanics.md` lists it as GM-2,
+an unconfirmed assumption.
 
 - poe2db's orb pages say only "Upgrades a Normal item to a Magic item with 1 modifier"
   (https://poe2db.tw/us/Orb_of_Transmutation) and "Augments a Magic item with a new random
@@ -204,32 +204,34 @@ not a game source.
 transmutes that give a prefix is `T_P/(T_P+T_S)`; under the 50/50 rule it is 50%. The test needs
 the most skewed pool that a cheap orb reaches. The regular transmutation has no floor, and its
 pools are close to even (Spears 40%, Wands 36%, Bows 46% at level 82), so it separates the rules
-poorly. The perfect transmutation on Spears is the most skewed, but `T_S` depends on the floor
-reading that the recheck's §4 leaves open. Spears' joint prefix share at perfect 82 is 17.8%
-with the top tier of a below-floor modifier kept (core today), 30.3% if such modifiers are
-dropped, and 8.0% if all their tiers roll. Under the 50/50 rule it is 50% in every reading.
+poorly. The perfect transmutation on Spears is the most skewed. Its `T_S` depends on the floor
+reading, which the owner has confirmed as core's (GM-8 in `docs/domain/game-mechanics.md`): the
+top tier of a below-floor modifier still rolls. Spears' joint prefix share at perfect 82 is then
+17.8%. Under the 50/50 rule it is 50%.
 
-- Use 80 Perfect Orbs of Transmutation on 80 normal Spears of item level 82 or more (no Spears
-  tier is above level 82). Cost: 80 × 0.0182 = about 1.5 div, plus the bases.
-- Record each result's modifier, not only its slot ("Advanced Mods" view).
-- Read 32 or more prefixes as the 50/50 rule, and 31 or fewer as the joint draw. In the worst
-  floor reading (30.3%) the chance of a wrong call is 4.1% if the joint draw is true; in core's
-  reading it is below 0.001%. If the 50/50 rule is true, it is 2.8% (binomial).
-- The suffixes also settle the floor reading. If no below-floor suffix appears (for example Life
-  gained per Enemy Hit, or Light Radius and Accuracy), the game drops such modifiers. If they
-  appear only at their top tier, core's reading holds. If their lower tiers appear, every tier
-  rolls.
+- Use 40 Perfect Orbs of Transmutation on 40 normal Spears of item level 82 or more (no Spears
+  tier is above level 82). Cost: 40 × 0.0182 = about 0.73 div, plus the bases.
+- Count the results that are prefixes ("Advanced Mods" view). The joint draw expects about 7;
+  the 50/50 rule expects 20.
+- Read 13 or more prefixes as the 50/50 rule, and 12 or fewer as the joint draw. The chance of a
+  wrong call is 1.8% if the joint draw is true and 0.8% if the 50/50 rule is true (binomial).
+
+A larger run also holds if GM-8 were wrong. If such modifiers were dropped, the joint share would be
+30.3%; if all their tiers rolled, 8.0%. With 80 transmutes (about 1.5 div) and a cut at 32
+prefixes, the chance of a wrong call stays at or below 4.1% in every reading. Recording each
+result's modifier also checks GM-8: a below-floor suffix such as Life gained per Enemy Hit, or
+Light Radius and Accuracy, should appear, and only at its top tier.
 
 A prefix share far from every predicted figure would mean that the Spears pool in
-`data/weights.json` is wrong. Wands are a weaker test (19-35% against 50% across the floor
-readings).
+`data/weights.json` is wrong. Wands are a weaker test (29% against 50%).
 
 ## What this does not change
 
 - No code, no ledger entry, no PRD or spine edit. AD-17 stays the rule of record. If the owner
-  runs the test and the 50/50 rule wins, the change is an AD-17 revision and a change to
-  `combinationSplit` and `usefulShareOf`.
-- The augment rule (it fills the open slot) is owner-confirmed and is the same in both rules.
+  runs the test and the 50/50 rule wins, GM-2 changes, and so do AD-17, `combinationSplit` and
+  `usefulShareOf`.
+- The augment rule (GM-3) and the stop after the transmute (GM-4) are owner-confirmed and are the
+  same in both rules.
 
 ## Prior documents
 
