@@ -38,10 +38,6 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
 
 ## Deferred from: spec-7-4 (2026-11-15)
 
-- source_spec: `docs/stories/spec-7-4-the-item-level-toggle.md`
-  summary: Keep the league eyebrow whole at the 1063px target: let the threshold slider shrink from 75px to a 24px floor after the title cuts, as DESIGN.md rev 25 orders.
-  evidence: DESIGN.md rev 25 `header-bar.layout`, `threshold-control.slider` and *The header's width budget* order the give-way: the title cuts with an ellipsis, then the slider shrinks only as far as the full eyebrow needs, down to 24px, then the eyebrow cuts. EXPERIENCE.md rev 37 *What may be cut* keeps the eyebrow whole at the target and wider. Today the brand block yields alone (`minWidth: 0` in `packages/web/src/frame/HeaderBar.tsx`), the slider is fixed at 75px, and the reserved slot widths (`HEADER_SLOT_WIDTHS`, 951px with the gaps) leave the brand block 64px at the target, so `Forbidden Rites` (111px) cuts. `App/header-bar.test.tsx` asserts that overrun ("title room above 0 and below the title width"). Done when: the slider track has a 24px minimum width and shrinks before the eyebrow cuts; the brand block never narrows below the full eyebrow while the slider is above its floor; at the 1063px frame the eyebrow `Forbidden Rites` prints whole (slider about 28px); at the 1000px content-min frame the slider is at 24px and the eyebrow cuts with an ellipsis; a test checks both frames (the reserved-width budget in `header-bar.test.tsx`, plus an agent-browser measurement in Inter at both frames, recorded in the spec).
-
 ## Deferred from: spec-epic-7-retro-item-2 (2026-11-15)
 
 
@@ -56,6 +52,12 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
 - source_spec: `docs/stories/plan-deferred-guard-against-crlf-in-edited-files.md`
   summary: Extend the lint-on-edit crlf check to edited files outside the .ts/.tsx/.css selection (Markdown, JSON, YAML, JS), without changing which files lint and depcruise see.
   evidence: The crlf check in tools/lint-on-edit/lint-on-edit.ts runs on the files the hook already selects (LINTED_FILE: .ts, .tsx, .css). Serena replace_content writes CRLF on Windows to any file type despite .gitattributes eol=lf (BH10 of docs/stories/archive/spec-retro-4-2-state-23-verdict-and-recipeless-order.md). Done when the crlf check gets its own file selection that covers every text file .gitattributes normalises to LF, lint and depcruise keep their selection, and a unit test covers a non-TypeScript file with a carriage return.
+
+## Deferred from: plan-deferred-keep-league-eyebrow-whole-at-1063px (2026-11-30)
+
+- source_spec: `docs/stories/plan-deferred-keep-league-eyebrow-whole-at-1063px.md`
+  summary: Decide whether the header may move at ready when the league eyebrow is not as wide as the 111px budget eyebrow (EXPERIENCE.md state 22 against DESIGN.md *The header's width budget*).
+  evidence: In the cold load the brand block reserves the budget eyebrow (HEADER_EYEBROW_BUDGET_WIDTH, 111px) because the league is unknown. At ready its flex base becomes the real eyebrow. For Forbidden Rites nothing moves. For a league narrower or wider than 111px, and only on a frame short of width, the slider width changes at ready and the recipe, level and threshold label move by the difference (at most 51px). State 22 says the page never jumps; the width budget makes the slider depend on the eyebrow, which is known only at ready. A UX owner decides which document gives way.
 
 ## Deferred from: plan-deferred-make-stop-listeners-test-deterministic (2026-11-30)
 
