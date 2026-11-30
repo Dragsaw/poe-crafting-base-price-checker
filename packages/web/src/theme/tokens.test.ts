@@ -67,8 +67,8 @@ const byName = (a: string, b: string): number => a.localeCompare(b);
 const RETIRED = /^(surround|paper|ink|rule|edge|sepia|ochre|rust)(-|$)/;
 
 describe('the DESIGN.md transcription', () => {
-  it('reads DESIGN.md revision 26', () => {
-    expect(design).toMatch(/^revision: 26$/m);
+  it('reads DESIGN.md revision 27', () => {
+    expect(design).toMatch(/^revision: 27$/m);
   });
 
   it('transcribes every colour exactly, and nothing else', () => {
@@ -172,6 +172,12 @@ describe('the header controls', () => {
     expect(toggle['craftCost']).toContain(`${String(headerControls.labelGap)}px after the toggle`);
     expect(toggle['frame']).toContain(`${String(headerControls.framePadding)}px padding`);
     expect(toggle['segment']).toContain(`padding ${String(headerControls.segmentPadY)}px ${String(headerControls.segmentPadX)}px`);
+  });
+
+  it('transcribes the unit control on the column header: frame and segment padding', () => {
+    const unit = component('column-header')['unitControl'];
+    expect(unit).toContain(`${String(headerControls.framePadding)}px padding`);
+    expect(unit).toContain(`Segment padding ${String(headerControls.columnSegmentPadY)}px ${String(headerControls.columnSegmentPadX)}px`);
   });
 
   it('transcribes the threshold control: figure box, slider track and thumb', () => {

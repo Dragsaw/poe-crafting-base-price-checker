@@ -1,7 +1,7 @@
 import { act } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { COLUMN_LABELS } from '../list/ColumnHeader';
+import { UNIT_SEGMENTS } from '../list/ranked-list/unit-view';
 import { FOOTER_LEGEND_ITEMS } from '../list/FooterLegend';
 import { VERDICT_WORDS } from '../list/row/trust-words';
 import { MARK_COLORS } from '../marks/marks';
@@ -37,7 +37,7 @@ describe('the resting chrome', () => {
     mount();
     expect(frame().dataset['state']).toBe('pending');
     expect(chrome()).toEqual(ALL);
-    expect(frame().querySelector('[data-column-header]')?.textContent).toContain(COLUMN_LABELS.name);
+    expect(frame().querySelector('[data-column-header]')?.textContent).toContain(UNIT_SEGMENTS.map((segment) => segment.word).join(''));
     // The legend carries the asking-price sentence (FR-13), in text-secondary, never the accent.
     const asking = FOOTER_LEGEND_ITEMS.at(-1)?.meaning ?? '';
     expect(frame().querySelector('[data-footer-legend]')?.textContent).toContain(asking);

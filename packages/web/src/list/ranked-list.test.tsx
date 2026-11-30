@@ -6,6 +6,7 @@ import { hover } from '../test-support/hover';
 import { hoursBefore, many, priced, rawEntry } from '../test-support/list-fixtures';
 import { colors, COLUMN_HEADER_HEIGHT, rankedRowGrid, spacing } from '../theme/tokens';
 import { COLUMN_LABELS } from './ColumnHeader';
+import { UNIT_SEGMENTS } from './ranked-list/unit-view';
 import { itemLevelFloor, SELL_AS_IS, sellAsIsLine } from './format';
 import { NAME_COLORS, RANK_EMPHASIS } from './RankedRow';
 import { EXPECTED_VALUE_TOOLTIP_COPY } from './row/ExpectedValueTooltip';
@@ -21,7 +22,12 @@ describe('the column header', () => {
     const view = mountList([], []);
     const header = view.querySelector<HTMLElement>('[data-column-header]');
     const cells = [...view.querySelectorAll<HTMLElement>('[data-column-header] [data-header-cell]')];
-    expect(cells.map((c) => c.textContent)).toEqual(Object.values(COLUMN_LABELS));
+    expect(cells.map((c) => c.textContent)).toEqual([
+      COLUMN_LABELS.rank,
+      UNIT_SEGMENTS.map((segment) => segment.word).join(''),
+      COLUMN_LABELS.ev,
+      COLUMN_LABELS.chase,
+    ]);
     expect(header?.style.gridTemplateColumns).toBe(rankedRowGrid.gridTemplateColumns);
     expect(header?.style.height).toBe(COLUMN_HEADER_HEIGHT);
     expect(header?.style.textTransform).toBe('uppercase');

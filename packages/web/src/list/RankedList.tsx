@@ -6,10 +6,11 @@ import { TOP_ROWS } from '../shared/product';
 import { plural } from '../shared/text';
 import { colors, glyphs, px, layout, typeStyle } from '../theme/tokens';
 import { useChaseCellCount, type ChaseCellCount } from './ranked-list/chase-count';
-import { ColumnHeader, type ExpectedValueNote } from './ColumnHeader';
+import { ColumnHeader, type ExpectedValueNote, type UnitControl } from './ColumnHeader';
 import type { ListBranches, ListRow } from './display-rows';
 import { ClassExpansionPanel, RawExpansionPanel } from './ExpansionPanel';
 import { RankedRow } from './RankedRow';
+import { isRowShown } from './ranked-list/unit-view';
 
 export function expandCopy(remaining: number): string {
   return `${glyphs.open} Read the remaining ${String(remaining)} ${plural(remaining, 'row', 'rows')}`;
@@ -17,14 +18,15 @@ export function expandCopy(remaining: number): string {
 
 export const COLLAPSE_COPY = `${glyphs.close} Show only the top ${String(TOP_ROWS)}`;
 
-// The top-20 bound is a view slice after the recipe filter (FR-5), per branch in state 35.
-// Grown flags and the open set reset on reload but survive a threshold change or recipe switch,
-// so a hidden open row reappears open.
+// The top-20 bound is a view slice after the recipe and unit filters (FR-5), per branch in state 35.
+// Grown flags and the open set reset on reload but survive a dial or unit change, so a hidden open
+// row reappears open (EXPERIENCE.md, Interactions 4 and 10).
 export function RankedList({
   rows,
   branches,
   activeLeague,
   note,
+  control,
 }: {
   /** One branch: the list as `toDisplayRows` printed it. Ignored when `branches` is given. */
   readonly rows?: readonly ListRow[];
@@ -34,35 +36,47 @@ export function RankedList({
   readonly activeLeague: string;
   /** The live threshold and Craft Cost the EV tooltip states. */
   readonly note?: ExpectedValueNote;
+  /** The unit control; without it the list shows every unit. */
+  readonly control?: UnitControl;
 }): JSX.Element {
   const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set());
+  // Grown flags by whole-branch position: the first keeps its flag when state 35 adds the second.
+  const [grown, setGrown] = useState<ReadonlySet<number>>(() => new Set());
 
   const toggle = useCallback((key: string) => {
-    setOpen((current) => {
-      const next = new Set(current);
-      if (!next.delete(key)) {
-        next.add(key);
-      }
-      return next;
-    });
+    setOpen((current) => toggled(current, key));
   }, []);
 
-  const shown = branches ?? [rows ?? []];
+  const whole = branches ?? [rows ?? []];
+  // A whole branch that drops to TOP_ROWS or fewer, or leaves, clears its grown flag, so a later rise
+  // opens collapsed; a unit change alone never clears it (React adjust-state-during-render pattern).
+  const stale = [...grown].filter((index) => (whole[index]?.length ?? 0) <= TOP_ROWS);
+  if (stale.length > 0) {
+    setGrown((current) => new Set([...current].filter((index) => !stale.includes(index))));
+  }
+  const unit = control?.unit ?? 'all';
+  const shown = whole
+    .map((branch, index) => ({ index, rows: branch.filter((row) => isRowShown(unit, row)) }))
+    // Under state 35 a narrowed view drops the other branch whole (state 35, Interaction 10).
+    .filter((branch) => unit === 'all' || branch.rows.length > 0);
   const { measured, count } = useChaseCellCount();
 
   return (
     <div data-ranked-list="" ref={measured}>
-      <ColumnHeader note={note} />
+      <ColumnHeader note={note} control={control} />
       {shown.map((branch, index) => (
         <Branch
           chaseCells={count}
-          // Positional keys: branches are never reordered, and the first keeps its grown flag when state 35 adds the second.
-          key={index}
-          rows={branch}
+          key={branch.index}
+          rows={branch.rows}
           open={open}
           onToggle={toggle}
+          grown={grown.has(branch.index)}
+          onGrow={() => {
+            setGrown((current) => toggled(current, branch.index));
+          }}
           activeLeague={activeLeague}
-          kind={branchKind(shown.length, index)}
+          kind={branchKind(whole.length, branch.index)}
           isFinal={index === shown.length - 1}
         />
       ))}
@@ -78,6 +92,14 @@ function branchKind(count: number, index: number): 'raw' | 'crafted' | undefined
   return index === 0 ? 'raw' : 'crafted';
 }
 
+function toggled<T>(current: ReadonlySet<T>, key: T): ReadonlySet<T> {
+  const next = new Set(current);
+  if (!next.delete(key)) {
+    next.add(key);
+  }
+  return next;
+}
+
 /** One branch of the list: its rows, bounded at the top 20, and its own grow affordance. */
 function Branch({
   rows,
@@ -87,10 +109,14 @@ function Branch({
   kind,
   chaseCells,
   isFinal,
+  grown,
+  onGrow,
 }: {
   readonly rows: readonly ListRow[];
   readonly open: ReadonlySet<string>;
   readonly onToggle: (key: string) => void;
+  readonly grown: boolean;
+  readonly onGrow: () => void;
   readonly activeLeague: string;
   readonly chaseCells: ChaseCellCount;
   /** Set only in state 35, where the list holds two branches. */
@@ -98,13 +124,7 @@ function Branch({
   /** The list's last branch: nothing follows it. */
   readonly isFinal: boolean;
 }): JSX.Element {
-  const [grown, setGrown] = useState(false);
   const remaining = rows.length - TOP_ROWS;
-  // A drop to TOP_ROWS or fewer clears the grown state, so a later rise opens
-  // collapsed (React adjust-state-during-render pattern).
-  if (grown && remaining <= 0) {
-    setGrown(false);
-  }
   const visible = grown ? rows : rows.slice(0, TOP_ROWS);
   // A closed row unmounts its panel, so the panel's own toggles start closed when it reopens (Interactions 3, 7).
   const expansionPanel = (row: ListRow, isLast: boolean): JSX.Element =>
@@ -134,9 +154,7 @@ function Branch({
             data-expand-affordance=""
             className="fg-affordance"
             aria-expanded={grown}
-            onClick={() => {
-              setGrown((current) => !current);
-            }}
+            onClick={onGrow}
             style={{ ...typeStyle('trust'), color: colors.accent }}
           >
             {grown ? COLLAPSE_COPY : expandCopy(remaining)}

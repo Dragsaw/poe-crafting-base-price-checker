@@ -39,7 +39,7 @@ export const spacing = {
   'content-max': '1120px',
   'content-min': '1000px',
   gutter: '24px',
-  'header-height': '64px',
+  'header-height': '80px',
   'row-height': '38px',
   'line-height-expansion': '32px',
   'col-rank': '32px',
@@ -111,6 +111,9 @@ export const headerControls = {
   framePadding: 2,
   segmentPadY: 4,
   segmentPadX: 10,
+  /** `{components.column-header}.unitControl` segment padding. */
+  columnSegmentPadY: 2,
+  columnSegmentPadX: 8,
   figurePadY: 3,
   figurePadX: 8,
   figureMinWidth: 64,

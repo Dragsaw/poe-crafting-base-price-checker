@@ -57,7 +57,7 @@ function nothingQualifies(): Parameters<typeof standardWorld>[0] {
 }
 
 describe('the filter button', () => {
-  it('AC: sits before the sync button in the sync-button look, and the header bar keeps one line', async () => {
+  it('AC: sits before the sync button in the sync-button look, and the league row keeps one line', async () => {
     await ready();
     const button = filterButton();
     expect(button.textContent).toBe(FILTER_BUTTON_LABEL);
@@ -69,7 +69,7 @@ describe('the filter button', () => {
     expect(button.querySelector('[data-problem-count]')).toBeNull();
     const slot = button.parentElement;
     expect(slot?.nextElementSibling?.querySelector('[data-sync-button]')).not.toBeNull();
-    expect(slot?.closest<HTMLElement>('[data-header-bar]')?.style.flexWrap).toBe('nowrap');
+    expect(slot?.closest<HTMLElement>('[data-league-row]')?.style.flexWrap).toBe('nowrap');
   });
 });
 

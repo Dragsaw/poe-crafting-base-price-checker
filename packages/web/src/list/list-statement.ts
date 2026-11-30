@@ -9,7 +9,15 @@ export type ListStatement =
   | { readonly kind: 'honest-empty'; readonly text: string }
   | { readonly kind: 'uncostable'; readonly text: string }
   | { readonly kind: 'nothing-clears'; readonly text: string }
+  | { readonly kind: 'unit-empty'; readonly text: string }
   | { readonly kind: 'none' };
+
+/** State 50's copy: the unit control shows a unit with no row on the list. */
+export function unitEmptyCopy(unit: 'class' | 'raw', threshold: number, level: number): string {
+  return unit === 'raw'
+    ? `No base is on the list at your Payout Threshold of ${formatThreshold(threshold)} ${DIV_UNIT} and ilvl ${String(level)}.`
+    : 'No item class is on the list. The appendix below names any kept out of the ranking.';
+}
 
 /** State 23's copy; a list of only broken rows drops "yet": no sync will price them. */
 export function honestEmptyCopy(league: string, isNeverPriced = false): string {
