@@ -25,6 +25,9 @@ export type {
   UnrankedEntry,
 } from './rank.ts';
 
+/** The active-recipe narrowing (FR-35). */
+export { isUnderRecipe } from './rank-order.ts';
+
 /** The one FR-36 evaluator (AD-31): each base worth picking up, and its one purpose. */
 export { pickUpPurposes } from './pick-up/pick-up.ts';
 export type { PickUpEntry, PickUpInput, PickUpPurpose } from './pick-up/pick-up.ts';
