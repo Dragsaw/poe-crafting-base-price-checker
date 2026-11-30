@@ -12,10 +12,11 @@ import { forRecipe, type ListRecipe } from './list/active-ranking';
 import { statTexts } from './list/combination-text';
 import { toListBranches } from './list/display-rows';
 import { FooterLegend } from './list/FooterLegend';
-import { listStatement } from './list/list-statement';
+import { listStatement, unitEmptyCopy } from './list/list-statement';
 import { ListStatement } from './list/ListStatement';
 import { RankedList } from './list/RankedList';
 import { appendixClassKey, UnrankableAppendix } from './list/UnrankableAppendix';
+import { isRowShown, type UnitView } from './list/ranked-list/unit-view';
 import type { ArtifactSet } from './load/artifacts';
 import { loadArtifacts, type LoadOutcome } from './load/load-artifacts';
 import { readStoredRecipe, writeStoredRecipe } from './recipe/recipe-storage';
@@ -231,7 +232,9 @@ function ReadyBody({
 }): JSX.Element {
   // The catalogue's stat texts, for the Combination fallback: built once per load.
   const stats = useMemo(() => statTexts(set.catalogueStats), [set]);
-  const { branches, statement, unrankable, rawRanks } = useMemo(() => {
+  // The unit control is reading state: a reload starts at `All` (EXPERIENCE.md, *What survives a reload*).
+  const [unit, setUnit] = useState<UnitView>('all');
+  const { branches, statement: rankingStatement, unrankable, rawRanks } = useMemo(() => {
     const active = forRecipe(ranking, recipe);
     return {
       branches: toListBranches(active, set.dataset.entries, { tracked: set.tracked.entries, stats, itemLevel: level, recipeWord: recipe?.word }),
@@ -240,6 +243,10 @@ function ReadyBody({
       rawRanks: new Set(active.ordering.filter((row) => row.kind === 'raw').map((row) => appendixClassKey(row))),
     };
   }, [ranking, recipe, set, threshold, stats, level]);
+  const statement =
+    unit !== 'all' && branches.every((branch) => branch.every((row) => !isRowShown(unit, row)))
+      ? ({ kind: 'unit-empty', text: unitEmptyCopy(unit, threshold, level) } as const)
+      : rankingStatement;
   return (
     <>
       <ListStatement statement={statement} />
@@ -247,6 +254,7 @@ function ReadyBody({
         branches={branches}
         activeLeague={set.config.league}
         note={note}
+        control={{ unit, onUnitChange: setUnit }}
       />
       <PageTail
         appendix={<UnrankableAppendix classes={unrankable} rawRanks={rawRanks} recipeWord={recipe?.word} itemLevel={level} />}

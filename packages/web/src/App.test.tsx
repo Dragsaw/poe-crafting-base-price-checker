@@ -15,7 +15,6 @@ import {
   TRY_AGAIN,
 } from './frame/FailureScreen';
 import { colors, failureScreen, px, typeRoles } from './theme/tokens';
-import { HEADER_TITLE } from './frame/HeaderBar';
 import { ROW_SLOT_COUNT } from './frame/RowSlots';
 import { ROW_COLUMNS } from './list/row/grid';
 import { EXPECTED_VALUE_TOOLTIP_COPY } from './list/row/ExpectedValueTooltip';
@@ -79,7 +78,7 @@ describe('the pending state', () => {
     mount();
     expect(frame().dataset['state']).toBe('pending');
     expect(frame().getAttribute('aria-busy')).toBe('true');
-    expect(frame().textContent).toContain(HEADER_TITLE);
+    expect(frame().querySelector('[data-header-bar] [data-league]')).not.toBeNull();
     const slots = frame().querySelectorAll('[data-row-slot]');
     expect(slots).toHaveLength(ROW_SLOT_COUNT);
     expect(slots[0]?.querySelectorAll('[data-cell]')).toHaveLength(ROW_COLUMNS.length);
@@ -122,11 +121,11 @@ describe('the pending state', () => {
 
 describe('the outcomes', () => {
   // Matrix: all seven valid.
-  it('shows ready with the league in the eyebrow when all seven are valid', async () => {
+  it('shows ready with the league on its header row when all seven are valid', async () => {
     const requests = serveArtifacts(server);
     mount();
     await settleTo('ready');
-    expect(frame().querySelector('[data-eyebrow]')?.textContent).toBe(TEST_LEAGUE);
+    expect(frame().querySelector('[data-league]')?.textContent).toBe(TEST_LEAGUE);
     expect(frame().querySelector('[data-absence-lines]')).toBeNull();
     expect(requests).toHaveLength(ARTIFACT_ORDER.length);
     // The server publishes `catalogue/static.json` as a trap; the page never fetches it.
@@ -149,7 +148,7 @@ describe('the outcomes', () => {
     expect(sentence).not.toContain('declares');
     expect(frame().querySelector('[data-part="declared"]')).toBeNull();
     expect(frame().querySelector('[data-part="expected"]')?.textContent).toBe('3.0.0');
-    expect(frame().textContent).not.toContain(HEADER_TITLE);
+    expect(frame().querySelector('[data-header-bar]')).toBeNull();
   });
 
   it('refuses a dataset with a repeated entryKey as a content fault', async () => {
@@ -293,7 +292,7 @@ describe('the outcomes', () => {
 });
 
 describe('the copy', () => {
-  it('never says sells for, worth or market value in web source, outside the header title the UX docs own', () => {
+  it('never says sells for, worth or market value in web source, outside the owned uses', () => {
     const sources = import.meta.glob<string>(['./**/*.{ts,tsx}', '!./**/*.test.{ts,tsx}'], {
       eager: true,
       query: '?raw',
@@ -301,10 +300,10 @@ describe('the copy', () => {
     });
     expect(Object.keys(sources).length).toBeGreaterThan(10);
     for (const [path, text] of Object.entries(sources)) {
-      // The EV tooltip's count of outcomes worth at least the threshold is the other owned use (EXPERIENCE.md, Voice and Tone).
-      // The threshold label is the third (Copy Deck, *Threshold*), in its control's source only.
-      // The filter modal's lead is the fourth (Copy Deck, *Pick-up Filter*), in its copy module only.
-      const owned = text.replaceAll(HEADER_TITLE, '').replaceAll(EXPECTED_VALUE_TOOLTIP_COPY.what, '');
+      // The EV tooltip's count of outcomes worth at least the threshold is one owned use (EXPERIENCE.md, Voice and Tone).
+      // The threshold label is another (Copy Deck, *Threshold*), in its control's source only.
+      // The filter modal's lead is the last (Copy Deck, *Pick-up Filter*), in its copy module only.
+      const owned = text.replaceAll(EXPECTED_VALUE_TOOLTIP_COPY.what, '');
       const scopedOwned: Readonly<Record<string, string>> = {
         './threshold/PayoutThreshold.tsx': `'${THRESHOLD_WORD}'`,
         './pick-up-filter/filter-copy.ts': LEAD_OPENING,

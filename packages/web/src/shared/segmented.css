@@ -1,5 +1,5 @@
 /*
- * `{components.recipe-toggle}` and `{components.level-toggle}` segments. The active
+ * `{components.recipe-toggle}`, `{components.level-toggle}` and `{components.column-header}` unit segments. The active
  * segment names the current setting, not an action, so it takes no hover and no pointer.
  */
 
@@ -10,6 +10,8 @@
   background: none;
   font: inherit;
   line-height: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
 }
 
 .fg-segment[data-active] {

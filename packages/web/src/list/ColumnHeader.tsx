@@ -2,6 +2,7 @@ import { Tooltip } from '@mantine/core';
 import type { JSX } from 'react';
 
 import { DENOMINATION } from '../shared/product';
+import { SegmentedGroup } from '../shared/SegmentedGroup';
 import {
   colors,
   COLUMN_HEADER_HEIGHT,
@@ -15,13 +16,26 @@ import {
 } from '../theme/tokens';
 import { cellStyle, ROW_COLUMNS, type RowColumn } from './row/grid';
 import { ExpectedValueTooltipLabel, type ExpectedValueCost } from './row/ExpectedValueTooltip';
+import { isUnitView, UNIT_CONTROL_LABEL, UNIT_SEGMENTS, type UnitView } from './ranked-list/unit-view';
 
-/** EXPERIENCE.md Copy Deck, *Column headers*. The second label names both ranked units (FR-3). */
-export const COLUMN_LABELS: Readonly<Record<RowColumn, string>> = {
+/** EXPERIENCE.md Copy Deck, *Column headers*. The name column's label is the unit control (`UNIT_SEGMENTS`). */
+export const COLUMN_LABELS: Readonly<Record<Exclude<RowColumn, 'name'>, string>> = {
   rank: '#',
-  name: 'Item class / base',
   ev: `EV (${DENOMINATION})`,
   chase: 'Best combinations',
+};
+
+/** The unit control and what it reports to; the skeleton passes neither and paints it at `All`. */
+export interface UnitControl {
+  readonly unit: UnitView;
+  readonly onUnitChange: (unit: UnitView) => void;
+}
+
+const SKELETON_UNIT: UnitControl = {
+  unit: 'all',
+  onUnitChange: () => {
+    // The skeleton has no list to narrow yet.
+  },
 };
 
 /** What the EV tooltip states: the live threshold and the active recipe's Craft Cost. */
@@ -74,8 +88,37 @@ function ExpectedValueLabel({ note }: { readonly note: ExpectedValueNote | undef
   );
 }
 
+function headerLabel(column: RowColumn, note: ExpectedValueNote | undefined, control: UnitControl): JSX.Element {
+  if (column === 'ev') {
+    return <ExpectedValueLabel note={note} />;
+  }
+  if (column === 'name') {
+    return (
+      <SegmentedGroup
+        name="unit"
+        label={UNIT_CONTROL_LABEL}
+        look="column"
+        segments={UNIT_SEGMENTS}
+        activeId={control.unit}
+        onChange={(id) => {
+          if (isUnitView(id)) {
+            control.onUnitChange(id);
+          }
+        }}
+      />
+    );
+  }
+  return <>{COLUMN_LABELS[column]}</>;
+}
+
 // No artifact feeds the labels, so the skeleton paints them; only the EV tooltip waits for the data.
-export function ColumnHeader({ note }: { readonly note?: ExpectedValueNote }): JSX.Element {
+export function ColumnHeader({
+  note,
+  control = SKELETON_UNIT,
+}: {
+  readonly note?: ExpectedValueNote;
+  readonly control?: UnitControl;
+}): JSX.Element {
   return (
     <div
       data-column-header=""
@@ -97,7 +140,7 @@ export function ColumnHeader({ note }: { readonly note?: ExpectedValueNote }): J
           data-header-cell={column}
           style={{ ...cellStyle(column), paddingRight: column === 'ev' ? spacing['mark-slot'] : undefined }}
         >
-          {column === 'ev' ? <ExpectedValueLabel note={note} /> : COLUMN_LABELS[column]}
+          {headerLabel(column, note, control)}
         </div>
       ))}
     </div>

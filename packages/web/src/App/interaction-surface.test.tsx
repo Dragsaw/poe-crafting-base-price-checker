@@ -74,7 +74,7 @@ describe('the interaction surface', () => {
     blur(payoutField());
     await flush();
 
-    // A header click sorts nothing, and the header holds nothing clickable.
+    // A header click sorts nothing; the unit control's two inactive segments are its only targets (Interaction 10).
     const header = frame().querySelector<HTMLElement>('[data-column-header]');
     const before = unitNames();
     for (const label of [...header?.children ?? []] as HTMLElement[]) {
@@ -84,7 +84,9 @@ describe('the interaction surface', () => {
     }
     await flush();
     expect(unitNames()).toEqual(before);
-    expect(header?.querySelectorAll('button, a, input, [role="button"], [tabindex]')).toHaveLength(0);
+    const targets = [...(header?.querySelectorAll('button, a, input, [role="button"], [tabindex]') ?? [])];
+    expect(targets).toHaveLength(2);
+    expect(targets.every((target) => target.closest('[data-unit-options]') !== null)).toBe(true);
 
     expect(document.querySelectorAll('[title]')).toHaveLength(0);
     expect(document.querySelectorAll('[role="dialog"], [role="tooltip"], [aria-sort]')).toHaveLength(0);
