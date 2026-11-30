@@ -153,7 +153,7 @@ export async function expectedFilterText(
     currencyRates: set.dataset.currencyRates,
     craftingItemLevel,
   });
-  return filterText(pickUpPurposes({ ranking, tracked: set.tracked.entries, recipeId }), importName);
+  return filterText(pickUpPurposes({ ranking, tracked: set.tracked.entries, recipeId, craftingItemLevel }), importName);
 }
 
 /** A Bows Raw Base under the crafted Bows class, so the file holds a craft entry beside the sell-raw ones. */

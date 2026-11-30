@@ -163,12 +163,11 @@ describe('RankedRowSchema, the price trust', () => {
 });
 
 describe('RankedRowSchema, the not-counted marks (FR-38)', () => {
-  it('parses a floor and an unreached combination, and refuses an unknown kind or a missing floor', () => {
-    const floor = { ...COMBINATION, notCounted: { kind: 'floor', itemLevelMin: 82 } };
+  it('parses an unreached combination, and refuses an unknown kind or the retired floor kind', () => {
     const unreached = { ...COMBINATION, notCounted: { kind: 'unreached' } };
-    const parsed = { ...craftedRow, combinations: [floor, unreached] };
+    const parsed = { ...craftedRow, combinations: [unreached] };
     expect(RankedRowSchema.parse(parsed)).toEqual(parsed);
-    expect(RankedRowSchema.safeParse({ ...craftedRow, combinations: [{ ...COMBINATION, notCounted: { kind: 'floor' } }] }).success).toBe(false);
+    expect(RankedRowSchema.safeParse({ ...craftedRow, combinations: [{ ...COMBINATION, notCounted: { kind: 'floor', itemLevelMin: 82 } }] }).success).toBe(false);
     expect(RankedRowSchema.safeParse({ ...craftedRow, combinations: [{ ...COMBINATION, notCounted: { kind: 'pruned' } }] }).success).toBe(false);
     expect(RankedRowSchema.safeParse({ ...craftedRow, combinations: [{ ...COMBINATION, notCounted: 'floor' }] }).success).toBe(false);
   });

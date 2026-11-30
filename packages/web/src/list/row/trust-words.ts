@@ -1,4 +1,4 @@
-import type { NotCounted, PriceTrust, PriceTrustReason } from '@poe/contracts';
+import type { PriceTrust, PriceTrustReason } from '@poe/contracts';
 import { DAY_MS, MINUTE_MS } from '@poe/core';
 
 import type { MarkedVerdict } from '../../marks/marks';
@@ -85,9 +85,7 @@ export interface NotCountedScope {
   readonly itemLevel: number;
 }
 
-/** A not-counted line's reason, alone in its trust cell (state 49); the floor reason wins when both hold, so `core` marks one. */
-export function notCountedWords(notCounted: NotCounted, { recipeWord, itemLevel }: NotCountedScope): string {
-  return notCounted.kind === 'floor'
-    ? `needs ilvl ${String(notCounted.itemLevelMin)}`
-    : `${recipeWord} orbs can't roll this at ilvl ${String(itemLevel)}`;
+/** A not-counted line's reason, alone in its trust cell (state 49). */
+export function notCountedWords({ recipeWord, itemLevel }: NotCountedScope): string {
+  return `${recipeWord} orbs can't roll this at ilvl ${String(itemLevel)}`;
 }

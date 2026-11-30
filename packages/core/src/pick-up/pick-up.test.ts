@@ -45,7 +45,7 @@ describe('pickUpPurposes: AC 1, one entry per named drop under the active recipe
   });
 
   it('returns [] when no base qualifies', () => {
-    expect(pickUpPurposes({ ranking: EMPTY, tracked: [], recipeId: RECIPE })).toEqual([]);
+    expect(pickUpPurposes({ ranking: EMPTY, tracked: [], recipeId: RECIPE, craftingItemLevel: 82 })).toEqual([]);
   });
 
   it('takes the threshold through `rank`: B moves from sell raw to craft as the threshold rises past its price', () => {
@@ -54,7 +54,7 @@ describe('pickUpPurposes: AC 1, one entry per named drop under the active recipe
     const tracked = [bowChase, bow];
     const dataset = [published(bowChase, priced(30)), published(bow, priced(5))];
     const at = (threshold: number): readonly PickUpEntry[] =>
-      pickUpPurposes({ ranking: rankCrafted({ tracked, dataset, threshold }), tracked, recipeId: RECIPE });
+      pickUpPurposes({ ranking: rankCrafted({ tracked, dataset, threshold }), tracked, recipeId: RECIPE, craftingItemLevel: 82 });
 
     expect(at(0.25)).toEqual([white('sell-raw', 82), checkRolls(82)]);
     expect(at(10)).toEqual([white('craft', 82), checkRolls(82)]);
@@ -93,8 +93,8 @@ describe('pickUpPurposes: AC 3, item-level floors (FR-36)', () => {
   });
 
   it('a Raw Base floor above the class’s crafted floor is its own floor for craft and check the rolls', () => {
-    const high: RawTrackedEntry = { ...B, itemLevelMin: 86 };
-    expect(purposesOf({ ordering: [classRow(2)] }, [high])).toEqual([white('craft', 86), checkRolls(86)]);
+    const high: RawTrackedEntry = { ...B, itemLevelMin: 81 };
+    expect(purposesOf({ ordering: [classRow(2, { itemLevelMin: 75 })] }, [high])).toEqual([white('craft', 81), checkRolls(81)]);
   });
 });
 
@@ -124,7 +124,7 @@ describe('pickUpPurposes: AC 4, check the rolls', () => {
     const weights = poolsFile(['jewel', 'Time-Lost_Diamond', BOWS_POOLS]);
     const run = (price: Parameters<typeof published>[1]): readonly PickUpEntry[] => {
       const ranking = rankCrafted({ tracked: [diamond], dataset: [published(diamond, price)], weights, recipes: [GREATER], currencyRates: RATES });
-      return pickUpPurposes({ ranking, tracked: [diamond], recipeId: RECIPE });
+      return pickUpPurposes({ ranking, tracked: [diamond], recipeId: RECIPE, craftingItemLevel: 82 });
     };
 
     expect(run({ state: 'unresolvable' })).toEqual([]);
@@ -168,7 +168,7 @@ describe('pickUpPurposes: AC 5, a class with no EV', () => {
       const ranking = rankCrafted({ tracked, dataset: [...chaseRows, ...rawRows], weights });
 
       expect(new Set(ranking[bucket].map((row) => row.className))).toEqual(new Set(['Bows']));
-      expect(pickUpPurposes({ ranking, tracked, recipeId: RECIPE })).toEqual(expected);
+      expect(pickUpPurposes({ ranking, tracked, recipeId: RECIPE, craftingItemLevel: 82 })).toEqual(expected);
     });
   });
 });
@@ -233,13 +233,13 @@ describe('pickUpPurposes: AC 9, no price on an entry, and a deterministic order'
 
   it('carries only the entry fields, never a Combination, a modifier, a price, an EV or a trust verdict', () => {
     const allowed = new Set(['baseTypeId', 'rarity', 'itemLevelMin', 'itemLevelMax', 'unidentifiedTierMin', 'purpose']);
-    const entries = pickUpPurposes({ ranking, tracked, recipeId: RECIPE });
+    const entries = pickUpPurposes({ ranking, tracked, recipeId: RECIPE, craftingItemLevel: 82 });
     expect(entries.length).toBeGreaterThan(0);
     expect(entries.flatMap((entry) => Object.keys(entry).filter((key) => !allowed.has(key)))).toEqual([]);
   });
 
   it('orders by canonical key under code-unit comparison, normal before magic', () => {
-    const entries = pickUpPurposes({ ranking, tracked, recipeId: RECIPE });
+    const entries = pickUpPurposes({ ranking, tracked, recipeId: RECIPE, craftingItemLevel: 82 });
     expect(entries.map((entry) => [entry.baseTypeId, entry.rarity])).toEqual([
       ['Emerald', 'magic'],
       ['Advanced Bow', 'normal'],
@@ -255,7 +255,7 @@ describe('pickUpPurposes: AC 9, no price on an entry, and a deterministic order'
   });
 
   it.each([1, 2, 3])('gives an equal list for a permuted Tracked List (seed %d)', (seed) => {
-    const once = pickUpPurposes({ ranking, tracked, recipeId: RECIPE });
-    expect(pickUpPurposes({ ranking, tracked: permute(tracked, seed), recipeId: RECIPE })).toEqual(once);
+    const once = pickUpPurposes({ ranking, tracked, recipeId: RECIPE, craftingItemLevel: 82 });
+    expect(pickUpPurposes({ ranking, tracked: permute(tracked, seed), recipeId: RECIPE, craftingItemLevel: 82 })).toEqual(once);
   });
 });

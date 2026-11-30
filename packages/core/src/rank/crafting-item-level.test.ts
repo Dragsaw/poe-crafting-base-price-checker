@@ -64,30 +64,35 @@ describe('rank: the Crafting Item Level scopes the crafted branch (FR-38, FR-1; 
   const top = chase('Bows', FILLER);
 
   // I/O matrix: "Entry above `L`".
-  it('counts only the entries at or below `L`; one above it is listed with no price and no summand', () => {
+  it('counts only the entries at or below `L`; one above it is not a summand and not a combination', () => {
     const { ranked: row } = rowAt(79, [low, top]);
     expect(row?.summands.map((summand) => summand.entryKey)).toEqual([canonicalKey(low)]);
     expect(row?.summands[0]?.probability).toBe(probabilityAt(low, 79));
-    const notCounted = row?.combinations.find((combination) => combination.entryKey === canonicalKey(top));
-    expect(notCounted?.trust.verdict).toBe('current');
-    expect(notCounted).not.toHaveProperty('priceDivine');
+    expect(row?.combinations).toEqual([]);
     expect(row?.itemLevelMin).toBe(75);
     expect(rowAt(82, [low, top]).ranked?.summands).toHaveLength(2);
   });
 
-  it('keeps a not-counted entry’s price out of the trust sums', () => {
+  it('keeps the price of an entry above `L` out of the trust sums', () => {
     const dataset = [published(top, priced(30))];
     expect(rowAt(79, [low, top], dataset).unpriced?.trust).toEqual({ verdict: 'pending', reasons: [{ kind: 'no-prices' }] });
     expect(rowAt(82, [low, top], dataset).ranked?.trust.verdict).toBe('current');
   });
 
   // I/O matrix: "Nothing counts".
-  it('treats a class with no entry at or below `L` as one with no priced Combination, under its own reason', () => {
-    const { ranked: row, unpriced } = rowAt(79, [top, chase('Bows')]);
-    expect(row).toBeUndefined();
-    expect(unpriced?.summands).toEqual([]);
-    expect(unpriced?.trust).toEqual({ verdict: 'pending', reasons: [{ kind: 'nothing-counts', itemLevel: 79 }] });
-    expect(unpriced?.combinations.every((combination) => !('priceDivine' in combination))).toBe(true);
+  it('leaves a class with no entry at or below `L` out of every group', () => {
+    const tracked = [top, chase('Bows')];
+    const result = rankCrafted({ tracked, dataset: tracked.map((entry) => published(entry, priced(30))), weights: WEIGHTS, recipes: [GREATER], craftingItemLevel: 79 });
+    expect(result.ordering).toEqual([]);
+    expect(result.unpricedCrafted).toEqual([]);
+    expect(result.unrankable).toEqual([]);
+    expect(rowAt(82, tracked).ranked?.summands).toHaveLength(2);
+  });
+
+  it('leaves an Unrankable class with no entry at or below `L` out of the Unrankable group', () => {
+    const result = rankCrafted({ tracked: [top], dataset: [], weights: poolsFile(), recipes: [GREATER], craftingItemLevel: 79 });
+    expect(result.unrankable).toEqual([]);
+    expect(rankCrafted({ tracked: [top], dataset: [], weights: poolsFile(), recipes: [GREATER], craftingItemLevel: 82 }).unrankable).toHaveLength(1);
   });
 
   // I/O matrix: "Entry above `L` that would exhaust the augment".
@@ -140,13 +145,8 @@ describe('rank: the Crafting Item Level scopes the crafted branch (FR-38, FR-1; 
 
 describe('rank: a not-counted combination carries its reason (FR-38, FR-26)', () => {
   const low = atFloor(chase('Bows'), 75);
-  const top = chase('Bows', FILLER);
   /** Its only prefix tier is at 80, so the recipe cannot reach it at 79 though its floor admits it. */
   const high = atFloor(chase('Bows', HIGH), 75);
-
-  it('marks an entry whose floor is above `L` with that floor', () => {
-    expect(combinationOf(rowAt(79, [low, top]).ranked, top)?.notCounted).toEqual({ kind: 'floor', itemLevelMin: 82 });
-  });
 
   it('marks an entry the recipe cannot reach at `L` as unreached, exactly where `recipeReach` is false', () => {
     if (classPools === undefined || high.kind !== 'crafted') {
@@ -158,41 +158,75 @@ describe('rank: a not-counted combination carries its reason (FR-38, FR-26)', ()
     expect(rowAt(82, [low, high]).ranked?.summands).toHaveLength(2);
   });
 
-  it('gives the floor reason when the floor is above `L` and the recipe cannot reach it either', () => {
-    const both = chase('Bows', HIGH);
-    expect(combinationOf(rowAt(79, [low, both]).ranked, both)?.notCounted).toEqual({ kind: 'floor', itemLevelMin: 82 });
-  });
-
   it('leaves a counted combination unmarked and sorts the not-counted ones last', () => {
     const cheap = atFloor(chase('Bows', FILLER), 75);
-    // `cheap` is pending and `top` is current, so by verdict alone `top` would sort first.
-    const dataset = [published(low, priced(30)), published(top, priced(30))];
-    const row = rowAt(79, [low, cheap, top], dataset).ranked;
+    // `cheap` is pending and `high` is current, so by verdict alone `high` would sort first.
+    const dataset = [published(low, priced(30)), published(high, priced(30))];
+    const row = rowAt(79, [low, cheap, high], dataset).ranked;
     expect(combinationOf(row, cheap)).not.toHaveProperty('notCounted');
     expect(combinationOf(row, cheap)?.trust.verdict).toBe('pending');
-    expect(combinationOf(row, top)?.trust.verdict).toBe('current');
+    expect(combinationOf(row, high)?.trust.verdict).toBe('current');
     expect(row?.combinations.map((combination) => [combination.entryKey, combination.notCounted?.kind])).toEqual([
       [canonicalKey(cheap), undefined],
-      [canonicalKey(top), 'floor'],
+      [canonicalKey(high), 'unreached'],
     ]);
   });
 
   // I/O matrix: "Nothing counts, all broken".
   it('reads nothing-counts, not all-broken, when every entry is broken and none counts', () => {
-    const tracked = [top, chase('Bows')];
+    const tracked = [high];
     const dataset = tracked.map((entry) => published(entry, { state: 'unresolvable' }));
     expect(rowAt(79, tracked, dataset).unpriced?.trust).toEqual({ verdict: 'pending', reasons: [{ kind: 'nothing-counts', itemLevel: 79 }] });
     expect(rowAt(82, tracked, dataset).unpriced?.trust).toEqual({ verdict: 'broken', reasons: [{ kind: 'all-broken' }] });
   });
 });
 
-describe('rank: a Raw Base ignores the Crafting Item Level (FR-3, FR-38)', () => {
+const atRawFloor = (baseTypeId: string, itemLevelMin: number): TrackedEntry => ({ ...raw(baseTypeId), itemLevelMin });
+
+/** The entry keys of each raw-bearing group: ordering, below threshold, no listings, not yet synced, unresolvable. */
+function keysAt(craftingItemLevel: CraftingItemLevel, tracked: readonly TrackedEntry[], dataset = tracked.map((entry) => published(entry, priced(1)))): string[][] {
+  const result = ranked({ tracked, dataset, craftingItemLevel });
+  const rawOrdering = result.ordering.filter((row) => row.kind === 'raw');
+  return [rawOrdering, result.belowThreshold, result.noListings, result.notYetSynced, result.unresolvable].map((group) =>
+    group.map((row) => row.entryKey),
+  );
+}
+
+describe('rank: the Crafting Item Level caps the Raw Bases (FR-3, FR-38)', () => {
   // I/O matrix: "Raw Base".
-  it('gives an identical row at 79 and 82', () => {
-    const base = raw('Gold Amulet');
+  it('gives an identical row at 79 and 82 to a Raw Base at or below 79', () => {
+    const base = atRawFloor('Gold Amulet', 1);
     const at = (craftingItemLevel: CraftingItemLevel) =>
       ranked({ tracked: [base], dataset: [published(base, priced(1))], craftingItemLevel }).ordering;
     expect(at(79)).toHaveLength(1);
     expect(at(79)).toEqual(at(82));
+  });
+
+  it('leaves a priced Raw Base above `L` out of the ordering at 79 and ranks it at 82', () => {
+    const base = atRawFloor('Gold Amulet', 80);
+    expect(keysAt(79, [base])).toEqual([[], [], [], [], []]);
+    expect(keysAt(82, [base])[0]).toEqual([canonicalKey(base)]);
+  });
+
+  it('leaves a Raw Base above `L` out of every unranked group too', () => {
+    const below = atRawFloor('Below', 82);
+    const none = atRawFloor('None', 82);
+    const unsynced = atRawFloor('Unsynced', 82);
+    const broken = atRawFloor('Broken', 82);
+    const tracked = [below, none, unsynced, broken];
+    const dataset = [
+      published(below, priced(0.01)),
+      published(none, { state: 'no-listings' }),
+      published(broken, { state: 'unresolvable' }),
+    ];
+    expect(keysAt(79, tracked, dataset)).toEqual([[], [], [], [], []]);
+    expect(keysAt(82, tracked, dataset).flat()).toHaveLength(4);
+  });
+
+  it('keeps the floors at or below `L` of a base tracked at 68, 75 and 83', () => {
+    const floors = [68, 75, 83].map((floor) => atRawFloor('Gold Amulet', floor));
+    const kept = floors.slice(0, 2).map((entry) => canonicalKey(entry)).toSorted(compareCanonicalKeys);
+    expect(keysAt(79, floors)[0]?.toSorted(compareCanonicalKeys)).toEqual(kept);
+    expect(keysAt(82, floors)[0]?.toSorted(compareCanonicalKeys)).toEqual(kept);
   });
 });

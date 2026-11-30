@@ -212,7 +212,7 @@ describe('the expansion panel', () => {
 
   // Interaction 3a, state 49: not-counted lines come last, behind their own toggle, and `+ N more` ignores them.
   it('puts + N not counted after + N pruned, counts only the counted lines in + N more, and prints the not-counted lines last', () => {
-    const view = mount(panel(classRow(11, 2, { notCounted: [notCounted(0, 'needs ilvl 82'), notCounted(1, "greater orbs can't roll this at ilvl 79")] })));
+    const view = mount(panel(classRow(11, 2, { notCounted: [notCounted(0, "perfect orbs can't roll this at ilvl 79"), notCounted(1, "greater orbs can't roll this at ilvl 79")] })));
     expect(showMore(view, 'lines')?.textContent).toBe(moreLinesCopy(3));
     expect(showMore(view, 'not-counted')?.textContent).toBe(notCountedCopy(2, false));
     expect(showMore(view, 'pruned')?.compareDocumentPosition(showMore(view, 'not-counted') as Node)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
@@ -221,7 +221,7 @@ describe('the expansion panel', () => {
     click(showMore(view, 'not-counted'));
     expect(showMore(view, 'not-counted')?.textContent).toBe(notCountedCopy(2, true));
     const lines = [...view.querySelectorAll<HTMLElement>('[data-not-counted]')];
-    expect(lines.map((line) => line.querySelector('[data-cell="trust"]')?.textContent)).toEqual(['needs ilvl 82', "greater orbs can't roll this at ilvl 79"]);
+    expect(lines.map((line) => line.querySelector('[data-cell="trust"]')?.textContent)).toEqual(["perfect orbs can't roll this at ilvl 79", "greater orbs can't roll this at ilvl 79"]);
     const lastPruned = [...view.querySelectorAll('[data-pruned-line]')].at(-1);
     expect(lastPruned?.compareDocumentPosition(lines[0] as Node)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     for (const line of lines) {

@@ -20,7 +20,7 @@ import type { CrossFileFailure } from './cross-file.ts';
 import { assertClock, entryTrust, NO_RECIPE_TRUST, resolvedPrice } from './price-trust.ts';
 import { isEmptyPool, poolOf } from './probability.ts';
 import { compareOrdering, compareRankedRows } from './rank-order.ts';
-import type { CraftingItemLevel } from './crafting-item-level.ts';
+import { type CraftingItemLevel, withinCraftingItemLevel } from './crafting-item-level.ts';
 import { compareCombinations, craftedRow, lowestFloorOf, type PairFailure } from './rank-crafted-row.ts';
 import { groupRawEntries, type NotYetSyncedEntry, type UnrankedEntry } from './rank-raw-groups.ts';
 
@@ -49,7 +49,7 @@ export interface RankInput {
   readonly recipes?: readonly CraftRecipe[];
   /** The rate set `core` costs recipes from: `dataset.json`'s `currencyRates` (AD-20). Absent means none. */
   readonly currencyRates?: readonly CurrencyRate[];
-  /** The Crafting Item Level `L` (FR-38): it scopes every crafted EV and never a Raw Base (AD-17, FR-3). */
+  /** The Crafting Item Level `L` (FR-38): a cap, so an entry above it, crafted or raw, is in no list (AD-17). */
   readonly craftingItemLevel: CraftingItemLevel;
 }
 
@@ -309,12 +309,13 @@ export function rank(input: RankInput): Ranking {
     cost: craftCost(recipe, rates, input.activeLeague),
   }));
 
-  const raw = groupRawEntries(input.tracked, byKey, input);
-  const { unrankable, rankable } = sortCraftedClasses(input);
+  const capped = { ...input, tracked: withinCraftingItemLevel(input.tracked, input.craftingItemLevel) };
+  const raw = groupRawEntries(capped.tracked, byKey, capped);
+  const { unrankable, rankable } = sortCraftedClasses(capped);
   const recipeless: RecipelessClass[] = [];
   const unpricedCrafted: CraftedRankedRow[] = [];
   for (const crafted of rankable.values()) {
-    rankCraftedClass(crafted, { costed, byKey, input }, { surviving: raw.surviving, unpricedCrafted, unrankable, recipeless });
+    rankCraftedClass(crafted, { costed, byKey, input: capped }, { surviving: raw.surviving, unpricedCrafted, unrankable, recipeless });
   }
 
   return {

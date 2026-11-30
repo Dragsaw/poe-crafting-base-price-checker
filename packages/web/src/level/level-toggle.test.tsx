@@ -56,24 +56,25 @@ const low = atFloor(chase('weapon.bow', 'Bows'), 75);
 const top: CraftedTrackedEntry = { ...chase('weapon.bow', 'Bows'), prefix: { kind: 'banded', statId: OTHER, valueMin: 1, valueMax: 10 } };
 const reach: CraftedTrackedEntry = { ...low, prefix: { kind: 'banded', statId: HIGH, valueMin: 1, valueMax: 10 } };
 const staves = chase('weapon.staff', 'Staves');
-/** Above 79, and perfect never reaches it: the floor reason wins. */
-const both: CraftedTrackedEntry = { ...staves, prefix: { kind: 'banded', statId: HIGH, valueMin: 1, valueMax: 10 } };
-const belt = rawEntry('Wide Belt');
+/** At or below 79, and perfect never reaches it at either level. */
+const stavesReach: CraftedTrackedEntry = { ...staves, itemLevelMin: 75, prefix: { kind: 'banded', statId: HIGH, valueMin: 1, valueMax: 10 } };
+/** The one Raw Base at or below 79; the two at 82 leave the page at 79 (FR-38). */
+const belt = rawEntry('Wide Belt', 1);
 const amulet = rawEntry('Gold Amulet');
 const recurveBow = rawEntry('Recurve Bow', 82, { categoryId: 'weapon.bow', className: 'Bows' });
 
 // perfect (0.30 / craft), a third of the prefix pool each. At 82: Bows ⅓·1 + ⅓·2 − 0.30 = 0.70, Staves ⅓·2 − 0.30 = 0.37.
-// At 79 the floor-82 entries drop out: Bows ⅓·1 − 0.30 = 0.03, and nothing of Staves counts.
+// At 79 the floor-82 entries leave the page: Bows ⅓·1 − 0.30 = 0.03, nothing of Staves counts, two Raw Bases go.
 function levelWorld(): NonNullable<Parameters<typeof ready>[0]> {
   const now = Date.now();
   return {
-    tracked: [low, top, reach, staves, both, belt, amulet, recurveBow],
+    tracked: [low, top, reach, staves, stavesReach, belt, amulet, recurveBow],
     dataset: [
       priced(low, 1, hoursBefore(now, 1)),
       priced(top, 2, hoursBefore(now, 1)),
       priced(reach, 3, hoursBefore(now, 1)),
       priced(staves, 2, hoursBefore(now, 1)),
-      priced(both, 1, hoursBefore(now, 1)),
+      priced(stavesReach, 1, hoursBefore(now, 1)),
       priced(belt, 0.4, hoursBefore(now, 1)),
       priced(amulet, 0.3, hoursBefore(now, 1)),
       priced(recurveBow, 0.3, hoursBefore(now, 1)),
@@ -134,8 +135,10 @@ describe('the level toggle in the header (FR-38; Interaction 1b)', () => {
     click(segment('79'));
     // No timer has run and nothing was awaited: the click is not debounced.
     expect(activeWords()).toEqual(['perfect', '79']);
-    expect(names()).toEqual(['Wide Belt', 'Gold Amulet', 'Recurve Bow', 'Bows', 'Staves']);
-    expect(cells('ev')).toEqual(['0.40', '0.30', '0.30', '0.03', MISSING_FIGURE]);
+    expect(names()).toEqual(['Wide Belt', 'Bows', 'Staves']);
+    expect(cells('ev')).toEqual(['0.40', '0.03', MISSING_FIGURE]);
+    expect(frame().textContent).not.toContain('Gold Amulet');
+    expect(frame().textContent).not.toContain('Recurve Bow');
     expect(rowNamed('Bows').querySelector('[data-cell="chase"]')?.textContent).not.toBe(chaseBefore);
     expect(rowNamed('Staves').querySelector('[data-cell="rank"]')?.textContent).toBe('');
     expect(localStorage.getItem(LEVEL_STORAGE_KEY)).toBe('79');
@@ -184,13 +187,26 @@ describe('the level toggle in the header (FR-38; Interaction 1b)', () => {
     held.open();
     await settleTo('ready');
     expect(activeWords()).toEqual(['perfect', '79']);
-    expect(names()).toEqual(['Wide Belt', 'Gold Amulet', 'Recurve Bow', 'Bows', 'Staves']);
-    expect(cells('ev')).toEqual(['0.40', '0.30', '0.30', '0.03', MISSING_FIGURE]);
+    expect(names()).toEqual(['Wide Belt', 'Bows', 'Staves']);
+    expect(cells('ev')).toEqual(['0.40', '0.03', MISSING_FIGURE]);
+  });
+
+  // I/O matrix: "Raw Base above 79": the level caps every list, not only the crafted EV.
+  it('takes a Raw Base whose floor is above 79 off the page at 79, and brings it back at 82', async () => {
+    const world = levelWorld();
+    await ready({ ...world, dataset: [...world.dataset.filter((entry) => entry.entryKey !== canonicalKey(amulet)), unpriced(amulet, { state: 'no-listings' })] }, false);
+    expect(frame().textContent).toContain('Gold Amulet');
+    click(segment('79'));
+    expect(frame().textContent).not.toContain('Gold Amulet');
+    expect(frame().textContent).not.toContain('Recurve Bow');
+    expect(frame().textContent).toContain('Wide Belt');
+    click(segment('82'));
+    expect(frame().textContent).toContain('Gold Amulet');
   });
 });
 
 describe('the not-counted lines (state 49; Interaction 3a)', () => {
-  // I/O matrix: "Floor above level" and "Unreached".
+  // I/O matrix: "Unreached"; an entry above the level is in no line.
   it('puts each entry that does not count last, behind `+ N not counted`, dimmed, `—`, its reason alone, no mark and no link', async () => {
     await ready(levelWorld(), false);
     click(segment('79'));
@@ -198,15 +214,14 @@ describe('the not-counted lines (state 49; Interaction 3a)', () => {
     expect(frame().querySelectorAll('[data-expansion-panel] [data-expansion-line]:not([data-not-counted])')).toHaveLength(1);
     expect(notCountedLines()).toHaveLength(0);
     const group = panelGroup();
-    expect(group?.textContent).toBe('+ 2 not counted');
+    expect(group?.textContent).toBe('+ 1 not counted');
     if (group === null) {
       throw new Error('no not-counted group');
     }
     click(group);
-    expect(panelGroup()?.textContent).toBe('− 2 not counted');
+    expect(panelGroup()?.textContent).toBe('− 1 not counted');
     const lines = notCountedLines();
     expect(lines.map((line) => line.querySelector('[data-cell="trust"]')?.textContent ?? '').toSorted(compareByCodeUnit)).toEqual([
-      'needs ilvl 82',
       "perfect orbs can't roll this at ilvl 79",
     ]);
     for (const line of lines) {
@@ -231,26 +246,26 @@ describe('the not-counted lines (state 49; Interaction 3a)', () => {
     click(row);
     expect(frame().querySelectorAll('[data-expansion-panel] [data-expansion-line]')).toHaveLength(0);
     const group = panelGroup();
-    expect(group?.textContent).toBe('+ 2 not counted');
+    expect(group?.textContent).toBe('+ 1 not counted');
     if (group === null) {
       throw new Error('no not-counted group');
     }
     click(group);
-    // I/O matrix: "Both": `both` is above 79 and perfect never reaches it, and the floor reason shows.
-    expect(notCountedLines().map((line) => line.querySelector('[data-cell="trust"]')?.textContent)).toEqual(['needs ilvl 82', 'needs ilvl 82']);
+    // `staves` is above 79 and in no line; `stavesReach` is the one perfect cannot roll.
+    expect(notCountedLines().map((line) => line.querySelector('[data-cell="trust"]')?.textContent)).toEqual(["perfect orbs can't roll this at ilvl 79"]);
   });
 
   // I/O matrix: "Nothing counts, all broken": all-broken reads the counted entries only.
   it('reads `nothing rolls at ilvl 79`, not all-broken, when every Staves entry is broken and none counts', async () => {
     const world = levelWorld();
-    const broken = new Set([canonicalKey(staves), canonicalKey(both)]);
+    const broken = new Set([canonicalKey(staves), canonicalKey(stavesReach)]);
     await ready(
       {
         ...world,
         dataset: [
           ...world.dataset.filter((entry) => !broken.has(entry.entryKey)),
           unpriced(staves, { state: 'unresolvable' }),
-          unpriced(both, { state: 'unresolvable' }),
+          unpriced(stavesReach, { state: 'unresolvable' }),
         ],
       },
       false,
@@ -269,17 +284,17 @@ describe('the not-counted lines (state 49; Interaction 3a)', () => {
     expect(panelGroup()?.textContent).toBe('+ 1 not counted');
     click(segment('79'));
     expect(rowNamed('Bows').dataset['open']).toBeDefined();
-    expect(panelGroup()?.textContent).toBe('+ 2 not counted');
+    expect(panelGroup()?.textContent).toBe('+ 1 not counted');
     const group = panelGroup();
     if (group === null) {
       throw new Error('no not-counted group');
     }
     click(group);
-    expect(notCountedLines()).toHaveLength(2);
+    expect(notCountedLines()).toHaveLength(1);
     click(rowNamed('Bows'));
     expect(frame().querySelector('[data-expansion-panel]')).toBeNull();
     click(rowNamed('Bows'));
-    expect(panelGroup()?.textContent).toBe('+ 2 not counted');
+    expect(panelGroup()?.textContent).toBe('+ 1 not counted');
     expect(notCountedLines()).toHaveLength(0);
   });
 });
@@ -293,7 +308,8 @@ describe('the filter at the level on screen (Interaction 9)', () => {
     const at82 = await expectedFilterText(0.25, 'perfect', 'My.filter', 82);
     expect(at79).not.toBe(at82);
     expect(blocksOf(at82)).toContain('Recurve Bow: Rarity Normal, ItemLevel >= 82 → craft');
-    expect(blocksOf(at79)).toContain('Recurve Bow: Rarity Normal, ItemLevel >= 82 → sell-raw');
+    expect(blocksOf(at79).filter((block) => block.startsWith('Recurve Bow') || block.startsWith('Gold Amulet'))).toEqual([]);
+    expect(blocksOf(at79)).toContain('Wide Belt: Rarity Normal, ItemLevel >= 1 → sell-raw');
     click(segment('79'));
     openFilterModal();
     enterName('My');
