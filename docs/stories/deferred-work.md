@@ -51,9 +51,5 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
 
 ## Deferred from: plan-deferred-keep-league-eyebrow-whole-at-1063px (2026-11-30)
 
-- source_spec: `docs/stories/plan-deferred-keep-league-eyebrow-whole-at-1063px.md`
-  summary: Decide whether the header may move at ready when the league eyebrow is not as wide as the 111px budget eyebrow (EXPERIENCE.md state 22 against DESIGN.md *The header's width budget*).
-  evidence: In the cold load the brand block reserves the budget eyebrow (HEADER_EYEBROW_BUDGET_WIDTH, 111px) because the league is unknown. At ready its flex base becomes the real eyebrow. For Forbidden Rites nothing moves. For a league narrower or wider than 111px, and only on a frame short of width, the slider width changes at ready and the recipe, level and threshold label move by the difference (at most 51px). State 22 says the page never jumps; the width budget makes the slider depend on the eyebrow, which is known only at ready. A UX owner decides which document gives way.
-
 ## Deferred from: plan-deferred-make-stop-listeners-test-deterministic (2026-11-30)
 
