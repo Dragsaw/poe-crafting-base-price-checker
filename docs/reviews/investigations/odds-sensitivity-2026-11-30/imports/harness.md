@@ -168,6 +168,78 @@ it('odds sensitivity', async () => {
     }
   }
   const fs = (await import("node:fs")) as { writeFileSync: (p: string, d: string) => void };
-  fs.writeFileSync("C:/Users/ilyal/AppData/Local/Temp/claude/eb1af07b7a790fbf/2ed26969-5d09-47c2-8e0b-6597d5b525ed/scratchpad/sens.json", JSON.stringify({ generatedAt: dataset.generatedAt, rates: dataset.currencyRates, rows: out, lines }, null, 1));
+  fs.writeFileSync("<scratch>/sens.json", JSON.stringify({ generatedAt: dataset.generatedAt, rates: dataset.currencyRates, rows: out, lines }, null, 1));
 });
+```
+
+## Analysis scripts
+
+Run with `uv run <script> <scratch>/sens.json` (or `data/weights.json` for `skew.py`). `tables.py` writes `ev-by-row-2026-11-30.md`; `an3.py` gives the Wands and Bows line figures of §3; `skew.py` the regular-transmute prefix shares of §4; `binom.py` the error chances of the in-game test (the floor-reading shares 17.8%, 30.3% and 8.0% for Spears come from the same scope-and-floor rule over `data/weights.json`).
+
+### tables.py
+
+```python
+import json,sys
+d=json.load(open(sys.argv[1]))
+rows=d['rows']
+o=[]
+o.append("# Per-row EV under the joint draw and the 50/50 slot-first draw\n")
+o.append(f"Inputs: `data/` at origin/master 4cbfa02, `data/dataset.json` generatedAt {d['generatedAt']}, its currency rates (perfect transmutation 0.0182, perfect augmentation 0.228, greater 0.0025 / 0.0015, asOf 2026-11-30T07:00Z). Threshold 0.25 div. Produced by the harness in `harness.md`.\n")
+o.append("Columns: `T_P`/`T_S` are the eligible slot totals; `prefix %` is `T_P/(T_P+T_S)`, the prefix share of transmutes under the joint draw (50% under the slot-first draw). `U_P`/`U_S` are the weights of the useful first draws (the union over the row's summands) per slot. Useful share: joint `(U_P+U_S)/(T_P+T_S)`, slot-first `½·U_P/T_P + ½·U_S/T_S`. Cost is the stop-early cost per attempt. EV and costs in divine per attempt. Rows sorted by |ΔEV|.\n")
+for lvl in (82,79):
+  for rec in ('perfect','greater'):
+    rs=sorted([r for r in rows if r['level']==lvl and r['recipe']==rec], key=lambda r:(-abs(r['evHalf']-r['evCur']), r['cls']))
+    o.append(f"\n## {rec}, Crafting Item Level {lvl}\n")
+    o.append("| Class | summands | T_P | T_S | prefix % | U_P | U_S | Δgross | useful joint | useful 50/50 | cost joint | cost 50/50 | EV joint | EV 50/50 | ΔEV | sign |")
+    o.append("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|")
+    for r in rs:
+      s='flips to −' if r['evCur']>=0>r['evHalf'] else ('flips to +' if r['evCur']<0<=r['evHalf'] else '')
+      o.append(f"| {r['cls'].split('/')[1]} | {r['n']} | {r['tP']:,} | {r['tS']:,} | {100*r['tP']/(r['tP']+r['tS']):.0f}% | {r['wP']:,} | {r['wS']:,} | {r['grossHalf']-r['grossCur']:+.4f} | {r['shareCur']:.3f} | {r['shareHalf']:.3f} | {r['costCur']:.4f} | {r['costHalf']:.4f} | {r['evCur']:+.4f} | {r['evHalf']:+.4f} | {r['evHalf']-r['evCur']:+.4f} | {s} |")
+print("\n".join(o))
+```
+
+### an3.py
+
+```python
+import json
+d=json.load(open('sens.json'))
+L=d['lines']
+for cls in ('Wands','Bows'):
+  ls=[l for l in L if l['cls']==cls]
+  rat=[l['half']/l['cur'] for l in ls]
+  print(cls,len(ls),'unchanged',sum(abs(r-1)<1e-9 for r in rat),'min',min(rat),'max',max(rat))
+  for target in ((2609,5219,2433,5526) if cls=='Wands' else (72,288)):
+    for l in ls:
+      if round(l['cur'])==target: print(' ',target,'->',round(l['half'],1),l['key'][:200])
+  for l in sorted(ls,key=lambda l:-abs(l['half']/l['cur']-1))[:5]: print('  mover',round(l['cur']),round(l['half']),l['key'][:160])
+```
+
+### skew.py
+
+```python
+import json,sys
+w=json.load(open(sys.argv[1]))
+res=[]
+for cat,classes in w['bases'].items():
+  for cls,pools in classes.items():
+    for L in (1,10,20,30,45,60,82):
+      t={s:sum(e['weight'] for e in pools[s]['entries'] if e['itemLevelMin']<=L) for s in ('prefix','suffix')}
+      tot=t['prefix']+t['suffix']
+      if tot and t['prefix'] and t['suffix']: res.append((t['prefix']/tot,cls,L,t['prefix'],t['suffix']))
+res.sort()
+for r in res[:12]: print(f"{r[0]:.3f} {r[1]} L{r[2]} P{r[3]} S{r[4]}")
+print('...')
+for r in res[-8:]: print(f"{r[0]:.3f} {r[1]} L{r[2]} P{r[3]} S{r[4]}")
+for r in res:
+  if r[1] in ('Wands','Bows','Rings','Amulets','Belts'): print(f"{r[0]:.3f} {r[1]} L{r[2]} P{r[3]} S{r[4]}")
+```
+
+### binom.py
+
+```python
+from math import comb
+def tail(n,p,k): return sum(comb(n,i)*p**i*(1-p)**(n-i) for i in range(k,n+1))
+for p,label in ((2155/12105,'Spears, joint, top-tier floor'),(0.303,'Spears, joint, drop below-floor'),(0.080,'Spears, joint, all tiers')):
+  print(label, 'n80 cut32 P(>=32)', tail(80,p,32))
+print('50/50 n80 P(<32)', 1-tail(80,.5,32))
 ```

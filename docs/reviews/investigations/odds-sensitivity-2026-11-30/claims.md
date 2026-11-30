@@ -19,6 +19,7 @@ created: 2026-11-30T15:30
 - (claim) ref=[3] status=verified kind=math — without an exclusion both rules give w_P·w_S/(T_P·T_S); all 60 Bows lines at perfect 82 are unchanged
 - (claim) ref=[4] status=verified kind=data — Wands lines at perfect 82 move by −5% to +4%: 2,609→2,712, 5,219→5,424, 2,433→2,401, 5,526→5,237
 - (claim) ref=[5] status=verified kind=data — the largest ΔEV is −0.056 div per attempt (Spears, perfect, 79), driven by the stop-early cost (useful share 0.162→0.408)
-- (claim) ref=[6] status=verified kind=data — the forum figures 44,755 and 2,255 equal the Bows prefix totals in data/weights.json at level 82 (no floor; perfect floor)
+- (claim) ref=[6] status=verified kind=data — the forum figures 44,755 and 2,255 equal the Bows and the Crossbows prefix totals in data/weights.json at level 82 (no floor; perfect floor)
+- (event) Correction after review: §3 mechanism restated (an exclusion boosts the order whose augment pool it shrinks); the test resized for the open floor reading; greater max ΔEV attributed to gross payout.
 - (claim) ref=[7] status=unverified kind=rule — which transmute rule the game uses: no source read this run states it
-- (event) Closed: rankings change little; 4 sign flips at perfect 79; in-game test proposed (40 perfect transmutes on ilvl 82+ Spears, cut at 13 prefixes).
+- (event) Closed: rankings change little; 4 sign flips at perfect 79; in-game test proposed (80 perfect transmutes on ilvl 82+ Spears, cut at 32 prefixes; robust to the three floor readings, and the suffixes settle the floor reading).

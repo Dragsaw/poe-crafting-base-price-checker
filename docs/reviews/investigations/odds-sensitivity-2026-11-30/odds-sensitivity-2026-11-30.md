@@ -33,8 +33,8 @@ cost, not through the odds.**
   No row goes from negative to positive. No row at level 82 changes sign, and no greater row
   changes sign at either level.
 - The largest move is −0.056 div per attempt (Spears, perfect, 79). On perfect rows ΔEV is
-  between −0.056 and +0.015. On greater rows |ΔEV| is at most 0.002, because the greater
-  augmentation costs 0.0015 div.
+  between −0.056 and +0.015. On greater rows |ΔEV| is at most 0.0021 (Staves, 82, from its
+  gross payout): the greater augmentation costs 0.0015 div, so the cost barely moves.
 - **The odds of a line change only when the line has an exclusion between its two affixes.**
   Without an exclusion both rules give `w_P·w_S / (T_P·T_S)`. All 60 Bows lines at perfect 82
   are unchanged (1 in 72 and 1 in 288 stay). The 136 Wands lines move by −5% to +4%: the
@@ -46,7 +46,8 @@ cost, not through the odds.**
   of useful first draws rises, the augment is bought more often, and the cost per attempt rises.
 
 No source read in this run states which rule the game uses (§4). One in-game test can tell them
-apart for about 0.75 div (§4).
+apart for about 1.5 div of Perfect Orbs of Transmutation, and it also settles the floor reading
+of the recheck's §4 (§4).
 
 ## Questions
 
@@ -153,13 +154,18 @@ lines are unchanged.
 **Why.** If the first affix excludes nothing, the two draw orders give the same term up to the
 order weight, and the weights sum to the same total in both rules:
 `w_P/(T_P+T_S) · w_S/T_S + w_S/(T_P+T_S) · w_P/T_P = w_P·w_S/(T_P·T_S)`, and
-`½·w_P/T_P · w_S/T_S + ½·w_S/T_S · w_P/T_P` is the same. An exclusion makes the two orders
-unequal. The joint draw gives each order the factor `1/(T_P+T_S)` = 1/12,050 on Wands. The
-50/50 rule gives the prefix-first order 1/7,000 and the suffix-first order 1/17,100. For T2
-Spell Dmg + T1 Phys Spells, the suffix-first order is the larger term: the physical tier removes
-600 from the prefix pool, so the augment hits 100 of 2,900. The 50/50 rule moves weight to the
-smaller prefix-first term, and the line reads longer. On T2 % Chaos + T1 Spells the exclusion
-falls on the suffix pool, so the prefix-first term is the larger one and the line reads shorter.
+`½·w_P/T_P · w_S/T_S + ½·w_S/T_S · w_P/T_P` is the same. Without an exclusion, the prefix-first
+order carries `T_P/(T_P+T_S)` of a line's probability under the joint draw (29% on Wands) and
+50% under the 50/50 rule. An exclusion boosts the order whose augment pool it shrinks:
+
+- **T2 Spell Dmg + T1 Phys Spells.** The physical suffix removes 600 from the prefix pool, so
+  the suffix-first order is boosted (the augment hits 100 of 2,900, not 3,500). The 50/50 rule
+  gives that order less weight, so the line reads longer (+4%).
+- **T2 % Chaos + T1 Spells.** The chaos prefix removes 1,900 from the suffix pool, so the
+  prefix-first order is boosted (50 of 6,650, not 8,550). The 50/50 rule gives that order more
+  weight, so the line reads shorter (−5%).
+- **T2 Spell Phys Dmg + T1 Phys Spells.** Both pools shrink (suffix 8,550 → 6,650, prefix
+  3,500 → 2,900). The prefix-first boost is slightly larger, so the line reads 1% shorter.
 
 ## 4. Signals that can tell the two rules apart
 
@@ -179,32 +185,44 @@ falls on the suffix pool, so the prefix-first term is the larger one and the lin
   (https://www.craftofexile.com/, accessed 2026-11-30). Its FAQ was not read.
 
 **A weak signal of the player belief, not of the mechanism.** In a PoE2 feedback thread a player
-computes a Bows transmute as "75 / 44755 = 0.17%" with the normal orb and "75 / 2255 = 3.33%"
-with the perfect orb
+writes "Normal transmutation orb (no min modifier lvl): 75 / 44755 * 100 = 0.17% chance" and
+"Perfect transumation orb (lvl 70 min modifier lvl): 75 / 2255 * 100 = 3.33% chance"
 (https://www.pathofexile.com/forum/view-thread/3839410/page/2, accessed 2026-11-30). 44,755 and
-2,255 are exactly the Bows **prefix** totals in `data/weights.json` at level 82 (all tiers, and
-the perfect floor). That player divides by the prefix pool alone. Under the joint draw the
-perfect figure is 75/8,632 = 0.87%; under the 50/50 rule it is ½ × 75/2,255 = 1.66%. The quote
-shows how players compute the odds; it does not show what the game does. The same page has a
-player's "You have 50% chance with transmute" for a prefix, also with no source.
+2,255 are exactly the **prefix** totals of Bows and of Crossbows in `data/weights.json` at level
+82 (all tiers, and the perfect floor); the quote as read does not name the class. That player
+divides by the prefix pool alone. For a weight-75 Bows prefix at perfect 82, the joint draw gives
+75/8,632 = 0.87% and the 50/50 rule ½ × 75/2,255 = 1.66%. The quote shows how players compute
+the odds; it does not show what the game does. The same page has a player's "You have 50% chance
+with transmute" for a prefix, also with no source.
+
+**A lead the owner can check.** Craft of Exile has a PoE2 emulator. Its front page does not say
+how it picks the slot. If its calculator gives a single weight-75 Bows prefix at perfect 82 about
+0.87%, it uses the joint draw; about 1.66%, the 50/50 rule. Its rule is the tool author's choice,
+not a game source.
 
 **An in-game test that separates them.** Under the joint draw the share of single-modifier
 transmutes that give a prefix is `T_P/(T_P+T_S)`; under the 50/50 rule it is 50%. The test needs
 the most skewed pool that a cheap orb reaches. The regular transmutation has no floor, and its
 pools are close to even (Spears 40%, Wands 36%, Bows 46% at level 82), so it separates the rules
-poorly. The perfect transmutation on Spears is the most skewed:
+poorly. The perfect transmutation on Spears is the most skewed, but `T_S` depends on the floor
+reading that the recheck's §4 leaves open. Spears' joint prefix share at perfect 82 is 17.8%
+with the top tier of a below-floor modifier kept (core today), 30.3% if such modifiers are
+dropped, and 8.0% if all their tiers roll. Under the 50/50 rule it is 50% in every reading.
 
-- Use 40 Perfect Orbs of Transmutation on 40 normal Spears of item level 82 or more (no Spears
-  tier is above level 82). Cost: 40 × 0.0182 = about 0.73 div, plus the bases.
-- Count the results that are prefixes ("Advanced Mods" view, or the trade site's affix tags).
-- Joint draw: 2,155/12,105 = 17.8%, so about 7 prefixes are expected. 50/50: 20 are expected.
-- Read 13 or more prefixes as the 50/50 rule, and 12 or fewer as the joint draw. The chance of a
-  wrong call is 1.8% if the joint draw is true and 0.8% if the 50/50 rule is true (binomial).
-- With 60 transmutes and a cut at 20, both error chances fall below 0.3%.
+- Use 80 Perfect Orbs of Transmutation on 80 normal Spears of item level 82 or more (no Spears
+  tier is above level 82). Cost: 80 × 0.0182 = about 1.5 div, plus the bases.
+- Record each result's modifier, not only its slot ("Advanced Mods" view).
+- Read 32 or more prefixes as the 50/50 rule, and 31 or fewer as the joint draw. In the worst
+  floor reading (30.3%) the chance of a wrong call is 4.1% if the joint draw is true; in core's
+  reading it is below 0.001%. If the 50/50 rule is true, it is 2.8% (binomial).
+- The suffixes also settle the floor reading. If no below-floor suffix appears (for example Life
+  gained per Enemy Hit, or Light Radius and Accuracy), the game drops such modifiers. If they
+  appear only at their top tier, core's reading holds. If their lower tiers appear, every tier
+  rolls.
 
-The test also checks the pool data: a prefix share far from both 17.8% and 50% would mean that
-the Spears pool in `data/weights.json` is wrong. Wands are a weaker test (29% against 50%): 60
-transmutes still leave about a 4.5% chance of a wrong call.
+A prefix share far from every predicted figure would mean that the Spears pool in
+`data/weights.json` is wrong. Wands are a weaker test (19-35% against 50% across the floor
+readings).
 
 ## What this does not change
 
