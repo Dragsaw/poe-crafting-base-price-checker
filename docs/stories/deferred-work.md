@@ -52,7 +52,3 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
 
 ## Deferred from: crafted EV investigation (2026-11-30)
 
-- source_spec: `docs/reviews/investigations/crafted-ev-2026-11-30/crafted-ev-2026-11-30.md`
-  summary: Decide whether Craft Cost may assume a player who augments only when the transmute result makes the augment worth its price, instead of charging the whole recipe on every attempt (FR-1, FR-26, AD-17).
-  evidence: Finding F1. `docs/prds/prd-poe-crafting-base-price-checker-2026-09-12/prd.md:101` and AD-17 charge transmute plus augment on every attempt. The perfect augment is 0.228 of the 0.2462 div recipe. With the per-first-draw stop rule EV_opt = Σ P(m)·max(0, V(m) − augment) − transmute, Talismans perfect L82 goes from −0.1103 to +0.1067, Sceptres perfect L79 from −0.0372 to +0.1766, Wands perfect L79 from −0.1222 to +0.0635. 11 of 36 negative rows at L82 and 17 of 56 at L79 become positive. This changes a PRD business rule, so the owner must decide.
-  retry_when: never — needs a human

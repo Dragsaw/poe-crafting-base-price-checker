@@ -31,7 +31,7 @@ export const CraftRecipeSchema = z.strictObject({
         });
       }
     })
-    .describe('What one craft spends. `core` costs each line at the current rate (AD-20).'),
+    .describe('What one craft spends. `core` costs each line at the current rate (AD-20). The first line is the transmute every attempt pays; the rest is the augment (AD-17).'),
   modifierLevelMin: z
     .int()
     .min(0)

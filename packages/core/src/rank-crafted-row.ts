@@ -6,15 +6,16 @@ import type {
   CraftedTrackedEntry,
   CraftRecipe,
   DatasetEntry,
+  ModifierWeight,
   NotCounted,
   WeightsClassPools,
 } from '@poe/contracts';
 
-import type { CraftCostResult } from './craft-cost.ts';
+import { type CraftCostResult, expectedCraftCost } from './craft-cost.ts';
 import { classKeyOf } from './crafted-classes.ts';
 import { craftedTrust, type CraftedTrustEntry, entryTrust, resolvedPrice } from './price-trust.ts';
 import type { CraftingItemLevel } from './crafting-item-level.ts';
-import { combinationProbability, type RecipeScope } from './probability.ts';
+import { combinationSplit, type RecipeScope } from './probability.ts';
 import { foldPair, oldestOf } from './provenance.ts';
 
 /** Price descending, then contribution descending, then the entry's canonical key (FR-2, AD-17). */
@@ -47,25 +48,33 @@ interface SummandScan {
   /** Every entry of the pair that the recipe reaches, for the share rule of *Price trust*. */
   readonly trusted: CraftedTrustEntry[];
   readonly stamps: string[];
+  /** The share of transmutes that can still complete a summand: the augment is bought on those only (AD-17). */
+  readonly usefulShare: number;
 }
 
 const COMBINATION_GROUP = { current: 0, rough: 0, pending: 1, broken: 2 } as const;
 
-/**
- * Counted before not counted, then priced (current or rough), pending, broken; priced by price descending,
- * then by `contributions` where known; then the entry's canonical key (FR-2, EXPERIENCE.md *The expansion*).
- */
-export function compareCombinations(
-  left: CraftedCombination,
-  right: CraftedCombination,
-  contributions: ReadonlyMap<string, number> = new Map(),
-): number {
+/** Counted before not counted, then priced (current or rough) by price descending, pending, broken, then the entry's canonical key (FR-2, EXPERIENCE.md *The expansion*). */
+export function compareCombinations(left: CraftedCombination, right: CraftedCombination): number {
   return (
     Number(left.notCounted !== undefined) - Number(right.notCounted !== undefined) ||
     COMBINATION_GROUP[left.trust.verdict] - COMBINATION_GROUP[right.trust.verdict] ||
     (right.priceDivine ?? 0) - (left.priceDivine ?? 0) ||
-    (contributions.get(right.entryKey) ?? 0) - (contributions.get(left.entryKey) ?? 0) ||
     compareCanonicalKeys(left.entryKey, right.entryKey)
+  );
+}
+
+interface BelowThreshold {
+  readonly combination: CraftedCombination & { readonly priceDivine: number };
+  readonly contribution: number;
+}
+
+/** FR-2's order, as summands take it: price, then contribution, both descending, then the canonical key. */
+function compareBelowThreshold(left: BelowThreshold, right: BelowThreshold): number {
+  return (
+    right.combination.priceDivine - left.combination.priceDivine ||
+    right.contribution - left.contribution ||
+    compareCanonicalKeys(left.combination.entryKey, right.combination.entryKey)
   );
 }
 
@@ -75,16 +84,36 @@ export interface PairFailure {
   readonly reason: 'pool empty' | 'augment exhausted';
 }
 
+interface FirstDrawSplit {
+  readonly useful: readonly ModifierWeight[];
+  readonly drawTotal: number;
+}
+
+/** The weight of the union of the summands' useful first draws over `T_P + T_S`; one tier counts once (AD-17). */
+function usefulShareOf(splits: readonly FirstDrawSplit[]): number {
+  const useful = new Set(splits.flatMap((split) => split.useful));
+  const drawTotal = splits[0]?.drawTotal ?? 0;
+  let weight = 0;
+  for (const tier of useful) {
+    weight += tier.weight;
+  }
+  return drawTotal === 0 ? 0 : weight / drawTotal;
+}
+
 const UNREACHED: NotCounted = { kind: 'unreached' };
 
 /** An entry's probability at `L`, or why it does not count there (FR-26). `rank` drops every entry above `L` first (FR-38). */
-function countedProbability(pools: WeightsClassPools, entry: CraftedTrackedEntry, scope: RecipeScope): PairFailure | { readonly p: number } | { readonly notCounted: NotCounted } {
-  const probability = combinationProbability(pools, entry, scope);
+function countedProbability(
+  pools: WeightsClassPools,
+  entry: CraftedTrackedEntry,
+  scope: RecipeScope,
+): PairFailure | (FirstDrawSplit & { readonly p: number }) | { readonly notCounted: NotCounted } {
+  const probability = combinationSplit(pools, entry, scope);
   if (!probability.ok && probability.reason.kind !== 'empty-contained') {
     return { kind: 'pair-failure', reason: probability.reason.kind === 'augment-exhausted' ? 'augment exhausted' : 'pool empty' };
   }
   // Exactly `recipeReach` false, read off the same result.
-  return probability.ok && probability.p > 0 ? { p: probability.p } : { notCounted: UNREACHED };
+  return probability.ok && probability.p > 0 ? probability : { notCounted: UNREACHED };
 }
 
 /** An entry that does not count at `L` is not a summand and stays out of the trust sums (AD-17, FR-26, FR-38). */
@@ -92,12 +121,13 @@ function scanSummands({ recipe, itemLevel, pools, keyed, byKey, activeLeague, th
   const summands: CraftedSummand[] = [];
   const combinations: CraftedCombination[] = [];
   const trusted: CraftedTrustEntry[] = [];
-  const belowThreshold = new Map<string, number>();
   // Summands only: the rates' asOf is not a timestamp input (AD-10).
   const stamps: string[] = [];
-  const scope = { itemLevel, modifierLevelMin: recipe.modifierLevelMin };
+  const splits: FirstDrawSplit[] = [];
+  // Counted and priced, so they sort ahead of every other combination.
+  const belowThreshold: BelowThreshold[] = [];
   for (const { entry, entryKey } of keyed) {
-    const counted = countedProbability(pools, entry, scope);
+    const counted = countedProbability(pools, entry, { itemLevel, modifierLevelMin: recipe.modifierLevelMin });
     if ('kind' in counted) {
       return counted;
     }
@@ -117,14 +147,20 @@ function scanSummands({ recipe, itemLevel, pools, keyed, byKey, activeLeague, th
     const contribution = counted.p * priceDivine;
     trusted.push({ trust, gross: contribution });
     if (priceDivine < threshold) {
-      belowThreshold.set(entryKey, contribution);
-      combinations.push({ entryKey, trust, priceDivine });
+      belowThreshold.push({ combination: { entryKey, trust, priceDivine }, contribution });
       continue;
     }
     stamps.push(observedAt);
+    splits.push(counted);
     summands.push({ entryKey, probability: counted.p, priceDivine, contribution, trust });
   }
-  return { summands, combinations: combinations.toSorted((left, right) => compareCombinations(left, right, belowThreshold)), trusted, stamps };
+  return {
+    summands,
+    combinations: [...belowThreshold.toSorted(compareBelowThreshold).map(({ combination }) => combination), ...combinations.toSorted(compareCombinations)],
+    trusted,
+    stamps,
+    usefulShare: usefulShareOf(splits),
+  };
 }
 
 /** The lowest floor among the class's non-pruned crafted entries: the jewel-kind floor of FR-36. */
@@ -155,9 +191,9 @@ export function craftedRow(options: CraftedRowOptions): CraftedRankedRow | PairF
     itemLevelMin: lowestFloorOf(keyed),
     recipeId: recipe.id,
     grossPayout,
-    craftCost: cost.ok ? cost.divine : { kind: 'uncostable', currencyId: cost.reason.currencyId },
+    craftCost: cost.ok ? expectedCraftCost(cost, scan.usefulShare) : { kind: 'uncostable', currencyId: cost.reason.currencyId },
     // eslint-disable-next-line unicorn/no-null -- boundary: `RankedRow.ev` is `z.number().nullable()` in the contracts schema.
-    ev: cost.ok ? grossPayout - cost.divine : null,
+    ev: cost.ok ? grossPayout - expectedCraftCost(cost, scan.usefulShare) : null,
     summands: ordered,
     combinations: scan.combinations,
     provenance: foldPair(pools, { itemLevel, modifierLevelMin: recipe.modifierLevelMin }),

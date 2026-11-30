@@ -23,14 +23,14 @@ function tooltipFor(note: ExpectedValueNote): HTMLElement | null {
 const plain = (node: HTMLElement | null | undefined): string => node?.textContent.replaceAll(/\s+/g, ' ') ?? '';
 
 describe('the EV tooltip', () => {
-  it('states the live threshold and the Craft Cost, each at weight 600', () => {
-    const tooltip = tooltipFor({ threshold: 0.25, cost: { kind: 'costed', text: '0.03' } });
+  it('states the live threshold at weight 600, and the expected craft cost with no figure', () => {
+    const tooltip = tooltipFor({ threshold: 0.25, cost: { kind: 'costed' } });
     const [first, second, third] = [...(tooltip?.querySelectorAll('p') ?? [])];
     expect(plain(first)).toBe(
-      `${COPY.head} ${COPY.what} 0.25 ${DIV_UNIT} ${COPY.subtracts} 0.03 ${DIV_UNIT} ${COPY.craftCost}`,
+      `${COPY.head} ${COPY.what} 0.25 ${DIV_UNIT} ${COPY.subtracts}`,
     );
     const figures = [...(first?.querySelectorAll<HTMLElement>('span') ?? [])].filter((span) => span.style.fontWeight === '600');
-    expect(figures.map((span) => span.textContent)).toEqual(['0.25', '0.03']);
+    expect(figures.map((span) => span.textContent)).toEqual(['0.25']);
     expect(plain(second)).toBe(COPY.raw);
     expect(plain(third).trim()).toBe(`${[COPY.estimate, COPY.rough, COPY.pending, COPY.broken].join(JOINER)}. ${COPY.hover}`);
     expect([...(third?.querySelectorAll('svg') ?? [])].map((svg) => svg.dataset['mark'])).toEqual(['estimate', 'rough', 'pending', 'broken']);
@@ -47,7 +47,7 @@ describe('the EV tooltip', () => {
   });
 
   it('holds no control', () => {
-    const tooltip = tooltipFor({ threshold: 0.25, cost: { kind: 'costed', text: '0.03' } });
+    const tooltip = tooltipFor({ threshold: 0.25, cost: { kind: 'costed' } });
     expect(tooltip).not.toBeNull();
     expect(tooltip?.querySelectorAll('button, a, input, select, textarea, [role="button"]')).toHaveLength(0);
   });

@@ -160,12 +160,12 @@ describe('the chase cells', () => {
     }
   });
 
-  it('state 21: no summand leaves three empty cells, the EV at minus its Craft Cost, numerals printed', async () => {
+  it('state 21: no summand leaves three empty cells, the EV at minus the transmute alone, numerals printed', async () => {
     serveWorld(ringsWorld({ tracked: [mana], dataset: [priced(mana, 0.1, hoursBefore(Date.now(), 1))] }));
     mount();
     await settleTo('ready');
     expect(chaseTexts(rowNamed('Rings'))).toEqual(['', '', '']);
-    expect(cells('ev')).toEqual([`${MINUS}0.03`]);
+    expect(cells('ev')).toEqual([`${MINUS}0.01`]);
     const figure = rowNamed('Rings').querySelector<HTMLElement>('[data-ev-figure]');
     expect(figure?.style.color).toBe(rgb(colors['text-tertiary']));
     expect(rowNamed('Rings').querySelector('[data-row-mark]')).toBeNull();

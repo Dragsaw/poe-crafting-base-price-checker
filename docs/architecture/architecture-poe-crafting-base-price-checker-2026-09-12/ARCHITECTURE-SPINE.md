@@ -6,7 +6,7 @@ altitude: feature
 paradigm: 'functional core / imperative shell with ports-and-adapters at the edges'
 scope: 'Whole system: trade-API sync, price estimation, valuation and ranking, published dataset, web view, and the weights-file contract.'
 status: final
-revision: 54
+revision: 55
 created: '2026-09-12'
 updated: '2026-11-30'
 binds: []
@@ -1072,14 +1072,43 @@ never import each other.
   `(categoryId, className)` pair of AD-5, and the pair's entries being `crafted`:
 
   ```
-  EV = ( Σ  P(combo) × price(combo) )  −  craftCost(recipe)
+  EV = ( Σ  P(combo) × price(combo) )  −  craftCost(class, recipe, L)
         combo ∈ tracked(class), combo.itemLevelMin ≤ L, reachable(combo, recipe, L),
         state = priced, price(combo) ≥ threshold
   ```
 
   The threshold compares against a combination's **gross** price, not the price net of
   craft cost. `core` subtracts craft cost **once** from the summed expected payout, not
-  once per combination, because the crafter pays it on every attempt including failures.
+  once per combination, because it is the cost of one attempt, failures included.
+
+  **`craftCost` is the expected cost of one attempt under `prd.md` FR-26's stop-early
+  rule**, not the price of the recipe's orbs:
+
+  ```
+  craftCost(class, recipe, L) = transmute + share × augment
+
+          Σ { e.weight : e ∈ U }
+  share = ──────────────────────    U = ⋃ useful(combo) over the pair's summands
+           W_prefix + W_suffix
+  ```
+
+  `transmute` is the cost of the recipe's **first** currency line and `augment` is the cost
+  of the rest (AD-20). **The first line is the transmute by game rule**: a craft starts with
+  the transmute, which adds one modifier to a normal item, so `recipes.json` lists that orb
+  first (owner, 2026-11-30). `W_prefix + W_suffix` is the
+  eligible weight the transmute draws from, below. `useful(combo)` is the **first-draw
+  split** of `P(combo)`: the contained tiers of either slot whose term in the formula below
+  is above zero — the tier is in the combination's contained set for its slot, and the other
+  slot's contained set keeps positive weight after the tier's exclusion. A tier useful to
+  several summands is in `U` once. A summand is exactly FR-1's counted Combination, so the
+  share moves with prices and the threshold, and a pair with no summand has `share = 0`
+  and costs the transmute alone. Every summed outcome starts from a tier in `U`, so the
+  rule changes the cost and never the gross. The split is `combinationSplit` in
+  `packages/core/src/probability.ts`, and the share and cost are `usefulShareOf` in
+  `packages/core/src/rank-crafted-row.ts` and `expectedCraftCost` in
+  `packages/core/src/craft-cost.ts`, binding under AD-0. A jewel's cost is `0` (FR-26). The
+  row's `craftCost` field carries this figure. `web` prints the recipe's full orb price,
+  from `core`'s `craftCost` function, beside the recipe (`EXPERIENCE.md`).
   **Threshold, all prices and craft cost are denominated in divine** (AD-20), and no other
   unit may cross a package boundary. `web` supplies the threshold as a value, renders the
   result, and computes no term.
@@ -1101,8 +1130,8 @@ never import each other.
   total across the mixed list rather than only within each branch. At an equal `EV` the
   kind therefore orders first, raw before crafted, and the serialised canonical key breaks
   ties only within a kind, so the key's own leading kind tag never decides between kinds.
-  **A class whose summands all fall below the threshold ranks at `EV = −craftCost`** with
-  an empty summand list — it is ranked, not unrankable, because the threshold excluding
+  **A class whose summands all fall below the threshold ranks at `EV = −craftCost`**, the
+  transmute alone, with an empty summand list — it is ranked, not unrankable, because the threshold excluding
   every outcome is an answer about that class and not an absence of data. **A class with no
   priced entry that counts at `L` is outside the ordering** (FR-1, `prd.md` FR-38): `core` returns it in its own group, sorted
   by the tie-break above. `EXPERIENCE.md` state 18 places it.

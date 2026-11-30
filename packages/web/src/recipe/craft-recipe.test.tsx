@@ -103,7 +103,7 @@ describe('the Craft Recipe control', () => {
     mount();
     await settleTo('ready');
     expect(names()).toEqual(['Staves', 'Bows', 'Wide Belt', 'Gold Amulet']);
-    expect(cells('ev')).toEqual(['0.97', '0.47', '0.40', '0.30']);
+    expect(cells('ev')).toEqual(['0.98', '0.48', '0.40', '0.30']);
     expect(cells('rank')).toEqual(['1', '2', '3', '4']);
     expect(rowNamed('Bows').querySelector<HTMLElement>('[data-unit-name]')?.style.color).toBe(rgb(NAME_COLORS.class));
     expect(rowNamed('Bows').querySelector('[data-sell-as-is]')).toBeNull();
@@ -120,8 +120,8 @@ describe('the Craft Recipe control', () => {
     // No timer has run: the click is not debounced.
     expect(option('perfect').tagName).toBe('SPAN');
     expect(option('greater').tagName).toBe('BUTTON');
-    expect(names()).toEqual(['Bows', 'Wide Belt', 'Gold Amulet', 'Staves']);
-    expect(cells('ev')).toEqual(['0.70', '0.40', '0.30', '0.20']);
+    expect(names()).toEqual(['Bows', 'Wide Belt', 'Staves', 'Gold Amulet']);
+    expect(cells('ev')).toEqual(['0.70', '0.40', '0.34', '0.30']);
     expect(costLine()).toBe(`0.30 ${RECIPE_COST_UNIT}`);
     expect(localStorage.getItem(RECIPE_STORAGE_KEY)).toBe('perfect');
     unmount();
@@ -129,7 +129,7 @@ describe('the Craft Recipe control', () => {
     mount();
     await settleTo('ready');
     expect(option('perfect').getAttribute('aria-current')).toBe('true');
-    expect(names()).toEqual(['Bows', 'Wide Belt', 'Gold Amulet', 'Staves']);
+    expect(names()).toEqual(['Bows', 'Wide Belt', 'Staves', 'Gold Amulet']);
   });
 
   it('a click on the active word does nothing', async () => {
@@ -138,7 +138,7 @@ describe('the Craft Recipe control', () => {
     await settleTo('ready');
     click(option('perfect'));
     expect(localStorage.getItem(RECIPE_STORAGE_KEY)).toBeNull();
-    expect(names()).toEqual(['Bows', 'Wide Belt', 'Gold Amulet', 'Staves']);
+    expect(names()).toEqual(['Bows', 'Wide Belt', 'Staves', 'Gold Amulet']);
   });
 
   it('falls back to the first recipe in file order when the stored id is unknown', async () => {
@@ -205,15 +205,15 @@ const boldFigures = (tooltip: HTMLElement | null): string[] =>
     .map((span) => span.textContent);
 
 describe('the EV tooltip the page renders', () => {
-  it('states the active recipe’s Craft Cost and the live threshold, then the uncostable variant, then a typed threshold', async () => {
+  it('states the live threshold and no Craft Cost figure, then the uncostable variant, then a typed threshold', async () => {
     savedGreater();
     serveWorld(standardWorld({ rates: RATES.slice(0, 2) }));
     mount();
     await settleTo('ready');
     const costed = valueTooltip();
     expect(costed?.dataset['evTooltip']).toBe('costed');
-    const cost = control().querySelector('[data-recipe-cost-figure]')?.textContent;
-    expect(boldFigures(costed)).toEqual([formatThreshold(DEFAULT_THRESHOLD), cost]);
+    // A row's own Craft Cost is never printed, and the header's orb price is not what a row subtracts (FR-26).
+    expect(boldFigures(costed)).toEqual([formatThreshold(DEFAULT_THRESHOLD)]);
     click(option('perfect'));
     const uncostable = valueTooltip();
     expect(uncostable?.dataset['evTooltip']).toBe('uncostable');

@@ -1,6 +1,6 @@
 ---
 title: EV share on expansion lines — four variants
-status: decided 2026-11-30 — variant D with the odds on screen; carried by EXPERIENCE.md rev 41, DESIGN.md rev 28, PRD rev 44 and spine rev 54
+status: decided 2026-11-30 — variant D with the odds on screen; carried by EXPERIENCE.md rev 42, DESIGN.md rev 29, PRD rev 45 and spine rev 55
 date: 2026-11-30
 facilitator: Sally (bmad-agent-ux-designer)
 inputs:

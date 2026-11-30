@@ -44,7 +44,7 @@ afterEach(() => {
 });
 
 describe('the crafted states', () => {
-  it('state 25: nothing clears, a priced crafted pair ranks at minus its Craft Cost, an unpriced one trails', async () => {
+  it('state 25: nothing clears, a priced crafted pair ranks at minus the transmute alone, an unpriced one trails', async () => {
     const now = Date.now();
     serveWorld(
       standardWorld({
@@ -56,7 +56,7 @@ describe('the crafted states', () => {
     expect(statement()?.dataset['listStatement']).toBe('nothing-clears');
     expect(names()).toEqual(['Bows', 'Staves', 'Gold Amulet']);
     // Staves has no priced combination: unranked, after every ranked row, `—` beside ○ (FR-1, state 18).
-    expect(cells('ev')).toEqual([`${MINUS}0.03`, MISSING_FIGURE, MISSING_FIGURE]);
+    expect(cells('ev')).toEqual([`${MINUS}0.01`, MISSING_FIGURE, MISSING_FIGURE]);
     expect(cells('rank')).toEqual(['1', '', '']);
   });
 

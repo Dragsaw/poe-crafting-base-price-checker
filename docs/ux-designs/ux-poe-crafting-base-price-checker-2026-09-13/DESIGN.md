@@ -6,7 +6,7 @@ description: >-
   The game's rarity colours say what each row is, bronze marks what the player
   can operate, and every other colour appears only when a price needs attention.
 status: final
-revision: 28
+revision: 29
 created: 2026-09-13
 updated: 2026-11-30
 sources:
@@ -270,7 +270,7 @@ components:
     shadow: '0 8px 24px rgba(0,0,0,.6)'
     typography: '{typography.tooltip} in {colors.text}; sentence case, no letter-spacing'
     textAlign: 'left'
-    emphasis: 'the live threshold and the Craft Cost figure at weight 600'
+    emphasis: 'the live threshold at weight 600; it prints no Craft Cost figure'
     lastParagraph: '{colors.text-secondary}; each mark it decodes in its own colour'
   ranked-row:
     height: '{spacing.row-height}'

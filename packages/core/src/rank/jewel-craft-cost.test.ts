@@ -8,7 +8,7 @@ import {
   chase,
   craftedRows,
   GREATER,
-  GREATER_COST,
+  greaterCostAt,
   poolsFile,
   priced,
   published,
@@ -39,8 +39,8 @@ describe('rank: a jewel subtracts no Craft Cost (FR-26)', () => {
     expect(String(emerald?.grossPayout)).toBe(String(0 + 0.1 * 2));
     expect(RankedRowSchema.parse(emerald)).toEqual(emerald);
     const bowsRow = rowOf(result, 'Bows', 'greater');
-    expect(bowsRow?.craftCost).toBe(GREATER_COST);
-    expect(String(bowsRow?.ev)).toBe(String(0 + 0.1 * 2 - GREATER_COST));
+    expect(bowsRow?.craftCost).toBeCloseTo(greaterCostAt(20 / 110), 12);
+    expect(bowsRow?.ev).toBeCloseTo(0.1 * 2 - greaterCostAt(20 / 110), 12);
   });
 
   it('nothing clears: the jewel row ranks at 0 with summands: []', () => {

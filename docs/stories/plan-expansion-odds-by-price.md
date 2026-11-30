@@ -55,7 +55,7 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [x] PRD rev 44, spine rev 54, EXPERIENCE rev 41, DESIGN rev 28, `.memlog.md`, exploration status.
+- [x] PRD rev 45, spine rev 55, EXPERIENCE rev 42, DESIGN rev 29, `.memlog.md`, exploration status.
 - [x] `core` order and its tests (`rank/line-order.test.ts`).
 - [x] `web` odds cell, tooltip, cue and tests (`list/expansion/odds.test.tsx`, `crafted-lines.test.ts`, `chase-cells.test.tsx`).
 

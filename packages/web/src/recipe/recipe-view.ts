@@ -34,10 +34,10 @@ export function recipeCostLine(
   return { kind: 'figure', text: formatDivine(cost.divine) };
 }
 
-/** The EV tooltip's variant: the Craft Cost figure, uncostable, or no recipe published (EXPERIENCE.md Copy Deck). */
+/** The EV tooltip's variant: costed, uncostable, or no recipe published (EXPERIENCE.md Copy Deck). */
 export function expectedValueCost(cost: RecipeCost | undefined): ExpectedValueCost {
   if (cost === undefined) {
     return { kind: 'no-recipe' };
   }
-  return cost.kind === 'figure' ? { kind: 'costed', text: cost.text } : { kind: 'uncostable' };
+  return ({ kind: cost.kind === 'figure' ? 'costed' : 'uncostable' });
 }
