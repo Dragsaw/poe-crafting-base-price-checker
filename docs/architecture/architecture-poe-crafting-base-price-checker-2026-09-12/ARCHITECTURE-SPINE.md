@@ -1093,7 +1093,9 @@ never import each other.
   ```
 
   `transmute` is the cost of the recipe's **first** currency line and `augment` is the cost
-  of the rest (AD-20); `recipes.json` lists the transmute first. `W_prefix + W_suffix` is the
+  of the rest (AD-20). **The first line is the transmute by game rule**: a craft starts with
+  the transmute, which adds one modifier to a normal item, so `recipes.json` lists that orb
+  first (owner, 2026-11-30). `W_prefix + W_suffix` is the
   eligible weight the transmute draws from, below. `useful(combo)` is the **first-draw
   split** of `P(combo)`: the contained tiers of either slot whose term in the formula below
   is above zero — the tier is in the combination's contained set for its slot, and the other
