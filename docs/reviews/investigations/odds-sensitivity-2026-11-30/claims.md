@@ -24,3 +24,4 @@ created: 2026-11-30T15:30
 - (claim) ref=[7] status=unverified kind=rule — which transmute rule the game uses: no source read this run states it
 - (event) Closed: rankings change little; 4 sign flips at perfect 79; in-game test proposed (40 perfect transmutes on ilvl 82+ Spears, cut at 13 prefixes, under GM-8; 80 with a cut at 32 holds under every floor reading).
 - (source) docs/domain/game-mechanics.md GM-2 (transmute rule, unconfirmed), GM-3, GM-4, GM-8 (floor keeps the top tier), on master at 0d181a4
+- (event) 2026-12-03 Result: owner ran 20 Perfect Transmutes on ilvl 82+ Spears, 5 prefixes / 15 suffixes; 50/50 rejected at about the 2% level (P=0.021), LR about 9.9 for the joint draw; GM-2 updated.

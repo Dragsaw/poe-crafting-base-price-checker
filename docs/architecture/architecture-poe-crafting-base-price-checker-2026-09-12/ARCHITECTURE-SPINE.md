@@ -1236,7 +1236,7 @@ never import each other.
   `L` and the weights entry's `itemLevelMin`, and from no third source.
   `P(combination)` is the probability that one crafting act lands both references, drawn
   as GM-1 to GM-3 state: **the first affix from the prefix and suffix pools combined, by
-  weight** (GM-2, an unconfirmed assumption), **and the second conditioned on the first by mod-group and blocking-tag
+  weight** (GM-2), **and the second conditioned on the first by mod-group and blocking-tag
   exclusion** (GM-15, GM-16; `WEIGHTS-FILE-SCHEMA.md` *The exclusivity rule*). Over the
   eligible pools, the first affix is a prefix with probability `W_prefix / (W_prefix +
   W_suffix)`. The

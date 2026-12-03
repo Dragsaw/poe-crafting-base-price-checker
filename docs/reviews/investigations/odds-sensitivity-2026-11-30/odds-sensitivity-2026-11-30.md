@@ -17,7 +17,7 @@ status: complete
 validation: 'normal'
 claims: {verified: 6, unverified: 1}
 created: '2026-11-30'
-updated: '2026-11-30'
+updated: '2026-12-03'
 ---
 
 # Codebase research: sensitivity of crafted EV to the transmute draw rule
@@ -240,3 +240,20 @@ A prefix share far from every predicted figure would mean that the Spears pool i
   a source.
 - `docs/reviews/investigations/crafted-ev-2026-11-30/crafted-ev-2026-11-30.md`: the EV run
   before the stop-early cost.
+
+## Result
+
+The owner ran the test on 2026-12-03 with 20 Perfect Orbs of Transmutation on normal Spears of
+item level 82 or more, half the 40 that §4 proposes: **5 prefixes and 15 suffixes** (25%).
+
+- The joint draw expects 17.8% prefixes, about 3.6 of 20. Under it, 5 or more prefixes has
+  probability 0.28, so the result is consistent with it.
+- The 50/50 rule expects 10 of 20. Under it, 5 or fewer prefixes has probability 0.021
+  (binomial), so the test rejects that rule at about the 2% level.
+- The likelihood ratio of the joint draw against the 50/50 rule is about 9.9 to 1.
+- The rejection does not depend on the floor reading, because the 50/50 prediction does not use
+  the pool totals. The two other floor readings (30.3% and 8.0%) are also consistent with 5 of
+  20; the test does not check GM-8.
+
+This is evidence for the joint draw, not a proof. GM-2 in `docs/domain/game-mechanics.md` now
+records it. AD-17 stays as it is.
