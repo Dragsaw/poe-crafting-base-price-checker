@@ -1,6 +1,7 @@
 ---
 title: "Augment advisor"
 template: prd
+version: 1.5.0
 status: draft
 created: "2026-12-05"
 updated: "2026-12-05"
@@ -29,7 +30,7 @@ depends_on:
 - [Capabilities Matrix](#capabilities-matrix)
 - [Epic map](#epic-map): E01 to E04, E01 first
 - [Deferred decisions and risks](#deferred-decisions-and-risks): open questions and owners
-- [Assumptions](#assumptions)
+- [Assumptions](#assumptions): A-1 to A-8, each tied to an open question
 
 ## Problem and users
 
@@ -63,7 +64,7 @@ The player makes these calls in a batch at the vendor, never inside a map, and f
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **OKR-3 — Verdict coverage** | Share of taps on magic items with one or two modifiers that end in a Verdict, not in a No-Verdict | none | 90% | 98% | 100% | The Advisor counts Verdicts and No-Verdicts by cause on the player's machine. Read after the first week, then after each league start. | E02, E03, E04 |
 
-OKR-1 is graded, not a kill bar. The forge rejected a kill bar on field time, because the player's hand time is not the Advisor's to control (forge, *Rejected*). OKR-2's Passable band is the forge's locked budget.
+The bands are best answers (A-1). OKR-1 is graded, not a kill bar. The forge rejected a kill bar on field time, because the player's hand time is not the Advisor's to control (forge, *Rejected*). OKR-2's Passable band is the forge's locked budget.
 
 **Counter-metrics.**
 
@@ -75,16 +76,16 @@ OKR-1 is graded, not a kill bar. The forge rejected a kill bar on field time, be
 **In now.**
 
 - Magic items with one or two explicit modifiers, from any source: the player's own transmute, or a magic drop (exploration, *Problem*).
-- The two Verdict rules (INV-11, INV-12), and No-Verdict with its cause (INV-14).
+- The two Verdict rules (INV-11, INV-12), and No-Verdict with its cause (INV-15).
 - One hotkey tap per item, one copy of the item's text per tap, and a Badge over the item (INV-1, INV-8).
-- Local Data: the published data files of the price checker, fetched at start and refreshed every few hours (INV-6, INV-15).
+- Local Data: the published data files of the price checker, fetched at start and refreshed at least every 4 h (INV-6, INV-16, INV-17).
 - Settings read from the Settings Line of the Pick-up Filter (INV-13).
 - **The one change to the price checker:** the Pick-up Filter carries the Settings Line (E01). This PRD does not edit the price checker PRD. It records the change as a cross-initiative dependency, below.
 
 **Later, and what would bring each in.**
 
 - **Show why on the Badge** (the Combination behind a sell or augment). Brought in if CM-1 or the player's own doubt shows a need to check the Badge.
-- **Platforms other than Windows.** Brought in if the player plays on another platform. [ASSUMPTION: the owner plays on Windows; the Pick-up Filter's folder path in `EXPERIENCE.md` is a Windows path.]
+- **Platforms other than Windows.** Brought in if the player plays on another platform (A-8).
 - **Scope candidates that could wait** (headless, nothing cut): E04's periodic refresh, because a restart of the app also refreshes Local Data. See OQ-38.
 
 **Never.**
@@ -92,6 +93,7 @@ OKR-1 is graded, not a kill bar. The forge rejected a kill bar on field time, be
 - The Advisor sells or vendors the item, or performs any in-game action other than the one copy (INV-2).
 - A copy with no keypress, on a timer, or one copy per item while the player holds the hotkey and sweeps the inventory (INV-3).
 - Reading the screen (INV-4).
+- A fixed mini window, sound only, a web page or a CLI. Each one takes the player's eyes off the item or out of the game (forge, *Rejected*).
 - A third Verdict for a pair outside the Tracked List. The Advisor assumes every good Combination is in the Tracked List (forge, *Locked*). The coverage of the Tracked List is a separate problem (price checker R-2).
 - Settings kept a second time in the Advisor, or handed over by a manual step (forge, *Rejected*).
 - A live trade-site query, or any price check of the item as it is. The Advisor is not a trade tool.
@@ -139,29 +141,30 @@ Every epic inherits these rules. The terms are the price checker's §3 Glossary 
   - "Useful" is FR-26's test, under the Payout Threshold and the Craft Recipe of the Settings Line. A Combination counts as FR-1 states, under the Crafting Item Level of the Settings Line.
   - The augment that completes the Combination must be able to roll at the item's own item level (GM-11).
   - The Craft Recipe's augment orb sets the Minimum Modifier Level (GM-5 to GM-8). The first modifier's exclusions apply (GM-15, GM-16).
-  - [ASSUMPTION: the Settings Line's Crafting Item Level decides which Combinations count, through FR-38's cap, and the item's own item level decides what the augment can still roll. OQ-31.]
+  - The Settings Line's Crafting Item Level decides which Combinations count, through FR-38's cap. The item's own item level decides what the augment can still roll (A-3).
   - The modifier is identified by Item Class, slot, tier and roll ranges together, never by the tier number alone (GM-42).
 - **INV-12 — Sell rule:** WHEN the Item Text shows a magic item with two modifiers, the Advisor shall show sell for a tracked Combination that counts, else vendor.
   - The two modifiers must satisfy the Combination as its price does: by the item's rolled values, read as the trade site reads them (FR-1, FR-34, GM-31, GM-33).
-  - [ASSUMPTION: "counts" here means not pruned, `priced`, and priced at or above the Payout Threshold (FR-1, FR-15). The Craft Recipe's reach and FR-38's Crafting Item Level cap do not apply, because they shape the odds of a craft, not the price of an item the player already holds. OQ-32.]
-  - [ASSUMPTION: a pair that satisfies a tracked Combination whose Price State is not `priced` gets a No-Verdict with cause "no price", never vendor, because a missing price is never zero (FR-9). OQ-33.]
+  - A Combination counts when it is not pruned, its Price State is `priced`, and its price is at or above the Payout Threshold (FR-1, FR-15). The Craft Recipe's reach and FR-38's cap do not gate a sell (A-4).
+  - A pair that satisfies only tracked Combinations that are not `priced` gets vendor, as the forge's two marks require. FR-9's tension is OQ-33.
 - **INV-13 — The filter's settings:** The Advisor shall take the Payout Threshold, Craft Recipe and Crafting Item Level only from the Settings Line.
   - With the same settings and the same Local Data, INV-11 and FR-36 use the same Combinations that count, so the Advisor and the filter do not disagree.
-  - [ASSUMPTION: the agreement covers settings, not prices. The filter is a snapshot from its last save (FR-35), and Local Data can be newer. OQ-31.]
+  - The agreement covers settings, not prices. The filter is a snapshot from its last save (FR-35), and Local Data can be newer (A-3).
+- **INV-14 — No trust marks on the Badge:** The Badge shall carry no FR-10 to FR-12 mark. Like the Pick-up Filter (FR-35), the Badge is a snapshot, and the web view stays the place for those marks (A-7).
 
 **No Verdict without grounds.**
 
-- **INV-14 — No-Verdict, never a guess:** IF the Advisor cannot apply INV-11 or INV-12, THEN the Advisor shall show a No-Verdict Badge with its cause.
+- **INV-15 — No-Verdict, never a guess:** IF the Advisor cannot apply INV-11 or INV-12, THEN the Advisor shall show a No-Verdict Badge with its cause.
   - A No-Verdict is never vendor. The causes include at least these:
   - The Item Text does not parse, or the item is not magic, or it is unidentified.
   - A modifier matches no tier, or more than one tier, in the Weights File (GM-42). INV-11 only.
   - No Local Data yet, or Local Data from another league (FR-31).
   - No Pick-up Filter, or a Pick-up Filter with no Settings Line.
-  - INV-12's "no price" case.
-  - [ASSUMPTION: the Item Class is Unrankable (FR-4), so INV-11 cannot apply the first modifier's exclusions. INV-11 only.]
+  - The Item Class is Unrankable (FR-4), so INV-11 cannot apply the first modifier's exclusions. INV-11 only (A-5).
   - An Item Class with no tracked Combination is not a cause. Its items get vendor, as INV-11 and INV-12 state.
-- **INV-15 — Stale Local Data shows:** IF the last successful fetch of Local Data is more than 24 h old, THEN the Advisor shall mark each Badge as stale.
-  - [ASSUMPTION: the bound is 24 h, six missed 4 h publish ticks (`ops/pi/README.md`). The forge accepts data up to about 4 h old. OQ-34.]
+- **INV-16 — Refresh interval:** WHILE the Advisor runs, the Advisor shall fetch the published data files at start and at least every 4 h.
+  - The interval bounds how far Local Data lags behind the published files, which the price checker publishes every 4 h (`ops/pi/README.md`). It does not bound the age of a price, which FR-12 governs.
+- **INV-17 — Stale Local Data shows:** IF the last successful fetch of Local Data is more than 24 h old, THEN the Advisor shall mark each Badge as stale (A-6).
 
 ## Shared nouns and seams
 
@@ -173,10 +176,10 @@ The price checker's §3 nouns (Item Class, Combination, Tracked List, Dataset, W
 | **Item Text** | The game's advanced copy of one item (GM-41) | parsed, not parsed | the clipboard, for one tap |
 | **Matched Tier** | The one Weights File tier that a modifier's Item Class, slot, tier and roll ranges identify (GM-42) | one match, no match, several matches | derived per tap, never stored |
 | **Verdict** | augment, sell or vendor (INV-11, INV-12). `EXPERIENCE.md` for the Advisor owns the words. | | derived per tap |
-| **No-Verdict** | The Badge result when no Verdict applies, with one cause (INV-14) | one state per cause | derived per tap |
-| **Badge** | The mark shown at the item for 5 s (INV-9) | visible, gone; stale-marked or not (INV-15) | the Advisor |
+| **No-Verdict** | The Badge result when no Verdict applies, with one cause (INV-15) | one state per cause | derived per tap |
+| **Badge** | The mark shown at the item for 5 s (INV-9) | visible, gone; stale-marked or not (INV-17) | the Advisor |
 | **Settings Line** | One `#` comment line in the Pick-up Filter (GM-43) that carries the Payout Threshold, the Craft Recipe and the Crafting Item Level | present, absent, unreadable | the Pick-up Filter file, written by the price checker's web view |
-| **Local Data** | The Advisor's local copy of the published Tracked List, Dataset and Weights File, with the time of its last fetch | none, current, stale (INV-15), other league | the player's machine |
+| **Local Data** | The Advisor's local copy of the published Tracked List, Dataset and Weights File, with the time of its last fetch | none, current, stale (INV-17), other league | the player's machine |
 
 **Seams.**
 
@@ -228,6 +231,7 @@ flowchart TD
 | **CAP-3 — Verdict rules** | INV-11 and INV-12 over Local Data and the Settings Line, with No-Verdict causes. | E02 (sell rule), E03 (augment rule) | OKR-1, OKR-3 |
 | **CAP-4 — Settings handoff** | The Pick-up Filter carries the settings, and the Advisor reads them. | E01 (write), E02 (read) | OKR-3 |
 | **CAP-5 — Local Data and freshness** | Local Data fetched, kept and refreshed, with stale and other-league states. | E02 (fetch at start), E04 (refresh, stale, league) | OKR-2, OKR-3 |
+| **CAP-6 — Self-measurement** | The Advisor records each tap's time to Badge, and counts Verdicts and No-Verdicts by cause, on the player's machine (A-2). | E02 | OKR-2, OKR-3 |
 
 ## Epic map
 
@@ -241,7 +245,7 @@ Saved for this epic:
 
 ### E02: Sell or vendor at the vendor
 
-Owns CAP-1, CAP-2, CAP-3 (sell rule), CAP-4 (read side), CAP-5 (fetch at start). Delivers the first working Advisor: tap, one copy, a parsed Item Text, and a sell, vendor or No-Verdict Badge for a two-modifier item. Done when the player sorts an inventory of two-modifier items by Badge alone, within INV-7. Moves OKR-1, OKR-2, OKR-3. Needs E01's Settings Line.
+Owns CAP-1, CAP-2, CAP-3 (sell rule), CAP-4 (read side), CAP-5 (fetch at start), CAP-6. Delivers the first working Advisor: tap, one copy, a parsed Item Text, and a sell, vendor or No-Verdict Badge for a two-modifier item. Done when the player sorts an inventory of two-modifier items by Badge alone, within INV-7. Moves OKR-1, OKR-2, OKR-3. Needs E01's Settings Line.
 
 Saved for this epic:
 - The Badge is a small window that never takes focus and lets clicks through, not a full-screen layer. Several Badges can show at once (forge).
@@ -263,7 +267,7 @@ Saved for this epic:
 
 ### E04: Stays current unattended
 
-Owns CAP-5 (refresh, stale, league). Delivers Local Data that refreshes every few hours while the Advisor runs, a stale mark past INV-15's bound, and a No-Verdict across a league change. Done when a day of running needs no restart and a league change shows the other-league cause. Moves OKR-3. Needs E02.
+Owns CAP-5 (refresh, stale, league). Delivers Local Data that refreshes every few hours while the Advisor runs, a stale mark past INV-17's bound, and a No-Verdict across a league change. Done when a day of running needs no restart and a league change shows the other-league cause. Moves OKR-3. Needs E02.
 
 Saved for this epic:
 - Fetch at start and every few hours, and keep a local copy, so no tap waits on the network (forge).
@@ -279,34 +283,40 @@ The price checker uses OQ-n up to OQ-28 and R-n up to R-13 across its documents.
 | --- | --- | --- | --- |
 | **OQ-29 — Desktop shell** | Electron or Tauri. Both can run `core`'s TypeScript. | Architecture | Before E02 |
 | **OQ-30 — Finding the filter** | How the Advisor finds the game's filter folder and the Pick-up Filter in it. `EXPERIENCE.md` names a fixed file name and a folder path. | Architecture | Before E02 |
-| **OQ-31 — Item level in INV-11** | What the Settings Line's Crafting Item Level does in INV-11, and what "the Advisor and the filter never disagree" covers. Recommendation in INV-11 and INV-13. | Owner | Before E03 |
-| **OQ-32 — "Counts" for sell** | Whether the Craft Recipe's reach and the Crafting Item Level cap gate a sell. Recommendation in INV-12: they do not. | Owner | Before E02 |
-| **OQ-33 — Tracked pair with no price** | No-Verdict "no price", or vendor. Recommendation in INV-12: No-Verdict. | Owner | Before E02 |
-| **OQ-34 — Stale bound** | The age at which INV-15 marks a Badge stale. Recommendation: 24 h. | Owner | Before E04 |
+| **OQ-31 — Item level in INV-11** | What the Settings Line's Crafting Item Level does in INV-11, and what "the Advisor and the filter never disagree" covers. Recommendation: A-3. | Owner | Before E03 |
+| **OQ-32 — "Counts" for sell** | Whether the Craft Recipe's reach and the Crafting Item Level cap gate a sell. Recommendation: A-4, they do not. | Owner | Before E02 |
+| **OQ-33 — Tracked pair with no price** | INV-12 gives vendor to a pair whose tracked Combinations are not `priced`, as the forge's two marks require. FR-9 says a missing price is never worthless. Option: a No-Verdict with cause "no price". Recommendation: keep vendor. A `no-listings` pair is jackpot or junk (price checker R-5), and the case is rare. | Owner | Before E02 |
+| **OQ-34 — Stale bound** | The age at which INV-17 marks a Badge stale. Recommendation: A-6, 24 h. | Owner | Before E04 |
 | **OQ-35 — Badge words** | The Verdict words (the forge uses AUGMENT, SELL, VENDOR), the No-Verdict wording per cause, and the stale mark. | UX: an `EXPERIENCE.md` for the Advisor | Before E02 |
 | **OQ-36 — Settings Line format** | The line's syntax and how the Advisor recognises it. An amendment to AD-31. | Architecture | Before E01 |
 | **OQ-37 — Price checker citations** | The price checker's §2.2, §6 and FR-26 statements on advice for an item in hand, and `PRODUCT.md`, cite this PRD. | Price checker PRD owner | When E02 lands |
 | **OQ-38 — Scope cut** | Whether E04 waits until after first use, since a restart also refreshes Local Data. Nothing is cut here. | Owner | Before E04 |
 | **OQ-39 — Hotkey** | Whether the game binds Ctrl+A, and whether the hotkey can be changed. | Owner, then UX | Before E02 |
 | **OQ-40 — Corrupted items** | Whether a corrupted magic item can take an augment. If not, INV-11 needs a vendor or No-Verdict case. A confirmed fact goes to `game-mechanics.md`. | Owner | Before E03 |
+| **OQ-41 — OKR bands and self-measurement** | Whether A-1's bands and A-2's in-app measurement hold. | Owner | Before E02 ships |
+| **OQ-42 — Unrankable class** | Whether an Unrankable Item Class gives INV-11 a No-Verdict (A-5) or vendor, as the Pick-up Filter names no craft for it (FR-36). | Owner | Before E03 |
+| **OQ-43 — Trust marks** | Whether the Badge carries a weak-price or old-price mark (FR-10 to FR-12). Recommendation: A-7, no mark. | Owner, then UX | Before E02 |
+| **OQ-44 — Platform** | Whether Windows is the only platform (A-8). | Owner | Before OQ-29 |
 
 **Risks to the whole.**
 
 - **R-14 — Terms of service rest on practice.** No GGG statement allows an app that sends the copy keystroke. The safe form rests on tolerated practice and precedent tools (options doc). Action: INV-1 to INV-5 keep the Advisor inside the forms staff have described. CM-2 watches the outcome.
 - **R-15 — Good pairs outside the Tracked List get vendored.** Accepted in the forge. Action: CM-1 feeds the player's curation pass (price checker UJ-5).
 - **R-16 — Reading the filter folder.** A staff statement warns against tools that "interact with the game files directly". The Pick-up Filter is the player's own file, and the Advisor only reads it. Action: INV-5. Revisit if GGG states otherwise.
-- **R-17 — A patch changes the Item Text or the modifiers.** GM-39 and GM-41 can move under the parser or the Weights File. Action: INV-14 turns a mismatch into a No-Verdict, never a wrong vendor. OKR-3 shows the drop.
+- **R-17 — A patch changes the Item Text or the modifiers.** GM-39 and GM-41 can move under the parser or the Weights File. Action: INV-15 turns a mismatch into a No-Verdict, never a wrong vendor. OKR-3 shows the drop.
 - **R-18 — The filter in the game and the file differ.** The player saves a new Pick-up Filter but does not reload it in the game. The Advisor then follows the saved file. Accepted: the player's own step, as in price checker UJ-7.
 
 ## Assumptions
 
-Each tag in the body is a best answer, made without the owner, and stays open until the owner confirms it.
+Each entry is a best answer made without the owner. It stays open until the owner confirms it, and the body cites it by id.
 
-- OKR-1, OKR-2 and OKR-3 bands, except OKR-2's Passable band (forge) and OKR-1's "today" (exploration). OKR-2's Good band follows the options doc's estimate.
-- OKR-2 and OKR-3 are measured on the player's machine by the Advisor itself.
-- INV-11: the role of the Crafting Item Level (OQ-31).
-- INV-12: what "counts" means for a sell (OQ-32), and the "no price" No-Verdict (OQ-33).
-- INV-13: the filter agreement covers settings, not prices (OQ-31).
-- INV-14: an Unrankable Item Class is a No-Verdict cause for INV-11.
-- INV-15: the 24 h stale bound (OQ-34).
-- Scope: Windows only.
+| Id | Assumption | Where | Open question |
+| --- | --- | --- | --- |
+| **A-1 — OKR bands** | Every band except OKR-2's Passable band (forge) and OKR-1's "today" (exploration). OKR-2's Good band follows the options doc's estimate. | OKRs | OQ-41 |
+| **A-2 — Self-measurement** | The Advisor measures OKR-2 and OKR-3 itself, on the player's machine (CAP-6). | OKRs, E02 | OQ-41 |
+| **A-3 — Item level and filter agreement** | The Settings Line's Crafting Item Level decides which Combinations count. The item's own item level decides what the augment can roll. The agreement with the filter covers settings, not prices. | INV-11, INV-13 | OQ-31 |
+| **A-4 — "Counts" for sell** | A sell needs a non-pruned, `priced` Combination at or above the Payout Threshold. The Craft Recipe's reach and FR-38's cap do not gate it. | INV-12 | OQ-32 |
+| **A-5 — Unrankable class** | An Unrankable Item Class is a No-Verdict cause for INV-11. | INV-15 | OQ-42 |
+| **A-6 — Stale bound** | 24 h, six missed 4 h publish ticks. | INV-17 | OQ-34 |
+| **A-7 — No trust marks** | The Badge carries no FR-10 to FR-12 mark, as the Pick-up Filter carries none (FR-35). | INV-14 | OQ-43 |
+| **A-8 — Windows only** | The owner plays on Windows. The folder path in `EXPERIENCE.md` is a Windows path. | Scope | OQ-44 |
