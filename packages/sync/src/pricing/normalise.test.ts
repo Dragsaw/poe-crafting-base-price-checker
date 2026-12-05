@@ -1,7 +1,7 @@
 import type { CurrencyRate } from '@poe/contracts';
 import { describe, expect, it } from 'vitest';
 
-import { currentRates, meanOfFirstTwo, outputRates, roundDivine, toDivine } from './normalise.ts';
+import { currentRates, meanOfFirstTwo, outputRates, resolveRates, roundDivine, toDivine } from './normalise.ts';
 
 const LEAGUE = 'Forbidden Rites';
 
@@ -56,5 +56,71 @@ describe('outputRates', () => {
       rate('exalted', 0.002),
       { ...rate('chaos', 0.1308, 'Standard'), asOf: '2025-01-01T00:00:00Z' },
     ]);
+  });
+});
+
+describe('resolveRates', () => {
+  const LAST_GOOD = { ...rate('greater-orb-of-transmutation', 0.0112), asOf: '2026-12-04T03:00:08Z' };
+
+  it('keeps a rate that publishes above 0 and raises no record', () => {
+    const loaded = [rate('divine', 1), rate('greater-orb-of-transmutation', 0.0003)];
+
+    expect(resolveRates(loaded, [LAST_GOOD])).toEqual({ rates: loaded, records: [] });
+  });
+
+  it('keeps the last good rate, with its own asOf, when the loaded rate rounds to 0', () => {
+    const loaded = [rate('divine', 1), rate('greater-orb-of-transmutation', 0.0000422)];
+
+    expect(resolveRates(loaded, [rate('divine', 1), LAST_GOOD])).toEqual({
+      rates: [rate('divine', 1), LAST_GOOD],
+      records: [
+        {
+          kind: 'currency-rate-fallback',
+          currencyId: 'greater-orb-of-transmutation',
+          action: 'kept',
+          fileRate: 0.0000422,
+          keptRate: 0.0112,
+          keptAsOf: '2026-12-04T03:00:08Z',
+        },
+      ],
+    });
+  });
+
+  it('skips the currency when no last good rate exists', () => {
+    const loaded = [rate('divine', 1), rate('greater-orb-of-transmutation', 0)];
+
+    expect(resolveRates(loaded, [])).toEqual({
+      rates: [rate('divine', 1)],
+      records: [{ kind: 'currency-rate-fallback', currencyId: 'greater-orb-of-transmutation', action: 'skipped', fileRate: 0 }],
+    });
+  });
+
+  it('treats a last good rate of another league as none', () => {
+    const resolved = resolveRates([rate('chaos', 0)], [rate('chaos', 0.0875, 'Standard')]);
+
+    expect(resolved.rates).toEqual([]);
+    expect(resolved.records).toEqual([{ kind: 'currency-rate-fallback', currencyId: 'chaos', action: 'skipped', fileRate: 0 }]);
+  });
+
+  it.each([
+    ['negative', -0.002, { fileRate: -0.002 }],
+    ['NaN', NaN, {}],
+    ['Infinity', Infinity, {}],
+  ])('handles a %s rate the same way as 0', (_label, value, fileRate) => {
+    const kept = resolveRates([rate('greater-orb-of-transmutation', value)], [LAST_GOOD]);
+    const skipped = resolveRates([rate('greater-orb-of-transmutation', value)], []);
+
+    expect(kept.rates).toEqual([LAST_GOOD]);
+    expect(kept.records).toEqual([
+      expect.objectContaining({ action: 'kept', keptRate: 0.0112, ...fileRate }),
+    ]);
+    expect(skipped).toEqual({
+      rates: [],
+      records: [{ kind: 'currency-rate-fallback', currencyId: 'greater-orb-of-transmutation', action: 'skipped', ...fileRate }],
+    });
+  });
+
+  it('never replaces divine', () => {
+    expect(resolveRates([rate('divine', 0)], []).records).toEqual([]);
   });
 });

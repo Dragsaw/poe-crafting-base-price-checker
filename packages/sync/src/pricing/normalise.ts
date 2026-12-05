@@ -1,6 +1,6 @@
 /** Divine normalisation at the sync boundary: pure, no rate request (AD-20). */
 
-import type { CurrencyRate, LeagueId } from '@poe/contracts';
+import type { CurrencyRate, CurrencyRateFallbackRecord, LeagueId } from '@poe/contracts';
 
 /** The one currency whose rate is exactly `1` by definition (AD-20). */
 export const DIVINE_CURRENCY_ID = 'divine';
@@ -58,4 +58,49 @@ export function outputRate(rate: CurrencyRate): CurrencyRate {
 /** The whole rate set as `sync` writes it out, in the file's own order. */
 export function outputRates(rates: readonly CurrencyRate[]): CurrencyRate[] {
   return rates.map((rate) => outputRate(rate));
+}
+
+/** The rate set the chunk prices and publishes with, and a report record per replaced rate. */
+export interface ResolvedRates {
+  readonly rates: readonly CurrencyRate[];
+  readonly records: readonly CurrencyRateFallbackRecord[];
+}
+
+function isPublishable(rate: number): boolean {
+  return Number.isFinite(rate) && roundDivine(rate) > 0;
+}
+
+// A rate that publishes as 0 would make the dataset unwritable, so the previous dataset's rate of
+// the same currency and league is kept with its own asOf, or the currency goes unpriced (AD-20).
+export function resolveRates(
+  loaded: readonly CurrencyRate[],
+  published: readonly CurrencyRate[],
+): ResolvedRates {
+  const rates: CurrencyRate[] = [];
+  const records: CurrencyRateFallbackRecord[] = [];
+  for (const rate of loaded) {
+    if (rate.currencyId === DIVINE_CURRENCY_ID || isPublishable(rate.rate)) {
+      rates.push(rate);
+      continue;
+    }
+    const fileRate = Number.isFinite(rate.rate) ? { fileRate: rate.rate } : {};
+    const lastGood = published.find(
+      (candidate) =>
+        candidate.currencyId === rate.currencyId && candidate.league === rate.league && isPublishable(candidate.rate),
+    );
+    if (lastGood === undefined) {
+      records.push({ kind: 'currency-rate-fallback', currencyId: rate.currencyId, action: 'skipped', ...fileRate });
+      continue;
+    }
+    rates.push(lastGood);
+    records.push({
+      kind: 'currency-rate-fallback',
+      currencyId: rate.currencyId,
+      action: 'kept',
+      ...fileRate,
+      keptRate: lastGood.rate,
+      keptAsOf: lastGood.asOf,
+    });
+  }
+  return { rates, records };
 }

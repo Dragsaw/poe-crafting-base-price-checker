@@ -135,6 +135,40 @@ describe('dryRun', () => {
     ]);
   });
 
+  describe('a rate that publishes as 0', () => {
+    const DIVINE = CURRENCY_RATES[0];
+    const tinyRate = { currencyId: 'chaos', rate: 0.0000422, source: 'measured', league: LEAGUE, asOf: '2026-12-04T03:00:08Z' };
+    const lastGood = { ...tinyRate, rate: 0.0112, asOf: '2026-12-03T23:00:08Z' };
+    const currencies = JSON.stringify({ schemaVersion: SUPPORTED_SCHEMA_VERSION, rates: [DIVINE, tinyRate] });
+
+    it('keeps the previous dataset rate with its own asOf, and reports it kept', async () => {
+      const dataset = JSON.stringify({ ...datasetOf([]), currencyRates: [DIVINE, lastGood] });
+
+      const report = await dryRun(snapshotOf(entries, { currencies, dataset }));
+
+      expect(report.dataset?.currencyRates).toEqual([DIVINE, lastGood]);
+      expect(report.report?.records).toEqual([
+        {
+          kind: 'currency-rate-fallback',
+          currencyId: 'chaos',
+          action: 'kept',
+          fileRate: 0.0000422,
+          keptRate: 0.0112,
+          keptAsOf: '2026-12-03T23:00:08Z',
+        },
+      ]);
+    });
+
+    it('skips the currency when the previous dataset has no rate for it, and reports it skipped', async () => {
+      const report = await dryRun(snapshotOf(entries, { currencies }));
+
+      expect(report.dataset?.currencyRates).toEqual([DIVINE]);
+      expect(report.report?.records).toEqual([
+        { kind: 'currency-rate-fallback', currencyId: 'chaos', action: 'skipped', fileRate: 0.0000422 },
+      ]);
+    });
+  });
+
   it('is deterministic for a given snapshot', async () => {
     expect(await dryRun(snapshotOf(entries))).toEqual(await dryRun(snapshotOf(entries)));
   });

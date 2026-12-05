@@ -6,9 +6,9 @@ altitude: feature
 paradigm: 'functional core / imperative shell with ports-and-adapters at the edges'
 scope: 'Whole system: trade-API sync, price estimation, valuation and ranking, published dataset, web view, and the weights-file contract.'
 status: final
-revision: 57
+revision: 58
 created: '2026-09-12'
-updated: '2026-11-30'
+updated: '2026-12-05'
 binds: []
 sources:
   - docs/stories/archive/spec-tracked-hybrid-mods/SPEC.md
@@ -1507,6 +1507,12 @@ never import each other.
   an eighth one, so AD-24's set stays closed. A recipe naming a currency with no current rate
   makes that recipe's `craftCost` unavailable, and `core` reports the recipe as uncostable
   rather than substituting zero — a zero craft cost inflates every `EV` on that recipe.
+
+  **A rate that `sync` would publish as zero or less is never published.** When a loaded rate
+  is not a positive finite number after the 4dp rounding, `sync` keeps the previous
+  `dataset.json` rate of that currency and league, copied through with its own `asOf`, and
+  prices with it, so AD-10 sees it as old. With no such rate the currency has none, and the
+  missing-rate rule above applies. The sync report records each kept or skipped rate (FR-25).
 
 ### AD-24 — Dataset delivery, the read-time budget, and the outbound link
 

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
-import { IsoTimestampSchema, LeagueIdSchema } from './primitives.ts';
+import { CurrencyIdSchema } from './currency-rate.ts';
+import { DivineAmountSchema, IsoTimestampSchema, LeagueIdSchema } from './primitives.ts';
 import { TrackedListAgeSchema } from './tracked-list-age.ts';
 
 /** A figure is overwritten by the next chunk; a record survives it (Consistency Conventions). */
@@ -47,8 +48,8 @@ export const RequestsBySourceSchema = z
   .describe('Requests the chunk consumed per chunk source, so budget drift is attributable (AD-12, FR-14).');
 
 
-/** 1.2.0 adds `session-probe`, 1.3.0 the `co-rollable-combination` check; an older build refuses a newer report. */
-export const SYNC_REPORT_SCHEMA_VERSION = '1.3.0';
+/** 1.2.0 adds `session-probe`, 1.3.0 the `co-rollable-combination` check, 1.4.0 `currency-rate-fallback`; an older build refuses a newer report. */
+export const SYNC_REPORT_SCHEMA_VERSION = '1.4.0';
 
 export const SyncRunFiguresSchema = z
   .strictObject({
@@ -179,6 +180,18 @@ export const LeagueMismatchRecordSchema = z.strictObject({
     .describe('Every id the leagues endpoint answered, in endpoint order. Ids compare byte for byte.'),
 });
 
+/** A loaded rate whose published value is not positive: the last good rate is kept, or the currency is skipped (AD-20). */
+export const CurrencyRateFallbackRecordSchema = z.strictObject({
+  kind: z.literal('currency-rate-fallback'),
+  currencyId: CurrencyIdSchema,
+  action: z
+    .enum(['kept', 'skipped'])
+    .describe('`kept`: the previous dataset’s rate of the same league is used. `skipped`: there was none, so the currency has no rate.'),
+  fileRate: z.number().optional().describe('The rate `data/currencies.json` gave, where it was a finite number.'),
+  keptRate: DivineAmountSchema.optional().describe('The rate kept, on `kept` only.'),
+  keptAsOf: IsoTimestampSchema.optional().describe('The kept rate’s own `asOf`, on `kept` only.'),
+});
+
 export const SyncRunRecordSchema = z.discriminatedUnion('kind', [
   StaleLockBrokenRecordSchema,
   PinnedStarvationRecordSchema,
@@ -188,6 +201,7 @@ export const SyncRunRecordSchema = z.discriminatedUnion('kind', [
   CrossFileGateFailureRecordSchema,
   RunFailureRecordSchema,
   LeagueMismatchRecordSchema,
+  CurrencyRateFallbackRecordSchema,
 ]);
 
 export type StaleLockBrokenRecord = z.infer<typeof StaleLockBrokenRecordSchema>;
@@ -198,6 +212,7 @@ export type UncataloguedWeightsIdRecord = z.infer<typeof UncataloguedWeightsIdRe
 export type CrossFileGateFailureRecord = z.infer<typeof CrossFileGateFailureRecordSchema>;
 export type RunFailureRecord = z.infer<typeof RunFailureRecordSchema>;
 export type LeagueMismatchRecord = z.infer<typeof LeagueMismatchRecordSchema>;
+export type CurrencyRateFallbackRecord = z.infer<typeof CurrencyRateFallbackRecordSchema>;
 export type SyncRunRecord = z.infer<typeof SyncRunRecordSchema>;
 
 export type SyncRunRecordKind = SyncRunRecord['kind'];
@@ -216,6 +231,7 @@ export const RECORD_SUBJECTS: {
   'cross-file-gate-failure': ['check', 'entryKey'],
   'run-failure': ['reason', 'entryKey', 'status'],
   'league-mismatch': ['configuredLeague'],
+  'currency-rate-fallback': ['currencyId', 'action'],
 };
 
 /** `same(a, b) ⇔ a.kind = b.kind ∧ subject(a) = subject(b)`; an absent subject is a value. */
