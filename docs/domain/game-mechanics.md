@@ -94,6 +94,7 @@ search or the Pick-up Filter.**
 | GM-28 | A filter whose `Import` names a file that does not exist is refused, and the game shows its own error. | owner | 2026-11-30 |
 | GM-29 | The trade site's base type string equals the game's base type name, so `BaseType ==` matches it. Checked for all 90 tracked raw base types against a filter the game loads. | owner, in-game check | 2026-11-01 |
 | GM-30 | Every item drops unidentified, so its modifiers are unknown on the ground. The item filter therefore cannot express any modifier condition, and so no modifier Combination. | owner | 2026-11-30 |
+| GM-43 | In an item filter file, a line that starts with `#` is a comment. The game ignores it when it loads the filter. | measured: NeverSink's PoE2 filter, which the game loads and the owner plays with (PRD FR-37), holds 1,102 such lines in `NeverSink's filter 2 - 3-STRICT.filter` v0.10.4 ([NeverSink-Filter-for-PoE2](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2)) | 2026-12-05 |
 
 ## Item text
 
