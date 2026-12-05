@@ -3,7 +3,7 @@ title: PoE2 game mechanics — reference
 type: domain-reference
 status: living
 created: 2026-11-30
-updated: 2026-11-30
+updated: 2026-12-05
 ---
 
 # PoE2 game mechanics
@@ -35,7 +35,7 @@ search or the Pick-up Filter.**
   An **assumption** is a rule the model needs that no source confirms; it is marked
   **assumption, unconfirmed** and names any competing belief.
 - **In scope:** how the game rolls and levels modifiers, what the crafting orbs do, item
-  classes and base types, drops, the in-game item filter, the trade site's search
+  classes and base types, drops, the item text the game copies, the in-game item filter, the trade site's search
   semantics, and leagues. **Out of scope:** the trade API's HTTP plumbing (endpoints,
   rate-limit headers, authentication), which AD-8, AD-25 and AD-30 own; counts measured on
   the current weights file, which stay with the AD they support.
@@ -94,6 +94,13 @@ search or the Pick-up Filter.**
 | GM-28 | A filter whose `Import` names a file that does not exist is refused, and the game shows its own error. | owner | 2026-11-30 |
 | GM-29 | The trade site's base type string equals the game's base type name, so `BaseType ==` matches it. Checked for all 90 tracked raw base types against a filter the game loads. | owner, in-game check | 2026-11-01 |
 | GM-30 | Every item drops unidentified, so its modifiers are unknown on the ground. The item filter therefore cannot express any modifier condition, and so no modifier Combination. | owner | 2026-11-30 |
+
+## Item text
+
+| Id | Fact | Source | Confirmed |
+| --- | --- | --- | --- |
+| GM-41 | Ctrl+Alt+C on an item copies its advanced text. The text gives `Item Class`, `Rarity` and `Item Level`. For each explicit modifier it gives a header, `{ Prefix Modifier "<name>" (Tier: <n>) — <tags> }` or the same with `Suffix`, then the modifier's stat lines. Each value shows its roll range in brackets, for example `+20(17-20) to Intelligence`. A modifier with two stat lines lists both under one header. | owner (two copies of magic Wands) | 2026-12-04 |
+| GM-42 | The tier number in the advanced copy is the same as poe2db's tier label: T1 is the best tier. One slot of one item class can hold two mod groups with the same tier number. Example: on Wands, prefix T4 is both the spell damage and mana hybrid (30–34%) and flat spell damage (65–74%). The tier number together with the roll ranges identifies one tier. | measured (the owner's copies against `data/weights.json`, which comes from poe2db) | 2026-12-05 |
 
 ## Trade site and pricing
 

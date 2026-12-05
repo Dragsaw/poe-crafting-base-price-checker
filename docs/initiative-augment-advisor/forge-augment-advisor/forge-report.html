@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Augment advisor forge</title>
+<style>
+  :root { --bg:#f6f1e7; --ink:#2b2420; --muted:#6b5f55; --line:#d8ccb8; --seal:#8f2a1f; --ok:#2f5d3a; --card:#fffaf0; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#1d1916; --ink:#ece3d6; --muted:#a89a8a; --line:#3d342c; --seal:#c4473a; --ok:#7fb48c; --card:#26211d; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 Georgia, "Times New Roman", serif; }
+  main { max-width:860px; margin:0 auto; padding:32px 16px 64px; }
+  header { display:flex; gap:24px; align-items:center; flex-wrap:wrap; border-bottom:2px solid var(--line); padding-bottom:20px; }
+  header svg { flex:0 0 150px; width:150px; height:150px; }
+  h1 { font-size:2rem; margin:0 0 6px; }
+  .sub { color:var(--muted); margin:0; }
+  h2 { font-size:1.25rem; margin:32px 0 10px; border-bottom:1px solid var(--line); padding-bottom:4px; }
+  ul { padding-left:1.2em; margin:0; }
+  li { margin:6px 0; }
+  .direction { background:var(--card); border:1px solid var(--line); border-left:4px solid var(--ok); padding:14px 18px; border-radius:4px; }
+  .rej li::marker { content:"✕  "; color:var(--seal); }
+  .weak li::marker { content:"!  "; color:var(--seal); font-weight:bold; }
+  .cast { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:10px; }
+  .who { background:var(--card); border:1px solid var(--line); border-radius:4px; padding:10px 12px; }
+  .who b { display:block; }
+  .who span { color:var(--muted); font-size:.92rem; }
+  code { font-family: Consolas, monospace; font-size:.9em; }
+  footer { margin-top:40px; color:var(--muted); font-size:.9rem; }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <svg viewBox="0 0 160 160" role="img" aria-label="Wax seal stamped HARDENED">
+    <defs><path id="ring" d="M80,80 m-56,0 a56,56 0 1,1 112,0 a56,56 0 1,1 -112,0"/></defs>
+    <path fill="var(--seal)" d="M80 6c9 0 12 8 20 10s15-4 21 2 1 13 5 20 12 9 13 18-6 13-6 22 7 14 3 22-12 7-17 14-3 16-11 20-14-3-22-1-14 9-23 6-9-12-16-16-17-1-21-9 3-15 0-23-12-11-10-20 11-10 13-18-4-15 2-21 14-1 21-5 9-12 18-13z"/>
+    <circle cx="80" cy="80" r="62" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>
+    <circle cx="80" cy="80" r="44" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/>
+    <text font-family="Georgia, serif" font-size="11" letter-spacing="3" fill="#fff" fill-opacity=".85"><textPath href="#ring">AUGMENT ADVISOR · FORGED 2026-12-05 ·</textPath></text>
+    <text x="80" y="86" text-anchor="middle" font-family="Georgia, serif" font-weight="bold" font-size="17" letter-spacing="1.5" fill="#fff">HARDENED</text>
+  </svg>
+  <div>
+    <h1>Augment advisor</h1>
+    <p class="sub">Forge outcome: <b>hardened</b>, 2026-12-05. The kill condition from exploration is resolved: there is a way within the terms of service, and the lookup is fast.</p>
+  </div>
+</header>
+
+<h2>The direction</h2>
+<div class="direction">
+  Hover an item and tap <b>Ctrl+A</b>. A desktop app sends the game's copy, matches the text to <code>weights.json</code>, and shows <b>AUGMENT</b>, <b>SELL</b> or <b>VENDOR</b> over the item for 5 s. One modifier: augment if it is a useful transmute (FR-26) under the Pick-up Filter's settings. Two modifiers: sell if the pair is a tracked Combination that counts. Tap to badge in at most 0.2 s, offline.
+</div>
+
+<h2>Locked</h2>
+<ul>
+  <li>One tap of Ctrl+A per item. The app sends the copy and reads the clipboard, as Exiled Exchange 2 and the Mobalytics extension do.</li>
+  <li>Overlay badge at the item: a small window that never takes focus and lets clicks through. It stays 5 s, then fades. Works over the owner's borderless window.</li>
+  <li>The player sells by hand: one press once the mark shows.</li>
+  <li>Match on class + slot + tier + roll ranges (GM-41, GM-42).</li>
+  <li>Decision 1 is the price checker's own useful-transmute test, at the item's own item level. Decision 2 has two marks.</li>
+  <li>Speed bar: the app's lookup only, at most 0.2 s, with no network call.</li>
+  <li>Data up to about 4 h old, fetched and kept locally. Settings are read from a comment line in the Pick-up Filter file.</li>
+</ul>
+
+<h2>Rejected</h2>
+<ul class="rej">
+  <li>The tool selling to the vendor: a server-side action, and not needed.</li>
+  <li>Copy on hover alone, and hold-to-sweep: automation, or several actions on one keystroke.</li>
+  <li>Reading the screen.</li>
+  <li>Mini window, sound only, web page, CLI: eyes off the item or out of the game.</li>
+  <li>A third mark for untracked pairs.</li>
+  <li>Separate settings in the app, or a manual settings hand-over.</li>
+  <li>A kill bar on field time: the player's hand time does not matter.</li>
+</ul>
+
+<h2>Weak points that survived</h2>
+<ul class="weak">
+  <li>Sending the copy keystroke rests on tolerated practice, not on a GGG statement.</li>
+  <li>A good pair outside <code>tracked.json</code> is vendored. Accepted.</li>
+  <li>Settings need one small change in the web view.</li>
+</ul>
+
+<h2>Who pressure-tested it</h2>
+<div class="cast">
+  <div class="who"><b>🏗️ Winston, architect</b><span>Drew the terms-of-service line and split the speed bar.</span></div>
+  <div class="who"><b>🎨 Sally, UX designer</b><span>Argued for sound plus a mini window, and lost to the badge.</span></div>
+  <div class="who"><b>📋 John, product manager</b><span>Pressed on the untracked-pair hole in decision 2.</span></div>
+  <div class="who"><b>😤 Grumbal, the adversary</b><span>Objected to watching every clipboard copy.</span></div>
+  <div class="who"><b>🛡️ Hesk, cautious league-starter</b><span>Generated voice: one key, one action, no exceptions.</span></div>
+  <div class="who"><b>🔍 Mira, parser engineer</b><span>Generated voice: asked for real item text, backed the filter-file settings.</span></div>
+  <div class="who"><b>💰 Pell, currency-tight player</b><span>Generated voice: raised which augment orb is assumed.</span></div>
+  <div class="who"><b>⚡ Dara, speedrunner</b><span>Generated voice: any glance away breaks the rhythm.</span></div>
+</div>
+
+<footer>Record: <code>docs/initiative-augment-advisor/forge-augment-advisor/forge-augment-advisor.md</code>. Evidence: <code>docs/initiative-augment-advisor/options-2026-12-04/options-augment-advisor.md</code>.</footer>
+</main>
+</body>
+</html>
