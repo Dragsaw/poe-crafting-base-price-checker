@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "league": "Forbidden Rites",
-  "generatedAt": "2026-12-05T18:59:38.965Z",
+  "generatedAt": "2026-12-05T22:59:59.149Z",
   "entries": [
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",54,[\"explicit.stat_3981240776\",47,50],[\"explicit.stat_3917489142\",15,18]]",
@@ -17266,19 +17266,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T16:21:34.841Z",
-          "priceDivine": 0.0044,
+          "observedAt": "2026-12-05T19:00:26.425Z",
+          "priceDivine": 0.0045,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T16:21:34.841Z",
+      "lastAttemptedAt": "2026-12-05T19:00:26.425Z",
       "lastSearchId": "H4sIAAAAAAAAA42QW4rDMAxF9-LvUJzYedCtDCWottoR5DW2E1KC9z52OqUJbWH-JN_rcyUtzDpwo2XHhfWDo75jR2ZRjQbODTKfrHqQvxbmbgMGFTrNEnahxqG5C6TDM85DQ4rcIX6ohaxkkZc5T4N3gmbEmNBSwKc5T1gLc6hKHgI02ZgVGBdoLPrkLTAXXOZcVq84mT1wRfpvnBBFVqVZWYgXoKj-eFK8wZ38abP8_Sj1pt-UChxee3Pb3RZM24_moL7RunheA4bc3tLClRTzPqj4M9LQYuc-RIB53iHap327etZd-IpzBvSnaQdDCndz4AxB1bWmiTqMA3n_C_mzWTEwAgAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -17288,19 +17288,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T16:22:46.987Z",
-          "priceDivine": 0.0022,
+          "observedAt": "2026-12-05T19:01:41.239Z",
+          "priceDivine": 0.0023,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T16:22:46.987Z",
+      "lastAttemptedAt": "2026-12-05T19:01:41.239Z",
       "lastSearchId": "H4sIAAAAAAAAA42Q62rDMAyF38W_Q3ESOyl9lVGCaqudILf5ElKC3312urGEtrB_ko_8HekszDpw3rLTwobR0dCzE7OovIFLiyxkqx7lj4W5-4hRhV6zjF2pdWgeAun4jPPYkiJ3SB-aUhxFJWvJ8zg7QesxOXQU8bnkGetgjlXNo4Emm7wi4wqtxZC9BMqSC8nF8Rknil9clf8bV5Z1IQtRiPoJWFY_PPFqu3M4b45_hNJs-k2pwOFtMPddtmC6wZuD-kTrUrwGDLn9SAc3UiyEqOKXp7HD3r2xAPOXQxqf9u06s97CV5wzoN9tOxpSuNsDZ4iqbjRN1GNaKIRvO18BGzACAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -17310,19 +17310,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T16:23:59.391Z",
-          "priceDivine": 0.0044,
+          "observedAt": "2026-12-05T19:02:56.029Z",
+          "priceDivine": 0.0045,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T16:23:59.391Z",
+      "lastAttemptedAt": "2026-12-05T19:02:56.029Z",
       "lastSearchId": "H4sIAAAAAAAAA42Q3W6DMAyF3yXXqAoQoOurTBXyErezxN8Sg6hQ3n0J3TRQW2l3do7zHfsswjHw6MRpEf3A1HfiJBzq0cJHg8Inqx7k90XwbcCgQmdEIi7UMNq7QCY84zw0pIkP8UOdq6Mqi6qQaZidoBkxOrQU8GkhE9HCHKpKBgNDLnoFxgUahz55CixyqQqpjo84lf3iyvTfOJVlUmbVW6YegHn5w1PPtjv78-b4eyj1pt-UGhivvb3tsgXb9qM96E90HOO1YIn3Iy1cSQvvg4pfIw0tdvzCAuxfDnF82rfrzHqLXHFswbzadrCkcbcHzhBUUxuaqMO4kPffSMst5DACAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -17332,19 +17332,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T16:25:12.016Z",
-          "priceDivine": 0.5208,
-          "sampleSize": 8,
+          "observedAt": "2026-12-05T19:04:10.908Z",
+          "priceDivine": 0.5214,
+          "sampleSize": 9,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T16:25:12.016Z",
+      "lastAttemptedAt": "2026-12-05T19:04:10.908Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ3W6DMAyF38XXqILByMarTBXyErezxN8SB1GhvPsSOk2gtXdxjv2dY6_gBMU7aFYYJ-FxgAYcaW_xsyMI2aZH-WMFuU0UVRwMZHDhTsjeBTbxm5apY81ySgNt-f5WvFS5UnXsnbHzlBx6jvhXlUGPCzR1EfGGXXKKhAt2jkL2EFfUqihVXVbqH66sf3FV_gB3Dudd1vsO7a7ePTUKXUd7O5wCbT96e9Jf5CRdw6JlObb0eGUNIUSVvj1PPQ3yxALtX-y0O83HcuvZdsk3nFg0z9JOljUdctCCUTWt4ZkHSoFC-AGlMJsw3wEAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -17354,7 +17354,7 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T16:26:24.717Z",
+          "observedAt": "2026-12-05T19:05:26.019Z",
           "priceDivine": 1,
           "sampleSize": 1,
           "exchangeObservation": {
@@ -17362,11 +17362,11 @@
             "rate": 1,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T16:26:24.717Z",
+      "lastAttemptedAt": "2026-12-05T19:05:26.019Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ3W6DMAyF38XXqKKhhcKrTBXyErezxN8Sg6hQ3n0JnSbQ2rs4x_7OsRdwgjI6qBboB-G-gwoc6dHiZ0Pgk1UP8scC8hgoqNgZSODGjZB9CmzCN81Dw5rlEAfqrLwc1Sktijz0TtiMFB1aDvhzkUCLM1T5MeANu-gUCDdsHPnkJU6VKjtdcnUu_-FU-otT2Qvc1V83WZ871Jt689QodO_tY3cKtG0_2oP-IifxGhYty76lxTtr8D6o9D3y0FInbyzQ_sWOu9O0L9eedZd0xYlF8y7tYFnTLgfNGFRTG564oxjI-x9hGD7r3wEAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -17376,19 +17376,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T16:27:37.656Z",
-          "priceDivine": 0.5055,
+          "observedAt": "2026-12-05T19:06:41.189Z",
+          "priceDivine": 0.5056,
           "sampleSize": 6,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T16:27:37.656Z",
+      "lastAttemptedAt": "2026-12-05T19:06:41.189Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ62rDMAyF30W_Q8llbbK8yihBs9VOkFttOaQEv3vtdIyEtf8sH-k7R1rACoqzUC8wjMJDDzVYUs7gd0vgk1UP8tcCch8pqNhrSODCrZB5CqzDN81jy4rlEAea4rPK8o-0LE-hd8LWUXToOOCPZQIdzlCfsoDXbKNTIFywteST17i0KIoyq6rsHy7PfnF58QJ39udN1ucOzabePBUKXQdz350CTTc4c1A_ZCVew6Bh2bd0eGUF3geVbo7Hjnp5Y4HmL3bcnaZ9ufasu6QrTgzqd2lHw4p2OWjGoOpG88Q9xUDePwA_PleR3wEAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -17398,19 +17398,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T16:28:50.821Z",
-          "priceDivine": 0.5219,
+          "observedAt": "2026-12-05T19:07:56.501Z",
+          "priceDivine": 0.5225,
           "sampleSize": 7,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T16:28:50.821Z",
+      "lastAttemptedAt": "2026-12-05T19:07:56.501Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0W6DMAxF_8XPqGpLBx2_MlXIS9zOUgIscRAVyr8vodMEWvsW59rnXnsGLyjBQzNDPwj3HTTgSQWHn4YgFoue5I8Z5D5QUrHTUMCVjZB7CKzTN02DYcWyywNt-X4-HE_7uq5S74gmUHawnPBvdQEWJ2iqQ8Jr9tkpEa5oPMXiOa6sjglYV-U_XHn-xZ3KJ7hLvKyyPnZoV_XqqVDo1rv75hTobB_cTn2Rl3wNh45l22LxxgpiTCp9Bx4sdfLCAt1f7Lw7jdty6Vl22S84cahfpR0cK9rkoAmTqlvNI3eUA8X4A8lvhdXfAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -17420,19 +17420,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T16:30:04.254Z",
-          "priceDivine": 0.1424,
+          "observedAt": "2026-12-05T19:09:12.000Z",
+          "priceDivine": 0.1463,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T16:30:04.254Z",
+      "lastAttemptedAt": "2026-12-05T19:09:12.000Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ3W6DMAyF38XXqKJAYeNVpgp5idtZ4m-Jg6hQ3r0JrSbQ2rs4x_7OsRewguIs1AsMo_DQQw2WlDP43RL4ZNWD_LWA3EYKKvYaErhwK2QeAuvwTfPYsmI5xIEm__w4ZkVaVWXonbB1FB06DvhTlUCHM9TlMeA12-gUCBdsLfnkNS6vslNWZEX1D5eXT1yRvsCd_XmT9bFDs6k3T4VC18HcdqdA0w3OHNQPWYnXMGhY9i0dXlmB90GlX8djR728sUDzFzvuTtO-XHvWXdIVJwb1u7SjYUW7HDRjUHWjeeKeYiDv7wuD3f_fAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -17442,19 +17442,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T16:31:17.927Z",
-          "priceDivine": 0.0329,
+          "observedAt": "2026-12-05T19:10:27.675Z",
+          "priceDivine": 0.0338,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T16:31:17.927Z",
+      "lastAttemptedAt": "2026-12-05T19:10:27.675Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ3W6DMAyF38XXqEopg5VXmSrkJW5nKfwsMYgK5d2X0GkCrb2Lc-zvHHsBLyijh3qBfhDuO6jBkx4dflqCkK16lD8WkPtAUcXOQAZXtkLuIbCJ3zQPljXLIQ00p_P7MS9UVZWxd0I7UnJoOeLfqgxanKEujxFv2CenSLii9RSyp7giz5XKq3Ne_MOdyl9coZ7gLuGyyfrYodnUm6dGoVvv7rtToGv70R30F3lJ13DoWPYtLd5YQwhRpe-Rh5Y6eWGB7i922p2mfbn2rLuoFScOzau0g2NNuxw0Y1RNY3jijlKgEH4AeBfxAN8BAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -17464,19 +17464,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T16:32:31.754Z",
-          "priceDivine": 0.0022,
+          "observedAt": "2026-12-05T19:11:43.627Z",
+          "priceDivine": 0.0023,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T16:32:31.754Z",
+      "lastAttemptedAt": "2026-12-05T19:11:43.627Z",
       "lastSearchId": "H4sIAAAAAAAAA42R3Y6DIBCF34Vr06CCdvsqm8bMwrQ7iX8LaGwM775gtxuNbdI7hnP45swwM-vADZadZtb1jrqWnZhFNRj4qpH5ZNGD_Dkzd-sxqNBqlrAL1Q7NXSAdrnHqa1LkDvFBlQmZCp4VmQzeEeoBY4eGAj7_SFgDEzuJLOA12dgpEC5QW_TJU1wujqKQpeTpDieyP5x8HydzLiQXxz2MP2D8bVhalGleFrko96MWj1Gf4c7-vNrjfb_Vql4dFTi8dua2-SYwTTeYg_pG6-JPGTDktpYGrqSY90HFn4H6Blv3ogWY_9hptI_bcvEss_AF5wzoV2l7Qwo3OXCCoOpK00gtxkDe_wIJ8xiAewIAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -17486,19 +17486,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T16:33:45.756Z",
-          "priceDivine": 0.0022,
+          "observedAt": "2026-12-05T19:12:59.666Z",
+          "priceDivine": 0.0023,
           "sampleSize": 8,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T16:33:45.756Z",
+      "lastAttemptedAt": "2026-12-05T19:12:59.666Z",
       "lastSearchId": "H4sIAAAAAAAAA42R3Y6DIBCF34Vr0yBCt_oqm8bMwrQ7iX8LaGwM775otxuNbdI7hnP45swwMefB944VE2s7T23DCuZQ9xa-KmQhWfQof07M3zqMKjSGJexClUd7F8jEaxy7ijT5w_ygFFKlkoujUNE7QNXj3KGmiM_yhNUwskKKiDfk5k6RcIHKYUie4jJ5kkf1oXi6w0nxh1Pv41TGpeLytIfxB4y_DRO5iPHipPkOJx44kT3BncN5tcf7fstVvTpq8Hht7W3zTWDrtrcH_Y3Ozz9lwZLfWmq4kmYhRBV_eupqbPyLFmD_Y6ezfdiWi2eZhS84b8G8SttZ0rjJgSNE1ZSGBmpwDhTCL83bvVt7AgAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -17508,19 +17508,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T16:34:59.967Z",
-          "priceDivine": 0.0044,
+          "observedAt": "2026-12-05T19:14:16.319Z",
+          "priceDivine": 0.0045,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T16:34:59.967Z",
+      "lastAttemptedAt": "2026-12-05T19:14:16.319Z",
       "lastSearchId": "H4sIAAAAAAAAA42R626DMAyF3yW_URVyaRmvMlXIC25nidtCQFQo776EdhOIVuq_OOfk84k9s96BG3qWz6ztHLUNy1mPZrDwVSHzyaIH-XNm7tZhUKEpWcIuVDm0d4HKcI1TV5Ehd4gPCqF0qrg4Ch28I1QDxg41Bbz8SFgNE8uVCPiS-tgpEC5Q9eiTpzipMnXUJ83THU6JB06_j9OSK81VtofxPxh_PxuXUp7SLNtnE-kDJ-QT3NmfV3O8z7dY1aujAYfX1t42awJbt4M9mG_sXdyUBUtua6nhSoZ5H1T8GairsXEvWoD9j51G-7gtF8_yF77gnIXyVdrOksFNDpwgqGVR0kgNxkDe_wKT_dQhewIAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -17530,19 +17530,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T16:36:14.400Z",
-          "priceDivine": 0.023,
+          "observedAt": "2026-12-05T19:15:32.988Z",
+          "priceDivine": 0.0236,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T16:36:14.400Z",
+      "lastAttemptedAt": "2026-12-05T19:15:32.988Z",
       "lastSearchId": "H4sIAAAAAAAAA42R3Y6DIBCF34Vr0yCCdfsqm8bMwrQ7iX8LaGwM775otxuNbdI7hnP45swwMefB946dJtZ2ntqGnZhD3Vv4qpCFZNGj_Dkxf-swqtAYlrALVR7tXSATr3HsKtLkD_ODUkiVSi5yoaJ3gKrHuUNNEZ99JKyGkZ2kiHhDbu4UCReoHIbkKS6ThczVUfF0h5PiD6fex6mMS8VlsYfxB4y_ny3LRZGKY57tRy0eo2ZPcOdwXu3xvt9yVa-OGjxeW3vbfBPYuu3tQX-j8_NPWbDkt5YarqRZCFHFn566Ghv_ogXY_9jpbB-25eJZZuELzlswr9J2ljRucuAIUTWloYEanAOF8AtlrAZlewIAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -17552,19 +17552,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T16:37:29.009Z",
-          "priceDivine": 0.0022,
+          "observedAt": "2026-12-05T19:16:49.773Z",
+          "priceDivine": 0.0023,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T16:37:29.009Z",
+      "lastAttemptedAt": "2026-12-05T19:16:49.773Z",
       "lastSearchId": "H4sIAAAAAAAAA42R3Y6DIBCF34Vr0yCCdvsqm8bMwrQ7iX8LaGwM775otxuNbdI7hnP45swwMefB946dJtZ2ntqGnZhD3Vv4qpCFZNGj_Dkxf-swqtAYlrALVR7tXSATr3HsKtLkD_ODUkiVSi5yoaJ3gKrHuUNNEZ99JKyGkZ2kiHhDbu4UCReoHIbkKS6TR5mrQvF0h5PiD6fex6mMS8XlcQ_jDxh_P1tWCCWkkMV-1Pwx6jPcOZxXe7zvt1zVq6MGj9fW3jbfBLZue3vQ3-j8_FMWLPmtpYYraRZCVPGnp67Gxr9oAfY_djrbh225eJZZ-ILzFsyrtJ0ljZscOEJUTWlooAbnQCH8AqdAXk97AgAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -17574,19 +17574,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T16:38:43.823Z",
-          "priceDivine": 0.0033,
+          "observedAt": "2026-12-05T19:18:06.710Z",
+          "priceDivine": 0.0034,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T16:38:43.823Z",
+      "lastAttemptedAt": "2026-12-05T19:18:06.710Z",
       "lastSearchId": "H4sIAAAAAAAAA42R3Y7CIBCF34XrxlCEqn2VjWlmYXQn6Z9Am5qGd19a102bauIdwzl8c2YYmfPgO8fykTWtp6ZmOXOoOwvfJbKQzHqUv0bm7y1GFWrDEnah0qN9CGTiNQ5tSZr8bnpQCKlSyUUmVPT2UHY4dago4venhFUwsFyKiDfkpk6RcIHSYUhe4vbyKDN1UDzd4KT4w6nPcWrPpeLyuIXxJ4x_DJNCcC4OJyG3o2bPUV_hzuG82ONjv8WiXhw1eLw29r76JrBV09md_kHnp5-yYMmvLRVcSbMQooq3jtoKa_-mBdj_2Olk79fl7Jln4TPOWzDv0raWNK5y4ABRNYWhnmqcAoXwC9TUcrB7AgAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -17596,19 +17596,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T16:39:58.829Z",
-          "priceDivine": 0.0022,
+          "observedAt": "2026-12-05T19:19:23.919Z",
+          "priceDivine": 0.0034,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T16:39:58.829Z",
+      "lastAttemptedAt": "2026-12-05T19:19:23.919Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ3W7CMAyF38XXFWqzwgavMqHKSwyz1L8lblVU5d1xyqS1GtzZOSefjz1DEJQhwGmGrhfuWjhBIDt4_KoJYrboKn_OILeeVMXWQQYXroX8Q2CnzzT1NVuWXfpQmXJflLk5mL16R6wHShMaVnyRFxk0OGlV5DrAcUizlHHBOlDMngOP5q38UN7xH9CUvzzz_gR3judV2scW1apflRaFrp2_bY6BvukGv7PfFCTdw6Nn2VoavLKFGFWln4H7hlp5MQL93x2Sfdy2i2fZJV9w4tG9Stt7trTJQROq6irHI7eUAsV4Bz7ZZ5XhAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -17618,19 +17618,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T16:41:14.039Z",
-          "priceDivine": 0.011,
+          "observedAt": "2026-12-05T19:20:41.426Z",
+          "priceDivine": 0.0113,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T16:41:14.039Z",
+      "lastAttemptedAt": "2026-12-05T19:20:41.426Z",
       "lastSearchId": "H4sIAAAAAAAAA3VQW47CMAy8i78rlLSFRVxlhSqTGNZSX5u4VVGVu5MUpG218GdnJjPjmcELyuDhNEPXC3ctnMCTGRxeaoKQLXiEv2eQe08RxdZCBleuhdwTYBufaeprNiy79KHKy70uVX7I95E7Yj1Qcmg4ymulM2hwipNW0cCyT15R44q1p5C9FSxUURRf-njU_wTz8qWXH97IncN5lfZ5RbXaV6NBoVvn7psy0DXd4Hbmh7ykPhw6li2lwRsbCCGi9Dtw31ArHyzQ_fWQ6ON2XTjLLWqRE4f2U9resaFNDpoworayPHJLKVAID_VX9pzhAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -17640,19 +17640,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T16:42:29.426Z",
-          "priceDivine": 0.011,
+          "observedAt": "2026-12-05T19:21:59.107Z",
+          "priceDivine": 0.0113,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T16:42:29.426Z",
+      "lastAttemptedAt": "2026-12-05T19:21:59.107Z",
       "lastSearchId": "H4sIAAAAAAAAA3VQ7WrDMAx8F_0OJXY-NvoqowTNVjtBvmYrISX43WengyWs_Sf5znenW8ELyuThvMIwCg89nMGTmRx-tgQh2_AIf6wg95Eiir2FDK7cCrkHwDY-0zK2bFhO6UOjy0qVua51FbkzthMlh46jvMpVBh0ucVJ5NLDsk1fUuGLrKWRPBYui1u9Kv9XFP8Gy_NWrnsldwmWX9nFFs9t3o0Gh2-DuhzLQdcPkTuaLvKQ-HDqWI6XDGxsIIaL0PfHYUS8vLND99ZDo83HdONst-SYnDu2rtKNjQ4cctGBEbWN55p5SoBB-ACb5eInhAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -17662,7 +17662,7 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T16:43:44.960Z",
+          "observedAt": "2026-12-05T19:23:17.054Z",
           "priceDivine": 1,
           "sampleSize": 6,
           "exchangeObservation": {
@@ -17670,11 +17670,11 @@
             "rate": 1,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T16:43:44.960Z",
+      "lastAttemptedAt": "2026-12-05T19:23:17.054Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQXY7CMAyE7-LnCkEoLe1VVqjyJoa11L9N3Kqoyt1JClq1WniLM_Y3Y8_gBGVwUM7Q9cJdCyU40oPF75rAJ4se5K8Z5N5TULE1kMCVayH7FNiEb5r6mjXLLg5Ux-J8UOk-z7PQO2I9UHRoOOBPeQINTlBmh4A37KJTIFyxduSTtzhVqGN6ztSp-IdT6Qun8je4i7-ssj53qFb16qlR6NbZ--YUaJtusDv9Q07iNSxalm1LgzfW4H1Q6XfgvqFWPlig_Ysdd6dxWy49yy77BScWzae0vWVNmxw0YVBNZXjklmIg7x90vK3_3wEAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -17684,19 +17684,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T16:45:00.824Z",
+          "observedAt": "2026-12-05T19:24:35.168Z",
           "priceDivine": 0.5011,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T16:45:00.824Z",
+      "lastAttemptedAt": "2026-12-05T19:24:35.168Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ626DMAyF38W_UcWlA8arTBXyErezxG2Jg6hQ3n0JnSbQ2n9xjv2dY69gBcVZaFYYJ-FxgAYsKWfwsyPwyaYH-WMFuU8UVBw0JHDlTsg8BNbhm5apY8VyigNt8V5n-TmtqjL0ztg5ig49B_xblUCPCzRlFvCabXQKhCt2lnzyHJcWRVFldZ39w-XnX1xePsFd_GWX9bFDu6t3T4VCt9HcD6dA04_OnNQXWYnXMGhYji093liB90Glb8dTT4O8sEDzFzvuTvOx3Hq2XdINJwb1q7STYUWHHLRgUHWreeaBYiDvfwC_Mjz23wEAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -17706,7 +17706,7 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T16:46:16.920Z",
+          "observedAt": "2026-12-05T19:25:53.331Z",
           "priceDivine": 2,
           "sampleSize": 7,
           "exchangeObservation": {
@@ -17714,11 +17714,11 @@
             "rate": 1,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T16:46:16.920Z",
+      "lastAttemptedAt": "2026-12-05T19:25:53.331Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0W6DMAxF_8XPqKKFwsavTBXyErezRCBLDKJC-fcldJpAa9_iXPvcay_gBWX00CwwWOGhhwY8qdHhZ0cQslWP8scCcrcUVew1ZHDlTsg9BNbxm2bbsWI5pIG2eH87nsq8rqvYO2E3UnIwHPHnOgODMzTVMeI1--QUCVfsPIXsOa6oThFYV8U_XFn-4s75E9wlXDZZHzu0m3rzVCh0G9x9dwp0ZhjdQX2Rl3QNh45l32LwxgpCiCp9j2wN9fLCAt1f7LQ7Tfty7Vl3yVecONSv0lrHinY5aMao6lbzxD2lQCH8AGycsuPfAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -17728,19 +17728,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T16:47:33.194Z",
-          "priceDivine": 0.1971,
+          "observedAt": "2026-12-05T19:27:11.792Z",
+          "priceDivine": 0.2025,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T16:47:33.194Z",
+      "lastAttemptedAt": "2026-12-05T19:27:11.792Z",
       "lastSearchId": "H4sIAAAAAAAAA42R646DIBCF34XfpkGEXnyVTWNmYdqdxFsBjY3h3Rdtd6OxTfqP4Ry-OTOMzHnwnWP5yJrWU1OznDnUnYXvEllIZj3KXyPz9xajCrVhCbtQ6dE-BDLxGoe2JE1-Nz0ohFSp5GIvVPT2UHY4dago4rNTwioYWC5FxBtyU6dIuEDpMCQvcZk8yr06KJ5ucFI8cepznMq4VFwetzD-B-Mfw8RJxHhx0tMGJ-QTJw4vcOdwXuzxsd9iUS-OGjxeG3tffRPYqunsTv-g89NPWbDk15YKrqRZCFHFW0dthbV_0wLsf-x0svfrcvbMs_AZ5y2Yd2lbSxpXOXCAqJrCUE81ToFC-AXYfy5PewIAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -17750,19 +17750,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T16:48:49.748Z",
-          "priceDivine": 0.0022,
+          "observedAt": "2026-12-05T19:28:30.556Z",
+          "priceDivine": 0.0023,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T16:48:49.748Z",
+      "lastAttemptedAt": "2026-12-05T19:28:30.556Z",
       "lastSearchId": "H4sIAAAAAAAAA42R626DMAyF3yW_URVyoayvMlXIC25niduSgKhQ3n2BdhOIVuq_OOfk84k9MefB946dJtZ2ntqGnZhD01v4qpCFZNGj_Dkxf-swqtCULGEXqjzau0BlvMaxq8iQP8wPCqF0qrjIhI7eAaoe5w41Rbz8SFgNIzspEfElublTJFygchiSpzipcpXpo-bpDqfEA6ffx2nJleYq38P4H4y_n41LKY9pnu-zCfXAiewJ7hzOqzne51us6tXRgMdra2-bNYGt294ezDc6P2_KgiW_tdRwJcNCiCr-9NTV2PgXLcD-x05n-7AtF8_yF77gvIXyVdrOksFNDhwhqmVR0kANzoFC-AUT8b9GewIAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -17772,19 +17772,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T16:50:06.511Z",
-          "priceDivine": 0.0383,
+          "observedAt": "2026-12-05T19:29:49.376Z",
+          "priceDivine": 0.0394,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T16:50:06.511Z",
+      "lastAttemptedAt": "2026-12-05T19:29:49.376Z",
       "lastSearchId": "H4sIAAAAAAAAA42R3W7DIAyF34XrqCIE0qyvMlWRB25nKX8FEqWKePeRdJsSZZ16hzmHzwd7Ys6D7x07TaztPLUNOzGHurfwUSELyaJH-X1i_t5hVKExLGEXqjzah0AmXuPYVaTJH-YHpZAqlVzkQkXvAFWPc4eaIj57S1gNIztJEfGG3NwpEi5QOQzJn7hMFjJXR8XTHU6Kb5x6HacyLhWXxR7Gf2D89WxZLopUHPNsj5P_4c7hvJrjY77lql4dNXi8tva-WRPYuu3tQX-i8_OmLFjyW0sNV9IshKjiraeuxsY_aQH2N3Y624dtuXiWv_AF5y2YZ2k7Sxo3OXCEqJrS0EANzoFC-ALAXzFTewIAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -17794,19 +17794,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T16:51:23.424Z",
-          "priceDivine": 0.0022,
+          "observedAt": "2026-12-05T19:31:08.594Z",
+          "priceDivine": 0.5011,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T16:51:23.424Z",
+      "lastAttemptedAt": "2026-12-05T19:31:08.594Z",
       "lastSearchId": "H4sIAAAAAAAAA42Q3W7DIAyF34XrqCIUkravMlWRB25nKX8FEqWKePdBummJ2kq7sznmO_aZmfPgB8dOM-t6T13LTsyhHix81shCtuhR_piZv_cYVWgNy9iFao_2IZCJzzj1NWnyu_Sh2suDLFSpeB5nR6gHTA4NRXyueMYamGJV8mhgyCWvyLhA7TBkL4Fqz6Xi8vCMk-IXV-T_xomjiCsWQh2fgEL-8ET5AncO59Xxj1CqVb8qNXi8dva-yRZs0w12p7_Q-RSvBUt-O9LAlTQLIap4G6hvsPVvLMD-5ZDGx227zCy38AXnLZh32_aWNG72wAmiaipDI7WYFgrhG0RgcRswAgAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -17816,19 +17816,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T16:52:40.438Z",
-          "priceDivine": 0.011,
+          "observedAt": "2026-12-05T19:32:27.995Z",
+          "priceDivine": 0.0113,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T16:52:40.438Z",
+      "lastAttemptedAt": "2026-12-05T19:32:27.995Z",
       "lastSearchId": "H4sIAAAAAAAAA42QW4rDMAxF9-LvUJzYedCtDCWottoR5DW2E1KC9z52OqUJbWH-JF_5XOkuzDpwo2XHhfWDo75jR2ZRjQbODTKfrHqQvxbmbgMGFTrNEnahxqG5C6TDM85DQ4rcIX6ohaxkkZc5T8PsBM2I0aGlgE9znrAW5lCVPBhostErMC7QWPTJW2AuuMy5rF5xMnvgivTfOMGFEGVaVa_7ZfKPlxVvcCd_2hx_D6Xe9JtSgcNrb267bMG0_WgO6huti_EaMOT2Iy1cSTHvg4o_Iw0tdu6DBZhnDnF82rfrzHoLX3HOgP607WBI4W4PnCGoutY0UYdxIe9_AY_u4BIwAgAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -17838,19 +17838,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T16:53:57.823Z",
-          "priceDivine": 0.0657,
+          "observedAt": "2026-12-05T19:33:47.634Z",
+          "priceDivine": 0.0675,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T16:53:57.823Z",
+      "lastAttemptedAt": "2026-12-05T19:33:47.634Z",
       "lastSearchId": "H4sIAAAAAAAAA42Q3YqDMBCF3yXXUqImKn2Vpcg0mXYH_NskikXy7pvYLVXawt7N5Ey-M3MWZh240bLjwvrBUd-xI7OoRgPnBplPVj3IXwtztwGDCp1mCbtQ49DcBdLhGeehIUXuED_UuahEIUvJ0zA7QTNidGgp4FPJE9bCHKqSBwNNNnoFxgUaiz55C5Q5F5KL6hUnsgeuSP-Ny_Miq9KsLPIXoBB_PPluu5M_bY6_h1Jv-k2pwOG1N7ddtmDafjQH9Y3WxXgNGHL7kRaupJj3QcWfkYYWO_fBAswzhzg-7dt1Zr2FrzhnQH_adjCkcLcHzhBUXWuaqMO4kPe_XEBuBzACAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18124,7 +18124,7 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T16:55:15.368Z",
+          "observedAt": "2026-12-05T19:35:07.503Z",
           "priceDivine": 1,
           "sampleSize": 6,
           "exchangeObservation": {
@@ -18132,11 +18132,11 @@
             "rate": 1,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T16:55:15.368Z",
+      "lastAttemptedAt": "2026-12-05T19:35:07.503Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0W7CMAxF_8XPFaILtIxfmVDlJYZZatqSOFVRlX9fAkhrNXizc51zrz2DF5Tg4ThDPwj3HRzBkw4Ov1uCWNz1JH_NILeBkoqdgQLO3Aq5h8AmPdM0tKxZNvlDo_Yf6lDVn4d9mh2xDZQdLCd8uS0LsDilqtwmA8M-eyXGGVtPsXgJLKu6VHWldvU_oKqevN0r3CmeFmkfWzSLflFqFLr07rY6BjrbB7fRP-Ql38OhY1mPWLywhhiTStfAg6VO3lig-7tDHh_XrV-0GScOzbu0g2NNqxw0YVJNY3jkjnKgGH8BZLeUPuEBAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18146,19 +18146,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T16:56:33.228Z",
-          "priceDivine": 5.6095,
+          "observedAt": "2026-12-05T19:36:27.609Z",
+          "priceDivine": 5.6125,
           "sampleSize": 2,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T16:56:33.228Z",
+      "lastAttemptedAt": "2026-12-05T19:36:27.609Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ3W6DMAyF38XXqOJHDNpXmSrkJW5nKUCWGESF8u5N2kkDrb2zc5zvHHsFLyiTh9MKoxUeBziBJzU5_DIEIXvoUf5cQW6WooqDhgwubITcU2Adn2mxhhXLIX3oqrqs2o_m2NZxdkYzUXLoOeKLvMigxyVWRR4NNPvkFRkXNJ5C9hJYVtWxqZu2Kf4By_yXV1YvcOdw3qR9btFt-k2pUOg6utvuGOj6cXIH9U1e0j0cOpb9SI9XVhBCVOlnYtvTIG8s0P3dIY3P-9Zv2oQTh_pdWutY0S4HLRhV3WmeeaAUKIQ7igLUKuEBAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18167,7 +18167,7 @@
       "price": {
         "state": "no-listings"
       },
-      "lastAttemptedAt": "2026-12-02T16:57:51.167Z",
+      "lastAttemptedAt": "2026-12-05T19:37:47.826Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ3W6DMAyF38XXqIIwOuirTBXyErezxF8TB1GhvPuSddJAa-_sHOc7x17BCYp3cFphnITHAU7gSHuLnx1ByH70KH-sIPeJooqDgQwu3AnZh8AmPtMydaxZDulDW1aqrI_vTV3F2Rk7T8mh54gv8iKDHpdYFXk0MOySV2RcsHMUsqdA1ajyrT6qqvkHVPkvT5VPcOdw3qR9bNFu-k2pUeg62vvuGGj70duD_iIn6R4WLct-pMcrawghqnTzPPU0yAsLtH93SOPzvnWbNuHEonmVdrKsaZeDFoyqaQ3PPFAKFMI3oJ8x5eEBAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18176,7 +18176,7 @@
       "price": {
         "state": "no-listings"
       },
-      "lastAttemptedAt": "2026-12-02T16:59:09.501Z",
+      "lastAttemptedAt": "2026-12-05T19:39:08.423Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0W6DMAxF_8XPqCJEXVl_ZaqQm7idJQIsMYgK5d-XtKoGWvtm5zrnXnuBIChjgOMC_SDcd3CEQGb0eG4JYnHXk_y1gNwGSip2Fgq4cCvkHwLb9Ezz0LJh2eUPjd5Xuv44fNb7NDthO1J2cJzwqlQFOJxTpcpkYDlkr8S4YBsoFq-Bpdb6oOpa_QNWT16lX-BO8bRK-9iiWfWr0qDQtfe3zTHQu370O_NNQfI9PHqW7YjDKxuIMan0M_LgqJM3Fuj_7pDHp20bVm3GiUf7Lu3g2dAmB82YVNtYnrijHCjGX_65WJ_hAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18186,7 +18186,7 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T17:00:28.111Z",
+          "observedAt": "2026-12-05T19:40:29.213Z",
           "priceDivine": 4,
           "sampleSize": 4,
           "exchangeObservation": {
@@ -18194,11 +18194,11 @@
             "rate": 1,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T17:00:28.111Z",
+      "lastAttemptedAt": "2026-12-05T19:40:29.213Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ3W7CMAyF38XXFaLNKB2vMqHKSwyz1J-QOFVRlXdfMiat1eDOznG-c-wFvKAED6cFRis8DnACTzo4_OwIYvGjJ_ljAblbSioOBgq4cCfkHgKb9Eyz7Viz7PKHVh0q1dTH9-aQZifsAmWHnhO-3JcF9DinqtwnA8M-eyXGBTtPsXgOVHXVlNWxVv-AqvnlvaknuHM8r9I-tmhX_arUKHQd3X1zDHT9GNxOf5GXfA-HjmU70uOVNcSYVLoFtj0N8sIC3d8d8vi0bf2qzThxaF6ltY41bXLQjEk1reGJB8qBYvwGCOiK2-EBAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18208,7 +18208,7 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T17:01:37.099Z",
+          "observedAt": "2026-12-05T19:41:50.230Z",
           "priceDivine": 1,
           "sampleSize": 6,
           "exchangeObservation": {
@@ -18216,11 +18216,11 @@
             "rate": 1,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T17:01:37.099Z",
+      "lastAttemptedAt": "2026-12-05T19:41:50.230Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ627CMAyF38W_K0RvlPEqE6q8xDBL6WWJUxVVeXcSmLRWg392jvOdYy_gBMU7OC0wjMJDDydwpLzFL0MQsoce5c8F5DZSVLHXkMGFjZB9CqzjM82jYcWySx_asi7K46H5ONZxdkLjKTl0HPH5Ps-gwzlW-T4aaHbJKzIuaByF7DWwbIq6qIqq-QcsD7-86hXuHM6rtM8t2lW_KhUKXQd72xwDbTd4u1Pf5CTdw6Jl2Y50eGUFIUSVfjyPHfXyxgLt3x3S-LRt3apNOLGo36UdLSva5KAZo6pbzRP3lAKFcAfKBNLx4QEAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18230,7 +18230,7 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T17:02:46.137Z",
+          "observedAt": "2026-12-05T19:43:11.595Z",
           "priceDivine": 1,
           "sampleSize": 8,
           "exchangeObservation": {
@@ -18238,11 +18238,11 @@
             "rate": 1,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T17:02:46.137Z",
+      "lastAttemptedAt": "2026-12-05T19:43:11.595Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ2YrDMAxF_0XPoWTr-itDCRpb7QicpbYcUoL_fey2MAnTvkm-8rlXmsEJindwmqEfhPsOTuBIeYvfhiBkDz3KXzPIfaCoYqchgwsbIfsUWMdnmgbDimWTPjTVtqwOu_3xsI2zIxpPyaHliC_yIoMWp1gVeTTQ7JJXZFzQOArZW2Bdlnle7o9l_Q9Y7V68-h3uHM6LtM8tmkW_KBUKXXt7Xx0Dbdt7u1E_5CTdw6JlWY-0eGUFIUSVbp6Hljr5YIH27w5pfFy3btEmnFjUn9IOlhWtctCEUdWN5pE7SoFC-AW5kP4O4QEAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18252,7 +18252,7 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T17:03:55.449Z",
+          "observedAt": "2026-12-05T19:44:33.142Z",
           "priceDivine": 1,
           "sampleSize": 1,
           "exchangeObservation": {
@@ -18260,11 +18260,11 @@
             "rate": 1,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T17:03:55.449Z",
+      "lastAttemptedAt": "2026-12-05T19:44:33.142Z",
       "lastSearchId": "H4sIAAAAAAAAA42Q62rDMAyF30W_Q0lq50JfZZSg2WonyG2-hJTgd5-9biyhLeyf5CN_OjorWIfOWzitME6OxwFOYEl5g-8dQci-9Si_reBuE0UVBw0ZXLhzZO4C6_hMy9SxYndIH1qZl8dc1LIp4-yMnae0oeeIlyKDHpdYNBGv2aZNkXDBzlLInuJKkcsyl80DrJDHH1pRFf_GFVVdiLoSsn4AiurXXf4Edw7nzen3SNpNvykVOrqO5rZLFk0_enNQH2RdCtegYbcf6fHKCkKIKn16nnoa3IsVaP5ySOPzvrWbNuGcQf3K7WRY0c4HLRhV3WqeeaBkKIQvSJ3lpi4CAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18273,7 +18273,7 @@
       "price": {
         "state": "no-listings"
       },
-      "lastAttemptedAt": "2026-12-02T17:05:04.757Z",
+      "lastAttemptedAt": "2026-12-05T19:45:54.861Z",
       "lastSearchId": "H4sIAAAAAAAAA42Q3WrDMAyF38XXoSSxvWR9lVGCZqudIH-zlZAS_O6z18IS2sLuJB_5O9JZhWfgyYvjKoaRaejFUXg0k4PPFkXIfvUof6yCryNGFXorMnGmltHdBLLxGZexJUN8SB8alesyl5WqdZydoZ0wOXQU8UpmooMlFnXEW_LJKRLO0HoM2VOclrnSuaofYIUq77Tirfg3rpTyvdJVXRUPwDK_80r5BHcKp83pt0iaTb8pDTBeBnfdJQuuGyZ3MF_oOYXrwBHvRzq4kBEhRBW_Jxo77PmFBbi_HNL4vG_9pk04dmBfbTs6MrjbAxeIqm0szdRjWiiEH6YopbIuAgAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18282,7 +18282,7 @@
       "price": {
         "state": "no-listings"
       },
-      "lastAttemptedAt": "2026-12-02T17:06:14.424Z",
+      "lastAttemptedAt": "2026-12-05T19:47:16.924Z",
       "lastSearchId": "H4sIAAAAAAAAA42Q3WrDMAyF38XXoSSO06V9lVGCZqudIH-15ZAS_O6z18IS2sLuJB_5O9JZhGNg78RxEcPINPTiKBxqb-GrRRGyXz3Kn4vg24hRhd6ITJypZbR3gUx8xnlsSRPv0odG5ZXMyw9VV3F2gtZjcugo4lWZiQ7mWNQRb8glp0g4Q-swZC9xVZmrKlf1E6xQ8kEr9sW_cfIgS1XvZXV4Asr8wZPlC9wpnFan3yNpVv2q1MB4GextkyzYbvB2p7_RcQrXgiXejnRwIS1CiCpePY0d9vzGAuxfDml82rZu1SYcWzDvth0tadzsgTNE1TSGJuoxLRTCD4y1QH0uAgAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18291,7 +18291,7 @@
       "price": {
         "state": "no-listings"
       },
-      "lastAttemptedAt": "2026-12-02T17:07:24.195Z",
+      "lastAttemptedAt": "2026-12-05T19:48:39.246Z",
       "lastSearchId": "H4sIAAAAAAAAA42QXYrDMAyE7-LnUOLY2YZeZSlBtdVWkL-1lZASfPe1t4VNaAt9kzzyN9IswjPw6MVhEf3A1HfiIDya0cGpQRGyPz3K34vg24BRhc6KTJypYXR3gWx8xnloyBDv0oda52WRq72uyjg7QTNicmgp4rXKRAtzLKqIt-STUyScofEYspe4UuW6zHX1BJO6eNDkl_wYp3Kl1F5WlXwCFvLBK9QL3DEcV6ffI6lX_ao0wHjp3W2TLLi2H93OXNFzCteBI96OtHAhI0KIKv6MNLTY8RsLcP85pPFp2_pVm3DswL7bdnBkcLMHzhBVW1uaqMO0UAi_0pMpBy4CAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18300,7 +18300,7 @@
       "price": {
         "state": "no-listings"
       },
-      "lastAttemptedAt": "2026-12-02T17:08:34.136Z",
+      "lastAttemptedAt": "2026-12-05T19:50:01.818Z",
       "lastSearchId": "H4sIAAAAAAAAA42Q62rDMAyF30W_Q0liJw19lVGCZqudILf5ElKC3332urGEtrB_ko_86eisYB06b-G0wjg5Hgc4gSXlDb53BCH71qP8toK7TRRVHDRkcOHOkbkLrOMzLVPHit0hfWhlXpW5OMqmirMzdp7Shp4jXooMelxi0US8Zps2RcIFO0she4qrRC6rXDYPsEKWP7SiLv6NE6Ium6I81uIBKJpfd-IJ7hzOm9PvkbSbflMqdHQdzW2XLJp-9OagPsi6FK5Bw24_0uOVFYQQVfr0PPU0uBcr0PzlkMbnfWs3bcI5g_qV28mwop0PWjCqutU880DJUAhfJML7Qy4CAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18309,7 +18309,7 @@
       "price": {
         "state": "no-listings"
       },
-      "lastAttemptedAt": "2026-12-02T17:09:44.316Z",
+      "lastAttemptedAt": "2026-12-05T19:51:24.707Z",
       "lastSearchId": "H4sIAAAAAAAAA42Q62rDMAyF30W_Q0lipwl9lVGCZqudILf5ElKC3332urGEtrB_ko_86eisYB06b-G0wjg5Hgc4gSXlDb53BCH71qP8toK7TRRVHDRkcOHOkbkLrOMzLVPHit0hfWhlXpW5qGVTxdkZO09pQ88RL0UGPS6xaCJes02bIuGCnaWQPcVVIpdVLpsHWCHLH1pxLP6NE6Iuq1KWsn4AiuOvu_wJ7hzOm9PvkbSbflMqdHQdzW2XLJp-9OagPsi6FK5Bw24_0uOVFYQQVfr0PPU0uBcr0PzlkMbnfWs3bcI5g_qV28mwop0PWjCqutU880DJUAhf5i6jaS4CAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18319,7 +18319,7 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T17:10:54.660Z",
+          "observedAt": "2026-12-05T19:52:47.747Z",
           "priceDivine": 17.5,
           "sampleSize": 2,
           "exchangeObservation": {
@@ -18327,11 +18327,11 @@
             "rate": 1,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T17:10:54.660Z",
+      "lastAttemptedAt": "2026-12-05T19:52:47.747Z",
       "lastSearchId": "H4sIAAAAAAAAA42Q3WrDMAyF30XXoTiO02Z9lVGCZqudIH-1nZAS_O6z140ltIXdST7yp6OzgPPoRwfHBfrBc9_BERzp0eJHQxCybz3K7wv420BRxc5ABmduPNm7wCY-0zw0rNnv0odaiVKK4qCqMs5O2IyUNrQc8arIoMU5FlXEG3ZpUyScsXEUsqe4shCqFKp6gOVK_tDyff5vnJJSCHl4k-oBWOx_3YknuFM4rU6_R1Kv-lWp0dOlt7dNsmjbfrQ7_UnOp3AtWvbbkRYvrCGEqNJ15KGlzr9YgfYvhzQ-bVu3ahPOWzSv3A6WNW180IxRNbXhiTtKhkL4ApW6j5YuAgAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18340,7 +18340,7 @@
       "price": {
         "state": "no-listings"
       },
-      "lastAttemptedAt": "2026-12-02T17:12:05.111Z",
+      "lastAttemptedAt": "2026-12-05T19:54:11.018Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0W6DMAxF_8XPqCqDkY1fmSrkJW5niQBNHESF8u9L1mkCrX2Lc-1zr72CF5TgoV1hnITHAVrwpIPDz54gFj96kj9WkNtEScXBQAFn7oXcXWCTvmmZetYshzzQVe9v5Ut9VKpJvTP2gbKD5YR_VQVYXKBtyoQ37LNTIpyx9xSLh7iyUWWlmqpW_3BV84urjw9wp3jaZL3v0G3qzVOj0GV0t90p0NkxuIP-Ii_5Gg4dy77F4oU1xJhUugaeLA3yxALdX-y8O8370m_KjBOH5lnaybGmXQ5aMKmmMzzzQDlQjN9TKeOW3wEAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18349,7 +18349,7 @@
       "price": {
         "state": "no-listings"
       },
-      "lastAttemptedAt": "2026-12-02T17:13:15.780Z",
+      "lastAttemptedAt": "2026-12-05T19:55:34.707Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ3W7CMAyF38XXFaLtINBXmVDlJYZZ6k-WOFVRlXdfMqap1eAuzrG_c-wFvKAED80CoxUeB2jAkw4OPzqCWPzoSX5fQO6WkoqDgQKu3Am5h8AmfdNsO9YsuzzQ1udTWb3tlTqm3gm7QNmh54Q_qAJ6nKE5lglv2GenRLhi5ykWT3FVXZ_VQZ1U-Q9X7X9xVf0Ed4mXVdbHDu2qXj01Ct1Gd9-cAl0_BrfTn-QlX8OhY9m29HhjDTEmlb4C254GeWGB7i923p2mbelXZcaJQ_MqrXWsaZODZkyqaQ1PPFAOFOM3vZyjgt8BAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18358,7 +18358,7 @@
       "price": {
         "state": "no-listings"
       },
-      "lastAttemptedAt": "2026-12-02T17:14:26.582Z",
+      "lastAttemptedAt": "2026-12-05T19:56:58.534Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ3W7CMAyF38XXFYIUWtpXmVDlJYZZ6h-JUxVVefclY5paDe7iHPs7x17ACYp3UC8wjMJDDzU40t7iZ0sQsh89yh8LyGOkqGJvIIMrt0L2KbCJ3zSPLWuWXRpo8up8UMd9WRaxd8LWU3LoOOJPZQYdzlAXh4g37JJTJFyxdRSylzhVqfx4LtSp-odT-1-cyl_gLuGyyvrcoVnVq6dGodtgH5tToO0Gb3f6i5yka1i0LNuWDm-sIYSo0t3z2FEvbyzQ_sVOu9O0Ld2qTDixaN6lHS1r2uSgGaNqGsMT95QChfANlwFGTd8BAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18367,7 +18367,7 @@
       "price": {
         "state": "no-listings"
       },
-      "lastAttemptedAt": "2026-12-02T17:15:37.545Z",
+      "lastAttemptedAt": "2026-12-05T19:58:22.676Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0W6DMAxF_8XPqGpgK4xfmSrkJW5nKQGWGESF8u9L1mkCrX2Lc-1zr71CEJQpQLvCMAoPPbQQSE8ePyxBLH70JL-vILeRkoq9gQIubIX8XWCTvmkZLWuWQx7oqrdGlS_Huj6l3hntRNnBccK_1gU4XKA9qYQ3HLJTIlzQBorFY9yxqqpaNY36hyvVL66sHuDO8bzJet-h29Sbp0ah6-Bvu1Ogd8PkD_qTguRrePQs-xaHV9YQY1Lpa-LRUS9PLND_xc6707wvw6bMOPFonqUdPWva5aAFk2o6wzP3lAPF-A3JJy833wEAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18376,51 +18376,25 @@
       "price": {
         "state": "no-listings"
       },
-      "lastAttemptedAt": "2026-12-02T17:16:48.748Z",
+      "lastAttemptedAt": "2026-12-05T19:59:47.097Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0WrDMAxF_0XPoax1l3T5lVGCZqudwE48Wwkpwf8-ex0jYe2b5Sude6UFoqCMEdoFBi889NBCJD0G_LAEqfrRs_y-gNw8ZRV7AxVc2AqFu8Amf9PsLWuWXRno1Ntpfzi-NE2deye0IxUHxxn_2lTgcIa23me84VicMuGCNlKqHuNUfcjAplb_cOr0izuqB7hzOq-y3nfoVvXqqVHoOoTb5hQY3DCGnf6kKOUaAQPLtsXhlTWklFX6Gtk76uWJBYa_2GV3mrZlXJUFJwHNs7Q-sKZNDpoxq6YzPHFPJVBK3z92_XPfAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
     {
       "entryKey": "[\"crafted\",\"armour.chest\",\"Body_Armours_str_dex_int\",78,[\"explicit.stat_3981240776\",57,61],[\"explicit.stat_3372524247\",36,40]]",
       "price": {
-        "state": "priced",
-        "observation": {
-          "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T17:18:00.160Z",
-          "priceDivine": 65,
-          "sampleSize": 1,
-          "exchangeObservation": {
-            "currencyId": "divine",
-            "rate": 1,
-            "source": "measured",
-            "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
-          }
-        }
+        "state": "no-listings"
       },
-      "lastAttemptedAt": "2026-12-02T17:18:00.160Z",
+      "lastAttemptedAt": "2026-12-05T20:01:11.739Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0W6DMAxF_8XPqGqBwsavTBXyErezlABNDKJC-fclbTWB1r7Fufa5117AC8rooVmgH4T7DhrwpEaH34YgZHc9yl8LyG2gqGKnIYMzGyH3EFjHb5oHw4pllwba4vPjkJf7uq5i74RmpORgOeKPdQYWZ2iqQ8Rr9skpEs5oPIXsNa6o82Ne5mX9D1dUT1y5f4E7hdMq62OHdlWvngqFLr27bU6Bzvaj26kf8pKu4dCxbFssXlhBCFGl68iDpU7eWKD7i512p2lb-lWZcOJQv0s7OFa0yUEzRlW3mifuKAUK4Rf9mqVZ3wEAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
     {
       "entryKey": "[\"crafted\",\"armour.chest\",\"Body_Armours_str_dex_int\",78,[\"explicit.stat_3981240776\",57,61],[\"explicit.stat_4220027924\",36,40]]",
       "price": {
-        "state": "priced",
-        "observation": {
-          "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T17:19:11.744Z",
-          "priceDivine": 65,
-          "sampleSize": 1,
-          "exchangeObservation": {
-            "currencyId": "divine",
-            "rate": 1,
-            "source": "measured",
-            "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
-          }
-        }
+        "state": "no-listings"
       },
-      "lastAttemptedAt": "2026-12-02T17:19:11.744Z",
+      "lastAttemptedAt": "2026-12-05T20:02:25.167Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ3W7CMAyF38XXFSqha0dfZUKVlxhmqX8kTlVU5d1JYJpaDe7iHPs7x17ACYp3UC8wjMJDDzU40t7id0sQsoce5a8F5DZSVLE3kMGZWyH7FNjEb5rHljXLLg00h-PnXhV5VZWxd8LWU3LoOOI_qgw6nKEu9xFv2CWnSDhj6yhkL3GFUnmuqqMq_uEO5S-uyF_gTuG0yvrcoVnVq6dGoctgb5tToO0Gb3f6h5yka1i0LNuWDi-sIYSo0tXz2FEvbyzQ_sVOu9O0Ld2qTDixaN6lHS1r2uSgGaNqGsMT95QChXAHjg6Jpt8BAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18430,7 +18404,7 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T17:20:23.480Z",
+          "observedAt": "2026-12-05T20:03:38.790Z",
           "priceDivine": 7,
           "sampleSize": 1,
           "exchangeObservation": {
@@ -18438,11 +18412,11 @@
             "rate": 1,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T17:20:23.480Z",
+      "lastAttemptedAt": "2026-12-05T20:03:38.790Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0W6DMAxF_8XPqIJBYeuvTBXyErezlABLHESF8u9L1mkCrX2zc51zr72CF5Tg4bTCOAmPA5zAkwoOPwxBLH70JL-vILeJkoqDhgIubITcXWCdnmmZDCuWQ_7QN-Xxpay75vWYZmc0gbKD5YR_qwqwuKSiTXjNPjslwgWNp1g8xFVtV9VdWzfdP1zd_uKa8gHuHM-brPcd-k2_KRUKXUd3250CnR2DO6hP8pKv4dCx7EcsXllBjEmlr8CTpUGeWKD7i13l8Xnf-k2bceJQP0s7OVa0y0ELJlX3mmceKAeK8RuJLkII3wEAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18451,7 +18425,7 @@
       "price": {
         "state": "no-listings"
       },
-      "lastAttemptedAt": "2026-12-02T17:21:35.445Z",
+      "lastAttemptedAt": "2026-12-05T20:04:52.642Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ3W7CMAyF38XXFeoPpcCrTKjyEsMsNW2WuFVRlXcnGdPUanBn5zjfOfYCXlBGD-cFBis89HAGT2p0-NkRhOxHj_LHAnK3FFXsNWRw5U7IPQXW8Zlm27Fi2aUP7T6vy7xq9sc6zk7YjZQcDEf8qcjA4ByLQ8Rr9skpEq7YeQrZS1xZVaembo5N8Q9X5r-4snqBu4TLKutzh3bVr0qFQrfB3TenQGeG0e3UF3lJ13DoWLYjBm-sIISo0vfI1lAvbyzQ_cUu0vi0bf2qTThxqN-ltY4VbXLQjFHVreaJe0qBQngAZ5sCHN8BAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18460,7 +18434,7 @@
       "price": {
         "state": "no-listings"
       },
-      "lastAttemptedAt": "2026-12-02T17:22:47.536Z",
+      "lastAttemptedAt": "2026-12-05T20:06:06.727Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ3W7CMAyF38XXFSppyyivMqHKSwyz1L8lTlVU5d1JYJpaDe7sHOc7x17ACYp3cFpgGIWHHk7gSHuLXy1ByB56lD8XkNtIUcXeQAYXboXsU2ATn2keW9Ysu_ShKfNK5cVHeazi7IStp-TQccTX-ww6nGNxiHjDLjlFwgVbRyF7iVO1KsrjQVX1P5zKf3GqeIE7h_Mq63OHZtWvSo1C18HeNqdA2w3e7vQ3OUnXsGhZtiMdXllDCFGlH89jR728sUD7F3ufxqdt61ZtwolF8y7taFnTJgfNGFXTGJ64pxQohDtNBufT3wEAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18469,7 +18443,7 @@
       "price": {
         "state": "no-listings"
       },
-      "lastAttemptedAt": "2026-12-02T17:23:59.866Z",
+      "lastAttemptedAt": "2026-12-05T20:07:21.123Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0W6DMAxF_8XPqALSrqy_MlXIS9zOEoE0MYgK5d-XrNoEWvtm5zrnXnuBIChjgNMCgxMeejhBID16_OwIYvGjJ_ljAbk7Sir2Bgq4cCfkHwKb9Eyz61iz7PKHdl8e6lId980hzU7YjZQdLCf8e1WAxTkVbwlvOGSnRLhgFygWT3GqVEodq6ap_uHqX1ytnuDO8bzK-tihXfWrUqPQdfD3zSnQ22H0O_1FQfI1PHqW7YjFK2uIMal0G9lZ6uWFBfq_2FUen7ZtWLUZJx7Nq7TOs6ZNDpoxqaY1PHFPOVCM3xMgjqnfAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18478,7 +18452,7 @@
       "price": {
         "state": "no-listings"
       },
-      "lastAttemptedAt": "2026-12-02T17:25:12.393Z",
+      "lastAttemptedAt": "2026-12-05T20:08:35.625Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ3W7CMAyF38XXFaJNKR2vMqHKSwyz1L8lTlVU5d1JYJpaDe7sHOc7x17ACYp3cFpgGIWHHk7gSHuLXy1ByB56lD8XkNtIUcXeQAYXboXsU2ATn2keW9Ysu_ShKfeHYq-OZX2IsxO2npJDxxH_kWfQ4RyLKuINu-QUCRdsHYXsJU6pqqjz4lipfzhV_-JK9QJ3DudV1ucOzapflRqFroO9bU6Bthu83elvcpKuYdGybEc6vLKGEKJKP57Hjnp5Y4H2L3aexqdt61ZtwolF8y7taFnTJgfNGFXTGJ64pxQohDvlcVzt3wEAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18487,7 +18461,7 @@
       "price": {
         "state": "no-listings"
       },
-      "lastAttemptedAt": "2026-12-02T17:26:25.039Z",
+      "lastAttemptedAt": "2026-12-05T20:09:50.294Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ3W7CMAyF38XXFSr9oRuvMqHKSwyzlLQlcauiKu--BNDUanBn5zjfOfYCXlBGD8cF-kG47-AIntTo8NsQhOyuR_lrAbkNFFXsNGRwZiPkHgLr-EzzYFix7NKHtsrrIi-b6qOOsxOakZKD5Yj_3GdgcY7FIeI1--QUCWc0nkL2EleWTVEXVVE1_3Dl4Ymr8he4Uzitsj52aFf9qlQodOndbXMKdLYf3U79kJd0DYeOZTti8cIKQogqXUceLHXyxgLdX-x9Gp-2rV-1CScO9bu0g2NFmxw0Y1R1q3nijlKgEH4BJ50Ex98BAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18497,7 +18471,7 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T17:27:37.969Z",
+          "observedAt": "2026-12-05T20:11:05.304Z",
           "priceDivine": 10,
           "sampleSize": 1,
           "exchangeObservation": {
@@ -18505,11 +18479,11 @@
             "rate": 1,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T17:27:37.969Z",
+      "lastAttemptedAt": "2026-12-05T20:11:05.304Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0W7CMAxF_8XPFSqlwOBXJlR5iWGWkjZLnKqoyr8vGdPUavBm5zrnXnuGICgxwHmGwQkPPZwhkIoePwxBqn70LL_PIHdHWcVeQwVXNkL-IbDOzzQ5w4plUz50bb1v6t2xfdvn2RFNpOJgOeNP2wosTrk4ZLzmUJwy4YomUKqe45qmrpvjqWn_4XaHX1xbP8Fd0mWR9bFDt-gXpUKh2-Dvq1Ogt0P0G_VJQco1PHqW9YjFGytIKav0FdlZ6uWFBfq_2NsyPq7bsGgLTjzqV2mdZ0WrHDRhVnWneeSeSqCUvgFUCSg43wEAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18518,7 +18492,7 @@
       "price": {
         "state": "no-listings"
       },
-      "lastAttemptedAt": "2026-12-02T17:28:51.067Z",
+      "lastAttemptedAt": "2026-12-05T20:12:20.357Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ4W6DMAyE38W_UQWFwsSrTBXyErezRCBLDKJCefclbTWB1v7L5S6fL17BC8rkoV1htMLjAC14UpPDr54gZHc_2p8ryM1SdHHQkMGFeyH3MFjHa1psz4rlkB50pzKvTnn1EZMz9hMlvuEIP9bHDAwu0JZ5HvGafZoUCRfsPYXsJa6om6Js6rJq_gHL-smrXuHO4bzp-vhDt9Gbo0Kh6-huu1WgM-PkDuqbvKRtOHQs-4jBKysIIbr0M7E1NMibEej-ahcpPu-l38iEE4f6XVvrWNGuBy0YXd1pnnmgVCiEX7BEpMffAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18527,7 +18501,7 @@
       "price": {
         "state": "no-listings"
       },
-      "lastAttemptedAt": "2026-12-02T17:30:04.350Z",
+      "lastAttemptedAt": "2026-12-05T20:13:35.669Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ4W6DMAyE38W_UUWhlI5XmSrkJW5nKQGaGESF8u5L2mkCrf2Xy10-X7yAF5TRQ7NAPwj3HTTgSY0OvwxByB5-tD8XkPtA0cVOQwYXNkLuabCO1zQPhhXLLj1oqzI_VPnhFJMTmpES33KEF8ciA4szNGWeR7xmnyZFwgWNp5C9xBVl-VFX9ane_wfmv7yifIE7h_Oq6_MP7UqvjgqFrr27b1aBzvaj26lv8pK24dCxbCMWr6wghOjSbeTBUidvRqD7q71P8Wkr_UomnDjU79oOjhVtetCM0dWt5ok7SoVC-AFe8eTT3wEAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18536,7 +18510,7 @@
       "price": {
         "state": "no-listings"
       },
-      "lastAttemptedAt": "2026-12-02T17:31:17.912Z",
+      "lastAttemptedAt": "2026-12-05T20:14:51.203Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ4W6DMAyE38W_UcUCVC2vMlXIS9zOUgIsMYgK5d2XrNMEWvsvl7t8vniFIChTgHaFYRQeemghkJ48fliCWPz4yX5fQe4jJRd7AwVc2Qr5h8EmXdMyWtYsh_yga6qybsr6lJIz2oky33GCq6MqwOECbVWWCW845EmJcEUbKBZPceqsqvp0VM35P7D85anqCe4SL5uujz90G705ahS6Df6-WwV6N0z-oD8pSN6GR8-yjzi8sYYYk0tfE4-OenkxAv1f7bccn_cybGTGiUfzqu3oWdOuBy2YXNMZnrmnXCjGb3RsARzfAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18545,7 +18519,7 @@
       "price": {
         "state": "no-listings"
       },
-      "lastAttemptedAt": "2026-12-02T17:32:31.605Z",
+      "lastAttemptedAt": "2026-12-05T20:16:06.894Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQXWrDMBCE77LPJshW0hpfpQSzkTbpgv8qrYyD0d0rNaXYNHnTaEbfjnYFLyjBQ7PCOAmPAzTgyQSHl44gFj9-sj9WkPtEycXBQgFX7oTcw2CbrmmZOjYsh_ygPWl1PKljnZIzdoEyv-cEr96qAnpcoNFKJbxlnyclwhU7T7F4itNKa_1e1nX5H1j-8ir9BHeO503Xxx_ajd4cDQrdRnffrQJdPwZ3MJ_kJW_DoWPZR3q8sYEYk0tfgaeeBnkxAt1f7TLH5730G5lx4tC-ajs5NrTrQQsm17aWZx4oF4rxGypKaGbfAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18554,7 +18528,7 @@
       "price": {
         "state": "no-listings"
       },
-      "lastAttemptedAt": "2026-12-02T17:33:45.535Z",
+      "lastAttemptedAt": "2026-12-05T20:17:22.776Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQXWrDMBCE77LPJjiW4xpfpQSzlTbpgv8qrYyD0d0rJaHYNHnTaEbfjnYFJyjeQbPCOAmPAzTgSHuLXx1ByO5-tD9XkNtE0cXBQAYX7oTsw2ATr2mZOtYsh_SgPam8POVlHZMzdp4Sv-cIL6oigx4XaFSeR7xhlyZFwgU7RyF7iVOqKupj8VGpf0BVP3mleoE7h_Om6-MP7UZvjhqFrqO97VaBth-9PehvcpK2YdGy7CM9XllDCNGlH89TT4O8GYH2r_Yxxee9dBuZcGLRvGs7Wda060ELRte0hmceKBUK4RfcG7oi3wEAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18563,7 +18537,7 @@
       "price": {
         "state": "no-listings"
       },
-      "lastAttemptedAt": "2026-12-02T17:34:59.637Z",
+      "lastAttemptedAt": "2026-12-05T20:18:38.875Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ4W6DMAyE38W_UcVCaCdeZaqQm7idJQIsMYgK5d2XrNMEWvsvl7t8vniFIChTgGaFYRQeemggkJk8XjqCWPz4yf5YQe4jJRd7CwVcuRPyD4NtuqZl7NiwHPKDtq5KXZf6PSVn7CbKfMcJro6qAIcLNFVZJrzlkCclwhW7QLF4iquqk6qVVvr0D1gdf3n6Ge4cz5uujz-0G705GhS6Df6-WwV6N0z-YD4pSN6GR8-yjzi8sYEYk0tfE4-OenkxAv1f7bccn_cybGTGiUf7qu3o2dCuBy2YXNtanrmnXCjGbx734gjfAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18572,7 +18546,7 @@
       "price": {
         "state": "no-listings"
       },
-      "lastAttemptedAt": "2026-12-02T17:36:14.068Z",
+      "lastAttemptedAt": "2026-12-05T20:19:55.207Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQXW7DIBCE77LPVkQxSVtfpYqsLWzSlfwXWFuOLO5eSKLKVpM3hhm-HXaBIChjgGqBfhDuO6ggkB09fjcEsbj5yf5aQK4DJRc7BwWcuBHyd4NduqZ5aNiy7PKDel8qs1fmIyUnbEbK_JYTXB90AS3OUJVKJbzjkCclwgmbQLF4ijNaK6XfP7X5BywPD555hjvG46rr_Q_1Sq-OFoXOvb9uVoG-7Ue_sz8UJG_Do2fZRlo8s4UYk0uXkYeWOnkxAv1f7bccn7YyrGTGiUf3qu3g2dKmB82YXFc7nrijXCjGX21jzvffAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18582,7 +18556,7 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T17:37:28.574Z",
+          "observedAt": "2026-12-05T20:21:11.755Z",
           "priceDivine": 13,
           "sampleSize": 1,
           "exchangeObservation": {
@@ -18590,11 +18564,11 @@
             "rate": 1,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T17:37:28.574Z",
+      "lastAttemptedAt": "2026-12-05T20:21:11.755Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ3W7CMAyF38XXFaLtSgqvMqHKSwyz1D8Spyqq8u4kY9JaDe7sHOc7x17ACYp3cFpgGIWHHk7gSHuLXy1ByH70KH8uIPeRooq9gQwu3ArZp8AmPtM8tqxZdulDU1ZFWR_Usa7i7IStp-TQccTn-zyDDudY5ftoYNglr8i4YOsoZC-BRVkeVaVqlf8DFh-_vEK9wJ3DeZX2uUWz6lelRqHrYO-bY6DtBm93-pucpHtYtCzbkQ6vrCGEqNLN89hRL28s0P7dIY1P29at2oQTi-Zd2tGypk0OmjGqpjE8cU8pUAgPn6ZHPuEBAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18604,7 +18578,7 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T17:38:43.303Z",
+          "observedAt": "2026-12-05T20:22:28.715Z",
           "priceDivine": 3,
           "sampleSize": 1,
           "exchangeObservation": {
@@ -18612,11 +18586,11 @@
             "rate": 1,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T17:38:43.303Z",
+      "lastAttemptedAt": "2026-12-05T20:22:28.715Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ3W7CMAyF38XXFaIphZZXmVDlJYZZ6h-JUxVVefclY9JaDe7sHOc7x17ACYp3cF5gGIWHHs7gSHuLny1ByH70KH8sII-Rooq9gQyu3ArZp8AmPtM8tqxZdulDU5SqqI6nuirj7IStp-TQccTn-zyDDudY5ftoYNglr8i4YusoZC-BqlbFoTqqsv4HVIdfnjq9wF3CZZX2uUWz6lelRqHbYB-bY6DtBm93-oucpHtYtCzbkQ5vrCGEqNLd89hRL28s0P7dIY1P29at2oQTi-Zd2tGypk0OmjGqpjE8cU8pUAjftTui8eEBAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18626,7 +18600,7 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T17:39:58.236Z",
+          "observedAt": "2026-12-05T20:23:45.717Z",
           "priceDivine": 29.5,
           "sampleSize": 3,
           "exchangeObservation": {
@@ -18634,11 +18608,11 @@
             "rate": 1,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T17:39:58.236Z",
+      "lastAttemptedAt": "2026-12-05T20:23:45.717Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ3W7CMAyF38XXFWraAR2vMqHKSwyzlP6QOFVRlXdfMiat1eDOznG-c-wFvKAED6cFhlF46OEEnnRw-GkJYvGjJ_ljAbmPlFTsDRRwYSvkHgKb9EzzaFmz7PKHtt5XdXM4vjf7NDuhDZQdOk54VaoCOpxTpcpkYNhnr8S4oPUUi-fAsq7ro2oa9Q9Yvf3yqsMT3DmeV2kfW7SrflVqFLoO7r45BrpuCG6nv8hLvodDx7Id6fDKGmJMKt0Cjx318sIC3d8d8vi0bf2qzThxaF6lHR1r2uSgGZNqWsMT95QDxfgNfrUz-OEBAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18648,19 +18622,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T17:41:13.327Z",
-          "priceDivine": 3.5,
-          "sampleSize": 5,
+          "observedAt": "2026-12-05T20:25:02.929Z",
+          "priceDivine": 4.5,
+          "sampleSize": 4,
           "exchangeObservation": {
             "currencyId": "divine",
             "rate": 1,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T17:41:13.327Z",
+      "lastAttemptedAt": "2026-12-05T20:25:02.929Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0W6DMAxF_8XPqCpQKOuvTBXyErezRCBLDKJC-fcm7aSB1r7Zuc65117AC8ro4bTAYIWHHk7gSY0OvzqCkD30KH8uIDdLUcVeQwYX7oTcU2Adn2m2HSuWXfrQllVRNvXxo6ni7ITdSMnBcMTn-zwDg3Os8n000OyTV2RcsPMUstfAsi6avDjW5T_g4fDLq17hzuG8Svvcol31q1Kh0HVwt80x0JlhdDv1TV7SPRw6lu2IwSsrCCGq9DOyNdTLGwt0f3dI49O29as24cShfpfWOla0yUEzRlW3mifuKQUK4Q6tG73t4QEAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18669,7 +18643,7 @@
       "price": {
         "state": "no-listings"
       },
-      "lastAttemptedAt": "2026-12-02T17:42:28.678Z",
+      "lastAttemptedAt": "2026-12-05T20:26:20.431Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0W6DMAxF_8XPqBrQNi2_MlXIS9zOEgGWOIgK5d-XrNMEWvsW59rnXnsBLyjBQ7PAMAoPPTTgSQeHHx1BLH70JL8vIPeRkoq9gQKu3Am5h8AmfdM8dqxZdnmgrc-nstq_KXVMvRN2gbKD5YQ_qAIsztAcy4Q37LNTIlyx8xSLp7iqrs_qoE6q_Ier9r-4Sj3BXeJllfWxQ7uqV0-NQrfB3TenQGeH4Hb6k7zkazh0LNsWizfWEGNS6SvwaKmXFxbo_mLn3Wnaln5VZpw4NK_Sjo41bXLQjEk1reGJe8qBYvwGqDgwlt8BAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18679,7 +18653,7 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T17:43:44.233Z",
+          "observedAt": "2026-12-05T20:27:38.137Z",
           "priceDivine": 150,
           "sampleSize": 1,
           "exchangeObservation": {
@@ -18687,11 +18661,11 @@
             "rate": 1,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T17:43:44.233Z",
+      "lastAttemptedAt": "2026-12-05T20:27:38.137Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ3W7CMAyF38XXFRqhtLSvMqHKSwyz1L8lTlVU5d2XAJpaDe7iHPs7x17ACYp3UC8wjMJDDzU40t7iV0sQsrse5c8F5DZSVLE3kMGFWyH7ENjEb5rHljXLLg00h-q0V_lHWRaxd8LWU3LoOOKPZQYdzlAX-4g37JJTJFywdRSylzhVqUN-KtSx-odT-ROnyhe4czivsj52aFb16qlR6DrY2-YUaLvB253-JifpGhYty7alwytrCCGq9ON57KiXNxZo_2Kn3Wnalm5VJpxYNO_SjpY1bXLQjFE1jeGJe0qBQvgFgqXVWd8BAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18700,7 +18674,7 @@
       "price": {
         "state": "no-listings"
       },
-      "lastAttemptedAt": "2026-12-02T17:44:59.975Z",
+      "lastAttemptedAt": "2026-12-05T20:28:56.050Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0W6DMAxF_8XPqCrQAeNXpgp5idtZSoAmBlGh_PuSdZpAa9_iXPvca6_gBWXy0K4wjMJDDy14UpPDT0MQsh89yh8ryH2kqGKvIYMLGyH3EFjHb1pGw4rlkAa68r3Ji9OxrqvYO6OZKDlYjvi3OgOLC7RVHvGafXKKhAsaTyF7jjuWZVnnTZP_wxWnX1xRPcGdw3mT9bFDt6k3T4VC18Hdd6dAZ4fJHdQXeUnXcOhY9i0Wr6wghKjSbeLRUi8vLND9xU6707wv_aZMOHGoX6UdHSva5aAFo6o7zTP3lAKF8A1JK0RQ3wEAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18709,7 +18683,7 @@
       "price": {
         "state": "no-listings"
       },
-      "lastAttemptedAt": "2026-12-02T17:46:15.969Z",
+      "lastAttemptedAt": "2026-12-05T20:30:14.128Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0W6DMAxF_8XPqGoLhY1fmSrkJW5nKQGaOIgK5d-XrNMEWvsW59rnXnsBLyjBQ7vAMAoPPbTgSQWHn4YgFj96kj8WkPtIScVeQwEXNkLuIbBO3zSPhhXLLg905fvb4Vjtm6ZOvROaQNnBcsKfmgIsztDWh4TX7LNTIlzQeIrFc1xZHxOwqct_uKr6xZ32T3DneF5lfezQrerVU6HQdXD3zSnQ2SG4nfoiL_kaDh3LtsXilRXEmFS6BR4t9fLCAt1f7Lw7TdvSr8qME4f6VdrRsaJNDpoxqbrTPHFPOVCM35qFykXfAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18718,7 +18692,7 @@
       "price": {
         "state": "no-listings"
       },
-      "lastAttemptedAt": "2026-12-02T17:47:32.179Z",
+      "lastAttemptedAt": "2026-12-05T20:31:32.521Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ627CMAyF38W_K0RvBHiVCVVeYpil3pY4VVGVdycZ09Rq8M_Ocb5z7AWcoHgH5wWGUXjo4QyOtLf42RKE7EeP8scCch8pqtgbyODKrZB9CmziM81jy5pllz401b4u9qWqjnWcnbD1lBw6jvhTnkGHcywOEW_YJadIuGLrKGQvcUVZnlStjir_hyuqX1yhXuAu4bLK-tyhWfWrUqPQbbD3zSnQdoO3O_1FTtI1LFqW7UiHN9YQQlTp2_PYUS9vLND-xc7T-LRt3apNOLFo3qUdLWva5KAZo2oawxP3lAKF8AByP5EI3wEAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18727,7 +18701,7 @@
       "price": {
         "state": "no-listings"
       },
-      "lastAttemptedAt": "2026-12-02T17:48:48.627Z",
+      "lastAttemptedAt": "2026-12-05T20:32:51.076Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0W7CMAxF_8XPFYLQAuVXJlR5iWGWmjYkblVU5d-XjGlqNXizc51zrz1DEJQhwHmG3gn3HZwhkB48frYEsfjRk_wxgzwcJRU7AwVcuRXyT4FNeqbJtaxZNvlDU24rtd0fy1OVZkdsB8oOlhO-3hVgcUrFIeENh-yUCFdsA8XiJU7Val-eDqqq_-FU-YtTxxe4S7wssj53aBb9otQodOv9Y3UK9LYf_EZ_UZB8DY-eZT1i8cYaYkwq3Qd2ljp5Y4H-L_Yuj4_rNizajBOP5l1a51nTKgdNmFTTGB65oxwoxm9YonTH3wEAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18736,7 +18710,7 @@
       "price": {
         "state": "no-listings"
       },
-      "lastAttemptedAt": "2026-12-02T17:50:05.313Z",
+      "lastAttemptedAt": "2026-12-05T20:34:09.982Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0W6DMAxF_8XPqAJCW9ZfmSrkJW5niQBNDKJC-fcl7TSB1r7Zuc65117AC8ro4bRAPwj3HZzAkx4dfrUEIXvoUf5cQO4DRRU7AxlcuBVyT4FNfKZ5aFmz7NKHpsr3Za6OVb2PsxO2IyUHyxH_UWRgcY7FIeIN--QUCRdsPYXsJU7lSqljUdfFP1xZ_eLKV7hzOK-yPndoVv2q1Ch07d19cwp0th_dTn-Tl3QNh45lO2LxyhpCiCrdRh4sdfLGAt1f7CKNT9vWr9qEE4fmXdrBsaZNDpoxqqYxPHFHKVAIP5Ms5c7fAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18745,7 +18719,7 @@
       "price": {
         "state": "no-listings"
       },
-      "lastAttemptedAt": "2026-12-02T17:51:22.143Z",
+      "lastAttemptedAt": "2026-12-05T20:35:28.997Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ62rDMAyF30W_Q8m9XV9llKDZaidwLrPlkBL87rPXMRLW_pN85O8caQUnKN7BeYVxEh4HOIMj5S1-GIKQ_ehRfl9B7hNFFQcNGVzZCNmHwDo-0zIZViyH9KGr86bMq2N9auLsjMZTcug54t-KDHpcYtFGvGaXnCLhisZRyJ7iqqotT0V5bKt_uLr-xTX5E9wlXDZZHzt0m35TKhS6jfa-OwXafvT2oD7JSbqGRcuyH-nxxgpCiCp9eZ56GuSFBdq_2EUan_et27QJJxb1q7STZUW7HLRgVHWneeaBUqAQvgFAgmvb3wEAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18754,7 +18728,7 @@
       "price": {
         "state": "no-listings"
       },
-      "lastAttemptedAt": "2026-12-02T17:52:39.141Z",
+      "lastAttemptedAt": "2026-12-05T20:36:48.259Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ22rDMBBE_2WfTXB8qVP_SglmK23SBfkSaWUcjP69UlOKTZM3jWZ0drQrOEHxDtoVxkl4HKAFR8pb_DQEIfvxo_2xgtwnii4OGjK4sBGyD4N1vKZlMqxYDulBV5d5VefVKSZnNJ4Sv-cIL96KDHpcoC3zPOI1uzQpEi5oHIXsKa4oy_embk7N8T-w-uUVzRPcOZw3XR9_6DZ6c1QodB3tfbcKtP3o7UF9kZO0DYuWZR_p8coKQogu3TxPPQ3yYgTav9rHFJ_30m1kwolF_artZFnRrgctGF3daZ55oFQohG9LVXfH3wEAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18763,7 +18737,7 @@
       "price": {
         "state": "no-listings"
       },
-      "lastAttemptedAt": "2026-12-02T17:53:56.535Z",
+      "lastAttemptedAt": "2026-12-05T20:38:07.810Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQXW7CMBCE77LPEUqdhEKuUqFoay90pfxhr6OgyHevDahKVHjzeMbfjncBJyjeQb3AMAoPPdTgSHuL3y1ByO5-tL8WkNtI0cXeQAZnboXsw2ATr2keW9Ysu_SgqYq8rPLyEJMTtp4Sv-MIV3uVQYcz1EWeR7xhlyZFwhlbRyF7iVNHVZSHvaqO_4Hlk6c-X-BO4bTq-vhDs9Kro0ahy2Bvm1Wg7QZvd_qHnKRtWLQs20iHF9YQQnTp6nnsqJc3I9D-1f5I8Wkr3UomnFg079qOljVtetCM0TWN4Yl7SoVC-AVhyJII3wEAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18772,7 +18746,7 @@
       "price": {
         "state": "no-listings"
       },
-      "lastAttemptedAt": "2026-12-02T17:55:14.059Z",
+      "lastAttemptedAt": "2026-12-05T20:39:27.606Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQXWrDMBCE77LPJtiWkxpfpQSzlTbpgv8qrYyD0d0rJaHYNHnTaEbfjnYFJyjeQbPCOAmPAzTgSHuLXx1ByO5-tD9XkNtE0cXBQAYX7oTsw2ATr2mZOtYsh_SgPaq8OuZVHZMzdp4Sv-cIL09lBj0u0Kg8j3jDLk2KhAt2jkL2EqdypdRHUdfFf2D15JWnF7hzOG-6Pv7QbvTmqFHoOtrbbhVo-9Hbg_4mJ2kbFi3LPtLjlTWEEF368Tz1NMibEWj_ahcpPu-l28iEE4vmXdvJsqZdD1owuqY1PPNAqVAIv6pGAwHfAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18781,7 +18755,7 @@
       "price": {
         "state": "no-listings"
       },
-      "lastAttemptedAt": "2026-12-02T17:56:31.780Z",
+      "lastAttemptedAt": "2026-12-05T20:40:47.594Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQXWrDMBCE77LPJjj-a_BVSjBbaZMuWLYrrYyD0d0rJaHYNHnTaEbfjnYFJyjeQbvCOAmPA7TgSHmLXz1ByO5-tD9XkNtE0cVBQwYX7oXsw2Adr2mZelYsh_Sgq8u8qvPqFJMz9p4S33CEF02RgcEF2jLPI16zS5Mi4YK9o5C9xJVlU5yOxUdT_gNW1ZNXv8Kdw3nT9fGHbqM3R4VC19HedqtAa0ZvD-qbnKRtWLQs-4jBKysIIbr043kyNMibEWj_ah9TfN5Lt5EJJxb1u7aTZUW7HrRgdHWneeaBUqEQfgF56I0U3wEAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18790,7 +18764,7 @@
       "price": {
         "state": "no-listings"
       },
-      "lastAttemptedAt": "2026-12-02T17:57:49.814Z",
+      "lastAttemptedAt": "2026-12-05T20:42:07.942Z",
       "lastSearchId": "H4sIAAAAAAAAA42Q62rDMAyF30W_Q8nFWbK-yihBs9VOkNtsJaQEv_vstbCEtrB_ko_8Hems4ARlcnBcYRiFhx6O4EhPFj9bAp_86kH-WEGuIwUVewMJnLkVsjeBTXimZWxZsxzih0alZZ4WlarLMDtjO1F06DjgVZFAh0so6oA37KJTIJyxdeSTp7iySFWZqvoBlqn8Tsvesn_j8qJ4r8qqrrIHYK7uvLx6gjv50-b0WyTNpt-UGoUug73ukkXbDZM96C9yEsO1aFn2Ix1eWIP3QaXviceOenlhgfYvhzg-71u3aSNOLJpX246WNe32oAWDahrDM_cUF_L-B7OMNqYuAgAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18800,7 +18774,7 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T17:59:07.943Z",
+          "observedAt": "2026-12-05T20:43:28.408Z",
           "priceDivine": 1,
           "sampleSize": 1,
           "exchangeObservation": {
@@ -18808,11 +18782,11 @@
             "rate": 1,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T17:59:07.943Z",
+      "lastAttemptedAt": "2026-12-05T20:43:28.408Z",
       "lastSearchId": "H4sIAAAAAAAAA42Q3WrDMAyF38XXoSSO06Z9lVGCZqudIH-z5ZAS_O6z18IS2sLuJB_5O9JZhGNg78RpEcPINPTiJBxqb-GzRRGyXz3KH4vg24hRhd6ITFyoZbR3gUx8xnlsSRPv0odG5ZXMy4Oqqzg7QesxOXQU8arMRAdzLOqIN-SSUyRcoHUYspe4qsxVlav6CVYo-aAV--LfOHmUpar3sjo-AaV68OThBe4czqvT75E0q35VamC8Dva2SRZsN3i701_oOIVrwRJvRzq4khYhRBW_PY0d9vzGAuxfDml82rZu1SYcWzDvth0tadzsgTNE1TSGJuoxLRTCD5kR02kuAgAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18821,7 +18795,7 @@
       "price": {
         "state": "no-listings"
       },
-      "lastAttemptedAt": "2026-12-02T18:00:26.370Z",
+      "lastAttemptedAt": "2026-12-05T20:44:49.191Z",
       "lastSearchId": "H4sIAAAAAAAAA42Q3WrDMAyF30XXoSSx04a-yihBs9VOkL_ZSkgpfvfZa2EJbWF3ko_8HencwAvK5OF4g2EUHno4giczOfxsCUL2q0f54wZyHSmq2FvI4MytkLsLbOMzLWPLhmWXPjQ6r8pcHXRdxdkZ24mSQ8cRr1UGHS6xqCPesk9OkXDG1lPIXuIqlesq1_UTrNDlg1bsi3_jVK6UOhR1XTwBS_3glfsXuFM4rU6_R9Ks-lVpUOgyuOsmWXTdMLmd-SIvKVyHjmU70uGFDYQQVfqeeOyolzcW6P5ySOPztvWrNuHEoX237ejY0GYPWjCqtrE8c09poRB-AFKfQmAuAgAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -18831,19 +18805,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T18:01:35.180Z",
-          "priceDivine": 0.1095,
+          "observedAt": "2026-12-05T20:46:10.240Z",
+          "priceDivine": 0.1125,
           "sampleSize": 1,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T18:01:35.180Z",
+      "lastAttemptedAt": "2026-12-05T20:46:10.240Z",
       "lastSearchId": "H4sIAAAAAAAAA42Q62rDMAyF30W_Q0liJw19lVGCZqudILf5ElKC3332WlhCW9g_yUf-dHRWsA6dt3BaYZwcjwOcwJLyBj87gpD96lH-WMHdJooqDhoyuHDnyNwF1vGZlqljxe6QPrQyr8pcHGVTxdkZO09pQ88RL0UGPS6xaCJes02bIuGCnaWQvcRVIpdVLpsnWCHLB62oi3_jhKjLpiiPtXh2Jx-8Kn-BO4fz5vR7JO2m35QKHV1Hc9sli6YfvTmoL7IuhWvQsNuP9HhlBSFElb49Tz0N7s0KNH85pPF539pNm3DOoH7ndjKsaOeDFoyqbjXPPFAyFMIPgTHMdS4CAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -19053,19 +19027,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T18:02:44.207Z",
-          "priceDivine": 0.0055,
+          "observedAt": "2026-12-05T20:47:31.448Z",
+          "priceDivine": 0.0056,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T18:02:44.207Z",
+      "lastAttemptedAt": "2026-12-05T20:47:31.448Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0W6DMAxF_8XPqCKFgdZfmSrkJW5niUCWGESF8u9L2kkDrX2zc51zr71CEJQpwGmF0QmPA5wgkJ48fvYEsbjrSf5YQW6OkoqDgQIu3Av5h8AmPdPietYsh_yhq6qjao7vZf2WZmfsJ8oOlhNelaoAi0uqVJkMDIfslRgX7APF4ilQNa2q2qaq23_Aqvnl1c9w53jepH1s0W36TalR6Dr62-4Y6O04-YP-oiD5Hh49y37E4pU1xJhU-p7YWRrkhQX6vzvk8fne5vA5O4WNmnHi0bxK6zxr2uWgBZNqOsMzD5QDxfgDSvxuteEBAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -19075,19 +19049,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T18:03:53.386Z",
-          "priceDivine": 0.0022,
+          "observedAt": "2026-12-05T20:48:53.062Z",
+          "priceDivine": 0.0023,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T18:03:53.386Z",
+      "lastAttemptedAt": "2026-12-05T20:48:53.062Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQXW7DIBCE77LPVmRwUze5ShVZW9ikK-GfwNpyZHH3QlKptpq8sXzLzDALBEEZAxwX6AfhvoMjBDKjxy9HEIs7T_hzAbkNlCh2Fgo4sxPyD8A2XdM8ODYsu_ygqSqt3vWhfNun3QndSNmh5SSvSlVAi3M6qTIZWA7ZK2mc0QWKxVNBXVWHel9_1OqfoC5_9XT1RO4UT6u0j180q3l1NCh06f1tUwb6th_9znxTkNyHR8-yXWnxwgZiTJSuIw8tdfLCAv1fD3l9uo85fK6CwopmOfFoX6UdPBva5KAZE7WN5Yk7yoFi_AGkSS6h4QEAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -19097,19 +19071,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T18:05:02.744Z",
-          "priceDivine": 0.0066,
+          "observedAt": "2026-12-05T20:50:14.910Z",
+          "priceDivine": 0.0068,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T18:05:02.744Z",
+      "lastAttemptedAt": "2026-12-05T20:50:14.910Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ4W6DMAyE38W_UQWhrUZfZaqQm7idJQIscRAVyrsvaScNtPZfnM-5u9wCXlCCh9MCwyg89HACTzo4vHQEsXjwhD8XkPtIiWJvoIArd0LuCdika5rHjjXLLj9o61pVR9WU-0PanbALlB0sJ_mqrAqwOKdTVSYDwz57JY0rdp5i8VJQNarefxzVofknqMpfPVW_kDvH8yrt8xftal4dNQrdBnfflIHODsHt9Bd5yX04dCzbFYs31hBjovQdeLTUyxsLdH895PXpMebwuQryK5rlxKF5l3Z0rGmTg2ZM1LSGJ-4pB4rxB47Uy27hAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -19119,19 +19093,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T18:06:12.243Z",
-          "priceDivine": 0.0252,
+          "observedAt": "2026-12-05T20:51:36.943Z",
+          "priceDivine": 0.0259,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T18:06:12.243Z",
+      "lastAttemptedAt": "2026-12-05T20:51:36.943Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQXW7DIBCE77LPVmTs1E1zlSqytrBJV8I_hcVyZHH3QlKptlq_sXzLzDALeEEJHs4LDKPw0MMZPOng8MMSxOLBE35fQO4jJYq9gQKubIXcE7BJ1zSPljXLIT9o67pSTfVWHl_S7oQ2UHboOMmrUhXQ4ZxOqkwGhn32ShpXtJ5isSPYVCdVvTb1H8H69KN3rP-Ru8TLKu3zF-1qXh01Ct0Gd9-Uga4bgjvoT_KS-3DoWLYrHd5YQ4yJ0lfgsaNedizQ_faQ16fHmMPnKsivaJYTh2Yv7ehY0yYHzZioaQ1P3FMOFOM3JqNwUOEBAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -19141,19 +19115,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T18:07:21.966Z",
-          "priceDivine": 0.0044,
+          "observedAt": "2026-12-05T20:52:59.271Z",
+          "priceDivine": 0.0045,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T18:07:21.966Z",
+      "lastAttemptedAt": "2026-12-05T20:52:59.271Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ3WrDMAyF30XXoeSvLeurjBI0W-0EdpLZckgJfvfZ7WAJW-4kH_k7R1rAC0rwcFlgGIWHHi7gSQWHH4YgFk89ye8LyGOkpGKvoYAbGyH3ElinZ5pHw4rlkD90TVNXp_qtbI9pdkITKDtYTviqrAqwOKeqKpOBZp-9EuOGxlMsdoDn-li3dXv-A2xOP7z2P9w1XldpX1t0q35VKhS6D-6xOQY6OwR3UJ_kJd_DoWPZjli8s4IYk0pfgUdLvexYoPu9Qx6fnm0On7OTX6kZJw71XtrRsaJNDpoxqbrTPHFPOVCM3-RPKHrhAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -19163,19 +19137,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T18:08:31.899Z",
-          "priceDivine": 0.0022,
+          "observedAt": "2026-12-05T20:54:21.824Z",
+          "priceDivine": 0.0023,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T18:08:31.899Z",
+      "lastAttemptedAt": "2026-12-05T20:54:21.824Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0W6DMAxF_8XPqILAOrW_MlXIS9zOUgIsMYgK5d-btJUGWvtm5zrnXnuBIChjgOMC_SDcd3CEQHr0-G0JYnHXk_y1gFwHSip2Bgo4sxXyD4FNeqZ5sKxZdvlDW9eq2qtD2Xyk2QntSNnBccJXZVWAwzlVVZkMDIfslRhntIFi8RLYKFWW6vOgmn_Aev_kNa9wp3hapX1s0a76ValR6NL76-YY6F0_-p3-oSD5Hh49y3bE4YU1xJhU-h15cNTJGwv0f3fI49O9zeFzdgorNePEo3mXdvCsaZODZkyqaQ1P3FEOFOMNl9sEheEBAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -19185,19 +19159,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T18:09:41.913Z",
-          "priceDivine": 0.0033,
+          "observedAt": "2026-12-05T20:55:44.594Z",
+          "priceDivine": 0.0034,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T18:09:41.913Z",
+      "lastAttemptedAt": "2026-12-05T20:55:44.594Z",
       "lastSearchId": "H4sIAAAAAAAAA42QXWrDMBCE77LPJtiVbJlcpQSzlTbpgv8qycbB6O6VkpbaJIG-aTWrb0azgvPoJwfHFYbR89DDERzpyeJHSxCymx7l9xX8daSoYm8ggzO3nuxdYBOvaRlb1uwP6UEjZC2rUpV5EXdnbCdKDh1HfFHmGXS4xJPKo4Fhl7wi44yto5A9Bcq8fMuFknX5AJTihyfrf-OKShVCVUKqB5yofnHP0p3CafP5eynNZt4cNXq6DPa66xZtN0z2oD_J-VSvRct-v9LhhTWEEFX6mnjsqPcvLND-1ZrW59uYwqfs5DZqwnmL5lXa0bKmXQ5aMKqmMTxzTylQCN-6olaWMAIAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -19207,19 +19181,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T18:10:52.117Z",
-          "priceDivine": 0.0077,
+          "observedAt": "2026-12-05T20:57:07.626Z",
+          "priceDivine": 0.0079,
           "sampleSize": 8,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T18:10:52.117Z",
+      "lastAttemptedAt": "2026-12-05T20:57:07.626Z",
       "lastSearchId": "H4sIAAAAAAAAA42Q227DIBBE_4VnK3IMFDe_UkXWFjbpSr6Fi-XI4t8LSavaSiL1jWWWM8MszHnwwbHDwobR09CzA3Oog4XPFlksbnqSPxbmryMmFXrDCnai1qO9C2TSNc5jS5r8Lj9ouKjFm1Sy3KfdCdqA2aGjhN_LsmAdzOmkymRgyGWvxDhB6zAWT4GilFXJlajlA1DwH56o_42rOH9XUtXqMV_1G6_iT3DHeFx9_l5Ks5pXRw0ez4O9broF2w3B7vQXOp_rtWDJb1c6OJNmMSYVL4HGDnv_wgLsX615fbqNOXxuFt1KzThvwbxKO1rSuMmBMyTVNIYm6jEHivEbVBcWgjACAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -19229,19 +19203,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T18:12:02.646Z",
-          "priceDivine": 0.0219,
+          "observedAt": "2026-12-05T20:58:30.909Z",
+          "priceDivine": 0.0225,
           "sampleSize": 7,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T18:12:02.646Z",
+      "lastAttemptedAt": "2026-12-05T20:58:30.909Z",
       "lastSearchId": "H4sIAAAAAAAAA42QXW7CMBCE7-LnCAXHJoGrVCja2gtdKX_Ymygo8t1rQ6sGAVLfvJ71N-NZhGfg0YvDIvqBqe_EQXg0o4PPBkXIbnqUPxbB1wGjCp0VmThRw-juAtl4jfPQkCHepAd1oSq106XOt3F3gmbE5NBSxG91nokW5ngq82hgySevyDhB4zFkL4Eq1zIvSlXpJ6Aqfniq-jdO7mWMuJN6_4STv_Fk8QJ3DMfV5--l1Kt5dTTAeO7d9aFbcG0_uo35Qs-pXgeO-HGlhTMZEUJU8TLS0GLHbyzA_dWa1qfbmMKnZtGv1IRjB_Zd2sGRwYccOENUbW1pog5ToBC-AX6K800wAgAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -19251,19 +19225,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T18:13:13.283Z",
-          "priceDivine": 0.0142,
+          "observedAt": "2026-12-05T20:59:54.495Z",
+          "priceDivine": 0.0146,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T18:13:13.283Z",
+      "lastAttemptedAt": "2026-12-05T20:59:54.495Z",
       "lastSearchId": "H4sIAAAAAAAAA42Q22rDMBBE_2WfTbAt-UJ-pQSzkTbpgm-VZONg9O-VkpbaJIG-aTWrM6NZwTp0k4XjCsPoeOjhCJbUZPDcEvjkrgf5YwV3Gymo2GtI4MKtI_MQWIdrWsaWFbtDfNAIWcuyqIo0C7szthNFh44DPivSBDpcwqlKg4FmG70C44KtJZ-8BMq0yFNRybp4Akrxw5P1v3FClHmd5VUpnnCi_sWJF7iTP20-_yil2cybo0JH18Hcdt2i6YbJHNQnWRfrNWjY7Vc6vLIC74NKXxOPHfXujQWav1rj-nwfY_jYLNmNGnHOoH6XdjSsaJeDFgyqbjTP3FMM5P031v1IczACAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -19273,19 +19247,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T18:14:24.141Z",
-          "priceDivine": 0.0022,
+          "observedAt": "2026-12-05T21:01:18.292Z",
+          "priceDivine": 0.0023,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T18:14:24.141Z",
+      "lastAttemptedAt": "2026-12-05T21:01:18.292Z",
       "lastSearchId": "H4sIAAAAAAAAA42QXW7DIBCE77LPVuQYiK1cpYqsDWzSlfxXwJYji7sXkla1lUTqG8ss3wyzgPPoRwfHBfrBc9_BERzp0eK5IQjZXY_yxwL-NlBUsTOQwYUbT_YhsInXNA8Na_a79KAWspIHVap8H3cnbEZKDi1H_F7lGbQ4x1OZRwPDLnlFxgUbRyF7CZS5KnJRyko9AaX44cnq3zghykIVspDlE04cfnGv0p3CafX5Ryn1al4dNXq69va26RZt2492pz_J-VSvRct-u9LilTWEEFX6GnloqfNvLND-1ZrWp_uYwqfs5FZqwnmL5l3awbKmTQ6aMaqmNjxxRylQCN8UERBZMAIAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -19295,19 +19269,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T18:15:35.180Z",
-          "priceDivine": 0.0022,
+          "observedAt": "2026-12-05T21:02:30.869Z",
+          "priceDivine": 0.0023,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T18:15:35.180Z",
+      "lastAttemptedAt": "2026-12-05T21:02:30.869Z",
       "lastSearchId": "H4sIAAAAAAAAA42QXW7DIBCE78KzFREbx26uUkXWFjbpSv4rLJYji7sXkla1lUTqG8ss3wyzCMfA3onjIoaRaejFUTjU3sJHiyJkNz3K74vg64hRhd6ITJypZbR3gUy8xnlsSRPv0oOmULU6lFUp93F3gtZjcugo4velzEQHczxVMhoYcskrMs7QOgzZU6CSZS6LStXlA1AVPzxV_x-X51Lm1VuuHnDF4Rf3LN0pnFafv5fSrObVUQPjZbDXTbdgu8Hbnf5Ex6leC5Z4u9LBhbQIIar45WnssOcXFmD_ak3r021M4VN2dCs14diCeZV2tKRxkwNniKppDE3UYwoUwjdnhTymMAIAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -19317,7 +19291,7 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T18:16:46.420Z",
+          "observedAt": "2026-12-05T21:03:43.554Z",
           "priceDivine": 1,
           "sampleSize": 8,
           "exchangeObservation": {
@@ -19325,11 +19299,11 @@
             "rate": 1,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T18:16:46.420Z",
+      "lastAttemptedAt": "2026-12-05T21:03:43.554Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0W6DMAxF_8XPqCqDkY1fmSrkJW5niQBLHESF8u9L2mkCrX2Lc53jE6_gBSV4aFcYJ-FxgBY86eDwsyeIxS1P8ccKcp0opTgYKODMvZC7B2zSNS1Tz5rlkB901ftb-VIflWpS74x9oDzBcsK_qgIsLtA2ZcIb9nlSIpyx9xSLh7iyUWWlmqpW_3BV84urjw9wp3jauN7_0G3qzVGj0GV0190q0NkxuIP-Ii95Gw4dy77F4oU1xJhS-g48WRrkyQh0f9r57zTfyiyf3clv0owTh-aZ7eRY086DFkyp6QzPPFAWivEHi6oaQ98BAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -19338,7 +19312,7 @@
       "price": {
         "state": "no-listings"
       },
-      "lastAttemptedAt": "2026-12-02T18:17:57.861Z",
+      "lastAttemptedAt": "2026-12-05T21:04:56.377Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ227CMAyG38XXFephEOirTKjyEsMs9UTiVEVV3n0JTFOrwV2cz_n8xws4QfEO6gWGUXjooQZH2lv8aglC9uARfy4g95Eixd5ABhduhewTsInXNI8ta5ZdetBUp2NRfuRKHWLvhK2nNKHjqN-rDDqcoT4UUW_YpUnRcMHWUche6sqqOqm9Oqrin67Mf3Vl9UJ3DudV1ucfmlW9OmoUug72vlkF2m7wdqe_yUnahkXLsm3p8MoaQoiUbp7Hjnp5MwLtX-z0d5oeZQqfp9KtaNKJRfMu7WhZ0yYHzRipaQxP3FMKFMIPZR9aV98BAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -19348,7 +19322,7 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T18:19:09.396Z",
+          "observedAt": "2026-12-05T21:06:09.430Z",
           "priceDivine": 11,
           "sampleSize": 2,
           "exchangeObservation": {
@@ -19356,11 +19330,11 @@
             "rate": 1,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T18:19:09.396Z",
+      "lastAttemptedAt": "2026-12-05T21:06:09.430Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ3W6DMAxG38XXqKKhhcKrTBXyErezxN8Sg6hQ3r1JW02gtXdxjnP8xQs4QRkdVAv0g3DfQQWO9GjxuyHwyYMH_LWA3AYKFDsDCVy4EbJPwCZc0zw0rFl28UGdlae9OqRFkYfeCZuR4oSWg_5YJNDiDFW-D3rDLk4Khgs2jnzyVqdKlR1OuTqW_3QqfelU9kZ39udV1ucf6lW9OmoUuvb2tlkF2rYf7U7_kJO4DYuWZdvS4pU1eB8o_Y48tNTJhxFo_2LHv9P0KGP4NJZuRaNOLJpPaQfLmjY5aMZATW144o5iIO_vT4K_mN8BAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -19370,7 +19344,7 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T18:20:21.103Z",
+          "observedAt": "2026-12-05T21:07:22.733Z",
           "priceDivine": 1,
           "sampleSize": 7,
           "exchangeObservation": {
@@ -19378,11 +19352,11 @@
             "rate": 1,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T18:20:21.103Z",
+      "lastAttemptedAt": "2026-12-05T21:07:22.733Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0W7CMAxF_8XPFQLKWtZfmVDlJYZZStoucaqiKv--BBBqNXiLc5zjG8_gBSV4aGboB-G-gwY8qeDw2xDE4sYT_ppBrgMlip2GAs5shNwdsE7XNA2GFcsmP2jLz-Nuf9jWdZV6RzSB8gTLSf9RF2BxgqbaJb1mnyclwxmNp1i81pXVPgnrqvynK48P3aF8oTvF0yLr_Q_tol4cFQpdenddrQKd7YPbqB_ykrfh0LGsWyxeWEGMidJv4MFSJ29GoHvGzn-n8Vbm8Ntc-gXNOnGo36UdHCta5aAJE9Wt5pE7yoFi_APn9QSm3wEAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -19392,19 +19366,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T18:21:33.090Z",
-          "priceDivine": 0.1314,
+          "observedAt": "2026-12-05T21:08:36.144Z",
+          "priceDivine": 0.135,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T18:21:33.090Z",
+      "lastAttemptedAt": "2026-12-05T21:08:36.144Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0W6DMAxF_8XPqGqBwsavTBXyErezlABLDKJC-fcmbTWB1r7Fuc7xiRfwgjJ6aBboB-G-gwY8qdHhtyEI2T2P8dcCch0opthpyODMRsg9AtbxmubBsGLZpQdt8flxyMt9XVexd0IzUppgOeKPdQYWZ2iqQ8Rr9mlSJJzReArZa1xR58e8zMv6H66onrhy_wJ3CqeV6-MP7apeHRUKXXp33awCne1Ht1M_5CVtw6Fj2bZYvLCCEGJKvyMPljp5MwLdn3b6O033Msknd_KrNOHEoX5nOzhWtPGgGWOqW80Td5SEQrgBJRlcjN8BAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -19414,19 +19388,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T18:22:45.277Z",
-          "priceDivine": 0.2738,
+          "observedAt": "2026-12-05T21:09:49.828Z",
+          "priceDivine": 0.2813,
           "sampleSize": 9,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T18:22:45.277Z",
+      "lastAttemptedAt": "2026-12-05T21:09:49.828Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ3W7CMAxG38XXFSqla0dfZUKVlxhmKf1Z4lRFVd59CSDUanAX53OOT7yAExTvoFlgGIWHHhpwpLzFb0MQslse468F5DpSTLHXkMGZjZC9B6zjNc2jYcWySw_aw_FzX5R5XVexd0LjKU3oOOI_6gw6nKGp9hGv2aVJkXBG4yhkL3FlUeR5UR-L8h_uUD1wZf4Cdwqnlev9D-2qXh0VCl0Ge92sAm03eLtTP-QkbcOiZdm2dHhhBSHElH49jx318mYE2qd2-jtNtzLJJ3dyqzThxKJ-ZztaVrTxoBljqlvNE_eUhEL4A1aNcHPfAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -19436,19 +19410,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T18:23:57.616Z",
-          "priceDivine": 0.0033,
+          "observedAt": "2026-12-05T21:11:03.656Z",
+          "priceDivine": 0.0034,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T18:23:57.616Z",
+      "lastAttemptedAt": "2026-12-05T21:11:03.656Z",
       "lastSearchId": "H4sIAAAAAAAAA42R3W7CMAyF3yXXFWqapAVeZUKV1xhmqX8kaVVU5d2XANNaFSTu4hz787E9M-vADZYdZ9b1jrqWHZnFajDwXSPzyV0P8tfM3K3HoEKrWcLOVDs0D4F0-Mapr6kit4sFpRAZz7NDKlXIHaEeMHZoKODFIWENTOwos4DXZGOnQDhDbdEnr3FyL3NVqJRvcDJ74tTnOJmqLBWF3G_dcfHEcfUxjucFF0UuZLEdNv8bNn2BO_nTYpOPDZeLePGswOGlM7fVocA03WB21Q9aF29lwJBbpzRwoYp5H1S8DtQ32Lo3LcD8byGmj_cwmo_e0S7UiHMG9Du3vaEKVz5wgqDqUtNILUZD3v8CCEbGxX0CAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -19458,19 +19432,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T18:25:10.124Z",
-          "priceDivine": 0.0088,
+          "observedAt": "2026-12-05T21:12:17.721Z",
+          "priceDivine": 0.009,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T18:25:10.124Z",
+      "lastAttemptedAt": "2026-12-05T21:12:17.721Z",
       "lastSearchId": "H4sIAAAAAAAAA42R24qDMBCG3yXXUjSHeniVpcisTrsDnjaJYpG8-yatsIot9C6Tb_LNz2RhxoIdDSsW1g-W-o4VzGA1avhukLnowT3-Wpi9D-gpdDWL2JUai_oJqPbXOA8NVWRP4UEpBE_OPI-l8r0TNCOGCS15vcgj1sLMCsm9viYTJnnDFRqDLnqtk5k8q1TFyUEn-apTn-tkrHgsUpkd0yVi1SXqYx0XIk9VmqXHdDxedVy80F3cZbPJ54bLTb05VmDx1uv77qNAt_2oT9UPGhv-SoMmu29p4UYVc85T_B1paLGzb0aA_t9CaJ8eZQgfh9JsaNBZDfW7tIOmCnc5cAZP67KmiToMgZz7A-bzhtF9AgAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -19480,19 +19454,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T18:26:22.813Z",
-          "priceDivine": 0.011,
+          "observedAt": "2026-12-05T21:13:31.992Z",
+          "priceDivine": 0.0113,
           "sampleSize": 7,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T18:26:22.813Z",
+      "lastAttemptedAt": "2026-12-05T21:13:31.992Z",
       "lastSearchId": "H4sIAAAAAAAAA42R24qDMBCG3yXXUjQHW_sqS5FZM-0OeNokikXy7pu0wiq20LtMvsk3P5OZWQdusOw8s6531LXszCxWg4HvGplPHjzgr5m5e4-BQqtZwq5UOzRPQDpc49TXVJE7xAelEDzLeZFKFXpHqAeMExoKelEkrIGJnSUPek02TgqGK9QWffJaJ08yV0eVZjud5ItOfa6TqeKpOMrTPl0mFl2mPtbxgoeAOVfFTsfTRcfFC93FX1abfG64XNWrYwUOb525bz4KTNMN5lD9oHXxrwwYctuWBm5UMe8Dxd-B-gZb92YEmP8txPbxUcbwaSztikadM6Dfpe0NVbjJgRMEqktNI7UYA3n_B8xuYx59AgAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -19502,19 +19476,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T18:27:35.724Z",
-          "priceDivine": 0.0219,
+          "observedAt": "2026-12-05T21:14:46.459Z",
+          "priceDivine": 0.0225,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T18:27:35.724Z",
+      "lastAttemptedAt": "2026-12-05T21:14:46.459Z",
       "lastSearchId": "H4sIAAAAAAAAA42RW46DMAxF95JvVEESHmUrowp5gtuxxKtJQFQoe5-k7WhAtFL_4lz7-NpemLFgR8PKhfWDpb5jJTOoRg3fDTIX3XUvfy3M3gb0KnQ1i9iZGov6IVDtv3EeGlJkD6GgEoInGT_GMvW5EzQjhg4tebw4RqyFmZWSe3xNJnTyhDM0Bl30GicLmaV5Gic7nORPXPo5TsYpj0Uui727RDxxSfq5O5HxIuF5JvbDFn_Dihe4kzutNvnYcLWKV08FFi-9vm0OBbrtR31QP2hsuJUGTXab0sKFFHPOq3gdaWixs29agP7fQkif7mEwH4fQrNSAsxrqd24HTQo3PnAGr9ZVTRN1GAw59wtkGdggfQIAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -19524,19 +19498,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T18:28:48.842Z",
-          "priceDivine": 0.0022,
+          "observedAt": "2026-12-05T21:16:01.115Z",
+          "priceDivine": 0.0023,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T18:28:48.842Z",
+      "lastAttemptedAt": "2026-12-05T21:16:01.115Z",
       "lastSearchId": "H4sIAAAAAAAAA42R3W7CMAyF3yXXFWrTpAVeZUKVlxhmqX8kaVVU5d2XANNaFSTu4hz787E9M-vADZYdZ9b1jrqWHZlFNRj4rpH55K4H-Wtm7tZjUKHVLGFnqh2ah0A6fOPU16TI7WJBlec8K_ghFTLkjlAPGDs0FPD5IWENTOwoeMBrsrFTIJyhtuiT1zixF4UsZZptcII_cfJznEglT_NS7LfusvyJy-Tn7vKSSy64KLfDFn_Dpi9wJ39abPKx4WoRL54KHF46c1sdCkzTDWanftC6eCsDhtw6pYELKeZ9UPE6UN9g6960APO_hZg-3sNoPnpHu1AjzhnQ79z2hhSufOAEQdWVppFajIa8_wWm9YAKfQIAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -19546,19 +19520,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T18:30:02.251Z",
-          "priceDivine": 0.0022,
+          "observedAt": "2026-12-05T21:17:16.119Z",
+          "priceDivine": 0.0023,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T18:30:02.251Z",
+      "lastAttemptedAt": "2026-12-05T21:17:16.119Z",
       "lastSearchId": "H4sIAAAAAAAAA42R3W6DMAyF3yXXqAohgcKrTBXywO0s8dckICqUd1_SdhqIVupdnGN_PrYXZizY0bBiYf1gqe9YwQxWo4bvBpmL7rqXvxZmbwN6FbqaRexMjUX9EKj23zgPDVVkD6GgTBIRpyLnUvncCZoRQ4eWPD7JI9bCzAopPL4mEzp5whkagy56jZNHmapM8XiHk-KJU5_jJFeCJ5k87t3FyRMXq89xQnAuslzI_bDp37D8Be7kTqtNPjZcruLVswKLl17fNocC3fajPlQ_aGy4lQZNdpvSwoUq5pxX8TrS0GJn37QA_b-FkD7dw2A-eEezUgPOaqjfuR00VbjxgTN4tS5rmqjDYMi5X9VhrPV9AgAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -19568,19 +19542,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T18:31:15.719Z",
-          "priceDivine": 0.0077,
+          "observedAt": "2026-12-05T21:18:31.160Z",
+          "priceDivine": 0.0079,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T18:31:15.719Z",
+      "lastAttemptedAt": "2026-12-05T21:18:31.160Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQXW7DIBCE77LPVmTjpG5ylSqytrBJV8I_hcVyZHH3QlKptpq8sXzLzDALeEEJHk4LDKPw0MMJPOng8NMSxOLOE_5YQG4jJYq9gQIubIXcA7BJ1zSPljXLLj9o61pVb-pY7g9pd0IbKDt0nOSrsiqgwzmdqjIZGPbZK2lc0HqKxVNBVdfH5tC8N9U_QbX_1VPNE7lzPK_SPn7RrubVUaPQdXC3TRnouiG4nf4iL7kPh45lu9LhlTXEmCh9Bx476uWFBbq_HvL6dB9z-FwF-RXNcuLQvEo7Ota0yUEzJmpawxP3lAPF-AOx7b214QEAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -19590,19 +19564,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T18:32:29.386Z",
-          "priceDivine": 0.0142,
+          "observedAt": "2026-12-05T21:19:46.395Z",
+          "priceDivine": 0.0146,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T18:32:29.386Z",
+      "lastAttemptedAt": "2026-12-05T21:19:46.395Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQXW7CMBCE77LPEUqcQBuuUqFoay90pfzVXkdBke-ODUhNVHjz-lvPjGcBJyjewXGBYRQeejiCI-0tfrcEIbvziL8WkOtIkWJvIIMzt0L2AdjEa5rHljXLLj1oylIVB1Xn1T7uTth6Sg4dR_kiLzLocI6nIo8Ghl3yihpnbB2F7KWgqlVZfR7Uvv4nqKqnnvp4IXcKp1Xaxy-a1bw6ahS6DPa6KQNtN3i70z_kJPVh0bJsVzq8sIYQIqVfz2NHvbyxQPvXQ1qf7mMKn6ogt6JJTiyad2lHy5o2OWjGSE1jeOKeUqAQbptwWHrhAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -19612,19 +19586,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T18:33:43.282Z",
-          "priceDivine": 0.0274,
+          "observedAt": "2026-12-05T21:21:01.943Z",
+          "priceDivine": 0.0146,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T18:33:43.282Z",
+      "lastAttemptedAt": "2026-12-05T21:21:01.943Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ3W6DMAyF38XXqOKvbOurTBXyErezlABLDKJCefcmbaWBNu7sHOc7x17AC8ro4bRAPwj3HZzAkxodfhmCkD30KH8uILeBooqdhgwubITcU2Adn2keDCuWQ_rQVlVZNOVHXh_j7IRmpORgOeKLvMjA4hyrIo8Gmn3yiowLGk8h2wE25XtRvjXVH2Bdv3jH_3DncF6lfW7RrvpVqVDo2rvb5hjobD-6g_omL-keDh3LdsTilRWEEFX6GXmw1MmOBbrfO6Tx6dGm8Ck7-ZWacOJQ76UdHCva5KAZo6pbzRN3lAKFcAeDUEdm4QEAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -19634,19 +19608,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T18:34:57.309Z",
-          "priceDivine": 1.0876,
+          "observedAt": "2026-12-05T21:22:17.594Z",
+          "priceDivine": 1.09,
           "sampleSize": 6,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T18:34:57.309Z",
+      "lastAttemptedAt": "2026-12-05T21:22:17.594Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ3W7CMAxG38XXFaItEOirTKjyEsMs9W-JUxVVeXcSQFOrwV2c4xx_8QxOULyDaoZ-EO47qMCR9ha_G4KQPXjEXzPIbaBIsTOQwYUbIfsEbOI1TUPDmmWTHtTl6ZgXu61Sh9g7YuMpTWg56vcqgxYnqA551Bt2aVI0XLBxFLK3uqIsT2qvjir_pyt2L12h3ujO4bzI-vxDvagXR41C197eVqtA2_bebvQPOUnbsGhZ1i0tXllDCJHSr-ehpU4-jED7Fzv9ncZHmcJvU-kWNOnEovmUdrCsaZWDJozU1IZH7igFCuEOcLvJQ98BAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -19656,7 +19630,7 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T18:36:11.601Z",
+          "observedAt": "2026-12-05T21:23:33.565Z",
           "priceDivine": 48,
           "sampleSize": 3,
           "exchangeObservation": {
@@ -19664,11 +19638,11 @@
             "rate": 1,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T18:36:11.601Z",
+      "lastAttemptedAt": "2026-12-05T21:23:33.565Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ3W7CMAxG38XXFYJQWtpXmVDlJYZZSn-WuFVRlXdfAtPUanAX5zjHX7yAF5TRQ71APwj3HdTgSY8OPy1ByB484o8F5D5QpNgZyODKVsg9AZt4TfNgWbPs0oPmWJ0PKt-XZRF7J7QjpQktR_2pzKDFGeriEPWGfZoUDVe0nkL2UqcqdczPhTpV_3Qq_9Wp8oXuEi6rrM8_NKt6ddQodOvdfbMKdG0_up3-Ii9pGw4dy7alxRtrCCFS-h55aKmTNyPQ_cVOf6fpUabw-1T6FU06cWjepR0ca9rkoBkjNY3hiTtKgUL4AVomLIzfAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -19678,7 +19652,7 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T18:37:26.188Z",
+          "observedAt": "2026-12-05T21:24:49.624Z",
           "priceDivine": 3,
           "sampleSize": 7,
           "exchangeObservation": {
@@ -19686,11 +19660,11 @@
             "rate": 1,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T18:37:26.188Z",
+      "lastAttemptedAt": "2026-12-05T21:24:49.624Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0W6DMAxF_8XPqGoLhY1fmSrkJW5nKQGWOIgK5d-XtNMEWvsW5zrHJ17AC0rw0C4wjMJDDy14UsHhpyGIxT1P8ccCchsppdhrKODCRsg9AtbpmubRsGLZ5Qdd-f52OFb7pqlT74QmUJ5gOeFPTQEWZ2jrQ8Jr9nlSIlzQeIrFc1xZHxOwqct_uKr6xZ32T3DneF65Pv7QrerVUaHQdXC3zSrQ2SG4nfoiL3kbDh3LtsXilRXEmFL6Djxa6uXFCHR_2vnvNN3LLJ_dya_SjBOH-pXt6FjRxoNmTKnuNE_cUxaK8QdCBjOQ3wEAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -19700,19 +19674,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T18:38:40.980Z",
-          "priceDivine": 0.0438,
+          "observedAt": "2026-12-05T21:26:06.020Z",
+          "priceDivine": 0.045,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T18:38:40.980Z",
+      "lastAttemptedAt": "2026-12-05T21:26:06.020Z",
       "lastSearchId": "H4sIAAAAAAAAA42R24qDMBCG3yXXUjSHeniVpcisTrsDnjaJYpG8-yatsIot9C6Tb_LNz2RhxoIdDSsW1g-W-o4VzGA1avhukLnowT3-Wpi9D-gpdDWL2JUai_oJqPbXOA8NVWRP4UEpBE_OPI-l8r0TNCOGCS15vcgj1sLMCsm9viYTJnnDFRqDLnqtk5k8q1TFyUEn-apTn-tkrHgsUpkd0yVi1SXqYx0XIk9VmqXHdFyuOp6-0F3cZbPJ54bLTb05VmDx1uv77qNAt_2oT9UPGhv-SoMmu29p4UYVc85T_B1paLGzb0aA_t9CaJ8eZQgfh9JsaNBZDfW7tIOmCnc5cAZP67KmiToMgZz7A_NXFcV9AgAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -19722,19 +19696,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T18:39:55.850Z",
-          "priceDivine": 0.0066,
+          "observedAt": "2026-12-05T21:27:22.533Z",
+          "priceDivine": 0.0034,
           "sampleSize": 7,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T18:39:55.850Z",
+      "lastAttemptedAt": "2026-12-05T21:27:22.533Z",
       "lastSearchId": "H4sIAAAAAAAAA42R3YqDMBBG3yXXUjQmWn2VpchsnHYH_NskikXy7pu0wiq20LtMzuTMx2RhxoIdDSsX1g-W-o6VzKAaNXw3yFz04B5_LczeB_QUuppF7EqNRf0EVPtrnIeGFNlTeFClKU8yXsRC-t4JmhHDhJa8Pi0i1sLMSsG9viYTJnnDFRqDLnqtE2eRyVzGyUEn-KqTn-tELHmc5uJ8TJekqy6RH-t4wX3AjMvioONi1fH8he7iLptNPjdcberNUYHFW6_vu48C3fajPqkfNDb8lQZNdt_Swo0Uc85T_B1paLGzb0aA_t9CaJ8eZQgfh9JsaNBZDfW7tIMmhbscOIOndVXTRB2GQM79AdnK8Ap9AgAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -19744,19 +19718,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T18:41:11.074Z",
-          "priceDivine": 0.0022,
+          "observedAt": "2026-12-05T21:28:39.377Z",
+          "priceDivine": 0.0574,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T18:41:11.074Z",
+      "lastAttemptedAt": "2026-12-05T21:28:39.377Z",
       "lastSearchId": "H4sIAAAAAAAAA42R24rDIBCG38XrUBI1h-ZVlhJmzbQ7kFPVhJTgu6-2XTYhLfRO_cdvPmYWZizY0bByYf1gqe9YyQyqUcN3g8xF99zHXwuztwF9Cl3NInamxqJ-BFT7Z5yHhhTZQ_hQCcGTjB9jmfraCZoRQ4eWPF4cI9bCzErJPb4mEzp5whkagy56jZOFzNI8jZMdTvInLv0cJ-OUxyKXxd4uEU9ckn5uJzJeJDzPxN5O_tnFL3And1pN8jHhanVfHRVYvPT6tlkU6LYf9UH9oLFhVxo02W1JCxdSzDmf4nWkocXOvmkB-n8KoXy6X4N8cEezSgPOaqjf2Q6aFG48cAaf1lVNE3UYhJz7BcHq7xZ9AgAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -19766,19 +19740,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T18:42:26.401Z",
-          "priceDivine": 0.0099,
+          "observedAt": "2026-12-05T21:29:56.430Z",
+          "priceDivine": 0.0101,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T18:42:26.401Z",
+      "lastAttemptedAt": "2026-12-05T21:29:56.430Z",
       "lastSearchId": "H4sIAAAAAAAAA42QXW7DIBCE78KzFTk2FDdXqSJrC5t0Jf8F1pYji7sXkki1lUTqG8ss3wyzCM_AoxeHRfQDU9-Jg_BoRgffDYqQ3fQofy2CrwNGFTorMnGihtHdBbLxGuehIUO8Sw_qUlbyQ2mV7-PuBM2IyaGliN-rPBMtzPGk82hgySevyDhB4zFkL4EyV0VealmpJ6AsHzxZ_RtXlOWnVrrSz_kK-cAV-gXuGI6rz99LqVfz6miA8dy766ZbcG0_up35Qc-pXgeOeLvSwpmMCCGqeBlpaLHjNxbg_mpN69NtTOFTs-hXasKxA_su7eDI4CYHzhBVW1uaqMMUKIRfQbOFljACAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -19788,19 +19762,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T18:43:41.931Z",
-          "priceDivine": 0.0088,
+          "observedAt": "2026-12-05T21:31:13.639Z",
+          "priceDivine": 0.009,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T18:43:41.931Z",
+      "lastAttemptedAt": "2026-12-05T21:31:13.639Z",
       "lastSearchId": "H4sIAAAAAAAAA42Q3Y7CIBCF32WuG1MRbPVVNqaZhdGdpH8CbWoa3n1BTbaNmuwdwxm-czgzOI9-cHCcoes9dy0cwZEeLH7XBCG761H-msHfeooqtgYyOHPtyT4ENvGapr5mzX6THlQ7Wcq9KlS-jbsj1gMlh4YjfqvyDBqc4qnIo4Fhl7wi44y1o5C9BcpciXxXyFK9AOXuyZPlv3HiIGLEvVCHF5yQT5wo3uBO4bT4_KOUajEvjho9XTp7W3WLtukGu9E_5Hyq16Jlv15p8MIaQogqXQfuG2r9Bwu0f7Wm9fE-pvCpWXILNeG8RfMpbW9Z0yoHTRhVUxkeuaUUKIRfay5gWTACAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -19810,19 +19784,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T18:44:57.681Z",
-          "priceDivine": 0.0044,
+          "observedAt": "2026-12-05T21:32:31.215Z",
+          "priceDivine": 0.0045,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T18:44:57.681Z",
+      "lastAttemptedAt": "2026-12-05T21:32:31.215Z",
       "lastSearchId": "H4sIAAAAAAAAA42Q64rDIBCF38XfoSRRk9BXWUqY6rQ7kNt6CSnBd19tC5vQFvaf4xm_czwrsw6ct-y4snFyNA7syCwqb-DcIQvZXY_y18rcbcKowqBZxi7UOTQPgXS8xmXqSJE7pActF42oZC3zIu7O0HlMDj1FfCHzjPWwxFOdRwNNNnlFxgU6iyF7CxS5LHNei0a-AAV_8kTzbxznVdkUZV3xV5x44uS7dKdw2nz-UUq7mTdHBQ6vo7ntugXTj94c1Ddal-o1YMjtV3q4kmIhRBV_PE09Du6DBZi_WtP6fB9T-JQd7UZNOGdAf0o7GVK4y4ELRFW3mmYaMAUK4RdzDn9FMAIAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -20096,19 +20070,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T18:46:13.636Z",
-          "priceDivine": 27.5,
+          "observedAt": "2026-12-05T21:33:48.981Z",
+          "priceDivine": 30,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "divine",
             "rate": 1,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T18:46:13.636Z",
+      "lastAttemptedAt": "2026-12-05T21:33:48.981Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQwW6DMAxA_8VnVC2UicKvTBVyE1NZCgQ5oaJC-feZdQfQupvjZz87XiEmTHOEdoUwJQ4jtBDJzoI3T5CLH674a4X0nEgpjg4K6Nknkhdgp2laJs-W02lr6MqmripTm6rR2gf6mbYJA6u-_ixgwAXaS6N6x3GbpIYefaRcvNWZsjJnczl__LGVv7Lyjeuar7tFXx_odu9daDHRPcjzcAeUIcxy6oPVA6lfUDgdSwa8s4WclSZB959-ErZ0aKQFlbrO8YNH2gw5fwNLNXlzjQEAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -20118,7 +20092,7 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T18:47:29.779Z",
+          "observedAt": "2026-12-05T21:35:06.861Z",
           "priceDivine": 1,
           "sampleSize": 10,
           "exchangeObservation": {
@@ -20126,11 +20100,11 @@
             "rate": 1,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T18:47:29.779Z",
+      "lastAttemptedAt": "2026-12-05T21:35:06.861Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQwW6DMAxA_8VnVJU2LINfqSrkJqayFAhKQkWF8u816w6gdTfHz352vEBMmKYIzQJ-TOwHaCCSmQLeHEEufrjgywLpOZJQHCwU0LFLFN6AraRpHh0bToe1oT3VWqlSl6qW2ge6idYJPYteVwX0OEPzXYveclwniaFDFykXn3Va6fJLVdUf2_n4azurD7Zrvm5WfX-h3bw3ocFEdx-eu0tg6P0UDp03ciLxBwyc9iU93tlAzkJTQPuffgxsaNdIMwq1reUHD7Qacn4Bgp7v-48BAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -20140,7 +20114,7 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T18:48:46.153Z",
+          "observedAt": "2026-12-05T21:36:25.063Z",
           "priceDivine": 1,
           "sampleSize": 10,
           "exchangeObservation": {
@@ -20148,11 +20122,11 @@
             "rate": 1,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T18:48:46.153Z",
+      "lastAttemptedAt": "2026-12-05T21:36:25.063Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQwW6DMAxA_8VnVK0dNIVfmSrkJqayFAhyQkWF8u8z6w6gdTfHz352vEBMmKYIzQJhTBwGaCCSnQRvniAXP1zx1wLpOZJSHBwU0LFPJC_ATtM0j54tp8Pa0J5qU5ZHcyxrrX2gn2id0LPqTVVAjzM0l1r1juM6SQ0d-ki5eKszn6b-uJxP5z-2qvy1Ve9s13zdrPr6Qrt5b0KLie5BnrtLoPRhkkMXrJ5I_YLCaV_S450t5Kw0Cbr_9KOwpV0jzajUtY4fPNBqyPkbV_4ySo8BAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -20162,19 +20136,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T18:50:02.728Z",
-          "priceDivine": 65,
-          "sampleSize": 6,
+          "observedAt": "2026-12-05T21:37:43.413Z",
+          "priceDivine": 14.5,
+          "sampleSize": 9,
           "exchangeObservation": {
             "currencyId": "divine",
             "rate": 1,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T18:50:02.728Z",
+      "lastAttemptedAt": "2026-12-05T21:37:43.413Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQwW6DMAxA_8VnVBUoLeVXpgp5iaksBYKcUFGh_PtMuwNo3c3xs58dLxAixilAs4AfI_sBGghkJsFvR5CyF1f8tUB8jqQUBwsZdOwiyRuw1TTNo2PD8bA2tGVxzc9VfbxUWvtAN9E6oWfVX6oMepyhqa-qtxzWSWro0AVK2UddXpzyMq_L4x9b8SsrPrhu6bZZ9P2BdvPehAYj3b08d3dA6f0kh84bPZD6BYXjvqTHOxtISWkUtP_pR2FDu0aaUaltLT94oNWQ0g_lBDgmjQEAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -20184,7 +20158,7 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T18:51:19.534Z",
+          "observedAt": "2026-12-05T21:39:01.976Z",
           "priceDivine": 1,
           "sampleSize": 10,
           "exchangeObservation": {
@@ -20192,11 +20166,11 @@
             "rate": 1,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T18:51:19.534Z",
+      "lastAttemptedAt": "2026-12-05T21:39:01.976Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0a6CMAxA_6XPxKiAKL9yY0jdimkyGNmKwZD9-y1XHyB637qe9rTrDFFQxgj1DH4Q9j3UEMmMAW-OIGV_XPHPDPIcSCn2FjJo2QmFF2CraZoGx4ZltzQ0-fFyOJXnfVVq7QPdSMuEjlVflRl0OEF9vqjeclwmqaFFFyllX3XHqqgOp6L8tOX7ty0vvtiu6bpa9fWFZvVehQaF7j48N5fA0Pkx7Fpv9ETqDxhYtiUd3tlASkoloP1PPwQ2tGmkCZXaxvKDe1oMKf0Cnlq1mo8BAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -20206,19 +20180,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T18:52:36.642Z",
-          "priceDivine": 0.5767,
+          "observedAt": "2026-12-05T21:40:20.919Z",
+          "priceDivine": 0.5788,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T18:52:36.642Z",
+      "lastAttemptedAt": "2026-12-05T21:40:20.919Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ28qDMAyA3yXXMnaqp1f5GZK1cQSqlbYOh_TdF7ddKNt_l-ZLvqSZIUSMY4B6BjdEdj3UEEiPHq-WIGUvLvhvhvgYSCj2BjJo2Ubyb8BG0jQNljXH3dLQnI7VIVflvlBSe0c70jKhY9EXKoMOJ6jLSvSGwzJJDC3aQCn7qStORbUv82P-ZVPnj039sl3SZbXq-wvN6r0KNUa6Of_YXAJ950a_a52WE4nfo-e4LenwxhpSEho9mv_0g2dNm0aaUKhpDN-5p8WQ0hNLOmgrjwEAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -20227,7 +20201,7 @@
       "price": {
         "state": "no-listings"
       },
-      "lastAttemptedAt": "2026-12-02T18:53:53.914Z",
+      "lastAttemptedAt": "2026-12-05T21:41:39.963Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQwYqDQAxA_yVnKavW2vorS5HsTCyB0ZHMWCwy_97Y7kHZ7i3JS15CFggR4xSgWcCPkf0ADQQyk-CPI0jZiyv-XiA-RlKKg4UMOnaR5A3Yapnm0bHheFgH2ro8XU51UVXaekc30bqgZ7XXVQY9ztCcL2q3HNZFKujQBUrZR1teHPMyP5dff2zFr6z44Lqm6-bO9_3tJt-EBiPdvDx2b0Dp_SSHzhv9j_oFheO-pccbG0hJaRS0_-lHYUO7QZpRqW0t33mg1ZDSE5OmqJSMAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -20237,7 +20211,7 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T18:55:11.401Z",
+          "observedAt": "2026-12-05T21:42:59.327Z",
           "priceDivine": 1,
           "sampleSize": 7,
           "exchangeObservation": {
@@ -20245,11 +20219,11 @@
             "rate": 1,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T18:55:11.401Z",
+      "lastAttemptedAt": "2026-12-05T21:42:59.327Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ3c6CMAxA36XXxKj87JNX-WJI3YppMhjZhsGQvbtFvYAE77qe9rTrDCFiHAPUM7ghsuuhhkB69HizBCl7c8H_M8TnQEKxN5BByzaS_wA2kqZpsKw5HpaGRuXVpVLnspTSB9qRlgEdi12VGXQ4Qf13EbvhsAwSQYs2UMp2bWdVqFNV7Njy49eWFzu2a7quNv38oFm9V6HGSHfnn5tDoO_c6A-t03Ih8Xv0HLclHd5ZQ0pCo0fzSz941rRppAmFmsbwg3taDCm9ALr0CNuOAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -20259,19 +20233,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T18:56:29.178Z",
-          "priceDivine": 0.6095,
+          "observedAt": "2026-12-05T21:44:18.984Z",
+          "priceDivine": 0.6125,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T18:56:29.178Z",
+      "lastAttemptedAt": "2026-12-05T21:44:18.984Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQwW6DMAxA_8VnVE1tA4VfqSrkJaayFAhyQkWF8u8z6w6gtTfHz352vEBMmKYIzQJhTBwGaCCSnQS_PUEufrni6wLpOZJSHBwU0LFPJC_ATtM0j54tp8Pa0Fansi6rozFa-kA_0TqgZ7VXpoAeZ2gutdodx3WQCjr0kXLxwVbVX5fyWP6zmfOfzbyz3fJts-nrB-3mvQktJroHee4OgdKHSQ5dsHoh9QsKp31Jj3e2kLPSJOg-6UdhS7tGmlGpax0_eKDVkPMPb5TVao4BAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -20281,19 +20255,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T18:57:47.103Z",
-          "priceDivine": 1.5,
+          "observedAt": "2026-12-05T21:45:38.725Z",
+          "priceDivine": 1.3938,
           "sampleSize": 10,
           "exchangeObservation": {
-            "currencyId": "divine",
-            "rate": 1,
+            "currencyId": "exalted",
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T18:57:47.103Z",
+      "lastAttemptedAt": "2026-12-05T21:45:38.725Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ4YqDMAyA3yW_ZbSdO-58lWNI1sYRqFbaOhzSd1-8MVC2-5fmS76kWSBlzFOCZoEwZg4DNJDIThEvnqBUf1zw7wL5PpJQHBxU0LHPFJ-AnaRpHj1bzoe1oa2VPn0ZrWojtTf0E60Tehb9j6mgxxkarZT4Had1lCg69IlK9dGnTa2P-vuo3nQvm_ngOpfzZtPnD9rNexNazHQN8b47BMY-TPHQBSsXEn_EyHlf0uOVLZQiNEd0_-nHyJZ2jTSjUNc6vvFAq6GUB9KeTiaOAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -20303,19 +20277,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T18:59:05.366Z",
-          "priceDivine": 0.0077,
+          "observedAt": "2026-12-05T21:46:58.820Z",
+          "priceDivine": 0.0034,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0022,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T15:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T18:59:05.366Z",
+      "lastAttemptedAt": "2026-12-05T21:46:58.820Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0aqDMAxA_yXPMqqrG_NXxpCsjSNQrbR1OKT_vnh3H5S7-5bmJCdpFogJ0xShWcCPif0ADUQyU8C7I8jFDxd8XSC9RhKKg4UCOnaJwgewlTTNo2PD6bA2tFqV9akqla6k9oluonVCz6K_VAX0OENTKiV-y3EdJYoOXaRcfPVVZ30uT7qu_-iO6ld31F9st3zb7Pr5Q7t5b0KDiR4-vHanwND7KRw6b-RG4g8YOO1LenywgZyFpoD2P_0Y2NCukWYUalvLTx5oNeT8BoaAaBqQAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -20325,19 +20299,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T19:00:27.011Z",
-          "priceDivine": 0.019,
+          "observedAt": "2026-12-05T21:48:19.216Z",
+          "priceDivine": 0.0225,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0025,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T19:00:27.011Z",
+      "lastAttemptedAt": "2026-12-05T21:48:19.216Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQwW6DMAxA_8VnVAUGdPArU4XcxFSWAkFJqKhQ_n1m7QHU7ub42c-OVwgR4xygXcFNkd0ILQTSs8erJUjZHxf8s0J8TCQURwMZ9Gwj-SdgI2laJsua42lr6EqVV3WRq7KQ2jvambYJA4u-KTIYcIE2V0r8hsM2ShQ92kAp--g7f50b9V0X9ZuuKl-6qvlgu6TLbtfnH7rdexdqjHRz_nE4BfrBzf7UOy03Er9Hz_FYMuCNNaQkNHo0_-knz5oOjbSgUNMZvvNImyGlX1PgtauQAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -20347,19 +20321,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T19:01:36.565Z",
-          "priceDivine": 0.0127,
+          "observedAt": "2026-12-05T21:49:39.701Z",
+          "priceDivine": 0.0113,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0025,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T19:01:36.565Z",
+      "lastAttemptedAt": "2026-12-05T21:49:39.701Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ3aqDMAyA3yXXMo4_o9NXOQzJ2jgC1UpbxSF998WzXSjbuUvzJV_SrBAixilAs4IbI7sBGgikJ483S5CyPy74d4X4GEkoDgYy6NhG8i_ARtK0jJY1x9PW0Ba1qqpc5VUttTPaibYJPYtenTPocYHmUovecNgmiaFDGyhl33VlWauzuqj8Q1f8vHVF-UV3Tdfdrq8_tLv3LtQY6e7843AK9L2b_KlzWm4kfo-e47GkxztrSElo9Gj-04-eNR0aaUGhpjU880CbIaUnX3p5_ZABAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -20369,19 +20343,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T19:02:46.089Z",
-          "priceDivine": 0.0886,
+          "observedAt": "2026-12-05T21:51:00.455Z",
+          "priceDivine": 0.0788,
           "sampleSize": 5,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0025,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T19:02:46.089Z",
+      "lastAttemptedAt": "2026-12-05T21:51:00.455Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0aqDMAxA_yXPMjbFW_VXLkOyNo5AtdJWcUj_ffFuD8p239Kc5CTNCiFinAI0K7gxshuggUB68nizBCn744J_V4iPkYTiYCCDjm0k_wJsJE3LaFlzPG0NbZHXl5-yOqtSame0E20Teha9KjPocYGmqkVvOGyTxNChDZSyr7q8KGpVqkpdPnT5-a3Liy-6a7rudn39od29d6HGSHfnH4dToO_d5E-d03Ij8Xv0HI8lPd5ZQ0pCo0fzn370rOnQSAsKNa3hmQfaDCk9AdR8GemQAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -20391,19 +20365,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T19:03:55.675Z",
-          "priceDivine": 0.0114,
+          "observedAt": "2026-12-05T21:52:21.578Z",
+          "priceDivine": 0.0101,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0025,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T19:03:55.675Z",
+      "lastAttemptedAt": "2026-12-05T21:52:21.578Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQwW6DMAxA_8VnVIXQjpVfmSrkJqayFAhKQkWF8u8z6w6gtjfHz352vEBMmKYIzQJ-TOwHaCCSmQJeHUEu_rjgnwXSYyShOFgooGOXKDwBW0nTPDo2nA5rQ3tU5elLl-qopfaObqJ1Qs-iP-sCepyhKZUSv-W4jhJFhy5SLt76dFWd61P9XZcvPq3-fbp6o7vky2bZ5yfazXsTGkx08-GxuwWG3k_h0HkjRxJ_wMBpX9LjjQ3kLDQFtJ_0Y2BDu0aaUahtLd95oNWQ8y9YOfX6kQEAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -20413,19 +20387,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T19:05:05.407Z",
-          "priceDivine": 0.6265,
+          "observedAt": "2026-12-05T21:53:42.856Z",
+          "priceDivine": 0.6125,
           "sampleSize": 6,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0025,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T19:05:05.407Z",
+      "lastAttemptedAt": "2026-12-05T21:53:42.856Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQwW6DMAxA_8VnVG0gmsKvTBVyE1NZCgQlpqJC-feZdQfQupvjZz87XiEJypygXSFMwmGEFhLZOeLNE-Tihyv-WkGeEynF0UEBPXuh-ALsNE3L5NmynLaGzlTn5mzKutbSB_qZtgEDq93UBQy4QHtp1O44bYNU0KNPlIu3trKqGlObi_n8oys_fnVl9UZ3zdfdqq8vdLv3LrQodA_xebgExiHM8dQHqydSf8TIciwZ8M4WclYqEd1_-imypUMjLajUdY4fPNJmyPkbqyVb1Y8BAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -20435,19 +20409,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T19:06:15.181Z",
-          "priceDivine": 0.0923,
+          "observedAt": "2026-12-05T21:55:04.439Z",
+          "priceDivine": 0.0821,
           "sampleSize": 6,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0025,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T19:06:15.181Z",
+      "lastAttemptedAt": "2026-12-05T21:55:04.439Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQwW6DMAxA_8VnVK0pHYVfmSrkJqayFAhyQkWF8u8z6w6grTfHz352vEBMmKYIzQJhTBwGaCCSnQRvniAXP1zx1wLpOZJSHBwU0LFPJC_ATtM0j54tp8Pa0Jq6KstjdSxrrX2gn2id0LPqq3MBPc7QXGrVO47rJDV06CPl4o3OnMrLpzn_1ZmPX505_aO75utm19cf2s17E1pMdA_y3J0CpQ-THLpg9UbqFxRO-5Ie72whZ6VJ0L3Tj8KWdo00o1LXOn7wQKsh529rY9ihkAEAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -20457,7 +20431,7 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T19:07:25.024Z",
+          "observedAt": "2026-12-05T21:56:26.295Z",
           "priceDivine": 1,
           "sampleSize": 3,
           "exchangeObservation": {
@@ -20465,11 +20439,11 @@
             "rate": 1,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T19:07:25.024Z",
+      "lastAttemptedAt": "2026-12-05T21:56:26.295Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0a6CMAxA_6XPxHiHKPArhpDerZgmg5FtGAzZv9-iPkCuvnU97WnXBULEOAWoF3BjZDdADYH05PHXEqTsyQVfF4iPkYTiYCCDjm0k_wJsJE3zaFlzPKwNba6qn3NRHi-F1N7RTrRO6Fn0lyKDHmeoy0r0hsM6SQwd2kAp-6hTlcpP5VkV1T-dOr51Kv-ga1Kz2fX1h3bz3oQaI92cf-xOgb53kz90TsuNxO_Rc9yX9HhjDSkJjR7NN_3oWdOukWYUalrDdx5oNaT0B-BluLWQAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -20479,19 +20453,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T19:08:35.055Z",
-          "priceDivine": 0.0633,
+          "observedAt": "2026-12-05T21:57:48.272Z",
+          "priceDivine": 0.0338,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0025,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T19:08:35.055Z",
+      "lastAttemptedAt": "2026-12-05T21:57:48.272Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0aqDMAxA_yXPMmrnxtVfGUNy2zgC1Upbh0P67zdue1Du9pbmJCdpFogJ0xShWcCPif0ADUQyU8BfR5CLJxd8WSA9RhKKg4UCOnaJwguwlTTNo2PD6bA2tJUqT2ddqkpL7R3dROuEnkVf6wJ6nKEplRK_5biOEkWHLlIuPvp0rY_Vz1mf6n8-rd4-ffygu-brZtnXJ9rNexMaTHTz4bG7BYbeT-HQeSNHEn_AwGlf0uONDeQsNAW03_RjYEO7RppRqG0t33mg1ZDzH2wgVKaRAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -20501,7 +20475,7 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T19:09:45.269Z",
+          "observedAt": "2026-12-05T21:59:10.553Z",
           "priceDivine": 4,
           "sampleSize": 3,
           "exchangeObservation": {
@@ -20509,11 +20483,11 @@
             "rate": 1,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T19:09:45.269Z",
+      "lastAttemptedAt": "2026-12-05T21:59:10.553Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0a6CMAxA_6XPxJhxAeFXbgypWzFNBiPbMBiyf7eoDxD1retpT7suECLGKUCzgBsjuwEaCKQnjxdLkLInF_y_QLyPJBQHAxl0bCP5F2AjaZpHy5rjYW1oq7ysy0oVhZTe0E60DuhZ7FWRQY8zNKda7IbDOkgEHdpAKftqU7XK_06lKuoPnTq-dSr_ojun82bV1xfazXsTaox0df6-uwT63k3-0DktJxK_R89xX9LjlTWkJDR6NL_0o2dNu0aaUahpDd94oNWQ0gOfPPqJjwEAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -20523,7 +20497,7 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T19:10:55.673Z",
+          "observedAt": "2026-12-05T22:00:33.234Z",
           "priceDivine": 2,
           "sampleSize": 10,
           "exchangeObservation": {
@@ -20531,11 +20505,11 @@
             "rate": 1,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T19:10:55.673Z",
+      "lastAttemptedAt": "2026-12-05T22:00:33.234Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ22rDMAxA_0XPoeTWMforowTVVorAiYOslJTgf5-y7iFh3YNB1pGObK2QFHVOcFkhTspxhAskcrPgLRDk4ocb_lpBnxMZxdFDAT0HJXkB9pamZQrsWE9bQ1eV59JO27RW-8Aw0zZhYNNX57KAAReLPlob4Dlts8zRY0iUi_fCuq2a6rMp__jqX1v9xnXN191TX1_odvdd6FDpHuV52ATKEGc59dHZiswvKKzHkgHv7CBnoyro_9NPwo4OjbSgUd95fvBImyHnbzSPqxiPAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -20545,19 +20519,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T19:12:06.281Z",
-          "priceDivine": 0.0025,
+          "observedAt": "2026-12-05T22:01:44.420Z",
+          "priceDivine": 0.0023,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0025,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T19:12:06.281Z",
+      "lastAttemptedAt": "2026-12-05T22:01:44.420Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ22rDMAxA_0XPoeTabP2VUYJmK0XgxMFWSkrwv09pGSSsezDIOtKRrRWioMwRLiv4SdiPcIFIZg747QhS9uSKv1aQx0RKcbSQQc9OKLwAW03TMjk2LKetoSvyJtdTV7XW3tHNtE0YWPVFk2cw4KLRudYBluM2Sx09ukgpeyssq-qzbdqPtvgjLH99ZfVGd03X3Wtfv-h2911oUOjmw-OwDAyDn8Op90a3pP6AgeVYMuCNDaSkVALa__RTYEOHRlpQqe0s33mkzZDSD5OgI9SSAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -20567,19 +20541,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T19:13:17.392Z",
-          "priceDivine": 0.0051,
+          "observedAt": "2026-12-05T22:02:55.846Z",
+          "priceDivine": 0.0045,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0025,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T19:13:17.392Z",
+      "lastAttemptedAt": "2026-12-05T22:02:55.846Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ4aqDMAyF3yW_ZbirbrBXuQzJ2jgC1Uoah0P67jfeMVDu7o9CmnPynTYLJEWdElwWiKNyHOACidwkeAsEufjVTf5eQJ8jmYqDhwI6DkryEthbm-YxsGM9rAPtsWxKO3VVm_eBYaI1oWfDH5uygB5nq061BXhOa5YxOgyJcvER-HWuz-Zvmj-86o2rPtGu-bp57OsT7ea-KR0q3aM8d7tA6eMkhy46W5LxBYV1b-nxzg5yNlUF_X_4UdjRbpBmNNW3nh880ErI-Qf7yvx4kQEAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -20589,19 +20563,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T19:14:28.442Z",
-          "priceDivine": 0.0025,
+          "observedAt": "2026-12-05T22:04:07.415Z",
+          "priceDivine": 0.0023,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0025,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T19:14:28.442Z",
+      "lastAttemptedAt": "2026-12-05T22:04:07.415Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0aqDMAxA_yXPMtS5i-5XLkOyNo5AtZLW4ZD---LdHpTtPhTSnOSkzQIhYpwCnBfwY2Q_wBkCmUnw6ghS9scV_y4QHyMpxcFCBh27SPICbDVN8-jYcDysDW2Rn3I91bHS2ju6idYJPau-OOUZ9Dhr9FPpAMthnaWODl2glH0VlnVTFHVVNvWHsGzevmP5RXdJl81rX79oN_dNaDDSzctjtwyU3k9y6LzRLalfUDjuS3q8sYGUlEZB-59-FDa0a6QZldrW8p0HWg0pPQFh9leKkgEAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -20611,19 +20585,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T19:15:39.583Z",
-          "priceDivine": 0.0114,
+          "observedAt": "2026-12-05T22:05:19.181Z",
+          "priceDivine": 0.0101,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0025,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T19:15:39.583Z",
+      "lastAttemptedAt": "2026-12-05T22:05:19.181Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ4YqDMAyA3yW_Zbiq47ZXGUNybRyBaiWtwyF994s3DpTbfhTSfMmXNgvEhGmKcFkgjInDABeIZCfBb0-Qi1-u-LpAeo6kFAcHBXTsE8kLsNM0zaNny-mwNrTHsin11FWttQ_0E60Telb9sSkL6HHW6FTrAMdxnaWODn2kXLwVmrOp6q-Tac7_hObPZ6o3ulu-bV77-kW7uW9Ci4nuQZ67ZaD0YZJDF6xuSf2Cwmlf0uOdLeSsNAm6T_pR2NKukWZU6lrHDx5oNeT8A6e5goiSAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -20633,19 +20607,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T19:16:50.844Z",
-          "priceDivine": 0.0051,
+          "observedAt": "2026-12-05T22:06:31.059Z",
+          "priceDivine": 0.0045,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0025,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T19:16:50.844Z",
+      "lastAttemptedAt": "2026-12-05T22:06:31.059Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0a6CMAxA_6XPxKACXv0VY0jdimkyGNmKwZD9u0V9gOh9WNL1tKdbJ4iCMkQ4TeB7Yd_BCSKZIeDVEaTsxRWfJ5BHT0qxs5BBw04ovAFbTdPYOzYsm7mh3uZlrqfYF1p7RzfQPKFl1W_LPIMWR42qQgdYjvMsdTToIqXsp_CwPxzzv2pXffnK4qMrjz9sl3RZPPb9iXpxX4QGhW4-PFa7wND6IWwab3RJ6g8YWNYlLd7YQEpKJaD9T98HNrRqpBGV2trynTuaDSk9AS6qIcmRAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -20655,19 +20629,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T19:18:02.309Z",
-          "priceDivine": 0.0633,
+          "observedAt": "2026-12-05T22:07:43.124Z",
+          "priceDivine": 0.0563,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0025,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T19:18:02.309Z",
+      "lastAttemptedAt": "2026-12-05T22:07:43.124Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQwW6DMAxA_8VnVAnGBOFXpgq5iaksBYISU1Gh_PvMugNo3c3xs58db5AEZUnQbRBm4TBBB4nsEvHmCXLxwxV_bSDPmZTi5KCAgb1QfAF2mqZ19mxZLntDX5mmrsumrI3WPtAvtE8YWfXNZwEjrtC1RvWO0z5JDQP6RLl4r2tNWbZ1Zdo_usr86j6qN7prvh52ff2hP7wPoUWhe4jP0ykwjmGJlyFYvZH6I0aWc8mId7aQs1KJ6P7Tz5EtnRppRaWud_zgiXZDzt-tLA2jkAEAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -20677,19 +20651,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T19:19:13.997Z",
-          "priceDivine": 0.1265,
+          "observedAt": "2026-12-05T22:08:55.385Z",
+          "priceDivine": 0.1125,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0025,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T19:19:13.997Z",
+      "lastAttemptedAt": "2026-12-05T22:08:55.385Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQwW6DMAxA_8VnVI10rAm_MlXIS0xlKRCUhIoK5d9n1h1A626On_3seIWUMc8J2hXClDmM0EIiO0f88gSl-uGCP1fIj4mE4uiggp59pvgE7CRNy-TZcj5tDd1Zmfqj0W-XRmrv6GfaJgws-ktTwYALtNqI3nHaJomhR5-oVC91Spu61u_K6D86ZX51Z_VCdy3X3a7PP3S79y60mOkW4uNwCoxDmOOpD1ZuJP6IkfOxZMAbWyhFaI7o_tNPkS0dGmlBoa5zfOeRNkMp3yYqbbeQAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -20699,19 +20673,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T19:20:25.897Z",
-          "priceDivine": 0.038,
+          "observedAt": "2026-12-05T22:10:07.801Z",
+          "priceDivine": 0.0338,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0025,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T19:20:25.897Z",
+      "lastAttemptedAt": "2026-12-05T22:10:07.801Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQwW6DMAxA_8VnVJGUTcCvVBXyElNZCgQloaJC-feZdQdQ25vjZz87XiEmTHOEdgU_JfYjtBDJzAF_HEEu_rjgywrpMZFQHC0U0LNLFJ6AraRpmRwbTqetoatK9fWtVVlpqb2jm2mbMLDoG13AgAu0qizFbzluo0TRo4uUi7c-XTdK1ZVu6hefbv59Z_1Gd83X3bLPT3S79y40mOjmw-NwCwyDn8Op90aOJP6AgdOxZMAbG8hZaApoP-mnwIYOjbSgUNtZvvNImyHnX6pvgaSRAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -20721,19 +20695,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T19:21:37.963Z",
-          "priceDivine": 3,
+          "observedAt": "2026-12-05T22:11:20.529Z",
+          "priceDivine": 2,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "divine",
             "rate": 1,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T19:21:37.963Z",
+      "lastAttemptedAt": "2026-12-05T22:11:20.529Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQS46DMAxA7-I1qvhVZbjKqEJuYipLgaDEVFQodx8z7QI0nZ3jZz87XiEKyhyhXcFPwn6EFiKZOeDNEaTslyv-XkGeEynF0UIGPTuh8AJsNU3L5NiwnLaGrs7PZV5d6uastQ90M20TBlZ9U2Qw4ALtV656y3GbpIYeXaSUfdQVZV1URVPlf2zlW1Z-cF3Tdbfo6wPd7r0LDQrdfXge7oBh8HM49d7ogdQfMLAcSwa8s4GUlEpA-59-Cmzo0EgLKrWd5QePtBlS-gEHU8IQjQEAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -20743,19 +20717,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T19:22:50.148Z",
-          "priceDivine": 0.1265,
+          "observedAt": "2026-12-05T22:12:33.481Z",
+          "priceDivine": 0.1125,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0025,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T19:22:50.148Z",
+      "lastAttemptedAt": "2026-12-05T22:12:33.481Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQwW6DMAxA_8VnVFEogvIrU4XcxFSWAkGJqahQ_n1m3QG07ub42c-OV4iCMkdoV_CTsB-hhUhmDnh3BCn74Yq_VpDXREpxtJBBz04ovAFbTdMyOTYsp62hu-RVkZf1pam09olupm3CwKpvzhkMuEB7zVVvOW6T1NCji5Syj7qiLK91VTf1-Y-uyH91RflBd0u33a7vP3S79y40KPTw4XU4BYbBz-HUe6M3Un_AwHIsGfDBBlJSKgHtf_opsKFDIy2o1HaWnzzSZkjpG72o7euQAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -20765,19 +20739,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T19:24:02.564Z",
-          "priceDivine": 0.2657,
+          "observedAt": "2026-12-05T22:13:46.600Z",
+          "priceDivine": 0.2363,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0025,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T19:24:02.564Z",
+      "lastAttemptedAt": "2026-12-05T22:13:46.600Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0a6CMAxA_6XPxKCMi_IrhpC6FdNkMLINgyH791uu9wGivnU97WnXBULEOAWoF3BjZDdADYH05PFmCVL2xwVfF4jPkYTiYCCDjm0k_wJsJE3zaFlzPKwNrcrLU15U6lxK7QPtROuEnkV_PmbQ4wz1JRe94bBOEkOHNlDKPupOlaqOP6p8txX5v61QH2xNajarvr7Qbt6bUGOku_PP3SXQ927yh85pOZH4PXqO-5Ie76whJaHRo_mmHz1r2jXSjEJNa_jBA62GlH4BXTnyA48BAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -20787,19 +20761,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T19:25:15.183Z",
-          "priceDivine": 0.0569,
+          "observedAt": "2026-12-05T22:14:59.906Z",
+          "priceDivine": 0.0619,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0025,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T19:25:15.183Z",
+      "lastAttemptedAt": "2026-12-05T22:14:59.906Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQwW6DMAxA_8VnVEFK1cCvTBXyElNZCgQloaJC-feZdgfQupvjZz87XiEmTHOEdgU_JfYjtBDJzAG_HUEuXlzw1wrpOZFQHC0U0LNLFN6AraRpmRwbTqetoavLiyrP11pfpPaBbqZtwsCi11UBAy7QNqXoLcdtkhh6dJFy8VGndFNVulaN_qNTza_urD7obvm22_X9h2733oUGE919eB5OgWHwczj13siNxB8wcDqWDHhnAzkLTQHtf_opsKFDIy0o1HaWHzzSZsj5B0_-mbWQAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -20809,19 +20783,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T19:26:27.983Z",
-          "priceDivine": 0.2821,
-          "sampleSize": 6,
+          "observedAt": "2026-12-05T22:16:13.379Z",
+          "priceDivine": 0.2509,
+          "sampleSize": 7,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0025,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T19:26:27.983Z",
+      "lastAttemptedAt": "2026-12-05T22:16:13.379Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQwW6DMAxA_8VnVLEAK_ArU4XcxFSWAkFJqKhQ_r1m7QG07ub42c-OVwgR4xygXcFNkd0ILQTSs8erJUjZLxf8s0J8TCQURwMZ9Gwj-RdgI2laJsua42lr6Mq8UnlxLutKau9oZ9omDCz6-iuDARdom1z0hsM2SQw92kAp-6hTjSrK-ltVzR-dyt86VXzQXdJlt-vrD93uvQs1Rro5_zicAv3gZn_qnZYbid-j53gsGfDGGlISGj2a__STZ02HRlpQqOkM33mkzZDSE4mxTLeQAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -20831,19 +20805,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T19:27:41.059Z",
-          "priceDivine": 0.0342,
+          "observedAt": "2026-12-05T22:17:27.116Z",
+          "priceDivine": 0.1035,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0025,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T19:27:41.059Z",
+      "lastAttemptedAt": "2026-12-05T22:17:27.116Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ226DMAxA_8XPqGItlMuvTBXyElNZCgQ5oaJC-feZdQ-gdW-Oj33seIUQMc4B2hX8FNmP0EIgMwt-OYKU_XDFnyvE50RKcbSQQc8ukrwAW03TMjk2HE9bQ1fk5Tm_VEVdau0D3UzbhIFVX39kMOACbZOr3nLYJqmhRxcoZW911aVq8vp6vv6xlcWvrWze2G7ptlv19YVu996FBiPdvTwPl0AZ_Cyn3hs9kfoFheOxZMA7G0hJaRS0_-knYUOHRlpQqe0sP3ikzZDSN4hZL7KPAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -20853,7 +20827,7 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T19:28:54.326Z",
+          "observedAt": "2026-12-05T22:18:40.992Z",
           "priceDivine": 7.5,
           "sampleSize": 3,
           "exchangeObservation": {
@@ -20861,11 +20835,11 @@
             "rate": 1,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T19:28:54.326Z",
+      "lastAttemptedAt": "2026-12-05T22:18:40.992Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0aqDMAxA_yXPMlg3p_VXxpCsjSNQrbR1OKT_vnh3H5S7-5bmJCdpFogJ0xShWcCPif0ADUQyU8C7I8jFDxd8XSC9RhKKg4UCOnaJwgewlTTNo2PD6bA2tNXpoi-VKkspfaKbaB3Qs9irsoAeZ2hqLXbLcR0kgg5dpFx8talaH4_1Wen6j07pX91JfdHd8m2z6ucL7ea9CQ0mevjw2l0CQ--ncOi8kROJP2DgtC_p8cEGchaaAtr_9GNgQ7tGmlGobS0_eaDVkPMbWXMvi48BAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -20875,19 +20849,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T19:30:07.697Z",
-          "priceDivine": 0.0051,
+          "observedAt": "2026-12-05T22:19:55.018Z",
+          "priceDivine": 0.0023,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0025,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T19:30:07.697Z",
+      "lastAttemptedAt": "2026-12-05T22:19:55.018Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0aqDMAxA_yXPMhQ7hf3KZUjWxhGoVto4HNJ_v_FuD8p2HwppTnLSZoUkKHOCywphEg4jXCCRnSPePEEu_rjinxXkOZFSHB0U0LMXii_ATtO0TJ4ty2lr6KryXOoxtdHaB_qZtgkDq746lwUMuGjUGB3gOG2z1NGjT5SL78Kmreq2qU37Iaybt8-UX3TXfN299vWLbnffhRaF7iE-D8vAOIQ5nvpgdUvqjxhZjiUD3tlCzkolovtPP0W2dGikBZW6zvGDR9oMOf8CxG_h_JIBAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -20897,19 +20871,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T19:31:21.238Z",
-          "priceDivine": 0.0025,
+          "observedAt": "2026-12-05T22:21:09.365Z",
+          "priceDivine": 0.0023,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0025,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T19:31:21.238Z",
+      "lastAttemptedAt": "2026-12-05T22:21:09.365Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0aqDMAxA_yXPMpzWDfYrlyFZG0egWknrcEj__ca7PSjbfSikOclJmwViwjRFuCwQxsRhgAtEspPgzRPk4o8r_lkgPUdSioODAjr2ieQF2Gma5tGz5XRYG9pj2ZR6TG209oF-onVCz6o_NmUBPc4anYwOcBzXWero0EfKxVdhXZ-rpjKVOX8I69PbZ8ovumu-bl77-kW7uW9Ci4nuQZ67ZaD0YZJDF6xuSf2Cwmlf0uOdLeSsNAm6__SjsKVdI82o1LWOHzzQasj5F3MGUGSSAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -20919,19 +20893,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T19:32:35.014Z",
-          "priceDivine": 0.0025,
+          "observedAt": "2026-12-05T22:22:23.813Z",
+          "priceDivine": 0.0023,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0025,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T19:32:35.014Z",
+      "lastAttemptedAt": "2026-12-05T22:22:23.813Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQUYvCMAyA_0ueh9RZPc6_csiIbSaBbh1pJ5PR_37Z6cOG3kMhzZd8aTNDypjHBOcZ4pA59nCGRG4UvAaCUv1xxT8z5MdASrH3UEHLIZM8AXtN0zQEdpx3S0OzN0ejxx6s1t4xjLRM6Fj1-6OpoMNJo5PVAZ7TMksdLYZEpfootHVtTP31Xb8LD6eXz5oPuku5rF77_EWzuq9Ch5luUR6bZaB0cZRdG51uSf2Cwnlb0uGNHZSiNAv6__SDsKNNI02o1Dee79zTYijlF0-65OaSAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -20941,19 +20915,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T19:33:48.925Z",
-          "priceDivine": 0.0316,
+          "observedAt": "2026-12-05T22:23:38.490Z",
+          "priceDivine": 0.0281,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0025,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T19:33:48.925Z",
+      "lastAttemptedAt": "2026-12-05T22:23:38.490Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQwW6DMAxA_8VnVI2RkcGvTBVyE1NZCgQloaJC-feadgfQupvjZz87XiEmTHOEdgU_JfYjtBDJzAEvjiAXTy74Z4V0n0gojhYK6NklCi_AVtK0TI4Np9PW0H02WqlSl6qR2hu6mbYJA4tefxUw4ALtdyN6y3GbJIYeXaRcvNWVtS4rXVdK_9FV9a9OfbzRnfN5t-vrD93uvQsNJrr6cD-cAsPg53DqvZEbiT9g4HQsGfDKBnIWmgLa__RTYEOHRlpQqO0s33ikzZDzAwi1u9WQAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -20963,19 +20937,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T19:35:03.130Z",
-          "priceDivine": 0.0025,
+          "observedAt": "2026-12-05T22:24:53.381Z",
+          "priceDivine": 0.0068,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0025,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T19:35:03.130Z",
+      "lastAttemptedAt": "2026-12-05T22:24:53.381Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQwW6DMAxA_8VnVLWQLoNfmRByE1NZCgQloaJC-feZdQfQupvjZz87XiEmTHOEZgU_JfYjNBDJzAFvjiAXP1zw1wrpOZFQHC0U0LNLFF6AraRpmRwbTqetoStrrdRFX1QttQ90M20TBha9vhYw4ALNZy16y3GbJIYeXaRcvNVVlS6vpSqV_qOrPn516vxG1-Z2t-vrD93uvQsNJrr78DycAsPg53DqvZEbiT9g4HQsGfDOBnIWmgLa__RTYEOHRlpQqO0sP3ikzZDzN7_cCk2QAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -20985,19 +20959,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T19:36:17.441Z",
-          "priceDivine": 0.0519,
+          "observedAt": "2026-12-05T22:26:08.430Z",
+          "priceDivine": 0.0461,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0025,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T19:36:17.441Z",
+      "lastAttemptedAt": "2026-12-05T22:26:08.430Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQwW6DMAxA_8VnVNE0HYNfqSrkJqayFAhKQkWF8u816w6gdTfHz352vEBMmKYIzQJ-TOwHaCCSmQLeHEEufrjgywLpOZJQHCwU0LFLFN6AraRpHh0bToe1oVV1pfWxOupaah_oJlon9Cz66lxAjzM037XoLcd1khg6dJFy8VGnlSpLVdVK_9Gdvn51uvygu-brZtf3H9rNexMaTHT34bk7BYbeT-HQeSM3En_AwGlf0uOdDeQsNAW0_-nHwIZ2jTSjUNtafvBAqyHnF4Ngvs-QAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -21007,19 +20981,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T19:37:32.043Z",
-          "priceDivine": 0.0822,
+          "observedAt": "2026-12-05T22:27:23.735Z",
+          "priceDivine": 0.0731,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0025,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T19:37:32.043Z",
+      "lastAttemptedAt": "2026-12-05T22:27:23.735Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0a6CMAxA_6XPxMhFmPIrN4bUrZgmg5FtGAzZv1vUB4j61vW0p11nCBHjGKCewQ2RXQ81BNKjx4slSNmTC_6fId4HEoq9gQxatpH8C7CRNE2DZc1xtzQ0xd8pr8rjXpVSe0M70jKhY9GrMoMOJ6iPJ9EbDsskMbRoA6Xsqy6vVF6oqjioD11RvXWH_RfdOZ1Xu77-0Kzeq1BjpKvz980p0Hdu9LvWabmR-D16jtuSDq-sISWh0aP5pR88a9o00oRCTWP4xj0thpQeg7PbwZABAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -21029,19 +21003,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T19:38:46.844Z",
-          "priceDivine": 0.0266,
+          "observedAt": "2026-12-05T22:28:39.224Z",
+          "priceDivine": 0.036,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0025,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T19:38:46.844Z",
+      "lastAttemptedAt": "2026-12-05T22:28:39.224Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQS46DMAxA7-I1qjp8SstVRhXyJKayFAhyQkWFcvcxbReg6ewcP_vZ8QIhYpwCNAv4MbIfoIFAZhL8cQQpe3LF3wvEx0hKcbCQQccukrwAW03TPDo2HA9rQ1vkl69TdT7Wldbe0U20TuhZ9XWVQY8zNOeL6i2HdZIaOnSBUvZZV9R5lZd5Wf_RFae3rjx-0F3TdbPr6w_t5r0JDUa6eXnsToHS-0kOnTd6I_ULCsd9SY83NpCS0iho_9OPwoZ2jTSjUttavvNAqyGlXzTaalmQAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -21051,19 +21025,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T19:40:01.850Z",
-          "priceDivine": 0.1265,
+          "observedAt": "2026-12-05T22:29:54.920Z",
+          "priceDivine": 0.1125,
           "sampleSize": 9,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0025,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T19:40:01.850Z",
+      "lastAttemptedAt": "2026-12-05T22:29:54.920Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0a6CMAxA_6XPxOAEEX7lxpDerZgmg5FtGAzZv9-iPkD0vnU97WnXBULEOAVoFnBjZDdAA4H05PHXEqTsyQX_LBAfIwnFwUAGHdtI_gXYSJrm0bLmeFgb2pOqj-fyklel1N7RTrRO6Fn0VZlBjzM0l1r0hsM6SQwd2kAp-6orlMpzVdWq-NCdzm9dkX_RXdN1s-vrD-3mvQk1Rro5_9idAn3vJn_onJYbid-j57gv6fHGGlISGj2a__SjZ027RppRqGkN33mg1ZDSHwhm3tuQAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -21073,19 +21047,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T19:41:17.097Z",
-          "priceDivine": 0.0506,
+          "observedAt": "2026-12-05T22:31:10.833Z",
+          "priceDivine": 0.045,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0025,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T19:41:17.097Z",
+      "lastAttemptedAt": "2026-12-05T22:31:10.833Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0aqDMAxA_yXPMqw65forlyFZG0egWmnrcEj_fXHbg3J339Kc5CTNCiFinAO0K7gpshuhhUB69ni1BCl7ccG_K8THREJxNJBBzzaSfwM2kqZlsqw5nraGrsrVuS5UXhVSe0c70zZhYNH_FBkMuECr8lz8hsM2ShQ92kAp--pTdaPKpi6r5o-vrD--6pvuki67Zd-f6HbvXagx0s35x-EW6Ac3-1PvtBxJ_B49x2PJgDfWkJLQ6NH8p588azo00oJCTWf4ziNthpSeD_Y30pEBAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -21095,19 +21069,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T19:42:32.593Z",
-          "priceDivine": 0.0822,
+          "observedAt": "2026-12-05T22:32:26.960Z",
+          "priceDivine": 0.0731,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0025,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T19:42:32.593Z",
+      "lastAttemptedAt": "2026-12-05T22:32:26.960Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0aqDMAxA_yXPMrR2G_NXxpCsjSNQrbR1OKT_vnh3H5S7-5bmJCdpFogJ0xShWcCPif0ADUQyU8C7I8jFDxd8XSC9RhKKg4UCOnaJwgewlTTNo2PD6bA2tLqsjidVlVpJ7RPdROuEnkV_UQX0OENTlaX4Lcd1lCg6dJFy8dVX12d1VFrp8x9fffr16W-6W75tlv18ot28N6HBRA8fXrtbYOj9FA6dN3Ik8QcMnPYlPT7YQM5CU0D7n34MbGjXSDMKta3lJw-0GnJ-A7ifhkqRAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -21117,19 +21091,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T19:43:48.259Z",
-          "priceDivine": 0.0392,
+          "observedAt": "2026-12-05T22:33:43.462Z",
+          "priceDivine": 0.0518,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0025,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T19:43:48.259Z",
+      "lastAttemptedAt": "2026-12-05T22:33:43.462Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQwW6DMAxA_8VnVIWMdSq_MlXIS0xlKRCUmIoK5d9n1h1A626On_3seIUsKHOGdoU4CccRWsjk5oRfgaBUP1zx5wrymEgpjh4q6DkIpSdgr2lapsCO5bQ1dI2p38-2No3V2juGmbYJA6v-YisYcIG2Nkb9nvM2ShU9hkyleu2z1hj7cbHNH9_b-dfXvNJdy3W37PMT3e69Cx0K3WJ6HG6BaYhzOvXR6ZHUnzCxHEsGvLGDUpRKQv-ffkrs6NBICyr1nec7j7QZSvkGhCMyyJEBAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -21139,19 +21113,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T19:45:04.130Z",
-          "priceDivine": 0.4428,
+          "observedAt": "2026-12-05T22:35:00.042Z",
+          "priceDivine": 0.3938,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0025,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T19:45:04.130Z",
+      "lastAttemptedAt": "2026-12-05T22:35:00.042Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQwW6DMAxA_8VnVMGg0PErU4XcxFSWAkFOqKhQ_n1m3QG07ub42c-OVwgR4xygXcFPkf0ILQQys-DNEaTshyv-WiE-J1KKo4UMenaR5AXYapqWybHheNoauio_f-RlU13OWvtAN9M2YWDVX4oMBlyg_cxVbzlsk9TQowuUsre6om6KsqnLqvmjK-tfXfVOd03X3a6vP3S79y40GOnu5Xk4BcrgZzn13uiN1C8oHI8lA97ZQEpKo6D9Tz8JGzo00oJKbWf5wSNthpS-AepnL8OQAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -21161,19 +21135,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T19:46:20.200Z",
-          "priceDivine": 0.1012,
+          "observedAt": "2026-12-05T22:36:16.848Z",
+          "priceDivine": 0.2126,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0025,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T19:46:20.200Z",
+      "lastAttemptedAt": "2026-12-05T22:36:16.848Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0a6CMAxA_6XPxHBhiPIrxpDerZgmg5FtGAzZv9-i9wGivnU97WnXBULEOAVoFnBjZDdAA4H05PHXEqTsyQVfFoiPkYTiYCCDjm0k_wJsJE3zaFlzPKwNrcqrIi9rdaqk9o52onVCz6I__WTQ4wzNORe94bBOEkOHNlDKPurKsi6qQhWqftOVx3-d-qS7putm19cf2s17E2qMdHP-sTsF-t5N_tA5LTcSv0fPcV_S4401pCQ0ejTf9KNnTbtGmlGoaQ3feaDVkNIfXQ6eW5ABAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -21183,19 +21157,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T19:47:36.486Z",
-          "priceDivine": 0.506,
+          "observedAt": "2026-12-05T22:37:33.860Z",
+          "priceDivine": 0.45,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0025,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T19:47:36.486Z",
+      "lastAttemptedAt": "2026-12-05T22:37:33.860Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ3c6CMAxA36XXxMyJf7zKF0PqVkyTwcg2DIbs3S3qBUS_u66nPe06QUyYhgjVBL5P7DuoIJIZAl4dQS5eXPDfBOnRk1DsLBTQsEsU3oCtpGnsHRtOm7mhLtVeq92xPO2l9o5uoHlCy6I_bQtocYTqrERvOc6TxNCgi5SL3zqtldLHsy6_dLvDR1f-0l3yZbHr-w_14r0IDSa6-fBYnQJD64ewabyRG4k_YOC0LmnxxgZyFpoC2v_0fWBDq0YaUaitLd-5o9mQ8xNhsirZkAEAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -21205,19 +21179,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T19:48:53.038Z",
-          "priceDivine": 0.5759,
+          "observedAt": "2026-12-05T22:38:51.162Z",
+          "priceDivine": 0.5675,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0025,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T19:48:53.038Z",
+      "lastAttemptedAt": "2026-12-05T22:38:51.162Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0a6CMAxA_6XPxOhFNuVXbgypWzFNBiPbMBiyf7fofYBcfet62tOuM8SEaYxQz-CHxL6HGiKZMeDVEeTixQX_zpAeAwnF3kIBLbtE4Q3YSpqmwbHhtFsaGl2qs9I_VSWld3QjLQM6FruuCuhwgvp0FrvluAwSQYsuUi4-2g5KH0qtyqP-pyvVn-64_6C75Mtq1fcXmtV7FRpMdPPhsbkEhs6PYdd6IycSf8DAaVvS4Y0N5Cw0BbTf9ENgQ5tGmlCobSzfuafFkPMT_OqZ_Y8BAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -21227,19 +21201,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T19:50:09.816Z",
-          "priceDivine": 0.0569,
+          "observedAt": "2026-12-05T22:40:08.598Z",
+          "priceDivine": 0.0506,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0025,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T19:50:09.816Z",
+      "lastAttemptedAt": "2026-12-05T22:40:08.598Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQS46DMAxA7-I1qkZ8p1xlVCE3MZWlQFBiKiqUu49puwBNZ-f42c-OV4iCMkdoV_CTsB-hhUhmDnh1BCl7csU_K8hjIqU4WsigZycUXoCtpmmZHBuW09bQNUV9rpu8qrT0jm6mbcDAam-qDAZcoP0-q91y3AapoEcXKWUfbUWhqrzMy-aPrqjfuvLrg-6SLrtVX1_odu9daFDo5sPjcAkMg5_DqfdGT6T-gIHlWDLgjQ2kpFQC2v_0U2BDh0ZaUKntLN95pM2Q0i9LgyhljwEAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -21249,19 +21223,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T19:51:26.761Z",
-          "priceDivine": 0.6139,
+          "observedAt": "2026-12-05T22:41:26.233Z",
+          "priceDivine": 0.6013,
           "sampleSize": 9,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0025,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T19:51:26.761Z",
+      "lastAttemptedAt": "2026-12-05T22:41:26.233Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ3aqDMAyA3yXXMqTzZ_oqhyFZG0egWmnrcEjfffHsXCjbuUvzJV_SrBAixjlAu4KbIrsRWgikZ483S5CyXy74Z4X4nEgojgYy6NlG8m_ARtK0TJY1x9PW0NXnqqlqVZZS-kA70zZgYLHXZQYDLtBeGrEbDtsgEfRoA6Xsq61QKs9V3ajiQ3eu_nRF_kV3Tdfdqu8vdLv3LtQY6e7883AJ9IOb_al3Wk4kfo-e47FkwDtrSElo9Gj-00-eNR0aaUGhpjP84JE2Q0ovdz-c548BAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -21271,7 +21245,7 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T19:52:43.973Z",
+          "observedAt": "2026-12-05T22:42:44.344Z",
           "priceDivine": 1,
           "sampleSize": 10,
           "exchangeObservation": {
@@ -21279,11 +21253,11 @@
             "rate": 1,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T19:52:43.973Z",
+      "lastAttemptedAt": "2026-12-05T22:42:44.344Z",
       "lastSearchId": "H4sIAAAAAAAAA42Q0WrDMAxF_0XPocSxO9b-yihBs5UicOJgOyUl-N-nrH1IaAd7MMg-0hG-C6SMeUpwXiCMmcMAZ0hkp4jfnqBUv1zw1wL5PpJQHBxU0LHPFB-AnTzTPHq2nA_rQKvqYy3HaCO9N_QTrRt6Fr3WFfQ4S3ESveO0bhJDhz5Rqd7qTK2OH42qTfOqOz11pvm3TjVGafWp6xdb85S9c13KZfPvRx7t5r4pLWa6hnjfxYqxD1M8dMFK3uKPGDnvW3q8soVShOaI7i_9GNnSbpBmFOpaxzceaDWU8gP2vtu63AEAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -21293,19 +21267,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T19:54:01.344Z",
-          "priceDivine": 0.019,
+          "observedAt": "2026-12-05T22:44:02.490Z",
+          "priceDivine": 0.0169,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0025,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T19:54:01.344Z",
+      "lastAttemptedAt": "2026-12-05T22:44:02.490Z",
       "lastSearchId": "H4sIAAAAAAAAA42QYYuDMAyG_0s-y6i2U7a_cgzJtXEE1EqtwyH97xe3HSjbwX0opH2SJ_RdYIwYpxHOC_ghsu_hDCPZKeB3S5CyBxf8tUC8DyQUewcZNNxGCk_ATp5pHlq2HA_rQJ2ro5JjtJHeG7YTrRs6Fr3WGXQ4S3ESveNx3SSGBtuRUvZRZ1R-LItcmeJdd3rpTPFvXV5Wua5Kbap3XfmrUx90l3TZfP0ZSb25b0qLka4-3HfJYuj8FA6NtxK5-AMGjvuWDq9sISWhMaD7Sz8EtrQbpBmFutrxjXtaDSn9AMZbkvjfAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -21315,19 +21289,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T19:55:18.991Z",
-          "priceDivine": 0.0114,
+          "observedAt": "2026-12-05T22:45:20.854Z",
+          "priceDivine": 0.0101,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0025,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T19:55:18.991Z",
+      "lastAttemptedAt": "2026-12-05T22:45:20.854Z",
       "lastSearchId": "H4sIAAAAAAAAA42Q3WrDMAxG30XXoTh2six9lVGCZitF4PzgOCUl-N2nrL1IaAe7MMg-0hH-VpgixnmC8wrDGHno4QwT2TngtydI2S8X_LVCvI8kFHsHGbTsI4UHYCfPtIyeLcfTNtDkqlRyClNI7w39TNuGjkVvTAYdLlLUonc8bZvE0KKfKGVvdYXKyw-dq0K_6uqnrtD_1mlj6qqsPqv8RafVU6fNG90lXXZff0TS7O670mKk6xDuh2QxdMMcTu1gJXLxBwwcjy0dXtlCSkJjQPeXfgxs6TBICwp1jeMb97QZUvoBkZRQ0N8BAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -21337,19 +21311,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T19:56:36.813Z",
-          "priceDivine": 0.0051,
+          "observedAt": "2026-12-05T22:46:39.430Z",
+          "priceDivine": 0.0045,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0025,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T19:56:36.813Z",
+      "lastAttemptedAt": "2026-12-05T22:46:39.430Z",
       "lastSearchId": "H4sIAAAAAAAAA42Q4YqDMAyA3yW_ZVStG9urHENybRyBaqWtwyF994u3O1C2g_tRSPMlX9osEBOmKcJlAT8m9gNcIJKZAn46glx8c8EfC6THSEJxsFBAxy5ReAK2kqZ5dGw4HdaGtlSNkqNrLbV3dBOtE3oWfV0X0OMswVn0luM6SQwduki5eKvTqmyOVal09ao7_-h09W9dddKn8qib5tWmfh-n39iu-br5-XMj7ea-CQ0muvnw2C0WQ--ncOi8kY2LP2DgtC_p8cYGchaaAtq_9GNgQ7tGmlGobS3feaDVkPMXfd3u0N4BAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -21359,19 +21333,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T19:57:54.882Z",
-          "priceDivine": 0.0177,
+          "observedAt": "2026-12-05T22:47:58.310Z",
+          "priceDivine": 0.0158,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0025,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T19:57:54.882Z",
+      "lastAttemptedAt": "2026-12-05T22:47:58.310Z",
       "lastSearchId": "H4sIAAAAAAAAA42QYYuDMAyG_0s-y9DaDd1fOYZkbRyBaqXW4ZD-94u3HSjbwX0opH2SJ_RdYIwYpxHOC_ghsu_hDCOZKeDVEaTshwv-WiA-BhKKvYUMWnaRwhOwlWeaB8eG42EdaIr8mMvRpZbeO7qJ1g0di74sM-hwlqIWveVx3SSGFt1IKfuo03lxPKki1-pdV790Wv1bp6q6KCqt6upNp3515SfdJV02X39G0mzum9JgpJsPj12yGDo_hUPrjUQu_oCB476lwxsbSEloDGj_0g-BDe0GaUahtrF8555WQ0rfY8Ikjt8BAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -21381,19 +21355,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T19:59:13.184Z",
-          "priceDivine": 0.1101,
+          "observedAt": "2026-12-05T22:49:17.373Z",
+          "priceDivine": 0.0979,
           "sampleSize": 8,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0025,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T19:59:13.184Z",
+      "lastAttemptedAt": "2026-12-05T22:49:17.373Z",
       "lastSearchId": "H4sIAAAAAAAAA42Q0aqDMAyG3yXXMrStY-5VDkOyNo6AWql1OKTvfuLZLpRtcC4Kab_kC_0XGCPGaYTzAn6I7Hs4w0h2CnhtCVL2xwX_LBAfAwnF3kEGDbeRwhOwk2eah5Ytx8M6UBd5mcsx2kjvHduJ1g0di17rDDqcpahE73hcN4mhwXaklH3Umbwoj6rIjXrXVS-dUf_WqUppczqqsnrTqfylU_qD7pIum68_I6k3901pMdLNh8cuWQydn8Kh8VYiF3_AwHHf0uGNLaQkNAZ03_RDYEu7QZpRqKsd37mn1ZDSL6WN8YzfAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -21403,19 +21377,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T20:00:31.726Z",
-          "priceDivine": 0.0316,
+          "observedAt": "2026-12-05T22:50:36.669Z",
+          "priceDivine": 0.0281,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0025,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T20:00:31.726Z",
+      "lastAttemptedAt": "2026-12-05T22:50:36.669Z",
       "lastSearchId": "H4sIAAAAAAAAA42Q0WrDMAxF_0XPoTiO09L-yihBs5UicOLgOCUl-N-nrBsktIM9GGQf6QjfBcaEaRrhskAYEoceLjCSnSJ-eoJcfHPBHwukx0BCsXdQQMs-UXwCdvJM8-DZcjqsA02paiXHVEZ67-gnWjd0LPqqKqDDWYqz6B2P6yYxtOhHysVbnVFlfdSlMvpVd_7RGf1vXVWddK2NNqdX3fFXp97orvm6-fozkmZz35QWE91CfOySxdiFKR7aYCVy8UeMnPYtHd7YQs5CU0T3l36IbGk3SDMKdY3jO_e0GnL-AnEyI2DfAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -21425,19 +21399,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T20:01:40.731Z",
-          "priceDivine": 0.0278,
+          "observedAt": "2026-12-05T22:51:56.200Z",
+          "priceDivine": 0.009,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0025,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T20:01:40.731Z",
+      "lastAttemptedAt": "2026-12-05T22:51:56.200Z",
       "lastSearchId": "H4sIAAAAAAAAA42Q4WqEMAyA3yW_5ai1d8N7lXFI1sYjUK3UenhI331xt4EyB_tRSPMlX9osMCZM0wjXBcKQOPRwhZHsFPHDE-Tiiwt-XyA9BxKKvYMCWvaJ4guwkzTNg2fL6bQ2NKU6KzmmMlL7QD_ROqFj0VdVAR3OEtSidzyuk8TQoh8pF4c6o8rzRZfK6N-6-ltn9P91Wiul32p98LrLj04d6G75tvn6ayXN5r4JLSa6h_jcbRZjF6Z4aoOVlYs_YuS0L-nwzhZyFpoiur_0Q2RLu0aaUahrHD-4p9WQ8ydNjpfi3wEAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -21447,19 +21421,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T20:02:49.839Z",
-          "priceDivine": 0.0164,
+          "observedAt": "2026-12-05T22:53:15.973Z",
+          "priceDivine": 0.0146,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0025,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T20:02:49.839Z",
+      "lastAttemptedAt": "2026-12-05T22:53:15.973Z",
       "lastSearchId": "H4sIAAAAAAAAA42Q3aqDMAyA3yXXMvyp7rhXOQzJ2jgC1UqtwyF99xPPdqFsg10U0nzJlzYLjAHDNMJpATcEdj2cYCQ9ebxYgpj8c8G_C4T7QEKxN5BAyzaQfwA2kqZ5sKw5HNaGJkvLVI4qlNTe0E60TuhY9EWRQIezBLXoDY_rJDG0aEeKyVudSrOyyrNU5a-6-qlT-de6Y3Gs058qr15spXraynePO8fz5uePjTSb-ybUGOjq_H23WPSdm_yhdVo2Ln6PnsO-pMMra4hRaPBoPukHz5p2jTSjUNMYvnFPqyHGP6i9M2HeAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -21469,19 +21443,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T20:03:59.145Z",
-          "priceDivine": 0.0038,
+          "observedAt": "2026-12-05T22:54:35.975Z",
+          "priceDivine": 0.0023,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0025,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T20:03:59.145Z",
+      "lastAttemptedAt": "2026-12-05T22:54:35.975Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0arCMAxA_yXPQzac0_krIiO3zSTQrSPtZDL67zdThA31oZDmJCdtZggR4xjgPIMfIvsezhDIjIJ_jiBlT674MkN8DKQUewsZtOwiyQuw1TRNg2PDcbc0NEV-yPWU-1Jr7-hGWiZ0rPrikGfQ4aRRVeoAy2GZpY4WXaCUfRUeT3VRHOv89OGr3rqq_mK7puvqsa9PNKv7KjQY6eblsdkFSudH2bXe6JLULygctyUd3thASkqjoP2lH4QNbRppQqW2sXznnhZDSv9PtaS2kQEAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -21491,19 +21465,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T20:05:08.697Z",
-          "priceDivine": 0.0025,
+          "observedAt": "2026-12-05T22:55:56.251Z",
+          "priceDivine": 0.0023,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0025,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T20:05:08.697Z",
+      "lastAttemptedAt": "2026-12-05T22:55:56.251Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0aqDMAxA_yXPMuZwq_VXxpDcNo5AtdLW4ZD--41390HZ9pbmJCdpFogJ0xShWcCPif0ADUQyU8AfR5CLPy74ukB6jiQUBwsFdOwShRdgK2maR8eG02FtaE9aVVWpykpL7QPdROuEnkWvzgX0OENTa9FbjuskMXToIuXio07VuiyVPtZvtsvx33b5ZLvl22bV1xfazXsTGkx09-G5uwSG3k_h0HkjJxJ_wMBpX9LjnQ3kLDQFtN_0Y2BDu0aaUahtLT94oNWQ8y824bc1jwEAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -21513,19 +21487,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T20:06:18.314Z",
-          "priceDivine": 0.019,
+          "observedAt": "2026-12-05T22:57:16.737Z",
+          "priceDivine": 0.0191,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0025,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T20:06:18.314Z",
+      "lastAttemptedAt": "2026-12-05T22:57:16.737Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ226DMAxA_8XPqIJNXH9lqpCbmMpSIMgJFRXKv8-sewCte3N87GPHG4SIcQnQbeDnyH6CDgKZRfDmCFL2wxV_bRCfMynFyUIGA7tI8gJsNU3r7NhwvOwN_edHW1Rlk9el1j7QLbRPGFn1dZnBiCt0Tat6y2GfpIYBXaCUvdXVTVsUdZs3f2xV_mur3tmu6XpY9fWF_vA-hAYj3b08T5dAGf0il8EbPZH6BYXjuWTEOxtISWkUtP_pZ2FDp0ZaUantLT94ot2Q0jcqJe1UjwEAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -21535,19 +21509,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T20:07:28.027Z",
-          "priceDivine": 0.0152,
+          "observedAt": "2026-12-05T22:58:37.482Z",
+          "priceDivine": 0.0135,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0025,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T20:07:28.027Z",
+      "lastAttemptedAt": "2026-12-05T22:58:37.482Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0aqDMAxA_yXPMlrZddNfuQzJbeMIVCttHQ7pvy9ue1C2-5bmJCdpFogJ0xShWcCPif0ADUQyU8A_R5CLJxf8u0C6jyQUBwsFdOwShRdgK2maR8eG02FtaI9K_1SlVsdSam_oJlon9Cz6uiygxxkarZT4Lcd1lCg6dJFy8dV3Otdan2p1_tBV6q2r6i-2S75sdn39od28N6HBRFcf7rtTYOj9FA6dN3Ij8QcMnPYlPV7ZQM5CU0D7n34MbGjXSDMKta3lGw-0GnJ-ADL_MNSQAQAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -21557,19 +21531,19 @@
         "state": "priced",
         "observation": {
           "league": "Forbidden Rites",
-          "observedAt": "2026-12-02T20:08:38.026Z",
-          "priceDivine": 0.1139,
+          "observedAt": "2026-12-05T22:59:58.463Z",
+          "priceDivine": 0.1013,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0025,
+            "rate": 0.0023,
             "source": "measured",
             "league": "Forbidden Rites",
-            "asOf": "2026-12-02T19:00:08Z"
+            "asOf": "2026-12-05T19:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-02T20:08:38.026Z",
+      "lastAttemptedAt": "2026-12-05T22:59:58.463Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ286CMAyA36XXxIzfA4dXMYbUrZgmg5FtGAzZu1vUC4j-d12_9mvXGULEOAaoZ3BDZNdDDYH06PFqCVL24oLPM8THQEKxN5BByzaSfwM2kqZpsKw57paG5qCOf2pfHMqj1N7RjrRM6Fj0ZZ5BhxPUlRK94bBMEkOLNlDKfuqKssrzolLll-2kPrZT9cN2SZfVqu8vNKv3KtQY6eb8Y3MJ9J0b_a51Wk4kfo-e47akwxtrSElo9Gj-0w-eNW0aaUKhpjF8554WQ0pP6UaqzY8BAAA",
       "lastSearchLeague": "Forbidden Rites"
     },
@@ -74910,49 +74884,49 @@
       "rate": 1,
       "source": "measured",
       "league": "Forbidden Rites",
-      "asOf": "2026-12-05T15:00:08Z"
+      "asOf": "2026-12-05T19:00:08Z"
     },
     {
       "currencyId": "exalted",
       "rate": 0.0023,
       "source": "measured",
       "league": "Forbidden Rites",
-      "asOf": "2026-12-05T15:00:08Z"
+      "asOf": "2026-12-05T19:00:08Z"
     },
     {
       "currencyId": "chaos",
-      "rate": 0.0858,
+      "rate": 0.0875,
       "source": "measured",
       "league": "Forbidden Rites",
-      "asOf": "2026-12-05T15:00:08Z"
+      "asOf": "2026-12-05T19:00:08Z"
     },
     {
       "currencyId": "greater-orb-of-transmutation",
-      "rate": 0.0007,
+      "rate": 0.0003,
       "source": "measured",
       "league": "Forbidden Rites",
-      "asOf": "2026-12-05T15:00:08Z"
+      "asOf": "2026-12-05T19:00:08Z"
     },
     {
       "currencyId": "greater-orb-of-augmentation",
-      "rate": 0.0016,
+      "rate": 0.0012,
       "source": "measured",
       "league": "Forbidden Rites",
-      "asOf": "2026-12-05T15:00:08Z"
+      "asOf": "2026-12-05T19:00:08Z"
     },
     {
       "currencyId": "perfect-orb-of-transmutation",
-      "rate": 0.0325,
+      "rate": 0.0418,
       "source": "measured",
       "league": "Forbidden Rites",
-      "asOf": "2026-12-05T15:00:08Z"
+      "asOf": "2026-12-05T19:00:08Z"
     },
     {
       "currencyId": "perfect-orb-of-augmentation",
-      "rate": 0.202,
+      "rate": 0.265,
       "source": "measured",
       "league": "Forbidden Rites",
-      "asOf": "2026-12-05T15:00:08Z"
+      "asOf": "2026-12-05T19:00:08Z"
     }
   ]
 }
