@@ -24,3 +24,15 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     - Do not write an id. The id is `dw-` plus a hash of source_spec and summary, so editing either field
       makes a new entry and a new issue.
 -->
+
+## Deferred from: trade-405 investigation (2026-12-06)
+
+- source_spec: `docs/reviews/investigations/trade-405-2026-12-06/trade-405-2026-12-06.md`
+  summary: Decide whether a non-429 4xx search on one entry should defer only that entry with notBefore and
+    let the chunk go on, instead of aborting the whole chunk under AD-9.
+  evidence: AD-9 reads a non-429 4xx as a malformed request that will fail every entry. Seven 405s from
+    2026-11-06 to 2026-11-30 were entry-specific and transient, because the same search bodies were priced on
+    2026-12-04. Each 405 aborted its chunk, so the other entries of that chunk missed the run. The abort is in
+    packages/sync/src/chunk/run-chunk/failure-path.ts (publishOnFailure, failRun). The change needs an AD-9
+    decision first.
+  retry_when: never — needs a human
