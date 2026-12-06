@@ -66,8 +66,9 @@ export interface ResolvedRates {
   readonly records: readonly CurrencyRateFallbackRecord[];
 }
 
-function isPublishable(rate: number): boolean {
-  return Number.isFinite(rate) && roundDivine(rate) > 0;
+function isPublishable(rate: CurrencyRate): boolean {
+  const published = outputRate(rate).rate;
+  return Number.isFinite(published) && published > 0;
 }
 
 // A rate that publishes as 0 would make the dataset unwritable, so the previous dataset's rate of
@@ -79,23 +80,23 @@ export function resolveRates(
   const rates: CurrencyRate[] = [];
   const records: CurrencyRateFallbackRecord[] = [];
   for (const rate of loaded) {
-    if (rate.currencyId === DIVINE_CURRENCY_ID || isPublishable(rate.rate)) {
+    if (rate.currencyId === DIVINE_CURRENCY_ID || isPublishable(rate)) {
       rates.push(rate);
       continue;
     }
+    const subject = { kind: 'currency-rate-fallback', currencyId: rate.currencyId, league: rate.league } as const;
     const fileRate = Number.isFinite(rate.rate) ? { fileRate: rate.rate } : {};
     const lastGood = published.find(
       (candidate) =>
-        candidate.currencyId === rate.currencyId && candidate.league === rate.league && isPublishable(candidate.rate),
+        candidate.currencyId === rate.currencyId && candidate.league === rate.league && isPublishable(candidate),
     );
     if (lastGood === undefined) {
-      records.push({ kind: 'currency-rate-fallback', currencyId: rate.currencyId, action: 'skipped', ...fileRate });
+      records.push({ ...subject, action: 'skipped', ...fileRate });
       continue;
     }
     rates.push(lastGood);
     records.push({
-      kind: 'currency-rate-fallback',
-      currencyId: rate.currencyId,
+      ...subject,
       action: 'kept',
       ...fileRate,
       keptRate: lastGood.rate,

@@ -68,8 +68,8 @@ describe('isSameRecord', () => {
       observation: { kind: 'league-mismatch', configuredLeague: 'A', availableLeagues: ['B', 'C'] },
     },
     {
-      base: { kind: 'currency-rate-fallback', currencyId: 'chaos', action: 'kept', fileRate: 0, keptRate: 0.0875, keptAsOf: '2026-12-05T00:00:00Z' },
-      observation: { kind: 'currency-rate-fallback', currencyId: 'chaos', action: 'kept', fileRate: -1, keptRate: 0.09, keptAsOf: '2026-12-05T04:00:00Z' },
+      base: { kind: 'currency-rate-fallback', currencyId: 'chaos', league: 'A', action: 'kept', fileRate: 0, keptRate: 0.0875, keptAsOf: '2026-12-05T00:00:00Z' },
+      observation: { kind: 'currency-rate-fallback', currencyId: 'chaos', league: 'A', action: 'kept', fileRate: -1, keptRate: 0.09, keptAsOf: '2026-12-05T04:00:00Z' },
     },
   ];
 

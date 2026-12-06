@@ -77,6 +77,7 @@ describe('resolveRates', () => {
         {
           kind: 'currency-rate-fallback',
           currencyId: 'greater-orb-of-transmutation',
+          league: LEAGUE,
           action: 'kept',
           fileRate: 0.0000422,
           keptRate: 0.0112,
@@ -91,7 +92,7 @@ describe('resolveRates', () => {
 
     expect(resolveRates(loaded, [])).toEqual({
       rates: [rate('divine', 1)],
-      records: [{ kind: 'currency-rate-fallback', currencyId: 'greater-orb-of-transmutation', action: 'skipped', fileRate: 0 }],
+      records: [{ kind: 'currency-rate-fallback', currencyId: 'greater-orb-of-transmutation', league: LEAGUE, action: 'skipped', fileRate: 0 }],
     });
   });
 
@@ -99,7 +100,7 @@ describe('resolveRates', () => {
     const resolved = resolveRates([rate('chaos', 0)], [rate('chaos', 0.0875, 'Standard')]);
 
     expect(resolved.rates).toEqual([]);
-    expect(resolved.records).toEqual([{ kind: 'currency-rate-fallback', currencyId: 'chaos', action: 'skipped', fileRate: 0 }]);
+    expect(resolved.records).toEqual([{ kind: 'currency-rate-fallback', currencyId: 'chaos', league: LEAGUE, action: 'skipped', fileRate: 0 }]);
   });
 
   it.each([
@@ -116,11 +117,11 @@ describe('resolveRates', () => {
     ]);
     expect(skipped).toEqual({
       rates: [],
-      records: [{ kind: 'currency-rate-fallback', currencyId: 'greater-orb-of-transmutation', action: 'skipped', ...fileRate }],
+      records: [{ kind: 'currency-rate-fallback', currencyId: 'greater-orb-of-transmutation', league: LEAGUE, action: 'skipped', ...fileRate }],
     });
   });
 
   it('never replaces divine', () => {
-    expect(resolveRates([rate('divine', 0)], []).records).toEqual([]);
+    expect(resolveRates([rate('divine', 0)], [])).toEqual({ rates: [rate('divine', 0)], records: [] });
   });
 });

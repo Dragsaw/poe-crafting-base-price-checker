@@ -184,6 +184,7 @@ export const LeagueMismatchRecordSchema = z.strictObject({
 export const CurrencyRateFallbackRecordSchema = z.strictObject({
   kind: z.literal('currency-rate-fallback'),
   currencyId: CurrencyIdSchema,
+  league: LeagueIdSchema.describe('The league the file’s rate declares.'),
   action: z
     .enum(['kept', 'skipped'])
     .describe('`kept`: the previous dataset’s rate of the same league is used. `skipped`: there was none, so the currency has no rate.'),
@@ -231,7 +232,7 @@ export const RECORD_SUBJECTS: {
   'cross-file-gate-failure': ['check', 'entryKey'],
   'run-failure': ['reason', 'entryKey', 'status'],
   'league-mismatch': ['configuredLeague'],
-  'currency-rate-fallback': ['currencyId', 'action'],
+  'currency-rate-fallback': ['currencyId', 'league'],
 };
 
 /** `same(a, b) ⇔ a.kind = b.kind ∧ subject(a) = subject(b)`; an absent subject is a value. */

@@ -17,8 +17,9 @@ import {
   LEAGUE,
   snapshotOf,
 } from './dry-run/test-support.ts';
-import { searchFixtureName } from './pricing/fixture-names.ts';
+import { pricingFixtureName, searchFixtureName } from './pricing/fixture-names.ts';
 import { itemTypesOf } from './pricing/search-body.ts';
+import { tradeFetchUrl } from './trade/endpoints.ts';
 import type * as TradeClientModule from './trade/client.ts';
 
 /** Every option set the dry run built its trade clients with, in build order. */
@@ -55,6 +56,11 @@ function datasetOf(published: readonly DatasetEntry[]): DatasetFile {
     entries: [...published],
     currencyRates: CURRENCY_RATES,
   };
+}
+
+function priceOfActive(dataset: DatasetFile | null | undefined): DatasetEntry['price'] | undefined {
+  const [active] = entries as [TrackedEntry];
+  return dataset?.entries.find((entry) => entry.entryKey === canonicalKey(active))?.price;
 }
 
 /** The report of a finished dry run over no previous report, with no git history and no mtime. */
@@ -151,6 +157,7 @@ describe('dryRun', () => {
         {
           kind: 'currency-rate-fallback',
           currencyId: 'chaos',
+          league: LEAGUE,
           action: 'kept',
           fileRate: 0.0000422,
           keptRate: 0.0112,
@@ -164,8 +171,46 @@ describe('dryRun', () => {
 
       expect(report.dataset?.currencyRates).toEqual([DIVINE]);
       expect(report.report?.records).toEqual([
-        { kind: 'currency-rate-fallback', currencyId: 'chaos', action: 'skipped', fileRate: 0.0000422 },
+        { kind: 'currency-rate-fallback', currencyId: 'chaos', league: LEAGUE, action: 'skipped', fileRate: 0.0000422 },
       ]);
+    });
+
+    /** The active entry's search answers one listing of 2 chaos; the others stay empty. */
+    function chaosListing(): Map<string, string> {
+      const [active] = entries as [TrackedEntry];
+      const fixtures = emptySearches(entries);
+      fixtures.set(
+        searchFixtureName(active, LEAGUE, itemTypesOf(ITEMS_CATALOGUE)),
+        JSON.stringify({ id: 'S0', complexity: 1, result: ['L1'], total: 1 }),
+      );
+      fixtures.set(
+        pricingFixtureName({ method: 'GET', url: tradeFetchUrl(['L1'], 'S0') }),
+        JSON.stringify({ result: [{ listing: { price: { amount: 2, currency: 'chaos' } } }] }),
+      );
+      return fixtures;
+    }
+
+    it('prices a listing in that currency with the kept rate and its own asOf', async () => {
+      const dataset = JSON.stringify({ ...datasetOf([]), currencyRates: [DIVINE, lastGood] });
+
+      const report = await dryRun(snapshotOf(entries, { currencies, dataset, fixtures: chaosListing() }));
+
+      expect(priceOfActive(report.dataset)).toEqual({
+        state: 'priced',
+        observation: {
+          league: LEAGUE,
+          observedAt: DRY_RUN_INSTANT,
+          priceDivine: 0.0224,
+          sampleSize: 1,
+          exchangeObservation: lastGood,
+        },
+      });
+    });
+
+    it('leaves a listing in a skipped currency without a price: no-exchange-rate', async () => {
+      const report = await dryRun(snapshotOf(entries, { currencies, fixtures: chaosListing() }));
+
+      expect(priceOfActive(report.dataset)).toEqual({ state: 'not-yet-synced', reason: 'no-exchange-rate' });
     });
   });
 
