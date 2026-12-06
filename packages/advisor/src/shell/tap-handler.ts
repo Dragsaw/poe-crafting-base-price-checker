@@ -50,43 +50,46 @@ async function copyOnce(ports: TapPorts): Promise<CopyResult> {
 const badgeContentOf = (outcome: TapRecordInput['outcome']): BadgeContent =>
   outcome === 'empty' ? { kind: 'empty' } : { kind: 'no-verdict', cause: outcome };
 
-async function runTap(ports: TapPorts, t0: number, appVersion: string): Promise<void> {
-  if (!isGameInFront(ports.foreground)) {
-    return;
-  }
-  const at = ports.clock.isoNow();
-  const copy = await copyOnce(ports);
-  const badgeShown = await ports.badges.show(badgeContentOf(copy.outcome));
-  const line = formatTapRecord({ at, t0, ...copy, badgeShown, appVersion });
+interface TapStart {
+  readonly at: string;
+  readonly t0: number;
+  readonly appVersion: string;
+}
+
+/** Waits for the previous tap's clipboard section, so each reads its own sequence number. */
+async function copyAfter(previous: Promise<unknown>, ports: TapPorts): Promise<CopyResult> {
+  await previous;
+  return copyOnce(ports);
+}
+
+async function finishTap(ports: TapPorts, start: TapStart, copied: Promise<CopyResult>): Promise<void> {
   try {
-    await ports.log.append(line);
+    const copy = await copied;
+    const badgeShown = await ports.badges.show(badgeContentOf(copy.outcome));
+    await ports.log.append(formatTapRecord({ ...start, ...copy, badgeShown }));
   } catch {
     // A lost log line must not take the tap down; the Badge is already on screen.
   }
 }
 
-async function runAfter(before: Promise<void>, ports: TapPorts, t0: number, appVersion: string): Promise<void> {
-  await before;
-  try {
-    await runTap(ports, t0, appVersion);
-  } catch {
-    // Unreachable by construction; a tap must never throw out of the hook callback.
-  }
-}
-
 /**
- * AD-34's tap path: edge, foreground gate, one copy, clipboard change, Badge, AD-42 line.
- * Taps run one after another, so each reads its sequence number after the last tap's change.
- * The returned listener never rejects; it resolves once the tap's log line is written.
+ * AD-34's tap path: edge and foreground gate at the key-down, one copy, clipboard change, Badge,
+ * AD-42 line. Only the clipboard section runs one tap at a time; a Badge paint or a log write
+ * never delays the next copy. The returned listener never rejects.
  */
 export function createTapHandler(ports: TapPorts, appVersion: string): (event: KeyEvent) => Promise<void> {
   const isTap = createTapEdge();
-  let previous: Promise<void> = Promise.resolve();
+  let clipboardSection: Promise<unknown> = Promise.resolve();
   return (event) => {
     if (!isTap(event)) {
       return Promise.resolve();
     }
-    previous = runAfter(previous, ports, ports.clock.now(), appVersion);
-    return previous;
+    const t0 = ports.clock.now();
+    if (!isGameInFront(ports.foreground)) {
+      return Promise.resolve();
+    }
+    const copied = copyAfter(clipboardSection, ports);
+    clipboardSection = copied;
+    return finishTap(ports, { at: ports.clock.isoNow(), t0, appVersion }, copied);
   };
 }

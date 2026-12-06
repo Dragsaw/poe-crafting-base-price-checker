@@ -25,7 +25,7 @@ context:
 warnings: [oversized]
 deferred:
   - summary: >-
-      The Ctrl+A edge detector can keep Ctrl down after a lost key-up, so a plain A in game would send a copy (INV-3).
+      The Ctrl+A edge detector can keep Ctrl down after a lost key-up, so a plain A in game would send a stray Alt+C (INV-2).
     evidence: |-
       tap-edge.ts tracks Ctrl from hook events only; a key-up on the secure desktop (Win+L, UAC) never reaches the hook. Unverified: settled by the owner holding Ctrl, pressing Win+L, unlocking, then pressing A alone in game; a Badge means the flag stuck. A fix would cross-check the physical key state (GetAsyncKeyState) through a new port.
     location: >-
@@ -146,7 +146,7 @@ deferred:
     - `[low]` `[reject]` a reused window can flash its old content for a frame — transient and cosmetic; the fix adds a hide-time renderer round trip.
     - `[medium]` `[patch]` the latency report counts a failed copy nowhere — separate copy-failure count added.
     - `[low]` `[patch]` with 12 taps the nearest-rank p95 is the maximum, unstated — the report prints the sample size beside each p95.
-    - `[maybe-false]` `[defer]` the edge detector's Ctrl flag can stick after a lost key-up (secure desktop), so a plain A in game sends a copy (INV-3) — settled by an owner test: Ctrl down, Win+L, unlock, then A in game; if true, medium.
+    - `[maybe-false]` `[defer]` the edge detector's Ctrl flag can stick after a lost key-up (secure desktop), so a plain A in game sends a stray Alt+C (INV-2) — settled by an owner test: Ctrl down, Win+L, unlock, then A in game; if true, medium.
     - `[medium]` `[patch]` Win32 input/process/clipboard-write entry points bindable through koffi from any shell file, input packages not banned — string-literal ban and `robotjs`/`@nut-tree` package ban added with probes.
     - `[low]` `[reject]` the clipboard-write ESLint ban misses aliased imports — unlikely in practice; the Win32 literal ban covers the native path.
     - `[medium]` `[patch]` `tap-log-file.ts` has no test — temp-dir test of newline, rotation and order added.
@@ -194,6 +194,11 @@ deferred:
     - `[low]` `[reject]` `hide()` on a destroyed window throws — windows are never closed.
     - `[maybe-false]` `[defer]` `changedAt` is the poll time, and a Windows 1 ms timer may fire every ~15.6 ms, inflating copy latency — settled by the owner's log: copy latencies clustered on ~15.6 ms steps mean the timer is coarse; a passing gate stands regardless (figures are upper bounds).
 
+### 2026-12-06 — Review pass (follow-up on the serialisation patch)
+- verdicts: 1 finding — high 0, medium 1, low 0, false 0, maybe-false 0
+- findings:
+  - `[medium]` `[patch]` the first serialisation patch chained whole taps, so tap 2's foreground gate and copy waited for tap 1's Badge paint (up to the 1 s paint fallback) and log write; Ctrl could be released by then, sending a bare Alt+C, and AD-34 allows no file await before the Badge — the gate now runs at key-down and only the clipboard section (sequence read, send, wait) is chained; test "sends tap 2's copy without waiting for tap 1's paint or log line" fails under the old chaining. A tap can still wait up to 150 ms behind a tap that times out; raised for the spine owner in the PR.
+
 ## Design Notes
 
 - **Copy keystroke.** The player holds Ctrl when A goes down, so `copy-key.ts` sends only Alt down, C down/up, Alt up. A synthetic Ctrl up would clear the held Ctrl in the OS and in uiohook's modifier mask, and the next A of a held-Ctrl sweep would not be a tap. The hook sees the injected Alt/C events; the edge detector ignores keys other than Ctrl and A.
@@ -219,7 +224,7 @@ Status: built
 
 - **Summary:** new `packages/advisor` Electron walking skeleton: passive `uiohook-napi` Ctrl+A hook with a key-down edge, a foreground gate on the game's image name (Toolhelp snapshot, no `OpenProcess`), one Alt+C copy while the player holds Ctrl, a clipboard sequence-number wait with the 150 ms timeout, a pool of 12 non-focusable Badge windows shown with `showInactive()` for 5 s, and one AD-42 JSON line per tap in `userData/taps.jsonl`; `pnpm advisor:setup`, `advisor:dev` and `advisor:latency` for the owner gate.
 - **Files:** `packages/advisor/**` (domain union and Badge copy, shell ports, pure tap modules, Win32/uiohook/Electron adapters, Badge renderer, Vite configs, latency script, fixtures); `depcruise.rules.mjs` and `tools/boundary-check/**` (advisor layer, native-module, copy-key and screen/input rules with fixtures); `eslint.config.mjs` and `test/lint-probes/advisor-input-lint.test.ts` (input, screen, hotkey, clipboard-write, Win32-literal and show/focus bans, domain purity); `pnpm-workspace.yaml` (`koffi`, `uiohook-napi` builds denied); root `package.json`, `tsconfig*.json`, `knip.json`, `vitest.config.ts`, `test/contracts-isolation.test.ts`; spine AD-34 (three settled rows).
-- **Review:** 48 findings — patched 12 entries (10 medium-graded, 2 low-only), deferred 3 (stuck Ctrl flag, unverified medium; GM entry for the exe name, low; poll granularity, unverified medium), rejected the rest with reasons in the triage log (5 false).
+- **Review:** 48 findings in the first pass and 1 in the follow-up — patched 13 entries (11 medium-graded, 2 low-only), deferred 3, each also in `docs/stories/deferred-work.md` (stuck Ctrl flag, unverified medium; GM entry for the exe name, low; poll granularity, unverified medium), rejected the rest with reasons in the triage log (5 false).
 - **Follow-up review recommended:** true. More than two medium entries were patched; the specific unverified risk is the patched Electron adapter paths (load-gated show, display clamp, serialized taps under real hook timing), which no unit test can load and only the owner's live run exercises.
-- **Verification:** `pnpm check` 8/8 pass after the patches (118.8 s); advisor tests 44 pass; clean-clone `pnpm install --frozen-lockfile` exit 0 with no Electron binary; `pnpm advisor:setup && pnpm advisor:dev` starts 12 hidden Badge windows without taking focus.
+- **Verification:** `pnpm check` 8/8 pass after all patches; advisor tests 45 pass; clean-clone `pnpm install --frozen-lockfile` exit 0 with no Electron binary; on the final build, `electron dist/main.cjs` for 10 s printed only its start line (12 Badge windows, log in `%APPDATA%\poe-advisor`) and left no process, and the paint probe painted a *no item* Badge 69 ms after its first `showInactive()` without focus.
 - **Residual risks:** the owner's live twelve-tap gate (copy keystroke, exe-name match, Badge over the game, copy-latency p95 at or under 150 ms) and the AD-41 owner review of `copy-key.ts`, `keyboard-hook-uiohook.ts` and `tap-handler.ts` are open; the rune/enchant capture is the owner's; the spine's *Install isolation* paragraph and the epic's "no `allowBuilds` entry" wording need the spine owner's update for the `false` entries.

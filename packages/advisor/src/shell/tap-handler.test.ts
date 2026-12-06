@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { createBadgePool } from './badge-pool.ts';
 import { CLIPBOARD_TIMEOUT_MS } from './clipboard-wait.ts';
@@ -195,5 +195,24 @@ describe('the copy and its clipboard change', () => {
       [1000, 1030, 'empty'],
       [1000, 1060, 'empty'],
     ]);
+  });
+
+  it("sends tap 2's copy without waiting for tap 1's paint or log line", async () => {
+    const { copyKey, clipboard, display, handle, feed } = rig({
+      writes: [
+        { at: 1030, text: ITEM_TEXT },
+        { at: 1060, text: `${ITEM_TEXT}
+second` },
+      ],
+    });
+    display.paints = false;
+    await feed(CTRL_DOWN);
+    void handle(A_DOWN);
+    void handle(A_UP);
+    void handle(A_DOWN);
+    await vi.waitFor(() => {
+      expect(clipboard.reads).toBe(2);
+    });
+    expect(copyKey.sends()).toBe(2);
   });
 });
