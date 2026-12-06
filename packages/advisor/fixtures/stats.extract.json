@@ -1,0 +1,97 @@
+{
+  "result": [
+    {
+      "id": "explicit",
+      "label": "Explicit",
+      "entries": [
+        {
+          "id": "explicit.stat_3299347043",
+          "text": "# to maximum Life",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_3325883026",
+          "text": "# Life Regeneration per second",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_3981240776",
+          "text": "# to Spirit",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_3336890334",
+          "text": "Adds # to # Lightning Damage",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_2451402625",
+          "text": "#% increased Armour and Evasion",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_821021828",
+          "text": "Grants # Life per Enemy Hit",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_2023107756",
+          "text": "Recover #% of maximum Life on Kill",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_986397080",
+          "text": "#% reduced Ignite Duration on you",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_3301100256",
+          "text": "#% increased Poison Duration on you",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_4163415912",
+          "text": "+# to Spirit per Socket filled",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_1967051901",
+          "text": "Loads an additional bolt",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_2704225257",
+          "text": "# to Spirit",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_2134207902",
+          "text": "+100% of Armour also applies to Lightning Damage",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_895564377",
+          "text": "Increases and Reductions to\n Cold and Fire Damage in Radius are transformed to apply to Lightning Damage",
+          "type": "explicit"
+        }
+      ]
+    },
+    {
+      "id": "implicit",
+      "label": "Implicit",
+      "entries": [
+        {
+          "id": "implicit.stat_3299347043",
+          "text": "# to maximum Life",
+          "type": "implicit"
+        },
+        {
+          "id": "implicit.stat_1967051901",
+          "text": "Loads an additional bolt",
+          "type": "implicit"
+        }
+      ]
+    }
+  ],
+  "schemaVersion": "1.0.0"
+}
