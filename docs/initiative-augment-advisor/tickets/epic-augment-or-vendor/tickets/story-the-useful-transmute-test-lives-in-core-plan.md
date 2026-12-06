@@ -1,0 +1,108 @@
+---
+title: 'The useful-transmute test lives in core'
+type: feature
+ticket: '1'
+created: '2026-12-06'
+status: in-progress
+baseline_revision: '75ff6bf6a7ec64e8bb21a6f9d51145f59afd75a3'
+route: full
+route_source: auto
+risk: medium
+review: ''
+review_source: ''
+lenses_ran: []
+review_loop_iteration: 0
+followup_review_recommended: false
+context:
+  - docs/initiative-augment-advisor/arch-spine-2026-12-06/arch-spine-augment-advisor.md
+  - docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md
+  - docs/prds/prd-poe-crafting-base-price-checker-2026-09-12/prd.md
+  - docs/domain/game-mechanics.md
+  - packages/core/src/probability.ts
+  - packages/core/src/probability/test-support.ts
+  - packages/core/src/probability/wand-test-support.ts
+warnings: []
+deferred: []
+---
+
+<intent-contract>
+
+## Intent
+
+**Traces:** E03-REQ-01, INV-11, INV-13, OKR-3
+
+**Problem:** The augment rule of the Advisor (AD-39) needs a pure `core` test that says whether one first modifier already on a magic item is a useful transmute (FR-26). `core` has only `combinationSplit`'s `useful` list, which floors both slots and scopes both to the Crafting Item Level.
+
+**Approach:** Add one new `core` module beside `probability.ts` that composes `eligible`, `secondDraw` and `isContaining` over the caller's counting Combinations, and export it from `index.ts`. Change no existing function or test.
+
+## Boundaries & Constraints
+
+**Always:** INV-11: the Matched Tier is whole-tier contained in its slot's reference, and one tier of the other slot completes the **same** Combination: eligible at the item's own item level and the recipe's floor, not excluded by the Matched Tier (GM-15, GM-16), contained in the other reference. INV-13: the counting set is the caller's, built with the story 2.3 `counts` predicate under FR-38's cap. The floor applies to the augment's slot only (GM-5 to GM-8).
+
+**Never:** change `eligible`, `secondDraw`, `isContaining`, `combinationSplit`, `rank`, Craft Cost or any existing test; use `combinationSplit(...).useful`; add a recipe-reach check at the Crafting Item Level; read prices or call `counts` inside the test; add a jewel floor-0 branch (Design Notes); parse Item Text or find the Matched Tier (story 3.2); touch `packages/advisor` (story 2.1 and 3.2).
+
+## I/O & Edge-Case Matrix
+
+| ID | Scenario | Input / State | Expected Output / Behavior | Error Handling |
+|----|----------|--------------|---------------------------|----------------|
+| E03-REQ-01 | GM-42 same tier number | Wand pools plus a prefix T4 % spell damage tier (65–74) and a T4 spell damage and mana hybrid; one counting Combination on spell damage 65–74 | yes for the single-line T4; no for the hybrid T4 | No error expected |
+| E03-REQ-01 | Floor skips the first modifier | Matched Tier `itemLevelMin` below the perfect floor 70 (its modifier has a higher tier); other slot reachable | yes | No error expected |
+| E03-REQ-01 | GM-8 on the augment | Other slot's only containing tier below the floor; a variant with a higher tier of the same modifier | yes when it is its modifier's top tier at the item's level, no when a higher tier exists; equals membership in `eligible` | No error expected |
+| E03-REQ-01 | Item's own level | Other slot's only containing tier above the item's level (still within the Crafting Item Level) | no | No error expected |
+| E03-REQ-01 | Exclusion | Other slot's containing tier shares the Matched Tier's `modGroup`, or its `blockedByTags` meet the Matched Tier's `addsTags` | no | No error expected |
+| E03-REQ-01 | Same Combination | Matched Tier contained in A only; the augment can complete only B | no | No error expected |
+| INV-13 | Counting set from `counts` | Combinations above and below the threshold, and one with `itemLevelMin` over the cap; list built with `counts(..., { craftingItemLevel })` | yes only through the counting one | No error expected |
+| E03-REQ-01 | Jewel | Matched Tier `MaximumLifeOnKillPercent` T1 1–2 (level 75) on a literal Sapphire-like pool | yes with a counting suffix-first Combination and a reachable prefix; no at item level 74 for the augment, and no when the only Combination needs `ManaGainedOnKillPercentage` | No error expected |
+| E03-REQ-01 | Agreement with the split | Tiers at or above the floor, item level equal to the Crafting Item Level | the test equals membership in `combinationSplit(...).useful` for each contained tier | No error expected |
+| E03-REQ-01 | Empty counting set | no Combinations | no | No error expected |
+
+</intent-contract>
+
+## Code Map
+
+- `packages/core/src/probability.ts` -- read only. Reuse `eligible(pool, itemLevel, modifierLevelMin)` (scope then GM-8 floor), `secondDraw(first, entries)` (GM-15, GM-16) and `isContaining(reference, entry, pool)` (whole-tier, unscoped `pool` for own intervals; default `summed`). Types `Slot`, `CombinationInput`.
+- `packages/core/src/counts/counts.ts` -- read only. `counts(entry, published, options)`; tests use it to build the counting list.
+- `packages/core/src/index.ts` -- add one export block for the new function and its input type, under the probability term block.
+- `packages/core/src/probability/test-support.ts`, `wand-test-support.ts` -- read only; reuse `tier`, `line`, `pools`, `band`, `wandPools`, `entryOn`, stat constants. Build any new tiers inside the new test file.
+- `packages/core/src/craft-cost.ts` -- `isJewelCategory` only changes Craft Cost; `rank-crafted-row.ts:131` passes `recipe.modifierLevelMin` for every class, jewels included.
+
+## Tasks & Acceptance
+
+**Execution:**
+- [ ] `packages/core/src/useful-transmute.ts` -- add `isUsefulTransmute(input): boolean` with `UsefulTransmuteInput { pools: WeightsClassPools; matched: ModifierWeight; slot: Slot; itemLevel: number; recipe: Pick<CraftRecipe, 'modifierLevelMin'>; counting: readonly CombinationInput[] }` -- the AD-39 test, one JSDoc line citing AD-39 and FR-26.
+- [ ] `packages/core/src/index.ts` -- export `isUsefulTransmute` and `UsefulTransmuteInput` -- Contract index, `core/index.ts`.
+- [ ] `packages/core/src/useful-transmute.test.ts` -- one test per I/O matrix row, literal pools only, the counting list through `counts` -- E03-REQ-01 verification table.
+
+**Acceptance Criteria:**
+- E03-REQ-01: WHEN a caller imports `@poe/core`, the package shall export `isUsefulTransmute` taking pools, a Matched Tier and its slot, the item level, a recipe and the counting Combinations.
+- E03-REQ-01: WHEN `pnpm check` runs, the existing `probability/`, `rank/`, `counts/` and `pick-up/` suites shall pass with no edited test file.
+
+## Implementation Notes
+
+## Plan Change Log
+
+## Review Triage Log
+
+## Design Notes
+
+The other slot is `slot === 'prefix' ? 'suffix' : 'prefix'`. Compute the augment candidates once, then test each Combination:
+
+```ts
+const augments = secondDraw(matched, eligible(pools[other], itemLevel, recipe.modifierLevelMin));
+return counting.some((c) => isContaining(c[slot], matched, pools[slot]) && augments.some((e) => isContaining(c[other], e, pools[other])));
+```
+
+The Matched Tier is not passed through `eligible` and its level is not checked: it is on the item already, from any source (AD-39). The Crafting Item Level enters only through the caller's counting list.
+
+Jewels: the story asks for the recipe "the way `core` already applies it to jewels". `core` applies the recipe's floor to jewel probabilities like any class and zeroes only the Craft Cost (`rank-crafted-row.ts:131`, `craft-cost.ts:42`). So the test has no jewel branch. Every jewel tier in `data/weights.json` is level 75, above both floors, so the GM-9 reading (basic augment, no floor) gives the same answers on today's data. Reported in the PR for the owner.
+
+No memo here: story 3.2 owns the memo (E03-REQ-05).
+
+## Verification
+
+**Commands:**
+- `pnpm --filter @poe/core exec vitest run src/useful-transmute.test.ts` -- expected: all pass.
+- `pnpm check` -- expected: pass.
+- `git diff --stat 75ff6bf6a7ec64e8bb21a6f9d51145f59afd75a3 -- '*.test.ts' ':!packages/core/src/useful-transmute.test.ts'` -- expected: empty.
+
+**Agent browser checks:** not required. The page cannot change: no file under `packages/web/` imports the new module (`grep -rn "isUsefulTransmute\|useful-transmute" packages/web` is empty), and no existing `core` function changes, so `rank` and `pickUpPurposes` return what they returned.
