@@ -182,12 +182,15 @@ OKR-2 check: the decision part of the tap is an in-process function call over me
 - **Rule:**
   - **Hook.** The shell listens to Ctrl+A with a **passive** global keyboard hook (`uiohook-napi`). The hook does not consume the key. The shell does not use `globalShortcut` or `RegisterHotKey`, because both consume Ctrl+A system-wide.
   - **Foreground gate.** A Ctrl+A acts only when the foreground window belongs to the game's process. In any other case the shell does nothing, and the key reaches its app unchanged. The shell reads the foreground window and its process (Win32 through `koffi`) at the moment of the key-down.
+  - **The game's process.** The shell reads the foreground window owner's process id (`GetWindowThreadProcessId`) and finds that id's image name in a Toolhelp process snapshot (`CreateToolhelp32Snapshot`, `Process32FirstW`, `Process32NextW`). It never calls `OpenProcess` (AD-41). The game is an image name that matches `^pathofexile[\w-]*\.exe$`, case-insensitive. Only the owner's skeleton gate confirms that the game's image name matches.
   - **Edge.** A tap is the key-down of A while Ctrl is down. The shell ignores every further key-down of A until it sees the key-up of A. A held key is one tap (INV-3).
   - **Copy.** For each tap the shell sends the game's copy keystroke (GM-41) **exactly once**, as synthetic input. It never retries, never sends it on a timer, and sends no other input (INV-1, INV-2, AD-41).
+  - **The keystroke as input.** The player still holds Ctrl from Ctrl+A, so the shell sends Alt down, C down and up, then Alt up, and the game sees Ctrl+Alt+C. The shell sends no Ctrl event: a synthetic Ctrl up would release the held Ctrl, and the next A of a held-Ctrl sweep would not be a tap. Only the owner's skeleton gate confirms that the game copies on this input.
   - **Clipboard.** Before it sends the copy, the shell reads the Windows clipboard sequence number. After the copy it polls the sequence number. It reads the clipboard text only when the number has changed. If the number has not changed within the **clipboard timeout**, the tap ends in a No-Verdict, cause *no item text* (AD-40). A copy with no item under the cursor ends this way (GM-48). The shell never writes the clipboard.
   - **Budget.** The clipboard timeout is 150 ms `[ASSUMPTION: A-1]`, so a failed tap still shows its No-Verdict inside INV-7's 0.2 s. Parse, decide and show take the rest.
   - **Where it runs.** The whole path from the hook event to the Badge show call runs in the main process, with no `await` on the network or on a file other than AD-37's settings check.
   - **First gate of E02.** A timed walking skeleton (hook, copy, clipboard, an empty Badge) runs against the live game before any Verdict code. It records the game's copy latency into AD-42's log. If its p95 alone exceeds 150 ms, the budget split comes back to this spine.
+  - **Dev run.** On the owner's PC, `pnpm advisor:setup` runs once and fetches the Electron binary. `pnpm advisor:dev` then bundles and starts the Advisor. Only the owner's skeleton gate confirms this run.
 - **Why:** a passive hook gives both edges (key-down and key-up), which INV-3 needs and a registered hotkey does not give. The sequence number tells a new copy from an old one even when the same item is copied twice.
 
 ### AD-35 — The Badge is a pool of small pre-created windows that never take focus and never take a click
@@ -477,8 +480,6 @@ The owner accepted these on 2026-12-06. The price checker's documents own the te
 | Deferred | Owner | Revisit when |
 | --- | --- | --- |
 | The packager (electron-builder or another) and the exact build script | E02 | E02's first build |
-| How the Advisor identifies the game's process (image name list, window class) | E02 | the skeleton gate (AD-34) |
-| The exact copy keystroke as synthetic input while the player still holds Ctrl from Ctrl+A | E02 | the skeleton gate |
 | A tray icon or status window (data age, quit, log location) | E02, provisional (OQ-35) | a UX pass writes `EXPERIENCE.md` for the Advisor |
 | Restoring the player's previous clipboard after a tap | UX | a player complaint |
 | The exact unidentified line in the Item Text (GM-54, A-7) | E02 | the first unidentified capture |

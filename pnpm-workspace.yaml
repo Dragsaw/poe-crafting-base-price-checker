@@ -1,10 +1,13 @@
 packages:
   - 'packages/*'
 
-# pnpm >= 10 blocks dependency lifecycle scripts unless the dependency is named
-# here. Nothing in `packages/*` has one; msw's postinstall only prints a notice.
+# pnpm 12 fails the install on a dependency lifecycle script not named here. msw's
+# postinstall only prints a notice; koffi and uiohook-napi load prebuilt binaries, so
+# theirs stay off (AD-32). `pnpm advisor:setup` fetches the Electron binary.
 allowBuilds:
+  koffi: false
   msw: true
+  uiohook-napi: false
 
 # pnpm 12 gates freshly published versions behind a minimum release age. The
 # spine pins these exactly, so the gate is waived per package rather than off.

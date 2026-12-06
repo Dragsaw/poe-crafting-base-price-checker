@@ -6,19 +6,25 @@
         "tools/**/*.{ts,mjs}",
         ".claude/skills/tracked-json/scripts/*.ts",
         "test/**/*.ts",
-        "depcruise.rules.mjs"
+        "depcruise.rules.mjs",
+        "!tools/boundary-check/fixture/**"
       ],
       "ignoreDependencies": ["eslint_d"],
       "project": [
         "tools/**/*.{ts,mjs}",
         ".claude/skills/tracked-json/scripts/*.ts",
         "test/**/*.ts",
-        "*.{ts,mjs}"
+        "*.{ts,mjs}",
+        "!tools/boundary-check/fixture/**"
       ]
     },
     "packages/contracts": {},
     "packages/core": {},
     "packages/sync": {},
+    "packages/advisor": {
+      "entry": ["src/shell/preload.ts", "vite.*.config.ts"],
+      "project": ["src/**/*.ts", "scripts/**/*.ts", "*.ts"]
+    },
     "packages/web": {
       "ignoreDependencies": ["@fontsource-variable/inter"]
     }

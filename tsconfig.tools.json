@@ -28,6 +28,7 @@
     "vitest.config.ts",
     "packages/*/vitest.config.ts",
     "packages/web/vite.config.ts",
+    "packages/advisor/vite.*.config.ts",
     "packages/web/vite.config.test.ts"
   ],
   "exclude": ["tools/boundary-check/fixture"]

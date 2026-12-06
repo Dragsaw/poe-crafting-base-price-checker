@@ -3,16 +3,16 @@ title: 'A tap copies the hovered item once and shows an empty Badge in time'
 type: feature
 ticket: 1
 created: '2026-12-06'
-status: in-progress
+status: built
 baseline_revision: 'c92692336558d37b2d13204e9f804224dcab9873'
 route: full
 route_source: auto
 risk: high
-review: ''
-review_source: ''
-lenses_ran: []
+review: thorough
+review_source: auto
+lenses_ran: [blind-hunter, edge-case-hunter, verification-gap, intent-alignment, deferred-ledger-audit, must-discharge-audit, ocr-delegate]
 review_loop_iteration: 0
-followup_review_recommended: false
+followup_review_recommended: true
 context:
   - docs/initiative-augment-advisor/tickets/epic-sell-or-vendor/tickets/story-a-tap-copies-the-hovered-item-once-and-shows-an-empty-badge-in-time.md
   - docs/initiative-augment-advisor/arch-spine-2026-12-06/arch-spine-augment-advisor.md
@@ -23,7 +23,28 @@ context:
   - depcruise.rules.mjs
   - pnpm-workspace.yaml
 warnings: [oversized]
-deferred: []
+deferred:
+  - summary: >-
+      The Ctrl+A edge detector can keep Ctrl down after a lost key-up, so a plain A in game would send a copy (INV-3).
+    evidence: |-
+      tap-edge.ts tracks Ctrl from hook events only; a key-up on the secure desktop (Win+L, UAC) never reaches the hook. Unverified: settled by the owner holding Ctrl, pressing Win+L, unlocking, then pressing A alone in game; a Badge means the flag stuck. A fix would cross-check the physical key state (GetAsyncKeyState) through a new port.
+    location: >-
+      packages/advisor/src/shell/tap-edge.ts
+    severity: medium (unverified)
+  - summary: >-
+      The game's process image name is a game fact that belongs in game-mechanics.md once the owner gate confirms it.
+    evidence: |-
+      AD-34 and game-window.ts use the pattern ^pathofexile[\w-]*\.exe$, unconfirmed against the live game. After the gate, add a GM entry with the observed exe name and cite it from AD-34.
+    location: >-
+      docs/domain/game-mechanics.md
+    severity: low
+  - summary: >-
+      Copy latency is stamped at the poll that sees the change, and a 1 ms Windows timer may fire on ~15.6 ms steps.
+    evidence: |-
+      clock-performance.ts polls with setTimeout(1). Unverified: settled by the owner log; copy latencies clustered on ~15.6 ms steps mean a coarse timer. A passing gate stands, since the figures are upper bounds.
+    location: >-
+      packages/advisor/src/shell/clipboard-wait.ts
+    severity: medium (unverified)
 ---
 
 <intent-contract>
@@ -76,25 +97,25 @@ deferred: []
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `packages/advisor/package.json` -- name `@poe/advisor`, `private`, `type: module`; deps `koffi` 3.3.8, `uiohook-napi` 1.5.5; devDep `electron` 45.4.1 (pins: spine *Stack*); scripts `setup` (`node node_modules/electron/install.js`), `bundle` (both Vite builds), `dev` (bundle, then `electron dist/main.cjs`), `latency` (the log reader). Root `package.json` gets `advisor:setup`, `advisor:dev`, `advisor:latency` delegating with `pnpm --filter @poe/advisor run …`. Not in root `build`.
-- [ ] `packages/advisor/{tsconfig.json,vitest.config.ts}` + root registrations (`tsconfig.json` reference, `tsconfig.tools.json` include for the vite configs, `knip.json` workspace with the entries below) -- tsconfig like `sync` plus `lib: ["ES2025","DOM"]`.
-- [ ] `packages/advisor/vite.main.config.ts`, `vite.badge.config.ts` -- main build: entries `src/shell/main.ts`, `src/shell/preload.ts`, format `cjs`, Node target, external = `electron`, `uiohook-napi`, `koffi` and Node builtins only, so `@poe/*` is inlined (AD-33); badge build: root `src/badge`, `base: './'`, out `dist/badge`.
-- [ ] `src/shell/ports/*.ts` -- one interface per effect: `keyboard-hook`, `copy-key`, `clipboard` (`sequenceNumber()`, `readText()`), `foreground-window` (`imageName(): string | undefined`), `clock` (`now()`, `nextPoll(): Promise<void>`, `schedule(ms, fn)`), `badge-display`, `tap-log-store` (`append(line)`). Fakes in `src/shell/test-support/`.
-- [ ] `src/shell/tap-edge.ts` -- pure Ctrl+A edge detector over key events (tracks either Ctrl, `A` key-down latch until `A` key-up).
-- [ ] `src/shell/game-window.ts` -- `isGameImage(name)`: case-insensitive `^pathofexile[\w-]*\.exe$`.
-- [ ] `src/shell/clipboard-wait.ts` -- given the sequence number read before the copy, polls until it changes, reads text once per change, returns `{ text, changedAt }` or `undefined` at the 150 ms timeout (A-1, measured from copy-sent).
-- [ ] `src/shell/badge-pool.ts` -- pool of N=12 (A-2) slots over the display port: take free or oldest, `showInactive` at cursor, hide after 5 s, never `focus`/`show`.
-- [ ] `src/shell/tap-record.ts` -- the AD-42 line type and its JSON formatter.
-- [ ] `src/shell/tap-handler.ts` -- composes edge → gate → read seq → copy once → wait → Badge → log; catches every port error into *no item text*; never throws.
-- [ ] `src/domain/no-verdict-cause.ts` -- closed `NoVerdictCause` union, today `'no-item-text'` (AD-40); `src/domain/badge-content.ts` -- the content the renderer paints: `{ kind: 'empty' } | { kind: 'no-verdict', cause }`.
-- [ ] Adapters (no tests import them): `copy-key.ts` (the AD-41 input module: Alt down, C tap, Alt up; the player's Ctrl is left alone), `keyboard-hook-uiohook.ts`, `clipboard-win32.ts` (koffi `GetClipboardSequenceNumber`, Electron `clipboard.readText`), `foreground-win32.ts` (koffi `GetForegroundWindow`, `GetWindowThreadProcessId`, Toolhelp `CreateToolhelp32Snapshot`/`Process32FirstW`/`Process32NextW`, pid→name cache of one entry), `badge-display-electron.ts` (BrowserWindow pool: frameless, transparent, `focusable:false`, `skipTaskbar`, `setAlwaysOnTop(true,'screen-saver')`, `setIgnoreMouseEvents(true)`, `backgroundThrottling:false`, cursor from `screen.getCursorScreenPoint()`), `tap-log-file.ts` (append to `userData/taps.jsonl`, rotate to `taps.1.jsonl` above 5 MB), `preload.ts` (contextBridge: receive content, report painted), `main.ts` (composition root; single-instance lock).
-- [ ] `src/badge/{index.html,badge.ts,badge.css}` -- paints an empty box; a *no item text* Badge looks different (provisional word from `src/domain/badge-copy.ts`, the one copy module, OQ-35); after two `requestAnimationFrame`s reports painted; the shell stamps `badgeShown` on receipt.
-- [ ] `tools/advisor-latency/advisor-latency.ts` (or `packages/advisor/scripts/latency.ts`) + test -- reads the log, prints per-tap copy latency (`clipboardChange − copySent`), tap-to-badge (`badgeShown − t0`), counts of timeouts, and nearest-rank p95 of each.
-- [ ] `depcruise.rules.mjs` + boundary fixtures + `EXPECTED_VIOLATIONS` -- add: `advisor` in `no-contracts-to-sibling`; no `contracts|core|sync|web` → `advisor`; no `advisor` → `sync|web`; `advisor/src/domain` and `advisor/src/badge` → no Node builtin, no npm package (`domain` may reach `packages/` only; `badge` reaches only `advisor/src/domain`); only `advisor/src/shell` → `electron`|`koffi`|Node builtin; only `shell/copy-key.ts` and `shell/keyboard-hook-uiohook.ts` → `uiohook-napi`; only `shell/main.ts` → `shell/copy-key.ts`; nothing → screen/OCR packages (`screenshot-desktop`, `node-screenshots`, `tesseract.js`, `electron-overlay-window`). Test files exempt where the core rules exempt them.
-- [ ] `eslint.config.mjs` + `test/advisor-input-lint.test.ts` -- advisor block: `no-restricted-properties` on `keyTap`, `keyToggle`, `sendInputEvent` outside `shell/copy-key.ts`; `desktopCapturer`, `capturePage`, `globalShortcut` banned (import names and member access); clipboard writes (`writeText`, `writeHTML`, `writeRTF`, `writeImage`, `writeBookmark`, `writeBuffer`, `write`, `clear` on `clipboard`) banned; core purity globals block extended to `packages/advisor/src/domain/**`. Probes prove each fires and that `copy-key.ts` stays legal.
-- [ ] `packages/advisor/fixtures/` -- copies of the four spine captures, byte-identical.
-- [ ] Spine edit (`arch-spine-augment-advisor.md`) -- settle three *Explicitly deferred* rows into AD-34: the game's process is identified by the foreground window owner's image name (Toolhelp snapshot, no `OpenProcess`, pattern above); the copy keystroke is synthesized as Alt down, C, Alt up while the player holds Ctrl; the dev run is `pnpm advisor:setup` once, then `pnpm advisor:dev`. Remove those rows from the deferred table. Mark each as confirmed only by the owner gate.
-- [ ] Unit tests for every Matrix row, with fakes and fake timers.
+- [x] `packages/advisor/package.json` -- name `@poe/advisor`, `private`, `type: module`; deps `koffi` 3.3.8, `uiohook-napi` 1.5.5; devDep `electron` 45.4.1 (pins: spine *Stack*); scripts `setup` (`node node_modules/electron/install.js`), `bundle` (both Vite builds), `dev` (bundle, then `electron dist/main.cjs`), `latency` (the log reader). Root `package.json` gets `advisor:setup`, `advisor:dev`, `advisor:latency` delegating with `pnpm --filter @poe/advisor run …`. Not in root `build`.
+- [x] `packages/advisor/{tsconfig.json,vitest.config.ts}` + root registrations (`tsconfig.json` reference, `tsconfig.tools.json` include for the vite configs, `knip.json` workspace with the entries below) -- tsconfig like `sync` plus `lib: ["ES2025","DOM"]`.
+- [x] `packages/advisor/vite.main.config.ts`, `vite.badge.config.ts` -- main build: entries `src/shell/main.ts`, `src/shell/preload.ts`, format `cjs`, Node target, external = `electron`, `uiohook-napi`, `koffi` and Node builtins only, so `@poe/*` is inlined (AD-33); badge build: root `src/badge`, `base: './'`, out `dist/badge`.
+- [x] `src/shell/ports/*.ts` -- one interface per effect: `keyboard-hook`, `copy-key`, `clipboard` (`sequenceNumber()`, `readText()`), `foreground-window` (`imageName(): string | undefined`), `clock` (`now()`, `nextPoll(): Promise<void>`, `schedule(ms, fn)`), `badge-display`, `tap-log-store` (`append(line)`). Fakes in `src/shell/test-support/`.
+- [x] `src/shell/tap-edge.ts` -- pure Ctrl+A edge detector over key events (tracks either Ctrl, `A` key-down latch until `A` key-up).
+- [x] `src/shell/game-window.ts` -- `isGameImage(name)`: case-insensitive `^pathofexile[\w-]*\.exe$`.
+- [x] `src/shell/clipboard-wait.ts` -- given the sequence number read before the copy, polls until it changes, reads text once per change, returns `{ text, changedAt }` or `undefined` at the 150 ms timeout (A-1, measured from copy-sent).
+- [x] `src/shell/badge-pool.ts` -- pool of N=12 (A-2) slots over the display port: take free or oldest, `showInactive` at cursor, hide after 5 s, never `focus`/`show`.
+- [x] `src/shell/tap-record.ts` -- the AD-42 line type and its JSON formatter.
+- [x] `src/shell/tap-handler.ts` -- composes edge → gate → read seq → copy once → wait → Badge → log; catches every port error into *no item text*; never throws.
+- [x] `src/domain/no-verdict-cause.ts` -- closed `NoVerdictCause` union, today `'no-item-text'` (AD-40); `src/domain/badge-content.ts` -- the content the renderer paints: `{ kind: 'empty' } | { kind: 'no-verdict', cause }`.
+- [x] Adapters (no tests import them): `copy-key.ts` (the AD-41 input module: Alt down, C tap, Alt up; the player's Ctrl is left alone), `keyboard-hook-uiohook.ts`, `clipboard-win32.ts` (koffi `GetClipboardSequenceNumber`, Electron `clipboard.readText`), `foreground-win32.ts` (koffi `GetForegroundWindow`, `GetWindowThreadProcessId`, Toolhelp `CreateToolhelp32Snapshot`/`Process32FirstW`/`Process32NextW`, pid→name cache of one entry), `badge-display-electron.ts` (BrowserWindow pool: frameless, transparent, `focusable:false`, `skipTaskbar`, `setAlwaysOnTop(true,'screen-saver')`, `setIgnoreMouseEvents(true)`, `backgroundThrottling:false`, cursor from `screen.getCursorScreenPoint()`), `tap-log-file.ts` (append to `userData/taps.jsonl`, rotate to `taps.1.jsonl` above 5 MB), `preload.ts` (contextBridge: receive content, report painted), `main.ts` (composition root; single-instance lock).
+- [x] `src/badge/{index.html,badge.ts,badge.css}` -- paints an empty box; a *no item text* Badge looks different (provisional word from `src/domain/badge-copy.ts`, the one copy module, OQ-35); after two `requestAnimationFrame`s reports painted; the shell stamps `badgeShown` on receipt.
+- [x] `tools/advisor-latency/advisor-latency.ts` (or `packages/advisor/scripts/latency.ts`) + test -- reads the log, prints per-tap copy latency (`clipboardChange − copySent`), tap-to-badge (`badgeShown − t0`), counts of timeouts, and nearest-rank p95 of each.
+- [x] `depcruise.rules.mjs` + boundary fixtures + `EXPECTED_VIOLATIONS` -- add: `advisor` in `no-contracts-to-sibling`; no `contracts|core|sync|web` → `advisor`; no `advisor` → `sync|web`; `advisor/src/domain` and `advisor/src/badge` → no Node builtin, no npm package (`domain` may reach `packages/` only; `badge` reaches only `advisor/src/domain`); only `advisor/src/shell` → `electron`|`koffi`|Node builtin; only `shell/copy-key.ts` and `shell/keyboard-hook-uiohook.ts` → `uiohook-napi`; only `shell/main.ts` → `shell/copy-key.ts`; nothing → screen/OCR packages (`screenshot-desktop`, `node-screenshots`, `tesseract.js`, `electron-overlay-window`). Test files exempt where the core rules exempt them.
+- [x] `eslint.config.mjs` + `test/advisor-input-lint.test.ts` -- advisor block: `no-restricted-properties` on `keyTap`, `keyToggle`, `sendInputEvent` outside `shell/copy-key.ts`; `desktopCapturer`, `capturePage`, `globalShortcut` banned (import names and member access); clipboard writes (`writeText`, `writeHTML`, `writeRTF`, `writeImage`, `writeBookmark`, `writeBuffer`, `write`, `clear` on `clipboard`) banned; core purity globals block extended to `packages/advisor/src/domain/**`. Probes prove each fires and that `copy-key.ts` stays legal.
+- [x] `packages/advisor/fixtures/` -- copies of the four spine captures, byte-identical.
+- [x] Spine edit (`arch-spine-augment-advisor.md`) -- settle three *Explicitly deferred* rows into AD-34: the game's process is identified by the foreground window owner's image name (Toolhelp snapshot, no `OpenProcess`, pattern above); the copy keystroke is synthesized as Alt down, C, Alt up while the player holds Ctrl; the dev run is `pnpm advisor:setup` once, then `pnpm advisor:dev`. Remove those rows from the deferred table. Mark each as confirmed only by the owner gate.
+- [x] Unit tests for every Matrix row, with fakes and fake timers.
 
 **Acceptance Criteria:**
 - E02-REQ-03: WHEN `pnpm install --frozen-lockfile` runs in a clean clone, the install shall exit 0, run no install script of `koffi`, `uiohook-napi` or `electron`, and leave no Electron binary (`node_modules/electron/dist`, `path.txt`).
@@ -105,9 +126,73 @@ deferred: []
 
 ## Implementation Notes
 
+- Implemented as planned. Deviations: Electron 45's `clipboard.readText()` returns a Promise (`electron.d.ts:7476`), so `ClipboardPort.readText()` is async; `zod` added for the tap-record schema shared by the shell and the latency script; the preload is a third Vite build; the advisor tsconfig is `noEmit` (as `web`); the lint probe lives at `test/lint-probes/advisor-input-lint.test.ts` (the `test/` folder has a file cap); the latency script is `packages/advisor/scripts/latency.ts`; an extra depcruise rule `no-advisor-test-reaches-native` keeps tests away from native modules; `test/contracts-isolation.test.ts` and the root `knip.json` workspace were edited.
+- `uiohook-napi`'s second importer (`keyboard-hook-uiohook.ts`) is allowed by depcruise; `keyTap`/`keyToggle`/`sendInputEvent`, `desktopCapturer`, `globalShortcut` and clipboard writes are banned by ESLint, because depcruise sees modules, not named imports. This differs from the story's "depcruise fails" verification row.
+- `allowBuilds` names `koffi` and `uiohook-napi` as `false`: without an entry pnpm 12 fails the install with `ERR_PNPM_IGNORED_BUILDS` (measured). The epic's "no `allowBuilds` entry" wording and the spine's *Install isolation* paragraph ("the repo does not name them") need the spine owner's update. Electron 45.4.1 has no install script; it downloads its binary on first load, so `advisor:setup` runs its `install.js`.
+- Clean-clone `pnpm install --frozen-lockfile` exited 0 with no `electron/dist`, no `path.txt`; `pnpm advisor:setup && pnpm advisor:dev` started 12 Badge windows with no focus change; a paint probe showed a first show at about 80 ms.
+
 ## Plan Change Log
 
 ## Review Triage Log
+
+### 2026-12-06 — Review pass
+- verdicts: 48 findings — high 0, medium 20, low 20, false 5, maybe-false 3
+- findings:
+  - Blind Hunter
+    - `[medium]` `[patch]` overlapping taps credit one clipboard change to two taps — taps serialised in `createTapHandler`, overlap test added.
+    - `[medium]` `[patch]` an undefined image name is cached per pid and gates the game out — only a found name is cached.
+    - `[false]` `[reject]` `clipboard.readText()` does not match an async port — Electron 45 declares `readText(): Promise<string>` (`electron.d.ts:7476`); typecheck passes.
+    - `[medium]` `[patch]` a show before the Badge page loaded loses its message — send and `showInactive` wait for the window's load.
+    - `[low]` `[reject]` a reused window can flash its old content for a frame — transient and cosmetic; the fix adds a hide-time renderer round trip.
+    - `[medium]` `[patch]` the latency report counts a failed copy nowhere — separate copy-failure count added.
+    - `[low]` `[patch]` with 12 taps the nearest-rank p95 is the maximum, unstated — the report prints the sample size beside each p95.
+    - `[maybe-false]` `[defer]` the edge detector's Ctrl flag can stick after a lost key-up (secure desktop), so a plain A in game sends a copy (INV-3) — settled by an owner test: Ctrl down, Win+L, unlock, then A in game; if true, medium.
+    - `[medium]` `[patch]` Win32 input/process/clipboard-write entry points bindable through koffi from any shell file, input packages not banned — string-literal ban and `robotjs`/`@nut-tree` package ban added with probes.
+    - `[low]` `[reject]` the clipboard-write ESLint ban misses aliased imports — unlikely in practice; the Win32 literal ban covers the native path.
+    - `[medium]` `[patch]` `tap-log-file.ts` has no test — temp-dir test of newline, rotation and order added.
+    - `[low]` `[defer]` the game's image-name pattern is a game fact not in `game-mechanics.md` — it is unconfirmed until the owner gate; add a GM entry after the gate reports the exe name.
+    - `[false]` `[reject]` the deferred rows were removed before the gate confirms them — the AD-34 bullets that replace them state each is confirmed only by the owner's skeleton gate.
+    - `[low]` `[reject]` the plan file does not match the work — plan bookkeeping, finalised below; no code defect.
+    - `[low]` `[reject]` the fixtures have no drift check against the spine captures — AD-38 says the captures seed the fixtures; later edits are not a defect.
+    - `[low]` `[reject]` E02-REQ-03 has no automated check — CI's `pnpm install --frozen-lockfile` fails loudly on an unnamed build script; the clean-clone run is recorded above.
+    - `[low]` `[reject]` a foreground miss gives the owner nothing — accepted by the plan; the PR names the Task Manager check.
+    - `[medium]` `[patch]` the Badge is not clamped to the display, so inventory items near the right edge put it off-screen — clamped to the nearest display's work area.
+  - Edge Case Hunter
+    - `[medium]` `[patch]` show before page load — same entry as above.
+    - `[low]` `[reject]` a crashed Badge renderer is not re-armed — rare; re-arming adds lifecycle code.
+    - `[medium]` `[patch]` off-screen Badge — same entry as above.
+    - `[maybe-false]` `[defer]` stuck Ctrl or A flag after a missed key-up — same deferred entry as above.
+    - `[medium]` `[patch]` overlapping taps — same entry as above.
+    - `[medium]` `[patch]` failed lookup cached — same entry as above; pid reuse while the game runs rejected as negligible.
+    - `[low]` `[patch]` a failed rotation rename drops every later line — rotation wrapped in try/catch.
+    - `[low]` `[reject]` another app's non-item text inside the 150 ms window yields `empty` — needs a write inside 150 ms of a tap; story 2.2's parser gives it a cause.
+    - `[low]` `[patch]` `start()` failure leaves a headless app — `.catch` writes stderr and exits 1.
+    - `[low]` `[patch]` a relative log path to `advisor:latency` resolves against `packages/advisor` — resolved against `INIT_CWD`.
+  - Verification Gap
+    - `[medium]` `[patch]` no test proves the sequence number is read before `send()` — fake copy key writes the clipboard on send; immediate-copy test added.
+    - `[medium]` `[patch]` `tap-log-file.ts` untested — same entry as above.
+    - `[medium]` `[patch]` nothing bans `show()`/`focus()` on a Badge window (INV-8) — ESLint ban in `badge-display-electron.ts` with probes.
+    - `[medium]` `[patch]` overlapping taps — same entry as above.
+    - `[false]` `[reject]` Electron's install script may fail the install — `electron@45.4.1` has no `scripts`; the clean-clone install exited 0.
+  - Intent Alignment (descriptive; each divergence logged)
+    - `[low]` `[reject]` the live-game surface is exercised only by the owner — by design (`hitl: true`, E02-REQ-11); the PR carries the gate.
+    - `[medium]` `[patch]` `focus()`/`show()` not structurally banned — same entry as above.
+    - `[low]` `[reject]` depcruise vs ESLint for `desktopCapturer` and the second `uiohook-napi` importer — depcruise cannot see named imports; recorded in Implementation Notes and the PR.
+    - `[medium]` `[patch]` 13 taps through the handler / overlapping taps untested — overlap test added; pool reuse stays tested on the pool.
+    - `[false]` `[reject]` no clean-clone evidence — run and recorded in Implementation Notes.
+    - `[false]` `[reject]` E02-REQ-11 not exercised — owner step by the story's own terms; the reader's arithmetic is tested.
+    - `[low]` `[reject]` `t0` is handler entry, not the hook's native timestamp — the native `time` uses another clock; sub-millisecond dispatch lag.
+    - `[low]` `[reject]` `@poe/*` inlining is vacuous — nothing imports them yet; `ssr.noExternal: true` covers story 2.2 on.
+  - Deferred Ledger audit: no findings.
+  - Must-Discharge audit: no findings.
+  - OCR Delegate
+    - `[medium]` `[patch]` failed lookup cached — same entry as above.
+    - `[medium]` `[patch]` show before page load — same entry as above.
+    - `[medium]` `[patch]` overlapping taps — same entry as above.
+    - `[low]` `[patch]` `start()` failure — same entry as above.
+    - `[low]` `[patch]` rotation rename failure — same entry as above.
+    - `[low]` `[reject]` `hide()` on a destroyed window throws — windows are never closed.
+    - `[maybe-false]` `[defer]` `changedAt` is the poll time, and a Windows 1 ms timer may fire every ~15.6 ms, inflating copy latency — settled by the owner's log: copy latencies clustered on ~15.6 ms steps mean the timer is coarse; a passing gate stands regardless (figures are upper bounds).
 
 ## Design Notes
 
@@ -127,3 +212,14 @@ deferred: []
 - `pnpm advisor:setup && pnpm advisor:dev` for ~10 s, then stop -- expected: starts, no error output.
 
 **Manual checks (owner, after merge review):** the twelve-tap live gate in the PR body.
+
+## Auto Run Result
+
+Status: built
+
+- **Summary:** new `packages/advisor` Electron walking skeleton: passive `uiohook-napi` Ctrl+A hook with a key-down edge, a foreground gate on the game's image name (Toolhelp snapshot, no `OpenProcess`), one Alt+C copy while the player holds Ctrl, a clipboard sequence-number wait with the 150 ms timeout, a pool of 12 non-focusable Badge windows shown with `showInactive()` for 5 s, and one AD-42 JSON line per tap in `userData/taps.jsonl`; `pnpm advisor:setup`, `advisor:dev` and `advisor:latency` for the owner gate.
+- **Files:** `packages/advisor/**` (domain union and Badge copy, shell ports, pure tap modules, Win32/uiohook/Electron adapters, Badge renderer, Vite configs, latency script, fixtures); `depcruise.rules.mjs` and `tools/boundary-check/**` (advisor layer, native-module, copy-key and screen/input rules with fixtures); `eslint.config.mjs` and `test/lint-probes/advisor-input-lint.test.ts` (input, screen, hotkey, clipboard-write, Win32-literal and show/focus bans, domain purity); `pnpm-workspace.yaml` (`koffi`, `uiohook-napi` builds denied); root `package.json`, `tsconfig*.json`, `knip.json`, `vitest.config.ts`, `test/contracts-isolation.test.ts`; spine AD-34 (three settled rows).
+- **Review:** 48 findings — patched 12 entries (10 medium-graded, 2 low-only), deferred 3 (stuck Ctrl flag, unverified medium; GM entry for the exe name, low; poll granularity, unverified medium), rejected the rest with reasons in the triage log (5 false).
+- **Follow-up review recommended:** true. More than two medium entries were patched; the specific unverified risk is the patched Electron adapter paths (load-gated show, display clamp, serialized taps under real hook timing), which no unit test can load and only the owner's live run exercises.
+- **Verification:** `pnpm check` 8/8 pass after the patches (118.8 s); advisor tests 44 pass; clean-clone `pnpm install --frozen-lockfile` exit 0 with no Electron binary; `pnpm advisor:setup && pnpm advisor:dev` starts 12 hidden Badge windows without taking focus.
+- **Residual risks:** the owner's live twelve-tap gate (copy keystroke, exe-name match, Badge over the game, copy-latency p95 at or under 150 ms) and the AD-41 owner review of `copy-key.ts`, `keyboard-hook-uiohook.ts` and `tap-handler.ts` are open; the rune/enchant capture is the owner's; the spine's *Install isolation* paragraph and the epic's "no `allowBuilds` entry" wording need the spine owner's update for the `false` entries.
