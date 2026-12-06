@@ -1,0 +1,2018 @@
+{
+  "schemaVersion": "7.0.0",
+  "gamePatch": "0.5.5.4.2",
+  "producer": {
+    "id": "poe-mod-weights-producer",
+    "version": "7.0.0",
+    "generatedAt": "2026-10-24T11:00:21.012Z"
+  },
+  "bases": {
+    "armour.chest": {
+      "Body_Armours_dex_int": {
+        "prefix": {
+          "poolCoverage": "complete",
+          "entries": []
+        },
+        "suffix": {
+          "poolCoverage": "complete",
+          "entries": [
+            {
+              "sourceModifierId": "suffix\u0000ChaosResistance\u000030\u0000+#% to Chaos Resistance",
+              "modGroup": "ChaosResistance",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 30,
+              "tierLabel": "T5",
+              "weight": 250,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_2923486259",
+                  "ranges": [
+                    [
+                      8,
+                      11
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000ColdResistance\u000038\u0000+#% to Cold Resistance",
+              "modGroup": "ColdResistance",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 38,
+              "tierLabel": "T5",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_4220027924",
+                  "ranges": [
+                    [
+                      21,
+                      25
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000Dexterity\u000033\u0000+# to Dexterity",
+              "modGroup": "Dexterity",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 33,
+              "tierLabel": "T5",
+              "weight": 500,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3261801346",
+                  "ranges": [
+                    [
+                      17,
+                      20
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000EvasionAppliesToDeflection\u000016\u0000Gain Deflection Rating equal to #% of Evasion Rating",
+              "modGroup": "EvasionAppliesToDeflection",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 16,
+              "tierLabel": "T5",
+              "weight": 500,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3033371881",
+                  "ranges": [
+                    [
+                      12,
+                      14
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000FireResistance\u000036\u0000+#% to Fire Resistance",
+              "modGroup": "FireResistance",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 36,
+              "tierLabel": "T5",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3372524247",
+                  "ranges": [
+                    [
+                      21,
+                      25
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000Intelligence\u000033\u0000+# to Intelligence",
+              "modGroup": "Intelligence",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 33,
+              "tierLabel": "T5",
+              "weight": 500,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_328541901",
+                  "ranges": [
+                    [
+                      17,
+                      20
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000LifeRegeneration\u000047\u0000# Life Regeneration per second",
+              "modGroup": "LifeRegeneration",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 47,
+              "tierLabel": "T5",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3325883026",
+                  "ranges": [
+                    [
+                      13.1,
+                      18
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000LightningResistance\u000037\u0000+#% to Lightning Resistance",
+              "modGroup": "LightningResistance",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 37,
+              "tierLabel": "T5",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_1671376347",
+                  "ranges": [
+                    [
+                      21,
+                      25
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000LocalAttributeRequirements\u000024\u0000#% reduced Attribute Requirements",
+              "modGroup": "LocalAttributeRequirements",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 24,
+              "tierLabel": "T5",
+              "weight": 900,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3639275092",
+                  "ranges": [
+                    [
+                      -15,
+                      -15
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000ReducedAilmentDuration\u000021\u0000#% reduced Duration of Bleeding on You",
+              "modGroup": "ReducedAilmentDuration",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 21,
+              "tierLabel": "T5",
+              "weight": 500,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_1692879867",
+                  "ranges": [
+                    [
+                      -40,
+                      -36
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000ReducedAilmentDuration\u000021\u0000#% reduced Ignite Duration on you",
+              "modGroup": "ReducedAilmentDuration",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 21,
+              "tierLabel": "T5",
+              "weight": 500,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_986397080",
+                  "ranges": [
+                    [
+                      36,
+                      40
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000ReducedAilmentDuration\u000021\u0000#% reduced Poison Duration on you",
+              "modGroup": "ReducedAilmentDuration",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 21,
+              "tierLabel": "T5",
+              "weight": 500,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3301100256",
+                  "ranges": [
+                    [
+                      -40,
+                      -36
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000StunThreshold\u000036\u0000+# to Stun Threshold",
+              "modGroup": "StunThreshold",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 36,
+              "tierLabel": "T5",
+              "weight": 800,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_915769802",
+                  "ranges": [
+                    [
+                      98,
+                      124
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "Body_Armours_str_dex": {
+        "prefix": {
+          "poolCoverage": "complete",
+          "entries": [
+            {
+              "sourceModifierId": "prefix\u0000BaseLocalDefences\u000054\u0000+# to Armour\n+# to Evasion Rating",
+              "modGroup": "BaseLocalDefences",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 54,
+              "tierLabel": "T4",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3484657501",
+                  "ranges": [
+                    [
+                      86,
+                      102
+                    ]
+                  ]
+                },
+                {
+                  "statId": "explicit.stat_53045048",
+                  "ranges": [
+                    [
+                      79,
+                      94
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000BaseLocalDefencesAndDefencePercent\u000033\u0000+# to Armour\n+# to Evasion Rating\n#% increased Armour and Evasion",
+              "modGroup": "BaseLocalDefencesAndDefencePercent",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 33,
+              "tierLabel": "T4",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3484657501",
+                  "ranges": [
+                    [
+                      17,
+                      23
+                    ]
+                  ]
+                },
+                {
+                  "statId": "explicit.stat_53045048",
+                  "ranges": [
+                    [
+                      15,
+                      21
+                    ]
+                  ]
+                },
+                {
+                  "statId": "explicit.stat_2451402625",
+                  "ranges": [
+                    [
+                      21,
+                      26
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000BaseLocalDefencesAndLife\u000033\u0000#% increased Armour and Evasion\n+# to maximum Life",
+              "modGroup": "BaseLocalDefencesAndLife",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 33,
+              "tierLabel": "T4",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_2451402625",
+                  "ranges": [
+                    [
+                      21,
+                      26
+                    ]
+                  ]
+                },
+                {
+                  "statId": "explicit.stat_3299347043",
+                  "ranges": [
+                    [
+                      20,
+                      25
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000BaseSpirit\u000054\u0000+# to Spirit",
+              "modGroup": "BaseSpirit",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 54,
+              "tierLabel": "T4",
+              "weight": 400,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3981240776",
+                  "ranges": [
+                    [
+                      47,
+                      50
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000DefencesPercent\u000054\u0000#% increased Armour and Evasion",
+              "modGroup": "DefencesPercent",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 54,
+              "tierLabel": "T4",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_2451402625",
+                  "ranges": [
+                    [
+                      68,
+                      79
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000IncreasedLife\u000065\u0000+# to maximum Life",
+              "modGroup": "IncreasedLife",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 65,
+              "tierLabel": "T4",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3299347043",
+                  "ranges": [
+                    [
+                      150,
+                      174
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000Thorns\u000038\u0000# to # Physical Thorns damage",
+              "modGroup": "Thorns",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 38,
+              "tierLabel": "T4",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_2881298780",
+                  "ranges": [
+                    [
+                      24,
+                      35
+                    ],
+                    [
+                      36,
+                      53
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "suffix": {
+          "poolCoverage": "complete",
+          "entries": [
+            {
+              "sourceModifierId": "suffix\u0000ArmourAppliesToElementalDamage\u000048\u0000+#% of Armour also applies to Elemental Damage",
+              "modGroup": "ArmourAppliesToElementalDamage",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 48,
+              "tierLabel": "T3",
+              "weight": 500,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3362812763",
+                  "ranges": [
+                    [
+                      32,
+                      37
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000ChaosResistance\u000056\u0000+#% to Chaos Resistance",
+              "modGroup": "ChaosResistance",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 56,
+              "tierLabel": "T3",
+              "weight": 250,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_2923486259",
+                  "ranges": [
+                    [
+                      16,
+                      19
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000ColdResistance\u000060\u0000+#% to Cold Resistance",
+              "modGroup": "ColdResistance",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 60,
+              "tierLabel": "T3",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_4220027924",
+                  "ranges": [
+                    [
+                      31,
+                      35
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000Dexterity\u000055\u0000+# to Dexterity",
+              "modGroup": "Dexterity",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 55,
+              "tierLabel": "T3",
+              "weight": 500,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3261801346",
+                  "ranges": [
+                    [
+                      25,
+                      27
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000EvasionAppliesToDeflection\u000048\u0000Gain Deflection Rating equal to #% of Evasion Rating",
+              "modGroup": "EvasionAppliesToDeflection",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 48,
+              "tierLabel": "T3",
+              "weight": 500,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3033371881",
+                  "ranges": [
+                    [
+                      18,
+                      20
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000FireResistance\u000060\u0000+#% to Fire Resistance",
+              "modGroup": "FireResistance",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 60,
+              "tierLabel": "T3",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3372524247",
+                  "ranges": [
+                    [
+                      31,
+                      35
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000LifeRegeneration\u000068\u0000# Life Regeneration per second",
+              "modGroup": "LifeRegeneration",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 68,
+              "tierLabel": "T3",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3325883026",
+                  "ranges": [
+                    [
+                      23.1,
+                      29
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000LightningResistance\u000060\u0000+#% to Lightning Resistance",
+              "modGroup": "LightningResistance",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 60,
+              "tierLabel": "T3",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_1671376347",
+                  "ranges": [
+                    [
+                      31,
+                      35
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000LocalAttributeRequirements\u000040\u0000#% reduced Attribute Requirements",
+              "modGroup": "LocalAttributeRequirements",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 40,
+              "tierLabel": "T3",
+              "weight": 900,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3639275092",
+                  "ranges": [
+                    [
+                      -25,
+                      -25
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000ReducedAilmentDuration\u000050\u0000#% reduced Duration of Bleeding on You",
+              "modGroup": "ReducedAilmentDuration",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 50,
+              "tierLabel": "T3",
+              "weight": 500,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_1692879867",
+                  "ranges": [
+                    [
+                      -50,
+                      -46
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000ReducedAilmentDuration\u000050\u0000#% reduced Ignite Duration on you",
+              "modGroup": "ReducedAilmentDuration",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 50,
+              "tierLabel": "T3",
+              "weight": 500,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_986397080",
+                  "ranges": [
+                    [
+                      46,
+                      50
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000ReducedAilmentDuration\u000050\u0000#% reduced Poison Duration on you",
+              "modGroup": "ReducedAilmentDuration",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 50,
+              "tierLabel": "T3",
+              "weight": 500,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3301100256",
+                  "ranges": [
+                    [
+                      -50,
+                      -46
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000Strength\u000055\u0000+# to Strength",
+              "modGroup": "Strength",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 55,
+              "tierLabel": "T3",
+              "weight": 500,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_4080418644",
+                  "ranges": [
+                    [
+                      25,
+                      27
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000StunThreshold\u000054\u0000+# to Stun Threshold",
+              "modGroup": "StunThreshold",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 54,
+              "tierLabel": "T3",
+              "weight": 800,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_915769802",
+                  "ranges": [
+                    [
+                      164,
+                      206
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "jewel": {
+      "Sapphire": {
+        "prefix": {
+          "poolCoverage": "complete",
+          "entries": []
+        },
+        "suffix": {
+          "poolCoverage": "complete",
+          "entries": [
+            {
+              "sourceModifierId": "suffix\u0000AilmentChance\u00001\u0000#% increased chance to inflict Ailments",
+              "modGroup": "AilmentChance",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_1772247089",
+                  "ranges": [
+                    [
+                      5,
+                      15
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000AilmentThresholdfromEnergyShield\u00001\u0000Gain additional Ailment Threshold equal to #% of maximum Energy Shield",
+              "modGroup": "AilmentThresholdfromEnergyShield",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3398301358",
+                  "ranges": [
+                    [
+                      5,
+                      15
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000BaseCurseDuration\u00001\u0000#% increased Curse Duration",
+              "modGroup": "BaseCurseDuration",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3824372849",
+                  "ranges": [
+                    [
+                      15,
+                      25
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000CriticalStrikeChanceIncrease\u00001\u0000#% increased Critical Hit Chance",
+              "modGroup": "CriticalStrikeChanceIncrease",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_587431675",
+                  "ranges": [
+                    [
+                      5,
+                      15
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000CriticalStrikeMultiplier\u00001\u0000#% increased Critical Damage Bonus",
+              "modGroup": "CriticalStrikeMultiplier",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3556824919",
+                  "ranges": [
+                    [
+                      10,
+                      20
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000CurseDelay\u00001\u0000#% faster Curse Activation",
+              "modGroup": "CurseDelay",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_1104825894",
+                  "ranges": [
+                    [
+                      5,
+                      15
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000DamageRemovedFromManaBeforeLife\u00001\u0000#% of Damage is taken from Mana before Life",
+              "modGroup": "DamageRemovedFromManaBeforeLife",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_458438597",
+                  "ranges": [
+                    [
+                      2,
+                      4
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000DamageTakenGainedAsLife\u00001\u0000#% of Damage taken Recouped as Life",
+              "modGroup": "DamageTakenGainedAsLife",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_1444556985",
+                  "ranges": [
+                    [
+                      2,
+                      3
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000DamagingAilmentDuration\u00001\u0000#% increased Duration of Damaging Ailments on Enemies",
+              "modGroup": "DamagingAilmentDuration",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_1829102168",
+                  "ranges": [
+                    [
+                      5,
+                      10
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000DebuffTime\u00001\u0000Debuffs on you expire #% faster",
+              "modGroup": "DebuffTime",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_1238227257",
+                  "ranges": [
+                    [
+                      5,
+                      10
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000Energy\u00001\u0000Meta Skills gain #% increased Energy",
+              "modGroup": "Energy",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_4236566306",
+                  "ranges": [
+                    [
+                      4,
+                      8
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000FasterAilmentDamage\u00001\u0000Damaging Ailments deal damage #% faster",
+              "modGroup": "FasterAilmentDamage",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_538241406",
+                  "ranges": [
+                    [
+                      3,
+                      7
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000FormCritMultiplier\u00001\u0000#% increased Critical Spell Damage Bonus",
+              "modGroup": "FormCritMultiplier",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_274716455",
+                  "ranges": [
+                    [
+                      10,
+                      20
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000FreezeDamageIncrease\u00001\u0000#% increased Freeze Buildup",
+              "modGroup": "FreezeDamageIncrease",
+              "addsTags": [
+                "no_chaos_spell_mods",
+                "no_fire_spell_mods",
+                "no_lightning_spell_mods"
+              ],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_473429811",
+                  "ranges": [
+                    [
+                      10,
+                      20
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000FreezeThreshold\u00001\u0000#% increased Freeze Threshold",
+              "modGroup": "FreezeThreshold",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3780644166",
+                  "ranges": [
+                    [
+                      18,
+                      32
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000IgniteChanceIncrease\u00001\u0000#% increased Flammability Magnitude",
+              "modGroup": "IgniteChanceIncrease",
+              "addsTags": [
+                "no_chaos_spell_mods",
+                "no_cold_spell_mods",
+                "no_lightning_spell_mods"
+              ],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_2968503605",
+                  "ranges": [
+                    [
+                      10,
+                      20
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000IncreasedCastSpeed\u00001\u0000#% increased Cast Speed",
+              "modGroup": "IncreasedCastSpeed",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_2891184298",
+                  "ranges": [
+                    [
+                      2,
+                      4
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000IncreasedChillDuration\u00001\u0000#% increased Chill Duration on Enemies",
+              "modGroup": "IncreasedChillDuration",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3485067555",
+                  "ranges": [
+                    [
+                      15,
+                      25
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000ManaGainedOnKillPercentage\u00001\u0000Recover #% of maximum Mana on Kill",
+              "modGroup": "ManaGainedOnKillPercentage",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_1030153674",
+                  "ranges": [
+                    [
+                      1,
+                      2
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000ManaRegeneration\u00001\u0000#% increased Mana Regeneration Rate",
+              "modGroup": "ManaRegeneration",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_789117908",
+                  "ranges": [
+                    [
+                      5,
+                      15
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000MaximumColdResist\u00001\u0000+#% to Maximum Cold Resistance",
+              "modGroup": "MaximumColdResist",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3676141501",
+                  "ranges": [
+                    [
+                      1,
+                      1
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000MaximumLifeOnKillPercent\u00001\u0000Recover #% of maximum Life on Kill",
+              "modGroup": "MaximumLifeOnKillPercent",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_2023107756",
+                  "ranges": [
+                    [
+                      1,
+                      2
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000MinionAttackSpeedAndCastSpeed\u00001\u0000Minions have #% increased Attack and Cast Speed",
+              "modGroup": "MinionAttackSpeedAndCastSpeed",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3091578504",
+                  "ranges": [
+                    [
+                      2,
+                      4
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000MinionChaosResistance\u00001\u0000Minions have +#% to Chaos Resistance",
+              "modGroup": "MinionChaosResistance",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3837707023",
+                  "ranges": [
+                    [
+                      7,
+                      13
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000MinionCriticalStrikeChance\u00001\u0000Minions have #% increased Critical Hit Chance",
+              "modGroup": "MinionCriticalStrikeChance",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_491450213",
+                  "ranges": [
+                    [
+                      10,
+                      20
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000MinionCriticalStrikeMultiplier\u00001\u0000Minions have #% increased Critical Damage Bonus",
+              "modGroup": "MinionCriticalStrikeMultiplier",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_1854213750",
+                  "ranges": [
+                    [
+                      15,
+                      25
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000MinionElementalResistances\u00001\u0000Minions have +#% to all Elemental Resistances",
+              "modGroup": "MinionElementalResistances",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_1423639565",
+                  "ranges": [
+                    [
+                      5,
+                      10
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000OfferingDuration\u00001\u0000Offering Skills have #% increased Duration",
+              "modGroup": "OfferingDuration",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_2957407601",
+                  "ranges": [
+                    [
+                      15,
+                      25
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000QuarterstaffFreezeBuildup\u00001\u0000#% increased Freeze Buildup with Quarterstaves",
+              "modGroup": "QuarterstaffFreezeBuildup",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_1697447343",
+                  "ranges": [
+                    [
+                      10,
+                      20
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000ShockChanceIncrease\u00001\u0000#% increased chance to Shock",
+              "modGroup": "ShockChanceIncrease",
+              "addsTags": [
+                "no_chaos_spell_mods",
+                "no_cold_spell_mods",
+                "no_fire_spell_mods"
+              ],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_293638271",
+                  "ranges": [
+                    [
+                      10,
+                      20
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000ShockDuration\u00001\u0000#% increased Shock Duration",
+              "modGroup": "ShockDuration",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3668351662",
+                  "ranges": [
+                    [
+                      15,
+                      25
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000SkillEffectDuration\u00001\u0000#% increased Skill Effect Duration",
+              "modGroup": "SkillEffectDuration",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3377888098",
+                  "ranges": [
+                    [
+                      5,
+                      10
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000SpecificWeaponSpeed\u00001\u0000#% increased Skill Speed while Shapeshifted",
+              "modGroup": "SpecificWeaponSpeed",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_918325986",
+                  "ranges": [
+                    [
+                      2,
+                      4
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000SpellCriticalStrikeChanceIncrease\u00001\u0000#% increased Critical Hit Chance for Spells",
+              "modGroup": "SpellCriticalStrikeChanceIncrease",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_737908626",
+                  "ranges": [
+                    [
+                      5,
+                      15
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000StunThresholdfromEnergyShield\u00001\u0000Gain additional Stun Threshold equal to #% of maximum Energy Shield",
+              "modGroup": "StunThresholdfromEnergyShield",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_416040624",
+                  "ranges": [
+                    [
+                      5,
+                      15
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "weapon.crossbow": {
+      "Crossbows": {
+        "prefix": {
+          "poolCoverage": "complete",
+          "entries": [
+            {
+              "sourceModifierId": "prefix\u0000ColdDamage\u000016\u0000Adds # to # Cold Damage",
+              "modGroup": "ColdDamage",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 16,
+              "tierLabel": "T8",
+              "weight": 800,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_1037193709",
+                  "ranges": [
+                    [
+                      10,
+                      14
+                    ],
+                    [
+                      15,
+                      23
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000FireDamage\u000016\u0000Adds # to # Fire Damage",
+              "modGroup": "FireDamage",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 16,
+              "tierLabel": "T8",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_709508406",
+                  "ranges": [
+                    [
+                      11,
+                      17
+                    ],
+                    [
+                      19,
+                      28
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000IncreasedAccuracy\u000018\u0000+# to Accuracy Rating",
+              "modGroup": "IncreasedAccuracy",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 18,
+              "tierLabel": "T8",
+              "weight": 800,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_691932474",
+                  "ranges": [
+                    [
+                      61,
+                      84
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000LightningDamage\u000016\u0000Adds # to # Lightning Damage",
+              "modGroup": "LightningDamage",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 16,
+              "tierLabel": "T8",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3336890334",
+                  "ranges": [
+                    [
+                      1,
+                      3
+                    ],
+                    [
+                      31,
+                      43
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000LocalIncreasedPhysicalDamagePercentAndAccuracyRating\u00008\u0000#% increased Physical Damage\n+# to Accuracy Rating",
+              "modGroup": "LocalIncreasedPhysicalDamagePercentAndAccuracyRating",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 8,
+              "tierLabel": "T8",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_1509134228",
+                  "ranges": [
+                    [
+                      15,
+                      19
+                    ]
+                  ]
+                },
+                {
+                  "statId": "explicit.stat_691932474",
+                  "ranges": [
+                    [
+                      16,
+                      20
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000LocalPhysicalDamagePercent\u00001\u0000#% increased Physical Damage",
+              "modGroup": "LocalPhysicalDamagePercent",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 1,
+              "tierLabel": "T8",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_1509134228",
+                  "ranges": [
+                    [
+                      40,
+                      49
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000PhysicalDamage\u00008\u0000Adds # to # Physical Damage",
+              "modGroup": "PhysicalDamage",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 8,
+              "tierLabel": "T8",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_1940865751",
+                  "ranges": [
+                    [
+                      5,
+                      8
+                    ],
+                    [
+                      10,
+                      15
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "suffix": {
+          "poolCoverage": "complete",
+          "entries": [
+            {
+              "sourceModifierId": "suffix\u0000CriticalStrikeChanceIncrease\u000044\u0000+#% to Critical Hit Chance",
+              "modGroup": "CriticalStrikeChanceIncrease",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 44,
+              "tierLabel": "T3",
+              "weight": 500,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_518292764",
+                  "ranges": [
+                    [
+                      3.11,
+                      3.8
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000CriticalStrikeMultiplier\u000044\u0000+#% to Critical Damage Bonus",
+              "modGroup": "CriticalStrikeMultiplier",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 44,
+              "tierLabel": "T3",
+              "weight": 500,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_2694482655",
+                  "ranges": [
+                    [
+                      17,
+                      19
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000Dexterity\u000055\u0000+# to Dexterity",
+              "modGroup": "Dexterity",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 55,
+              "tierLabel": "T3",
+              "weight": 500,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3261801346",
+                  "ranges": [
+                    [
+                      25,
+                      27
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000IncreaseSocketedGemLevel\u000036\u0000+# to Level of all Projectile Skills",
+              "modGroup": "IncreaseSocketedGemLevel",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 36,
+              "tierLabel": "T3",
+              "weight": 500,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_1202301673",
+                  "ranges": [
+                    [
+                      3,
+                      3
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000IncreasedAttackSpeed\u000022\u0000#% increased Attack Speed",
+              "modGroup": "IncreasedAttackSpeed",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 22,
+              "tierLabel": "T3",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_210067635",
+                  "ranges": [
+                    [
+                      11,
+                      13
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000LifeGainPerTarget\u000020\u0000Grants # Life per Enemy Hit",
+              "modGroup": "LifeGainPerTarget",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 20,
+              "tierLabel": "T3",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_821021828",
+                  "ranges": [
+                    [
+                      3,
+                      3
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000LifeGainedFromEnemyDeath\u000055\u0000Gain # Life per enemy killed",
+              "modGroup": "LifeGainedFromEnemyDeath",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 55,
+              "tierLabel": "T3",
+              "weight": 750,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3695891184",
+                  "ranges": [
+                    [
+                      41,
+                      53
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000LifeLeech\u000038\u0000Leeches #% of Physical Damage as Life",
+              "modGroup": "LifeLeech",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 38,
+              "tierLabel": "T3",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_55876295",
+                  "ranges": [
+                    [
+                      7,
+                      7.9
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000LightRadiusAndAccuracy\u00008\u0000+# to Accuracy Rating\n#% increased Light Radius",
+              "modGroup": "LightRadiusAndAccuracy",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 8,
+              "tierLabel": "T3",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_691932474",
+                  "ranges": [
+                    [
+                      10,
+                      20
+                    ]
+                  ]
+                },
+                {
+                  "statId": "explicit.stat_1263695895",
+                  "ranges": [
+                    [
+                      5,
+                      5
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000LocalAttributeRequirements\u000040\u0000#% reduced Attribute Requirements",
+              "modGroup": "LocalAttributeRequirements",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 40,
+              "tierLabel": "T3",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3639275092",
+                  "ranges": [
+                    [
+                      -25,
+                      -25
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000ManaGainedFromEnemyDeath\u000056\u0000Gain # Mana per enemy killed",
+              "modGroup": "ManaGainedFromEnemyDeath",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 56,
+              "tierLabel": "T3",
+              "weight": 750,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_1368271171",
+                  "ranges": [
+                    [
+                      21,
+                      27
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000ManaLeech\u000038\u0000Leeches #% of Physical Damage as Mana",
+              "modGroup": "ManaLeech",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 38,
+              "tierLabel": "T3",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_669069897",
+                  "ranges": [
+                    [
+                      6,
+                      6.9
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "suffix\u0000Strength\u000055\u0000+# to Strength",
+              "modGroup": "Strength",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 55,
+              "tierLabel": "T3",
+              "weight": 500,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_4080418644",
+                  "ranges": [
+                    [
+                      25,
+                      27
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}
