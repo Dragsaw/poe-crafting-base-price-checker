@@ -76,11 +76,11 @@ deferred: []
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `packages/contracts/src/settings-line.ts` + `settings-line.test.ts` -- codec and the I/O matrix rows E01-REQ-01..03 -- AD-37.
-- [ ] `packages/contracts/src/index.ts`, `index.test.ts` -- barrel export.
-- [ ] `packages/core/src/crafting-item-level.test.ts` -- level-set equality and recipe-id round trip.
-- [ ] `packages/web/src/pick-up-filter/filter-text.ts`, `PickUpFilter.tsx` -- write line 1.
-- [ ] web tests and support listed in the Code Map -- new argument, allowed-line rule, `blocksOf`, non-vacuous comparisons.
+- [x] `packages/contracts/src/settings-line.ts` + `settings-line.test.ts` -- codec and the I/O matrix rows E01-REQ-01..03 -- AD-37.
+- [x] `packages/contracts/src/index.ts`, `index.test.ts` -- barrel export.
+- [x] `packages/core/src/crafting-item-level.test.ts` -- level-set equality and recipe-id round trip.
+- [x] `packages/web/src/pick-up-filter/filter-text.ts`, `PickUpFilter.tsx` -- write line 1.
+- [x] web tests and support listed in the Code Map -- new argument, allowed-line rule, `blocksOf`, non-vacuous comparisons.
 
 **Acceptance Criteria:**
 - E01-REQ-04: WHEN the player downloads the Pick-up Filter with an active recipe, the file's line 1 shall parse back to the threshold, recipe and item level on screen.
@@ -91,6 +91,10 @@ deferred: []
 ## Implementation Notes
 
 ## Plan Change Log
+
+- `test/directory-structure.test.ts` caps `packages/contracts/src` at 44 and `packages/core/src` at 25 TypeScript files, and both were full. The codec is therefore `packages/contracts/src/settings-line/settings-line.ts` (with its test), and the core tests are in `packages/core/src/settings-line/`. The plan's core command becomes `pnpm --filter @poe/core exec vitest run src/settings-line`.
+- The recipe-id round trip split in two. `core/src/settings-line/crafting-item-levels.test.ts` round-trips the ids of `test/fixtures/frozen-data/recipes.json`, because AGENT-WORKFLOW has `pnpm test` read the frozen set, not `data/`. The live `data/recipes.json` round trip is in `core/src/settings-line/recipe-ids.data.test.ts`, which `pnpm test:data` (part of `pnpm check`) runs.
+- The schema fields are `threshold`, `recipeId` and `craftingItemLevel`; the line keys stay `threshold`, `recipe` and `ilvl`, and a failure names the line key.
 
 ## Review Triage Log
 

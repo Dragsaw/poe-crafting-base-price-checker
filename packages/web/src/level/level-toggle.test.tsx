@@ -2,6 +2,7 @@ import { canonicalKey, compareByCodeUnit, type CraftedTrackedEntry } from '@poe/
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  afterSettingsLine,
   blocksOf,
   captureDownloads,
   clickClose,
@@ -307,7 +308,7 @@ describe('the filter at the level on screen (Interaction 9)', () => {
     await ready(levelWorld(), false);
     const at79 = await expectedFilterText(0.25, 'perfect', 'My.filter', 79);
     const at82 = await expectedFilterText(0.25, 'perfect', 'My.filter', 82);
-    expect(at79).not.toBe(at82);
+    expect(afterSettingsLine(at79)).not.toBe(afterSettingsLine(at82));
     expect(blocksOf(at82)).toContain('Recurve Bow: Rarity Normal, ItemLevel >= 82 → craft');
     expect(blocksOf(at79).filter((block) => block.startsWith('Recurve Bow') || block.startsWith('Gold Amulet'))).toEqual([]);
     expect(blocksOf(at79)).toContain('Wide Belt: Rarity Normal, ItemLevel >= 1 → sell-raw');

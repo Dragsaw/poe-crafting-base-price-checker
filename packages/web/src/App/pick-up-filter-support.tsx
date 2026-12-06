@@ -1,5 +1,6 @@
 /** Drives the filter button and the filter modal, captures the `Blob` download, and reads its blocks back. */
 
+import { SETTINGS_LINE_PREFIX } from '@poe/contracts';
 import { crossFileChecks, pickUpPurposes, rank } from '@poe/core';
 import type { CraftingItemLevel, PickUpPurpose } from '@poe/core';
 import { act } from 'react';
@@ -153,7 +154,13 @@ export async function expectedFilterText(
     currencyRates: set.dataset.currencyRates,
     craftingItemLevel,
   });
-  return filterText(pickUpPurposes({ ranking, tracked: set.tracked.entries, recipeId, craftingItemLevel }), importName);
+  const settings = recipeId === undefined ? undefined : { threshold, recipeId, craftingItemLevel };
+  return filterText(pickUpPurposes({ ranking, tracked: set.tracked.entries, recipeId, craftingItemLevel }), importName, settings);
+}
+
+/** The text after the Settings Line, so two files compare by their blocks and not by line 1 alone. */
+export function afterSettingsLine(text: string): string {
+  return text.startsWith(SETTINGS_LINE_PREFIX) ? text.slice(text.indexOf('\n') + 1) : text;
 }
 
 /** A Bows Raw Base under the crafted Bows class, so the file holds a craft entry beside the sell-raw ones. */

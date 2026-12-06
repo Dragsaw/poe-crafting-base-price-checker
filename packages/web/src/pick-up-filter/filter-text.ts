@@ -1,3 +1,4 @@
+import { formatSettingsLine, type SettingsLine } from '@poe/contracts';
 import type { PickUpEntry, PickUpPurpose } from '@poe/core';
 
 /**
@@ -32,8 +33,9 @@ function showBlock(entry: PickUpEntry): string {
 
 /**
  * The pick-up filter (AD-31). `baseFilterName` is written verbatim, so the caller must pass a name that already
- * passes `EXPERIENCE.md` state 45 (Story 6.3).
+ * passes `EXPERIENCE.md` state 45 (Story 6.3). `settings` is `undefined` with no active recipe: then no Settings Line.
  */
-export function filterText(entries: readonly PickUpEntry[], baseFilterName: string): string {
-  return `${entries.map((entry) => showBlock(entry)).join('')}Import "${baseFilterName}"\n`;
+export function filterText(entries: readonly PickUpEntry[], baseFilterName: string, settings: SettingsLine | undefined): string {
+  const settingsLine = settings === undefined ? '' : `${formatSettingsLine(settings)}\n`;
+  return `${settingsLine}${entries.map((entry) => showBlock(entry)).join('')}Import "${baseFilterName}"\n`;
 }

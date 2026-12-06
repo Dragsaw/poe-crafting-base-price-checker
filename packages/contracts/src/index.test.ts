@@ -26,6 +26,7 @@ describe('the contracts barrel', () => {
       'SyncProgressSchema',
       'CraftRecipeSchema',
       'RankedRowSchema',
+      'SettingsLineSchema',
     ] as const) {
       expect(contracts[name], `${name} is not re-exported from the barrel`).toBeDefined();
     }
@@ -67,6 +68,11 @@ describe('the contracts barrel', () => {
     expect(contracts.createFakeFilesystemPort).toBeTypeOf('function');
     expect(contracts.createFakeGitPort).toBeTypeOf('function');
     expect(contracts.createFakeClockPort).toBeTypeOf('function');
+  });
+
+  it('exports the Settings Line codec', () => {
+    expect(contracts.formatSettingsLine).toBeTypeOf('function');
+    expect(contracts.parseSettingsLine).toBeTypeOf('function');
   });
 
   it('exports the canonical key and its comparator', () => {

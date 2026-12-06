@@ -106,6 +106,9 @@ export type {
 export { CraftRecipeSchema, RECIPE_GRADES, recipeWord, REGULAR_RECIPE_WORD } from './craft-recipe.ts';
 export type { CraftRecipe, RecipeGrade, RecipeWord } from './craft-recipe.ts';
 
+export { formatSettingsLine, parseSettingsLine, SETTINGS_LINE_ITEM_LEVELS, SETTINGS_LINE_PREFIX, SettingsLineSchema } from './settings-line/settings-line.ts';
+export type { SettingsLine, SettingsLineFailure, SettingsLineKey, SettingsLineParse } from './settings-line/settings-line.ts';
+
 export { PriceObservationSchema } from './price-observation.ts';
 export type { PriceObservation } from './price-observation.ts';
 
