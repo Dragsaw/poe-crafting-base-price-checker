@@ -20,7 +20,8 @@ import type { CrossFileFailure } from './cross-file.ts';
 import { assertClock, entryTrust, NO_RECIPE_TRUST, resolvedPrice } from './price-trust.ts';
 import { isEmptyPool, poolOf } from './probability.ts';
 import { compareOrdering, compareRankedRows } from './rank-order.ts';
-import { type CraftingItemLevel, withinCraftingItemLevel } from './crafting-item-level.ts';
+import { structuralCounting } from './counts/counts.ts';
+import type { CraftingItemLevel } from './crafting-item-level.ts';
 import { compareCombinations, craftedRow, lowestFloorOf, type PairFailure } from './rank-crafted-row.ts';
 import { groupRawEntries, type NotYetSyncedEntry, type UnrankedEntry } from './rank-raw-groups.ts';
 
@@ -309,7 +310,7 @@ export function rank(input: RankInput): Ranking {
     cost: craftCost(recipe, rates, input.activeLeague),
   }));
 
-  const capped = { ...input, tracked: withinCraftingItemLevel(input.tracked, input.craftingItemLevel) };
+  const capped = { ...input, tracked: input.tracked.filter((entry) => structuralCounting(entry, { craftingItemLevel: input.craftingItemLevel }).counts) };
   const raw = groupRawEntries(capped.tracked, byKey, capped);
   const { unrankable, rankable } = sortCraftedClasses(capped);
   const recipeless: RecipelessClass[] = [];

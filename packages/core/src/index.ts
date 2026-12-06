@@ -25,6 +25,23 @@ export type {
   UnrankedEntry,
 } from './rank.ts';
 
+/** The one "counts" predicate and its two steps (AD-39, INV-13). */
+export { counts, priceCounting, structuralCounting } from './counts/counts.ts';
+export type {
+  Counting,
+  CountingReason,
+  CountsOptions,
+  PriceCounting,
+  PriceOptions,
+  StructuralCounting,
+  StructuralOptions,
+  UnpricedState,
+} from './counts/counts.ts';
+
+/** The stat-filter derivation AD-16 sends, and its rolled-value evaluator (AD-39). */
+export { areStatFiltersSatisfied, statFiltersOf } from './stat-filters/stat-filters.ts';
+export type { FilterEdge, RolledLine, StatFilter } from './stat-filters/stat-filters.ts';
+
 /** The active-recipe narrowing (FR-35). */
 export { isUnderRecipe } from './rank-order.ts';
 
