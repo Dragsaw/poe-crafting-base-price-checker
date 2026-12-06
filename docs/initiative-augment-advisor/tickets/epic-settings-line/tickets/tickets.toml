@@ -1,0 +1,14 @@
+[[entry]]
+id = 1
+type = "story"
+title = "The saved Pick-up Filter opens with its Settings Line"
+description = "contracts gains the SettingsLine codec and the web view writes its line first in the generated Pick-up Filter. The owner loads the saved file in the game once."
+verify = "Generate a filter in the web view: line 1 parses back to the on-screen threshold, recipe and item level; the game loads the file and shows the same items."
+covers = ["E01-REQ-01", "E01-REQ-02", "E01-REQ-03", "E01-REQ-04", "E01-REQ-05", "E01-REQ-06"]
+okrs = ["OKR-3"]
+invariants = ["INV-13"]
+context = ["docs/initiative-augment-advisor/arch-spine-2026-12-06/arch-spine-augment-advisor.md", "docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md", "packages/web/src/pick-up-filter/filter-text.ts", "packages/web/src/pick-up-filter/filter-text.test.ts"]
+after = []
+hitl = true
+risk = "low"
+refine = true

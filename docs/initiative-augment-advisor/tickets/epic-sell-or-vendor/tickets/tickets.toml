@@ -1,0 +1,80 @@
+# Build order. 2.1 and 2.3 wait on nothing and may start beside story 1.1; 2.1 proves the riskiest path first.
+
+[[entry]]
+id = 1
+type = "story"
+title = "A tap copies the hovered item once and shows an empty Badge in time"
+description = "A timed walking skeleton of packages/advisor: Ctrl+A in the game sends one copy, reads the clipboard change and shows an empty Badge, and logs every timing. The owner runs it against the live game and reads the copy latency."
+verify = "In the live game, ten taps on items and two on empty space give twelve Badges and twelve log lines; the copy-latency p95 is read from the log."
+covers = ["E02-REQ-01", "E02-REQ-02", "E02-REQ-03", "E02-REQ-04", "E02-REQ-05", "E02-REQ-06", "E02-REQ-07", "E02-REQ-08", "E02-REQ-09", "E02-REQ-10", "E02-REQ-11"]
+okrs = ["OKR-2"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-7", "INV-8", "INV-9", "INV-10"]
+context = ["docs/initiative-augment-advisor/arch-spine-2026-12-06/arch-spine-augment-advisor.md", "docs/domain/game-mechanics.md", ".dependency-cruiser.mjs", "depcruise.rules.mjs"]
+after = []
+hitl = true
+risk = "high"
+refine = true
+plan_checkpoint = true
+done_checkpoint = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "The Item Text parser reads class, modifiers and stat ids"
+description = "A pure parser in advisor/domain turns a captured Item Text into rarity, item level, class and explicit modifiers with their stat ids, as the trade search reads them."
+verify = "Vitest over every capture in packages/advisor/fixtures gives the class and stat ids the spine's AD-38 table names, and an unknown text gives a typed failure."
+covers = ["E02-REQ-12", "E02-REQ-13"]
+okrs = ["OKR-3"]
+invariants = ["INV-4", "INV-15"]
+context = ["docs/initiative-augment-advisor/arch-spine-2026-12-06/arch-spine-augment-advisor.md", "docs/domain/game-mechanics.md", "docs/initiative-augment-advisor/arch-spine-2026-12-06/captures/magic-body-armour.txt", "docs/initiative-augment-advisor/arch-spine-2026-12-06/captures/magic-jewel.txt", "packages/contracts/src/class-name.ts", "packages/contracts/src/trade-catalogue.ts"]
+after = [1]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "One counts predicate and one stat-filter evaluator live in core"
+description = "core gains the one 'a Combination counts' predicate that rank and pickUpPurposes adopt, and the stat-filter derivation moves from sync into core with an evaluator over rolled values. Rankings, filters and search bodies stay byte-identical."
+verify = "pnpm check passes with the price checker's ranking, pick-up and search-body tests unchanged, and new core tests cover the predicate and the evaluator."
+covers = ["E02-REQ-14", "E02-REQ-15"]
+okrs = ["OKR-3"]
+invariants = ["INV-12", "INV-13"]
+context = ["docs/initiative-augment-advisor/arch-spine-2026-12-06/arch-spine-augment-advisor.md", "packages/core/src/rank.ts", "packages/core/src/pick-up/pick-up.ts", "packages/sync/src/pricing/search-body.ts", "docs/domain/game-mechanics.md"]
+after = []
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "Local Data loads at start and the Settings Line is read from the saved filter"
+description = "The shell loads the persisted Local Data, fetches and validates the six AD-36 artifacts and swaps them in whole, and reads the Settings Line from the fixed filter file on each tap that follows a save."
+verify = "With fakes: a start with no network uses the persisted set; a bad artifact keeps the old set; a resaved filter changes the settings the next tap sees."
+covers = ["E02-REQ-16", "E02-REQ-17"]
+okrs = ["OKR-2", "OKR-3"]
+invariants = ["INV-5", "INV-6", "INV-13"]
+context = ["docs/initiative-augment-advisor/arch-spine-2026-12-06/arch-spine-augment-advisor.md", "docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md", "packages/contracts/src/index.ts", "docs/domain/game-mechanics.md"]
+after = [1, "1.1"]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 5
+type = "story"
+title = "Sell or vendor at the vendor, end to end"
+description = "The Verdict assembly composes the parser, the counts predicate and Local Data into sell, vendor or a No-Verdict with its cause, painted with the Advisor's words. The owner builds the executable and sorts a real inventory of two-modifier items with it."
+verify = "The owner sorts an inventory of two-modifier magic items by Badge alone with the built executable; the log gives the OKR-2 p95 and the OKR-3 counts."
+covers = ["E02-REQ-18", "E02-REQ-19", "E02-REQ-20", "E02-REQ-21", "E02-REQ-22"]
+okrs = ["OKR-1", "OKR-2", "OKR-3"]
+invariants = ["INV-6", "INV-7", "INV-12", "INV-14", "INV-15"]
+context = ["docs/initiative-augment-advisor/arch-spine-2026-12-06/arch-spine-augment-advisor.md", "docs/initiative-augment-advisor/prd-2026-12-05/prd-augment-advisor.md", "docs/domain/game-mechanics.md"]
+after = [2, 3, 4]
+hitl = true
+risk = "high"
+refine = true
+plan_checkpoint = true
+unknown = "OQ-35: which words does the Badge show for sell, vendor, each E02 No-Verdict cause and the stale mark, and is there a tray icon or status window? No EXPERIENCE.md for the Advisor exists."
