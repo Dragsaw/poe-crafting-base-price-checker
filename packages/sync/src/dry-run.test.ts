@@ -1,6 +1,7 @@
 import {
   canonicalKey,
   compareCanonicalKeys,
+  DatasetFileSchema,
   SUPPORTED_SCHEMA_VERSION,
   SYNC_PROGRESS_SCHEMA_VERSION,
   SYNC_REPORT_SCHEMA_VERSION,
@@ -141,42 +142,23 @@ describe('dryRun', () => {
     ]);
   });
 
-  describe('a rate that publishes as 0', () => {
+  describe('a positive rate that rounds to 0', () => {
     const DIVINE = CURRENCY_RATES[0];
-    const tinyRate = { currencyId: 'chaos', rate: 0.0000422, source: 'measured', league: LEAGUE, asOf: '2026-12-04T03:00:08Z' };
-    const lastGood = { ...tinyRate, rate: 0.0112, asOf: '2026-12-03T23:00:08Z' };
+    const tinyRate = { currencyId: 'chaos', rate: 0.0000216, source: 'measured', league: LEAGUE, asOf: '2026-12-04T03:00:08Z' };
     const currencies = JSON.stringify({ schemaVersion: SUPPORTED_SCHEMA_VERSION, rates: [DIVINE, tinyRate] });
 
-    it('keeps the previous dataset rate with its own asOf, and reports it kept', async () => {
-      const dataset = JSON.stringify({ ...datasetOf([]), currencyRates: [DIVINE, lastGood] });
-
-      const report = await dryRun(snapshotOf(entries, { currencies, dataset }));
-
-      expect(report.dataset?.currencyRates).toEqual([DIVINE, lastGood]);
-      expect(report.report?.records).toEqual([
-        {
-          kind: 'currency-rate-fallback',
-          currencyId: 'chaos',
-          league: LEAGUE,
-          action: 'kept',
-          fileRate: 0.0000422,
-          keptRate: 0.0112,
-          keptAsOf: '2026-12-03T23:00:08Z',
-        },
-      ]);
-    });
-
-    it('skips the currency when the previous dataset has no rate for it, and reports it skipped', async () => {
+    it('publishes it as 0.0001, writes a valid dataset, and reports it floored', async () => {
       const report = await dryRun(snapshotOf(entries, { currencies }));
 
-      expect(report.dataset?.currencyRates).toEqual([DIVINE]);
+      expect(report.outcome).toBe('completed');
+      expect(DatasetFileSchema.safeParse(report.dataset).success).toBe(true);
+      expect(report.dataset?.currencyRates).toEqual([DIVINE, { ...tinyRate, rate: 0.0001 }]);
       expect(report.report?.records).toEqual([
-        { kind: 'currency-rate-fallback', currencyId: 'chaos', league: LEAGUE, action: 'skipped', fileRate: 0.0000422 },
+        { kind: 'currency-rate-fallback', currencyId: 'chaos', league: LEAGUE, action: 'floored', fileRate: 0.0000216 },
       ]);
     });
 
-    /** The active entry's search answers one listing of 2 chaos; the others stay empty. */
-    function chaosListing(): Map<string, string> {
+    it('prices a listing in that currency with the file rate', async () => {
       const [active] = entries as [TrackedEntry];
       const fixtures = emptySearches(entries);
       fixtures.set(
@@ -185,32 +167,21 @@ describe('dryRun', () => {
       );
       fixtures.set(
         pricingFixtureName({ method: 'GET', url: tradeFetchUrl(['L1'], 'S0') }),
-        JSON.stringify({ result: [{ listing: { price: { amount: 2, currency: 'chaos' } } }] }),
+        JSON.stringify({ result: [{ listing: { price: { amount: 100, currency: 'chaos' } } }] }),
       );
-      return fixtures;
-    }
 
-    it('prices a listing in that currency with the kept rate and its own asOf', async () => {
-      const dataset = JSON.stringify({ ...datasetOf([]), currencyRates: [DIVINE, lastGood] });
-
-      const report = await dryRun(snapshotOf(entries, { currencies, dataset, fixtures: chaosListing() }));
+      const report = await dryRun(snapshotOf(entries, { currencies, fixtures }));
 
       expect(priceOfActive(report.dataset)).toEqual({
         state: 'priced',
         observation: {
           league: LEAGUE,
           observedAt: DRY_RUN_INSTANT,
-          priceDivine: 0.0224,
+          priceDivine: 0.0022,
           sampleSize: 1,
-          exchangeObservation: lastGood,
+          exchangeObservation: { ...tinyRate, rate: 0.0001 },
         },
       });
-    });
-
-    it('leaves a listing in a skipped currency without a price: no-exchange-rate', async () => {
-      const report = await dryRun(snapshotOf(entries, { currencies, fixtures: chaosListing() }));
-
-      expect(priceOfActive(report.dataset)).toEqual({ state: 'not-yet-synced', reason: 'no-exchange-rate' });
     });
   });
 

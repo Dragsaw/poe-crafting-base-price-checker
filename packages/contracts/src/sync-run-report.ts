@@ -180,14 +180,16 @@ export const LeagueMismatchRecordSchema = z.strictObject({
     .describe('Every id the leagues endpoint answered, in endpoint order. Ids compare byte for byte.'),
 });
 
-/** A loaded rate whose published value is not positive: the last good rate is kept, or the currency is skipped (AD-20). */
+/** A loaded rate below the published floor is floored; one that is not positive keeps the last good rate or is skipped (AD-20). */
 export const CurrencyRateFallbackRecordSchema = z.strictObject({
   kind: z.literal('currency-rate-fallback'),
   currencyId: CurrencyIdSchema,
   league: LeagueIdSchema.describe('The league the file’s rate declares.'),
   action: z
-    .enum(['kept', 'skipped'])
-    .describe('`kept`: the previous dataset’s rate of the same league is used. `skipped`: there was none, so the currency has no rate.'),
+    .enum(['floored', 'kept', 'skipped'])
+    .describe(
+      '`floored`: a positive rate below 0.0001 is published as 0.0001. `kept`: the rate is not positive, and the previous dataset’s rate of the same league is used. `skipped`: there was none, so the currency has no rate.',
+    ),
   fileRate: z.number().optional().describe('The rate `data/currencies.json` gave, where it was a finite number.'),
   keptRate: DivineAmountSchema.optional().describe('The rate kept, on `kept` only.'),
   keptAsOf: IsoTimestampSchema.optional().describe('The kept rate’s own `asOf`, on `kept` only.'),

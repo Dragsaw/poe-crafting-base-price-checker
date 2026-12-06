@@ -7,6 +7,8 @@ export const DIVINE_CURRENCY_ID = 'divine';
 
 const DIVINE_DECIMALS = 4;
 const DIVINE_SCALE = 10 ** DIVINE_DECIMALS;
+/** The smallest rate `sync` publishes: a real positive rate never rounds to 0 (AD-20). */
+const RATE_FLOOR = 1 / DIVINE_SCALE;
 
 /** Rounds to 4 decimal places, once per value; `core` never re-rounds. */
 export function roundDivine(value: number): number {
@@ -44,11 +46,26 @@ export function meanOfFirstTwo(values: readonly number[]): number {
   return second === undefined ? first : (first + second) / 2;
 }
 
-/** Divine at exactly 1, every other rate at 4dp; `league` and `asOf` pass through (AD-20). */
+function isUsable(rate: number): boolean {
+  return Number.isFinite(rate) && rate > 0;
+}
+
+function isFloored(rate: number): boolean {
+  return isUsable(rate) && roundDivine(rate) < RATE_FLOOR;
+}
+
+function publishedRate(rate: CurrencyRate): number {
+  if (rate.currencyId === DIVINE_CURRENCY_ID) {
+    return 1;
+  }
+  return isFloored(rate.rate) ? RATE_FLOOR : roundDivine(rate.rate);
+}
+
+/** Divine at exactly 1, every other rate at 4dp, a positive one at least `RATE_FLOOR` (AD-20). */
 export function outputRate(rate: CurrencyRate): CurrencyRate {
   return {
     currencyId: rate.currencyId,
-    rate: rate.currencyId === DIVINE_CURRENCY_ID ? 1 : roundDivine(rate.rate),
+    rate: publishedRate(rate),
     source: rate.source,
     league: rate.league,
     asOf: rate.asOf,
@@ -66,13 +83,9 @@ export interface ResolvedRates {
   readonly records: readonly CurrencyRateFallbackRecord[];
 }
 
-function isPublishable(rate: CurrencyRate): boolean {
-  const published = outputRate(rate).rate;
-  return Number.isFinite(published) && published > 0;
-}
-
-// A rate that publishes as 0 would make the dataset unwritable, so the previous dataset's rate of
-// the same currency and league is kept with its own asOf, or the currency goes unpriced (AD-20).
+// A rate of 0 or less, or not finite, would make the dataset unwritable, so the previous dataset's
+// rate of the same currency and league is kept with its own asOf, or the currency goes unpriced.
+// A floored rate is reported too (AD-20).
 export function resolveRates(
   loaded: readonly CurrencyRate[],
   published: readonly CurrencyRate[],
@@ -80,15 +93,18 @@ export function resolveRates(
   const rates: CurrencyRate[] = [];
   const records: CurrencyRateFallbackRecord[] = [];
   for (const rate of loaded) {
-    if (rate.currencyId === DIVINE_CURRENCY_ID || isPublishable(rate)) {
+    const subject = { kind: 'currency-rate-fallback', currencyId: rate.currencyId, league: rate.league } as const;
+    if (rate.currencyId === DIVINE_CURRENCY_ID || isUsable(rate.rate)) {
       rates.push(rate);
+      if (rate.currencyId !== DIVINE_CURRENCY_ID && isFloored(rate.rate)) {
+        records.push({ ...subject, action: 'floored', fileRate: rate.rate });
+      }
       continue;
     }
-    const subject = { kind: 'currency-rate-fallback', currencyId: rate.currencyId, league: rate.league } as const;
     const fileRate = Number.isFinite(rate.rate) ? { fileRate: rate.rate } : {};
     const lastGood = published.find(
       (candidate) =>
-        candidate.currencyId === rate.currencyId && candidate.league === rate.league && isPublishable(candidate),
+        candidate.currencyId === rate.currencyId && candidate.league === rate.league && isUsable(candidate.rate),
     );
     if (lastGood === undefined) {
       records.push({ ...subject, action: 'skipped', ...fileRate });

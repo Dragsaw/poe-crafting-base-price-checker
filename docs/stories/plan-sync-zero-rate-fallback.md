@@ -78,6 +78,8 @@ Implemented directly in this session (an Orca worker may not start helper agents
 
 ## Plan Change Log
 
+- 2026-12-06, owner renegotiation: a positive rate that rounds to 0 at 4dp is published as 0.0001 (`outputRate`) and reported `floored`; the 4dp rule stays. Keep-last-good and skip now apply only to a rate of 0 or less, or not finite, which the file schema already refuses, so they are covered by unit tests only. The `currencyRates` run-failure record is removed from `data/sync-report.json`.
+
 ## Review Triage Log
 
 Pass 1: 2 medium, 3 low patched; 9 rejected (false or by owner decision); 0 deferred.

@@ -57,10 +57,27 @@ describe('outputRates', () => {
       { ...rate('chaos', 0.1308, 'Standard'), asOf: '2025-01-01T00:00:00Z' },
     ]);
   });
+
+  it('floors a positive rate that rounds to 0 at 0.0001', () => {
+    expect(outputRates([rate('greater-orb-of-transmutation', 0.0000216)])).toEqual([
+      rate('greater-orb-of-transmutation', 0.0001),
+    ]);
+  });
 });
 
 describe('resolveRates', () => {
   const LAST_GOOD = { ...rate('greater-orb-of-transmutation', 0.0112), asOf: '2026-12-04T03:00:08Z' };
+
+  it('passes a rate below the floor through and reports it floored', () => {
+    const loaded = [rate('divine', 1), rate('greater-orb-of-transmutation', 0.0000216)];
+
+    expect(resolveRates(loaded, [LAST_GOOD])).toEqual({
+      rates: loaded,
+      records: [
+        { kind: 'currency-rate-fallback', currencyId: 'greater-orb-of-transmutation', league: LEAGUE, action: 'floored', fileRate: 0.0000216 },
+      ],
+    });
+  });
 
   it('keeps a rate that publishes above 0 and raises no record', () => {
     const loaded = [rate('divine', 1), rate('greater-orb-of-transmutation', 0.0003)];
@@ -68,8 +85,8 @@ describe('resolveRates', () => {
     expect(resolveRates(loaded, [LAST_GOOD])).toEqual({ rates: loaded, records: [] });
   });
 
-  it('keeps the last good rate, with its own asOf, when the loaded rate rounds to 0', () => {
-    const loaded = [rate('divine', 1), rate('greater-orb-of-transmutation', 0.0000422)];
+  it('keeps the last good rate, with its own asOf, when the loaded rate is 0', () => {
+    const loaded = [rate('divine', 1), rate('greater-orb-of-transmutation', 0)];
 
     expect(resolveRates(loaded, [rate('divine', 1), LAST_GOOD])).toEqual({
       rates: [rate('divine', 1), LAST_GOOD],
@@ -79,7 +96,7 @@ describe('resolveRates', () => {
           currencyId: 'greater-orb-of-transmutation',
           league: LEAGUE,
           action: 'kept',
-          fileRate: 0.0000422,
+          fileRate: 0,
           keptRate: 0.0112,
           keptAsOf: '2026-12-04T03:00:08Z',
         },
