@@ -1,7 +1,7 @@
 ---
 title: "Augment advisor"
 template: prd
-version: 1.5.0
+version: 1.6.0
 status: final
 created: "2026-12-05"
 updated: "2026-12-06"
@@ -99,6 +99,7 @@ The owner accepted these bands (OQ-41). OKR-1 is graded, not a kill bar. The for
 - Settings kept a second time in the Advisor, or handed over by a manual step (forge, *Rejected*).
 - A live trade-site query, or any price check of the item as it is. The Advisor is not a trade tool.
 - Rare items (GM-10).
+- Corrupted magic items. The player does not tap them, and the Advisor has no rule for them (OQ-40).
 
 **What changes in the existing product.** The Advisor is a new app. The price checker changes in one place only.
 
@@ -139,7 +140,6 @@ Every epic inherits these rules. The terms are the price checker's §3 Glossary 
 **The Verdict rules.**
 
 - **INV-11 — Augment rule:** WHEN the Item Text shows a magic item with one modifier, the Advisor shall show augment for a useful transmute (FR-26), else vendor.
-  - IF the item is corrupted, THEN the Advisor shall show vendor, because a corrupted magic item cannot take an augment (GM-45).
   - "Useful" is FR-26's test, under the Payout Threshold and the Craft Recipe of the Settings Line. A Combination counts as FR-1 states, under the Crafting Item Level of the Settings Line.
   - The augment that completes the Combination must be able to roll at the item's own item level (GM-11).
   - The Craft Recipe's augment orb sets the Minimum Modifier Level (GM-5 to GM-8). The first modifier's exclusions apply (GM-15, GM-16).
@@ -149,7 +149,7 @@ Every epic inherits these rules. The terms are the price checker's §3 Glossary 
   - The two modifiers must satisfy the Combination as its price does: by the item's rolled values, read as the trade site reads them (FR-1, FR-34, GM-31, GM-33).
   - A Combination counts when it is not pruned, its Price State is `priced`, and its price is at or above the Payout Threshold (FR-1, FR-15). The Craft Recipe's reach and FR-38's cap do not gate a sell (OQ-32).
   - A pair that satisfies only tracked Combinations that are not `priced` gets vendor (OQ-33).
-  - A corrupted item with two modifiers follows this rule like any other, because a sale modifies nothing (GM-45).
+  - A pair or a transmute that only a tracked Combination priced in another league could support gets a No-Verdict, not vendor (OQ-45).
 - **INV-13 — The filter's settings:** The Advisor shall take the Payout Threshold, Craft Recipe and Crafting Item Level only from the Settings Line.
   - With the same settings and the same Local Data, INV-11 and FR-36 use the same Combinations that count, so the Advisor and the filter do not disagree.
   - The agreement covers settings, not prices. The filter is a snapshot from its last save (FR-35), and Local Data can be newer (OQ-31).
@@ -161,7 +161,7 @@ Every epic inherits these rules. The terms are the price checker's §3 Glossary 
   - A No-Verdict is never vendor. The causes include at least these:
   - The Item Text does not parse, or the item is not magic, or it is unidentified.
   - A modifier matches no tier, or more than one tier, in the Weights File (GM-42). INV-11 only.
-  - No Local Data yet, or Local Data from another league (FR-31).
+  - No Local Data yet, or Local Data from another league (FR-31), including a Verdict that only a price from another league could change (OQ-45).
   - No Pick-up Filter, or a Pick-up Filter with no Settings Line.
   - The Item Class is Unrankable (FR-4), so INV-11 cannot apply the first modifier's exclusions. INV-11 only (OQ-42).
   - An Item Class with no tracked Combination is not a cause. Its items get vendor, as INV-11 and INV-12 state.
@@ -266,7 +266,6 @@ Saved for this epic:
 - The Craft Recipe tells which augment orb is used, so the Minimum Modifier Level is not in the Item Text (options doc, *Input*).
 - Example of the tier pitfall: on Wands, prefix T4 is both the spell damage and mana hybrid and flat spell damage (GM-42).
 - A jewel takes a basic augment (GM-9, GM-7).
-- A corrupted magic item cannot take an augment (GM-45), so INV-11 gives it vendor. A captured copy of a corrupted item shows how the Item Text marks it.
 
 ### E04: Stays current unattended
 
@@ -280,7 +279,7 @@ Saved for this epic:
 
 ## Deferred decisions and risks
 
-The price checker uses OQ-n up to OQ-28 and R-n up to R-13 across its documents. These continue the numbering. The owner closed OQ-31 to OQ-34 and OQ-38 to OQ-44 (*Owner decisions*). The owner named in each row below settles that question before the epic named. None of them blocks this PRD.
+The price checker uses OQ-n up to OQ-28 and R-n up to R-13 across its documents. These continue the numbering. The owner closed OQ-31 to OQ-34, OQ-38 to OQ-44 and OQ-45 (*Owner decisions*). The owner named in each row below settles that question before the epic named. None of them blocks this PRD.
 
 | Id | Decision or question | Who settles it | Needed by |
 | --- | --- | --- | --- |
@@ -310,8 +309,9 @@ The owner settled these on 2026-12-06. Each id stays closed and is never reused.
 | **OQ-34 — Stale bound** | When INV-17 marks a Badge stale | After 24 h. |
 | **OQ-38 — First release** | Whether E04 can wait until after first use | No. E04 is in the first release. |
 | **OQ-39 — Hotkey** | Whether the game binds Ctrl+A | It does not (GM-44). The hotkey stays Ctrl+A. |
-| **OQ-40 — Corrupted items** | Whether a corrupted magic item can take an augment | It cannot (GM-45). The Advisor never shows augment for a corrupted item. One modifier gives vendor, and two modifiers follow INV-12. |
+| **OQ-40 — Corrupted items** | Whether a corrupted magic item can take an augment | Superseded on 2026-12-06: corrupted magic items are out of scope. The player does not tap them, and the Advisor has no corrupted-item rule. GM-45 stays a game fact. |
 | **OQ-41 — OKR bands and self-measurement** | Whether the OKR bands and the in-app measurement hold | The bands stay as written, measured as CAP-6 states. |
 | **OQ-42 — Unrankable class** | No-Verdict or vendor for a one-modifier item of an Unrankable Item Class | No-Verdict. |
 | **OQ-43 — Trust marks** | Whether the Badge carries an FR-10 to FR-12 mark | No mark. |
 | **OQ-44 — Platform** | Whether Windows is the only platform | Windows only. |
+| **OQ-45 — Vendor while the league re-syncs** | Vendor, or a No-Verdict, for a pair or transmute that only a price from another league could support (raised by the architecture spine) | No-Verdict, cause other league (INV-15). |

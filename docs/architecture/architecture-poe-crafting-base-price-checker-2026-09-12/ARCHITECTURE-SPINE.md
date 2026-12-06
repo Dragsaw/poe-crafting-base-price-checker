@@ -6,9 +6,9 @@ altitude: feature
 paradigm: 'functional core / imperative shell with ports-and-adapters at the edges'
 scope: 'Whole system: trade-API sync, price estimation, valuation and ranking, published dataset, web view, and the weights-file contract.'
 status: final
-revision: 58
+revision: 59
 created: '2026-09-12'
-updated: '2026-12-05'
+updated: '2026-12-06'
 binds: []
 sources:
   - docs/stories/archive/spec-tracked-hybrid-mods/SPEC.md
@@ -23,6 +23,7 @@ sources:
   - docs/sprint-change-proposal-2026-11-14.md
   - docs/domain/game-mechanics.md
   - .memlog.md
+  - docs/initiative-augment-advisor/arch-spine-2026-12-06/arch-spine-augment-advisor.md
 companions:
   - WEIGHTS-FILE-SCHEMA.md
   - AGENT-WORKFLOW.md
@@ -46,6 +47,7 @@ filesystem, git, and the clock.
 | Functional core | `core` | `contracts` |
 | Imperative shell (write side) | `sync` | `contracts`, `core` |
 | Imperative shell (read side) | `web` | `contracts`, `core` |
+| Imperative shell (read side, desktop) | `advisor` | `contracts`, `core` |
 
 ```mermaid
 graph LR
@@ -59,10 +61,14 @@ graph LR
   sync --> core
   web --> contracts
   web --> core
+  advisor[advisor<br/>desktop Augment advisor]
+  advisor --> contracts
+  advisor --> core
 ```
 
-No other edge is permitted. `core` never imports `sync` or `web`. `sync` and `web`
-never import each other.
+No other edge is permitted. `core` never imports `sync`, `web` or `advisor`. `sync`, `web`
+and `advisor` never import each other. `advisor` is the Augment advisor's desktop shell;
+its own spine (AD-32 to AD-43) governs its inside.
 
 ## Invariants & Rules
 
@@ -125,12 +131,13 @@ never import each other.
 
   | File | Written by | Read by |
   | --- | --- | --- |
-  | `data/tracked.json`, `data/config.json` | the player, by hand | `sync`, `web` |
+  | `data/tracked.json`, `data/config.json` | the player, by hand | `sync`, `web`, `advisor` |
   | `data/currencies.json` | the player, by hand | `sync` **only** (AD-24 does not fetch it) |
-  | `data/recipes.json` | the player, by hand | `web` |
-  | `data/weights.json` | an external producer | **`sync` in full** — id validation (AD-9), the cross-file gate (AD-17) and the coverage figure (AD-27) — and `core` via `web` |
-  | `data/catalogue/*.json` | `sync`, on an explicit refresh command (AD-25) | `sync`; `core` via `web` for `stats.json` only (AD-24) |
-  | `data/dataset.json`, `data/sync-report.json` | `sync` only | `web` |
+  | `data/recipes.json` | the player, by hand | `web`, `advisor` |
+  | `data/weights.json` | an external producer | **`sync` in full** — id validation (AD-9), the cross-file gate (AD-17) and the coverage figure (AD-27) — and `core` via `web` and `advisor` |
+  | `data/catalogue/*.json` | `sync`, on an explicit refresh command (AD-25) | `sync`; `core` via `web` and `advisor` for `stats.json` only (AD-24) |
+  | `data/dataset.json` | `sync` only | `web`, `advisor` |
+  | `data/sync-report.json` | `sync` only | `web` |
   | `data/sync-progress.json` | `sync` only | `sync` only — internal |
 
   **`sync` makes no git write of any kind** — it does not add, commit, push, pull, or tag. It
@@ -1535,7 +1542,9 @@ never import each other.
   never fetches `sync-progress.json` (internal to `sync`), `catalogue/items.json`,
   `catalogue/filters.json` or `catalogue/static.json` (only `sync` needs them), or
   `data/currencies.json` (a sync-side workload declaration, whose absence is what makes
-  AD-7's cap a `sync`-side check). **An eighth artifact requires an amendment to this AD.**
+  AD-7's cap a `sync`-side check). **An eighth artifact requires an amendment to this AD.** The Augment advisor
+  (`advisor`) fetches six of the seven from the same Pages copy and never `sync-report.json`;
+  its fetch rule is its own spine's AD-36, and it adds no artifact to this set.
 
   **`catalogue/stats.json` is what lets `web` render a `statId` as its display text
   without a runtime call to pathofexile.com.** The denomination is **not** catalogue text:
@@ -1740,7 +1749,7 @@ never import each other.
 
 ### AD-31 — The Pick-up Filter is a Show-only file generated in the browser that imports the Base Filter last
 
-- **Binds:** `core`, `web`
+- **Binds:** `core`, `web`, `contracts`
 - **Prevents:**
   - two builders layering the file differently, so one build hides items, or lets the Base
     Filter's later blocks restyle or hide a base the file names (FR-35).
@@ -1753,9 +1762,16 @@ never import each other.
   export's filename when generating; `EXPERIENCE.md` owns how. The tool never reads or
   writes the Base Filter.
 
-  **The generated file holds only `Show` blocks, with no `Continue` and no `Hide`.** The
+  **The generated file holds only the Settings Line and `Show` blocks, with no `Continue` and no `Hide`.** The
   filter stops at the first matching block (GM-26), so a block in this file is final for the
   item it catches, and an item that no block catches falls through to the Base Filter (FR-35).
+
+  **The file opens with one Settings Line.** The first line of the generated file is the
+  Settings Line that `contracts`' `SettingsLine` codec formats from the Payout Threshold,
+  Craft Recipe and Crafting Item Level on screen at generation (Augment advisor AD-37). The
+  game ignores it (GM-43). It is the file's only comment line, and the only line that is not a
+  `Show` block line, a blank line or the closing `Import`. The serialiser test's allowed-line
+  rule admits exactly that one line, first.
 
   **Every block matches by `BaseType ==` on the entry's `baseTypeId`** (GM-29), the exact-match form,
   plus the rarity, item-level and unidentified-tier conditions that FR-36 states. A jewel
@@ -1771,7 +1787,9 @@ never import each other.
 
 ## Retired AD map
 
-Ids are never reused. A citation of a retired id resolves here: AD-2 → AD-1; AD-6 → AD-9;
+Ids are never reused. AD-32 to AD-43 belong to the Augment advisor's spine
+(`docs/initiative-augment-advisor/arch-spine-2026-12-06/`); this spine allocates its next AD from AD-44.
+A citation of a retired id resolves here: AD-2 → AD-1; AD-6 → AD-9;
 AD-14 → AD-19; AD-18 → AD-17; AD-21, AD-22 → AD-3; AD-23 → AD-12; AD-26 → AD-7; AD-28, AD-29 → AD-11.
 
 ## Consistency Conventions
@@ -1958,6 +1976,7 @@ poe-crafting-base-price-checker/
     core/           # pure: price estimation, weights, EV, provenance, craft cost
     sync/           # trade client, rate governor, chunk runner, lock, writers
     web/            # static Mantine view, read-time ranking via core
+    advisor/        # Augment advisor desktop shell (its own spine, AD-32 to AD-43)
   data/
     tracked.json    # curated combinations — the request budget (AD-12)
     currencies.json # rates in divine, each with league + asOf (AD-20)
