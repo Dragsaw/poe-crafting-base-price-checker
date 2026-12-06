@@ -1,0 +1,13 @@
+Item Class: Body Armours
+Rarity: Magic
+Hawker's Jacket of Convalescence
+--------
+Evasion Rating: 237
+Energy Shield: 73
+--------
+Requires: Level 62, 54 Dex, 54 Int
+--------
+Item Level: 65
+--------
+{ Suffix Modifier "of Convalescence" (Tier: 5) — Life }
+14.6(13.1-18) Life Regeneration per second

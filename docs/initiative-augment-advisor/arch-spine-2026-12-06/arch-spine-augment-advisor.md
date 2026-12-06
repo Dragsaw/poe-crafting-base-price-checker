@@ -1,8 +1,8 @@
 ---
 title: "Augment advisor — architecture spine"
 template: arch-spine
-version: 1.0.0
-status: draft
+version: 1.1.0
+status: final
 created: "2026-12-06"
 updated: "2026-12-06"
 altitude: initiative
@@ -18,10 +18,11 @@ sources:
   - docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/AGENT-WORKFLOW.md
   - docs/prds/prd-poe-crafting-base-price-checker-2026-09-12/prd.md (FR-1, FR-15, FR-26, FR-31, FR-33 to FR-38)
   - docs/ux-designs/ux-poe-crafting-base-price-checker-2026-09-13/EXPERIENCE.md (Pick-up Filter copy deck)
-  - docs/domain/game-mechanics.md (GM-1 to GM-48)
+  - docs/domain/game-mechanics.md (GM-1 to GM-49)
   - packages/core/src/probability.ts, packages/core/src/index.ts, packages/sync/src/pricing/search-body.ts, packages/contracts/src/class-name.ts
   - packages/web/src/pick-up-filter/filter-name.ts, packages/web/src/pick-up-filter/filter-text.test.ts, tools/prune-pages.mjs
   - npm registry and releases.electronjs.org, read 2026-12-06 (Stack)
+  - captures/magic-body-armour.txt, captures/magic-jewel.txt (owner Ctrl+Alt+C captures, 2026-12-06)
 ---
 
 # Augment advisor — architecture spine
@@ -38,10 +39,10 @@ sources:
 - [Structural seed and operations](#structural-seed-and-operations): install isolation, packaging, the measurement log
 - [Contract index](#contract-index)
 - [Capability map](#capability-map): E01 to E04 against ADs
-- [Cross-initiative changes to the price checker](#cross-initiative-changes-to-the-price-checker): the AD-31 amendment text and the other edits, for the owner
+- [Cross-initiative changes to the price checker](#cross-initiative-changes-to-the-price-checker): accepted by the owner, applied in spine revision 59 and PRD revision 48
 - [Explicitly deferred decisions](#explicitly-deferred-decisions)
 - [Assumptions](#assumptions)
-- [Open questions](#open-questions)
+- [Open questions](#open-questions): none owner-only; OQ-45 to OQ-47 answered
 
 ## Context and inherited invariants
 
@@ -63,15 +64,15 @@ sources:
 
 | AD | Short title | How the Advisor is bound |
 | --- | --- | --- |
-| AD-1 | Valuation is pure; dependencies run one way | `core` stays pure. The Advisor is a new shell and adds one edge set (AD-32), which amends AD-1's closed edge list. |
-| AD-3 | One channel, one writer, one schema | The Advisor is a reader only. It adds a reader column, never a writer. The Settings Line codec lives in `contracts` (AD-37). |
+| AD-1 | Valuation is pure; dependencies run one way | `core` stays pure. AD-1 (revision 59) lists `advisor` as the desktop read-side shell, importing `contracts` and `core` (AD-32). |
+| AD-3 | One channel, one writer, one schema | The Advisor is a reader only. AD-3's table (revision 59) names it as a reader, never a writer. The Settings Line codec lives in `contracts` (AD-37). |
 | AD-4 | Ranking at read time | The Advisor computes no valuation term itself. Every term comes from a `core` function (AD-39). |
 | AD-11, AD-17 | Weights containment; valuation | The augment rule reuses AD-17's eligible pool, floor, exclusions and whole-tier containment (AD-39). |
 | AD-16 | Price estimate and the search body | The sell rule evaluates the same stat filters that AD-16 sends (AD-39). |
 | AD-19 | League in every observation | The reference league is `config.json`'s (AD-40). |
 | AD-20 | One currency unit | The Payout Threshold in the Settings Line is in divine (AD-37). |
-| AD-24 | Dataset delivery | The Advisor fetches a subset of AD-24's seven artifacts from the same Pages copy (AD-36). It never adds an artifact. |
-| AD-31 | The Pick-up Filter | E01 needs an amendment so that the file carries the Settings Line (AD-37). |
+| AD-24 | Dataset delivery | The Advisor fetches six of AD-24's seven artifacts from the same Pages copy (AD-36), as AD-24 (revision 59) records. It never adds an artifact. |
+| AD-31 | The Pick-up Filter | AD-31 (revision 59) lets the file open with the Settings Line (AD-37). FR-35 (PRD revision 48) allows the Payout Threshold in that line. |
 
 **Brownfield facts ratified from the code.** `core` exports TypeScript source (`"default": "./src/index.ts"`) with `.ts` specifiers. The Pages build serves AD-24's seven artifacts at the site root (`tools/prune-pages.mjs`), each with an `ETag` and `Cache-Control: max-age=600` (measured 2026-12-06). The Pick-up Filter's fixed name is `crafting-bases.filter` (`packages/web/src/pick-up-filter/filter-name.ts`). The filter serialiser test admits only `Show`, `Import "…"`, blank lines and indented conditions (`ALLOWED_LINE` in `filter-text.test.ts`).
 
@@ -236,10 +237,10 @@ OKR-2 check: the decision part of the tap is an in-process function call over me
     - Tokens are separated by one space. Keys are lower case. The parser ignores an unknown key inside `v1`, and refuses an unknown version.
   - **Position.** The Settings Line is the **first line** of the file. The game treats it as a comment (GM-43). The `Import` stays last (price checker AD-31).
   - **Recognition.** The Advisor recognises the line by its prefix `# crafting-bases-settings `. It reads only the first line of the file. No line, or a line that does not parse, gives the No-Verdict cause *no Settings Line* or *Settings Line unreadable* (AD-40).
-  - **The file.** The Advisor reads `<Documents>\My Games\Path of Exile 2\crafting-bases.filter` (GM-47). `<Documents>` is the Windows Documents known folder (Electron `app.getPath('documents')`), which follows a redirection to OneDrive. A path override in the Advisor's own settings file is allowed for a non-standard install `[ASSUMPTION: A-3]`.
+  - **The file.** The Advisor reads `<Documents>\My Games\Path of Exile 2\crafting-bases.filter` (GM-47). `<Documents>` is the Windows Documents known folder (Electron `app.getPath('documents')`), which follows a redirection to OneDrive. The owner's Documents folder is not redirected; a redirected folder is untested (GM-47). A path override in the Advisor's own settings file is allowed for a non-standard install `[ASSUMPTION: A-3]`.
   - **Which filter is active.** The Advisor does not find the game's active filter. It reads the fixed file name only. It never reads the game's configuration files (INV-4, R-16). R-18 (a saved file that the game has not reloaded) is accepted.
   - **Freshness.** On each tap the shell checks the file's modification time, a local `stat`. When the time has changed, it reads the first line again before it decides. A tap therefore uses the settings of the last save (UJ-9). The Advisor never writes the file (INV-5).
-  - **Cross-initiative.** E01 needs the price checker's AD-31 amended. The proposed text is in [Cross-initiative changes](#cross-initiative-changes-to-the-price-checker).
+  - **Cross-initiative.** The price checker's AD-31 (revision 59) and FR-35 (PRD revision 48) admit the line.
 - **Why:** a fixed file name already exists (`EXPERIENCE.md` copy deck), so the Advisor needs no search and no game file. A first-line position makes recognition a constant-time read and keeps AD-31's `Import`-last rule.
 
 ### AD-38 — The Item Text parser resolves the item's class and stats as the trade search reads them
@@ -247,7 +248,7 @@ OKR-2 check: the decision part of the tap is an in-process function call over me
 - **Binds:** E02, E03
 - **Prevents:** the Advisor naming a different Item Class or stat than the one the price was taken for; a tier matched by its number alone (GM-42); a text-to-stat lookup that picks one of two stat ids with the same text at random.
 - **Rule:**
-  - **Parser.** One pure parser in `advisor/domain/` turns the Item Text (GM-41) into: rarity, item level, corrupted or not, identified or not, the Item Class line, the defence property lines, and each **explicit** modifier with its slot, tier number and stat lines (rolled value and range). Implicit, rune and enchant lines do not count as modifiers.
+  - **Parser.** One pure parser in `advisor/domain/` turns the Item Text (GM-41) into: rarity, item level, identified or not, the Item Class line, the defence property lines, and each **explicit** modifier with its slot, tier number and stat lines (rolled value and range). Implicit, rune and enchant lines do not count as modifiers.
   - **Item Class.** The parser resolves `(categoryId, className)` with the `className` grammar (WEIGHTS-FILE-SCHEMA `5.1.0`; `packages/contracts/src/class-name.ts`), the way the price checker's AD-16 discriminates a class on the trade site:
     - A defence-suffixed family takes its letters from the defence properties the item shows (GM-46): armour → `str`, evasion → `dex`, energy shield → `int`.
     - A plain class under an all-plain category (jewels) is the item's base type with spaces written as underscores.
@@ -255,6 +256,22 @@ OKR-2 check: the decision part of the tap is an in-process function call over me
     - No match, or more than one, is a No-Verdict, cause *Item Text not parsed*.
   - **Stat ids, for the sell rule.** A stat line maps to a `statId` through `catalogue/stats.json`: the line with its numbers replaced by `#` must equal an `explicit` entry's text. When two or more `statId`s share that text (26 texts do in the 2026-12-06 catalogue), the parser keeps only those named by a tracked entry of the item's class. If more than one remains, the tap is a No-Verdict. The sell rule needs no Weights File, as the PRD's E02 notes say.
   - **Matched Tier, for the augment rule.** The one tier of the class's pool in the modifier's slot whose `tierLabel` equals the tier number, and whose every line has the same `statId` and the same range as the stat lines (GM-42). No match, or more than one, is a No-Verdict, cause *modifier matches no tier* or *several tiers* (INV-15).
+  - **Format, from the owner's captures** ([body armour](captures/magic-body-armour.txt), [jewel](captures/magic-jewel.txt); GM-49). These two files seed `packages/advisor/fixtures/`.
+    - The parser splits the text on `--------` lines. It reads the header section, the defence properties and the modifier sections. It skips the `Requires:` section and any section after the modifiers, such as the jewel's instruction text.
+    - The parser accepts CRLF and LF line endings.
+    - A value and its range can be decimals (`14.6(13.1-18)`). The parser reads both as numbers and compares the range with the tier's `ranges` exactly.
+    - For the `stats.json` lookup, the parser replaces each value with its sign and range by `#`. `+20(17-20) to Intelligence` becomes `# to Intelligence`, which is the catalogue's text (checked 2026-12-06).
+    - The base type is the name line with the names from the item's own modifier headers removed. The parser never strips a word because it looks like an affix: `Hawker's Jacket` is a base type (GM-49).
+    - The tier number `n` in `(Tier: n)` matches the `tierLabel` `Tn`.
+    - An item with no explicit-modifier header is unidentified (INV-15). No unidentified capture exists; a later capture that contradicts this rule changes only the parser.
+  - **The captures, checked against the 2026-12-06 data.**
+
+    | Capture | Class resolved | Stat id | Matched Tier |
+    | --- | --- | --- | --- |
+    | Body armour, `Evasion Rating` and `Energy Shield`, suffix T5 `14.6(13.1-18) Life Regeneration per second` | `armour.chest` / `Body_Armours_dex_int` | `explicit.stat_3325883026` (one catalogue entry) | suffix T5 `LifeRegeneration`, 13.1–18: one tier. Three other T5 suffixes share the tier number and differ by stat id. |
+    | Jewel, base `Sapphire`, suffix T1 `Recover 1(1-2)% of maximum Life on Kill` | `jewel` / `Sapphire` | `explicit.stat_2023107756` (one catalogue entry) | suffix T1 `MaximumLifeOnKillPercent`, 1–2: one tier. `ManaGainedOnKillPercentage` has the same range and differs by stat id. |
+
+  - **Corrupted items** are out of scope (PRD *Scope*, OQ-40). The parser does not read a corruption mark, and the Advisor has no corrupted-item rule.
   - **Patch drift (R-17).** A text the parser does not know is a No-Verdict, never a guess. AD-42 keeps the text of such taps so a fix can be written.
 - **Why:** the price behind a sell is the trade site's price for a class and a set of stat filters (price checker AD-16). The parser must therefore reach the same class and the same stat ids.
 
@@ -281,18 +298,17 @@ OKR-2 check: the decision part of the tap is an in-process function call over me
 - **Prevents:** two builders showing different causes for the same tap; a vendor Badge at league start, when every price is from the last league; a guess (INV-15).
 - **Rule:**
   - The Verdict assembly in `advisor/domain/` checks the causes in this order and stops at the first that holds:
-    1. *no item text*: the clipboard did not change (AD-34).
-    2. *Item Text not parsed*, *not magic* or *unidentified* (INV-15).
+    1. *no item text*: the clipboard sequence number did not change, as when no item is under the cursor (AD-34, GM-48).
+    2. *Item Text not parsed*, *not magic* or *unidentified*, where *unidentified* is an item with no explicit-modifier header (INV-15, AD-38).
     3. *no Local Data* (AD-36).
     4. *other league*: Local Data holds no `priced` observation in `config.json`'s league.
     5. *no Settings Line* or *Settings Line unreadable* (AD-37), including a `recipe` id that is not in `recipes.json`.
     6. One modifier only:
-       - Corrupted gives vendor (GM-45).
        - *Unrankable class* (FR-4; OQ-42).
        - *no Weights File*.
        - *modifier matches no tier* or *several tiers* (AD-38).
     7. Otherwise, the Verdict rule.
-  - **Vendor only on full grounds.** The rule gives sell or augment when a counting Combination supports it. It gives vendor only when no tracked entry that is excluded **only** because its observation is from another league could support it. Otherwise the tap is a No-Verdict, cause *other league* `[ASSUMPTION: A-5]` (OQ-45).
+  - **Vendor only on full grounds.** The rule gives sell or augment when a counting Combination supports it. It gives vendor only when no tracked entry that is excluded **only** because its observation is from another league could support it. Otherwise the tap is a No-Verdict, cause *other league* (owner decision OQ-45, 2026-12-06).
   - An entry with no price in the active league that is not from another league (`not-yet-synced` from no observation, or `unresolvable`) does not block vendor (OQ-33).
   - **The reference league** is `config.json`'s league. The Item Text names no league, and the Advisor reads no game file. A game league that differs from `config.json`'s league is not detected `[ASSUMPTION: A-6]`.
   - An Item Class with no tracked Combination gives vendor, not a No-Verdict (INV-15).
@@ -437,19 +453,17 @@ erDiagram
 
 ## Cross-initiative changes to the price checker
 
-This spine does not edit the price checker's documents. The owner decides each item below. Items 1 and 2 block E01 and E02.
+The owner accepted these on 2026-12-06. The price checker's documents own the text.
 
-1. **AD-31 amendment (blocks E01).** Proposed text, to be added after AD-31's paragraph on `Show` blocks:
-
-   > **The file opens with one Settings Line.** The first line of the generated file is the Settings Line that `contracts`' `SettingsLine` codec formats from the Payout Threshold, Craft Recipe and Crafting Item Level on screen at generation (Augment advisor AD-37). The game ignores it (GM-43). It is the file's only comment line, and the only line that is not a `Show` block line, a blank line or the closing `Import`. The serialiser test's allowed-line rule admits exactly that one line, first.
-
-   The phrase in AD-31's rule, "holds only `Show` blocks", then reads "holds only the Settings Line and `Show` blocks".
-2. **AD-1 amendment (blocks E02).** Add `advisor` to the paradigm table and diagram as "Imperative shell (read side, desktop)", importing `contracts` and `core`. Add its rule to `.dependency-cruiser.mjs`.
-3. **AD-3 and AD-24, reader columns.** Name the Advisor as a reader of `dataset.json`, `tracked.json`, `config.json`, `recipes.json`, `weights.json` and `catalogue/stats.json`. AD-24's artifact set and its Pages pruning stay unchanged.
-4. **FR-35, "never names … a price"** (PRD owner). The Settings Line carries the Payout Threshold. The PRD's cross-initiative dependency already names this. The proposal: "The filter never names a Combination or a modifier, and names no price other than the Payout Threshold in its Settings Line."
-5. **`core` refactors under AD-39** (code, no spine text). One "counts" predicate shared by `rank`, `pickUpPurposes` and the Advisor. `statFiltersOf` moves from `sync` to `core`. A new useful-transmute test.
-6. **AD id range.** The price checker spine notes that ids AD-32 to AD-43 belong to this spine, and allocates its next AD from AD-44.
-7. **OQ-37 citations** (PRD owner, when E02 lands): unchanged from the PRD.
+| Change | Where it lives now | Code still to follow |
+| --- | --- | --- |
+| The file opens with one Settings Line | AD-31, spine revision 59 | E01: the `web` serialiser and its allowed-line test |
+| `advisor` joins the package graph | AD-1, spine revision 59 | E02: an `advisor` rule in `.dependency-cruiser.mjs` |
+| `advisor` reads six artifacts | AD-3 and AD-24, spine revision 59 | none |
+| The Payout Threshold may appear in the Settings Line | FR-35, PRD revision 48 | none |
+| AD-32 to AD-43 belong to this spine | the *Retired AD map*, spine revision 59 | none |
+| One "counts" predicate, the stat-filter derivation moved to `core`, the useful-transmute test | AD-39 here; code only | E02, E03 |
+| The §2.2, §6 and FR-26 citations of the advisor PRD | OQ-37, PRD owner | when E02 lands |
 
 ## Explicitly deferred decisions
 
@@ -460,7 +474,8 @@ This spine does not edit the price checker's documents. The owner decides each i
 | The exact copy keystroke as synthetic input while the player still holds Ctrl from Ctrl+A | E02 | the skeleton gate |
 | A tray icon or status window (data age, quit, log location) | UX (OQ-35), E02 | `EXPERIENCE.md` for the Advisor |
 | Restoring the player's previous clipboard after a tap | UX | a player complaint |
-| The Item Text grammar for corrupted, unidentified, jewel and armour items | E02, E03 | owner captures (OQ-46) |
+| The unidentified Item Text: AD-38 assumes no modifier header | E02 | the first unidentified capture |
+| A Documents folder redirected to OneDrive (GM-47) | E02 | a player with a redirected Documents folder |
 | Category condition filters (today only `map.tablet`) on the sell rule | E02 | a tracked category with a condition filter is in play at the vendor |
 | Fetching again on resume from sleep | E04 | a stale mark seen after a wake |
 | Behaviour in exclusive fullscreen | not supported | the owner plays in exclusive fullscreen |
@@ -474,17 +489,13 @@ Each is the spine's best answer, open until the owner or a measurement confirms 
 - **A-2 — Badge pool of 12.** It covers one inventory pass inside 5 s. Changed if the log shows reuse of a visible Badge.
 - **A-3 — A filter path override in the Advisor's settings file.** This is a machine fact, not a valuation setting, so INV-13 does not forbid it.
 - **A-4 — Tier containment for the augment rule agrees with a rolled-value test,** except on two-number lines (GM-19). Accepted as the model's own definition (price checker AD-11).
-- **A-5 — Other-league entries block vendor** (AD-40). This refines OQ-33 for the league-change window. Owner question OQ-45.
 - **A-6 — `config.json`'s league is the game's league.** The operator updates it at league start (price checker AD-19). A mismatch is not detected.
-- **A-7 — GM-46, GM-47 and GM-48 are unconfirmed.** Each is the basis of a rule here (AD-38, AD-37, AD-34). OQ-46 asks the owner for captures.
+- **A-7 — An unidentified item's copy has no explicit-modifier header** (AD-38). No capture exists yet.
 
 ## Open questions
 
-- **OQ-45 — Vendor while the league re-syncs.** After a league change, should a pair or a transmute that only an other-league entry could support get vendor (OQ-33 read literally) or the No-Verdict *other league* (AD-40, A-5)? Options:
-  - (a) No-Verdict, as AD-40 says. No good pair is vendored, but coverage drops for days after a league start.
-  - (b) Vendor. OKR-3 holds, and CM-1 rises.
-  - (c) No-Verdict only until a share of the Tracked List is priced again.
+None remain for the owner. The owner answered on 2026-12-06:
 
-  Recommendation: (a). Owner: PRD owner. Needed by E04.
-- **OQ-46 — Captures.** The owner captures advanced copies (Ctrl+Alt+C) of these items: a magic armour piece of a two-defence base, a magic jewel, a corrupted magic item, an unidentified magic item, and a copy with no item under the cursor. They confirm GM-46 and GM-48 and fix the parser's grammar (AD-38). Owner: the owner. Needed by E02.
-- **OQ-47 — Filter folder.** Does the game load filters from `Documents\My Games\Path of Exile 2` under a OneDrive-redirected Documents folder (GM-47)? Owner: the owner. Needed by E02.
+- **OQ-45:** a pair or a transmute that only a price from another league could support gets a No-Verdict, cause *other league* (AD-40; advisor PRD INV-12, INV-15).
+- **OQ-46:** the body armour and jewel captures confirm GM-46 and GM-49 (AD-38). With no item under the cursor, the clipboard does not change (GM-48), and AD-34 gives the No-Verdict *no item text*. Corrupted items are out of scope. No unidentified sample exists (A-7).
+- **OQ-47:** the owner's Documents folder is not on OneDrive. The known-folder path stays; a redirected folder is untested (GM-47).

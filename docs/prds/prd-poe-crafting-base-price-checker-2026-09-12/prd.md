@@ -1,9 +1,9 @@
 ---
 title: PoE2 Crafting Base Price Checker
 status: final
-revision: 47
+revision: 48
 created: 2026-09-12
-updated: 2026-11-30
+updated: 2026-12-06
 sources:
   - docs/briefs/brief-poe-crafting-base-price-checker-2026-09-12/brief.md
   - docs/briefs/brief-poe-crafting-base-price-checker-2026-09-12/addendum.md
@@ -593,7 +593,7 @@ The player generates a Pick-up Filter from the view. The filter shows exactly wh
 - The player saves the generated filter himself. The tool writes nothing outside the viewer's own browser storage (AD-15).
 - The filter adds visibility and never hides an item. For an item that the filter names, the filter's treatment is final and overrides the Base Filter. Every item it does not name keeps the Base Filter's treatment *(PRD-owned; mechanism: AD-31)*.
 - The filter is a snapshot of the ranking, not a second judgement of it. A figure that FR-10 to FR-12 mark as weak or not current enters the filter unmarked. The player reads those marks in the view when he generates the filter. On the ground this gives up SM-C4's guard, which stays in the view *(PRD-owned)*.
-- The filter never names a Combination, a modifier or a price.
+- The filter never names a Combination or a modifier, and names no price other than the Payout Threshold in its Settings Line, which carries the settings the filter was made with for the Augment advisor ([Augment advisor PRD](../../initiative-augment-advisor/prd-2026-12-05/prd-augment-advisor.md) E01; mechanism: AD-31).
 - A change to the Payout Threshold, the Craft Recipe, the Crafting Item Level or a price reaches the game only when the player saves the filter again *(PRD-owned)*.
 
 #### FR-36: Name each base worth picking up, and what it is for
