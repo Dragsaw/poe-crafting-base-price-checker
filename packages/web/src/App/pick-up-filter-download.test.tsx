@@ -1,3 +1,4 @@
+import { parseSettingsLine } from '@poe/contracts';
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { filterLead } from '../pick-up-filter/filter-copy';
@@ -8,6 +9,7 @@ import { flush, unmount } from '../test-support/dom';
 import { hoursBefore, priced, rawEntry } from '../test-support/list-fixtures';
 import { blur, pastDebounce, typeInto } from '../test-support/threshold-input';
 import {
+  afterSettingsLine,
   blocksOf,
   byCodeUnit,
   captureDownloads,
@@ -46,9 +48,10 @@ describe('the purposes in the downloaded file', () => {
     ['state 35 (uncostable recipe)', pickUpWorld({ rates: RATES.slice(0, 2) }), 'perfect'],
     ['state 43 (no published recipe)', pickUpWorld({ recipes: [] }), undefined],
   ] as const)('%s: no class has EV, so every priced base is sell raw and nothing is craft or check the rolls', async (_state, world, recipe) => {
-    expect(blocksOf(await downloadedText(world, recipe))).toEqual(
-      ['Recurve Bow: Rarity Normal, ItemLevel >= 82 → sell-raw', ...SELL_RAW_AMULETS].toSorted(byCodeUnit),
-    );
+    const text = await downloadedText(world, recipe);
+    expect(blocksOf(text)).toEqual(['Recurve Bow: Rarity Normal, ItemLevel >= 82 → sell-raw', ...SELL_RAW_AMULETS].toSorted(byCodeUnit));
+    // State 43 has no active recipe, so no Settings Line; state 35's recipe is active though uncostable.
+    expect(text.split('\n').filter((line) => line.startsWith('#')).map((line) => parseSettingsLine(line).ok)).toEqual(recipe === undefined ? [] : [true]);
   });
 
   it('a base at two floors: the lower floor stops below the higher one, and each floor keeps its own purpose', async () => {
@@ -83,6 +86,10 @@ describe('the download', () => {
     expect(download?.download).toBe(GENERATED_FILE_NAME);
     const text = await download?.text;
     expect(text).toBe(expected);
+    expect(parseSettingsLine(text?.split('\n', 1)[0] ?? '')).toEqual({
+      ok: true,
+      settings: { threshold: 0.25, recipeId: 'greater', craftingItemLevel: FIRST_VISIT_CRAFTING_ITEM_LEVEL },
+    });
     expect(blocksOf(text ?? '')).toEqual(STANDARD_UNDER_GREATER);
     expect(text?.endsWith('Import "My.filter"\n')).toBe(true);
     expect(capture.revoked).toEqual([]);
@@ -116,7 +123,7 @@ describe('the download', () => {
     await ready();
     const before = await expectedFilterText(0.25, 'greater', 'My.filter');
     const after = await expectedFilterText(0.35, 'greater', 'My.filter');
-    expect(after).not.toBe(before);
+    expect(afterSettingsLine(after)).not.toBe(afterSettingsLine(before));
     openFilterModal();
     enterName('My.filter');
     clickOn(downloadAction());
@@ -139,7 +146,7 @@ describe('the download', () => {
     await ready({ ...world, tracked: [...world.tracked, staff], dataset: [...world.dataset, priced(staff, 0.5, hoursBefore(Date.now(), 1))] });
     const greater = await expectedFilterText(0.25, 'greater', 'My.filter');
     const perfect = await expectedFilterText(0.25, 'perfect', 'My.filter');
-    expect(perfect).not.toBe(greater);
+    expect(afterSettingsLine(perfect)).not.toBe(afterSettingsLine(greater));
     openFilterModal();
     enterName('My');
     clickOn(downloadAction());

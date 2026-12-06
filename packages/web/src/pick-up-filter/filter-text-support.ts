@@ -1,4 +1,4 @@
-import { canonicalKey, type CraftedRankedRow, type PriceTrust, type RawRankedRow, type RawTrackedEntry, type TrackedEntry } from '@poe/contracts';
+import { canonicalKey, type CraftedRankedRow, type PriceTrust, type RawRankedRow, type RawTrackedEntry, type SettingsLine, type TrackedEntry } from '@poe/contracts';
 import { classKeyOf, pickUpPurposes, type PickUpEntry, type Ranking } from '@poe/core';
 
 import { TEST_LEAGUE } from '../test-support/artifact-server';
@@ -10,9 +10,13 @@ const CURRENT: PriceTrust = { verdict: 'current', reasons: [] };
 /** Each `Show` block's lines, without its trailing blank line. */
 export const blocksOf = (text: string): string[][] =>
   text
+    .replace(/^#.*\n/, '')
     .split('\n\n')
     .filter((chunk) => chunk.startsWith('Show'))
     .map((chunk) => chunk.split('\n'));
+
+/** The settings the serialiser tests generate with, under the recipe `purposesOf` ranks with. */
+export const SETTINGS: SettingsLine = { threshold: 1.5, recipeId: RECIPE, craftingItemLevel: 82 };
 
 /** The game's `BaseType` predicate: `==` is an exact match on a quoted name, no operator is a substring match. */
 export function isCaughtBy(block: readonly string[], baseName: string): boolean {

@@ -32,12 +32,12 @@ import {
 import { filterText } from './filter-text';
 
 export interface PickUpFilterProperties {
-  /** The ranking on screen, the filter's only input from the threshold (FR-35). */
+  /** The ranking on screen, the filter's blocks' only input from the threshold (FR-35). */
   readonly ranking: PickUpInput['ranking'];
   readonly tracked: PickUpInput['tracked'];
-  /** The lead's text only; it must be the value that built `ranking`. */
+  /** The lead's text and the Settings Line's (AD-37); it must be the value that built `ranking`. */
   readonly threshold: number;
-  /** The lead's text only; it must be the Crafting Item Level that built `ranking`. */
+  /** The lead's text, the Settings Line's and the blocks' cap; it must be the level that built `ranking`. */
   readonly level: CraftingItemLevel;
   /** The active Craft Recipe, or `undefined` under state 43. */
   readonly recipe: { readonly id: string; readonly word: string } | undefined;
@@ -197,9 +197,10 @@ function FilterModalBody({
     if (check.kind !== 'usable') {
       return;
     }
-    saveFilter(filterText(entries, check.importName));
+    const settings = recipeId === undefined ? undefined : { threshold, recipeId, craftingItemLevel: level };
+    saveFilter(filterText(entries, check.importName, settings));
     onDownloaded();
-  }, [check, entries, onDownloaded]);
+  }, [check, entries, onDownloaded, threshold, recipeId, level]);
   return (
     <>
       <p data-filter-lead="" style={{ margin: '0 0 12px' }}>{filterLead(threshold, recipe?.word, level)}</p>

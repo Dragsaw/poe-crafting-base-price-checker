@@ -1,10 +1,10 @@
-import type { RawTrackedEntry } from '@poe/contracts';
+import { formatSettingsLine, parseSettingsLine, type RawTrackedEntry } from '@poe/contracts';
 import type { PickUpEntry, PickUpPurpose, Ranking } from '@poe/core';
 import { describe, expect, it } from 'vitest';
 
 import { rawEntry } from '../test-support/list-fixtures';
 import { filterText, TREATMENTS } from './filter-text';
-import { BASE_FILTER, blocksOf, classRow, isCaughtBy, purposesOf, rawRow } from './filter-text-support';
+import { BASE_FILTER, blocksOf, classRow, isCaughtBy, purposesOf, rawRow, SETTINGS } from './filter-text-support';
 
 const RINGS = { categoryId: 'accessory.ring', className: 'Rings' } as const;
 const PURPOSES: readonly PickUpPurpose[] = ['craft', 'sell-raw', 'check-rolls'];
@@ -12,6 +12,9 @@ const PURPOSES: readonly PickUpPurpose[] = ['craft', 'sell-raw', 'check-rolls'];
 const CONDITION_KEYWORDS = ['BaseType', 'Rarity', 'ItemLevel', 'UnidentifiedItemTier'] as const;
 const TREATMENT_KEYWORDS = ['SetFontSize', 'SetTextColor', 'SetBorderColor', 'SetBackgroundColor', 'MinimapIcon'] as const;
 const ALLOWED_LINE = new RegExp(String.raw`^(?:|Show|Import ".*"|\t(?:${[...CONDITION_KEYWORDS, ...TREATMENT_KEYWORDS].join('|')}) .+)$`);
+
+/** Line 1 of every file generated under `SETTINGS` (AD-31, AD-37). */
+const LINE = `${formatSettingsLine(SETTINGS)}\n`;
 
 const MINIMAP_COLOURS = new Set(['Red', 'Green', 'Blue', 'Brown', 'White', 'Yellow', 'Cyan', 'Grey', 'Orange', 'Pink', 'Purple']);
 const MINIMAP_SHAPES = new Set(['Circle', 'Diamond', 'Hexagon', 'Square', 'Star', 'Triangle', 'Cross', 'Moon', 'Raindrop', 'Kite', 'Pentagon', 'UpsideDownHouse']);
@@ -23,6 +26,13 @@ const jewelKind: PickUpEntry = { baseTypeId: 'Ruby', rarity: 'magic', itemLevelM
 const rubyRing: PickUpEntry = { baseTypeId: 'Ruby Ring', rarity: 'normal', itemLevelMin: 82, purpose: 'sell-raw' };
 const boundedCheck: PickUpEntry = { ...magicCheck, baseTypeId: 'Sapphire Ring', itemLevelMin: 75, itemLevelMax: 81 };
 const ALL = [whiteCraft, whiteSell, magicCheck, jewelKind, rubyRing, boundedCheck];
+
+/** E01-REQ-05: line 1 is `SETTINGS`' line and parses; every later line is a block line, a blank or the `Import`, never a comment. */
+function disallowedLines(text: string): string[] {
+  const [first = '', ...rest] = text.split('\n');
+  const isSettingsLine = first === formatSettingsLine(SETTINGS) && parseSettingsLine(first).ok;
+  return [...(isSettingsLine ? [] : [first]), ...rest.filter((line) => !ALLOWED_LINE.test(line))];
+}
 
 const treatmentOf = (block: readonly string[]): string[] =>
   block.filter((line) => TREATMENT_KEYWORDS.some((keyword) => line.startsWith(`\t${keyword} `))).map((line) => line.slice(1));
@@ -52,13 +62,14 @@ function isExpressible(line: string): boolean {
 }
 
 describe('filterText: the I/O matrix', () => {
-  it('Empty: an empty list is the `Import` line alone', () => {
-    expect(filterText([], BASE_FILTER)).toBe('Import "Base.filter"\n');
+  it('Empty: an empty list is the Settings Line and the `Import` line', () => {
+    expect(filterText([], BASE_FILTER, SETTINGS)).toBe(`${LINE}Import "Base.filter"\n`);
   });
 
   it('White craft: `BaseType ==`, `Rarity Normal`, `ItemLevel >= 82`, the craft treatment, then `Import`', () => {
-    expect(filterText([whiteCraft], BASE_FILTER)).toBe(
+    expect(filterText([whiteCraft], BASE_FILTER, SETTINGS)).toBe(
       [
+        formatSettingsLine(SETTINGS),
         'Show',
         '\tBaseType == "Gold Amulet"',
         '\tRarity Normal',
@@ -72,7 +83,7 @@ describe('filterText: the I/O matrix', () => {
   });
 
   it('Magic check: adds `UnidentifiedItemTier >= 4` after the item level, then the check-the-rolls treatment', () => {
-    const [block] = blocksOf(filterText([magicCheck], BASE_FILTER));
+    const [block] = blocksOf(filterText([magicCheck], BASE_FILTER, SETTINGS));
     expect(block).toEqual([
       'Show',
       '\tBaseType == "Gold Amulet"',
@@ -84,17 +95,17 @@ describe('filterText: the I/O matrix', () => {
   });
 
   it('Jewel kind: a magic entry with no tier has no `UnidentifiedItemTier` line', () => {
-    const [block] = blocksOf(filterText([jewelKind], BASE_FILTER));
+    const [block] = blocksOf(filterText([jewelKind], BASE_FILTER, SETTINGS));
     expect(block?.slice(0, 4)).toEqual(['Show', '\tBaseType == "Ruby"', '\tRarity Magic', '\tItemLevel >= 75']);
     expect(block?.some((line) => line.includes('UnidentifiedItemTier'))).toBe(false);
   });
 
   it('writes the file name verbatim, with no `.filter` added', () => {
-    expect(filterText([], 'NeverSink very strict')).toBe('Import "NeverSink very strict"\n');
+    expect(filterText([], 'NeverSink very strict', SETTINGS)).toBe(`${LINE}Import "NeverSink very strict"\n`);
   });
 
   it('keeps the input order, uses tab indentation and LF line endings, and leaves one blank line after each block', () => {
-    const text = filterText([rubyRing, whiteCraft], BASE_FILTER);
+    const text = filterText([rubyRing, whiteCraft], BASE_FILTER, SETTINGS);
     expect(text).not.toContain('\r');
     expect(blocksOf(text).map((block) => block[1])).toEqual(['\tBaseType == "Ruby Ring"', '\tBaseType == "Gold Amulet"']);
     expect(text.split('\n').filter((line) => line.startsWith(' '))).toEqual([]);
@@ -103,7 +114,7 @@ describe('filterText: the I/O matrix', () => {
   });
 
   it('Bounded tier: adds `ItemLevel <= n` right after `ItemLevel >= n`, before the tier', () => {
-    const [block] = blocksOf(filterText([boundedCheck], BASE_FILTER));
+    const [block] = blocksOf(filterText([boundedCheck], BASE_FILTER, SETTINGS));
     expect(block).toEqual([
       'Show',
       '\tBaseType == "Sapphire Ring"',
@@ -118,27 +129,27 @@ describe('filterText: the I/O matrix', () => {
 
 describe('filterText: AC 1, only `Show` blocks, and the `Import` of the Base Filter last', () => {
   it('holds only `Show` blocks, with no `Continue` and no `Hide`', () => {
-    const lines = filterText(ALL, BASE_FILTER).split('\n');
+    const lines = filterText(ALL, BASE_FILTER, SETTINGS).split('\n');
     expect(lines.filter((line) => line === 'Show')).toHaveLength(ALL.length);
     expect(lines.filter((line) => /Continue|Hide/.test(line))).toEqual([]);
   });
 
   it('ends with the `Import` of the given file name, after every block', () => {
-    const lines = filterText(ALL, BASE_FILTER).split('\n');
+    const lines = filterText(ALL, BASE_FILTER, SETTINGS).split('\n');
     expect(lines.at(-2)).toBe('Import "Base.filter"');
     expect(lines.at(-1)).toBe('');
     expect(lines.findIndex((line) => line.startsWith('Import'))).toBeGreaterThan(lines.lastIndexOf('Show'));
   });
 
-  it('starts every line with `Show`, `Import`, a condition keyword or a treatment keyword', () => {
-    const lines = filterText(ALL, BASE_FILTER).split('\n');
-    expect(lines.filter((line) => !ALLOWED_LINE.test(line))).toEqual([]);
+  it('opens with the Settings Line, then starts every line with `Show`, `Import`, a condition keyword or a treatment keyword', () => {
+    expect(disallowedLines(filterText(ALL, BASE_FILTER, SETTINGS))).toEqual([]);
+    expect(disallowedLines(filterText([], BASE_FILTER, SETTINGS))).toEqual([]);
   });
 });
 
 describe('filterText: AC 2, a block matches by `BaseType ==` and never by `Class`', () => {
   it('matches each entry by `BaseType ==` on its `baseTypeId`, with its rarity, item-level and tier conditions', () => {
-    const blocks = blocksOf(filterText(ALL, BASE_FILTER));
+    const blocks = blocksOf(filterText(ALL, BASE_FILTER, SETTINGS));
     expect(blocks).toHaveLength(ALL.length);
     for (const [index, block] of blocks.entries()) {
       const entry = ALL[index];
@@ -153,12 +164,12 @@ describe('filterText: AC 2, a block matches by `BaseType ==` and never by `Class
   });
 
   it('writes no `Class` condition and no condition AD-31 does not name', () => {
-    const text = filterText(ALL, BASE_FILTER);
+    const text = filterText(ALL, BASE_FILTER, SETTINGS);
     expect(text).not.toMatch(/^\t(?:Class|Corrupted|Mirrored|AreaLevel)\b/m);
   });
 
   it('Prefix names: the `Ruby` block catches only `Ruby`, and the `Ruby Ring` block catches only `Ruby Ring`', () => {
-    const [ruby, ring] = blocksOf(filterText([jewelKind, rubyRing], BASE_FILTER));
+    const [ruby, ring] = blocksOf(filterText([jewelKind, rubyRing], BASE_FILTER, SETTINGS));
     expect(ruby?.[1]).toBe('\tBaseType == "Ruby"');
     expect(ring?.[1]).toBe('\tBaseType == "Ruby Ring"');
     expect([isCaughtBy(ruby ?? [], 'Ruby'), isCaughtBy(ruby ?? [], 'Ruby Ring')]).toEqual([true, false]);
@@ -173,7 +184,7 @@ describe('filterText: AC 3, one quiet treatment per purpose', () => {
     for (const purpose of PURPOSES) {
       const entries = ALL.filter((entry) => entry.purpose === purpose);
       expect(entries.length).toBeGreaterThan(0);
-      const blocks = blocksOf(filterText(entries, BASE_FILTER));
+      const blocks = blocksOf(filterText(entries, BASE_FILTER, SETTINGS));
       for (const block of blocks) {
         expect(treatmentOf(block)).toEqual(TREATMENTS[purpose]);
       }
@@ -189,7 +200,7 @@ describe('filterText: AC 3, one quiet treatment per purpose', () => {
     );
     const crafts = entries.filter((entry) => entry.purpose === 'craft');
     expect(crafts.map((entry) => entry.baseTypeId)).toEqual(['Gold Amulet', 'Gold Ring']);
-    const [low, high] = blocksOf(filterText(crafts, BASE_FILTER)).map((block) => treatmentOf(block));
+    const [low, high] = blocksOf(filterText(crafts, BASE_FILTER, SETTINGS)).map((block) => treatmentOf(block));
     expect(low).toEqual(high);
   });
 
@@ -215,8 +226,8 @@ describe('filterText: AC 3, one quiet treatment per purpose', () => {
 });
 
 describe('filterText: AC 4, an empty purpose list', () => {
-  it('holds only the `Import` line (state 47)', () => {
-    expect(filterText([], 'very strict.filter').split('\n')).toEqual(['Import "very strict.filter"', '']);
+  it('holds only the Settings Line and the `Import` line (state 47)', () => {
+    expect(filterText([], 'very strict.filter', SETTINGS).split('\n')).toEqual([formatSettingsLine(SETTINGS), 'Import "very strict.filter"', '']);
   });
 });
 
@@ -233,17 +244,19 @@ describe('filterText: AC 5, deterministic text and the golden file', () => {
     rawRow(solar, 3),
     rawRow(ring, 0.5),
   ];
-  const golden = (): string => filterText(purposesOf(ordering, [gold, solar, ring, lapis]), 'very strict.filter');
+  const golden = (): string => filterText(purposesOf(ordering, [gold, solar, ring, lapis]), 'very strict.filter', SETTINGS);
 
   it('Twice: equal input gives byte-identical text', () => {
-    expect(filterText(ALL, BASE_FILTER)).toBe(filterText(ALL, BASE_FILTER));
+    expect(filterText(ALL, BASE_FILTER, SETTINGS)).toBe(filterText(ALL, BASE_FILTER, SETTINGS));
     expect(golden()).toBe(golden());
   });
 
   it('pins the full text for craft, sell raw, check the rolls, a jewel kind and a pruned base', () => {
     expect(golden()).not.toContain('"Lapis Amulet"');
+    expect(disallowedLines(golden())).toEqual([]);
     expect(golden()).toBe(
       [
+        LINE,
         'Show\n\tBaseType == "Ruby"\n\tRarity Magic\n\tItemLevel >= 75\n\tSetFontSize 40\n\tSetTextColor 0 240 190 255\n\tMinimapIcon 2 Cyan Diamond\n\n',
         'Show\n\tBaseType == "Gold Amulet"\n\tRarity Normal\n\tItemLevel >= 82\n\tSetFontSize 40\n\tSetBorderColor 255 127 127 255\n\tSetBackgroundColor 20 20 0 255\n\tMinimapIcon 2 Yellow Diamond\n\n',
         'Show\n\tBaseType == "Gold Amulet"\n\tRarity Magic\n\tItemLevel >= 82\n\tUnidentifiedItemTier >= 4\n\tSetFontSize 40\n\tSetTextColor 0 240 190 255\n\tMinimapIcon 2 Cyan Diamond\n\n',
@@ -256,9 +269,26 @@ describe('filterText: AC 5, deterministic text and the golden file', () => {
   });
 });
 
+describe('filterText: the Settings Line (AD-31, AD-37)', () => {
+  it('writes line 1 from the settings, followed directly by the first block', () => {
+    const lines = filterText([whiteCraft], BASE_FILTER, { threshold: 0.25, recipeId: 'perfect', craftingItemLevel: 79 }).split('\n');
+    expect(parseSettingsLine(lines[0] ?? '')).toEqual({ ok: true, settings: { threshold: 0.25, recipeId: 'perfect', craftingItemLevel: 79 } });
+    expect(lines[1]).toBe('Show');
+  });
+
+  it('No recipe: with no settings the file holds no Settings Line and no comment, and is otherwise the same text', () => {
+    for (const entries of [ALL, []]) {
+      const text = filterText(entries, BASE_FILTER, undefined);
+      expect(text.split('\n').filter((line) => line.startsWith('#'))).toEqual([]);
+      expect(text.split('\n').filter((line) => !ALLOWED_LINE.test(line))).toEqual([]);
+      expect(`${formatSettingsLine(SETTINGS)}\n${text}`).toBe(filterText(entries, BASE_FILTER, SETTINGS));
+    }
+  });
+});
+
 describe('filterText: AC 6, no Combination, modifier or price', () => {
   it('quotes only the base type ids and the file name', () => {
-    const text = filterText(ALL, BASE_FILTER);
+    const text = filterText(ALL, BASE_FILTER, SETTINGS);
     const quoted = text
       .matchAll(/"([^"]*)"/g)
       .map((match) => match[1])
