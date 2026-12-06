@@ -1,0 +1,21 @@
+Item Class: Crossbows
+Rarity: Magic
+Snapping Twin Crossbow of Restoration
+--------
+Physical Damage: 20-82
+Lightning Damage: 3-36 (lightning)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.60
+Reload Time: 1.10
+--------
+Requires: Level 54, 53 Str, 53 Dex
+--------
+Item Level: 65
+--------
+{ Implicit Modifier — Attack }
+Loads an additional bolt
+--------
+{ Prefix Modifier "Snapping" (Tier: 8) — Damage, Elemental, Lightning, Attack }
+Adds 3(1-3) to 36(31-43) Lightning Damage
+{ Suffix Modifier "of Restoration" (Tier: 3) — Life, Attack }
+Grants 3 Life per Enemy Hit

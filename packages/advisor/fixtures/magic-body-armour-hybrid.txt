@@ -1,0 +1,16 @@
+Item Class: Body Armours
+Rarity: Magic
+Brute's Trailblazer Armour of the Cure
+--------
+Armour: 311 (augmented)
+Evasion Rating: 283 (augmented)
+--------
+Requires: Level 59, 52 Str, 52 Dex
+--------
+Item Level: 65
+--------
+{ Prefix Modifier "Brute's" (Tier: 4) — Life, Armour, Evasion }
+25(21-26)% increased Armour and Evasion
++22(20-25) to maximum Life
+{ Suffix Modifier "of the Cure" (Tier: 3) — Chaos, Ailment }
+46(50-46)% reduced Poison Duration on you

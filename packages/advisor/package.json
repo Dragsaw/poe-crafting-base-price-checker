@@ -1,0 +1,20 @@
+{
+  "name": "@poe/advisor",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "setup": "node node_modules/electron/install.js",
+    "bundle": "vite build --config vite.main.config.ts && vite build --config vite.main.config.ts --mode preload && vite build --config vite.badge.config.ts",
+    "dev": "pnpm run bundle && electron dist/main.cjs",
+    "latency": "node scripts/latency.ts"
+  },
+  "dependencies": {
+    "koffi": "3.3.8",
+    "uiohook-napi": "1.5.5",
+    "zod": "4.6.5"
+  },
+  "devDependencies": {
+    "electron": "45.4.1"
+  }
+}

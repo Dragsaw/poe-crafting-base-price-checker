@@ -45,6 +45,60 @@ const coreRestrictedGlobals = [
   { name: 'performance', message: CLOCK },
 ];
 
+const corePurityProperties = [
+  { object: 'Date', property: 'now', message: CLOCK },
+  { object: 'Temporal', property: 'Now', message: CLOCK },
+  { object: 'Math', property: 'random', message: RANDOM },
+];
+
+const corePuritySyntax = [
+  { selector: "NewExpression[callee.name='Date'][arguments.length=0]", message: CLOCK },
+  // `Date(...)` ignores its arguments and returns the current time as a string.
+  { selector: "CallExpression[callee.name='Date']", message: CLOCK },
+  { selector: "MemberExpression[object.type='MetaProperty'][property.name='env']", message: ENV },
+];
+
+// AD-41: depcruise sees imports, not calls, so these bans keep synthetic input in
+// `shell/copy-key.ts`, and screen reads and clipboard writes out of `advisor` altogether.
+const INPUT = 'AD-41: only `advisor/src/shell/copy-key.ts` sends synthetic input, and only the tap handler calls it.';
+const SCREEN = 'AD-41, INV-4: the Advisor reads the item from its Item Text, never from the screen.';
+const HOTKEY = 'AD-34: a passive `uiohook-napi` hook listens to Ctrl+A; a registered hotkey consumes it system-wide.';
+const CLIPBOARD = 'AD-34: the Advisor reads the clipboard and never writes it.';
+
+const advisorInputProperties = ['keyTap', 'keyToggle', 'sendInputEvent'].map((property) => ({ property, message: INPUT }));
+
+const advisorReadOnlyProperties = [
+  ...['desktopCapturer', 'capturePage'].map((property) => ({ property, message: SCREEN })),
+  { property: 'globalShortcut', message: HOTKEY },
+  ...['writeText', 'writeHTML', 'writeRTF', 'writeImage', 'writeBookmark', 'writeBuffer', 'write', 'clear'].map(
+    (property) => ({ object: 'clipboard', property, message: CLIPBOARD }),
+  ),
+];
+
+const FOCUS = 'INV-8, AD-35: a Badge window is shown only with `showInactive()`, never `show()` or `focus()`.';
+const advisorBadgeWindowProperties = ['show', 'focus'].map((property) => ({ property, message: FOCUS }));
+
+// koffi binds a Win32 function by its name in a string, which no import rule sees.
+const WIN32 = 'AD-41: the shell binds no Win32 input, process-open or clipboard-write function.';
+const WIN32_NAMES = 'SendInput|keybd_event|mouse_event|OpenProcess|SetClipboardData|EmptyClipboard';
+const advisorWin32Syntax = [
+  { selector: `Literal[value=/${WIN32_NAMES}/]`, message: WIN32 },
+  { selector: `TemplateElement[value.raw=/${WIN32_NAMES}/]`, message: WIN32 },
+];
+
+const advisorRestrictedImports = {
+  paths: [
+    { name: 'electron', importNames: ['desktopCapturer'], message: SCREEN },
+    { name: 'electron', importNames: ['globalShortcut'], message: HOTKEY },
+  ],
+};
+
+const ADVISOR_FILES = ['packages/advisor/**/*.{ts,tsx,mts,cts}'];
+const COPY_KEY_FILE = 'packages/advisor/src/shell/copy-key.ts';
+const BADGE_DISPLAY_FILE = 'packages/advisor/src/shell/badge-display-electron.ts';
+const ADVISOR_DOMAIN_FILES = ['packages/advisor/src/domain/**/*.{ts,tsx,mts,cts}'];
+const ADVISOR_DOMAIN_TESTS = ['packages/advisor/src/domain/**/*.test.{ts,tsx,mts,cts}'];
+
 /** Test code is exempt from the function, nesting and statement size rules. */
 const TEST_FILES = ['**/*.test.{ts,tsx,mts,cts,mjs}', 'test/**'];
 
@@ -259,19 +313,48 @@ export default tseslint.config(
     ignores: ['packages/core/src/**/*.test.{ts,tsx,mts,cts}'],
     rules: {
       'no-restricted-globals': ['error', ...coreRestrictedGlobals],
+      'no-restricted-properties': ['error', ...corePurityProperties],
+      'no-restricted-syntax': ['error', ...corePuritySyntax],
+    },
+  },
+  // The advisor blocks below replace a rule's options whole, never merge them, so each block
+  // states its full list. The last block that matches a file wins.
+  {
+    files: ADVISOR_FILES,
+    rules: {
+      'no-restricted-properties': ['error', ...advisorInputProperties, ...advisorReadOnlyProperties],
+      'no-restricted-imports': ['error', advisorRestrictedImports],
+      'no-restricted-syntax': ['error', ...advisorWin32Syntax],
+    },
+  },
+  {
+    files: [COPY_KEY_FILE],
+    rules: { 'no-restricted-properties': ['error', ...advisorReadOnlyProperties] },
+  },
+  {
+    files: [BADGE_DISPLAY_FILE],
+    rules: {
       'no-restricted-properties': [
         'error',
-        { object: 'Date', property: 'now', message: CLOCK },
-        { object: 'Temporal', property: 'Now', message: CLOCK },
-        { object: 'Math', property: 'random', message: RANDOM },
+        ...advisorInputProperties,
+        ...advisorReadOnlyProperties,
+        ...advisorBadgeWindowProperties,
       ],
-      'no-restricted-syntax': [
+    },
+  },
+  {
+    // `advisor/domain` is pure in the AD-1 sense (AD-32), so it takes the `core` bans too.
+    files: ADVISOR_DOMAIN_FILES,
+    ignores: ADVISOR_DOMAIN_TESTS,
+    rules: {
+      'no-restricted-globals': ['error', ...coreRestrictedGlobals],
+      'no-restricted-properties': [
         'error',
-        { selector: "NewExpression[callee.name='Date'][arguments.length=0]", message: CLOCK },
-        // `Date(...)` ignores its arguments and returns the current time as a string.
-        { selector: "CallExpression[callee.name='Date']", message: CLOCK },
-        { selector: "MemberExpression[object.type='MetaProperty'][property.name='env']", message: ENV },
+        ...corePurityProperties,
+        ...advisorInputProperties,
+        ...advisorReadOnlyProperties,
       ],
+      'no-restricted-syntax': ['error', ...corePuritySyntax, ...advisorWin32Syntax],
     },
   },
 );

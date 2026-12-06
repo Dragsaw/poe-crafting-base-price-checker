@@ -1,0 +1,10 @@
+Item Class: Jewels
+Rarity: Magic
+Sapphire of Success
+--------
+Item Level: 80
+--------
+{ Suffix Modifier "of Success" (Tier: 1) — Life }
+Recover 1(1-2)% of maximum Life on Kill
+--------
+Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.

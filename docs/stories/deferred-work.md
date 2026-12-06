@@ -83,3 +83,31 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     search body carries pseudo.pseudo_number_of_uses_remaining min 10, which the core evaluator does not check.
     The advisor spine lists category condition filters under Explicitly deferred decisions (owner E02).
   retry_when: never — needs a human
+
+## Deferred from: advisor story 2.1 review (2026-12-06)
+
+- source_spec: `docs/initiative-augment-advisor/tickets/epic-sell-or-vendor/tickets/story-a-tap-copies-the-hovered-item-once-and-shows-an-empty-badge-in-time-plan.md`
+  summary: Check that the Advisor's Ctrl flag cannot stick after a lost key-up, which would send a stray Alt+C on a
+    plain A in the game (INV-2).
+  evidence: packages/advisor/src/shell/tap-edge.ts tracks Ctrl from hook events only, and a key-up on the secure
+    desktop (Win+L, UAC) never reaches the hook. Resolved in code: tap-handler.ts checks Ctrl in the OS key state
+    (GetAsyncKeyState, modifier-state-win32.ts) right before the send, so a stuck flag sends no Alt+C and the log
+    line says copySkipped ctrl-released (AD-34 Send-time check). Still to confirm in the owner's live gate: hold
+    Ctrl, press Win+L, unlock, press A alone in the game; expect a "no item" Badge, no copy, and copySkipped
+    ctrl-released in the log. Remove this entry once the owner confirms it.
+  retry_when: never — needs a human
+
+- source_spec: `docs/initiative-augment-advisor/tickets/epic-sell-or-vendor/tickets/story-a-tap-copies-the-hovered-item-once-and-shows-an-empty-badge-in-time-plan.md`
+  summary: Record the game's process image name in docs/domain/game-mechanics.md once the owner's skeleton gate
+    confirms it, and cite it from AD-34.
+  evidence: AD-34 and packages/advisor/src/shell/game-window.ts match the pattern ^pathofexile[\w-]*\.exe$,
+    which no run against the live game has confirmed yet.
+  retry_when: never — needs a human
+
+- source_spec: `docs/initiative-augment-advisor/tickets/epic-sell-or-vendor/tickets/story-a-tap-copies-the-hovered-item-once-and-shows-an-empty-badge-in-time-plan.md`
+  summary: Check whether the Advisor's 1 ms clipboard poll fires on coarse Windows timer steps and inflates the
+    logged copy latency.
+  evidence: packages/advisor/src/shell/clock-performance.ts polls with setTimeout(1), and clipboard-wait.ts stamps
+    the change at the poll that sees it. Unverified. The owner's tap log settles it: copy latencies clustered on
+    ~15.6 ms steps mean a coarse timer. A passing gate stands, because the figures are upper bounds.
+  retry_when: never — needs a human

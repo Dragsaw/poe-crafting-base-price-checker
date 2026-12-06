@@ -13,6 +13,7 @@ const ALLOWED_EDGES: Readonly<Record<string, readonly string[]>> = {
   '@poe/core': ['@poe/contracts'],
   '@poe/sync': ['@poe/contracts', '@poe/core'],
   '@poe/web': ['@poe/contracts', '@poe/core'],
+  '@poe/advisor': ['@poe/contracts', '@poe/core'],
 };
 
 interface Manifest {

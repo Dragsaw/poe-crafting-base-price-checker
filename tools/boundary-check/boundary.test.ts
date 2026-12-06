@@ -36,8 +36,19 @@ async function cruiseFixture(baseDirectory: string): Promise<CruiseOutput> {
 /** Matched by package directory, not version, so a dependency bump holds. */
 const NPM_PACKAGE_DIRECTORY = 'node_modules/dependency-cruiser/';
 
+const ADVISOR_SHELL = 'packages/advisor/src/shell/index.ts';
+
 /** One forbidden edge per shipped rule. Keep in step with `depcruise.rules.mjs`. */
 const EXPECTED_VIOLATIONS = [
+  {
+    rule: 'no-advisor-badge-outside-domain',
+    from: 'packages/advisor/src/badge/index.ts',
+    to: ADVISOR_SHELL,
+  },
+  { rule: 'no-advisor-domain-to-npm-package', from: 'packages/advisor/src/domain/index.ts', to: NPM_PACKAGE_DIRECTORY },
+  { rule: 'no-advisor-node-builtin-outside-shell', from: 'packages/advisor/src/domain/index.ts', to: 'fs' },
+  { rule: 'no-advisor-test-reaches-native', from: 'packages/advisor/src/shell/index.test.ts', to: 'uiohook-napi' },
+  { rule: 'no-advisor-to-sync-or-web', from: ADVISOR_SHELL, to: 'packages/sync/src/index.ts' },
   {
     rule: 'no-contracts-to-sibling',
     from: 'packages/contracts/src/index.ts',
@@ -51,9 +62,23 @@ const EXPECTED_VIOLATIONS = [
   },
   { rule: 'no-core-to-sync', from: 'packages/core/src/index.ts', to: 'packages/sync/src/index.ts' },
   { rule: 'no-core-to-web', from: 'packages/core/src/index.ts', to: 'packages/web/src/index.ts' },
+  {
+    rule: 'no-package-to-advisor',
+    from: 'packages/sync/src/index.ts',
+    to: 'packages/advisor/src/domain/index.ts',
+  },
+  { rule: 'no-screen-or-input-package', from: ADVISOR_SHELL, to: 'screenshot-desktop' },
   { rule: 'no-sync-to-web', from: 'packages/sync/src/index.ts', to: 'packages/web/src/index.ts' },
   { rule: 'no-web-to-sync', from: 'packages/web/src/index.ts', to: 'packages/sync/src/index.ts' },
+  { rule: 'only-advisor-shell-to-electron-or-koffi', from: 'packages/advisor/scripts/probe.ts', to: 'koffi' },
+  { rule: 'only-copy-key-and-hook-to-uiohook', from: ADVISOR_SHELL, to: 'uiohook-napi' },
+  { rule: 'only-main-to-copy-key', from: ADVISOR_SHELL, to: 'packages/advisor/src/shell/copy-key.ts' },
 ];
+
+// The `dependency-cruiser` stand-in resolves into the root store from `core`, and stays a bare
+// specifier from the deeper `advisor` fixture; both are the one npm target.
+const npmTarget = (to: string): string =>
+  to === 'dependency-cruiser' || to.includes(NPM_PACKAGE_DIRECTORY) ? NPM_PACKAGE_DIRECTORY : to;
 
 it('ships every rule the rules module exports', () => {
   // Guards the config itself: `forbidden: []`, a dropped rule or a renamed one
@@ -71,7 +96,7 @@ it('reports every forbidden edge, by rule name and at error severity', async () 
       .map((violation) => ({
         rule: violation.rule.name,
         from: violation.from,
-        to: violation.to.includes(NPM_PACKAGE_DIRECTORY) ? NPM_PACKAGE_DIRECTORY : violation.to,
+        to: npmTarget(violation.to),
       }))
       .toSorted((a, b) => a.rule.localeCompare(b.rule)),
   ).toEqual(EXPECTED_VIOLATIONS);

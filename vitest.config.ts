@@ -2,6 +2,7 @@ import { defineConfig } from 'vitest/config';
 
 /** The tests that lint with the real `eslint.config.mjs` through `test/repository-eslint.ts`. */
 const ESLINT_CONFIG_TESTS = [
+  'test/lint-probes/advisor-input-lint.test.ts',
   'test/core-purity-lint.test.ts',
   'test/css-comment-run-lint.test.ts',
   'test/hand-listed-coverage.test.ts',

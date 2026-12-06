@@ -1,0 +1,25 @@
+/* Provisional look until a UX pass for the Advisor exists (OQ-35). */
+html,
+body {
+  margin: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+.badge {
+  box-sizing: border-box;
+  width: 96px;
+  height: 32px;
+  border: 2px solid #d8c48a;
+  border-radius: 4px;
+  background: rgb(20 18 14 / 85%);
+  color: #f2e6c2;
+  font: 600 13px/28px system-ui, sans-serif;
+  text-align: center;
+}
+
+.badge[data-kind='no-verdict'] {
+  border-style: dashed;
+  border-color: #a08f8f;
+  color: #d9cfcf;
+}
