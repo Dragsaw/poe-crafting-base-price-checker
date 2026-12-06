@@ -73,8 +73,9 @@ function readTokens(tokens: readonly string[]): TokenRead {
   return { ok: true, values };
 }
 
-/** Reads one line; a failure is a value, never a throw. An unknown `v1` key is ignored. */
-export function parseSettingsLine(line: string): SettingsLineParse {
+/** Reads one line, less one trailing `\r` from a CRLF file; a failure is a value, never a throw. An unknown `v1` key is ignored. */
+export function parseSettingsLine(rawLine: string): SettingsLineParse {
+  const line = rawLine.replace(/\r$/, '');
   if (!line.startsWith(SETTINGS_LINE_PREFIX)) {
     return { ok: false, reason: 'no-prefix' };
   }

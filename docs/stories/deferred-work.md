@@ -36,3 +36,27 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     packages/sync/src/chunk/run-chunk/failure-path.ts (publishOnFailure, failRun). The change needs an AD-9
     decision first.
   retry_when: never — needs a human
+
+## Deferred from: Augment advisor story 1.1 review (2026-12-06)
+
+- source_spec: `docs/initiative-augment-advisor/tickets/epic-settings-line/tickets/story-the-saved-pick-up-filter-opens-with-its-settings-line-plan.md`
+  summary: [NOTE FOR ARCHITECT] Retarget the advisor spine's Contract index path of the Settings Line codec to
+    packages/contracts/src/settings-line/settings-line.ts, and restate its brownfield fact on the serialiser's
+    allowed lines, which now admit the Settings Line as line 1.
+  evidence: The spine's Contract index (arch-spine-augment-advisor.md, Contract index) and story 1.1's
+    E01-REQ-01 name packages/contracts/src/settings-line.ts. test/directory-structure.test.ts caps
+    packages/contracts/src at 44 TypeScript files, and the cap may only go down, so the codec sits in a
+    subfolder. The spine's "Brownfield facts ratified from the code" paragraph still says the serialiser test
+    admits only Show, Import, blank lines and indented conditions; disallowedLines in
+    packages/web/src/pick-up-filter/filter-text.test.ts now also admits the Settings Line, first (AD-31 rev 59).
+  retry_when: never — needs a human
+
+- source_spec: `docs/initiative-augment-advisor/tickets/epic-settings-line/tickets/story-the-saved-pick-up-filter-opens-with-its-settings-line-plan.md`
+  summary: [NOTE FOR UX] Restate EXPERIENCE.md state 47: with a Craft Recipe active and no qualifying base, the
+    generated file holds the Settings Line and the Import line, not the Import line alone.
+  evidence: EXPERIENCE.md state 47 says "The file holds only the Import line." Since story 1.1, filterText
+    (packages/web/src/pick-up-filter/filter-text.ts) writes the Settings Line first whenever a recipe is active
+    (price checker AD-31 rev 59, Augment advisor AD-37, INV-13), and filter-text.test.ts "AC 4" pins the
+    two-line file. The Copy Deck's player-facing "Nothing qualifies" line can likely stay: the game ignores the
+    comment line (GM-43).
+  retry_when: never — needs a human

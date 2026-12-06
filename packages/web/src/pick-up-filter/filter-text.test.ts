@@ -31,7 +31,7 @@ const ALL = [whiteCraft, whiteSell, magicCheck, jewelKind, rubyRing, boundedChec
 function disallowedLines(text: string): string[] {
   const [first = '', ...rest] = text.split('\n');
   const isSettingsLine = first === formatSettingsLine(SETTINGS) && parseSettingsLine(first).ok;
-  return [...(isSettingsLine ? [] : [first]), ...rest.filter((line) => line.startsWith('#') || !ALLOWED_LINE.test(line))];
+  return [...(isSettingsLine ? [] : [first]), ...rest.filter((line) => !ALLOWED_LINE.test(line))];
 }
 
 const treatmentOf = (block: readonly string[]): string[] =>
@@ -62,7 +62,7 @@ function isExpressible(line: string): boolean {
 }
 
 describe('filterText: the I/O matrix', () => {
-  it('Empty: an empty list is the `Import` line alone', () => {
+  it('Empty: an empty list is the Settings Line and the `Import` line', () => {
     expect(filterText([], BASE_FILTER, SETTINGS)).toBe(`${LINE}Import "Base.filter"\n`);
   });
 
@@ -226,7 +226,7 @@ describe('filterText: AC 3, one quiet treatment per purpose', () => {
 });
 
 describe('filterText: AC 4, an empty purpose list', () => {
-  it('holds only the `Import` line (state 47)', () => {
+  it('holds only the Settings Line and the `Import` line (state 47)', () => {
     expect(filterText([], 'very strict.filter', SETTINGS).split('\n')).toEqual([formatSettingsLine(SETTINGS), 'Import "very strict.filter"', '']);
   });
 });

@@ -71,6 +71,10 @@ describe('parseSettingsLine', () => {
     expect(parseSettingsLine(`${LINE} ilvl=82`)).toEqual({ ok: false, reason: 'malformed-key', key: 'ilvl' });
   });
 
+  it('reads a line from a CRLF file, less its trailing `\\r`', () => {
+    expect(parseSettingsLine(`${LINE}\r`)).toEqual({ ok: true, settings: { threshold: 1.5, recipeId: 'perfect', craftingItemLevel: 82 } });
+  });
+
   it('ignores an unknown key and a token with no `key=` form', () => {
     expect(parseSettingsLine(`${LINE} foo=bar bare`)).toEqual({ ok: true, settings: { threshold: 1.5, recipeId: 'perfect', craftingItemLevel: 82 } });
   });

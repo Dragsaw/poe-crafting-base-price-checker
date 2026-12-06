@@ -3,14 +3,14 @@ title: 'The saved Pick-up Filter opens with its Settings Line'
 type: feature
 ticket: '1'
 created: '2026-12-06'
-status: in-progress
+status: in-review
 baseline_revision: 'c92692336558d37b2d13204e9f804224dcab9873'
 route: full
 route_source: auto
 risk: low
-review: ''
-review_source: ''
-lenses_ran: []
+review: thorough
+review_source: auto
+lenses_ran: [blind-hunter, edge-case-hunter, verification-gap, intent-alignment, deferred-ledger-audit, must-discharge-audit, impeccable-design-review, ocr-delegate]
 review_loop_iteration: 0
 followup_review_recommended: false
 context:
@@ -62,9 +62,9 @@ deferred: []
 
 ## Code Map
 
-- `packages/contracts/src/settings-line.ts` -- new: `SettingsLineSchema`, `SETTINGS_LINE_ITEM_LEVELS = [79, 82]`, `SETTINGS_LINE_PREFIX`, `formatSettingsLine`, `parseSettingsLine` and the failure type.
+- `packages/contracts/src/settings-line/settings-line.ts` -- new: `SettingsLineSchema`, `SETTINGS_LINE_ITEM_LEVELS = [79, 82]`, `SETTINGS_LINE_PREFIX`, `formatSettingsLine`, `parseSettingsLine` and the failure type.
 - `packages/contracts/src/index.ts` + `index.test.ts` -- export the codec; add `SettingsLineSchema` to the barrel test.
-- `packages/core/src/crafting-item-level.ts` -- `CRAFTING_ITEM_LEVELS`; read only. A new `crafting-item-level.test.ts` asserts it equals `SETTINGS_LINE_ITEM_LEVELS` and round-trips every recipe id in `data/recipes.json` (core tests may read `data/`; contracts imports nothing).
+- `packages/core/src/crafting-item-level.ts` -- `CRAFTING_ITEM_LEVELS`; read only. `core/src/settings-line/crafting-item-levels.test.ts` asserts it equals `SETTINGS_LINE_ITEM_LEVELS` and round-trips the frozen recipe ids; `recipe-ids.data.test.ts` beside it round-trips the live `data/recipes.json`.
 - `packages/web/src/pick-up-filter/filter-text.ts` -- `filterText(entries, baseFilterName, settings: SettingsLine | undefined)`; prepends `formatSettingsLine(settings) + '\n'`.
 - `packages/web/src/pick-up-filter/PickUpFilter.tsx` -- builds settings from `threshold`, `recipe?.id`, `level` (undefined when no recipe); fix the stale JSDoc on `ranking`, `threshold`, `level`.
 - `packages/web/src/pick-up-filter/filter-text-support.ts` -- `blocksOf` must skip line 1, or it drops the first block.
@@ -76,9 +76,9 @@ deferred: []
 ## Tasks & Acceptance
 
 **Execution:**
-- [x] `packages/contracts/src/settings-line.ts` + `settings-line.test.ts` -- codec and the I/O matrix rows E01-REQ-01..03 -- AD-37.
+- [x] `packages/contracts/src/settings-line/settings-line.ts` + `settings-line.test.ts` -- codec and the I/O matrix rows E01-REQ-01..03 -- AD-37.
 - [x] `packages/contracts/src/index.ts`, `index.test.ts` -- barrel export.
-- [x] `packages/core/src/crafting-item-level.test.ts` -- level-set equality and recipe-id round trip.
+- [x] `packages/core/src/settings-line/crafting-item-levels.test.ts`, `recipe-ids.data.test.ts` -- level-set equality and recipe-id round trip.
 - [x] `packages/web/src/pick-up-filter/filter-text.ts`, `PickUpFilter.tsx` -- write line 1.
 - [x] web tests and support listed in the Code Map -- new argument, allowed-line rule, `blocksOf`, non-vacuous comparisons.
 
@@ -98,6 +98,39 @@ deferred: []
 
 ## Review Triage Log
 
+### 2026-12-06 — Review pass
+- verdicts: 29 findings — high 0, medium 3, low 13, false 8, maybe-false 0 (plus 5 plan-only findings rejected as naming no code defect)
+- findings:
+  - `[reject]` blind: plan body names stale paths and commands — plan-only; updated the Code Map, Tasks and Verification anyway.
+  - `[medium]` `[defer]` blind: the codec path differs from E01-REQ-01 and the spine's Contract index — forced by the `contracts/src` file cap; the spine edit that made the doc match the code was reverted (AGENT-WORKFLOW Review brief 2) and a `[NOTE FOR ARCHITECT]` added to `docs/stories/deferred-work.md`.
+  - `[medium]` `[defer]` blind: the spine's brownfield fact on allowed serialiser lines is now stale — architect-owned; same `[NOTE FOR ARCHITECT]` entry.
+  - `[false]` `[reject]` blind: `# crafting-bases-settings` without the trailing space gives `no-prefix` — AD-37 defines the prefix with its trailing space, so this is per spec.
+  - `[low]` `[patch]` blind: a trailing `\r` fails the line — parse now strips one trailing `\r`; test added.
+  - `[low]` `[reject]` blind: a UTF-8 BOM gives `no-prefix` — the generator writes no BOM; line splitting is the reader's job (story 2.4).
+  - `[low]` `[reject]` blind: non-ASCII recipe ids and upper-case keys — ids come from `recipes.json`; AD-37 fixes lower-case keys, and an upper-case key reads as unknown, giving `missing-key`, which is acceptable.
+  - `[low]` `[reject]` blind: no upper bound on the threshold; `1.50` and `00.5` accepted while `ilvl=082` is refused — AD-37 sets no bound or canonical form; the parsed value is correct; adding bounds is new contract.
+  - `[false]` `[reject]` blind: the cast of `issues[0].path[0]` can yield `undefined` — the strict object always receives exactly the three fields, so every issue has a field path; Zod reports in schema order, so the named key is deterministic.
+  - `[low]` `[reject]` blind: the settings derivation is repeated in the test oracle `expectedFilterText` — the download test also asserts line 1 explicitly, and state 43 asserts no line.
+  - `[false]` `[reject]` blind: no component test checks line 1 for non-default settings — the threshold, recipe and level download tests compare the whole text, line 1 included, with `expectedFilterText(0.35 | perfect | 79)`.
+  - `[low]` `[reject]` blind: `blocksOf` strips any leading `#` line — line 1 is asserted separately by `disallowedLines` and the download test.
+  - `[reject]` blind: the plan has no Implementation Notes, triage or status — plan-only; filled at finalize.
+  - `[low]` `[patch]` edge: CRLF trailing `\r` — same patch as above.
+  - `[low]` `[reject]` edge: a recipe id with a space or `=` makes the download throw — reachable only by a hand-edited `recipes.json`, which `recipe-ids.data.test.ts` catches under `pnpm check`.
+  - `[low]` `[reject]` edge: a parsed threshold outside [0, 3] — as the blind finding above.
+  - `[false]` `[reject]` edge: `afterSettingsLine` on text without a newline — test-only helper; `filterText` always ends with the `Import` line.
+  - `[reject]` edge: plan tasks name missing files — plan-only; updated.
+  - `[low]` `[patch]` ocr: CRLF trailing `\r` — same patch.
+  - `[low]` `[reject]` ocr: threshold leniency differs from `ilvl` — as above.
+  - `[low]` `[patch]` ocr: the redundant `startsWith('#')` in `disallowedLines` — deleted.
+  - `[medium]` `[defer]` impeccable: EXPERIENCE.md state 47 says the file holds only the `Import` — the code follows AD-31 rev 59 and INV-13; `[NOTE FOR UX]` added to `docs/stories/deferred-work.md`.
+  - `[low]` `[patch]` verification-gap: two test titles describe the old file — retitled.
+  - `[reject]` verification-gap: plan command names a missing file — plan-only; updated.
+  - `[false]` `[reject]` intent-alignment: R2 (the downloaded file and the game) not exercised — the agent browser checks exercise the real download; the game load is the owner's step (E01-REQ-06), pending.
+  - `[false]` `[reject]` intent-alignment: the recipe-id round trip is in `core`, not `contracts` — `contracts` imports nothing (AD-1); the story's Notes place this check in `core` or `web`.
+  - `[false]` `[reject]` intent-alignment: `disallowedLines` is applied to three texts, not every fixture — the floors texts are block-level checks of the same generator; the rule is a property of `filterText`, covered with entries, without entries and on the golden file.
+  - `[false]` `[reject]` deferred-ledger: zero findings; E01-REQ-06 is an owner check, carried in the PR, not agent work.
+  - `[false]` `[reject]` must-discharge: zero findings; no epic context exists for this epic.
+
 ## Design Notes
 
 - Threshold: `z.number().nonnegative()` plus a refine that `String(value)` matches `^\d+(\.\d+)?$`, so format never writes an exponent. Not `DivineAmountSchema` (strictly positive; the threshold may be 0). Parse matches the same regex before `Number()`.
@@ -108,8 +141,8 @@ deferred: []
 ## Verification
 
 **Commands:**
-- `pnpm --filter @poe/contracts test` -- expected: green, includes `settings-line.test.ts`.
-- `pnpm --filter @poe/core exec vitest run src/crafting-item-level.test.ts` -- expected: green.
+- `pnpm exec vitest run --project contracts` -- expected: green, includes `settings-line.test.ts`.
+- `pnpm --filter @poe/core exec vitest run src/settings-line` -- expected: green (the `.data.test.ts` runs under `pnpm test:data`).
 - `pnpm --filter @poe/web exec vitest run src/pick-up-filter src/App/pick-up-filter-download.test.tsx src/level/level-toggle.test.tsx` -- expected: green.
 - `pnpm check` -- expected: exit 0.
 

@@ -438,7 +438,7 @@ erDiagram
 
 | Contract | Status | Owning epic | Canonical path |
 | --- | --- | --- | --- |
-| Settings Line codec (`SettingsLine`, format, parse) | proposed (AD-37) | E01 | `packages/contracts/src/settings-line/settings-line.ts` |
+| Settings Line codec (`SettingsLine`, format, parse) | proposed (AD-37) | E01 | `packages/contracts/src/settings-line.ts` |
 | "Counts" predicate | proposed (AD-39) | E02 | `packages/core/src/` (one module, exported from `core/index.ts`) |
 | Stat-filter derivation and the rolled-value evaluator | proposed; derivation moves from `sync` | E02 | `packages/core/src/` |
 | Useful-transmute test | proposed (AD-39) | E03 | `packages/core/src/` |
