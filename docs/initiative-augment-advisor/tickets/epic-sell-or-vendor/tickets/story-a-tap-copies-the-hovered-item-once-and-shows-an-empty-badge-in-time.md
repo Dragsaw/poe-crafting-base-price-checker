@@ -49,7 +49,7 @@ AD-34's first gate of E02: a timed walking skeleton that proves the riskiest pat
 - **E02-REQ-05 — No game process access:** The foreground check shall read only the window owner's process id and image name, and never open the game's process (AD-41).
 - **E02-REQ-04 — Main process only:** The path from the hook event to the Badge show call shall run in the main process and await no network request (AD-34, INV-6).
 - **E02-REQ-11 (OKR-2) — Skeleton gate:** WHEN the owner has run the skeleton in the live game, the owner shall read the copy-latency p95 from the log.
-- **E02-REQ-11 — Captures:** The owner shall commit Item Texts made with the game's copy (GM-41) into `packages/advisor/fixtures/`: two modifiers with a prefix and a suffix, a hybrid, a two-number line (GM-31), an implicit or rune line, and an unidentified item if one drops (A-7).
+- **E02-REQ-11 — Captures:** The owner shall commit Item Texts made with the game's copy (GM-41) into `packages/advisor/fixtures/` for the kinds the four spine captures lack: a rune or enchant line, and an unidentified item if one drops (A-7).
 - **E02-REQ-11 — Budget return:** IF that p95 exceeds 150 ms, THEN the story shall end with an escalation to the spine's owner instead of a done state (AD-34).
 
 ## Invariants & Boundaries
@@ -71,7 +71,7 @@ AD-34's first gate of E02: a timed walking skeleton that proves the riskiest pat
 | E02-REQ-02 | a fixture module that imports `uiohook-napi` input outside `copy-key.ts`, or `desktopCapturer` | `depcruise` fails | `pnpm check` on a scratch branch |
 | E02-REQ-03 | a clean clone, `pnpm install --frozen-lockfile` | no Electron download, no native build | shell, logged in the PR |
 | E02-REQ-08, E02-REQ-11 | the live game, borderless window: ten taps on items, two on empty space | ten empty Badges, two *no item text* Badges; the game keeps focus; the next click lands | owner, in game; log read by a script |
-| E02-REQ-11 | `packages/advisor/fixtures/` after the live run | the five capture kinds present beside the two spine captures (the unidentified one only if one dropped) | review of the PR |
+| E02-REQ-11 | `packages/advisor/fixtures/` after the live run | a rune or enchant capture beside the four spine captures, and an unidentified one only if one dropped | review of the PR |
 
 Verify: the owner taps twelve times in the live game and reports the copy-latency p95 from the log.
 
@@ -85,5 +85,5 @@ Verify: the owner taps twelve times in the live game and reports the copy-latenc
 
 - Decision: 2026-12-06, this story settles three rows the spine defers to the skeleton gate: how the shell identifies the game's process, the copy keystroke as synthetic input while the player still holds Ctrl, and a dev run command for the owner. The builder records each answer in the spine's owner document through a spine edit, not in this story.
 - Decision: 2026-12-06, the Badge here is empty. Its words wait on OQ-35 (story 2.5).
-- Decision: 2026-12-06, the captures need no Advisor: the owner can save them with the game's own copy before this story starts, and story 2.2 depends on them.
+- Decision: 2026-12-06, the captures need no Advisor: the owner can save them with the game's own copy before this story starts. The crossbow and hybrid body armour captures already cover two modifiers, a prefix, a hybrid, a two-number line and an implicit; story 2.2 does not wait on the rest.
 - Assumption: the story adds `packages/advisor` to `knip.json`'s workspaces, so `pnpm check` covers it.

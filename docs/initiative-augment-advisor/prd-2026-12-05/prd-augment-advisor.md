@@ -1,7 +1,7 @@
 ---
 title: "Augment advisor"
 template: prd
-version: 1.6.0
+version: 1.7.0
 status: final
 created: "2026-12-05"
 updated: "2026-12-06"
@@ -279,13 +279,12 @@ Saved for this epic:
 
 ## Deferred decisions and risks
 
-The price checker uses OQ-n up to OQ-28 and R-n up to R-13 across its documents. These continue the numbering. The owner closed OQ-31 to OQ-34, OQ-38 to OQ-44 and OQ-45 (*Owner decisions*). The owner named in each row below settles that question before the epic named. None of them blocks this PRD.
+The price checker uses OQ-n up to OQ-28 and R-n up to R-13 across its documents. These continue the numbering. The owner closed OQ-31 to OQ-35, OQ-38 to OQ-44 and OQ-45 (*Owner decisions*). The owner named in each row below settles that question before the epic named. None of them blocks this PRD.
 
 | Id | Decision or question | Who settles it | Needed by |
 | --- | --- | --- | --- |
 | **OQ-29 — Desktop shell** | Electron or Tauri. Both can run `core`'s TypeScript. | Architecture | Before E02 |
 | **OQ-30 — Finding the filter** | How the Advisor finds the game's filter folder and the Pick-up Filter in it. `EXPERIENCE.md` names a fixed file name and a folder path. | Architecture | Before E02 |
-| **OQ-35 — Badge words** | The Verdict words (the forge uses AUGMENT, SELL, VENDOR), the No-Verdict wording per cause, and the stale mark. | UX: an `EXPERIENCE.md` for the Advisor | Before E02 |
 | **OQ-36 — Settings Line format** | The line's syntax and how the Advisor recognises it. An amendment to AD-31. | Architecture | Before E01 |
 | **OQ-37 — Price checker citations** | The price checker's §2.2, §6 and FR-26 statements on advice for an item in hand, and `PRODUCT.md`, cite this PRD. | Price checker PRD owner | When E02 lands |
 
@@ -307,6 +306,7 @@ The owner settled these on 2026-12-06. Each id stays closed and is never reused.
 | **OQ-32 — "Counts" for sell** | Whether the Craft Recipe's reach and FR-38's cap gate a sell | No. A tracked, `priced` pair that counts gives sell. |
 | **OQ-33 — Tracked pair with no price** | Vendor, or a No-Verdict "no price" | Vendor. |
 | **OQ-34 — Stale bound** | When INV-17 marks a Badge stale | After 24 h. |
+| **OQ-35 — Badge words** | The Verdict words, the No-Verdict wording per cause, the stale mark and any tray icon, before a UX pass | Provisional words, chosen with E02, with no UX pass first. A later UX pass can replace them without changing a rule. |
 | **OQ-38 — First release** | Whether E04 can wait until after first use | No. E04 is in the first release. |
 | **OQ-39 — Hotkey** | Whether the game binds Ctrl+A | It does not (GM-44). The hotkey stays Ctrl+A. |
 | **OQ-40 — Corrupted items** | Whether a corrupted magic item can take an augment | Superseded on 2026-12-06: corrupted magic items are out of scope. The player does not tap them, and the Advisor has no corrupted-item rule. GM-45 stays a game fact. |
