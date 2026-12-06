@@ -96,6 +96,7 @@ search or the Pick-up Filter.**
 | GM-29 | The trade site's base type string equals the game's base type name, so `BaseType ==` matches it. Checked for all 90 tracked raw base types against a filter the game loads. | owner, in-game check | 2026-11-01 |
 | GM-30 | Every item drops unidentified, so its modifiers are unknown on the ground. The item filter therefore cannot express any modifier condition, and so no modifier Combination. | owner | 2026-11-30 |
 | GM-43 | In an item filter file, a line that starts with `#` is a comment. The game ignores it when it loads the filter. | measured: NeverSink's PoE2 filter, which the game loads and the owner plays with (PRD FR-37), holds 1,102 such lines in `NeverSink's filter 2 - 3-STRICT.filter` v0.10.4 ([NeverSink-Filter-for-PoE2](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2)) | 2026-12-05 |
+| GM-47 | The game loads item filter files from the `My Games\Path of Exile 2` folder under the player's Documents folder. | first stated by `EXPERIENCE.md` (Pick-up Filter copy deck); **unconfirmed** for a Documents folder that Windows redirects, such as to OneDrive | stated by 2026-12-06 |
 
 ## Item text
 
@@ -104,6 +105,8 @@ search or the Pick-up Filter.**
 | GM-41 | Ctrl+Alt+C on an item copies its advanced text. The text gives `Item Class`, `Rarity` and `Item Level`. For each explicit modifier it gives a header, `{ Prefix Modifier "<name>" (Tier: <n>) — <tags> }` or the same with `Suffix`, then the modifier's stat lines. Each value shows its roll range in brackets, for example `+20(17-20) to Intelligence`. A modifier with two stat lines lists both under one header. | owner (two copies of magic Wands) | 2026-12-04 |
 | GM-42 | The tier number in the advanced copy is the same as poe2db's tier label: T1 is the best tier. One slot of one item class can hold two mod groups with the same tier number. Example: on Wands, prefix T4 is both the spell damage and mana hybrid (30–34%) and flat spell damage (65–74%). The tier number together with the roll ranges identifies one tier. | measured (the owner's copies against `data/weights.json`, which comes from poe2db) | 2026-12-05 |
 | GM-44 | The game binds no action to Ctrl+A. | owner | 2026-12-06 |
+| GM-46 | The advanced copy of an armour item shows one property line for each defence type of its base: `Armour`, `Evasion Rating` or `Energy Shield`. | first stated by the Augment advisor architecture spine; **unconfirmed** until the owner captures a magic armour item | stated 2026-12-06 |
+| GM-48 | Ctrl+Alt+C with no item under the cursor puts nothing on the clipboard. | first stated by the Augment advisor architecture spine; **unconfirmed** until the owner tests it | stated 2026-12-06 |
 
 ## Trade site and pricing
 
