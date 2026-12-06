@@ -12,7 +12,7 @@ review: thorough
 review_source: auto
 lenses_ran: [blind-hunter, edge-case-hunter, verification-gap, intent-alignment, deferred-ledger-audit, must-discharge-audit, ocr-delegate]
 review_loop_iteration: 0
-followup_review_recommended: true
+followup_review_recommended: false
 context:
   - docs/initiative-augment-advisor/arch-spine-2026-12-06/arch-spine-augment-advisor.md
   - docs/domain/game-mechanics.md
@@ -147,10 +147,48 @@ deferred: []
     - `[low]` `[patch]` ResolvedLine doc implies a defined statId means tracked — reworded.
     - `[false]` `[reject]` an orphan stat line is dropped in readModifierSection — unreachable: readModifiers calls it only for a section whose first line is a brace header.
 
+### 2026-12-07 — Review pass (follow-up)
+- verdicts: 28 findings — high 0, medium 3, low 14, false 11, maybe-false 0
+- findings:
+  - Blind Hunter
+    - `[false]` `[reject]` only reduced flips to increased — every negative range in the 2026-12-06 weights belongs to an increased text (GM-53; five stat ids checked), so no other wording rolls negative today.
+    - `[false]` `[reject]` a - sign never yields +# — the catalogue writes a signed stat as `#` with the sign in the value (`# to maximum Life`), which the `#` candidate matches.
+    - `[low]` `[reject]` Normal rarity unspecified — the parser knows magic items only (the epic's two-modifier magic items); a normal item is a typed failure, INV-15.
+    - `[low]` `[reject]` scratch-script checks not committed — AD-13 bars tests from data/; a data-refresh guard is new tooling outside this story.
+    - `[low]` `[reject]` extracts have no generator — literal extracts by the story's Notes; the generator was a one-off.
+    - `[low]` `[reject]` non-range bracket branch untested — a non-range bracket stays in the text and fails stat-unknown, the typed failure.
+    - `[low]` `[reject]` comments narrate — each is one line naming its AD; no harm named.
+    - `[low]` `[patch]` a test invents rune syntax — header replaced by a neutral made-up one.
+    - `[medium]` `[patch]` other brace headers in trailing sections skipped silently — any trailing brace line now fails; row added.
+    - `[false]` `[reject]` ledger retry_when could be machine-checkable — the ledger admits only three forms, and a capture landing is none of them.
+    - `[false]` `[reject]` plan bookkeeping — deferred holds frontmatter items only; the ledger holds the three; no loopback ran, so iteration 0 is right.
+    - `[low]` `[patch]` Design Notes range order stale — note now says NumberToken keeps printed order and the resolver returns [min, max].
+    - `[low]` `[reject]` unidentified resolve tested only on a jewel — the class path is the same as the identified armour captures; parse of unidentified armour is tested.
+    - `[low]` `[reject]` capture-list guard copied in two files — two lines; each file's list feeds its own tests.
+  - Edge Case Hunter
+    - `[low]` `[patch]` explicit header inside an implicit-led section dropped — such a section now fails; row added.
+    - `[medium]` `[patch]` unknown trailing brace header parses ok — same entry as above.
+    - `[false]` `[reject]` ledger evidence says unknown brace headers fail — true after this pass's patch.
+    - `[false]` `[reject]` ok: true can hide a modifier — closed by the two patches above.
+    - `[low]` `[reject]` value import of defenceLettersOf — carried from the first pass: AD-32 allows the edge.
+  - Verification Gap
+    - `[low]` `[patch]` unknown-section before Item Level untested — row added.
+  - Intent Alignment (descriptive)
+    - `[false]` `[reject]` failure vocabulary — carried: mapping is story 2.5, noted on its ticket.
+    - `[false]` `[reject]` class source — carried: input by design.
+    - `[false]` `[reject]` stat lookup wider — carried; the bare-value form gives the one-number range as E02-REQ-12 says, the literal form only matches a catalogue text with that literal.
+    - `[false]` `[reject]` zero tracked ids — carried: AD-38 keeps only tracked ids, none remain, no guess.
+    - `[low]` `[reject]` rune/enchant fail rather than skip — carried: typed failure until a capture; ledgered.
+    - `[low]` `[reject]` Unidentified form committed — carried: the owner's word, ledgered (A-7).
+    - `[false]` `[reject]` extracts not the full data — carried: the story's Notes ask for literal extracts.
+  - OCR Delegate
+    - `[medium]` `[patch]` unknown trailing brace header — same entry as above.
+  - Deferred Ledger Auditor, Must-Discharge Auditor: no findings.
+
 ## Design Notes
 
 - **Sections, by position.** Split on lines equal to `--------`. Section 1 is the header (`Item Class:`, `Rarity:`, name line); only `Rarity: Magic` parses, so a rare's two name lines never arise. Before `Item Level:`: sections of `Label: value` lines (defences read by label: `Armour`→`str`, `Evasion Rating`→`dex`, `Energy Shield`→`int`; others skipped) and the `Requires:` section. After `Item Level:`: a section led by `{ Implicit Modifier` is skipped; sections led by `{ Prefix|Suffix Modifier "…" (Tier: n)` hold explicit modifiers (several per section allowed); any section after the first explicit section is trailing and skipped. A non-brace section between `Item Level` and the modifiers is `unknown-section` unless it is the `Unidentified` line. Any other `{ … }` header fails. Headers match up to `(Tier: n)`, not the tags.
-- **Value tokens.** `[+-]?n(a-b)` is always a value, range `[a, b]` in printed order. A bare `[+-]?n` may be a value (range `[n, n]`) or literal text (`Every 10 seconds …`). Candidates: each token as `#`, as `+#` where it had `+`, or (bare only) literal. Collect the distinct candidate texts present in the index; more than one distinct text → `stat-ambiguous`, none → retry with `reduced`→`increased` and negate value and range (`46(50-46)` → -46 in `[-50, -46]`), else `stat-unknown`.
+- **Value tokens.** `[+-]?n(a-b)` is always a value, range `[a, b]` in printed order on the parser's `NumberToken`; the resolver returns every range as `[min, max]`. A bare `[+-]?n` may be a value (range `[n, n]`) or literal text (`Every 10 seconds …`). Candidates: each token as `#`, as `+#` where it had `+`, or (bare only) literal. Collect the distinct candidate texts present in the index; more than one distinct text → `stat-ambiguous`, none → retry with `reduced`→`increased` and negate value and range (`46(50-46)` → -46 in `[-50, -46]`), else `stat-unknown`.
 - **Shared text.** Keep the ids named by a crafted tracked entry with the item's `(categoryId, className)` (banded/valueless `statId`, hybrid `lines[].statId`). One → it; more → `stat-ambiguous`; none → `statId: undefined` (AD-38 drops untracked ids; a stat no entry tracks cannot change the sell rule).
 - **Class.** `classes` is a parameter (story 2.5 passes the pairs of tracked and weights). Defence-suffixed pair: family equals the Item Class line with `_`, and letter set equals the shown set. Plain pair: equals the family, or, in a category whose pairs are all plain, equals the base type with `_`. A plain armour class (`Bucklers`) may show defences.
 - **Two-line catalogue texts** do not match a single line, so they fail `stat-unknown` (INV-15); recorded, not solved.
@@ -169,6 +207,6 @@ Status: built
 - **Summary:** pure Item Text parser (`parseItemText`) and resolver (`resolveItem`, `buildStatIndex`) in `packages/advisor/src/domain/`. They read rarity, item level, identification, defences, explicit modifiers with slot, tier, stat lines and values with `[min, max]` ranges, and the base type. They resolve `(categoryId, className)` from a given pair list and each line's `explicit` stat id (`#`/`+#`/literal candidates, the GM-53 `reduced` fallback, shared texts narrowed by tracked entries). Every unknown text is a typed failure.
 - **Files:** `item-text.ts`, `item-resolve.ts`, `stat-index.ts` and their tests; `fixtures/{stats,tracked,weights}.extract.json` (literal 2026-12-06 extracts); `packages/advisor/package.json` and `tsconfig.json` (`@poe/contracts`); `pnpm-lock.yaml`; `docs/stories/deferred-work.md` (three entries).
 - **Review:** 35 findings. 8 patch entries applied (4 medium: range order, unidentified trailing section, dropped trailing modifier section, ledger entries; the rest low: tests, comments, the capture-list guard). 0 deferred to the frontmatter; three carved-out items went to the ledger. Every rejection and its reason is in the triage log (9 false).
-- **Follow-up review recommended:** true. Four medium entries were patched. The unverified risk: the patched section logic in `readModifiers`/`readExplicit` (trailing sections after `Unidentified`, a modifier header in a trailing section) is tested only on synthetic texts, because no capture of an unidentified, runed or corrupted item exists.
-- **Verification:** `pnpm vitest run --project advisor`: 109 pass. `pnpm check`: 8/8 pass. The implementer also ran a one-off check of the four captures against the full `data/` files: AD-38's class, base type and stat ids, and one tier per modifier. That check was not committed.
+- **Follow-up review recommended:** false. The follow-up pass (28 findings) patched 1 medium entry (any brace header in a trailing section, or a second header inside the implicit section, now fails) and 3 low entries; it patched no high, so the work has converged. First pass: 4 medium and 4 low entries patched.
+- **Verification:** after the follow-up patches, `pnpm vitest run --project advisor` passes (112 tests) on a branch rebased onto origin/master. `pnpm check`: 8/8 pass. The implementer also ran a one-off check of the four captures against the full `data/` files: AD-38's class, base type and stat ids, and one tier per modifier. That check was not committed.
 - **Residual risks:** A-7 (the `Unidentified` form), rune and enchant lines, and two-line catalogue texts wait on captures (ledger). There is no Staves capture in the repository; the four spine captures are the fixtures. Story 2.5 must export the failure-reason unions to map them to `NoVerdictCause`.

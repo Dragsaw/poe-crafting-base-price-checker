@@ -205,12 +205,18 @@ function readExplicit(
   trailing: readonly (readonly string[])[],
   isIdentified: boolean,
 ): ItemTextFailure | Modifiers {
-  const late = trailing.flat().find((line) => EXPLICIT_HEADER.test(line));
+  const late = trailing.flat().find((line) => line.startsWith('{'));
   if (late !== undefined) {
-    return fail('modifiers-in-trailing-section', late);
+    return fail(EXPLICIT_HEADER.test(late) ? 'modifiers-in-trailing-section' : 'unknown-modifier-header', late);
   }
   const read = readModifierSection(section);
   return 'ok' in read ? read : { modifiers: read.modifiers, isIdentified };
+}
+
+/** A header inside the implicit section would drop that modifier unread (INV-15). */
+function strayHeaderIn(section: readonly string[]): ItemTextFailure | undefined {
+  const stray = section.slice(1).find((line) => line.startsWith('{'));
+  return stray === undefined ? undefined : fail('unknown-modifier-header', stray);
 }
 
 /** The implicit section is skipped by its header, never its text (GM-50); after `Unidentified`, plain sections are trailing. */
@@ -218,11 +224,17 @@ function readModifiers(sections: readonly (readonly string[])[]): ItemTextFailur
   let isIdentified = true;
   for (const [index, section] of sections.entries()) {
     const first = section[0] ?? '';
-    const isImplicit = IMPLICIT_HEADER.test(first);
-    if (!isImplicit && first.startsWith('{')) {
+    if (IMPLICIT_HEADER.test(first)) {
+      const stray = strayHeaderIn(section);
+      if (stray !== undefined) {
+        return stray;
+      }
+      continue;
+    }
+    if (first.startsWith('{')) {
       return readExplicit(section, sections.slice(index + 1), isIdentified);
     }
-    if (isImplicit || !isIdentified) {
+    if (!isIdentified) {
       continue;
     }
     if (first !== UNIDENTIFIED || section.length !== 1) {

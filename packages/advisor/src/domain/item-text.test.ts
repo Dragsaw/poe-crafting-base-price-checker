@@ -148,7 +148,7 @@ describe('a text the parser does not know is a typed failure (INV-15)', () => {
     ['no header', 'Hello world', 'malformed-header'],
     [
       'an unknown { … } header',
-      bodyArmour.replace('{ Suffix Modifier "of Convalescence" (Tier: 5) — Life }', '{ Rune Modifier — Life }'),
+      bodyArmour.replace('{ Suffix Modifier "of Convalescence" (Tier: 5) — Life }', '{ Foo Modifier }'),
       'unknown-modifier-header',
     ],
     [
@@ -184,6 +184,24 @@ describe('a text the parser does not know is a typed failure (INV-15)', () => {
       'a modifier header in a trailing section',
       `${bodyArmour.trimEnd()}\n--------\n{ Prefix Modifier "Hawker's" (Tier: 1) — Life }\n+5 to maximum Life\n`,
       'modifiers-in-trailing-section',
+    ],
+    [
+      'an unknown { … } header in a trailing section',
+      `${bodyArmour.trimEnd()}\n--------\n{ Foo Modifier }\nSome line\n`,
+      'unknown-modifier-header',
+    ],
+    [
+      'an explicit header inside the implicit section',
+      capture('magic-crossbow').replace(
+        'Loads an additional bolt\n',
+        'Loads an additional bolt\n{ Suffix Modifier "of Restoration" (Tier: 3) — Life }\nGrants 3 Life per Enemy Hit\n',
+      ),
+      'unknown-modifier-header',
+    ],
+    [
+      'a line that is no property before Item Level',
+      bodyArmour.replace('Requires: Level 62', 'Corrupted\n--------\nRequires: Level 62'),
+      'unknown-section',
     ],
   ])('%s', (_label, text, reason) => {
     const result = parseItemText(text);
