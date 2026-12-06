@@ -111,3 +111,16 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     the change at the poll that sees it. Unverified. The owner's tap log settles it: copy latencies clustered on
     ~15.6 ms steps mean a coarse timer. A passing gate stands, because the figures are upper bounds.
   retry_when: never — needs a human
+
+## Deferred from: Augment advisor story 3.1 review (2026-12-06)
+
+- source_spec: `docs/initiative-augment-advisor/tickets/epic-augment-or-vendor/tickets/story-the-useful-transmute-test-lives-in-core-plan.md`
+  summary: Decide whether isUsefulTransmute treats a jewel's augment as a basic augment with no Minimum Modifier
+    Level (GM-9, GM-7; the advisor PRD's E03 note "A jewel takes a basic augment"), instead of applying the
+    recipe's modifierLevelMin as rank does for jewel probabilities.
+  evidence: packages/core/src/useful-transmute/useful-transmute.ts passes recipe.modifierLevelMin to eligible for
+    every class, as packages/core/src/rank-crafted-row.ts:131 does; isJewelCategory (craft-cost.ts:42) only
+    zeroes the jewel Craft Cost. The story asks for the recipe "the way core already applies it to jewels".
+    Every jewel tier in data/weights.json is level 75, above both floors (44, 70), so both readings give the
+    same answers today. A jewel tier below 70 would make them differ, and nothing checks for one.
+  retry_when: never — needs a human

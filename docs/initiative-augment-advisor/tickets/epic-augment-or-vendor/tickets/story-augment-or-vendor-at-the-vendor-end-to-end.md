@@ -72,3 +72,4 @@ Verify: the owner taps ten or more one-modifier magic items with the built execu
 ## Notes
 
 - Assumption: the owner's hand check reads the item's class row in the web view under the same settings and judges whether the modifier can complete a Combination listed there. A disagreement is logged with the item's text, and the builder settles it against story 3.1's tests before acceptance.
+- isUsefulTransmute (story 3.1) takes only this class's counting Combinations (counts with the Crafting Item Level cap) and a Matched Tier that is a tier of pools[slot]; jewels take the recipe floor as rank does, pending the owner's GM-9 decision in deferred-work.md.
