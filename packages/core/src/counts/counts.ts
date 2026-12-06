@@ -56,7 +56,9 @@ export function priceCounting(published: DatasetEntry | undefined, { activeLeagu
       ? { counts: true, observation }
       : { counts: false, reason: 'under-threshold', observation };
   }
-  return { counts: false, reason: published?.price.state === 'priced' ? 'other-league' : 'no-price', price };
+  const isOtherLeague =
+    published?.price.state === 'priced' && price.state === 'not-yet-synced' && price.reason === 'league-mismatch';
+  return { counts: false, reason: isOtherLeague ? 'other-league' : 'no-price', price };
 }
 
 /** The one "counts" predicate (AD-39, INV-13): the structural step, then the price step. */

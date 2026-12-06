@@ -2,7 +2,7 @@ import { canonicalKey } from '@poe/contracts';
 import type { DatasetEntry, PriceObservation, PriceState, TrackedEntry } from '@poe/contracts';
 import { describe, expect, it } from 'vitest';
 
-import { counts } from './counts.ts';
+import { counts, priceCounting, structuralCounting } from './counts.ts';
 
 const LEAGUE = 'Forbidden Rites';
 const OLD_LEAGUE = 'Standard Rites';
@@ -79,6 +79,14 @@ describe('counts (E02-REQ-14)', () => {
     });
   });
 
+  it('gives other-league for an other-league price that is also under the threshold', () => {
+    expect(counts(ENTRY, priced(0.1, OLD_LEAGUE), RULES)).toEqual({
+      counts: false,
+      reason: 'other-league',
+      price: { state: 'not-yet-synced', reason: 'league-mismatch' },
+    });
+  });
+
   it('applies the Crafting Item Level cap only with the option', () => {
     const over = published({ state: 'priced', observation: observation(1) }, HIGH_FLOOR);
     expect(counts(HIGH_FLOOR, over, RULES)).toEqual({ counts: true, observation: observation(1) });
@@ -90,5 +98,16 @@ describe('counts (E02-REQ-14)', () => {
     const prunedHigh: TrackedEntry = { ...PRUNED, itemLevelMin: 82 };
     expect(counts(prunedHigh, priced(1), { ...RULES, craftingItemLevel: 79 })).toEqual({ counts: false, reason: 'pruned' });
     expect(counts(HIGH_FLOOR, undefined, { ...RULES, craftingItemLevel: 79 })).toEqual({ counts: false, reason: 'over-cap' });
+  });
+});
+
+describe('the two steps called directly', () => {
+  it('structuralCounting with no options applies no cap, and gives pruned', () => {
+    expect(structuralCounting(HIGH_FLOOR)).toEqual({ counts: true });
+    expect(structuralCounting(PRUNED)).toEqual({ counts: false, reason: 'pruned' });
+  });
+
+  it('priceCounting gives under-threshold with the observation', () => {
+    expect(priceCounting(priced(0.24), RULES)).toEqual({ counts: false, reason: 'under-threshold', observation: observation(0.24) });
   });
 });

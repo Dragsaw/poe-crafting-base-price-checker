@@ -42,6 +42,26 @@ describe('areStatFiltersSatisfied (E02-REQ-15)', () => {
     expect(areStatFiltersSatisfied([banded(LIFE, 20, 25)], [one(LIFE, 25.1)])).toBe(false);
   });
 
+  it('includes an edge that a decimal float sum lands one ULP past', () => {
+    // 1.1 + 2.2 is 3.3000000000000003, and 0.7 + 0.1 is 0.7999999999999999.
+    expect(areStatFiltersSatisfied([banded(LIFE, 3, 3.3)], [one(LIFE, 1.1), one(LIFE, 2.2)])).toBe(true);
+    expect(areStatFiltersSatisfied([banded(LIFE, 0.8, 1)], [one(LIFE, 0.7), one(LIFE, 0.1)])).toBe(true);
+  });
+
+  it('sums the averages of two two-number lines on one stat id', () => {
+    const lines: RolledLine[] = [
+      { statId: LIGHTNING, values: [1, 3] },
+      { statId: LIGHTNING, values: [10, 20] },
+    ];
+    expect(areStatFiltersSatisfied([banded(LIGHTNING, 17, 17)], lines)).toBe(true);
+    expect(areStatFiltersSatisfied([banded(LIGHTNING, 17.5, 20)], lines)).toBe(false);
+  });
+
+  it('satisfies an empty filter list with any item, as a raw entry derives it', () => {
+    expect(areStatFiltersSatisfied([], [])).toBe(true);
+    expect(areStatFiltersSatisfied([], [one(LIFE, 1)])).toBe(true);
+  });
+
   it('asks an unbanded filter only for the stat id', () => {
     const valueless: StatFilter = { id: LIFE, value: {}, disabled: false };
     expect(areStatFiltersSatisfied([valueless], [one(LIFE, 1)])).toBe(true);

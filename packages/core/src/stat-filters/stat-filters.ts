@@ -53,6 +53,9 @@ export function statFiltersOf(entry: TrackedEntry): StatFilter[] {
   return [...prefix, ...suffix];
 }
 
+/** A float sum of decimal rolls can land one ULP past an inclusive edge (INV-12); this is far below the site's precision. */
+const EDGE_TOLERANCE = 1e-9;
+
 const valueOf = ({ values }: RolledLine): number => (values.length === 2 ? (values[0] + values[1]) / 2 : values[0]);
 
 function isFilterSatisfied({ id, value: { min, max } }: StatFilter, lines: readonly RolledLine[]): boolean {
@@ -61,7 +64,7 @@ function isFilterSatisfied({ id, value: { min, max } }: StatFilter, lines: reado
     return false;
   }
   const sum = matching.reduce((total, line) => total + valueOf(line), 0);
-  return (min === undefined || min <= sum) && (max === undefined || sum <= max);
+  return (min === undefined || min - EDGE_TOLERANCE <= sum) && (max === undefined || sum <= max + EDGE_TOLERANCE);
 }
 
 /** The filters read against an item's explicit rolled lines as the trade site reads them: GM-31, GM-33, inclusive edges (AD-39). */

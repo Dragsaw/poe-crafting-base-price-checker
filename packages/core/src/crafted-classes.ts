@@ -1,7 +1,5 @@
 import type { CraftedTrackedEntry, TrackedEntry } from '@poe/contracts';
 
-import { structuralCounting } from './counts/counts.ts';
-
 /** The serialised Item Class key, `["crafted", categoryId, className]`: the class prefix of its entries' canonical keys. */
 export function classKeyOf(categoryId: string, className: string): string {
   return JSON.stringify(['crafted', categoryId, className]);
@@ -13,7 +11,7 @@ export function classKeyOf(categoryId: string, className: string): string {
 export function craftedClassesOf(entries: readonly TrackedEntry[]): Map<string, CraftedTrackedEntry[]> {
   const classes = new Map<string, CraftedTrackedEntry[]>();
   for (const entry of entries) {
-    if (entry.kind !== 'crafted' || !structuralCounting(entry).counts) {
+    if (entry.kind !== 'crafted' || entry.status === 'pruned') {
       continue;
     }
     const key = classKeyOf(entry.categoryId, entry.className);
