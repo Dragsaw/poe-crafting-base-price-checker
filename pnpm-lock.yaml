@@ -233,6 +233,9 @@ importers:
 
   packages/advisor:
     dependencies:
+      '@poe/contracts':
+        specifier: workspace:*
+        version: link:../contracts
       koffi:
         specifier: 3.3.8
         version: 3.3.8

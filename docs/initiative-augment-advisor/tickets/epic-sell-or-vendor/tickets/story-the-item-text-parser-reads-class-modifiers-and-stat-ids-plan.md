@@ -77,12 +77,12 @@ deferred: []
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `packages/advisor/package.json` -- add `@poe/contracts` workspace dependency -- types for the resolver.
-- [ ] `packages/advisor/src/domain/item-text.ts` -- `parseItemText(text)` → `{ ok: true, item } | { ok: false, reason, detail }`: sections, header, defence letters, item level, `Unidentified`, implicit skip by header, explicit modifiers with slot/name/tier/stat lines (raw text + parsed number tokens), base type -- E02-REQ-12.
-- [ ] `packages/advisor/src/domain/stat-index.ts` -- `buildStatIndex(catalogue)`: `explicit` text → `StatId[]` -- built once at swap time (AD-39 indices).
-- [ ] `packages/advisor/src/domain/item-resolve.ts` -- `resolveItem(item, { classes, stats, tracked })` → class pair + modifiers whose lines carry `statId` and `values[{ value, range }]`, or a typed failure -- E02-REQ-13.
-- [ ] `packages/advisor/fixtures/stats.extract.json`, `tracked.extract.json`, `weights.extract.json` -- literal extracts of the 2026-12-06 data: the capture texts, the near-miss texts (implicit bolt, Ignite `reduced`, `# to Spirit`, a `+#` text, a literal-number text), the tracked entries the shared-text test needs, and every tier with the captures' tier numbers in the captures' slots.
-- [ ] `packages/advisor/src/domain/item-text.test.ts`, `item-resolve.test.ts` -- every Matrix row; the fixture test also asserts that each resolved modifier selects exactly one tier of `weights.extract.json` (same slot, `T<n>`, same lines one for one, same ranges), so the four captures resolve as AD-38's table states.
+- [x] `packages/advisor/package.json` -- add `@poe/contracts` workspace dependency -- types for the resolver.
+- [x] `packages/advisor/src/domain/item-text.ts` -- `parseItemText(text)` → `{ ok: true, item } | { ok: false, reason, detail }`: sections, header, defence letters, item level, `Unidentified`, implicit skip by header, explicit modifiers with slot/name/tier/stat lines (raw text + parsed number tokens), base type -- E02-REQ-12.
+- [x] `packages/advisor/src/domain/stat-index.ts` -- `buildStatIndex(catalogue)`: `explicit` text → `StatId[]` -- built once at swap time (AD-39 indices).
+- [x] `packages/advisor/src/domain/item-resolve.ts` -- `resolveItem(item, { classes, stats, tracked })` → class pair + modifiers whose lines carry `statId` and `values[{ value, range }]`, or a typed failure -- E02-REQ-13.
+- [x] `packages/advisor/fixtures/stats.extract.json`, `tracked.extract.json`, `weights.extract.json` -- literal extracts of the 2026-12-06 data: the capture texts, the near-miss texts (implicit bolt, Ignite `reduced`, `# to Spirit`, a `+#` text, a literal-number text), the tracked entries the shared-text test needs, and every tier with the captures' tier numbers in the captures' slots.
+- [x] `packages/advisor/src/domain/item-text.test.ts`, `item-resolve.test.ts` -- every Matrix row; the fixture test also asserts that each resolved modifier selects exactly one tier of `weights.extract.json` (same slot, `T<n>`, same lines one for one, same ranges), so the four captures resolve as AD-38's table states.
 
 **Acceptance Criteria:**
 - E02-REQ-12, E02-REQ-13: WHEN `pnpm --filter @poe/advisor test` (or `pnpm vitest run --project advisor`) runs, every committed capture shall resolve to the class, base type and stat ids of AD-38's table, and each modifier shall select exactly one tier of the weights extract.
@@ -90,6 +90,10 @@ deferred: []
 - AD-32: WHEN `pnpm check` runs, it shall pass with `domain/` importing nothing outside `domain/`, `@poe/contracts` types and `@poe/core`.
 
 ## Implementation Notes
+
+- `item-resolve.ts` takes one value import from `@poe/contracts`, `defenceLettersOf`, so the `className` grammar is not rebuilt (Code Map); every other `@poe/contracts` import in `domain/` is `import type`. The Boundaries line asks for types only; the two lines conflict, and AD-32 allows the edge.
+- `packages/advisor/tsconfig.json` references `../contracts`, since `@poe/contracts` publishes its types from `dist`.
+- The weights extract keeps both slots of each class, the unused slot with no entries, so `WeightsFileSchema` parses it in the test.
 
 ## Plan Change Log
 

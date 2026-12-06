@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "3.0.0",
+  "entries": [
+    {
+      "kind": "crafted",
+      "categoryId": "armour.chest",
+      "className": "Body_Armours_str_dex",
+      "itemLevelMin": 81,
+      "prefix": {
+        "kind": "banded",
+        "statId": "explicit.stat_3981240776",
+        "valueMin": 57,
+        "valueMax": 61,
+        "acceptedTier": "T1"
+      },
+      "suffix": {
+        "kind": "banded",
+        "statId": "explicit.stat_2923486259",
+        "valueMin": 24,
+        "valueMax": 27,
+        "acceptedTier": "T1"
+      },
+      "status": "active"
+    }
+  ]
+}
