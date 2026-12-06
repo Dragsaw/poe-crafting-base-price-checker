@@ -1,5 +1,5 @@
 import { canonicalKey } from '@poe/contracts';
-import type { CraftedTrackedEntry, DatasetEntry, ModifierReference, ModifierWeight, WeightsClassPools } from '@poe/contracts';
+import type { CraftedTrackedEntry, CraftRecipe, DatasetEntry, ModifierReference, ModifierWeight, WeightsClassPools } from '@poe/contracts';
 import { describe, expect, it } from 'vitest';
 
 import { counts } from '../counts/counts.ts';
@@ -62,7 +62,7 @@ interface Case {
   readonly matched: ModifierWeight;
   readonly slot?: Slot;
   readonly itemLevel?: number;
-  readonly recipe?: { readonly modifierLevelMin: number };
+  readonly recipe?: Pick<CraftRecipe, 'modifierLevelMin'>;
   readonly counting: readonly CombinationInput[];
 }
 
@@ -83,6 +83,41 @@ describe('isUsefulTransmute (E03-REQ-01)', () => {
 
     expect(isUseful({ pools: classPools, matched: single, counting })).toBe(true);
     expect(isUseful({ pools: classPools, matched: hybrid, counting })).toBe(false);
+
+    const hybridReference: ModifierReference = {
+      kind: 'hybrid',
+      lines: [
+        { statId: SPELL_DAMAGE, valueMin: 30, valueMax: 34 },
+        { statId: MANA, valueMin: 15, valueMax: 18 },
+      ],
+    };
+    const hybridCounting = countingOf([crafted(hybridReference, band(1, 2, ALL_SPELL_LEVEL))]);
+    expect(isUseful({ pools: classPools, matched: hybrid, counting: hybridCounting })).toBe(true);
+    expect(isUseful({ pools: classPools, matched: single, counting: hybridCounting })).toBe(false);
+  });
+
+  describe('reads own intervals over the unscoped slot pools (AD-11)', () => {
+    it('on the Matched Tier slot', () => {
+      const low = tier([line(STAT, [5, 12])], 100, { itemLevelMin: 40, modGroup: 'A' });
+      const matched = tier([line(STAT, [10, 20])], 100, { itemLevelMin: 75, modGroup: 'A' });
+      const other = tier([line(OTHER, [5, 10])], 100, { itemLevelMin: 75, modGroup: 'B' });
+      const classPools = pools([low, matched], [other]);
+      const ownBand = countingOf([crafted(band(13, 20), band(5, 10, OTHER))]);
+      const lowBand = countingOf([crafted(band(10, 12), band(5, 10, OTHER))]);
+      expect(isUseful({ pools: classPools, matched, counting: ownBand })).toBe(true);
+      expect(isUseful({ pools: classPools, matched, counting: lowBand })).toBe(false);
+    });
+
+    it("on the augment's slot", () => {
+      const matched = tier([line(STAT, [10, 20])], 100, { itemLevelMin: 75, modGroup: 'A' });
+      const low = tier([line(OTHER, [5, 12])], 100, { itemLevelMin: 40, modGroup: 'B' });
+      const high = tier([line(OTHER, [10, 20])], 100, { itemLevelMin: 75, modGroup: 'B' });
+      const classPools = pools([matched], [low, high]);
+      const ownBand = countingOf([crafted(band(10, 20), band(13, 20, OTHER))]);
+      const lowBand = countingOf([crafted(band(10, 20), band(10, 12, OTHER))]);
+      expect(isUseful({ pools: classPools, matched, counting: ownBand })).toBe(true);
+      expect(isUseful({ pools: classPools, matched, counting: lowBand })).toBe(false);
+    });
   });
 
   it('does not floor the first modifier: a tier below the floor whose modifier has a higher tier is still useful', () => {
@@ -143,6 +178,8 @@ describe('isUsefulTransmute (E03-REQ-01)', () => {
       const other = tier([line(OTHER, [5, 10])], 100, { itemLevelMin: 75, modGroup: 'Shared' });
       const filler = tier([line(THIRD, [1, 2])], 100, { itemLevelMin: 75, modGroup: 'C' });
       expect(isUseful({ pools: pools([matched], [other, filler]), matched, counting })).toBe(false);
+      const ungrouped = { ...other, modGroup: 'B' };
+      expect(isUseful({ pools: pools([matched], [ungrouped, filler]), matched, counting })).toBe(true);
     });
 
     it('excludes an augment whose blocking tag the Matched Tier adds', () => {
@@ -179,6 +216,7 @@ describe('isUsefulTransmute (E03-REQ-01)', () => {
     for (const candidates of [[a], [b], [a, b]]) {
       expect(isUseful({ pools: classPools, matched, itemLevel: 75, counting: countingOf(candidates) })).toBe(false);
     }
+    expect(isUseful({ pools: classPools, matched, itemLevel: 80, counting: countingOf([a]) })).toBe(true);
   });
 
   it('counts only through Combinations that `counts` keeps under the cap (INV-13)', () => {

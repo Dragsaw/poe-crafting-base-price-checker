@@ -5,7 +5,7 @@ import type { CombinationInput, Slot } from '../probability.ts';
 
 export interface UsefulTransmuteInput {
   readonly pools: WeightsClassPools;
-  /** The Matched Tier: the first modifier, already on the item. */
+  /** The Matched Tier: the first modifier, already on the item, a tier of `pools[slot]`. */
   readonly matched: ModifierWeight;
   readonly slot: Slot;
   /** The item's own item level. */
