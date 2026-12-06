@@ -2,11 +2,12 @@
  * The AD-16 search body, pure and built before any request.
  */
 
-import { canonicalKey, defenceLettersOf, linesOf, plainClassBaseTypeOf, summedInterval, summedStatIds } from '@poe/contracts';
-import type { CraftedTrackedEntry, DefenceLetter, ItemCatalogue, NamedLine, TrackedEntry } from '@poe/contracts';
+import { canonicalKey, defenceLettersOf, plainClassBaseTypeOf } from '@poe/contracts';
+import type { CraftedTrackedEntry, DefenceLetter, ItemCatalogue, TrackedEntry } from '@poe/contracts';
+import { statFiltersOf } from '@poe/core';
+import type { FilterEdge, StatFilter } from '@poe/core';
 
 import { conditionFiltersOf } from './condition-filters.ts';
-import type { FilterEdge, StatFilter } from './condition-filters.ts';
 
 /** The `items.json` groups as the builder reads them: group id to base type names. */
 export type ItemTypes = ReadonlyMap<string, ReadonlySet<string>>;
@@ -92,39 +93,6 @@ function discriminatorOf(entry: CraftedTrackedEntry, itemTypes: ItemTypes): Disc
     return { arm: 'type', baseTypeId };
   }
   return { arm: 'none' };
-}
-
-/** One stat filter per reference line; a banded edge goes out as declared (AD-16). */
-function statFilterOfLine(line: NamedLine): StatFilter {
-  return {
-    id: line.statId,
-    value: 'valueMin' in line ? { min: line.valueMin, max: line.valueMax } : {},
-    disabled: false,
-  };
-}
-
-/** Prefix lines then suffix lines in one `and` group; a summed `statId` is one filter. */
-function statFiltersOf(entry: TrackedEntry): StatFilter[] {
-  if (entry.kind === 'raw') {
-    return [];
-  }
-  const summed = summedStatIds(entry);
-  const prefix = linesOf(entry.prefix).map((line) => {
-    if (!summed.has(line.statId)) {
-      return statFilterOfLine(line);
-    }
-    const sum = summedInterval(entry, line.statId);
-    if (sum === undefined) {
-      throw new Error(
-        `entry ${canonicalKey(entry)} sums statId ${line.statId} with a valueless operand, which the tracked schema refuses; no request was issued`,
-      );
-    }
-    return statFilterOfLine({ statId: line.statId, valueMin: sum.min, valueMax: sum.max });
-  });
-  const suffix = linesOf(entry.suffix)
-    .filter((line) => !summed.has(line.statId))
-    .map((line) => statFilterOfLine(line));
-  return [...prefix, ...suffix];
 }
 
 /** The entry's own filters, then its category's condition filters (AD-16); a condition the entry names itself would send one id twice. */

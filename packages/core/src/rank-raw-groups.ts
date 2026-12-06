@@ -9,7 +9,8 @@ import type {
   TrackedEntry,
 } from '@poe/contracts';
 
-import { entryTrust, resolvedPrice } from './price-trust.ts';
+import { priceCounting, structuralCounting } from './counts/counts.ts';
+import { entryTrust } from './price-trust.ts';
 
 /** An entry that contributes nothing to the ordering — not zero, nothing (AD-9). */
 export interface UnrankedEntry {
@@ -38,7 +39,7 @@ function unranked(
 type LiveRawEntry = RawTrackedEntry & { readonly status: RawRankedRow['status'] };
 
 function isLiveRaw(entry: TrackedEntry): entry is LiveRawEntry {
-  return entry.kind === 'raw' && entry.status !== 'pruned';
+  return entry.kind === 'raw' && structuralCounting(entry).counts;
 }
 
 interface RawGroupingRules {
@@ -86,25 +87,24 @@ function groupRawEntry(
   const entryKey = canonicalKey(entry);
   const published = byKey.get(entryKey);
   const base = unranked(entry, entryKey, published, entryTrust(entry, published, rules.activeLeague, rules.now));
-  const price = resolvedPrice(published, rules.activeLeague);
+  const counting = priceCounting(published, rules);
 
-  if (price.state === 'no-listings') {
-    groups.noListings.push(base);
+  if ('price' in counting) {
+    const { price } = counting;
+    if (price.state === 'no-listings') {
+      groups.noListings.push(base);
+    } else if (price.state === 'unresolvable') {
+      groups.unresolvable.push(base);
+    } else {
+      groups.notYetSynced.push({ ...base, reason: price.reason });
+    }
     return;
   }
-  if (price.state === 'unresolvable') {
-    groups.unresolvable.push(base);
-    return;
-  }
-  if (price.state === 'not-yet-synced') {
-    groups.notYetSynced.push({ ...base, reason: price.reason });
-    return;
-  }
-  const row = rawRankedRow(entry, base, price.observation);
-  if (price.observation.priceDivine < rules.threshold) {
-    groups.belowThreshold.push(row);
-  } else {
+  const row = rawRankedRow(entry, base, counting.observation);
+  if (counting.counts) {
     groups.surviving.push(row);
+  } else {
+    groups.belowThreshold.push(row);
   }
 }
 

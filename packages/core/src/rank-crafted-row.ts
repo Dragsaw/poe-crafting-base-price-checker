@@ -13,7 +13,8 @@ import type {
 
 import { type CraftCostResult, expectedCraftCost } from './craft-cost.ts';
 import { classKeyOf } from './crafted-classes.ts';
-import { craftedTrust, type CraftedTrustEntry, entryTrust, resolvedPrice } from './price-trust.ts';
+import { priceCounting } from './counts/counts.ts';
+import { craftedTrust, type CraftedTrustEntry, entryTrust } from './price-trust.ts';
 import type { CraftingItemLevel } from './crafting-item-level.ts';
 import { combinationSplit, type RecipeScope } from './probability.ts';
 import { foldPair, oldestOf } from './provenance.ts';
@@ -137,16 +138,16 @@ function scanSummands({ recipe, itemLevel, pools, keyed, byKey, activeLeague, th
       combinations.push({ entryKey, trust, notCounted: counted.notCounted });
       continue;
     }
-    const price = resolvedPrice(published, activeLeague);
-    if (price.state !== 'priced') {
+    const counting = priceCounting(published, { activeLeague, threshold });
+    if ('price' in counting) {
       trusted.push({ trust });
       combinations.push({ entryKey, trust });
       continue;
     }
-    const { priceDivine, observedAt } = price.observation;
+    const { priceDivine, observedAt } = counting.observation;
     const contribution = counted.p * priceDivine;
     trusted.push({ trust, gross: contribution });
-    if (priceDivine < threshold) {
+    if (!counting.counts) {
       belowThreshold.push({ combination: { entryKey, trust, priceDivine }, contribution });
       continue;
     }
