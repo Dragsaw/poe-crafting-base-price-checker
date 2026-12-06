@@ -1,4 +1,7 @@
 import type { BadgeContent } from '../domain/badge-content.ts';
+import { contextCauseOf } from '../domain/context-cause.ts';
+import type { LocalData } from '../domain/local-data.ts';
+import type { SettingsLineState } from '../domain/settings-line-state.ts';
 import type { BadgePool } from './badge-pool.ts';
 import { waitForClipboard } from './clipboard-wait.ts';
 import { isGameImage } from './game-window.ts';
@@ -20,6 +23,8 @@ export interface TapPorts {
   readonly clock: ClockPort;
   readonly badges: BadgePool;
   readonly log: TapLogStorePort;
+  readonly localData: { current(): LocalData<unknown> | undefined };
+  readonly settings: { read(): Promise<SettingsLineState> };
 }
 
 type CopyResult = Pick<TapRecordInput, 'copySent' | 'clipboardChange' | 'outcome' | 'copySkipped'>;
@@ -87,11 +92,32 @@ async function copyAfter(previous: Promise<unknown>, ports: TapPorts): Promise<C
   return copyOnce(ports);
 }
 
-async function finishTap(ports: TapPorts, start: TapStart, copied: Promise<CopyResult>): Promise<void> {
+/** Started at the key-down beside the copy (AD-37); never rejects, so a tap that ends early leaves nothing pending. */
+async function readSettings(ports: TapPorts): Promise<SettingsLineState> {
+  try {
+    return await ports.settings.read();
+  } catch {
+    return { kind: 'unreadable' };
+  }
+}
+
+/** In-memory only (INV-6). */
+function currentLocalData(ports: TapPorts): LocalData<unknown> | undefined {
+  try {
+    return ports.localData.current();
+  } catch {
+    return undefined;
+  }
+}
+
+async function finishTap(ports: TapPorts, start: TapStart, copied: Promise<CopyResult>, settingsRead: Promise<SettingsLineState>): Promise<void> {
   try {
     const copy = await copied;
-    const badgeShown = await ports.badges.show(badgeContentOf(copy.outcome));
-    await ports.log.append(formatTapRecord({ ...start, ...copy, badgeShown }));
+    const localData = currentLocalData(ports);
+    const outcome = copy.outcome === 'empty' ? (contextCauseOf(localData !== undefined, await settingsRead) ?? 'empty') : copy.outcome;
+    const badgeShown = await ports.badges.show(badgeContentOf(outcome));
+    const settings = await settingsRead;
+    await ports.log.append(formatTapRecord({ ...start, ...copy, outcome, badgeShown, localData: localData?.version, settings }));
   } catch {
     // A lost log line must not take the tap down; the Badge is already on screen.
   }
@@ -113,8 +139,9 @@ export function createTapHandler(ports: TapPorts, appVersion: string): (event: K
     if (!isGameInFront(ports.foreground)) {
       return Promise.resolve();
     }
+    const settingsRead = readSettings(ports);
     const copied = copyAfter(clipboardSection, ports);
     clipboardSection = copied;
-    return finishTap(ports, { at: ports.clock.isoNow(), t0, appVersion }, copied);
+    return finishTap(ports, { at: ports.clock.isoNow(), t0, appVersion }, copied, settingsRead);
   };
 }
