@@ -78,3 +78,4 @@ Verify: the owner sorts one inventory of two-modifier magic items by Badge alone
 - Decision: 2026-12-06, the owner closed OQ-35 with no UX pass first. The builder picks provisional words: the forge's AUGMENT, SELL, VENDOR, one short phrase per cause, the stale mark, and whether a tray icon exists. All of them live in the one copy module, so a later UX pass changes only that module.
 - Decision: 2026-12-06, the packager is this story's choice (spine *Explicitly deferred*). The builder records it in the spine.
 - Parked: OQ-37. When this story lands, the price checker PRD owner adds the Advisor PRD citation to §2.2, §6 and FR-26, and refreshes `PRODUCT.md`. That edit is not in this story.
+- Story 2.3: the evaluator is areStatFiltersSatisfied (core). It is true for an empty filter list, which is what statFiltersOf gives a raw entry, so the sell rule must evaluate only crafted entries of the item's class (a raw entry is priced at rarity normal).

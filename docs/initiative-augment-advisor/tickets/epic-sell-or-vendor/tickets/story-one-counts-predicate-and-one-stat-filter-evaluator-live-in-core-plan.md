@@ -113,13 +113,14 @@ deferred:
 - Agent browser checks: session `poe-53c0c0015773`, `pnpm dev` on port 5173, `localStorage` cleared before each run. The download Blob was captured by wrapping `URL.createObjectURL`.
   - `ranking-unchanged`: PASS. The first 20 visible rows have the same names and EVs at the baseline and on the branch. The top three are Pearl Ring 2.00, Amethyst Ring 1.00 and Ancestral Tiara 1.00.
   - `filter-unchanged`: PASS. The filter text at the defaults (`threshold=0.25 recipe=perfect ilvl=82`, file name `My.filter`) is 17,978 bytes, and it is byte-identical at the baseline and on the branch.
+- Note for story 2.5, added with `tickets.py note` on entry 5: the evaluator is named `areStatFiltersSatisfied`. It gives true for an empty filter list, which is what a raw entry derives, so the sell rule must evaluate only the crafted entries of the item's class.
 
 ### Agent browser checks (after review)
 
 - Session `poe-53c0c0015773`, `pnpm dev` on port 5173, run 2026-12-06 23:15 +0100 against `50d2d64e8033fd9d42520de135c72226dc0ee639`. The tree was dirty only in docs: this plan was untracked and `docs/stories/deferred-work.md` was modified. `localStorage` was cleared before each run. For the baseline run, `packages/core/src` and `packages/sync/src` were checked out from `23448cb` on the same server, then restored to HEAD.
 - The download Blob was captured by wrapping `URL.createObjectURL` and clicking `[data-filter-download]` with the file name `My`.
 - `ranking-unchanged`: PASS. The first 20 rows (names, EVs, chase lines) are identical at the baseline and on the branch. Rows 1 to 3 are Pearl Ring 2.00, Amethyst Ring 1.00 and Ancestral Tiara 1.00. Screenshot: `C:/Users/ilyal/AppData/Local/Temp/claude/6c9e8004abd717f8/23c7aff9-86bd-4eb0-b28d-36a273f43050/scratchpad/after-review-branch.png`.
-- `filter-unchanged`: PASS. The filter text at the defaults (`threshold=0.25 recipe=perfect ilvl=82`) is 16,287 bytes, and the two captures are byte-identical (`cmp`). Screenshots: `C:/Users/ilyal/AppData/Local/Temp/claude/6c9e8004abd717f8/23c7aff9-86bd-4eb0-b28d-36a273f43050/scratchpad/after-review-branch-filter.png` and `C:/Users/ilyal/AppData/Local/Temp/claude/6c9e8004abd717f8/23c7aff9-86bd-4eb0-b28d-36a273f43050/scratchpad/after-review-baseline-filter.png`.
+- `filter-unchanged`: PASS. The filter text at the defaults (`threshold=0.25 recipe=perfect ilvl=82`) is 16,287 bytes, and the two captures are byte-identical (`cmp`). The pre-review figure of 17,978 is the same text measured as a JSON-escaped string. Screenshots: `C:/Users/ilyal/AppData/Local/Temp/claude/6c9e8004abd717f8/23c7aff9-86bd-4eb0-b28d-36a273f43050/scratchpad/after-review-branch-filter.png` and `C:/Users/ilyal/AppData/Local/Temp/claude/6c9e8004abd717f8/23c7aff9-86bd-4eb0-b28d-36a273f43050/scratchpad/after-review-baseline-filter.png`.
 - `pnpm dev:stop`: port 5173 is free and the browser session is closed.
 
 ## Plan Change Log
