@@ -43,7 +43,7 @@ export interface RunState {
   readonly stepEntries: DatasetEntry[];
   /** The run-start check's offline marks (AD-9). They publish beneath the step entries. */
   marked: readonly DatasetEntry[];
-  /** The run-start records: `unresolvable`, then `weights-absent` or `uncatalogued-weights-id`. */
+  /** The run-start records: `currency-rate-fallback`, `unresolvable`, then `weights-absent` or `uncatalogued-weights-id`. */
   readonly checkRecords: SyncRunRecord[];
   readonly stepRecords: SyncRunRecord[];
   /** Only rotation completions enter the pass: row 1 is exempt (AD-7). */

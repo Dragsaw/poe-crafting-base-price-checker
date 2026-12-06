@@ -1,12 +1,14 @@
 /** Divine normalisation at the sync boundary: pure, no rate request (AD-20). */
 
-import type { CurrencyRate, LeagueId } from '@poe/contracts';
+import type { CurrencyRate, CurrencyRateFallbackRecord, LeagueId } from '@poe/contracts';
 
 /** The one currency whose rate is exactly `1` by definition (AD-20). */
 export const DIVINE_CURRENCY_ID = 'divine';
 
 const DIVINE_DECIMALS = 4;
 const DIVINE_SCALE = 10 ** DIVINE_DECIMALS;
+/** The smallest rate `sync` publishes: a real positive rate never rounds to 0 (AD-20). */
+const RATE_FLOOR = 1 / DIVINE_SCALE;
 
 /** Rounds to 4 decimal places, once per value; `core` never re-rounds. */
 export function roundDivine(value: number): number {
@@ -44,11 +46,26 @@ export function meanOfFirstTwo(values: readonly number[]): number {
   return second === undefined ? first : (first + second) / 2;
 }
 
-/** Divine at exactly 1, every other rate at 4dp; `league` and `asOf` pass through (AD-20). */
+function isUsable(rate: number): boolean {
+  return Number.isFinite(rate) && rate > 0;
+}
+
+function isFloored(rate: number): boolean {
+  return isUsable(rate) && roundDivine(rate) < RATE_FLOOR;
+}
+
+function publishedRate(rate: CurrencyRate): number {
+  if (rate.currencyId === DIVINE_CURRENCY_ID) {
+    return 1;
+  }
+  return isFloored(rate.rate) ? RATE_FLOOR : roundDivine(rate.rate);
+}
+
+/** Divine at exactly 1, every other rate at 4dp, a positive one at least `RATE_FLOOR` (AD-20). */
 export function outputRate(rate: CurrencyRate): CurrencyRate {
   return {
     currencyId: rate.currencyId,
-    rate: rate.currencyId === DIVINE_CURRENCY_ID ? 1 : roundDivine(rate.rate),
+    rate: publishedRate(rate),
     source: rate.source,
     league: rate.league,
     asOf: rate.asOf,
@@ -58,4 +75,49 @@ export function outputRate(rate: CurrencyRate): CurrencyRate {
 /** The whole rate set as `sync` writes it out, in the file's own order. */
 export function outputRates(rates: readonly CurrencyRate[]): CurrencyRate[] {
   return rates.map((rate) => outputRate(rate));
+}
+
+/** The rate set the chunk prices and publishes with, and a report record per replaced rate. */
+export interface ResolvedRates {
+  readonly rates: readonly CurrencyRate[];
+  readonly records: readonly CurrencyRateFallbackRecord[];
+}
+
+// A rate of 0 or less, or not finite, would make the dataset unwritable, so the previous dataset's
+// rate of the same currency and league is kept with its own asOf, or the currency goes unpriced.
+// A floored rate is reported too (AD-20).
+export function resolveRates(
+  loaded: readonly CurrencyRate[],
+  published: readonly CurrencyRate[],
+): ResolvedRates {
+  const rates: CurrencyRate[] = [];
+  const records: CurrencyRateFallbackRecord[] = [];
+  for (const rate of loaded) {
+    const subject = { kind: 'currency-rate-fallback', currencyId: rate.currencyId, league: rate.league } as const;
+    if (rate.currencyId === DIVINE_CURRENCY_ID || isUsable(rate.rate)) {
+      rates.push(rate);
+      if (rate.currencyId !== DIVINE_CURRENCY_ID && isFloored(rate.rate)) {
+        records.push({ ...subject, action: 'floored', fileRate: rate.rate });
+      }
+      continue;
+    }
+    const fileRate = Number.isFinite(rate.rate) ? { fileRate: rate.rate } : {};
+    const lastGood = published.find(
+      (candidate) =>
+        candidate.currencyId === rate.currencyId && candidate.league === rate.league && isUsable(candidate.rate),
+    );
+    if (lastGood === undefined) {
+      records.push({ ...subject, action: 'skipped', ...fileRate });
+      continue;
+    }
+    rates.push(lastGood);
+    records.push({
+      ...subject,
+      action: 'kept',
+      ...fileRate,
+      keptRate: lastGood.rate,
+      keptAsOf: lastGood.asOf,
+    });
+  }
+  return { rates, records };
 }

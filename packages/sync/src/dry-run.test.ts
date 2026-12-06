@@ -1,6 +1,7 @@
 import {
   canonicalKey,
   compareCanonicalKeys,
+  DatasetFileSchema,
   SUPPORTED_SCHEMA_VERSION,
   SYNC_PROGRESS_SCHEMA_VERSION,
   SYNC_REPORT_SCHEMA_VERSION,
@@ -17,8 +18,9 @@ import {
   LEAGUE,
   snapshotOf,
 } from './dry-run/test-support.ts';
-import { searchFixtureName } from './pricing/fixture-names.ts';
+import { pricingFixtureName, searchFixtureName } from './pricing/fixture-names.ts';
 import { itemTypesOf } from './pricing/search-body.ts';
+import { tradeFetchUrl } from './trade/endpoints.ts';
 import type * as TradeClientModule from './trade/client.ts';
 
 /** Every option set the dry run built its trade clients with, in build order. */
@@ -55,6 +57,11 @@ function datasetOf(published: readonly DatasetEntry[]): DatasetFile {
     entries: [...published],
     currencyRates: CURRENCY_RATES,
   };
+}
+
+function priceOfActive(dataset: DatasetFile | null | undefined): DatasetEntry['price'] | undefined {
+  const [active] = entries as [TrackedEntry];
+  return dataset?.entries.find((entry) => entry.entryKey === canonicalKey(active))?.price;
 }
 
 /** The report of a finished dry run over no previous report, with no git history and no mtime. */
@@ -133,6 +140,49 @@ describe('dryRun', () => {
       { currencyId: 'divine', rate: 1, source: 'measured', league: 'Old League', asOf: '2025-12-01T00:00:00Z' },
       { currencyId: 'chaos', rate: 0.0081, source: 'measured', league: 'Old League', asOf: '2025-12-02T00:00:00Z' },
     ]);
+  });
+
+  describe('a positive rate that rounds to 0', () => {
+    const DIVINE = CURRENCY_RATES[0];
+    const tinyRate = { currencyId: 'chaos', rate: 0.0000216, source: 'measured', league: LEAGUE, asOf: '2026-12-04T03:00:08Z' };
+    const currencies = JSON.stringify({ schemaVersion: SUPPORTED_SCHEMA_VERSION, rates: [DIVINE, tinyRate] });
+
+    it('publishes it as 0.0001, writes a valid dataset, and reports it floored', async () => {
+      const report = await dryRun(snapshotOf(entries, { currencies }));
+
+      expect(report.outcome).toBe('completed');
+      expect(DatasetFileSchema.safeParse(report.dataset).success).toBe(true);
+      expect(report.dataset?.currencyRates).toEqual([DIVINE, { ...tinyRate, rate: 0.0001 }]);
+      expect(report.report?.records).toEqual([
+        { kind: 'currency-rate-fallback', currencyId: 'chaos', league: LEAGUE, action: 'floored', fileRate: 0.0000216 },
+      ]);
+    });
+
+    it('prices a listing in that currency with the file rate', async () => {
+      const [active] = entries as [TrackedEntry];
+      const fixtures = emptySearches(entries);
+      fixtures.set(
+        searchFixtureName(active, LEAGUE, itemTypesOf(ITEMS_CATALOGUE)),
+        JSON.stringify({ id: 'S0', complexity: 1, result: ['L1'], total: 1 }),
+      );
+      fixtures.set(
+        pricingFixtureName({ method: 'GET', url: tradeFetchUrl(['L1'], 'S0') }),
+        JSON.stringify({ result: [{ listing: { price: { amount: 100, currency: 'chaos' } } }] }),
+      );
+
+      const report = await dryRun(snapshotOf(entries, { currencies, fixtures }));
+
+      expect(priceOfActive(report.dataset)).toEqual({
+        state: 'priced',
+        observation: {
+          league: LEAGUE,
+          observedAt: DRY_RUN_INSTANT,
+          priceDivine: 0.0022,
+          sampleSize: 1,
+          exchangeObservation: { ...tinyRate, rate: 0.0001 },
+        },
+      });
+    });
   });
 
   it('is deterministic for a given snapshot', async () => {

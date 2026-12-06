@@ -24,8 +24,13 @@ export async function loadRunInputs(state: RunState): Promise<{ ready: ChunkSetu
   state.dataset = await loadEnvelope(fs, DATASET_PATH, (data) => parseEnvelope(DatasetFileSchema, data));
   // The step and the gate need config values, so the shell builds them here, on the dataset loaded
   // under this lock.
-  const ready = await state.ports.load({ entries: state.entries, dataset: state.dataset?.entries ?? [] });
+  const ready = await state.ports.load({
+    entries: state.entries,
+    dataset: state.dataset?.entries ?? [],
+    currencyRates: state.dataset?.currencyRates ?? [],
+  });
   state.setup = ready;
+  state.checkRecords.push(...(ready.records ?? []));
   const catalogue = await state.ports.catalogue();
   if (!catalogue.ok) {
     throw catalogue.error;
