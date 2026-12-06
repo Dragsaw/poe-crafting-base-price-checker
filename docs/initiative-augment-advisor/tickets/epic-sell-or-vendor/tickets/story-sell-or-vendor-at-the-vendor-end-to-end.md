@@ -37,7 +37,7 @@ The E02 journey (UJ-8 for two modifiers, UJ-9, UJ-10 in part): the Verdict assem
 - **E02-REQ-20 (OKR-3) — Outcome:** Each AD-42 record shall carry its Verdict or `NoVerdictCause`, the app version and the Local Data version.
 - **E02-REQ-20 — Rotation, no telemetry:** The log shall rotate at a fixed size, and the Advisor shall send no telemetry (AD-42).
 - **E02-REQ-20 — Item Text kept:** The record shall keep the Item Text only for the *Item Text not parsed* cause (AD-42, R-17).
-- **E02-REQ-21 — Words:** The Badge shall take every string from one copy module that follows the Advisor's `EXPERIENCE.md` (OQ-35).
+- **E02-REQ-21 — Words:** The Badge shall take every string from one copy module, which holds the provisional words (OQ-35).
 - **E02-REQ-21 — No trust marks:** The Badge shall carry no FR-10 to FR-12 mark (INV-14).
 - **E02-REQ-21 (OKR-2) — Badge-shown time:** The renderer shall report Badge-shown after its first paint, and the shell shall record it (AD-42).
 - **E02-REQ-22 — Build:** One `pnpm` script on the owner's PC shall fetch the Electron binary and native prebuilds and build a portable, unsigned Windows x64 executable (AD-43).
@@ -75,6 +75,6 @@ Verify: the owner sorts one inventory of two-modifier magic items by Badge alone
 
 ## Notes
 
-- Unknown: OQ-35. No `EXPERIENCE.md` for the Advisor exists, and the PRD gives the Badge words to UX before E02. The story's `unknown` blocks it until the owner picks one: (a) a short UX pass (Sally, `ux-epic`) writes the Advisor's `EXPERIENCE.md` with the Verdict words, one wording per cause, the stale mark, the placement and whether a tray icon exists; or (b) the owner accepts provisional words, the forge's AUGMENT, SELL, VENDOR and one short phrase per cause, in the one copy module, until a UX pass replaces them. Recommendation: (b), because the copy module isolates the words, the player is the owner, and stories 2.1 to 2.4 do not wait on it.
+- Decision: 2026-12-06, the owner closed OQ-35 with no UX pass first. The builder picks provisional words: the forge's AUGMENT, SELL, VENDOR, one short phrase per cause, the stale mark, and whether a tray icon exists. All of them live in the one copy module, so a later UX pass changes only that module.
 - Decision: 2026-12-06, the packager is this story's choice (spine *Explicitly deferred*). The builder records it in the spine.
 - Parked: OQ-37. When this story lands, the price checker PRD owner adds the Advisor PRD citation to §2.2, §6 and FR-26, and refreshes `PRODUCT.md`. That edit is not in this story.

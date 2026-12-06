@@ -1,7 +1,7 @@
 ---
 title: "Augment advisor — architecture spine"
 template: arch-spine
-version: 1.1.0
+version: 1.2.0
 status: final
 created: "2026-12-06"
 updated: "2026-12-06"
@@ -18,11 +18,11 @@ sources:
   - docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/AGENT-WORKFLOW.md
   - docs/prds/prd-poe-crafting-base-price-checker-2026-09-12/prd.md (FR-1, FR-15, FR-26, FR-31, FR-33 to FR-38)
   - docs/ux-designs/ux-poe-crafting-base-price-checker-2026-09-13/EXPERIENCE.md (Pick-up Filter copy deck)
-  - docs/domain/game-mechanics.md (GM-1 to GM-49)
+  - docs/domain/game-mechanics.md (GM-1 to GM-54)
   - packages/core/src/probability.ts, packages/core/src/index.ts, packages/sync/src/pricing/search-body.ts, packages/contracts/src/class-name.ts
   - packages/web/src/pick-up-filter/filter-name.ts, packages/web/src/pick-up-filter/filter-text.test.ts, tools/prune-pages.mjs
   - npm registry and releases.electronjs.org, read 2026-12-06 (Stack)
-  - captures/magic-body-armour.txt, captures/magic-jewel.txt (owner Ctrl+Alt+C captures, 2026-12-06)
+  - captures/magic-body-armour.txt, captures/magic-jewel.txt, captures/magic-crossbow.txt, captures/magic-body-armour-hybrid.txt (owner Ctrl+Alt+C captures, 2026-12-06)
 ---
 
 # Augment advisor — architecture spine
@@ -198,7 +198,7 @@ OKR-2 check: the decision part of the tap is an in-process function call over me
   - At start the shell creates a pool of **N** frameless, transparent windows, each with `focusable: false`, `skipTaskbar: true`, always on top at the `screen-saver` level, and mouse events ignored. N is 12 `[ASSUMPTION: A-2]`, more than the Badges one inventory pass keeps visible inside INV-9's 5 s.
   - A tap takes a free window, places it at the cursor position in DIP (`screen.getCursorScreenPoint()`, which handles per-monitor scaling), and shows it with `showInactive()`. The shell never calls `focus()` or `show()` on a Badge window.
   - Each Badge stays for 5 s (INV-9). A new Badge never hides an earlier one (INV-10). When every window is in use, the oldest Badge is reused.
-  - The renderer gets only the finished Badge content and paints it. The words, the stale mark and the placement relative to the cursor are UX's (OQ-35).
+  - The renderer gets only the finished Badge content and paints it. The words, the stale mark and the placement relative to the cursor are provisional in the copy module until a UX pass replaces them (OQ-35).
   - The Advisor supports the game in a **borderless window** (forge). Exclusive fullscreen is not supported.
   - The shell does not use `electron-overlay-window`. That library makes one overlay over the whole target window.
 - **Why:** showing a window that already exists is the cheapest path to the screen. It keeps the Badge inside OKR-2's Good band.
@@ -255,21 +255,28 @@ OKR-2 check: the decision part of the tap is an in-process function call over me
     - The family name is the Item Class line with spaces written as underscores.
     - No match, or more than one, is a No-Verdict, cause *Item Text not parsed*.
   - **Stat ids, for the sell rule.** A stat line maps to a `statId` through `catalogue/stats.json`: the line with its numbers replaced by `#` must equal an `explicit` entry's text. When two or more `statId`s share that text (26 texts do in the 2026-12-06 catalogue), the parser keeps only those named by a tracked entry of the item's class. If more than one remains, the tap is a No-Verdict. The sell rule needs no Weights File, as the PRD's E02 notes say.
-  - **Matched Tier, for the augment rule.** The one tier of the class's pool in the modifier's slot whose `tierLabel` equals the tier number, and whose every line has the same `statId` and the same range as the stat lines (GM-42). No match, or more than one, is a No-Verdict, cause *modifier matches no tier* or *several tiers* (INV-15).
-  - **Format, from the owner's captures** ([body armour](captures/magic-body-armour.txt), [jewel](captures/magic-jewel.txt); GM-49). These two files seed `packages/advisor/fixtures/`.
-    - The parser splits the text on `--------` lines. It reads the header section, the defence properties and the modifier sections. It skips the `Requires:` section and any section after the modifiers, such as the jewel's instruction text.
+  - **Matched Tier, for the augment rule.** The one tier of the class's pool in the modifier's slot whose `tierLabel` equals the tier number, and whose lines are the modifier's stat lines one for one: the same number of lines, each with the same `statId` and the same ranges (GM-42). No match, or more than one, is a No-Verdict, cause *modifier matches no tier* or *several tiers* (INV-15).
+  - **Format, from the owner's captures** ([body armour](captures/magic-body-armour.txt), [jewel](captures/magic-jewel.txt), [crossbow](captures/magic-crossbow.txt), [hybrid body armour](captures/magic-body-armour-hybrid.txt); GM-49 to GM-53). These four files seed `packages/advisor/fixtures/`.
+    - The parser splits the text on `--------` lines. It reads the header section, the defence properties and the modifier sections. It skips the `Requires:` section, other property lines such as a weapon's damage, and any section after the modifiers, such as the jewel's instruction text.
+    - A property line's value can end with a bracketed word, such as `(augmented)` (GM-52). The parser reads the defence type from the line's label only.
+    - The parser skips the implicit section by its `Implicit Modifier` header, never by its text, because an implicit's text can equal an explicit stat's text (GM-50).
     - The parser accepts CRLF and LF line endings.
     - A value and its range can be decimals (`14.6(13.1-18)`). The parser reads both as numbers and compares the range with the tier's `ranges` exactly.
-    - For the `stats.json` lookup, the parser replaces each value with its sign and range by `#`. `+20(17-20) to Intelligence` becomes `# to Intelligence`, which is the catalogue's text (checked 2026-12-06).
+    - A line with two values carries one range for each (`Adds 3(1-3) to 36(31-43)`), and each value maps to one entry of the tier line's `ranges`, in order (GM-51).
+    - A value with no range in brackets has the range of that one number: `Grants 3 Life per Enemy Hit` is 3 in 3–3 (GM-51).
+    - For the `stats.json` lookup, the parser replaces each value with its sign and range by `#`. `+20(17-20) to Intelligence` becomes `# to Intelligence`, and `+22(20-25) to maximum Life` becomes `# to maximum Life`, which are the catalogue's texts (checked 2026-12-06).
+    - **`reduced` lines (GM-53).** The parser first looks up the line's own text. When no `explicit` entry has it and the line says `reduced`, the parser looks up the text with `increased` in its place, and negates the value and the range. `46(50-46)% reduced Poison Duration on you` becomes `#% increased Poison Duration on you` at -46 in -50 to -46. A text the catalogue itself writes as `reduced`, such as `#% reduced Ignite Duration on you`, keeps its positive value.
     - The base type is the name line with the names from the item's own modifier headers removed. The parser never strips a word because it looks like an affix: `Hawker's Jacket` is a base type (GM-49).
     - The tier number `n` in `(Tier: n)` matches the `tierLabel` `Tn`.
-    - An item with no explicit-modifier header is unidentified (INV-15). No unidentified capture exists; a later capture that contradicts this rule changes only the parser.
+    - An item whose text says it is unidentified is unidentified (GM-54) `[ASSUMPTION: A-7]`. A magic item whose text neither says so nor has an explicit-modifier header is *Item Text not parsed* (INV-15). No unidentified capture exists; the first one fixes the line the parser reads and changes only the parser.
   - **The captures, checked against the 2026-12-06 data.**
 
     | Capture | Class resolved | Stat id | Matched Tier |
     | --- | --- | --- | --- |
     | Body armour, `Evasion Rating` and `Energy Shield`, suffix T5 `14.6(13.1-18) Life Regeneration per second` | `armour.chest` / `Body_Armours_dex_int` | `explicit.stat_3325883026` (one catalogue entry) | suffix T5 `LifeRegeneration`, 13.1–18: one tier. Three other T5 suffixes share the tier number and differ by stat id. |
     | Jewel, base `Sapphire`, suffix T1 `Recover 1(1-2)% of maximum Life on Kill` | `jewel` / `Sapphire` | `explicit.stat_2023107756` (one catalogue entry) | suffix T1 `MaximumLifeOnKillPercent`, 1–2: one tier. `ManaGainedOnKillPercentage` has the same range and differs by stat id. |
+    | Crossbow, implicit `Loads an additional bolt`, prefix T8 `Adds 3(1-3) to 36(31-43) Lightning Damage`, suffix T3 `Grants 3 Life per Enemy Hit` | `weapon.crossbow` / `Crossbows`; base `Twin Crossbow` | prefix `explicit.stat_3336890334`; suffix `explicit.stat_821021828`; the implicit is skipped, though its text is also `explicit.stat_1967051901`'s | prefix T8 `LightningDamage`, 1–3 and 31–43: one tier of seven T8 prefixes. Suffix T3 `LifeGainPerTarget`, 3–3: one tier. |
+    | Body armour, `Armour` and `Evasion Rating` with `(augmented)`, hybrid prefix T4 `25(21-26)% increased Armour and Evasion` and `+22(20-25) to maximum Life`, suffix T3 `46(50-46)% reduced Poison Duration on you` | `armour.chest` / `Body_Armours_str_dex`; base `Trailblazer Armour` | prefix `explicit.stat_2451402625` and `explicit.stat_3299347043`; suffix `explicit.stat_3301100256` at -46, through the `reduced` rule | prefix T4 `BaseLocalDefencesAndLife`: one tier. `BaseLocalDefencesAndDefencePercent` T4 shares the 21–26 line and has three lines. Suffix T3 `ReducedAilmentDuration` on `stat_3301100256`, -50 to -46: one tier; two other T3 tiers of that group differ by stat id. |
 
   - **Corrupted items** are out of scope (PRD *Scope*, OQ-40). The parser does not read a corruption mark, and the Advisor has no corrupted-item rule.
   - **Patch drift (R-17).** A text the parser does not know is a No-Verdict, never a guess. AD-42 keeps the text of such taps so a fix can be written.
@@ -312,7 +319,7 @@ OKR-2 check: the decision part of the tap is an in-process function call over me
   - An entry with no price in the active league that is not from another league (`not-yet-synced` from no observation, or `unresolvable`) does not block vendor (OQ-33).
   - **The reference league** is `config.json`'s league. The Item Text names no league, and the Advisor reads no game file. A game league that differs from `config.json`'s league is not detected `[ASSUMPTION: A-6]`.
   - An Item Class with no tracked Combination gives vendor, not a No-Verdict (INV-15).
-  - Each cause is one member of one closed `NoVerdictCause` union in `advisor/domain/`. `EXPERIENCE.md` for the Advisor owns its words (OQ-35).
+  - Each cause is one member of one closed `NoVerdictCause` union in `advisor/domain/`. The copy module holds its words (OQ-35).
 - **Why:** after a league change the price checker re-syncs over days (price checker AD-7). In that time OQ-33's "vendor for a pair with no price" would throw away every pair. The league is the one cause the data can name.
 
 ### AD-41 — The terms-of-service invariants are structural, not habits
@@ -365,7 +372,7 @@ OKR-2 check: the decision part of the tap is an in-process function call over me
 | Time | The shell reads the clock and passes it in. Tap timings use a monotonic clock (`performance.now()`). Persisted times are ISO-8601 UTC. |
 | Logging | AD-42's JSON-lines log only. There is no free-text console output in a packaged build. |
 | Settings | The Payout Threshold, Craft Recipe and Crafting Item Level come only from the Settings Line (INV-13). The Advisor's own settings file holds only machine facts: the filter path override (A-3). |
-| Words on screen | No string on a Badge lives in code outside one copy module, and that module follows `EXPERIENCE.md` for the Advisor (OQ-35). |
+| Words on screen | No string on a Badge lives in code outside one copy module. The module holds provisional words until an `EXPERIENCE.md` for the Advisor exists, then follows it (OQ-35). |
 
 ## Stack
 
@@ -472,9 +479,10 @@ The owner accepted these on 2026-12-06. The price checker's documents own the te
 | The packager (electron-builder or another) and the exact build script | E02 | E02's first build |
 | How the Advisor identifies the game's process (image name list, window class) | E02 | the skeleton gate (AD-34) |
 | The exact copy keystroke as synthetic input while the player still holds Ctrl from Ctrl+A | E02 | the skeleton gate |
-| A tray icon or status window (data age, quit, log location) | UX (OQ-35), E02 | `EXPERIENCE.md` for the Advisor |
+| A tray icon or status window (data age, quit, log location) | E02, provisional (OQ-35) | a UX pass writes `EXPERIENCE.md` for the Advisor |
 | Restoring the player's previous clipboard after a tap | UX | a player complaint |
-| The unidentified Item Text: AD-38 assumes no modifier header | E02 | the first unidentified capture |
+| The exact unidentified line in the Item Text (GM-54, A-7) | E02 | the first unidentified capture |
+| How a rune or enchant line shows in the Item Text | E02 | the first capture with one |
 | A Documents folder redirected to OneDrive (GM-47) | E02 | a player with a redirected Documents folder |
 | Category condition filters (today only `map.tablet`) on the sell rule | E02 | a tracked category with a condition filter is in play at the vendor |
 | Fetching again on resume from sleep | E04 | a stale mark seen after a wake |
@@ -490,12 +498,12 @@ Each is the spine's best answer, open until the owner or a measurement confirms 
 - **A-3 — A filter path override in the Advisor's settings file.** This is a machine fact, not a valuation setting, so INV-13 does not forbid it.
 - **A-4 — Tier containment for the augment rule agrees with a rolled-value test,** except on two-number lines (GM-19). Accepted as the model's own definition (price checker AD-11).
 - **A-6 — `config.json`'s league is the game's league.** The operator updates it at league start (price checker AD-19). A mismatch is not detected.
-- **A-7 — An unidentified item's copy has no explicit-modifier header** (AD-38). No capture exists yet.
+- **A-7 — An unidentified item's copy says it is unidentified** (AD-38, GM-54). The owner says so; no capture shows the line or its place yet.
 
 ## Open questions
 
 None remain for the owner. The owner answered on 2026-12-06:
 
 - **OQ-45:** a pair or a transmute that only a price from another league could support gets a No-Verdict, cause *other league* (AD-40; advisor PRD INV-12, INV-15).
-- **OQ-46:** the body armour and jewel captures confirm GM-46 and GM-49 (AD-38). With no item under the cursor, the clipboard does not change (GM-48), and AD-34 gives the No-Verdict *no item text*. Corrupted items are out of scope. No unidentified sample exists (A-7).
+- **OQ-46:** the body armour and jewel captures confirm GM-46 and GM-49 (AD-38). With no item under the cursor, the clipboard does not change (GM-48), and AD-34 gives the No-Verdict *no item text*. Corrupted items are out of scope. No unidentified sample exists (A-7). The crossbow and hybrid body armour captures add GM-50 to GM-53 (AD-38).
 - **OQ-47:** the owner's Documents folder is not on OneDrive. The known-folder path stays; a redirected folder is untested (GM-47).

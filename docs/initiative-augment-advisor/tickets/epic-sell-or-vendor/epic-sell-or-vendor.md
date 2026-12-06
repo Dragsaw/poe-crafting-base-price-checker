@@ -60,7 +60,7 @@ OKR-1, OKR-2 and OKR-3, as the initiative's table states. OKR-2 is first read at
 - **E02-REQ-18 — Sell rule:** WHEN the Item Text shows a magic item with two modifiers, `domain/` shall give sell or vendor as INV-12 and AD-39 state.
 - **E02-REQ-19 — No-Verdict causes:** IF a tap meets an AD-40 cause that E02 owns, THEN `domain/` shall give that No-Verdict, first in AD-40's order.
 - **E02-REQ-20 (OKR-3) — Outcome record:** WHEN a tap ends, the AD-42 record shall carry its Verdict or its one `NoVerdictCause`.
-- **E02-REQ-21 — Badge words:** The Badge shall show only words from one copy module that follows the Advisor's `EXPERIENCE.md`, with no trust mark (OQ-35, INV-14).
+- **E02-REQ-21 — Badge words:** The Badge shall show only words from one copy module, provisional until an Advisor `EXPERIENCE.md` exists, with no trust mark (OQ-35, INV-14).
 - **E02-REQ-22 — Build:** The owner's one `pnpm` script shall produce a portable, unsigned Windows x64 executable with no auto-update (AD-43).
 
 ## Story Coverage Matrix
@@ -97,5 +97,6 @@ OKR-1, OKR-2 and OKR-3, as the initiative's table states. OKR-2 is first read at
 
 - Decision: 2026-12-06, five stories, more than BMad's usual one to three. AGENTS.md and the task ask for one build session per story, and the skeleton, the parser, the `core` predicates, the data load and the rule each fail in a different domain.
 - Decision: 2026-12-06, stories 2.1 and 2.3 have no `after`. Story 2.3 touches only `core` and `sync` and can run beside the skeleton.
-- Open question: OQ-35, the Badge words. Blocks story 2.5 (see its `unknown`).
-- Open question: the parser has only two one-modifier, suffix-only captures. The sell rule needs a two-modifier item, a prefix header, a hybrid (two stat lines under one header), a two-number line (GM-31) and implicit or rune lines. Story 2.1 asks the owner to save these during its live run; story 2.2 depends on them.
+- Decision: 2026-12-06, the owner closed OQ-35: provisional words in one copy module, no UX pass first. Story 2.5 is no longer blocked.
+- Decision: 2026-12-06, the owner's crossbow and hybrid body armour captures give two modifiers, prefix headers, a hybrid, a two-number line and an implicit (AD-38, GM-50 to GM-53). Story 2.2 no longer waits on captures from story 2.1.
+- Open question: no capture yet shows a rune or enchant line, or an unidentified item (A-7, GM-54).

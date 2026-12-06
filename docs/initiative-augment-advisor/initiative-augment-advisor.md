@@ -96,5 +96,5 @@ The PRD's *Scope and non-goals* owns the full list. These are the lines that a s
 - Decision: 2026-12-06, AGENTS.md outranks the BMad templates' "copy invariants verbatim". This tree cites INV, AD, FR and GM ids with a short handle and never restates the owner's sentence.
 - Decision: 2026-12-06, the stories were sliced headless, without the owner. Merging the stories PR is the approval of every story marked `refined: true`.
 - Decision: 2026-12-06, the AD-34 walking skeleton (story 2.1) and the `core` predicates (story 2.3) wait on nothing in E01. They may start beside story 1.1, so the riskiest path (hook, copy, clipboard, 0.2 s) is proven first.
-- Open question: OQ-35, the Badge words, the No-Verdict wording per cause and the stale mark. No `EXPERIENCE.md` for the Advisor exists. Owner: UX. Blocks story 2.5 only.
+- Decision: 2026-12-06, the owner closed OQ-35: provisional Badge words, cause wording, stale mark and tray icon in one copy module, with no UX pass first. Story 2.5 is not blocked.
 - Open question: OQ-37, the price checker's §2.2, §6 and FR-26 statements and `PRODUCT.md` cite the Advisor PRD when E02 lands. Owner: the price checker PRD owner. Not in any story's scope.
