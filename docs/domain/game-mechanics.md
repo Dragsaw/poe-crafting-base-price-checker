@@ -3,7 +3,7 @@ title: PoE2 game mechanics — reference
 type: domain-reference
 status: living
 created: 2026-11-30
-updated: 2026-12-05
+updated: 2026-12-06
 ---
 
 # PoE2 game mechanics
@@ -54,6 +54,7 @@ search or the Pick-up Filter.**
 | GM-8 | A Minimum Modifier Level never removes a modifier. Where every tier of a modifier that can roll on the item is below the level, the highest of those tiers can still roll. "Modifier" means one modifier, not the family (GM-15) it shares with others. | owner (sprint change proposals) | 2026-10-10, per modifier 2026-11-14 |
 | GM-9 | Greater and perfect currency does not affect jewel modifiers. Jewels are crafted with basic currency. | owner | 2026-11-30 |
 | GM-10 | A magic item carries at most one prefix and one suffix. | owner | 2026-09-12, again 2026-11-30 |
+| GM-45 | A corrupted magic item cannot take an Orb of Augmentation. | owner | 2026-12-06 |
 
 ## Item level and modifier levels
 
@@ -102,6 +103,7 @@ search or the Pick-up Filter.**
 | --- | --- | --- | --- |
 | GM-41 | Ctrl+Alt+C on an item copies its advanced text. The text gives `Item Class`, `Rarity` and `Item Level`. For each explicit modifier it gives a header, `{ Prefix Modifier "<name>" (Tier: <n>) — <tags> }` or the same with `Suffix`, then the modifier's stat lines. Each value shows its roll range in brackets, for example `+20(17-20) to Intelligence`. A modifier with two stat lines lists both under one header. | owner (two copies of magic Wands) | 2026-12-04 |
 | GM-42 | The tier number in the advanced copy is the same as poe2db's tier label: T1 is the best tier. One slot of one item class can hold two mod groups with the same tier number. Example: on Wands, prefix T4 is both the spell damage and mana hybrid (30–34%) and flat spell damage (65–74%). The tier number together with the roll ranges identifies one tier. | measured (the owner's copies against `data/weights.json`, which comes from poe2db) | 2026-12-05 |
+| GM-44 | The game binds no action to Ctrl+A. | owner | 2026-12-06 |
 
 ## Trade site and pricing
 
