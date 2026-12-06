@@ -60,3 +60,26 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     two-line file. The Copy Deck's player-facing "Nothing qualifies" line can likely stay: the game ignores the
     comment line (GM-43).
   retry_when: never — needs a human
+
+## Deferred from: Augment advisor story 2.3 review (2026-12-06)
+
+- source_spec: `docs/initiative-augment-advisor/tickets/epic-sell-or-vendor/tickets/story-one-counts-predicate-and-one-stat-filter-evaluator-live-in-core-plan.md`
+  summary: Route pickUpPurposes' own pruned and Crafting Item Level test for its raw list through the core
+    structuralCounting step, so the Pick-up Filter cannot drift from rank and the Advisor (INV-13).
+  evidence: packages/core/src/pick-up/pick-up.ts:140 filters raws with withinCraftingItemLevel(...) and
+    entry.status !== 'pruned'. Story 2.3 routes rank's pruned and cap decisions through structuralCounting
+    (packages/core/src/counts/counts.ts), and its story Notes scope pickUpPurposes' adoption to the threshold,
+    which reaches it only through the ranking (FR-35). Behaviour is the same today; a later change to the
+    structural step would not reach the filter's raw list. The advisor epic's E02-REQ-14 names pickUpPurposes
+    as a user of the one predicate.
+  retry_when: never — needs a human
+
+- source_spec: `docs/initiative-augment-advisor/tickets/epic-sell-or-vendor/tickets/story-one-counts-predicate-and-one-stat-filter-evaluator-live-in-core-plan.md`
+  summary: Decide whether the Advisor's sell rule applies category condition filters (today only map.tablet),
+    and if so move conditionFiltersOf, and the part of filtersOf it needs, from sync into core beside
+    statFiltersOf and areStatFiltersSatisfied.
+  evidence: Story 2.3 moved statFiltersOf to packages/core/src/stat-filters/stat-filters.ts and added the
+    rolled-value evaluator; conditionFiltersOf and filtersOf stay in packages/sync/src/pricing. A map.tablet
+    search body carries pseudo.pseudo_number_of_uses_remaining min 10, which the core evaluator does not check.
+    The advisor spine lists category condition filters under Explicitly deferred decisions (owner E02).
+  retry_when: never — needs a human
