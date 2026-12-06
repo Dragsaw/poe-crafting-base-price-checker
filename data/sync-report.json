@@ -1,13 +1,12 @@
 {
-  "runStartedAt": "2026-12-06T18:59:46.662Z",
-  "runFinishedAt": "2026-12-06T18:59:55.422Z",
+  "runStartedAt": "2026-12-06T21:11:39.659Z",
   "figures": {
     "requestsBySource": {
-      "tracked-list": 378,
+      "tracked-list": 195,
       "league-validation": 1,
       "session-probe": 0
     },
-    "notReachedCount": 1565,
+    "notReachedCount": 1467,
     "coverage": 1,
     "rankableClassCount": 40,
     "trackedListEditedAt": {
@@ -15,6 +14,14 @@
       "at": "2026-11-15T13:14:31.000Z"
     }
   },
-  "records": [],
+  "records": [
+    {
+      "kind": "run-failure",
+      "reason": "trade-request-rejected",
+      "entryKey": "[\"crafted\",\"armour.gloves\",\"Gloves_str_dex\",82,[\"explicit.stat_1050105434\",105,124],[\"explicit.stat_1671376347\",41,45]]",
+      "status": 405,
+      "message": "[\"crafted\",\"armour.gloves\",\"Gloves_str_dex\",82,[\"explicit.stat_1050105434\",105,124],[\"explicit.stat_1671376347\",41,45]]: the trade search answered 405; the chunk is aborted"
+    }
+  ],
   "schemaVersion": "1.4.0"
 }
