@@ -1,0 +1,37 @@
+# The Augment advisor's epics, in build order: the PRD's Epic map, verbatim (OQ-38: all four in the first release).
+# Story order and cross-epic `after` live in each epic's tickets/tickets.toml.
+
+[[epic]]
+id = 1
+slug = "epic-settings-line"
+title = "Settings Line in the Pick-up Filter"
+description = "A saved Pick-up Filter states the Payout Threshold, Craft Recipe and Crafting Item Level it was made with, in one comment line the game ignores."
+covers = ["E01", "CAP-4"]
+okrs = ["OKR-3"]
+
+[[epic]]
+id = 2
+slug = "epic-sell-or-vendor"
+title = "Sell or vendor at the vendor"
+description = "The player taps Ctrl+A on a two-modifier magic item and sees sell, vendor or a No-Verdict with its cause at the item within 0.2 s."
+covers = ["E02", "CAP-1", "CAP-2", "CAP-3", "CAP-4", "CAP-5", "CAP-6"]
+okrs = ["OKR-1", "OKR-2", "OKR-3"]
+after = [{ epic = 1, needs = "the SettingsLine codec in contracts (story 2.4 only)" }]
+
+[[epic]]
+id = 3
+slug = "epic-augment-or-vendor"
+title = "Augment or vendor"
+description = "The player taps Ctrl+A on a one-modifier magic item and sees augment, vendor or a No-Verdict, matching FR-26's useful-transmute test under the Settings Line."
+covers = ["E03", "CAP-1", "CAP-3"]
+okrs = ["OKR-1", "OKR-3"]
+after = [{ epic = 2, needs = "the tap path, the parser, the counts predicate and the Verdict assembly" }]
+
+[[epic]]
+id = 4
+slug = "epic-stays-current"
+title = "Stays current unattended"
+description = "Local Data refreshes while the Advisor runs, a Badge is marked stale past 24 h, and a league change gives the other-league No-Verdict instead of vendor."
+covers = ["E04", "CAP-5"]
+okrs = ["OKR-3"]
+after = [{ epic = 2, needs = "Local Data at start and the sell Verdict" }, { epic = 3, needs = "the augment Verdict (story 4.2 only)" }]

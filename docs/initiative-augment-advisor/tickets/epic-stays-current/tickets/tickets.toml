@@ -1,0 +1,29 @@
+[[entry]]
+id = 1
+type = "story"
+title = "Local Data refreshes every hour and a day-old set marks its Badges stale"
+description = "The shell refreshes the AD-36 set hourly with conditional GETs and backoff, keeps the last good set on failure, and marks each Badge stale once the last whole-set validation is more than 24 h old. The owner runs the Advisor for a day."
+verify = "With fakes, a failed refresh keeps the set and a 25 h old set marks the Badge stale; on the owner's PC a day of running needs no restart."
+covers = ["E04-REQ-01", "E04-REQ-02", "E04-REQ-03", "E04-REQ-04", "E04-REQ-07"]
+okrs = ["OKR-3"]
+invariants = ["INV-6", "INV-16", "INV-17"]
+context = ["docs/initiative-augment-advisor/arch-spine-2026-12-06/arch-spine-augment-advisor.md", "docs/domain/game-mechanics.md"]
+after = ["2.4", "2.5"]
+hitl = true
+risk = "low"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "A league change gives the other-league No-Verdict, never vendor"
+description = "The Verdict assembly names the other-league cause when Local Data holds no priced observation in the reference league, and refuses a vendor that only another league's price could have changed, for both rules."
+verify = "Vitest over a last-league Local Data fixture gives other league for a pair and a transmute that a current-league fixture marks vendor."
+covers = ["E04-REQ-05", "E04-REQ-06"]
+okrs = ["OKR-3"]
+invariants = ["INV-15"]
+context = ["docs/initiative-augment-advisor/arch-spine-2026-12-06/arch-spine-augment-advisor.md", "docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md", "docs/domain/game-mechanics.md"]
+after = ["2.5", "3.2"]
+hitl = false
+risk = "medium"
+refine = true

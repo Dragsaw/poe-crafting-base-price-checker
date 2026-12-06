@@ -1,0 +1,29 @@
+[[entry]]
+id = 1
+type = "story"
+title = "The useful-transmute test lives in core"
+description = "core gains a pure test that says whether one given first modifier is a useful transmute at the item's own item level under a recipe and the counting Combinations."
+verify = "core tests with literal pools give yes and no on the Wand GM-42 case, the jewel capture and the floor-on-the-augment-slot case, and the price checker's suites stay unchanged."
+covers = ["E03-REQ-01"]
+okrs = ["OKR-3"]
+invariants = ["INV-11", "INV-13"]
+context = ["docs/initiative-augment-advisor/arch-spine-2026-12-06/arch-spine-augment-advisor.md", "packages/core/src/probability.ts", "packages/core/src/probability/test-support.ts", "packages/core/src/probability/wand-test-support.ts", "docs/domain/game-mechanics.md"]
+after = ["2.3"]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Augment or vendor at the vendor, end to end"
+description = "The parser finds the Matched Tier, the one-modifier causes join the cause order, and the Badge shows augment, vendor or a No-Verdict from a memo. The owner checks a sample of one-modifier items in the game."
+verify = "For ten or more one-modifier magic items in the live game, each Badge matches the owner's hand check, and the log's p95 stays at or under 0.2 s."
+covers = ["E03-REQ-02", "E03-REQ-03", "E03-REQ-04", "E03-REQ-05", "E03-REQ-06", "E03-REQ-07"]
+okrs = ["OKR-1", "OKR-3"]
+invariants = ["INV-7", "INV-11", "INV-15"]
+context = ["docs/initiative-augment-advisor/arch-spine-2026-12-06/arch-spine-augment-advisor.md", "docs/initiative-augment-advisor/arch-spine-2026-12-06/captures/magic-body-armour.txt", "docs/initiative-augment-advisor/arch-spine-2026-12-06/captures/magic-jewel.txt", "docs/domain/game-mechanics.md"]
+after = [1, "2.5"]
+hitl = true
+risk = "medium"
+refine = true
