@@ -27,7 +27,7 @@ deferred:
   - summary: >-
       The Ctrl+A edge detector can keep Ctrl down after a lost key-up, so a plain A in game would send a stray Alt+C (INV-2).
     evidence: |-
-      tap-edge.ts tracks Ctrl from hook events only; a key-up on the secure desktop (Win+L, UAC) never reaches the hook. Unverified: settled by the owner holding Ctrl, pressing Win+L, unlocking, then pressing A alone in game; a Badge means the flag stuck. A fix would cross-check the physical key state (GetAsyncKeyState) through a new port.
+      tap-edge.ts tracks Ctrl from hook events only; a key-up on the secure desktop (Win+L, UAC) never reaches the hook. Resolved in code by the send-time Ctrl check (GetAsyncKeyState); the owner's Win+L step confirms it: expect a no-item Badge, no copy, and copySkipped ctrl-released.
     location: >-
       packages/advisor/src/shell/tap-edge.ts
     severity: medium (unverified)
@@ -130,6 +130,7 @@ deferred:
 - `uiohook-napi`'s second importer (`keyboard-hook-uiohook.ts`) is allowed by depcruise; `keyTap`/`keyToggle`/`sendInputEvent`, `desktopCapturer`, `globalShortcut` and clipboard writes are banned by ESLint, because depcruise sees modules, not named imports. This differs from the story's "depcruise fails" verification row.
 - `allowBuilds` names `koffi` and `uiohook-napi` as `false`: without an entry pnpm 12 fails the install with `ERR_PNPM_IGNORED_BUILDS` (measured). The epic's "no `allowBuilds` entry" wording and the spine's *Install isolation* paragraph ("the repo does not name them") need the spine owner's update. Electron 45.4.1 has no install script; it downloads its binary on first load, so `advisor:setup` runs its `install.js`.
 - Clean-clone `pnpm install --frozen-lockfile` exited 0 with no `electron/dist`, no `path.txt`; `pnpm advisor:setup && pnpm advisor:dev` started 12 Badge windows with no focus change; a paint probe showed a first show at about 80 ms.
+- AD-41 owner review (delegated, 2026-12-06): a queued tap could send Alt+C up to the clipboard timeout after its key-down, when the game may have left the front or Ctrl may be up. `copyOnce` now re-checks the foreground and Ctrl in the OS key state (new port `modifier-state`, adapter `modifier-state-win32.ts` with `GetAsyncKeyState`) right before the send; a failed check sends nothing, ends *no item text*, and logs `copySkipped` (`game-not-in-front` or `ctrl-released`), which `pnpm advisor:latency` counts apart. The same check resolves the stuck-Ctrl deferred item in code; its ledger entry stays until the owner's Win+L step confirms it.
 
 ## Plan Change Log
 

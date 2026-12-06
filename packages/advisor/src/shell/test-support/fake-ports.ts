@@ -1,5 +1,6 @@
 import type { CopyKeyPort } from '../ports/copy-key.ts';
 import type { ForegroundWindowPort } from '../ports/foreground-window.ts';
+import type { ModifierStatePort } from '../ports/modifier-state.ts';
 import type { TapLogStorePort } from '../ports/tap-log-store.ts';
 
 export interface FakeCopyKeyOptions {
@@ -47,6 +48,21 @@ export function fakeTapLogStore(failure?: Error): TapLogStorePort & { readonly l
       }
       lines.push(line);
       return Promise.resolve();
+    },
+  };
+}
+
+/** The OS's Ctrl state, one answer per call in order (the last repeats); an `Error` is a failed lookup. */
+export function fakeModifierState(...states: readonly (boolean | Error)[]): ModifierStatePort {
+  let call = 0;
+  return {
+    isCtrlDown() {
+      const state = states[Math.min(call, states.length - 1)] ?? true;
+      call += 1;
+      if (state instanceof Error) {
+        throw state;
+      }
+      return state;
     },
   };
 }

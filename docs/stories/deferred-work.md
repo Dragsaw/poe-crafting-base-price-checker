@@ -90,9 +90,11 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   summary: Check that the Advisor's Ctrl flag cannot stick after a lost key-up, which would send a stray Alt+C on a
     plain A in the game (INV-2).
   evidence: packages/advisor/src/shell/tap-edge.ts tracks Ctrl from hook events only, and a key-up on the secure
-    desktop (Win+L, UAC) never reaches the hook. Unverified. The owner settles it in game by holding Ctrl, pressing
-    Win+L, unlocking, then pressing A alone: a Badge means the flag stuck. A fix would cross-check the physical key
-    state (GetAsyncKeyState) through a new port.
+    desktop (Win+L, UAC) never reaches the hook. Resolved in code: tap-handler.ts checks Ctrl in the OS key state
+    (GetAsyncKeyState, modifier-state-win32.ts) right before the send, so a stuck flag sends no Alt+C and the log
+    line says copySkipped ctrl-released (AD-34 Send-time check). Still to confirm in the owner's live gate: hold
+    Ctrl, press Win+L, unlock, press A alone in the game; expect a "no item" Badge, no copy, and copySkipped
+    ctrl-released in the log. Remove this entry once the owner confirms it.
   retry_when: never — needs a human
 
 - source_spec: `docs/initiative-augment-advisor/tickets/epic-sell-or-vendor/tickets/story-a-tap-copies-the-hovered-item-once-and-shows-an-empty-badge-in-time-plan.md`

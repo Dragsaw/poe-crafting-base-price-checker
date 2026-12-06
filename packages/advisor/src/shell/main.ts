@@ -11,6 +11,7 @@ import { createPerformanceClock } from './clock-performance.ts';
 import { sendCopyKeystroke } from './copy-key.ts';
 import { createForegroundWin32 } from './foreground-win32.ts';
 import { createKeyboardHookUiohook } from './keyboard-hook-uiohook.ts';
+import { createModifierStateWin32 } from './modifier-state-win32.ts';
 import { createTapHandler } from './tap-handler.ts';
 import { createTapLogFile } from './tap-log-file.ts';
 
@@ -35,6 +36,7 @@ function start(): void {
       copyKey: { send: sendCopyKeystroke },
       clipboard: createClipboardWin32(),
       foreground: createForegroundWin32(),
+      modifiers: createModifierStateWin32(),
       clock,
       badges: createBadgePool(display, clock),
       log: createTapLogFile(userData),

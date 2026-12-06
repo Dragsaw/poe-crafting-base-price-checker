@@ -7,20 +7,22 @@ import type { ClockPort } from './ports/clock.ts';
 import type { CopyKeyPort } from './ports/copy-key.ts';
 import type { ForegroundWindowPort } from './ports/foreground-window.ts';
 import type { KeyEvent } from './ports/keyboard-hook.ts';
+import type { ModifierStatePort } from './ports/modifier-state.ts';
 import type { TapLogStorePort } from './ports/tap-log-store.ts';
 import { createTapEdge } from './tap-edge.ts';
-import { formatTapRecord, type TapRecordInput } from './tap-record.ts';
+import { type CopySkip, formatTapRecord, type TapRecordInput } from './tap-record.ts';
 
 export interface TapPorts {
   readonly copyKey: CopyKeyPort;
   readonly clipboard: ClipboardPort;
   readonly foreground: ForegroundWindowPort;
+  readonly modifiers: ModifierStatePort;
   readonly clock: ClockPort;
   readonly badges: BadgePool;
   readonly log: TapLogStorePort;
 }
 
-type CopyResult = Pick<TapRecordInput, 'copySent' | 'clipboardChange' | 'outcome'>;
+type CopyResult = Pick<TapRecordInput, 'copySent' | 'clipboardChange' | 'outcome' | 'copySkipped'>;
 
 function isGameInFront(foreground: ForegroundWindowPort): boolean {
   try {
@@ -31,10 +33,33 @@ function isGameInFront(foreground: ForegroundWindowPort): boolean {
   }
 }
 
+function isCtrlDown(modifiers: ModifierStatePort): boolean {
+  try {
+    return modifiers.isCtrlDown();
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * A queued tap can reach its send after the player alt-tabbed or let go of Ctrl, and the hook's
+ * Ctrl flag can stick after a missed key-up; the copy keystroke sends no Ctrl (INV-1, INV-2).
+ */
+function skipAtSend(ports: TapPorts): CopySkip | undefined {
+  if (!isGameInFront(ports.foreground)) {
+    return 'game-not-in-front';
+  }
+  return isCtrlDown(ports.modifiers) ? undefined : 'ctrl-released';
+}
+
 /** One copy, never retried (INV-1); every port error ends the tap as *no item text*. */
 async function copyOnce(ports: TapPorts): Promise<CopyResult> {
   let copySent: number | undefined;
   try {
+    const copySkipped = skipAtSend(ports);
+    if (copySkipped !== undefined) {
+      return { copySent, clipboardChange: undefined, outcome: 'no-item-text', copySkipped };
+    }
     const before = ports.clipboard.sequenceNumber();
     ports.copyKey.send();
     copySent = ports.clock.now();

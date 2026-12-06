@@ -14,6 +14,8 @@ export interface LatencyReport {
   readonly tapToBadge: readonly number[];
   readonly timeouts: number;
   readonly copyFailures: number;
+  readonly gameNotInFront: number;
+  readonly ctrlReleased: number;
 }
 
 /** Nearest-rank percentile: the smallest value with at least `p` percent of values at or below it. */
@@ -47,8 +49,10 @@ export function latencyReport(text: string): LatencyReport {
   const copyLatencies = taps.map((tap) => copyLatency(tap)).filter((value) => value !== undefined);
   const tapToBadge = taps.map((tap) => tapToBadgeOf(tap)).filter((value) => value !== undefined);
   const timeouts = taps.filter((tap) => tap.copySent !== null && tap.clipboardChange === null).length;
-  const copyFailures = taps.filter((tap) => tap.copySent === null).length;
-  return { taps, skippedLines, copyLatencies, tapToBadge, timeouts, copyFailures };
+  const copyFailures = taps.filter((tap) => tap.copySent === null && tap.copySkipped === null).length;
+  const gameNotInFront = taps.filter((tap) => tap.copySkipped === 'game-not-in-front').length;
+  const ctrlReleased = taps.filter((tap) => tap.copySkipped === 'ctrl-released').length;
+  return { taps, skippedLines, copyLatencies, tapToBadge, timeouts, copyFailures, gameNotInFront, ctrlReleased };
 }
 
 const ms = (value: number | undefined): string => (value === undefined ? '-' : `${value.toFixed(1)} ms`);
@@ -61,7 +65,8 @@ export function formatReport(report: LatencyReport): string {
   const rows = report.taps.map((tap, index) => {
     const copy = copyLatency(tap);
     const badge = tapToBadgeOf(tap);
-    return `${String(index + 1).padStart(3)}  ${tap.at}  ${tap.outcome.padEnd(12)}  copy ${ms(copy).padStart(9)}  tap-to-badge ${ms(badge).padStart(9)}`;
+    const skip = tap.copySkipped === null ? '' : `  copy withheld: ${tap.copySkipped}`;
+    return `${String(index + 1).padStart(3)}  ${tap.at}  ${tap.outcome.padEnd(12)}  copy ${ms(copy).padStart(9)}  tap-to-badge ${ms(badge).padStart(9)}${skip}`;
   });
   return [
     ...rows,
@@ -71,6 +76,7 @@ export function formatReport(report: LatencyReport): string {
     p95Line('tap-to-badge p95 (badgeShown - t0)', report.tapToBadge),
     `clipboard timeouts (no item text): ${report.timeouts}`,
     `copy failures (the copy keystroke threw): ${report.copyFailures}`,
+    `copies withheld at send time: game not in front ${report.gameNotInFront}, Ctrl released ${report.ctrlReleased}`,
     '',
   ].join('\n');
 }

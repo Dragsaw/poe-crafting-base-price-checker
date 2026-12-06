@@ -9,7 +9,7 @@ import { type TapRecord, TapRecordSchema } from './tap-record.ts';
 import { FakeBadgeDisplay } from './test-support/fake-badge-display.ts';
 import { type ClipboardWrite, FakeClipboard } from './test-support/fake-clipboard.ts';
 import { FakeClock } from './test-support/fake-clock.ts';
-import { fakeCopyKey, fakeForeground, fakeTapLogStore } from './test-support/fake-ports.ts';
+import { fakeCopyKey, fakeForeground, fakeModifierState, fakeTapLogStore } from './test-support/fake-ports.ts';
 import { JSON_NULL } from './test-support/json-null.ts';
 
 const CTRL_DOWN: KeyEvent = { type: 'down', key: 'ctrl-left' };
@@ -22,6 +22,8 @@ interface RigOptions {
   readonly writes?: readonly ClipboardWrite[];
   readonly startText?: string;
   readonly foreground?: ForegroundWindowPort;
+  /** The OS's Ctrl state at each send-time check. */
+  readonly ctrlDown?: readonly (boolean | Error)[];
   readonly copyFailure?: Error;
   /** Text the copy puts on the clipboard at the moment it is sent. */
   readonly copiedText?: string;
@@ -43,6 +45,7 @@ function rig(options: RigOptions = {}) {
       copyKey,
       clipboard,
       foreground: options.foreground ?? fakeForeground(GAME),
+      modifiers: fakeModifierState(...(options.ctrlDown ?? [true])),
       clock,
       badges: createBadgePool(display, clock),
       log,
@@ -158,6 +161,7 @@ describe('the tap record (E02-REQ-10, OKR-2)', () => {
       clipboardChange: 1042,
       badgeShown: 1042,
       outcome: 'empty',
+      copySkipped: JSON_NULL,
       appVersion: '0.0.0',
       localData: JSON_NULL,
     });
@@ -214,5 +218,52 @@ second` },
       expect(clipboard.reads).toBe(2);
     });
     expect(copyKey.sends()).toBe(2);
+  });
+});
+
+/** The game in front at the key-down, then `later` for every lookup after it. */
+function foregroundThen(later: string): ForegroundWindowPort {
+  let lookups = 0;
+  return {
+    imageName() {
+      lookups += 1;
+      return lookups === 1 ? GAME : later;
+    },
+  };
+}
+
+describe('the send-time check (AD-34, INV-1, INV-2)', () => {
+  it('sends nothing when the game left the front before the send, and logs why', async () => {
+    const { copyKey, clipboard, feed, records, shows } = rig({ foreground: foregroundThen('Code.exe') });
+    await feed(CTRL_DOWN, A_DOWN);
+    expect(copyKey.sends()).toBe(0);
+    expect(clipboard.reads).toBe(0);
+    expect(shows().map((call) => call.content)).toEqual([{ kind: 'no-verdict', cause: 'no-item-text' }]);
+    expect(records()).toEqual([
+      expect.objectContaining({ outcome: 'no-item-text', copySent: JSON_NULL, copySkipped: 'game-not-in-front' }),
+    ]);
+  });
+
+  it('sends nothing when the player released Ctrl before the send, and logs why', async () => {
+    const { copyKey, feed, records } = rig({ ctrlDown: [false] });
+    await feed(CTRL_DOWN, A_DOWN);
+    expect(copyKey.sends()).toBe(0);
+    expect(records()).toEqual([
+      expect.objectContaining({ outcome: 'no-item-text', copySent: JSON_NULL, copySkipped: 'ctrl-released' }),
+    ]);
+  });
+
+  it('sends no stray copy when the hook missed a Ctrl key-up, as after Win+L', async () => {
+    const { copyKey, feed, records } = rig({ ctrlDown: [true, false] });
+    await feed(CTRL_DOWN, A_DOWN, A_UP, A_DOWN);
+    expect(copyKey.sends()).toBe(1);
+    expect(records().map((record) => record.copySkipped)).toEqual([JSON_NULL, 'ctrl-released']);
+  });
+
+  it('treats a failed Ctrl lookup as released', async () => {
+    const { copyKey, feed, records } = rig({ ctrlDown: [new Error('GetAsyncKeyState failed')] });
+    await feed(CTRL_DOWN, A_DOWN);
+    expect(copyKey.sends()).toBe(0);
+    expect(records()[0]?.copySkipped).toBe('ctrl-released');
   });
 });
