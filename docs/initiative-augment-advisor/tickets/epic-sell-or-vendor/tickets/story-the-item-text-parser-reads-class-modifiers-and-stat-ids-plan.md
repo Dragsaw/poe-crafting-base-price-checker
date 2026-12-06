@@ -94,6 +94,8 @@ deferred: []
 - `item-resolve.ts` takes one value import from `@poe/contracts`, `defenceLettersOf`, so the `className` grammar is not rebuilt (Code Map); every other `@poe/contracts` import in `domain/` is `import type`. The Boundaries line asks for types only; the two lines conflict, and AD-32 allows the edge.
 - `packages/advisor/tsconfig.json` references `../contracts`, since `@poe/contracts` publishes its types from `dist`.
 - The weights extract keeps both slots of each class, the unused slot with no entries, so `WeightsFileSchema` parses it in the test.
+- Note added to story 2.5 (tickets.py note): export the failure-reason unions and map them to NoVerdictCause; pass tracked plus weights pairs as classes; read statId undefined as shared and untracked.
+- Full-catalogue check (scratch script, 2026-12-07): no explicit text collides with another when +# is written as # or a literal number as #, so no candidate pair always fails stat-ambiguous.
 
 ## Plan Change Log
 

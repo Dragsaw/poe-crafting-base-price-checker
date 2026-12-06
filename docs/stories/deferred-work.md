@@ -133,6 +133,7 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   evidence: stats.json group explicit has 77 two-line texts (2026-12-06). packages/advisor/src/domain/item-resolve.ts
     matches one Item Text line at a time and returns stat-unknown for an unmatched line; item-resolve.test.ts pins
     the first line of a two-line text as stat-unknown. Needs a capture that shows how the copy prints such a stat.
+  retry_when: never — needs a human
 
 - source_spec: `docs/initiative-augment-advisor/tickets/epic-sell-or-vendor/tickets/story-the-item-text-parser-reads-class-modifiers-and-stat-ids-plan.md`
   summary: Check the Advisor parser's Unidentified line against the first real unidentified Item Text capture,

@@ -79,3 +79,4 @@ Verify: the owner sorts one inventory of two-modifier magic items by Badge alone
 - Decision: 2026-12-06, the packager is this story's choice (spine *Explicitly deferred*). The builder records it in the spine.
 - Parked: OQ-37. When this story lands, the price checker PRD owner adds the Advisor PRD citation to §2.2, §6 and FR-26, and refreshes `PRODUCT.md`. That edit is not in this story.
 - Story 2.3: the evaluator is areStatFiltersSatisfied (core). It is true for an empty filter list, which is what statFiltersOf gives a raw entry, so the sell rule must evaluate only crafted entries of the item's class (a raw entry is priced at rarity normal).
+- From 2.2: export the parse and resolve failure-reason unions and map each to NoVerdictCause; pass resolveItem the tracked pairs plus the weights pairs as classes; read statId undefined as a shared text no tracked entry of the class names.
