@@ -124,3 +124,22 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     Every jewel tier in data/weights.json is level 75, above both floors (44, 70), so both readings give the
     same answers today. A jewel tier below 70 would make them differ, and nothing checks for one.
   retry_when: never — needs a human
+
+## Deferred from: Augment advisor story 2.4 review (2026-12-07)
+
+- source_spec: `docs/initiative-augment-advisor/tickets/epic-sell-or-vendor/tickets/story-local-data-loads-at-start-and-the-settings-line-is-read-from-the-saved-filter-plan.md`
+  summary: Decide whether the Advisor's Local Data fetch refuses a set older than the current one, or a set whose
+    artifacts come from two publishes.
+  evidence: packages/advisor/src/shell/local-data/local-data-holder.ts validates each artifact on its own and does
+    not compare the fetched dataset.generatedAt with the current version or cross-check producer stamps.
+    Unverified (medium if true). Settled by observing whether GitHub Pages ever serves artifacts from two
+    publishes in one fetch; story 4.1's hourly refresh makes it more likely to matter.
+  retry_when: never — needs a human
+
+- source_spec: `docs/initiative-augment-advisor/tickets/epic-sell-or-vendor/tickets/story-local-data-loads-at-start-and-the-settings-line-is-read-from-the-saved-filter-plan.md`
+  summary: Check whether the per-tap Settings Line stat and first-line read can stall the Badge past INV-7.
+  evidence: packages/advisor/src/shell/tap-handler.ts awaits the settings read before badges.show, with no time
+    bound. On a local Documents folder a stat is sub-millisecond; a OneDrive placeholder or a network path could
+    stall (GM-47 marks a redirected folder untested). Unverified (medium if true). Settled by the AD-42 log on a
+    redirected Documents folder.
+  retry_when: never — needs a human

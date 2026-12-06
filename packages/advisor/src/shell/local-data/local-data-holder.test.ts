@@ -171,3 +171,24 @@ describe('the persisted set (E02-REQ-16)', () => {
     expect(await holder.start()).toMatchObject({ persisted: undefined, fetched: { kind: 'swapped' } });
   });
 });
+
+describe('a first start with no persisted set (E02-REQ-16)', () => {
+  it.each([
+    ['rejects', (): Promise<HttpResponse> => Promise.reject(new Error('reset'))],
+    ['answers 503', (): Promise<HttpResponse> => Promise.resolve(status(503))],
+  ])('swaps the five required artifacts in when weights.json %s, with the Weights File absent', async (_label, weights) => {
+    const http = site();
+    const send = http.send.bind(http);
+    const failing: HttpPort = { send: (request) => (request.url === urlOf('weights') ? weights() : send(request)) };
+    const { holder, store } = rig(failing, fakeStore());
+    expect(await fetchedOf(holder)).toEqual({ kind: 'swapped', version: NEW_VERSION, weights: 'absent' });
+    expect(holder.current()?.set.weights).toBeUndefined();
+    expect(savedArtifactKeys(store.saved[0])).not.toContain('weights');
+  });
+
+  it('still keeps no set when a required artifact does not arrive', async () => {
+    const { holder } = rig(site({ dataset: status(503) }), fakeStore());
+    expect(await fetchedOf(holder)).toEqual({ kind: 'kept', reason: 'dataset.json did not arrive' });
+    expect(holder.current()).toBeUndefined();
+  });
+});

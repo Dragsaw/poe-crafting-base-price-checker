@@ -61,12 +61,17 @@ async function fetchArtifact(http: HttpPort, url: string): Promise<Fetched> {
 }
 
 /** The six bodies, or the first artifact that did not arrive. */
-async function fetchRaw(http: HttpPort, baseUrl: string): Promise<{ readonly raw: RawArtifacts } | { readonly notArrived: string }> {
+async function fetchRaw(
+  http: HttpPort,
+  baseUrl: string,
+  hasCurrent: boolean,
+): Promise<{ readonly raw: RawArtifacts } | { readonly notArrived: string }> {
   const fetched = await Promise.all(ARTIFACT_KEYS.map((key) => fetchArtifact(http, baseUrl + LOCAL_DATA_ARTIFACTS[key].path)));
   const raw: Partial<Record<ArtifactKey, unknown>> = {};
   for (const [index, key] of ARTIFACT_KEYS.entries()) {
     const result = fetched[index];
-    if (result?.kind === 'not-arrived') {
+    // With no current set there is no Weights File to protect, so a missing optional one counts as absent.
+    if (result?.kind === 'not-arrived' && (hasCurrent || LOCAL_DATA_ARTIFACTS[key].required)) {
       return { notArrived: LOCAL_DATA_ARTIFACTS[key].path };
     }
     if (result?.kind === 'body') {
@@ -111,7 +116,7 @@ export function createLocalDataHolder<I>(dependencies: LocalDataHolderDependenci
 
   async function fetchLatest(): Promise<FetchOutcome> {
     try {
-      const fetched = await fetchRaw(dependencies.http, dependencies.baseUrl);
+      const fetched = await fetchRaw(dependencies.http, dependencies.baseUrl, current !== undefined);
       if ('notArrived' in fetched) {
         return { kind: 'kept', reason: `${fetched.notArrived} did not arrive` };
       }

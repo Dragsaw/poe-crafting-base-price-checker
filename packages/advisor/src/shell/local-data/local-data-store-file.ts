@@ -1,4 +1,4 @@
-import { readFile, rename, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import nodePath from 'node:path';
 
 import { LOCAL_DATA_FILE } from '../app-identity.ts';
@@ -23,6 +23,7 @@ export function createLocalDataStoreFile(directory: string): LocalDataStorePort 
       }
     },
     async save(text) {
+      await mkdir(directory, { recursive: true });
       await writeFile(temporary, text, 'utf8');
       await rename(temporary, file);
     },

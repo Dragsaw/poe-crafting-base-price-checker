@@ -18,12 +18,12 @@ describe("the tap's inputs: Local Data and the Settings Line (E02-REQ-16, E02-RE
   const TEXT = { writes: [{ at: 1030, text: ITEM_TEXT }] } as const;
 
   it.each([
-    ['no Local Data', fixedLocalData(undefined), PRESENT_SETTINGS, 'no-local-data'],
-    ['no Local Data and no Settings Line', fixedLocalData(undefined), { kind: 'absent' }, 'no-local-data'],
-    ['no Settings Line', fixedLocalData(localDataAt()), { kind: 'absent' }, 'no-settings-line'],
-    ['an unreadable Settings Line', fixedLocalData(localDataAt()), { kind: 'unreadable' }, 'settings-line-unreadable'],
-    ['both present', fixedLocalData(localDataAt()), PRESENT_SETTINGS, 'empty'],
-  ] satisfies [string, TapPorts['localData'], SettingsLineState, string][])('ends a tap with text and %s in %s', async (_label, localData, settings, outcome) => {
+    { label: 'no Local Data', localData: fixedLocalData(undefined), settings: PRESENT_SETTINGS, outcome: 'no-local-data' },
+    { label: 'no Local Data and no Settings Line', localData: fixedLocalData(undefined), settings: { kind: 'absent' }, outcome: 'no-local-data' },
+    { label: 'no Settings Line', localData: fixedLocalData(localDataAt()), settings: { kind: 'absent' }, outcome: 'no-settings-line' },
+    { label: 'an unreadable Settings Line', localData: fixedLocalData(localDataAt()), settings: { kind: 'unreadable' }, outcome: 'settings-line-unreadable' },
+    { label: 'both present', localData: fixedLocalData(localDataAt()), settings: PRESENT_SETTINGS, outcome: 'empty' },
+  ] satisfies { label: string; localData: TapPorts['localData']; settings: SettingsLineState; outcome: string }[])('ends a tap with text and $label in $outcome', async ({ localData, settings, outcome }) => {
     const { feed, records, shows } = rig({ ...TEXT, localData, settings: fixedSettings(settings) });
     await feed(CTRL_DOWN, A_DOWN);
     expect(records()[0]?.outcome).toBe(outcome);

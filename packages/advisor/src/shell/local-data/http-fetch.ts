@@ -9,17 +9,25 @@ const TIMEOUT_MS = 30_000;
 export function createHttpFetch(fetchImpl: FetchLike = (url, init) => fetch(url, init)): HttpPort {
   return {
     async send(request) {
-      const response = await fetchImpl(request.url, {
-        method: request.method,
-        headers: request.headers,
-        body: request.body,
-        signal: AbortSignal.timeout(TIMEOUT_MS),
-      });
-      const headers: Record<string, string> = {};
-      for (const [name, value] of response.headers) {
-        headers[name.toLowerCase()] = value;
+      const controller = new AbortController();
+      const timer = setTimeout(() => {
+        controller.abort();
+      }, TIMEOUT_MS);
+      try {
+        const response = await fetchImpl(request.url, {
+          method: request.method,
+          headers: request.headers,
+          body: request.body,
+          signal: controller.signal,
+        });
+        const headers: Record<string, string> = {};
+        for (const [name, value] of response.headers) {
+          headers[name.toLowerCase()] = value;
+        }
+        return { status: response.status, headers, body: await response.text() };
+      } finally {
+        clearTimeout(timer);
       }
-      return { status: response.status, headers, body: await response.text() };
     },
   };
 }
