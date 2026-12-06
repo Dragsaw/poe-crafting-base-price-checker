@@ -11,7 +11,7 @@ export interface UsefulTransmuteInput {
   /** The item's own item level. */
   readonly itemLevel: number;
   readonly recipe: Pick<CraftRecipe, 'modifierLevelMin'>;
-  /** The counting Combinations, built by the caller with `counts` under the cap (INV-13). */
+  /** The counting Combinations of this class, built by the caller with `counts` under the cap (INV-13). */
   readonly counting: readonly CombinationInput[];
 }
 

@@ -91,6 +91,7 @@ deferred:
 - The GM-42 tiers carry `tierLabel: 'T4'`; the test tells them apart by containment, as the Matched Tier lookup of story 3.2 will.
 - Jewels: no branch, the recipe's floor applies as in `rank` (Design Notes). Owner decision surfaced in the PR.
 - Verified: the new suite passes, `pnpm check` passes 8 of 8, the existing-test diff-stat is empty, `packages/web` does not reference the module. The implementer broke the function four ways (no exclusions, level 82 for the augment, no floor, no Matched Tier containment) and the suite failed each time.
+- After review: the `counting` JSDoc says "of this class", and a ticket note on entry 2 (story 3.2) names the class-scoped counting list, the `pools[slot]` precondition and the open jewel decision.
 
 ## Plan Change Log
 
