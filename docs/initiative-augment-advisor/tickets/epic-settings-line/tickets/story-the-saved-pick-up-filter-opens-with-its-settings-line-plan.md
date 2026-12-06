@@ -24,7 +24,21 @@ context:
   - packages/contracts/src/craft-recipe.ts
   - packages/core/src/crafting-item-level.ts
 warnings: []
-deferred: []
+deferred:
+  - summary: >-
+      [NOTE FOR ARCHITECT] Retarget the spine's Contract index path of the codec and restate its brownfield fact on the serialiser's allowed lines.
+    evidence: |-
+      E01-REQ-01 and the advisor spine name packages/contracts/src/settings-line.ts; test/directory-structure.test.ts caps packages/contracts/src at 44 files ("a number only goes down"), so the codec is in settings-line/. Recorded in docs/stories/deferred-work.md.
+    location: >-
+      docs/initiative-augment-advisor/arch-spine-2026-12-06/arch-spine-augment-advisor.md
+    severity: medium
+  - summary: >-
+      [NOTE FOR UX] Restate EXPERIENCE.md state 47: the file holds the Settings Line and the Import line.
+    evidence: |-
+      filterText writes line 1 whenever a recipe is active (AD-31 rev 59, AD-37); filter-text.test.ts "AC 4" pins it. Recorded in docs/stories/deferred-work.md.
+    location: >-
+      packages/web/src/pick-up-filter/filter-text.ts
+    severity: medium
 ---
 
 <intent-contract>
@@ -96,9 +110,9 @@ deferred: []
 
 ### Agent browser checks (after review)
 
-- Session `poe-c23f355b0229`, `pnpm dev` on port 5173, run 2026-12-06 22:30 +0100 against `114dbaf9cf1d98dd989989d38cc37abc1e5943a4`, tree clean. The download Blob was captured by wrapping `URL.createObjectURL`; line 1 was parsed with the real `parseSettingsLine`.
-- `settings-line-defaults`: PASS. Lead "0.25 div with perfect orbs at ilvl 82"; line 1 `# crafting-bases-settings v1 threshold=0.25 recipe=perfect ilvl=82` parses to {0.25, perfect, 82}; last line `Import "My.filter"`; one `#` line. Screenshot: `C:/Users/ilyal/AppData/Local/Temp/claude/5c87e5923788e076/4c7b7b49-06f6-4cf8-b633-3a72236425de/scratchpad/settings-line-defaults.png`.
-- `settings-line-download`: PASS. Level 79, threshold 1.20, recipe perfect; line 1 `# crafting-bases-settings v1 threshold=1.2 recipe=perfect ilvl=79` parses to {1.2, perfect, 79}; line 2 `Show`; last line `Import "My.filter"`; one `#` line. Screenshot: `C:/Users/ilyal/AppData/Local/Temp/claude/5c87e5923788e076/4c7b7b49-06f6-4cf8-b633-3a72236425de/scratchpad/settings-line-download.png`.
+- Session `poe-c23f355b0229`, `pnpm dev` on port 5173, run 2026-12-06 22:33 +0100 against `15402c40f4d713e3896c0049c4a03dc9dd839b98`, tree clean, `localStorage` cleared first. The download Blob was captured by wrapping `URL.createObjectURL`; line 1 was parsed with the real `parseSettingsLine`.
+- `settings-line-defaults`: PASS. Lead "0.25 div with perfect orbs at ilvl 82"; line 1 `# crafting-bases-settings v1 threshold=0.25 recipe=perfect ilvl=82` parses to {0.25, perfect, 82}; line 2 `Show`; last line `Import "My.filter"`; one `#` line. Screenshot: `C:/Users/ilyal/AppData/Local/Temp/claude/5c87e5923788e076/4c7b7b49-06f6-4cf8-b633-3a72236425de/scratchpad/settings-line-defaults.png`.
+- `settings-line-download`: PASS, with all three changed (recipe to greater, level to 79, threshold to 1.20). Lead "1.20 div with greater orbs at ilvl 79"; line 1 `# crafting-bases-settings v1 threshold=1.2 recipe=greater ilvl=79` parses to {1.2, greater, 79}; line 2 `Show`; last line `Import "My.filter"`; one `#` line. Screenshot: `C:/Users/ilyal/AppData/Local/Temp/claude/5c87e5923788e076/4c7b7b49-06f6-4cf8-b633-3a72236425de/scratchpad/settings-line-download.png`.
 - `pnpm dev:stop`: port 5173 free; browser session closed.
 
 ## Plan Change Log
@@ -110,7 +124,7 @@ deferred: []
 ## Review Triage Log
 
 ### 2026-12-06 — Review pass
-- verdicts: 29 findings — high 0, medium 3, low 13, false 8, maybe-false 0 (plus 5 plan-only findings rejected as naming no code defect)
+- verdicts: 29 findings — high 0, medium 3, low 13, false 9, maybe-false 0, plan-only 4 (rejected as naming no code defect)
 - findings:
   - `[reject]` blind: plan body names stale paths and commands — plan-only; updated the Code Map, Tasks and Verification anyway.
   - `[medium]` `[defer]` blind: the codec path differs from E01-REQ-01 and the spine's Contract index — forced by the `contracts/src` file cap; the spine edit that made the doc match the code was reverted (AGENT-WORKFLOW Review brief 2) and a `[NOTE FOR ARCHITECT]` added to `docs/stories/deferred-work.md`.
@@ -158,7 +172,7 @@ deferred: []
 - `pnpm check` -- expected: exit 0.
 
 **Agent browser checks:**
-- `settings-line-download`: on `pnpm dev`, set the threshold to 1.2, the recipe to `perfect` and the level to 79, download the filter; line 1 of the file parses with `parseSettingsLine` to those three; the last line is the `Import`.
+- `settings-line-download`: on `pnpm dev`, set the threshold to 1.2, change the recipe and set the level to 79, download the filter; line 1 of the file parses with `parseSettingsLine` to those three; the last line is the `Import`.
 - `settings-line-defaults`: reload with defaults, download; line 1 parses to the on-screen defaults.
 
 **Manual checks (owner, in game — E01-REQ-06):**
@@ -170,7 +184,8 @@ Status: built
 
 - **Change:** `contracts` exports AD-37's Settings Line codec (`SettingsLineSchema`, `formatSettingsLine`, `parseSettingsLine`, typed failures `no-prefix`, `unknown-version`, `missing-key`, `malformed-key`). `filterText` writes the line first when a Craft Recipe is active, from the threshold, recipe and level on screen.
 - **Files:** `packages/contracts/src/settings-line/settings-line.ts` (+test) codec; `packages/contracts/src/index.ts` (+test) exports; `packages/core/src/settings-line/*.test.ts` level-set equality and recipe-id round trips (frozen and live data); `packages/web/src/pick-up-filter/filter-text.ts`, `PickUpFilter.tsx` write line 1; web tests and helpers updated for line 1; `docs/stories/deferred-work.md` two owner notes.
-- **Review:** thorough, 8 lenses. Patched 4 low (CRLF ``, redundant clause, two test titles). Deferred 3 medium as owner notes (spine path and brownfield fact to the architect, state 47 to UX). Rejected the rest with reasons in the Review Triage Log.
+- **Review:** thorough, 8 lenses. Patched 4 low (CRLF `
+`, redundant clause, two test titles). Deferred 3 medium as owner notes (spine path and brownfield fact to the architect, state 47 to UX). Rejected the rest with reasons in the Review Triage Log.
 - **Follow-up review recommended:** false (no high, fewer than two medium patched).
 - **Verification:** `pnpm check` exit 0 (8 of 8) after the review fixes; agent browser checks pass (record above).
 - **Residual risks:** E01-REQ-06 needs the owner to load the file in the game. The codec path differs from E01-REQ-01's literal path until the architect retargets it.
