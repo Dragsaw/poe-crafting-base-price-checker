@@ -110,6 +110,10 @@ export type {
   UntrackableReason,
 } from './probability.ts';
 
+/** The useful-transmute test of the augment rule (AD-39, FR-26). */
+export { isUsefulTransmute } from './useful-transmute/useful-transmute.ts';
+export type { UsefulTransmuteInput } from './useful-transmute/useful-transmute.ts';
+
 /** Pool coverage (AD-27). */
 export { poolCoverage } from './coverage.ts';
 export type { PoolCoverage } from './coverage.ts';

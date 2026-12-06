@@ -69,9 +69,9 @@ deferred: []
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `packages/core/src/useful-transmute.ts` -- add `isUsefulTransmute(input): boolean` with `UsefulTransmuteInput { pools: WeightsClassPools; matched: ModifierWeight; slot: Slot; itemLevel: number; recipe: Pick<CraftRecipe, 'modifierLevelMin'>; counting: readonly CombinationInput[] }` -- the AD-39 test, one JSDoc line citing AD-39 and FR-26.
-- [ ] `packages/core/src/index.ts` -- export `isUsefulTransmute` and `UsefulTransmuteInput` -- Contract index, `core/index.ts`.
-- [ ] `packages/core/src/useful-transmute.test.ts` -- one test per I/O matrix row, literal pools only, the counting list through `counts` -- E03-REQ-01 verification table.
+- [x] `packages/core/src/useful-transmute.ts` -- add `isUsefulTransmute(input): boolean` with `UsefulTransmuteInput { pools: WeightsClassPools; matched: ModifierWeight; slot: Slot; itemLevel: number; recipe: Pick<CraftRecipe, 'modifierLevelMin'>; counting: readonly CombinationInput[] }` -- the AD-39 test, one JSDoc line citing AD-39 and FR-26.
+- [x] `packages/core/src/index.ts` -- export `isUsefulTransmute` and `UsefulTransmuteInput` -- Contract index, `core/index.ts`.
+- [x] `packages/core/src/useful-transmute.test.ts` -- one test per I/O matrix row, literal pools only, the counting list through `counts` -- E03-REQ-01 verification table.
 
 **Acceptance Criteria:**
 - E03-REQ-01: WHEN a caller imports `@poe/core`, the package shall export `isUsefulTransmute` taking pools, a Matched Tier and its slot, the item level, a recipe and the counting Combinations.
@@ -79,7 +79,15 @@ deferred: []
 
 ## Implementation Notes
 
+- Files: `packages/core/src/useful-transmute/useful-transmute.ts` (new), `packages/core/src/useful-transmute/useful-transmute.test.ts` (new, 17 tests), `packages/core/src/index.ts` (one export block). No existing source or test file changed.
+- The module sits in its own folder because `test/directory-structure.test.ts` caps `packages/core/src` at 25 TypeScript files (Plan Change Log).
+- The GM-42 tiers carry `tierLabel: 'T4'`; the test tells them apart by containment, as the Matched Tier lookup of story 3.2 will.
+- Jewels: no branch, the recipe's floor applies as in `rank` (Design Notes). Owner decision surfaced in the PR.
+- Verified: the new suite passes, `pnpm check` passes 8 of 8, the existing-test diff-stat is empty, `packages/web` does not reference the module. The implementer broke the function four ways (no exclusions, level 82 for the augment, no floor, no Matched Tier containment) and the suite failed each time.
+
 ## Plan Change Log
+
+- The module and its test live in `packages/core/src/useful-transmute/` (`useful-transmute.ts`, `useful-transmute.test.ts`), not beside `probability.ts`: two new files put `packages/core/src` at 27 TypeScript files, above the cap of 25 in `test/directory-structure.test.ts`. The `counts/` module has the same layout. The verification command becomes `pnpm --filter @poe/core exec vitest run src/useful-transmute/`, and the diff-stat exclusion becomes `':!packages/core/src/useful-transmute/useful-transmute.test.ts'`.
 
 ## Review Triage Log
 
@@ -101,8 +109,8 @@ No memo here: story 3.2 owns the memo (E03-REQ-05).
 ## Verification
 
 **Commands:**
-- `pnpm --filter @poe/core exec vitest run src/useful-transmute.test.ts` -- expected: all pass.
+- `pnpm --filter @poe/core exec vitest run src/useful-transmute/` -- expected: all pass.
 - `pnpm check` -- expected: pass.
-- `git diff --stat 75ff6bf6a7ec64e8bb21a6f9d51145f59afd75a3 -- '*.test.ts' ':!packages/core/src/useful-transmute.test.ts'` -- expected: empty.
+- `git diff --stat 75ff6bf6a7ec64e8bb21a6f9d51145f59afd75a3 -- '*.test.ts' ':!packages/core/src/useful-transmute/useful-transmute.test.ts'` -- expected: empty.
 
 **Agent browser checks:** not required. The page cannot change: no file under `packages/web/` imports the new module (`grep -rn "isUsefulTransmute\|useful-transmute" packages/web` is empty), and no existing `core` function changes, so `rank` and `pickUpPurposes` return what they returned.
