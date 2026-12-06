@@ -5,7 +5,7 @@ import { expect, it } from 'vitest';
 
 import { buildSearchBody, itemTypesOf } from './search-body.ts';
 
-// The snapshot was written from the code before AD-39 moved the stat-filter derivation into `core`.
+// Pins AD-16 byte identity; regenerate the snapshot only when a search body is meant to change.
 const ROOT = new URL('../../../../', import.meta.url);
 const SNAPSHOT = new URL('search-body.frozen.snapshot.json', import.meta.url);
 
