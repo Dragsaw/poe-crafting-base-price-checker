@@ -1,6 +1,6 @@
 import type { DefenceLetter } from '@poe/contracts';
 
-/** The Item Text parser of AD-38: the advanced copy (GM-41) to the fields the sell rule reads. */
+// The Item Text parser of AD-38: the advanced copy (GM-41) to the fields the sell rule reads.
 
 export type ModifierSlot = 'prefix' | 'suffix';
 
@@ -47,7 +47,8 @@ type ItemTextFailureReason =
   | 'duplicate-slot'
   | 'no-modifier-header'
   | 'unidentified-with-modifiers'
-  | 'name-mismatch';
+  | 'name-mismatch'
+  | 'modifiers-in-trailing-section';
 
 interface ItemTextFailure {
   readonly ok: false;
@@ -198,17 +199,31 @@ interface Modifiers {
   readonly isIdentified: boolean;
 }
 
-/** The implicit section is skipped by its header, never its text (GM-50); after the explicit section, all is trailing. */
+/** Sections after the explicit one are trailing (GM-49), but one holding a modifier header would leave a partial item (INV-15). */
+function readExplicit(
+  section: readonly string[],
+  trailing: readonly (readonly string[])[],
+  isIdentified: boolean,
+): ItemTextFailure | Modifiers {
+  const late = trailing.flat().find((line) => EXPLICIT_HEADER.test(line));
+  if (late !== undefined) {
+    return fail('modifiers-in-trailing-section', late);
+  }
+  const read = readModifierSection(section);
+  return 'ok' in read ? read : { modifiers: read.modifiers, isIdentified };
+}
+
+/** The implicit section is skipped by its header, never its text (GM-50); after `Unidentified`, plain sections are trailing. */
 function readModifiers(sections: readonly (readonly string[])[]): ItemTextFailure | Modifiers {
   let isIdentified = true;
-  for (const section of sections) {
+  for (const [index, section] of sections.entries()) {
     const first = section[0] ?? '';
-    if (IMPLICIT_HEADER.test(first)) {
-      continue;
+    const isImplicit = IMPLICIT_HEADER.test(first);
+    if (!isImplicit && first.startsWith('{')) {
+      return readExplicit(section, sections.slice(index + 1), isIdentified);
     }
-    if (first.startsWith('{')) {
-      const read = readModifierSection(section);
-      return 'ok' in read ? read : { modifiers: read.modifiers, isIdentified };
+    if (isImplicit || !isIdentified) {
+      continue;
     }
     if (first !== UNIDENTIFIED || section.length !== 1) {
       return fail('unknown-section', first);

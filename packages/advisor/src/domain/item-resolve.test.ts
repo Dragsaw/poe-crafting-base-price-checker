@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 
 import { StatCatalogueSchema, TrackedFileSchema, WeightsFileSchema } from '@poe/contracts';
 import type { ItemClass, ModifierWeight, TrackedEntry } from '@poe/contracts';
@@ -125,6 +125,11 @@ const CAPTURES = [
 ] as const;
 
 describe("the four captures resolve as AD-38's table states", () => {
+  it('names every committed capture, so a new one needs an expectation', () => {
+    const files = readdirSync(new URL('../../fixtures/', import.meta.url)).filter((file) => file.endsWith('.txt'));
+    expect(new Set(files)).toEqual(new Set(CAPTURES.map((capture) => capture.file)));
+  });
+
   it.each(CAPTURES)('$file', (expected) => {
     const item = resolved(fixture(expected.file));
     expect(item.itemClass).toEqual(expected.itemClass);
@@ -179,6 +184,11 @@ describe('stat lines', () => {
     expect(line).toMatchObject({ statId: 'explicit.stat_986397080', values: [{ value: 46, range: [46, 50] }] });
   });
 
+  it('orders the range of a reduced line printed ascending after negating it', () => {
+    const line = onlyLine(resolved(armourEvasionChest('46(46-50)% reduced Poison Duration on you')));
+    expect(line).toMatchObject({ statId: 'explicit.stat_3301100256', values: [{ value: -46, range: [-50, -46] }] });
+  });
+
   it('reads a +# catalogue text', () => {
     const line = onlyLine(resolved(armourEvasionChest('+5 to Spirit per Socket filled')));
     expect(line).toMatchObject({ statId: 'explicit.stat_4163415912', values: [{ value: 5, range: [5, 5] }] });
@@ -192,6 +202,7 @@ describe('stat lines', () => {
   it.each([
     ['a text no candidate matches', 'Gain 5 Spirit forever'],
     ['the first line of a two-line catalogue text', 'Increases and Reductions to'],
+    ['a reduced text with no increased twin', '10(10-20)% reduced Nonsense Duration'],
   ])('fails %s with stat-unknown', (_label, line) => {
     expect(resolve(armourEvasionChest(line))).toMatchObject({ ok: false, reason: 'stat-unknown' });
   });
@@ -241,6 +252,22 @@ describe('a text two stat ids share (# to Spirit)', () => {
 
   it('leaves the id undefined when no tracked entry of the class names either', () => {
     expect(onlyLine(resolved(spirit, { ...SOURCES, tracked: [] }))).toMatchObject({ statId: undefined });
+  });
+
+  it('reads the ids a hybrid tracked reference names in its lines', () => {
+    const hybrid: TrackedEntry = {
+      ...otherSpirit,
+      prefix: {
+        kind: 'hybrid',
+        lines: [
+          { statId: 'explicit.stat_3299347043', valueMin: 20, valueMax: 25 },
+          { statId: 'explicit.stat_3981240776', valueMin: 47, valueMax: 50 },
+        ],
+      },
+    };
+    expect(onlyLine(resolved(spirit, { ...SOURCES, tracked: [hybrid] }))).toMatchObject({
+      statId: 'explicit.stat_3981240776',
+    });
   });
 
   it('ignores tracked entries of another class', () => {

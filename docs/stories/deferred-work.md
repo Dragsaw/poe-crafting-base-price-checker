@@ -124,3 +124,27 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     Every jewel tier in data/weights.json is level 75, above both floors (44, 70), so both readings give the
     same answers today. A jewel tier below 70 would make them differ, and nothing checks for one.
   retry_when: never — needs a human
+
+## Deferred from: advisor story 2.2 review (2026-12-07)
+
+- source_spec: `docs/initiative-augment-advisor/tickets/epic-sell-or-vendor/tickets/story-the-item-text-parser-reads-class-modifiers-and-stat-ids-plan.md`
+  summary: Resolve explicit modifiers whose catalogue stat text spans two lines, which the Advisor's resolver
+    fails as stat-unknown, so an item with such a modifier gets no verdict (INV-15).
+  evidence: stats.json group explicit has 77 two-line texts (2026-12-06). packages/advisor/src/domain/item-resolve.ts
+    matches one Item Text line at a time and returns stat-unknown for an unmatched line; item-resolve.test.ts pins
+    the first line of a two-line text as stat-unknown. Needs a capture that shows how the copy prints such a stat.
+
+- source_spec: `docs/initiative-augment-advisor/tickets/epic-sell-or-vendor/tickets/story-the-item-text-parser-reads-class-modifiers-and-stat-ids-plan.md`
+  summary: Check the Advisor parser's Unidentified line against the first real unidentified Item Text capture,
+    commit that capture to packages/advisor/fixtures/, and close A-7 (GM-54).
+  evidence: packages/advisor/src/domain/item-text.ts reads a one-line section `Unidentified` after Item Level, from
+    the owner's word only (GM-54: the exact line and its place are not yet captured). The tests use inline texts.
+  retry_when: never — needs a human
+
+- source_spec: `docs/initiative-augment-advisor/tickets/epic-sell-or-vendor/tickets/story-the-item-text-parser-reads-class-modifiers-and-stat-ids-plan.md`
+  summary: Read rune and enchant lines from the first capture that shows them, so they are skipped as non-modifiers
+    instead of failing the parse.
+  evidence: No capture shows a rune or enchant line (story 2.2 Notes). packages/advisor/src/domain/item-text.ts
+    fails any unknown brace header (unknown-modifier-header) or unknown section before the modifiers
+    (unknown-section), a typed failure under INV-15 until the real form is known.
+  retry_when: never — needs a human

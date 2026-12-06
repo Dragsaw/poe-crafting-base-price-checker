@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
@@ -25,6 +25,11 @@ function reasonOf(result: ItemTextParse): string | undefined {
 }
 
 describe('the four captures', () => {
+  it('names every committed capture, so a new one needs an expectation', () => {
+    const files = readdirSync(new URL('../../fixtures/', import.meta.url)).filter((file) => file.endsWith('.txt'));
+    expect(new Set(files)).toEqual(new Set(CAPTURES.map((name) => `${name}.txt`)));
+  });
+
   it('reads the body armour: header, defences by label, one suffix with a decimal value and range', () => {
     const item = parsed(capture('magic-body-armour'));
     expect(item).toMatchObject({
@@ -86,6 +91,11 @@ describe('the four captures', () => {
     expect(parseItemText(lf.replaceAll('\n', '\r\n'))).toEqual(parseItemText(lf));
     expect(parseItemText(lf).ok).toBe(true);
   });
+
+  it('skips a trailing section after the modifiers', () => {
+    const lf = capture('magic-body-armour');
+    expect(parseItemText(`${lf.trimEnd()}\n--------\nCorrupted\n`)).toEqual(parseItemText(lf));
+  });
 });
 
 const UNIDENTIFIED = `Item Class: Body Armours
@@ -104,6 +114,22 @@ describe('identification (GM-54, A-7)', () => {
   it('marks a magic text with an Unidentified line and no modifier header as unidentified', () => {
     const item = parsed(UNIDENTIFIED);
     expect(item).toMatchObject({ identified: false, modifiers: [], baseType: "Hawker's Jacket" });
+  });
+
+  it('skips a trailing instruction section after the Unidentified line', () => {
+    const jewel = [
+      'Item Class: Jewels',
+      'Rarity: Magic',
+      'Sapphire',
+      '--------',
+      'Item Level: 80',
+      '--------',
+      'Unidentified',
+      '--------',
+      'Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.',
+      '',
+    ].join('\n');
+    expect(parsed(jewel)).toMatchObject({ identified: false, modifiers: [], baseType: 'Sapphire' });
   });
 
   it('fails a magic text with neither a modifier header nor an Unidentified line', () => {
@@ -148,6 +174,16 @@ describe('a text the parser does not know is a typed failure (INV-15)', () => {
         'per second\n{ Suffix Modifier "of Convalescence" (Tier: 5) — Life }\n14.6(13.1-18) Life Regeneration per second\n',
       ),
       'duplicate-slot',
+    ],
+    [
+      'an Unidentified section before the explicit section',
+      bodyArmour.replace('Item Level: 65\n--------\n', 'Item Level: 65\n--------\nUnidentified\n--------\n'),
+      'unidentified-with-modifiers',
+    ],
+    [
+      'a modifier header in a trailing section',
+      `${bodyArmour.trimEnd()}\n--------\n{ Prefix Modifier "Hawker's" (Tier: 1) — Life }\n+5 to maximum Life\n`,
+      'modifiers-in-trailing-section',
     ],
   ])('%s', (_label, text, reason) => {
     const result = parseItemText(text);

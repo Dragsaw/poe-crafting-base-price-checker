@@ -4,14 +4,14 @@ import type { DefenceLetter, ItemClass, ModifierReference, StatId, TrackedEntry 
 import type { ModifierSlot, NumberToken, ParsedItem, StatLine } from './item-text.ts';
 import type { StatIndex } from './stat-index.ts';
 
-/** The parsed item resolved to the class and stat ids the trade search reads (AD-38). */
+// The parsed item resolved to the class and stat ids the trade search reads (AD-38).
 
 interface RolledValue {
   readonly value: number;
   readonly range: readonly [number, number];
 }
 
-/** `statId` is `undefined` for a shared text that no tracked entry of the class names (AD-38). */
+/** An unshared text always keeps its one id; `statId` is `undefined` only for a shared text no tracked entry of the class names (AD-38). */
 interface ResolvedLine {
   readonly text: string;
   readonly statId: StatId | undefined;
@@ -93,8 +93,13 @@ interface Candidate {
   readonly values: readonly RolledValue[];
 }
 
+function ordered(a: number, b: number): readonly [number, number] {
+  return [Math.min(a, b), Math.max(a, b)];
+}
+
 function rolled(token: NumberToken): RolledValue {
-  return { value: token.value, range: token.range ?? [token.value, token.value] };
+  const [low, high] = token.range ?? [token.value, token.value];
+  return { value: token.value, range: ordered(low, high) };
 }
 
 /** Each token as `#`, as `+#` where printed with `+`, or, with no range, as literal text. */
@@ -124,7 +129,7 @@ function candidatesOf(line: StatLine): Candidate[] {
 function asIncreased(candidate: Candidate): Candidate {
   return {
     text: candidate.text.replace(REDUCED, 'increased'),
-    values: candidate.values.map(({ value, range }) => ({ value: -value, range: [-range[0], -range[1]] })),
+    values: candidate.values.map(({ value, range }) => ({ value: -value, range: ordered(-range[0], -range[1]) })),
   };
 }
 
