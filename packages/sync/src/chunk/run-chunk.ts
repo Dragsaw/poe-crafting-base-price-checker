@@ -79,6 +79,8 @@ export interface ChunkLoadContext {
   readonly entries: readonly TrackedEntry[];
   /** `data/dataset.json`'s entries as loaded under the lock; absent is empty. */
   readonly dataset: readonly DatasetEntry[];
+  /** `data/dataset.json`'s published rates: the last good rate of each currency (AD-20). */
+  readonly currencyRates: readonly CurrencyRate[];
 }
 
 /** What the shell's `load` hook answers: everything the chunk needs from config. */
@@ -86,6 +88,8 @@ export interface ChunkSetup {
   readonly publication: ChunkPublication;
   /** Turns starvation into a report record with the declared yardstick (FR-25), unread here. */
   readonly starvationRecord: (starvation: ChunkStarvation) => SyncRunRecord;
+  /** Run-start records the shell raised at load (a replaced currency rate). */
+  readonly records?: readonly SyncRunRecord[];
   /** The run-start league gate, after the order, before any step: a throw aborts. */
   readonly gate?: (context: GateContext) => Promise<GateResult>;
   /** The pricing step, built on the dataset the runner loaded. */

@@ -11,7 +11,7 @@ import type { DataFileResult } from './load-data-file.ts';
 import { checkPinnedCap, PinnedCapExceededError, pinnedStarvationRecord } from './pinned-cap.ts';
 import { loadCurrencies } from './pricing/load-currencies.ts';
 import { loadItemTypes } from './pricing/load-item-types.ts';
-import { outputRates } from './pricing/normalise.ts';
+import { outputRates, resolveRates } from './pricing/normalise.ts';
 import { createPricingStep } from './pricing/price-entry.ts';
 import type { ItemTypes } from './pricing/search-body.ts';
 import { createRequestCounter } from './request-counter.ts';
@@ -96,14 +96,15 @@ function createChunkGovernor(options: ComposeChunkPorts, requests: RequestCounte
 
 function createChunkLoad(options: ComposeChunkPorts, clients: ChunkGovernor['clients']): ChunkPorts['load'] {
   const { fs, clock, wrapStep } = options;
-  return async ({ entries, dataset }) => {
+  return async ({ entries, dataset, currencyRates }) => {
     const config = valueOf(await loadConfig(fs));
     // Straight after the config, so a later refusal cannot hide an excess.
     const cap = checkPinnedCap(entries, config);
     if (!cap.ok) {
       throw new PinnedCapExceededError(cap.error);
     }
-    const rates = valueOf(await loadCurrencies(fs));
+    const resolved = resolveRates(valueOf(await loadCurrencies(fs)), currencyRates);
+    const { rates } = resolved;
     const itemTypes = valueOf(await loadItemTypes(fs));
     const { league } = config;
     const step = createPricingStep({
@@ -117,6 +118,7 @@ function createChunkLoad(options: ComposeChunkPorts, clients: ChunkGovernor['cli
     return {
       publication: { league, currencyRates: outputRates(rates) },
       starvationRecord: (starvation) => pinnedStarvationRecord(starvation, config),
+      records: resolved.records,
       gate: createLeagueGate({ client: clients['league-validation'], league }),
       step: wrapStep === undefined ? step : wrapStep(step, { league, itemTypes }),
     };
