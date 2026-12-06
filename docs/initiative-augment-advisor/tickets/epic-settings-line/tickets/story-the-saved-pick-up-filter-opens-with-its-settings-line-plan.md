@@ -3,7 +3,7 @@ title: 'The saved Pick-up Filter opens with its Settings Line'
 type: feature
 ticket: '1'
 created: '2026-12-06'
-status: in-review
+status: built
 baseline_revision: 'c92692336558d37b2d13204e9f804224dcab9873'
 route: full
 route_source: auto
@@ -90,6 +90,17 @@ deferred: []
 
 ## Implementation Notes
 
+- The codec and the core tests sit in `settings-line/` subfolders because of the file caps of `test/directory-structure.test.ts` (Plan Change Log). E01-REQ-01 and the advisor spine's Contract index still name `packages/contracts/src/settings-line.ts`; a `[NOTE FOR ARCHITECT]` in `docs/stories/deferred-work.md` asks the spine owner to retarget it. The ticket file is not edited by this build.
+- An uncostable recipe (state 35) still writes the line; only state 43 (no recipe) writes none.
+- E01-REQ-06 (the game loads the file) is the owner's step and is pending; exact steps are under Verification.
+
+### Agent browser checks (after review)
+
+- Session `poe-c23f355b0229`, `pnpm dev` on port 5173, run 2026-12-06 22:30 +0100 against `114dbaf9cf1d98dd989989d38cc37abc1e5943a4`, tree clean. The download Blob was captured by wrapping `URL.createObjectURL`; line 1 was parsed with the real `parseSettingsLine`.
+- `settings-line-defaults`: PASS. Lead "0.25 div with perfect orbs at ilvl 82"; line 1 `# crafting-bases-settings v1 threshold=0.25 recipe=perfect ilvl=82` parses to {0.25, perfect, 82}; last line `Import "My.filter"`; one `#` line. Screenshot: `C:/Users/ilyal/AppData/Local/Temp/claude/5c87e5923788e076/4c7b7b49-06f6-4cf8-b633-3a72236425de/scratchpad/settings-line-defaults.png`.
+- `settings-line-download`: PASS. Level 79, threshold 1.20, recipe perfect; line 1 `# crafting-bases-settings v1 threshold=1.2 recipe=perfect ilvl=79` parses to {1.2, perfect, 79}; line 2 `Show`; last line `Import "My.filter"`; one `#` line. Screenshot: `C:/Users/ilyal/AppData/Local/Temp/claude/5c87e5923788e076/4c7b7b49-06f6-4cf8-b633-3a72236425de/scratchpad/settings-line-download.png`.
+- `pnpm dev:stop`: port 5173 free; browser session closed.
+
 ## Plan Change Log
 
 - `test/directory-structure.test.ts` caps `packages/contracts/src` at 44 and `packages/core/src` at 25 TypeScript files, and both were full. The codec is therefore `packages/contracts/src/settings-line/settings-line.ts` (with its test), and the core tests are in `packages/core/src/settings-line/`. The plan's core command becomes `pnpm --filter @poe/core exec vitest run src/settings-line`.
@@ -152,3 +163,14 @@ deferred: []
 
 **Manual checks (owner, in game — E01-REQ-06):**
 - Copy the downloaded `crafting-bases.filter` to `Documents\My Games\Path of Exile 2` (GM-47), select it in Options → Game → Item Filter, reload; the game loads it without an error and a known tracked base still shows its treatment.
+
+## Auto Run Result
+
+Status: built
+
+- **Change:** `contracts` exports AD-37's Settings Line codec (`SettingsLineSchema`, `formatSettingsLine`, `parseSettingsLine`, typed failures `no-prefix`, `unknown-version`, `missing-key`, `malformed-key`). `filterText` writes the line first when a Craft Recipe is active, from the threshold, recipe and level on screen.
+- **Files:** `packages/contracts/src/settings-line/settings-line.ts` (+test) codec; `packages/contracts/src/index.ts` (+test) exports; `packages/core/src/settings-line/*.test.ts` level-set equality and recipe-id round trips (frozen and live data); `packages/web/src/pick-up-filter/filter-text.ts`, `PickUpFilter.tsx` write line 1; web tests and helpers updated for line 1; `docs/stories/deferred-work.md` two owner notes.
+- **Review:** thorough, 8 lenses. Patched 4 low (CRLF ``, redundant clause, two test titles). Deferred 3 medium as owner notes (spine path and brownfield fact to the architect, state 47 to UX). Rejected the rest with reasons in the Review Triage Log.
+- **Follow-up review recommended:** false (no high, fewer than two medium patched).
+- **Verification:** `pnpm check` exit 0 (8 of 8) after the review fixes; agent browser checks pass (record above).
+- **Residual risks:** E01-REQ-06 needs the owner to load the file in the game. The codec path differs from E01-REQ-01's literal path until the architect retargets it.
