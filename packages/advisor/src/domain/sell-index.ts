@@ -24,11 +24,13 @@ export interface AdvisorIndices {
   readonly crafted: ReadonlyMap<string, readonly CraftedOfClass[]>;
   /** The crafted classes that are Unrankable (FR-4, OQ-42), keyed by `classKey`; empty without a Weights File. */
   readonly unrankable: ReadonlySet<string>;
+  /** Whether the dataset holds a `priced` observation in `config.json`'s league: AD-40's step 4. */
+  readonly hasReferenceLeaguePrice: boolean;
 }
 
 export interface SellCandidate {
   readonly filters: readonly StatFilter[];
-  /** Kept whole, not as a flag: story 4.2 reads the `other-league` reason. */
+  /** Kept whole, not as a flag: the sell guard reads the `other-league` reason (AD-40). */
   readonly counting: Counting;
 }
 
@@ -102,6 +104,9 @@ export function buildAdvisorIndices(set: LocalDataSet): AdvisorIndices {
     recipeIds: new Set(set.recipes.recipes.map((recipe) => recipe.id)),
     crafted,
     unrankable: unrankableOf(set, crafted),
+    hasReferenceLeaguePrice: set.dataset.entries.some(
+      ({ price }) => price.state === 'priced' && price.observation.league === set.config.league,
+    ),
   };
 }
 

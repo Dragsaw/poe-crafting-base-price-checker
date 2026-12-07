@@ -48,7 +48,7 @@ describe('a cold one-modifier tap over the committed data/ (E03-REQ-05, INV-7, O
   const isRuleReached = ((): boolean => {
     const localData = coldLocalData();
     decideTap({ text: JEWEL, localData, settings: present() });
-    return augmentIndexOf(localData, LINE).useful.size === 1;
+    return augmentIndexOf(localData, LINE).outcomes.size === 1;
   })();
 
   it.skipIf(!isTimed || !isRuleReached)('decides inside the budget with the augment index not yet built', () => {
@@ -58,7 +58,7 @@ describe('a cold one-modifier tap over the committed data/ (E03-REQ-05, INV-7, O
       const started = performance.now();
       decideTap({ text: JEWEL, localData, settings: present() });
       samples.push(performance.now() - started);
-      expect(augmentIndexOf(localData, LINE).useful.size, 'the timed tap filled the memo').toBe(1);
+      expect(augmentIndexOf(localData, LINE).outcomes.size, 'the timed tap filled the memo').toBe(1);
     }
     const median = samples.toSorted((a, b) => a - b)[Math.floor(SAMPLES / 2)] ?? Infinity;
     expect(median, `samples ms: ${samples.map((ms) => ms.toFixed(1)).join(', ')}`).toBeLessThan(BUDGET_MS);

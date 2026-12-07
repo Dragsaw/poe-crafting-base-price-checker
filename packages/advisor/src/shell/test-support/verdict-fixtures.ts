@@ -98,6 +98,17 @@ export interface LocalDataParts {
   /** Replaces `recipes.json`'s recipes. */
   readonly recipes?: readonly unknown[];
   readonly version?: string;
+  /** Replaces `config.json`'s league; `dataset.json`'s own `league` stays the extract's. */
+  readonly configLeague?: string;
+  /** `false` leaves out the reference-league anchor, so the dataset holds only `dataset`. */
+  readonly referenceLeague?: boolean;
+}
+
+/** A key no test tracks: its price passes AD-40's step 4 and no index reads it. */
+const ANCHOR = priced(jewelEntry({ itemLevelMin: 1, suffix: { kind: 'banded', statId: 'explicit.stat_2023107756', valueMin: 99, valueMax: 99 } }), 1);
+
+function datasetEntries({ dataset = [], referenceLeague = true }: LocalDataParts): DatasetEntry[] {
+  return referenceLeague ? [...dataset, ANCHOR] : [...dataset];
 }
 
 function catalogueWith(extra: LocalDataParts['stats'] = []): StatCatalogue {
@@ -110,6 +121,10 @@ function catalogueWith(extra: LocalDataParts['stats'] = []): StatCatalogue {
   };
 }
 
+function configWith(file: unknown, league: string | undefined): unknown {
+  return league === undefined ? file : { ...(file as object), league };
+}
+
 function recipesWith(file: unknown, recipes: LocalDataParts['recipes']): unknown {
   return recipes === undefined ? file : { ...(file as object), recipes };
 }
@@ -120,9 +135,9 @@ export function localDataWith(parts: LocalDataParts = {}): LocalData<AdvisorIndi
   const weights = json('weights.extract.json');
   const version = parts.version ?? '2026-12-06T21:11:47.998Z';
   const validation = validateArtifacts({
-    dataset: { ...(base.dataset as object), generatedAt: version, entries: parts.dataset ?? [] },
+    dataset: { ...(base.dataset as object), generatedAt: version, entries: datasetEntries(parts) },
     tracked: { schemaVersion: '3.0.0', entries: parts.tracked ?? [] },
-    config: base.config,
+    config: configWith(base.config, parts.configLeague),
     catalogueStats: { schemaVersion: '1.0.0', ...catalogueWith(parts.stats) },
     recipes: recipesWith(base.recipes, parts.recipes),
     ...(parts.withoutWeights !== true && { weights: { ...weights, bases: parts.bases ?? weights.bases } }),

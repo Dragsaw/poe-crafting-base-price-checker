@@ -2,7 +2,7 @@ import type { ItemClass, SettingsLine } from '@poe/contracts';
 import { areStatFiltersSatisfied, poolOf } from '@poe/core';
 import type { RolledLine } from '@poe/core';
 
-import { isUsefulAugment } from './augment/augment-index.ts';
+import { augmentOutcomeOf } from './augment/augment-index.ts';
 import { type ResolvedItem, type ResolvedModifier, resolveClass, resolveStats } from './item-resolve.ts';
 import { type ParsedItem, parseItemText } from './item-text.ts';
 import type { LocalData } from './local-data.ts';
@@ -70,6 +70,12 @@ function readLines(item: ParsedItem, itemClass: ItemClass, indices: AdvisorIndic
   return 'cause' in lines ? lines : { value: { modifiers: resolved.item.modifiers, rolled: lines.value } };
 }
 
+/** Step 2's resolve, then step 4: no `priced` observation in `config.json`'s league (AD-40). */
+function readLinesInLeague(item: ParsedItem, itemClass: ItemClass, indices: AdvisorIndices): Step<ReadLines | undefined> {
+  const lines = readLines(item, itemClass, indices);
+  return 'cause' in lines || indices.hasReferenceLeaguePrice ? lines : { cause: 'other-league' };
+}
+
 /** Step 5, a `recipe` id that `recipes.json` lacks included (AD-40). */
 function readSettings(settings: SettingsLineState, recipeIds: ReadonlySet<string>): Step<SettingsLine> {
   switch (settings.kind) {
@@ -85,10 +91,13 @@ function readSettings(settings: SettingsLineState, recipeIds: ReadonlySet<string
   }
 }
 
-/** INV-12: sell iff a crafted entry of the item's class counts and its stat filters hold on the rolled lines. */
+/** INV-12: sell iff a crafted entry of the item's class counts and its stat filters hold on the rolled lines; OQ-45 guards the vendor. */
 function sellOrVendor(candidates: readonly SellCandidate[], lines: readonly RolledLine[]): TapOutcome {
-  const isSell = candidates.some(({ counting, filters }) => counting.counts && areStatFiltersSatisfied(filters, lines));
-  return isSell ? 'sell' : 'vendor';
+  const satisfied = candidates.filter(({ filters }) => areStatFiltersSatisfied(filters, lines));
+  if (satisfied.some(({ counting }) => counting.counts)) {
+    return 'sell';
+  }
+  return satisfied.some(({ counting }) => !counting.counts && counting.reason === 'other-league') ? 'other-league' : 'vendor';
 }
 
 interface OneModifier {
@@ -118,7 +127,7 @@ function augmentOrVendor({ localData, settings, itemClass, itemLevel, modifier }
     return match.kind;
   }
   const query = { itemClass, pools, slot: modifier.slot, matched: match.tier, index: match.index, itemLevel };
-  return isUsefulAugment(localData, settings, query) ? 'augment' : 'vendor';
+  return augmentOutcomeOf(localData, settings, query);
 }
 
 /** One tap's outcome, in AD-40's order. Pure, and never throws for an expected condition. */
@@ -135,7 +144,7 @@ export function decideTap({ text, localData, settings }: TapInputs): TapOutcome 
   if ('ok' in itemClass) {
     return ITEM_RESOLVE_CAUSE[itemClass.reason];
   }
-  const lines = readLines(item.value, itemClass, indices);
+  const lines = readLinesInLeague(item.value, itemClass, indices);
   if ('cause' in lines) {
     return lines.cause;
   }

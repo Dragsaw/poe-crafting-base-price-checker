@@ -21,6 +21,10 @@ describe('the words of every outcome (E02-REQ-21, INV-14)', () => {
     expect(badgeContentOf('several-tiers', false)).toEqual({ kind: 'no-verdict', cause: 'several-tiers', stale: false });
   });
 
+  it('names the league cause *other league* (OQ-35)', () => {
+    expect(badgeWords(badgeContentOf('other-league', false))).toBe('other league');
+  });
+
   it('tells the Verdicts apart from each other and from every cause', () => {
     const words = OUTCOMES.map((outcome) => badgeWords(badgeContentOf(outcome, false)));
     expect(new Set(words).size).toBe(words.length);

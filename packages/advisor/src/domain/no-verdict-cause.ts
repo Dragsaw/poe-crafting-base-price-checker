@@ -8,6 +8,7 @@ export const NO_VERDICT_CAUSES = [
   'not-magic',
   'unidentified',
   'no-local-data',
+  'other-league',
   'no-settings-line',
   'settings-line-unreadable',
   'unrankable-class',
