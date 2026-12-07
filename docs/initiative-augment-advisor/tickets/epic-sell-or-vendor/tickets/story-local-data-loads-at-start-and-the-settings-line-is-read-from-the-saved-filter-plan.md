@@ -118,6 +118,7 @@ deferred:
 - Live Pages check (2026-12-07, this PC): `pnpm advisor:setup`, then `pnpm advisor:dev` printed `Local Data at start none; fetched 2026-12-06T21:11:47.998Z ... weights present` and wrote `%APPDATA%\poe-advisor\local-data.json` (7.5 MB); a second run printed the persisted version at start, then the fetch. All six live artifacts validated with the expected majors.
 - `pnpm advisor:latency` read a scratch log with one pre-2.4 line and two new lines: 3 taps, 0 unreadable.
 - A note on entry 5 (story 2.5) records that the recipe-id half of AD-40 cause 5 and the one cause order belong to the Verdict assembly.
+- Final tree (after the review patches and the merge of story 2.2, 2026-12-07): `pnpm advisor:dev` printed `Local Data at start 2026-12-06T21:11:47.998Z; fetched 2026-12-06T21:11:47.998Z from https://dragsaw.github.io/poe-crafting-base-price-checker/, all six artifacts valid`, then was stopped by its own process tree.
 - Not measured: main-thread time to validate the 7.5 MB set at start; a tap in that window could be late.
 
 ## Plan Change Log
@@ -194,4 +195,4 @@ Status: built
 - **Follow-up review recommended:** false. One medium entry was patched and no high.
 - **Verification:** `pnpm check` 8/8 pass after the patches; advisor tests cover every Matrix row; the live dev run fetched and validated all six Pages artifacts and a second run loaded the persisted version first; `pnpm advisor:latency` read old and new log lines.
 - **Agent browser checks:** exempt; the diff touches no trigger path (`packages/web`, `core`, `contracts`, `data/`).
-- **Residual risks:** a resaved filter seen in a live tap is the owner's step (tested with fakes); main-thread time to validate the 7.5 MB set at start is unmeasured; the dev line wording after the last edit was not re-run live; `shell/` holds 24 of 25 allowed files.
+- **Residual risks:** a resaved filter seen in a live tap is the owner's step (tested with fakes); main-thread time to validate the 7.5 MB set at start is unmeasured; `shell/` holds 24 of 25 allowed files.
