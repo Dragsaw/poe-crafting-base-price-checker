@@ -1,9 +1,29 @@
+import { canonicalKey } from '@poe/contracts';
+import type { DatasetEntry } from '@poe/contracts';
+
 import { localDataOf, type LocalData, type LocalDataSet } from '../../domain/local-data.ts';
 import { type AdvisorIndices, buildAdvisorIndices } from '../../domain/sell-index.ts';
 import type { SettingsLineState } from '../../domain/settings-line-state.ts';
 import { type ArtifactKey, validateArtifacts } from '../local-data/artifacts.ts';
 
 export const PUBLISHED_AT = '2026-12-06T21:11:47.998Z';
+
+const OBSERVED_AT = '2026-12-06T20:00:00.000Z';
+
+/** A price for a key no entry tracks, so AD-40's step 4 passes and no index reads it. */
+const REFERENCE_LEAGUE_PRICE: DatasetEntry = {
+  entryKey: canonicalKey({ kind: 'raw', baseTypeId: 'Anchor', categoryId: 'armour.chest', className: 'Body_Armours_str_dex', itemLevelMin: 1, status: 'active' }),
+  price: {
+    state: 'priced',
+    observation: {
+      league: 'Forbidden Rites',
+      observedAt: OBSERVED_AT,
+      priceDivine: 1,
+      sampleSize: 10,
+      exchangeObservation: { currencyId: 'exalted', rate: 0.0025, source: 'measured', league: 'Forbidden Rites', asOf: OBSERVED_AT },
+    },
+  },
+};
 
 const EMPTY_POOLS = { prefix: { poolCoverage: 'complete', entries: [] }, suffix: { poolCoverage: 'complete', entries: [] } };
 
@@ -13,7 +33,7 @@ const EMPTY_POOLS = { prefix: { poolCoverage: 'complete', entries: [] }, suffix:
  */
 export function validBodies(generatedAt = PUBLISHED_AT): Record<ArtifactKey, unknown> {
   return {
-    dataset: { schemaVersion: '1.0.0', league: 'Forbidden Rites', generatedAt, entries: [], currencyRates: [] },
+    dataset: { schemaVersion: '1.0.0', league: 'Forbidden Rites', generatedAt, entries: [REFERENCE_LEAGUE_PRICE], currencyRates: [] },
     tracked: { schemaVersion: '3.0.0', entries: [] },
     config: { schemaVersion: '1.0.0', league: 'Forbidden Rites', minChunkSearches: 1 },
     catalogueStats: { schemaVersion: '1.0.0', result: [] },

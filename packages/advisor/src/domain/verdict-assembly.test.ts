@@ -49,8 +49,8 @@ describe('the sell rule over the hybrid body armour capture (E02-REQ-18, INV-12)
     expect(decide(HYBRID, only(entry, published))).toBe('vendor');
   });
 
-  it("gives vendor for an entry priced in another league until story 4.2's guard lands", () => {
-    expect(decide(HYBRID, only(entry, [priced(entry, 9, 'Old League')]))).toBe('vendor');
+  it('gives *other league*, never vendor, when the only satisfied entry is priced in another league (OQ-45)', () => {
+    expect(decide(HYBRID, only(entry, [priced(entry, 9, 'Old League')]))).toBe('other-league');
   });
 
   it("gives sell when the entry's floor is above the Settings Line's item level (OQ-32)", () => {

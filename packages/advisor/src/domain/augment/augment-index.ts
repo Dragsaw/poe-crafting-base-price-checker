@@ -7,18 +7,23 @@ import { type AdvisorIndices, classKey } from '../sell-index.ts';
 
 type AugmentSettings = Pick<SettingsLine, 'threshold' | 'recipeId' | 'craftingItemLevel'>;
 
+/** A one-modifier tap's Verdict, or *other league* when only another league's price would make it augment (OQ-45). */
+export type AugmentOutcome = 'augment' | 'vendor' | 'other-league';
+
 /** Built on the first tap after a swap or a settings change (AD-39); a later tap fills at most one memo key (INV-7). */
 export interface AugmentIndex {
   readonly recipe: Pick<CraftRecipe, 'modifierLevelMin'>;
   /** Keyed by `classKey`: the crafted Combinations that count under the Crafting Item Level cap (INV-11, OQ-31). */
   readonly counting: ReadonlyMap<string, readonly CombinationInput[]>;
-  /** The useful-transmute memo, keyed by class, item level, slot and tier index. */
-  readonly useful: ReadonlyMap<string, boolean>;
+  /** Keyed by `classKey`: the crafted Combinations that `counts` excludes only for another league's price (AD-40). */
+  readonly otherLeague: ReadonlyMap<string, readonly CombinationInput[]>;
+  /** The outcome memo, keyed by class, item level, slot and tier index. */
+  readonly useful: ReadonlyMap<string, AugmentOutcome>;
 }
 
 interface HeldIndex extends AugmentIndex {
   readonly settings: AugmentSettings;
-  readonly useful: Map<string, boolean>;
+  readonly useful: Map<string, AugmentOutcome>;
 }
 
 const memo = new WeakMap<LocalData<AdvisorIndices>, HeldIndex>();
@@ -37,12 +42,22 @@ function heldIndexOf(localData: LocalData<AdvisorIndices>, settings: AugmentSett
     throw new Error(`recipe ${settings.recipeId} is not in recipes.json`);
   }
   const options = { activeLeague: localData.set.config.league, threshold: settings.threshold, craftingItemLevel: settings.craftingItemLevel };
-  const counting = new Map(
-    localData.indices.crafted
-      .entries()
-      .map(([key, entries]) => [key, entries.filter(({ entry, published }) => counts(entry, published, options).counts).map(({ entry }) => entry)] as const),
-  );
-  const made: HeldIndex = { settings: { ...settings }, recipe, counting, useful: new Map() };
+  const counting = new Map<string, CombinationInput[]>();
+  const otherLeague = new Map<string, CombinationInput[]>();
+  for (const [key, entries] of localData.indices.crafted) {
+    const ofClass = { counting: [] as CombinationInput[], otherLeague: [] as CombinationInput[] };
+    for (const { entry, published } of entries) {
+      const result = counts(entry, published, options);
+      if (result.counts) {
+        ofClass.counting.push(entry);
+      } else if (result.reason === 'other-league') {
+        ofClass.otherLeague.push(entry);
+      }
+    }
+    counting.set(key, ofClass.counting);
+    otherLeague.set(key, ofClass.otherLeague);
+  }
+  const made: HeldIndex = { settings: { ...settings }, recipe, counting, otherLeague, useful: new Map() };
   memo.set(localData, made);
   return made;
 }
@@ -63,8 +78,8 @@ export interface AugmentQuery {
   readonly itemLevel: number;
 }
 
-/** INV-11: whether the Matched Tier is a useful transmute, from the memo or by one fill. */
-export function isUsefulAugment(localData: LocalData<AdvisorIndices>, settings: AugmentSettings, query: AugmentQuery): boolean {
+/** INV-11 and OQ-45: the Matched Tier's outcome, from the memo or by at most two fills. */
+export function augmentOutcomeOf(localData: LocalData<AdvisorIndices>, settings: AugmentSettings, query: AugmentQuery): AugmentOutcome {
   const index = heldIndexOf(localData, settings);
   const key = classKey(query.itemClass);
   const memoKey = JSON.stringify([key, query.itemLevel, query.slot, query.index]);
@@ -73,7 +88,15 @@ export function isUsefulAugment(localData: LocalData<AdvisorIndices>, settings: 
     return known;
   }
   const { pools, matched, slot, itemLevel } = query;
-  const isUseful = isUsefulTransmute({ pools, matched, slot, itemLevel, recipe: index.recipe, counting: index.counting.get(key) ?? [] });
-  index.useful.set(memoKey, isUseful);
-  return isUseful;
+  const isUsefulOver = (counting: readonly CombinationInput[]): boolean =>
+    isUsefulTransmute({ pools, matched, slot, itemLevel, recipe: index.recipe, counting });
+  const otherLeague = index.otherLeague.get(key) ?? [];
+  let outcome: AugmentOutcome = 'vendor';
+  if (isUsefulOver(index.counting.get(key) ?? [])) {
+    outcome = 'augment';
+  } else if (otherLeague.length > 0 && isUsefulOver(otherLeague)) {
+    outcome = 'other-league';
+  }
+  index.useful.set(memoKey, outcome);
+  return outcome;
 }

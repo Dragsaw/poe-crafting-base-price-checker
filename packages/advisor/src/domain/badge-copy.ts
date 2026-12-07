@@ -15,6 +15,7 @@ const CAUSE_WORDS: Readonly<Record<NoVerdictCause, string>> = {
   'not-magic': 'not magic',
   unidentified: 'unidentified',
   'no-local-data': 'no data',
+  'other-league': 'other league',
   'no-settings-line': 'no settings',
   'settings-line-unreadable': 'bad settings',
   'unrankable-class': 'unrankable',

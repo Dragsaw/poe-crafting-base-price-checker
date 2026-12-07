@@ -71,13 +71,13 @@ deferred: []
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `packages/advisor/src/domain/no-verdict-cause.ts`, `badge-copy.ts` -- add the cause and its words -- AD-40's closed union.
-- [ ] `packages/advisor/src/domain/sell-index.ts` -- add `hasReferenceLeaguePrice` to `AdvisorIndices` -- step 4 per swap.
-- [ ] `packages/advisor/src/domain/augment/augment-index.ts` -- the `otherLeague` list and the three-way outcome -- the augment guard.
-- [ ] `packages/advisor/src/domain/verdict-assembly.ts` -- step 4, the sell guard, the augment outcome -- E04-REQ-05, E04-REQ-06.
-- [ ] `packages/advisor/src/shell/test-support/verdict-fixtures.ts` -- a default reference-league anchor entry for an untracked key, with an opt-out -- keeps the existing fixtures on their Verdicts.
-- [ ] `packages/advisor/src/domain/verdict-league.test.ts` (new) -- every row of the I/O matrix over a last-league and a mixed Local Data fixture -- the story's Verification.
-- [ ] `packages/advisor/src/domain/verdict-assembly.test.ts`, `augment/augment-index.test.ts`, `badge-copy.test.ts` -- flip the line-52 case; one memo test that a guarded key fills at most twice and then hits the memo; the cause's words -- regression.
+- [x] `packages/advisor/src/domain/no-verdict-cause.ts`, `badge-copy.ts` -- add the cause and its words -- AD-40's closed union.
+- [x] `packages/advisor/src/domain/sell-index.ts` -- add `hasReferenceLeaguePrice` to `AdvisorIndices` -- step 4 per swap.
+- [x] `packages/advisor/src/domain/augment/augment-index.ts` -- the `otherLeague` list and the three-way outcome -- the augment guard.
+- [x] `packages/advisor/src/domain/verdict-assembly.ts` -- step 4, the sell guard, the augment outcome -- E04-REQ-05, E04-REQ-06.
+- [x] `packages/advisor/src/shell/test-support/verdict-fixtures.ts` -- a default reference-league anchor entry for an untracked key, with an opt-out -- keeps the existing fixtures on their Verdicts.
+- [x] `packages/advisor/src/domain/verdict-league.test.ts` (new) -- every row of the I/O matrix over a last-league and a mixed Local Data fixture -- the story's Verification.
+- [x] `packages/advisor/src/domain/verdict-assembly.test.ts`, `augment/augment-index.test.ts`, `badge-copy.test.ts` -- flip the line-52 case; one memo test that a guarded key fills at most twice and then hits the memo; the cause's words -- regression.
 
 **Acceptance Criteria:**
 - E04-REQ-05: WHEN Local Data holds no `priced` observation in `config.json`'s league, the Badge shall show *other league* for any parsed magic item, before any Settings Line cause.
@@ -86,6 +86,13 @@ deferred: []
 - INV-15: WHEN every price is in the reference league, the Badge shall show the same Verdict or cause as before this change.
 
 ## Implementation Notes
+
+- `isUsefulAugment` became `augmentOutcomeOf`, giving `'augment' | 'vendor' | 'other-league'`; one `counts` call per entry sorts it into `counting` or `otherLeague`, so an over-cap entry never reaches the guard. A guarded memo key fills twice, then hits the memo.
+- Step 4 lives in `readLinesInLeague` beside `readLines`, because a check inline in `decideTap` broke the lint complexity limit.
+- `shell/test-support/local-data-fixtures.ts` (not in the Code Map) also needed a reference-league price: its empty dataset failed 13 shell tests in `tap-handler.test.ts` and `tap-inputs.test.ts` once step 4 landed. No production shell code changed.
+- The cause-order cases are in the new `verdict-league.test.ts`, not `verdict-causes.test.ts`.
+- `copy-key.ts`, `keyboard-hook-uiohook.ts` and `tap-handler.ts` are unchanged (AD-41).
+- Verified: `pnpm exec vitest run --project advisor` 29 files, 374 tests pass; `pnpm check` exit 0.
 
 ## Plan Change Log
 
@@ -106,7 +113,7 @@ deferred: []
 ## Verification
 
 **Commands:**
-- `pnpm --filter advisor test` -- expected: all pass, including `verdict-league.test.ts`.
+- `pnpm exec vitest run --project advisor` -- expected: all pass, including `verdict-league.test.ts` (the package is `@poe/advisor` and has no `test` script, so `pnpm --filter advisor test` runs nothing).
 - `pnpm check` -- expected: exit 0.
 
 No agent browser checks: the change touches only `packages/advisor/` and `docs/`, so no page can change.

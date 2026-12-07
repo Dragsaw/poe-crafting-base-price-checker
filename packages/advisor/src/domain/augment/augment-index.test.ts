@@ -39,6 +39,15 @@ describe('the augment memo (E03-REQ-05, INV-7)', () => {
     expect(augmentIndexOf(localData, LINE).useful.size).toBe(1);
   });
 
+  it('fills at most twice for a key the league guard reaches, then answers from the memo (OQ-45)', () => {
+    const localData = localDataWith({ ...parts, dataset: [priced(entry, 2, 'Dawn of the Hunt')] });
+    for (let tap = 0; tap < 1000; tap += 1) {
+      expect(decideTap({ text: JEWEL, localData, settings: present() })).toBe('other-league');
+    }
+    expect(fills).toHaveBeenCalledTimes(2);
+    expect(augmentIndexOf(localData, LINE).useful.size).toBe(1);
+  });
+
   it('fills again for another item level of the same tier', () => {
     const localData = localDataWith(parts);
     decideTap({ text: JEWEL, localData, settings: present() });
