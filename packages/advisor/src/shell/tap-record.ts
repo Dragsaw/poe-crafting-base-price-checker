@@ -1,6 +1,12 @@
 import { z } from 'zod';
 
+import { SettingsLineSchema } from '@poe/contracts';
+
 import { NO_VERDICT_CAUSES } from '../domain/no-verdict-cause.ts';
+import type { SettingsLineState } from '../domain/settings-line-state.ts';
+
+/** `timed-out`: the read passed the tap's bound and was decided as unreadable. */
+const SETTINGS_LINE_GAPS = ['absent', 'unreadable', 'timed-out'] as const;
 
 /** AD-42's tap line. Times are absolute `performance.now()` milliseconds of the main process. */
 /** Why a tap sent no copy although its key-down passed the gate: re-checked at send time (AD-34). */
@@ -20,8 +26,10 @@ export const TapRecordSchema = z.object({
   /** Set when the send-time check withheld the copy; the outcome is then *no item text*. */
   copySkipped: z.enum(COPY_SKIPS).nullable(),
   appVersion: z.string(),
-  /** The Local Data version; `null` until AD-36 lands. */
-  localData: z.null(),
+  /** The version of the Local Data in use, `null` for none. */
+  localData: z.string().nullable(),
+  /** The Settings Line the tap read; absent on lines written before story 2.4. */
+  settings: z.union([SettingsLineSchema, z.enum(SETTINGS_LINE_GAPS)]).optional(),
 });
 
 export type TapRecord = z.infer<typeof TapRecordSchema>;
@@ -36,19 +44,23 @@ export interface TapRecordInput {
   readonly outcome: TapRecord['outcome'];
   readonly copySkipped?: CopySkip;
   readonly appVersion: string;
+  readonly localData?: string;
+  readonly settings?: SettingsLineState | { readonly kind: 'timed-out' };
 }
 
 // eslint-disable-next-line unicorn/no-null -- boundary: AD-42's line keeps a missing time as JSON `null`, which `undefined` would drop.
 const JSON_NULL = null;
 
 export function formatTapRecord(input: TapRecordInput): string {
+  const { settings, ...rest } = input;
   const record: TapRecord = {
-    ...input,
+    ...rest,
     copySent: input.copySent ?? JSON_NULL,
     clipboardChange: input.clipboardChange ?? JSON_NULL,
     badgeShown: input.badgeShown ?? JSON_NULL,
     copySkipped: input.copySkipped ?? JSON_NULL,
-    localData: JSON_NULL,
+    localData: input.localData ?? JSON_NULL,
+    ...(settings !== undefined && { settings: settings.kind === 'present' ? settings.settings : settings.kind }),
   };
   return JSON.stringify(record);
 }

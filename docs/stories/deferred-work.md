@@ -125,6 +125,17 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     same answers today. A jewel tier below 70 would make them differ, and nothing checks for one.
   retry_when: never — needs a human
 
+## Deferred from: Augment advisor story 2.4 review (2026-12-07)
+
+- source_spec: `docs/initiative-augment-advisor/tickets/epic-sell-or-vendor/tickets/story-local-data-loads-at-start-and-the-settings-line-is-read-from-the-saved-filter-plan.md`
+  summary: Decide whether the Advisor's Local Data fetch refuses a set older than the current one, or a set whose
+    artifacts come from two publishes.
+  evidence: packages/advisor/src/shell/local-data/local-data-holder.ts validates each artifact on its own and does
+    not compare the fetched dataset.generatedAt with the current version or cross-check producer stamps.
+    Unverified (medium if true). Settled by observing whether GitHub Pages ever serves artifacts from two
+    publishes in one fetch; story 4.1's hourly refresh makes it more likely to matter.
+  retry_when: never — needs a human
+
 ## Deferred from: advisor story 2.2 review (2026-12-07)
 
 - source_spec: `docs/initiative-augment-advisor/tickets/epic-sell-or-vendor/tickets/story-the-item-text-parser-reads-class-modifiers-and-stat-ids-plan.md`

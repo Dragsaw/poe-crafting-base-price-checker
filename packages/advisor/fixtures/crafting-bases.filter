@@ -1,0 +1,9 @@
+# crafting-bases-settings v1 threshold=1.5 recipe=greater ilvl=82
+Show
+	BaseType == "Sapphire"
+	Rarity Magic
+	ItemLevel >= 82
+	SetFontSize 40
+	MinimapIcon 2 Yellow Diamond
+
+Import "NeverSink's filter 2 - 3-STRICT.filter"

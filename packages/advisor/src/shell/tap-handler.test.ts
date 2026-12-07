@@ -1,67 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { createBadgePool } from './badge-pool.ts';
 import { CLIPBOARD_TIMEOUT_MS } from './clipboard-wait.ts';
 import type { ForegroundWindowPort } from './ports/foreground-window.ts';
-import type { KeyEvent } from './ports/keyboard-hook.ts';
-import { createTapHandler } from './tap-handler.ts';
-import { type TapRecord, TapRecordSchema } from './tap-record.ts';
-import { FakeBadgeDisplay } from './test-support/fake-badge-display.ts';
-import { type ClipboardWrite, FakeClipboard } from './test-support/fake-clipboard.ts';
-import { FakeClock } from './test-support/fake-clock.ts';
-import { fakeCopyKey, fakeForeground, fakeModifierState, fakeTapLogStore } from './test-support/fake-ports.ts';
+import { fakeForeground } from './test-support/fake-ports.ts';
 import { JSON_NULL } from './test-support/json-null.ts';
-
-const CTRL_DOWN: KeyEvent = { type: 'down', key: 'ctrl-left' };
-const A_DOWN: KeyEvent = { type: 'down', key: 'a' };
-const A_UP: KeyEvent = { type: 'up', key: 'a' };
-const GAME = 'PathOfExileSteam.exe';
-const ITEM_TEXT = 'Item Class: Body Armours\nRarity: Magic';
-
-interface RigOptions {
-  readonly writes?: readonly ClipboardWrite[];
-  readonly startText?: string;
-  readonly foreground?: ForegroundWindowPort;
-  /** The OS's Ctrl state at each send-time check. */
-  readonly ctrlDown?: readonly (boolean | Error)[];
-  readonly copyFailure?: Error;
-  /** Text the copy puts on the clipboard at the moment it is sent. */
-  readonly copiedText?: string;
-  readonly logFailure?: Error;
-}
-
-function rig(options: RigOptions = {}) {
-  const clock = new FakeClock();
-  const clipboard = new FakeClipboard(clock, options.writes, options.startText);
-  const { copiedText } = options;
-  const copyKey = fakeCopyKey({
-    failure: options.copyFailure,
-    onSend: copiedText === undefined ? undefined : () => clipboard.land(copiedText),
-  });
-  const display = new FakeBadgeDisplay(clock, 12);
-  const log = fakeTapLogStore(options.logFailure);
-  const handle = createTapHandler(
-    {
-      copyKey,
-      clipboard,
-      foreground: options.foreground ?? fakeForeground(GAME),
-      modifiers: fakeModifierState(...(options.ctrlDown ?? [true])),
-      clock,
-      badges: createBadgePool(display, clock),
-      log,
-    },
-    '0.0.0',
-  );
-  const feed = async (...events: readonly KeyEvent[]): Promise<void> => {
-    for (const event of events) {
-      // eslint-disable-next-line no-await-in-loop -- sequential on purpose: key events arrive in order
-      await handle(event);
-    }
-  };
-  const records = (): TapRecord[] => log.lines.map((line) => TapRecordSchema.parse(JSON.parse(line)));
-  const shows = () => display.calls.filter((call) => call.action === 'show');
-  return { clock, clipboard, copyKey, display, log, handle, feed, records, shows };
-}
+import { PUBLISHED_AT } from './test-support/local-data-fixtures.ts';
+import { A_DOWN, A_UP, CTRL_DOWN, GAME, ITEM_TEXT, rig } from './test-support/tap-rig.ts';
 
 describe('the tap edge (E02-REQ-04, INV-3)', () => {
   it('counts a held A as one tap, and the next press as the second', async () => {
@@ -163,7 +107,8 @@ describe('the tap record (E02-REQ-10, OKR-2)', () => {
       outcome: 'empty',
       copySkipped: JSON_NULL,
       appVersion: '0.0.0',
-      localData: JSON_NULL,
+      localData: PUBLISHED_AT,
+      settings: { threshold: 1.5, recipeId: 'greater', craftingItemLevel: 82 },
     });
   });
 
