@@ -134,11 +134,11 @@ function currentLocalData(ports: TapPorts): LocalData<AdvisorIndices> | undefine
 }
 
 /** A step that throws is a named No-Verdict, never a crash or a silent drop (INV-15). */
-function decideOrError(inputs: TapInputs): TapOutcome {
+function decideOrError(inputs: TapInputs): { readonly outcome: TapOutcome; readonly error?: string } {
   try {
-    return decideTap(inputs);
-  } catch {
-    return 'tap-error';
+    return { outcome: decideTap(inputs) };
+  } catch (error) {
+    return { outcome: 'tap-error', error: error instanceof Error ? error.message : String(error) };
   }
 }
 
@@ -148,10 +148,10 @@ async function finishTap(ports: TapPorts, start: TapStart, copied: Promise<CopyR
     const localData = currentLocalData(ports);
     const settings = await settingsRead;
     const decided: SettingsLineState = settings.kind === 'timed-out' ? { kind: 'unreadable' } : settings;
-    const outcome = decideOrError({ text, localData, settings: decided });
+    const { outcome, error } = decideOrError({ text, localData, settings: decided });
     const badgeShown = await ports.badges.show(badgeContentOf(outcome));
     const itemText = outcome === 'item-text-not-parsed' ? text : undefined;
-    await ports.log.append(formatTapRecord({ ...start, ...copy, outcome, badgeShown, localData: localData?.version, settings, itemText }));
+    await ports.log.append(formatTapRecord({ ...start, ...copy, outcome, badgeShown, localData: localData?.version, settings, itemText, error }));
   } catch {
     // A lost log line must not take the tap down; the Badge is already on screen.
   }

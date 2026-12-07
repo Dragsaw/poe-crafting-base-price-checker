@@ -74,6 +74,26 @@ describe('the sell rule over the hybrid body armour capture (E02-REQ-18, INV-12)
     expect(decide(unknownStat, {})).toBe('vendor');
     expect(decide(unknownStat, only(entry, [priced(entry, 2)]))).toBe('item-text-not-parsed');
   });
+
+  it('keeps a priced raw entry of the class out of the sell rule', () => {
+    const raw: TrackedEntry = {
+      kind: 'raw',
+      baseTypeId: 'Trailblazer Armour',
+      categoryId: 'armour.chest',
+      className: 'Body_Armours_str_dex',
+      itemLevelMin: 65,
+      status: 'active',
+    };
+    const narrow = hybridEntry({ suffix: { kind: 'banded', statId: 'explicit.stat_3301100256', valueMin: -50, valueMax: -48 } });
+    expect(decide(HYBRID, { tracked: [raw], dataset: [priced(raw, 9)] })).toBe('vendor');
+    expect(decide(HYBRID, { tracked: [raw, narrow], dataset: [priced(raw, 9), priced(narrow, 9)] })).toBe('vendor');
+  });
+
+  it('skips a shared-text line that no tracked entry of the class names, and still decides', () => {
+    const spirit = HYBRID.replace('+22(20-25) to maximum Life', '+22(20-25) to Spirit');
+    const armourOnly = hybridEntry({ prefix: { kind: 'banded', statId: 'explicit.stat_2451402625', valueMin: 21, valueMax: 26 } });
+    expect(decide(spirit, only(armourOnly, [priced(armourOnly, 2)]))).toBe('sell');
+  });
 });
 
 /** A crossbow entry on the prefix's average and the valueless bolt stat. */
@@ -116,6 +136,17 @@ describe("the sell rule reads the rolls as the trade site does (GM-31)", () => {
     // The line resolves to a stat; only its three values refuse it.
     expect(parsed.ok && resolveItem(parsed.item, { classes: indices.classes, stats: indices.stats, tracked: [entry] })).toMatchObject({ ok: true });
     expect(decideTap({ text: threeValues, localData, settings: present() })).toBe('item-text-not-parsed');
+  });
+
+  it('ignores a three-value line whose shared text no tracked entry names, and gives a Verdict', () => {
+    const entry = crossbow(19, 20);
+    const threeValues = CROSSBOW.replace('Grants 3 Life per Enemy Hit', 'Adds 1(1-2) to 2(2-3) to 3(3-4) Chaos Damage');
+    const text = 'Adds # to # to # Chaos Damage';
+    const stats = [
+      { id: 'explicit.stat_3a', text },
+      { id: 'explicit.stat_3b', text },
+    ];
+    expect(decide(threeValues, { ...only(entry, [priced(entry, 2)]), stats })).toBe('vendor');
   });
 });
 

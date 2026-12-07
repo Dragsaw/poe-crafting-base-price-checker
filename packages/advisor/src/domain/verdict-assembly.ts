@@ -37,13 +37,14 @@ function rolledLinesOf({ modifiers }: ResolvedItem): Step<RolledLine[]> {
   const lines: RolledLine[] = [];
   const resolved = modifiers.flatMap((modifier) => modifier.lines);
   for (const { values, statId } of resolved) {
+    if (statId === undefined) {
+      continue;
+    }
     const [first = 0, second, ...more] = values.map((rolled) => rolled.value);
     if (more.length > 0) {
       return { cause: 'item-text-not-parsed' };
     }
-    if (statId !== undefined) {
-      lines.push({ statId, values: second === undefined ? [first] : [first, second] });
-    }
+    lines.push({ statId, values: second === undefined ? [first] : [first, second] });
   }
   return { value: lines };
 }

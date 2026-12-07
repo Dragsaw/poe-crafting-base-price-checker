@@ -15,7 +15,7 @@ import { JSON_NULL } from './test-support/json-null.ts';
 import { fixedLocalData, fixedSettings, localDataAt, PRESENT_SETTINGS, PUBLISHED_AT, validBodies } from './test-support/local-data-fixtures.ts';
 import { A_DOWN, A_UP, CTRL_DOWN, ITEM_TEXT, rig } from './test-support/tap-rig.ts';
 import { hybridEntry, localDataWith, priced } from './test-support/verdict-fixtures.ts';
-import { TapRecordSchema } from './tap-record.ts';
+import { ERROR_MAX, formatTapRecord, ITEM_TEXT_MAX, TapRecordSchema } from './tap-record.ts';
 
 describe("the tap's inputs: Local Data and the Settings Line (E02-REQ-16, E02-REQ-17)", () => {
   const TEXT = { writes: [{ at: 1030, text: ITEM_TEXT }] } as const;
@@ -132,7 +132,14 @@ describe('the tap outcome and its AD-42 line (E02-REQ-19, E02-REQ-20)', () => {
     await expect(feed(CTRL_DOWN, A_DOWN)).resolves.toBeUndefined();
     expect(shows().map((call) => call.content)).toEqual([{ kind: 'no-verdict', cause: 'tap-error' }]);
     expect(records()).toHaveLength(1);
-    expect(records()[0]).toMatchObject({ outcome: 'tap-error', localData: PUBLISHED_AT });
+    expect(records()[0]).toMatchObject({ outcome: 'tap-error', localData: PUBLISHED_AT, error: 'index broken' });
+  });
+
+  it('caps the kept Item Text and error message', () => {
+    const line = formatTapRecord({ at: '2026-12-06T12:00:00.000Z', t0: 1, copySent: 2, clipboardChange: 3, badgeShown: 4, outcome: 'tap-error', appVersion: '0.0.0', itemText: 'x'.repeat(5000), error: 'y'.repeat(600) });
+    const record = TapRecordSchema.parse(JSON.parse(line));
+    expect(record.itemText).toHaveLength(ITEM_TEXT_MAX);
+    expect(record.error).toHaveLength(ERROR_MAX);
   });
 
   it('records the outcome, app version and Local Data of each tap, and the Item Text only when it did not parse', async () => {
@@ -152,11 +159,11 @@ describe('the tap outcome and its AD-42 line (E02-REQ-19, E02-REQ-20)', () => {
       { kind: 'no-verdict', cause: 'not-magic' },
       { kind: 'no-verdict', cause: 'no-item-text' },
     ]);
-    expect(records().map(({ outcome, appVersion, localData, itemText }) => ({ outcome, appVersion, localData, itemText }))).toEqual([
-      { outcome: 'sell', appVersion: '0.0.0', localData: PUBLISHED_AT, itemText: undefined },
-      { outcome: 'item-text-not-parsed', appVersion: '0.0.0', localData: PUBLISHED_AT, itemText: 'what the player copied before' },
-      { outcome: 'not-magic', appVersion: '0.0.0', localData: PUBLISHED_AT, itemText: undefined },
-      { outcome: 'no-item-text', appVersion: '0.0.0', localData: PUBLISHED_AT, itemText: undefined },
+    expect(records().map(({ outcome, appVersion, localData, itemText, error }) => ({ outcome, appVersion, localData, itemText, error }))).toEqual([
+      { outcome: 'sell', appVersion: '0.0.0', localData: PUBLISHED_AT, itemText: undefined, error: undefined },
+      { outcome: 'item-text-not-parsed', appVersion: '0.0.0', localData: PUBLISHED_AT, itemText: 'what the player copied before', error: undefined },
+      { outcome: 'not-magic', appVersion: '0.0.0', localData: PUBLISHED_AT, itemText: undefined, error: undefined },
+      { outcome: 'no-item-text', appVersion: '0.0.0', localData: PUBLISHED_AT, itemText: undefined, error: undefined },
     ]);
   });
 

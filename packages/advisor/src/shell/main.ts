@@ -1,6 +1,6 @@
 import nodePath from 'node:path';
 
-import { app } from 'electron';
+import { app, type Tray } from 'electron';
 
 import packageJson from '../../package.json' with { type: 'json' };
 import { buildAdvisorIndices } from '../domain/sell-index.ts';
@@ -40,6 +40,18 @@ function describeLocalData(report: LocalDataStartReport): string {
   return `advisor: Local Data at start ${persisted}; ${after}\n`;
 }
 
+/** The tray is a convenience: without one the hook and the Badges still run. */
+function startTray(logFolder: string, localDataVersion: () => string | undefined): Tray | undefined {
+  try {
+    return createTray(nodePath.join(import.meta.dirname, 'tray.png'), logFolder, localDataVersion);
+  } catch (error) {
+    if (!app.isPackaged) {
+      process.stderr.write(`advisor: no tray: ${error instanceof Error ? error.message : String(error)}\n`);
+    }
+    return undefined;
+  }
+}
+
 function start(filterPath: string): void {
   const clock = createPerformanceClock();
   const userData = app.getPath('userData');
@@ -72,22 +84,21 @@ function start(filterPath: string): void {
     },
     packageJson.version,
   );
-  const tray = createTray(nodePath.join(import.meta.dirname, 'tray.png'), userData);
   const hook = createKeyboardHookUiohook();
   hook.start((event) => {
     void handleKey(event);
   });
+  const tray = startTray(userData, () => localData.current()?.version);
   // The listener also keeps the tray referenced for the app's lifetime.
   app.on('will-quit', () => {
     hook.stop();
-    tray.tray.destroy();
+    tray?.destroy();
   });
   if (!app.isPackaged) {
     process.stdout.write(`advisor: hook started, ${BADGE_POOL_SIZE} Badge windows, tap log in ${userData}, filter ${filterPath}\n`);
   }
   // Not awaited: a tap before the fetch ends reads the persisted set, or none (INV-6).
   void localData.start().then((report) => {
-    tray.update(localData.current()?.version);
     if (!app.isPackaged) {
       process.stdout.write(describeLocalData(report));
     }

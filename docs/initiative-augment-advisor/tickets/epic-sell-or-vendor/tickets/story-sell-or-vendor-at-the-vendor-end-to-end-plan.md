@@ -3,14 +3,14 @@ title: 'Sell or vendor at the vendor, end to end'
 type: feature
 ticket: '5'
 created: '2026-12-07'
-status: in-progress
+status: built
 baseline_revision: '2f078f9d710ea02d404d1f289928e414c25f8fb2'
 route: full
 route_source: auto
 risk: high
-review: ''
-review_source: ''
-lenses_ran: []
+review: thorough
+review_source: auto
+lenses_ran: [blind-hunter, edge-case-hunter, verification-gap, intent-alignment, deferred-ledger-audit, must-discharge-audit, ocr-delegate]
 review_loop_iteration: 0
 followup_review_recommended: false
 context:
@@ -118,6 +118,62 @@ deferred: []
 
 ## Review Triage Log
 
+### 2026-12-07 — Review pass
+- verdicts: 45 findings — high 0, medium 14, low 17, false 14, maybe-false 0
+- findings:
+  - Blind Hunter
+    - `[medium]` `[patch]` a 3+-value line with `statId` undefined refuses the item — untracked lines are skipped before the arity check; test added.
+    - `[low]` `[reject]` the sell index is built on the first tap after a swap or threshold change, not at swap — measured 2.6 ms on the real set against INV-7's 0.2 s; per-class entries and filters are built at swap, only the `counts` pass is memoised per threshold.
+    - `[medium]` `[patch]` any clipboard text can go into the log unbounded — `itemText` capped at 4,096 characters; the log stays in `userData` and is never sent (AD-42).
+    - `[medium]` `[patch]` a `tap-error` line cannot be diagnosed — a bounded `error` message is recorded on `tap-error` lines only.
+    - `[medium]` `[patch]` the tray shows the wrong Local Data version and never updates after a swap — the tray reads the current version when opened.
+    - `[low]` `[reject]` with no Weights File every untracked class gives *not parsed* — a degraded mode only when weights.json is absent or invalid, on the safe side of INV-15; the published set carries it.
+    - `[false]` `[reject]` the plan Matrix contradicts the code on 0-value lines — a plan-text flaw with no code defect; recorded in the Plan Change Log. The AD-38/AD-40 conflict now has a ledger entry.
+    - `[low]` `[reject]` the package script has no checks on its native list or exe count — owner-run; a missing native fails loudly when the exe starts, which the owner gate exercises.
+    - `[low]` `[reject]` no automated guard that CI never runs `advisor:package` — no workflow names it; a guard is new tooling with no defect behind it.
+    - `[low]` `[reject]` every build logs `appVersion` 0.0.0 — one user, one machine (AD-43); the owner bumps `packages/advisor/package.json` for a new build. Named in the PR.
+    - `[low]` `[reject]` domain tests import fixtures from `shell/test-support`, and some fixtures repeat — test files are exempt from the layer rules; no harm named beyond tidiness.
+    - `[low]` `[reject]` the OKR-3 base keeps setup causes and `one-modifier` — AD-42's base is taps on magic items with one or two modifiers, which those taps are; the report prints every outcome's count beside the share.
+    - `[false]` `[reject]` two modifiers granting one stat are untested — GM-33 sums a stat id across modifiers and core's `areStatFiltersSatisfied` tests pin the sum (story 2.3).
+    - `[low]` `[reject]` the trust-mark test is a regex and vendor vs No-Verdict looks are close — the content type has no mark field (INV-14 by structure); the looks differ in border style and colour, provisional until a UX pass (OQ-35).
+  - Edge Case Hunter
+    - `[medium]` `[patch]` 3+-value untracked line — same entry as the Blind Hunter row above.
+    - `[medium]` `[patch]` `tray.update` after quit hits a destroyed tray — the `.then` update is removed with the tray patch.
+    - `[medium]` `[patch]` tray says none while taps use the persisted set — same entry as the Blind Hunter tray row.
+    - `[low]` `[reject]` a missing tray.png gives an invisible tray with no error — the package listing shows `tray.png` beside `main.cjs`; Quit also comes from ending the process.
+    - `[low]` `[reject]` `shell.openPath` failure is silent — `userData` always exists while the app runs (the log and Local Data live there).
+    - `[medium]` `[patch]` unbounded `itemText` — same entry as above.
+    - `[low]` `[reject]` an all-pruned class with an unknown stat gives *not parsed* — stat-unknown is the real misread signal R-17 wants; rare.
+    - `[low]` `[reject]` package rerun with a locked exe gives a raw stack — owner-run tool, message is still clear enough.
+    - `[false]` `[reject]` a throw from `localData.current()` logs as no data — that guard is story 2.4's; the Matrix row's "Local Data index" throw (the `indices` read inside the assembly) gives `tap-error`, tested.
+    - `[false]` `[reject]` Matrix says 0-value lines are refused — plan-text flaw, recorded in the Plan Change Log.
+  - Verification Gap
+    - `[medium]` `[patch]` no test keeps a priced raw entry out of the sell rule — test added.
+    - `[medium]` `[patch]` no assembly test reaches a `statId: undefined` line — Spirit test added.
+    - `[medium]` `[patch]` only 4 of 12 parser reasons pinned — `parse-cause.test.ts` asserts both maps in full.
+    - `[medium]` `[patch]` OKR-3 base membership of `tap-error` and the context causes not pinned — latency test extended.
+    - `[low]` `[reject]` the renderer's `data-verdict` clear has no test — the advisor project has no DOM environment; the branch is three lines and a regression is unlikely.
+    - `[low]` `[patch]` (other) tray not updated on later swaps — same entry as the tray patch.
+  - Intent Alignment (descriptive)
+    - `[false]` `[reject]` the owner live sort is untested by code — owner step by the story's Verification; ledgered and in the PR.
+    - `[false]` `[reject]` class-unmatched is a No-Verdict, not vendor — Design Notes decision, INV-15.
+    - `[false]` `[reject]` index rebuild is lazy — see the Blind Hunter row.
+    - `[false]` `[reject]` resolve failures sit after cause 3 — they need Local Data; Design Notes.
+    - `[false]` `[reject]` the error itself is not logged — patched with the bounded `error` field.
+    - `[false]` `[reject]` AUGMENT and the stale mark are not in the copy module — their stories add them; Never list.
+    - `[false]` `[reject]` the script may reuse a local Electron — it fetches when absent; the owner's one script.
+    - `[false]` `[reject]` `copyOnce` changed shape — the AD-41-reviewed carry of the text; called out in the PR.
+    - `[false]` `[reject]` some outcomes are checked only at `decideTap`, not as records — the record path is one formatter for every outcome, tested over several.
+  - Deferred Ledger Auditor
+    - `[low]` `[patch]` AD-38 vs AD-40 conflict has no ledger entry — entry added.
+    - `[low]` `[patch]` the owner live gate has no ledger entry — entry added.
+    - `[low]` `[patch]` OQ-37 has no ledger entry — entry added.
+  - Must-Discharge Auditor: no findings.
+  - OCR Delegate
+    - `[medium]` `[patch]` tray created before the hook and unguarded — hook starts first; tray creation guarded.
+    - `[medium]` `[patch]` `tap-error` drops the error — same entry as above.
+    - `[false]` `[reject]` a valueless line read as `[0]` can meet a banded filter — the tracked schema refuses a banded or summed valueless operand, so only `{}` filters reach it.
+
 ## Design Notes
 
 - **Order.** parse (cause 1 if no text; cause 2 from the parse) → cause 3 → class (`class-unmatched`/`class-ambiguous` = cause 2) → no crafted tracked entry of the class: hold `vendor` → else resolve stats (failure = cause 2) → cause 5 (incl. recipe id) → one modifier → rule. A held `vendor` still yields to causes 5 and 6, since a Verdict is AD-40's step 7.
@@ -133,3 +189,14 @@ deferred: []
 - `pnpm vitest run --project advisor` -- expected: all pass.
 - `pnpm check` -- expected: exit 0.
 - `pnpm advisor:package` -- expected: one `.exe` under `packages/advisor/release/`; started once here, tray shown, dev-free start, then quit.
+
+## Auto Run Result
+
+Status: built
+
+- **Summary:** the Verdict assembly (`decideTap`) gives sell, vendor or a No-Verdict in AD-40's order over a sell index built at swap and memoised per threshold through core's `counts` (no cap) and `areStatFiltersSatisfied`. The tap handler carries the copied text into it, a throw becomes `tap-error` with a Badge and a log line, and the record keeps the outcome, a bounded Item Text for *not parsed* only, and a bounded error for `tap-error`. The copy module holds SELL, VENDOR, one phrase per cause and the tray words. A provisional tray offers the Local Data version, the log folder and Quit. `pnpm advisor:package` builds a portable unsigned x64 exe with electron-builder 26.18.1.
+- **Files:** `packages/advisor/src/domain/` (`verdict-assembly.ts`, `sell-index.ts`, `parse-cause.ts`, `verdict.ts`, `no-verdict-cause.ts`, `badge-copy.ts`, `badge-content.ts`, `item-resolve.ts`/`item-text.ts` exports; `context-cause.ts` removed); `src/badge/` looks; `src/shell/tap-handler.ts` (AD-41 review), `tap-record.ts`, `tray/tray.ts`, `main.ts`; `scripts/latency.ts`, `scripts/package.ts`; `assets/tray.png`; tests and fixtures; `package.json`, `pnpm-workspace.yaml` (`electron-winstaller: false`), `.gitignore`, `.dependency-cruiser.mjs`; the spine (packager in Stack and AD-43); `docs/stories/deferred-work.md` (three entries).
+- **Review:** 45 findings. Patched 14 medium and 4 low entries, which covered 8 code fixes and 3 ledger entries. 0 deferred to the frontmatter. Every rejection and its reason is in the triage log (14 false, 13 low rejected).
+- **Follow-up review recommended:** false. The pass patched no high entry. The medium patches are local and each has a test or a direct read: the untracked-line skip, the bounded log fields, the tray reading the current version, and the guarded tray start. The tray has no automated test, and it is checked when the owner runs the exe.
+- **Verification:** `pnpm vitest run --project advisor` and `pnpm check` (8/8) pass after the patches. `pnpm advisor:package` produced `release/augment-advisor-0.0.0-portable-x64.exe` after the patches. Before the patches, the implementer started that exe once: it stayed up, refreshed `%APPDATA%/poe-advisor/local-data.json` and registered a tray icon. After the patches, the permission classifier denied the start, so the patched tray was not seen running.
+- **Residual risks:** a pair whose only satisfied entry is priced in the last league gives vendor until story 4.2. The owner's live sort and the p95 and OKR-3 reading are open (ledger). The exe keeps the default Electron icon, and `appVersion` stays 0.0.0 until the owner bumps it. The AD-38 and AD-40 wording conflict on *unidentified* is ledgered for the architect.
