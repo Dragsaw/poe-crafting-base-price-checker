@@ -15,7 +15,7 @@ const SAMPLES = 5;
 const LINE = { threshold: 1.5, recipeId: 'greater', craftingItemLevel: 82 } as const;
 // Each sample validates and indexes the whole set outside the timed region: about 1 s apiece.
 const SETUP_TIMEOUT_MS = 60_000;
-// `deploy.yml` sets `off`: runner noise must not block a tick's price deploy (AD-24).
+// `off` in CI's `pnpm check`; `test.yml` times this case alone in `pnpm test:budget` (AGENT-WORKFLOW.md).
 const isTimed = process.env['RANK_BUDGET_TIMING'] !== 'off';
 
 /** One committed `data/` file, unparsed (pnpm test:data). */

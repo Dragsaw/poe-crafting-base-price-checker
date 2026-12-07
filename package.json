@@ -19,6 +19,7 @@
     "check:fast": "node tools/check/check.ts --fast",
     "test": "vitest run --project=!data",
     "test:data": "vitest run --project data",
+    "test:budget": "vitest run --project data --no-file-parallelism --reporter=verbose budget.data",
     "dev": "vite --config packages/web/vite.config.ts",
     "dev:stop": "node tools/dev-stop/development-stop.ts",
     "deferred:issues": "node tools/deferred-issues/deferred-issues.ts",

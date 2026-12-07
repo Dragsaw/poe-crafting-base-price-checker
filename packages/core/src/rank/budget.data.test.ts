@@ -23,7 +23,7 @@ import { NOW, priced, published, THRESHOLD } from './test-support.ts';
 // roughly triples the samples. This gate catches gross regressions only; 100 ms is verified by hand.
 const BUDGET_MS = 250;
 const SAMPLES = 5;
-// `deploy.yml` sets `off`: runner noise must not block a tick's price deploy (AD-24).
+// `off` in CI's `pnpm check`; `test.yml` times these cases alone in `pnpm test:budget` (AGENT-WORKFLOW.md).
 // `core` has no Node types, and Vitest's `import.meta.env` carries no unprefixed variable.
 type WithProcess = { readonly process?: { readonly env: Readonly<Record<string, string | undefined>> } };
 const isTimed = (globalThis as WithProcess).process?.env['RANK_BUDGET_TIMING'] !== 'off';
