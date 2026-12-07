@@ -1,13 +1,12 @@
 {
-  "runStartedAt": "2026-12-07T19:00:04.085Z",
-  "runFinishedAt": "2026-12-07T19:00:13.142Z",
+  "runStartedAt": "2026-12-07T22:13:17.219Z",
   "figures": {
     "requestsBySource": {
-      "tracked-list": 380,
+      "tracked-list": 307,
       "league-validation": 1,
       "session-probe": 0
     },
-    "notReachedCount": 639,
+    "notReachedCount": 489,
     "coverage": 1,
     "rankableClassCount": 40,
     "trackedListEditedAt": {
@@ -29,6 +28,13 @@
       "league": "Forbidden Rites",
       "action": "floored",
       "fileRate": 0.0000226
+    },
+    {
+      "kind": "run-failure",
+      "reason": "trade-request-rejected",
+      "entryKey": "[\"crafted\",\"weapon.wand\",\"Wands\",60,[\"explicit.stat_3278136794\",25,27],[\"explicit.stat_591105508\",4,4]]",
+      "status": 405,
+      "message": "[\"crafted\",\"weapon.wand\",\"Wands\",60,[\"explicit.stat_3278136794\",25,27],[\"explicit.stat_591105508\",4,4]]: the trade search answered 405; the chunk is aborted"
     }
   ],
   "schemaVersion": "1.4.0"
