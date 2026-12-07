@@ -18,12 +18,12 @@ export interface AugmentIndex {
   /** Keyed by `classKey`: the crafted Combinations that `counts` excludes only for another league's price (AD-40). */
   readonly otherLeague: ReadonlyMap<string, readonly CombinationInput[]>;
   /** The outcome memo, keyed by class, item level, slot and tier index. */
-  readonly useful: ReadonlyMap<string, AugmentOutcome>;
+  readonly outcomes: ReadonlyMap<string, AugmentOutcome>;
 }
 
 interface HeldIndex extends AugmentIndex {
   readonly settings: AugmentSettings;
-  readonly useful: Map<string, AugmentOutcome>;
+  readonly outcomes: Map<string, AugmentOutcome>;
 }
 
 const memo = new WeakMap<LocalData<AdvisorIndices>, HeldIndex>();
@@ -57,7 +57,7 @@ function heldIndexOf(localData: LocalData<AdvisorIndices>, settings: AugmentSett
     counting.set(key, ofClass.counting);
     otherLeague.set(key, ofClass.otherLeague);
   }
-  const made: HeldIndex = { settings: { ...settings }, recipe, counting, otherLeague, useful: new Map() };
+  const made: HeldIndex = { settings: { ...settings }, recipe, counting, otherLeague, outcomes: new Map() };
   memo.set(localData, made);
   return made;
 }
@@ -78,12 +78,15 @@ export interface AugmentQuery {
   readonly itemLevel: number;
 }
 
-/** INV-11 and OQ-45: the Matched Tier's outcome, from the memo or by at most two fills. */
+/**
+ * INV-11 and OQ-45: the Matched Tier's outcome, from the memo or by at most two fills. A fill over
+ * `otherLeague` alone stands for the union because `isUsefulTransmute` is an any-of over Combinations.
+ */
 export function augmentOutcomeOf(localData: LocalData<AdvisorIndices>, settings: AugmentSettings, query: AugmentQuery): AugmentOutcome {
   const index = heldIndexOf(localData, settings);
   const key = classKey(query.itemClass);
   const memoKey = JSON.stringify([key, query.itemLevel, query.slot, query.index]);
-  const known = index.useful.get(memoKey);
+  const known = index.outcomes.get(memoKey);
   if (known !== undefined) {
     return known;
   }
@@ -97,6 +100,6 @@ export function augmentOutcomeOf(localData: LocalData<AdvisorIndices>, settings:
   } else if (otherLeague.length > 0 && isUsefulOver(otherLeague)) {
     outcome = 'other-league';
   }
-  index.useful.set(memoKey, outcome);
+  index.outcomes.set(memoKey, outcome);
   return outcome;
 }

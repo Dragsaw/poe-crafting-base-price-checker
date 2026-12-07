@@ -3,14 +3,14 @@ title: 'A league change gives the other-league No-Verdict, never vendor'
 type: feature
 ticket: 2
 created: '2026-12-07'
-status: in-progress
+status: built
 baseline_revision: '525a5638ac5d42c6c0ab12f926959178d665c9bd'
 route: full
 route_source: auto
 risk: medium
-review: ''
-review_source: ''
-lenses_ran: []
+review: thorough
+review_source: auto
+lenses_ran: [blind-hunter, edge-case-hunter, verification-gap, intent-alignment, deferred-ledger-audit, must-discharge-audit, ocr-delegate]
 review_loop_iteration: 0
 followup_review_recommended: false
 context:
@@ -98,6 +98,34 @@ deferred: []
 
 ## Review Triage Log
 
+### 2026-12-07 — Review pass
+- verdicts: 23 findings — high 0, medium 2, low 12, false 9, maybe-false 0
+- findings:
+  - `[medium]` `[patch]` verification-gap: no test isolates the reference league from `config.json` (fixtures set `dataset.league` = `config.league`) — added a config-league override and two cases.
+  - `[medium]` `[patch]` verification-gap: the augment guard's not-a-block rule is untested (no-price and unresolvable jewel entries) — added an it.each giving vendor.
+  - `[false]` `[reject]` verification-gap other: a last-league price under the threshold gives *other league* — intended: `counts` gives `other-league` before the threshold, and a last-league price says nothing about this league (GM-38, AD-40); the plan's Never forbids a threshold re-check. A test now pins it.
+  - `[low]` `[patch]` blind 1: the sub-threshold last-league case is not pinned — the same tests as above, for sell and augment.
+  - `[low]` `[reject]` blind 2: `hasReferenceLeaguePrice` repeats AD-19's league comparison instead of `resolvedPrice` — `resolvedPrice` is not exported from `core`, and this story may not change `core`; the comparison is one line, against `config.league` as AD-40 states.
+  - `[low]` `[reject]` blind 3: no shell-level test of the new cause — the tap record's enum spreads `NO_VERDICT_CAUSES` and the copy test covers the words; a shell round trip adds a test for no changed shell code.
+  - `[low]` `[patch]` blind 4: the ticket's verify asks for a current-league vendor control — added: the same entry under the threshold in the reference league gives vendor.
+  - `[low]` `[patch]` blind 5: only cause 2 is shown before step 4 — added causes 1, 2 (not magic, unidentified) and 3 over last-league data.
+  - `[low]` `[reject]` blind 6: the two fixture anchors differ and rest on "a key no test tracks" — no index reads an untracked dataset key (`craftedOf` walks tracked entries); a shared builder fixes no observed harm.
+  - `[low]` `[patch]` blind 7: the memo test title says "at most twice" but asserts exactly 2 — renamed.
+  - `[low]` `[reject]` blind 8: a last-league price on an untracked class after step 4 passes is unpinned — the existing untracked-class vendor test runs with the anchor in place; a new case guards no changed branch.
+  - `[low]` `[patch]` blind 9: the memo field `useful` holds an outcome, and the split fill's precondition is unstated — renamed to `outcomes`, and one line states the any-of precondition.
+  - `[low]` `[patch]` ocr 1: the over-cap test title names only its last assertion — split or renamed.
+  - `[low]` `[patch]` ocr 2: the sell support-wins test title hides its control — split or renamed.
+  - `[low]` `[patch]` ocr 3: the augment support-wins test title hides its control — split or renamed.
+  - `[false]` `[reject]` intent 2: shell fixtures gained an anchor without shell tests of the cause — the anchor keeps the shell tests on their pre-story Verdicts, which is the "must not change" rule; step 4 is tested at the assembly.
+  - `[false]` `[reject]` intent 3: step 4 runs after the stat resolve — the stat resolve's failures are cause 2 (*Item Text not parsed*), which AD-40 orders first.
+  - `[false]` `[reject]` intent 4: the augment guard fills over the other-league entries alone, not the union — `isUsefulTransmute` is `counting.some(...)`, so the union is useful iff either part is, and the counting part was already false.
+  - `[false]` `[reject]` intent 5: "only another league" is left to `core` — that is the plan's design: story 2.3's predicate owns the reason order, and the pruned, band and over-cap cases test it from outside.
+  - `[false]` `[reject]` intent 6: config-only league untested — duplicate of the first row, patched there.
+  - `[false]` `[reject]` intent 7: fixtures are built in code, not on disk — `localDataWith` validates through AD-36's schemas as on-disk files would; the story's "fixture" names no format.
+  - `[false]` `[reject]` intent 8: two fills per memo key changes INV-7's contract — the plan's Always allows at most one more fill per key, and the memo still fills one key per tap.
+  - `[false]` `[reject]` intent 9: an untracked class gives *other league* at league start — the story asks *other league* "for any parsed magic item", and step 4 precedes step 7's vendor.
+  - edge-case-hunter, deferred-ledger-audit, must-discharge-audit: no findings.
+
 ## Design Notes
 
 - **Step 4 reads AD-40 literally.** No `priced` observation in the reference league gives *other league*, also for an empty dataset or one of only `not-yet-synced` states. The narrower reading ("and some price is from another league") would give vendor for every item of a league-start set whose sync stored `league-mismatch` states, which is what AD-40 *Prevents* names.
@@ -117,3 +145,20 @@ deferred: []
 - `pnpm check` -- expected: exit 0.
 
 No agent browser checks: the change touches only `packages/advisor/` and `docs/`, so no page can change.
+
+## Auto Run Result
+
+Status: built
+
+- **Change:** AD-40's step 4 gives the new No-Verdict cause *other league* when Local Data holds no `priced` observation in `config.json`'s league (read literally, an empty dataset included). The sell and augment rules give *other league* instead of vendor when only an entry that `counts` excludes for another league's price would support the item (OQ-45). `no-price`, `unresolvable`, pruned, over-cap and out-of-band entries still give vendor.
+- **Files:**
+  - `packages/advisor/src/domain/no-verdict-cause.ts`, `badge-copy.ts` -- the cause and its provisional words.
+  - `packages/advisor/src/domain/sell-index.ts` -- `hasReferenceLeaguePrice`, built per swap.
+  - `packages/advisor/src/domain/augment/augment-index.ts` -- the `otherLeague` lists and `augmentOutcomeOf`; the memo field is now `outcomes`.
+  - `packages/advisor/src/domain/verdict-assembly.ts` -- step 4 (`readLinesInLeague`) and the sell guard.
+  - `packages/advisor/src/shell/test-support/verdict-fixtures.ts`, `local-data-fixtures.ts` -- a reference-league anchor price and a `configLeague` override.
+  - `packages/advisor/src/domain/verdict-league.test.ts` (new) and existing tests -- the matrix and regressions.
+- **Review:** 23 findings; 13 patched (2 medium, 11 low), 0 deferred; rejected: blind 2 (needs a `core` export the story forbids), blind 3, 6, 8 (low, no observed harm), and 9 `false` rows with refutations in the triage log.
+- **Follow-up review recommended:** false (no high patched; the two medium patches were test-only additions, which leave no unverified risk).
+- **Verification:** `pnpm exec vitest run --project advisor` passes; `pnpm check` 8 of 8 stages pass after the review patches.
+- **Residual risks:** the cause words are provisional (OQ-35). The game's own league is not detected (A-6). `copy-key.ts`, `keyboard-hook-uiohook.ts` and `tap-handler.ts` are unchanged.
