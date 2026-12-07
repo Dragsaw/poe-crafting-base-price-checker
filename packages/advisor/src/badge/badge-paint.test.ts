@@ -18,7 +18,7 @@ describe('painting the stale mark (E04-REQ-04, INV-17)', () => {
     expect(element.querySelector('.badge-mark')?.textContent).toBe(staleMarkWords(stale));
     expect(element.hidden).toBe(false);
 
-    const fresh = badgeContentOf('one-modifier', false);
+    const fresh = badgeContentOf('several-tiers', false);
     paintBadge(element, fresh);
     expect(element.dataset.stale).toBeUndefined();
     expect(element.dataset.verdict).toBeUndefined();

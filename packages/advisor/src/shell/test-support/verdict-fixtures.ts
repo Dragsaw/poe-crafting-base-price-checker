@@ -22,6 +22,13 @@ export const HYBRID = fixture('magic-body-armour-hybrid.txt');
 export const CROSSBOW = fixture('magic-crossbow.txt');
 export const BODY_ARMOUR = fixture('magic-body-armour.txt');
 export const JEWEL = fixture('magic-jewel.txt');
+/** The jewel capture with a prefix instead: `AreaOfEffect` T1 of the Sapphire prefix pool, whose tier needs item level 75. */
+export const PREFIX_JEWEL = JEWEL.replace('Sapphire of Success', 'Wide Sapphire').replace(
+  '{ Suffix Modifier "of Success" (Tier: 1) — Life }\nRecover 1(1-2)% of maximum Life on Kill',
+  '{ Prefix Modifier "Wide" (Tier: 1) — Area }\n5(4-6)% increased Area of Effect',
+);
+/** The catalogue entry `PREFIX_JEWEL` needs beside `stats.extract.json`. */
+export const AREA_OF_EFFECT = { id: 'explicit.stat_280731498', text: '#% increased Area of Effect' };
 
 type Crafted = Extract<TrackedEntry, { readonly kind: 'crafted' }>;
 
@@ -40,6 +47,20 @@ export function hybridEntry(overrides: Partial<Crafted> = {}): Crafted {
       ],
     },
     suffix: { kind: 'banded', statId: 'explicit.stat_3301100256', valueMin: -50, valueMax: -46 },
+    status: 'active',
+    ...overrides,
+  };
+}
+
+/** A Sapphire entry whose suffix is the jewel capture's Matched Tier, `MaximumLifeOnKillPercent` T1; it passes the cross-file checks. */
+export function jewelEntry(overrides: Partial<Crafted> = {}): Crafted {
+  return {
+    kind: 'crafted',
+    categoryId: 'jewel',
+    className: 'Sapphire',
+    itemLevelMin: 75,
+    prefix: { kind: 'banded', statId: 'explicit.stat_280731498', valueMin: 4, valueMax: 6 },
+    suffix: { kind: 'banded', statId: 'explicit.stat_2023107756', valueMin: 1, valueMax: 2 },
     status: 'active',
     ...overrides,
   };
@@ -74,6 +95,8 @@ export interface LocalDataParts {
   /** Replaces the Weights File's `bases`. */
   readonly bases?: Record<string, unknown>;
   readonly withoutWeights?: boolean;
+  /** Replaces `recipes.json`'s recipes. */
+  readonly recipes?: readonly unknown[];
   readonly version?: string;
 }
 
@@ -87,6 +110,10 @@ function catalogueWith(extra: LocalDataParts['stats'] = []): StatCatalogue {
   };
 }
 
+function recipesWith(file: unknown, recipes: LocalDataParts['recipes']): unknown {
+  return recipes === undefined ? file : { ...(file as object), recipes };
+}
+
 /** Validated through AD-36's schemas, then indexed as a swap would. */
 export function localDataWith(parts: LocalDataParts = {}): LocalData<AdvisorIndices> {
   const base = json('local-data.extract.json');
@@ -97,7 +124,7 @@ export function localDataWith(parts: LocalDataParts = {}): LocalData<AdvisorIndi
     tracked: { schemaVersion: '3.0.0', entries: parts.tracked ?? [] },
     config: base.config,
     catalogueStats: { schemaVersion: '1.0.0', ...catalogueWith(parts.stats) },
-    recipes: base.recipes,
+    recipes: recipesWith(base.recipes, parts.recipes),
     ...(parts.withoutWeights !== true && { weights: { ...weights, bases: parts.bases ?? weights.bases } }),
   });
   if (!validation.ok) {
@@ -108,6 +135,21 @@ export function localDataWith(parts: LocalDataParts = {}): LocalData<AdvisorIndi
     throw new Error('fixture refused: weights.json');
   }
   return localDataOf(validation.set, buildAdvisorIndices, '2026-12-06T22:00:00.000Z');
+}
+
+interface RawPools {
+  readonly suffix: { readonly entries: readonly { readonly modGroup: string; readonly sourceModifierId: string }[] };
+}
+
+/** The extract's Sapphire pools with a second `MaximumLifeOnKillPercent` T1, so the jewel capture matches *several tiers*. */
+export function sapphireWithTwinTier(): unknown {
+  const sapphire = (json('weights.extract.json').bases as Record<string, Record<string, RawPools>>)['jewel']?.['Sapphire'];
+  const matched = sapphire?.suffix.entries.find((tier) => tier.modGroup === 'MaximumLifeOnKillPercent');
+  if (sapphire === undefined || matched === undefined) {
+    throw new Error("the extract lost the jewel capture's tier");
+  }
+  const twin = { ...matched, sourceModifierId: `${matched.sourceModifierId}/twin` };
+  return { ...sapphire, suffix: { ...sapphire.suffix, entries: [...sapphire.suffix.entries, twin] } };
 }
 
 export const EMPTY_POOLS = { prefix: { poolCoverage: 'complete', entries: [] }, suffix: { poolCoverage: 'complete', entries: [] } };

@@ -6,10 +6,12 @@ import {
   HYBRID,
   hybridEntry,
   JEWEL,
+  jewelEntry,
   localDataWith,
   type LocalDataParts,
   present,
   priced,
+  sapphireWithTwinTier,
 } from '../shell/test-support/verdict-fixtures.ts';
 import { resolveItem } from './item-resolve.ts';
 import { parseItemText } from './item-text.ts';
@@ -61,7 +63,7 @@ describe("AD-40's cause 1 and cause 2 (E02-REQ-19)", () => {
   });
 });
 
-describe("AD-40's causes 3, 5 and 6 (E02-REQ-19)", () => {
+describe("AD-40's causes 3 and 5, and the vendor of an untracked class (E02-REQ-19)", () => {
   const entry = hybridEntry();
   const localData = localDataWith({ tracked: [entry], dataset: [priced(entry, 2)] });
 
@@ -74,14 +76,16 @@ describe("AD-40's causes 3, 5 and 6 (E02-REQ-19)", () => {
     expect(decideTap({ text: HYBRID, localData: data, settings })).toBe(cause);
   });
 
-  it('names *one modifier* for a parsed, resolved magic item with one modifier', () => {
-    expect(decideTap({ text: BODY_ARMOUR, localData, settings: present() })).toBe('one-modifier');
+  it('gives vendor for one modifier of a class with no crafted tracked entry, before the step-6 causes (INV-15)', () => {
+    expect(decideTap({ text: BODY_ARMOUR, localData, settings: present() })).toBe('vendor');
+    expect(decideTap({ text: BODY_ARMOUR, localData: localDataWith({ bases: {}, tracked: [entry] }), settings: present() })).toBe('item-text-not-parsed');
   });
 
-  it('lets a held vendor yield to causes 5 and 6, as a Verdict is step 7', () => {
+  it('lets a held vendor yield to cause 5, as a Verdict is step 7', () => {
     const untracked = localDataWith();
     expect(decideTap({ text: HYBRID, localData: untracked, settings: ABSENT })).toBe('no-settings-line');
-    expect(decideTap({ text: BODY_ARMOUR, localData: untracked, settings: present() })).toBe('one-modifier');
+    expect(decideTap({ text: BODY_ARMOUR, localData: untracked, settings: ABSENT })).toBe('no-settings-line');
+    expect(decideTap({ text: BODY_ARMOUR, localData: untracked, settings: present() })).toBe('vendor');
   });
 
   it('decides the sell rule without a Weights File', () => {
@@ -90,11 +94,59 @@ describe("AD-40's causes 3, 5 and 6 (E02-REQ-19)", () => {
   });
 });
 
+describe("AD-40's step 6 for one modifier of a tracked class (E03-REQ-03, INV-15)", () => {
+  const entry = jewelEntry();
+  const parts: LocalDataParts = { tracked: [entry], dataset: [priced(entry, 2)] };
+  const sapphire = localDataWith().set.weights?.bases['jewel']?.['Sapphire'];
+  const withSapphire = (pools: unknown): LocalDataParts => ({ ...parts, bases: { jewel: { Sapphire: pools } } });
+
+  it('decides the rankable fixture class, so no cause below comes from the fixture', () => {
+    const localData = localDataWith(parts);
+    expect(localData.indices.unrankable.size).toBe(0);
+    expect(decideTap({ text: JEWEL, localData, settings: present() })).toBe('augment');
+  });
+
+  it('names *no Weights File* when weights.json is absent', () => {
+    expect(decideTap({ text: JEWEL, localData: localDataWith({ ...parts, withoutWeights: true }), settings: present() })).toBe('no-weights-file');
+  });
+
+  it.each([
+    ['its pool is absent', { ...parts, bases: { jewel: { Emerald: sapphire } } }],
+    ['a slot is partial', withSapphire({ ...sapphire, prefix: { ...sapphire?.prefix, poolCoverage: 'partial' } })],
+    ['a slot is empty', withSapphire({ ...sapphire, prefix: EMPTY_POOLS.prefix })],
+    [
+      'a cross-file check fails',
+      { tracked: [jewelEntry({ suffix: { kind: 'banded', statId: 'explicit.stat_2023107756', valueMin: 1, valueMax: 1.5 } })] },
+    ],
+  ] satisfies [string, LocalDataParts][])('names *Unrankable class* when %s', (_label, unrankable) => {
+    const localData = localDataWith(unrankable);
+    expect(localData.indices.unrankable.size).toBe(1);
+    expect(decideTap({ text: JEWEL, localData, settings: present() })).toBe('unrankable-class');
+  });
+
+  it('names a range no tier has *modifier matches no tier*', () => {
+    const offRange = JEWEL.replace('Recover 1(1-2)%', 'Recover 1(1-3)%');
+    expect(decideTap({ text: offRange, localData: localDataWith(parts), settings: present() })).toBe('no-matching-tier');
+  });
+
+  it('names two tiers of one label, stat and range in the slot *several tiers*', () => {
+    expect(decideTap({ text: JEWEL, localData: localDataWith(withSapphire(sapphireWithTwinTier())), settings: present() })).toBe('several-tiers');
+  });
+});
+
 describe('two causes at once: the earlier in AD-40 order (E02-REQ-19)', () => {
   it.each([
     { label: 'a parse failure and no Local Data', text: 'not an item', localData: undefined, settings: present(), cause: 'item-text-not-parsed' },
     { label: 'no Local Data and no Settings Line', text: HYBRID, localData: undefined, settings: ABSENT, cause: 'no-local-data' },
     { label: 'a resolve failure and no Settings Line', text: GLOVES, localData: localDataWith(), settings: ABSENT, cause: 'item-text-not-parsed' },
+    {
+      label: 'an Unrankable class and no Settings Line',
+      text: JEWEL,
+      localData: localDataWith({ tracked: [jewelEntry()], bases: { jewel: { Sapphire: EMPTY_POOLS } } }),
+      settings: ABSENT,
+      cause: 'no-settings-line',
+    },
+    { label: 'no Weights File and an unreadable Settings Line', text: JEWEL, localData: localDataWith({ tracked: [jewelEntry()], withoutWeights: true }), settings: UNREADABLE, cause: 'settings-line-unreadable' },
   ])('names $label', ({ text, localData, settings, cause }) => {
     expect(decideTap({ text, localData, settings })).toBe(cause);
   });

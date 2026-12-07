@@ -1,10 +1,12 @@
 import type { ItemClass, SettingsLine } from '@poe/contracts';
-import { areStatFiltersSatisfied } from '@poe/core';
+import { areStatFiltersSatisfied, poolOf } from '@poe/core';
 import type { RolledLine } from '@poe/core';
 
-import { type ResolvedItem, resolveClass, resolveStats } from './item-resolve.ts';
+import { isUsefulAugment } from './augment/augment-index.ts';
+import { type ResolvedItem, type ResolvedModifier, resolveClass, resolveStats } from './item-resolve.ts';
 import { type ParsedItem, parseItemText } from './item-text.ts';
 import type { LocalData } from './local-data.ts';
+import { matchTier } from './augment/matched-tier.ts';
 import type { NoVerdictCause } from './no-verdict-cause.ts';
 import { ITEM_RESOLVE_CAUSE, ITEM_TEXT_CAUSE } from './parse-cause.ts';
 import { type AdvisorIndices, classKey, type SellCandidate, sellIndexOf } from './sell-index.ts';
@@ -49,14 +51,23 @@ function rolledLinesOf({ modifiers }: ResolvedItem): Step<RolledLine[]> {
   return { value: lines };
 }
 
-/** The rolled lines, or `undefined` for a class with no crafted tracked entry: a vendor held for step 7 (INV-15). */
-function readLines(item: ParsedItem, itemClass: ItemClass, indices: AdvisorIndices): Step<RolledLine[] | undefined> {
+interface ReadLines {
+  readonly modifiers: readonly ResolvedModifier[];
+  readonly rolled: readonly RolledLine[];
+}
+
+/** The resolved modifiers and rolled lines, or `undefined` for a class with no crafted tracked entry: a vendor held past step 5 (INV-15). */
+function readLines(item: ParsedItem, itemClass: ItemClass, indices: AdvisorIndices): Step<ReadLines | undefined> {
   const crafted = indices.crafted.get(classKey(itemClass)) ?? [];
   if (crafted.length === 0) {
     return { value: undefined };
   }
   const resolved = resolveStats(item, itemClass, { stats: indices.stats, tracked: crafted.map(({ entry }) => entry) });
-  return resolved.ok ? rolledLinesOf(resolved.item) : { cause: ITEM_RESOLVE_CAUSE[resolved.reason] };
+  if (!resolved.ok) {
+    return { cause: ITEM_RESOLVE_CAUSE[resolved.reason] };
+  }
+  const lines = rolledLinesOf(resolved.item);
+  return 'cause' in lines ? lines : { value: { modifiers: resolved.item.modifiers, rolled: lines.value } };
 }
 
 /** Step 5, a `recipe` id that `recipes.json` lacks included (AD-40). */
@@ -78,6 +89,36 @@ function readSettings(settings: SettingsLineState, recipeIds: ReadonlySet<string
 function sellOrVendor(candidates: readonly SellCandidate[], lines: readonly RolledLine[]): TapOutcome {
   const isSell = candidates.some(({ counting, filters }) => counting.counts && areStatFiltersSatisfied(filters, lines));
   return isSell ? 'sell' : 'vendor';
+}
+
+interface OneModifier {
+  readonly localData: LocalData<AdvisorIndices>;
+  readonly settings: SettingsLine;
+  readonly itemClass: ItemClass;
+  readonly itemLevel: number;
+  readonly modifier: ResolvedModifier;
+}
+
+/** AD-40's step 6 for a tracked class, then INV-11: augment iff the Matched Tier is a useful transmute. */
+function augmentOrVendor({ localData, settings, itemClass, itemLevel, modifier }: OneModifier): TapOutcome {
+  if (localData.indices.unrankable.has(classKey(itemClass))) {
+    return 'unrankable-class';
+  }
+  const { weights } = localData.set;
+  if (weights === undefined) {
+    return 'no-weights-file';
+  }
+  const lookup = poolOf(weights, itemClass.categoryId, itemClass.className);
+  if (!lookup.ok) {
+    return 'unrankable-class';
+  }
+  const { pools } = lookup;
+  const match = matchTier(pools[modifier.slot], modifier);
+  if (match.kind !== 'matched') {
+    return match.kind;
+  }
+  const query = { itemClass, pools, slot: modifier.slot, matched: match.tier, index: match.index, itemLevel };
+  return isUsefulAugment(localData, settings, query) ? 'augment' : 'vendor';
 }
 
 /** One tap's outcome, in AD-40's order. Pure, and never throws for an expected condition. */
@@ -102,12 +143,13 @@ export function decideTap({ text, localData, settings }: TapInputs): TapOutcome 
   if ('cause' in line) {
     return line.cause;
   }
-  if (item.value.modifiers.length === 1) {
-    return 'one-modifier';
-  }
   if (lines.value === undefined) {
     return 'vendor';
   }
+  const [only, ...more] = lines.value.modifiers;
+  if (only !== undefined && more.length === 0) {
+    return augmentOrVendor({ localData, settings: line.value, itemClass, itemLevel: item.value.itemLevel, modifier: only });
+  }
   const candidates = sellIndexOf(localData, line.value).get(classKey(itemClass)) ?? [];
-  return sellOrVendor(candidates, lines.value);
+  return sellOrVendor(candidates, lines.value.rolled);
 }

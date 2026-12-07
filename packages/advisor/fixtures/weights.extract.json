@@ -11,7 +11,1446 @@
       "Body_Armours_dex_int": {
         "prefix": {
           "poolCoverage": "complete",
-          "entries": []
+          "entries": [
+            {
+              "sourceModifierId": "prefix\u0000BaseLocalDefences\u00001\u0000+# to Evasion Rating\n+# to maximum Energy Shield",
+              "modGroup": "BaseLocalDefences",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 1,
+              "tierLabel": "T8",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_53045048",
+                  "ranges": [
+                    [
+                      6,
+                      10
+                    ]
+                  ]
+                },
+                {
+                  "statId": "explicit.stat_4052037485",
+                  "ranges": [
+                    [
+                      5,
+                      8
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000BaseLocalDefences\u000016\u0000+# to Evasion Rating\n+# to maximum Energy Shield",
+              "modGroup": "BaseLocalDefences",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 16,
+              "tierLabel": "T7",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_53045048",
+                  "ranges": [
+                    [
+                      11,
+                      41
+                    ]
+                  ]
+                },
+                {
+                  "statId": "explicit.stat_4052037485",
+                  "ranges": [
+                    [
+                      9,
+                      15
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000BaseLocalDefences\u000033\u0000+# to Evasion Rating\n+# to maximum Energy Shield",
+              "modGroup": "BaseLocalDefences",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 33,
+              "tierLabel": "T6",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_53045048",
+                  "ranges": [
+                    [
+                      42,
+                      64
+                    ]
+                  ]
+                },
+                {
+                  "statId": "explicit.stat_4052037485",
+                  "ranges": [
+                    [
+                      16,
+                      21
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000BaseLocalDefences\u000046\u0000+# to Evasion Rating\n+# to maximum Energy Shield",
+              "modGroup": "BaseLocalDefences",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 46,
+              "tierLabel": "T5",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_53045048",
+                  "ranges": [
+                    [
+                      65,
+                      78
+                    ]
+                  ]
+                },
+                {
+                  "statId": "explicit.stat_4052037485",
+                  "ranges": [
+                    [
+                      22,
+                      25
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000BaseLocalDefences\u000054\u0000+# to Evasion Rating\n+# to maximum Energy Shield",
+              "modGroup": "BaseLocalDefences",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 54,
+              "tierLabel": "T4",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_53045048",
+                  "ranges": [
+                    [
+                      79,
+                      94
+                    ]
+                  ]
+                },
+                {
+                  "statId": "explicit.stat_4052037485",
+                  "ranges": [
+                    [
+                      26,
+                      29
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000BaseLocalDefences\u000060\u0000+# to Evasion Rating\n+# to maximum Energy Shield",
+              "modGroup": "BaseLocalDefences",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 60,
+              "tierLabel": "T3",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_53045048",
+                  "ranges": [
+                    [
+                      95,
+                      119
+                    ]
+                  ]
+                },
+                {
+                  "statId": "explicit.stat_4052037485",
+                  "ranges": [
+                    [
+                      30,
+                      36
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000BaseLocalDefences\u000065\u0000+# to Evasion Rating\n+# to maximum Energy Shield",
+              "modGroup": "BaseLocalDefences",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 65,
+              "tierLabel": "T2",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_53045048",
+                  "ranges": [
+                    [
+                      120,
+                      141
+                    ]
+                  ]
+                },
+                {
+                  "statId": "explicit.stat_4052037485",
+                  "ranges": [
+                    [
+                      37,
+                      42
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000BaseLocalDefences\u000075\u0000+# to Evasion Rating\n+# to maximum Energy Shield",
+              "modGroup": "BaseLocalDefences",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_53045048",
+                  "ranges": [
+                    [
+                      142,
+                      161
+                    ]
+                  ]
+                },
+                {
+                  "statId": "explicit.stat_4052037485",
+                  "ranges": [
+                    [
+                      43,
+                      48
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000BaseLocalDefencesAndDefencePercent\u000016\u0000+# to Evasion Rating\n+# to maximum Energy Shield\n#% increased Evasion and Energy Shield",
+              "modGroup": "BaseLocalDefencesAndDefencePercent",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 16,
+              "tierLabel": "T5",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_53045048",
+                  "ranges": [
+                    [
+                      4,
+                      14
+                    ]
+                  ]
+                },
+                {
+                  "statId": "explicit.stat_4052037485",
+                  "ranges": [
+                    [
+                      5,
+                      6
+                    ]
+                  ]
+                },
+                {
+                  "statId": "explicit.stat_1999113824",
+                  "ranges": [
+                    [
+                      14,
+                      20
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000BaseLocalDefencesAndDefencePercent\u000033\u0000+# to Evasion Rating\n+# to maximum Energy Shield\n#% increased Evasion and Energy Shield",
+              "modGroup": "BaseLocalDefencesAndDefencePercent",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 33,
+              "tierLabel": "T4",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_53045048",
+                  "ranges": [
+                    [
+                      15,
+                      21
+                    ]
+                  ]
+                },
+                {
+                  "statId": "explicit.stat_4052037485",
+                  "ranges": [
+                    [
+                      7,
+                      8
+                    ]
+                  ]
+                },
+                {
+                  "statId": "explicit.stat_1999113824",
+                  "ranges": [
+                    [
+                      21,
+                      26
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000BaseLocalDefencesAndDefencePercent\u000046\u0000+# to Evasion Rating\n+# to maximum Energy Shield\n#% increased Evasion and Energy Shield",
+              "modGroup": "BaseLocalDefencesAndDefencePercent",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 46,
+              "tierLabel": "T3",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_53045048",
+                  "ranges": [
+                    [
+                      22,
+                      29
+                    ]
+                  ]
+                },
+                {
+                  "statId": "explicit.stat_4052037485",
+                  "ranges": [
+                    [
+                      9,
+                      10
+                    ]
+                  ]
+                },
+                {
+                  "statId": "explicit.stat_1999113824",
+                  "ranges": [
+                    [
+                      27,
+                      32
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000BaseLocalDefencesAndDefencePercent\u000060\u0000+# to Evasion Rating\n+# to maximum Energy Shield\n#% increased Evasion and Energy Shield",
+              "modGroup": "BaseLocalDefencesAndDefencePercent",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 60,
+              "tierLabel": "T2",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_53045048",
+                  "ranges": [
+                    [
+                      30,
+                      39
+                    ]
+                  ]
+                },
+                {
+                  "statId": "explicit.stat_4052037485",
+                  "ranges": [
+                    [
+                      11,
+                      12
+                    ]
+                  ]
+                },
+                {
+                  "statId": "explicit.stat_1999113824",
+                  "ranges": [
+                    [
+                      33,
+                      38
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000BaseLocalDefencesAndDefencePercent\u000078\u0000+# to Evasion Rating\n+# to maximum Energy Shield\n#% increased Evasion and Energy Shield",
+              "modGroup": "BaseLocalDefencesAndDefencePercent",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 78,
+              "tierLabel": "T1",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_53045048",
+                  "ranges": [
+                    [
+                      40,
+                      50
+                    ]
+                  ]
+                },
+                {
+                  "statId": "explicit.stat_4052037485",
+                  "ranges": [
+                    [
+                      13,
+                      15
+                    ]
+                  ]
+                },
+                {
+                  "statId": "explicit.stat_1999113824",
+                  "ranges": [
+                    [
+                      39,
+                      42
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000BaseLocalDefencesAndDefencePercent\u00008\u0000+# to Evasion Rating\n+# to maximum Energy Shield\n#% increased Evasion and Energy Shield",
+              "modGroup": "BaseLocalDefencesAndDefencePercent",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 8,
+              "tierLabel": "T6",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_53045048",
+                  "ranges": [
+                    [
+                      2,
+                      3
+                    ]
+                  ]
+                },
+                {
+                  "statId": "explicit.stat_4052037485",
+                  "ranges": [
+                    [
+                      2,
+                      4
+                    ]
+                  ]
+                },
+                {
+                  "statId": "explicit.stat_1999113824",
+                  "ranges": [
+                    [
+                      6,
+                      13
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000BaseLocalDefencesAndLife\u000016\u0000#% increased Evasion and Energy Shield\n+# to maximum Life",
+              "modGroup": "BaseLocalDefencesAndLife",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 16,
+              "tierLabel": "T5",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_1999113824",
+                  "ranges": [
+                    [
+                      14,
+                      20
+                    ]
+                  ]
+                },
+                {
+                  "statId": "explicit.stat_3299347043",
+                  "ranges": [
+                    [
+                      11,
+                      19
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000BaseLocalDefencesAndLife\u000033\u0000#% increased Evasion and Energy Shield\n+# to maximum Life",
+              "modGroup": "BaseLocalDefencesAndLife",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 33,
+              "tierLabel": "T4",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_1999113824",
+                  "ranges": [
+                    [
+                      21,
+                      26
+                    ]
+                  ]
+                },
+                {
+                  "statId": "explicit.stat_3299347043",
+                  "ranges": [
+                    [
+                      20,
+                      25
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000BaseLocalDefencesAndLife\u000046\u0000#% increased Evasion and Energy Shield\n+# to maximum Life",
+              "modGroup": "BaseLocalDefencesAndLife",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 46,
+              "tierLabel": "T3",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_1999113824",
+                  "ranges": [
+                    [
+                      27,
+                      32
+                    ]
+                  ]
+                },
+                {
+                  "statId": "explicit.stat_3299347043",
+                  "ranges": [
+                    [
+                      26,
+                      32
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000BaseLocalDefencesAndLife\u000060\u0000#% increased Evasion and Energy Shield\n+# to maximum Life",
+              "modGroup": "BaseLocalDefencesAndLife",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 60,
+              "tierLabel": "T2",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_1999113824",
+                  "ranges": [
+                    [
+                      33,
+                      38
+                    ]
+                  ]
+                },
+                {
+                  "statId": "explicit.stat_3299347043",
+                  "ranges": [
+                    [
+                      33,
+                      41
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000BaseLocalDefencesAndLife\u000078\u0000#% increased Evasion and Energy Shield\n+# to maximum Life",
+              "modGroup": "BaseLocalDefencesAndLife",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 78,
+              "tierLabel": "T1",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_1999113824",
+                  "ranges": [
+                    [
+                      39,
+                      42
+                    ]
+                  ]
+                },
+                {
+                  "statId": "explicit.stat_3299347043",
+                  "ranges": [
+                    [
+                      42,
+                      49
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000BaseLocalDefencesAndLife\u00008\u0000#% increased Evasion and Energy Shield\n+# to maximum Life",
+              "modGroup": "BaseLocalDefencesAndLife",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 8,
+              "tierLabel": "T6",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_1999113824",
+                  "ranges": [
+                    [
+                      6,
+                      13
+                    ]
+                  ]
+                },
+                {
+                  "statId": "explicit.stat_3299347043",
+                  "ranges": [
+                    [
+                      7,
+                      10
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000BaseSpirit\u000016\u0000+# to Spirit",
+              "modGroup": "BaseSpirit",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 16,
+              "tierLabel": "T8",
+              "weight": 500,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3981240776",
+                  "ranges": [
+                    [
+                      30,
+                      33
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000BaseSpirit\u000025\u0000+# to Spirit",
+              "modGroup": "BaseSpirit",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 25,
+              "tierLabel": "T7",
+              "weight": 500,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3981240776",
+                  "ranges": [
+                    [
+                      34,
+                      37
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000BaseSpirit\u000033\u0000+# to Spirit",
+              "modGroup": "BaseSpirit",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 33,
+              "tierLabel": "T6",
+              "weight": 500,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3981240776",
+                  "ranges": [
+                    [
+                      38,
+                      42
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000BaseSpirit\u000046\u0000+# to Spirit",
+              "modGroup": "BaseSpirit",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 46,
+              "tierLabel": "T5",
+              "weight": 500,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3981240776",
+                  "ranges": [
+                    [
+                      43,
+                      46
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000BaseSpirit\u000054\u0000+# to Spirit",
+              "modGroup": "BaseSpirit",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 54,
+              "tierLabel": "T4",
+              "weight": 400,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3981240776",
+                  "ranges": [
+                    [
+                      47,
+                      50
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000BaseSpirit\u000060\u0000+# to Spirit",
+              "modGroup": "BaseSpirit",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 60,
+              "tierLabel": "T3",
+              "weight": 300,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3981240776",
+                  "ranges": [
+                    [
+                      51,
+                      53
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000BaseSpirit\u000065\u0000+# to Spirit",
+              "modGroup": "BaseSpirit",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 65,
+              "tierLabel": "T2",
+              "weight": 200,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3981240776",
+                  "ranges": [
+                    [
+                      54,
+                      56
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000BaseSpirit\u000078\u0000+# to Spirit",
+              "modGroup": "BaseSpirit",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 78,
+              "tierLabel": "T1",
+              "weight": 100,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3981240776",
+                  "ranges": [
+                    [
+                      57,
+                      61
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000DefencesPercent\u000016\u0000#% increased Evasion and Energy Shield",
+              "modGroup": "DefencesPercent",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 16,
+              "tierLabel": "T7",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_1999113824",
+                  "ranges": [
+                    [
+                      27,
+                      42
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000DefencesPercent\u00002\u0000#% increased Evasion and Energy Shield",
+              "modGroup": "DefencesPercent",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 2,
+              "tierLabel": "T8",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_1999113824",
+                  "ranges": [
+                    [
+                      15,
+                      26
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000DefencesPercent\u000033\u0000#% increased Evasion and Energy Shield",
+              "modGroup": "DefencesPercent",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 33,
+              "tierLabel": "T6",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_1999113824",
+                  "ranges": [
+                    [
+                      43,
+                      55
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000DefencesPercent\u000046\u0000#% increased Evasion and Energy Shield",
+              "modGroup": "DefencesPercent",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 46,
+              "tierLabel": "T5",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_1999113824",
+                  "ranges": [
+                    [
+                      56,
+                      67
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000DefencesPercent\u000054\u0000#% increased Evasion and Energy Shield",
+              "modGroup": "DefencesPercent",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 54,
+              "tierLabel": "T4",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_1999113824",
+                  "ranges": [
+                    [
+                      68,
+                      79
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000DefencesPercent\u000060\u0000#% increased Evasion and Energy Shield",
+              "modGroup": "DefencesPercent",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 60,
+              "tierLabel": "T3",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_1999113824",
+                  "ranges": [
+                    [
+                      80,
+                      91
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000DefencesPercent\u000065\u0000#% increased Evasion and Energy Shield",
+              "modGroup": "DefencesPercent",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 65,
+              "tierLabel": "T2",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_1999113824",
+                  "ranges": [
+                    [
+                      92,
+                      100
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000DefencesPercent\u000075\u0000#% increased Evasion and Energy Shield",
+              "modGroup": "DefencesPercent",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_1999113824",
+                  "ranges": [
+                    [
+                      101,
+                      110
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000IncreasedLife\u00001\u0000+# to maximum Life",
+              "modGroup": "IncreasedLife",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 1,
+              "tierLabel": "T13",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3299347043",
+                  "ranges": [
+                    [
+                      10,
+                      19
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000IncreasedLife\u000016\u0000+# to maximum Life",
+              "modGroup": "IncreasedLife",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 16,
+              "tierLabel": "T11",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3299347043",
+                  "ranges": [
+                    [
+                      30,
+                      39
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000IncreasedLife\u000024\u0000+# to maximum Life",
+              "modGroup": "IncreasedLife",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 24,
+              "tierLabel": "T10",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3299347043",
+                  "ranges": [
+                    [
+                      40,
+                      59
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000IncreasedLife\u000033\u0000+# to maximum Life",
+              "modGroup": "IncreasedLife",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 33,
+              "tierLabel": "T9",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3299347043",
+                  "ranges": [
+                    [
+                      60,
+                      69
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000IncreasedLife\u000038\u0000+# to maximum Life",
+              "modGroup": "IncreasedLife",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 38,
+              "tierLabel": "T8",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3299347043",
+                  "ranges": [
+                    [
+                      70,
+                      84
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000IncreasedLife\u000046\u0000+# to maximum Life",
+              "modGroup": "IncreasedLife",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 46,
+              "tierLabel": "T7",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3299347043",
+                  "ranges": [
+                    [
+                      85,
+                      99
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000IncreasedLife\u000054\u0000+# to maximum Life",
+              "modGroup": "IncreasedLife",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 54,
+              "tierLabel": "T6",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3299347043",
+                  "ranges": [
+                    [
+                      100,
+                      119
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000IncreasedLife\u00006\u0000+# to maximum Life",
+              "modGroup": "IncreasedLife",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 6,
+              "tierLabel": "T12",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3299347043",
+                  "ranges": [
+                    [
+                      20,
+                      29
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000IncreasedLife\u000060\u0000+# to maximum Life",
+              "modGroup": "IncreasedLife",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 60,
+              "tierLabel": "T5",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3299347043",
+                  "ranges": [
+                    [
+                      120,
+                      149
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000IncreasedLife\u000065\u0000+# to maximum Life",
+              "modGroup": "IncreasedLife",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 65,
+              "tierLabel": "T4",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3299347043",
+                  "ranges": [
+                    [
+                      150,
+                      174
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000IncreasedLife\u000070\u0000+# to maximum Life",
+              "modGroup": "IncreasedLife",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 70,
+              "tierLabel": "T3",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3299347043",
+                  "ranges": [
+                    [
+                      175,
+                      189
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000IncreasedLife\u000075\u0000+# to maximum Life",
+              "modGroup": "IncreasedLife",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T2",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3299347043",
+                  "ranges": [
+                    [
+                      190,
+                      199
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000IncreasedLife\u000080\u0000+# to maximum Life",
+              "modGroup": "IncreasedLife",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 80,
+              "tierLabel": "T1",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3299347043",
+                  "ranges": [
+                    [
+                      200,
+                      214
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000Thorns\u00001\u0000# to # Physical Thorns damage",
+              "modGroup": "Thorns",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 1,
+              "tierLabel": "T7",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_2881298780",
+                  "ranges": [
+                    [
+                      1,
+                      2
+                    ],
+                    [
+                      3,
+                      4
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000Thorns\u000010\u0000# to # Physical Thorns damage",
+              "modGroup": "Thorns",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 10,
+              "tierLabel": "T6",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_2881298780",
+                  "ranges": [
+                    [
+                      5,
+                      7
+                    ],
+                    [
+                      7,
+                      10
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000Thorns\u000019\u0000# to # Physical Thorns damage",
+              "modGroup": "Thorns",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 19,
+              "tierLabel": "T5",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_2881298780",
+                  "ranges": [
+                    [
+                      11,
+                      16
+                    ],
+                    [
+                      17,
+                      23
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000Thorns\u000038\u0000# to # Physical Thorns damage",
+              "modGroup": "Thorns",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 38,
+              "tierLabel": "T4",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_2881298780",
+                  "ranges": [
+                    [
+                      24,
+                      35
+                    ],
+                    [
+                      36,
+                      53
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000Thorns\u000048\u0000# to # Physical Thorns damage",
+              "modGroup": "Thorns",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 48,
+              "tierLabel": "T3",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_2881298780",
+                  "ranges": [
+                    [
+                      40,
+                      60
+                    ],
+                    [
+                      61,
+                      92
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000Thorns\u000063\u0000# to # Physical Thorns damage",
+              "modGroup": "Thorns",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 63,
+              "tierLabel": "T2",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_2881298780",
+                  "ranges": [
+                    [
+                      64,
+                      97
+                    ],
+                    [
+                      98,
+                      145
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000Thorns\u000074\u0000# to # Physical Thorns damage",
+              "modGroup": "Thorns",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 74,
+              "tierLabel": "T1",
+              "weight": 1000,
+              "weightSource": "published",
+              "lines": [
+                {
+                  "statId": "explicit.stat_2881298780",
+                  "ranges": [
+                    [
+                      101,
+                      151
+                    ],
+                    [
+                      152,
+                      220
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
         },
         "suffix": {
           "poolCoverage": "complete",
@@ -790,7 +2229,491 @@
       "Sapphire": {
         "prefix": {
           "poolCoverage": "complete",
-          "entries": []
+          "entries": [
+            {
+              "sourceModifierId": "prefix\u0000AilmentEffect\u00001\u0000#% increased Magnitude of Ailments you inflict",
+              "modGroup": "AilmentEffect",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_1303248024",
+                  "ranges": [
+                    [
+                      5,
+                      15
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000AllDamage\u00001\u0000#% increased Damage if you have Consumed a Corpse Recently",
+              "modGroup": "AllDamage",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_2118708619",
+                  "ranges": [
+                    [
+                      10,
+                      20
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000AreaOfEffect\u00001\u0000#% increased Area of Effect",
+              "modGroup": "AreaOfEffect",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_280731498",
+                  "ranges": [
+                    [
+                      4,
+                      6
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000ColdDamagePercentage\u00001\u0000#% increased Cold Damage",
+              "modGroup": "ColdDamagePercentage",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3291658075",
+                  "ranges": [
+                    [
+                      5,
+                      15
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000ColdResistancePenetration\u00001\u0000Damage Penetrates #% Cold Resistance",
+              "modGroup": "ColdResistancePenetration",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3417711605",
+                  "ranges": [
+                    [
+                      5,
+                      10
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000CriticalAilmentEffect\u00001\u0000#% increased Magnitude of Damaging Ailments you inflict with Critical Hits",
+              "modGroup": "CriticalAilmentEffect",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_440490623",
+                  "ranges": [
+                    [
+                      10,
+                      20
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000CurseAreaOfEffect\u00001\u0000#% increased Area of Effect of Curses",
+              "modGroup": "CurseAreaOfEffect",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_153777645",
+                  "ranges": [
+                    [
+                      8,
+                      12
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000CurseEffectiveness\u00001\u0000#% increased Curse Magnitudes",
+              "modGroup": "CurseEffectiveness",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_2353576063",
+                  "ranges": [
+                    [
+                      2,
+                      4
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000DamageForm\u00001\u0000#% increased Damage while Shapeshifted",
+              "modGroup": "DamageForm",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_2440073079",
+                  "ranges": [
+                    [
+                      5,
+                      15
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000DamageForm\u00001\u0000#% increased Damage with Plant Skills",
+              "modGroup": "DamageForm",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_2518900926",
+                  "ranges": [
+                    [
+                      5,
+                      15
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000DamageWithTriggeredSpells\u00001\u0000Triggered Spells deal #% increased Spell Damage",
+              "modGroup": "DamageWithTriggeredSpells",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3067892458",
+                  "ranges": [
+                    [
+                      10,
+                      18
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000ElementalDamagePercent\u00001\u0000#% increased Elemental Damage",
+              "modGroup": "ElementalDamagePercent",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3141070085",
+                  "ranges": [
+                    [
+                      5,
+                      15
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000EnergyShieldDelay\u00001\u0000#% faster start of Energy Shield Recharge",
+              "modGroup": "EnergyShieldDelay",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_1782086450",
+                  "ranges": [
+                    [
+                      10,
+                      15
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000EnergyShieldPercent\u00001\u0000#% increased maximum Energy Shield",
+              "modGroup": "EnergyShieldPercent",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_2482852589",
+                  "ranges": [
+                    [
+                      10,
+                      20
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000FocusEnergyShield\u00001\u0000#% increased Energy Shield from Equipped Focus",
+              "modGroup": "FocusEnergyShield",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3174700878",
+                  "ranges": [
+                    [
+                      30,
+                      50
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000IgniteEffect\u00001\u0000#% increased Ignite Magnitude",
+              "modGroup": "IgniteEffect",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3791899485",
+                  "ranges": [
+                    [
+                      5,
+                      15
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000IncreasedChaosDamage\u00001\u0000#% increased Chaos Damage",
+              "modGroup": "IncreasedChaosDamage",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_736967255",
+                  "ranges": [
+                    [
+                      7,
+                      13
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000MinionDamage\u00001\u0000Minions deal #% increased Damage",
+              "modGroup": "MinionDamage",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_1589917703",
+                  "ranges": [
+                    [
+                      5,
+                      15
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000OfferingLife\u00001\u0000Offerings have #% increased Maximum Life",
+              "modGroup": "OfferingLife",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3787460122",
+                  "ranges": [
+                    [
+                      15,
+                      25
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000PresenceRadius\u00001\u0000#% increased Presence Area of Effect",
+              "modGroup": "PresenceRadius",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_101878827",
+                  "ranges": [
+                    [
+                      15,
+                      25
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000ShockEffect\u00001\u0000#% increased Magnitude of Shock you inflict",
+              "modGroup": "ShockEffect",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_2527686725",
+                  "ranges": [
+                    [
+                      10,
+                      15
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000WeaponCasterDamagePrefix\u00001\u0000#% increased Spell Damage",
+              "modGroup": "WeaponCasterDamagePrefix",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_2974417149",
+                  "ranges": [
+                    [
+                      5,
+                      15
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "sourceModifierId": "prefix\u0000WitheredEffect\u00001\u0000#% increased Withered Magnitude",
+              "modGroup": "WitheredEffect",
+              "addsTags": [],
+              "blockedByTags": [],
+              "itemLevelMin": 75,
+              "tierLabel": "T1",
+              "weight": 1,
+              "weightSource": "absent",
+              "lines": [
+                {
+                  "statId": "explicit.stat_3973629633",
+                  "ranges": [
+                    [
+                      5,
+                      10
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
         },
         "suffix": {
           "poolCoverage": "complete",

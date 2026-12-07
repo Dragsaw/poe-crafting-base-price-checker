@@ -15,6 +15,8 @@ interface RolledValue {
 interface ResolvedLine {
   readonly text: string;
   readonly statId: StatId | undefined;
+  /** Every catalogue id of the matched text: the Matched Tier reads a shared text by any of them. */
+  readonly statIds: readonly StatId[];
   readonly values: readonly RolledValue[];
 }
 
@@ -164,7 +166,7 @@ function resolveLine(line: StatLine, stats: StatIndex, trackedIds: ReadonlySet<S
   const kept = ids.length > 1 ? ids.filter((id) => trackedIds.has(id)) : ids;
   return kept.length > 1
     ? fail('stat-ambiguous', `${hit.text}: ${kept.join(', ')}`)
-    : { text: line.text, statId: kept[0], values: hit.values };
+    : { text: line.text, statId: kept[0], statIds: ids, values: hit.values };
 }
 
 function statIdsOf(reference: ModifierReference): StatId[] {

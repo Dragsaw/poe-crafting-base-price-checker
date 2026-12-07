@@ -2,11 +2,15 @@ import type { TrackedEntry } from '@poe/contracts';
 import { describe, expect, it } from 'vitest';
 
 import {
+  AREA_OF_EFFECT,
   CROSSBOW,
   HYBRID,
   hybridEntry,
+  JEWEL,
+  jewelEntry,
   localDataWith,
   type LocalDataParts,
+  PREFIX_JEWEL,
   present,
   priced,
   unpriced,
@@ -147,6 +151,47 @@ describe("the sell rule reads the rolls as the trade site does (GM-31)", () => {
       { id: 'explicit.stat_3b', text },
     ];
     expect(decide(threeValues, { ...only(entry, [priced(entry, 2)]), stats })).toBe('vendor');
+  });
+});
+
+describe('the augment rule over the jewel capture (E03-REQ-04, INV-11)', () => {
+  const entry = jewelEntry();
+
+  it('gives augment when the Matched Tier completes a counting Combination', () => {
+    expect(decide(JEWEL, only(entry, [priced(entry, 2)]))).toBe('augment');
+  });
+
+  it('gives augment at the threshold itself, and vendor once the threshold is above the price', () => {
+    expect(decide(JEWEL, only(entry, [priced(entry, 1.5)]))).toBe('augment');
+    expect(decide(JEWEL, only(entry, [priced(entry, 2)]), present({ threshold: 3 }))).toBe('vendor');
+  });
+
+  it("applies the Settings Line's Crafting Item Level cap, which the sell rule does not (OQ-31)", () => {
+    const high = jewelEntry({ itemLevelMin: 82 });
+    expect(decide(JEWEL, only(high, [priced(high, 2)]), present({ craftingItemLevel: 82 }))).toBe('augment');
+    expect(decide(JEWEL, only(high, [priced(high, 2)]), present({ craftingItemLevel: 79 }))).toBe('vendor');
+  });
+
+  it.each([
+    ['pruned', jewelEntry({ status: 'pruned', prunedReason: 'no buyers' })],
+    ['for another suffix', jewelEntry({ suffix: { kind: 'banded', statId: 'explicit.stat_1030153674', valueMin: 1, valueMax: 2 } })],
+  ])('gives vendor when the only entry is %s', (_label, other) => {
+    expect(decide(JEWEL, only(other, [priced(other, 2)]))).toBe('vendor');
+  });
+
+  it('gives vendor for one modifier of a class with no crafted tracked entry (INV-15)', () => {
+    expect(decide(JEWEL, {})).toBe('vendor');
+  });
+
+  it("reads the item's own level: below the prefix tier's level 75 the augment cannot complete the Combination", () => {
+    expect(decide(JEWEL.replace('Item Level: 80', 'Item Level: 75'), only(entry, [priced(entry, 2)]))).toBe('augment');
+    expect(decide(JEWEL.replace('Item Level: 80', 'Item Level: 74'), only(entry, [priced(entry, 2)]))).toBe('vendor');
+  });
+
+  it('decides a prefix Matched Tier the same way, the augment then rolling the suffix', () => {
+    const parts = { ...only(entry, [priced(entry, 2)]), stats: [AREA_OF_EFFECT] };
+    expect(decide(PREFIX_JEWEL, parts)).toBe('augment');
+    expect(decide(PREFIX_JEWEL, parts, present({ threshold: 3 }))).toBe('vendor');
   });
 });
 

@@ -14,10 +14,11 @@ describe('the words of every outcome (E02-REQ-21, INV-14)', () => {
     expect(words).not.toMatch(/[?!*~†]/);
   });
 
-  it('gives sell and vendor their Verdict content, and every cause its No-Verdict content, with no trust mark (INV-14)', () => {
+  it('gives sell, augment and vendor their Verdict content, and every cause its No-Verdict content, with no trust mark (INV-14)', () => {
     expect(badgeContentOf('sell', false)).toEqual({ kind: 'verdict', verdict: 'sell', stale: false });
+    expect(badgeContentOf('augment', false)).toEqual({ kind: 'verdict', verdict: 'augment', stale: false });
     expect(badgeContentOf('vendor', false)).toEqual({ kind: 'verdict', verdict: 'vendor', stale: false });
-    expect(badgeContentOf('one-modifier', false)).toEqual({ kind: 'no-verdict', cause: 'one-modifier', stale: false });
+    expect(badgeContentOf('several-tiers', false)).toEqual({ kind: 'no-verdict', cause: 'several-tiers', stale: false });
   });
 
   it('tells the Verdicts apart from each other and from every cause', () => {

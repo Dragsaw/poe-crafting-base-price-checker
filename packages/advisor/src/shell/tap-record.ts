@@ -22,8 +22,8 @@ export const TapRecordSchema = z.object({
   copySent: z.number().nullable(),
   clipboardChange: z.number().nullable(),
   badgeShown: z.number().nullable(),
-  /** A Verdict or a `NoVerdictCause`; `empty` only on lines written before story 2.5. */
-  outcome: z.enum(['empty', ...VERDICTS, ...NO_VERDICT_CAUSES]),
+  /** A Verdict or a `NoVerdictCause`; `empty` only on lines written before story 2.5, `one-modifier` before story 3.2. */
+  outcome: z.enum(['empty', 'one-modifier', ...VERDICTS, ...NO_VERDICT_CAUSES]),
   /** Set when the send-time check withheld the copy; the outcome is then *no item text*. */
   copySkipped: z.enum(COPY_SKIPS).nullable(),
   appVersion: z.string(),
@@ -33,7 +33,7 @@ export const TapRecordSchema = z.object({
   stale: z.boolean().optional(),
   /** The Settings Line the tap read; absent on lines written before story 2.4. */
   settings: z.union([SettingsLineSchema, z.enum(SETTINGS_LINE_GAPS)]).optional(),
-  /** The copied Item Text, kept only for *Item Text not parsed*, for R-17 fixes (AD-42); capped at `ITEM_TEXT_MAX`. */
+  /** The copied Item Text, kept only for *Item Text not parsed* and a tier cause, for R-17 fixes (AD-42); capped at `ITEM_TEXT_MAX`. */
   itemText: z.string().optional(),
   /** The thrown message of a *tap error*, capped at `ERROR_MAX`. */
   error: z.string().optional(),

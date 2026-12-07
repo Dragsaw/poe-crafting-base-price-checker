@@ -71,6 +71,8 @@ describe('the outcome counts and verdict coverage (E02-REQ-20, OKR-3)', () => {
     tap({ outcome: 'vendor' }),
     tap({ outcome: 'vendor' }),
     tap({ outcome: 'item-text-not-parsed', itemText: 'Item Class: Gloves' }),
+    tap({ outcome: 'augment' }),
+    tap({ outcome: 'several-tiers', itemText: 'Item Class: Jewels' }),
     tap({ outcome: 'one-modifier' }),
     tap({ outcome: 'tap-error', error: 'index broken' }),
     tap({ outcome: 'no-local-data' }),
@@ -88,6 +90,8 @@ describe('the outcome counts and verdict coverage (E02-REQ-20, OKR-3)', () => {
       sell: 1,
       vendor: 2,
       'item-text-not-parsed': 1,
+      augment: 1,
+      'several-tiers': 1,
       'one-modifier': 1,
       'tap-error': 1,
       'no-local-data': 1,
@@ -98,13 +102,13 @@ describe('the outcome counts and verdict coverage (E02-REQ-20, OKR-3)', () => {
       unidentified: 1,
       empty: 1,
     });
-    expect(report.coverage).toEqual({ verdicts: 3, taps: 9 });
+    expect(report.coverage).toEqual({ verdicts: 4, taps: 11 });
   });
 
   it('prints the counts and the coverage with its base', () => {
     const printed = formatReport(latencyReport(log));
     expect(printed).toMatch(/^ {2}vendor +2$/m);
-    expect(printed).toContain('verdict coverage (OKR-3): 33.3% (3 Verdicts of 9 taps; outside the base: empty, no-item-text, not-magic, unidentified)');
+    expect(printed).toContain('verdict coverage (OKR-3): 36.4% (4 Verdicts of 11 taps; outside the base: empty, no-item-text, not-magic, unidentified)');
   });
 
   it('prints no share without a tap in the base', () => {

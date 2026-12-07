@@ -5,6 +5,7 @@ import type { Verdict } from './verdict.ts';
 // The one copy module: every word a Badge or the tray shows lives here. The words are provisional (OQ-35).
 const VERDICT_WORDS: Readonly<Record<Verdict, string>> = {
   sell: 'SELL',
+  augment: 'AUGMENT',
   vendor: 'VENDOR',
 };
 
@@ -16,7 +17,10 @@ const CAUSE_WORDS: Readonly<Record<NoVerdictCause, string>> = {
   'no-local-data': 'no data',
   'no-settings-line': 'no settings',
   'settings-line-unreadable': 'bad settings',
-  'one-modifier': '1 mod',
+  'unrankable-class': 'unrankable',
+  'no-weights-file': 'no weights',
+  'no-matching-tier': 'no tier',
+  'several-tiers': 'several tiers',
   'tap-error': 'error',
 };
 

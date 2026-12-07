@@ -3,7 +3,7 @@ import { isStale, type LocalData } from '../domain/local-data.ts';
 import type { AdvisorIndices } from '../domain/sell-index.ts';
 import type { SettingsLineState } from '../domain/settings-line-state.ts';
 import { decideTap, type TapInputs } from '../domain/verdict-assembly.ts';
-import type { TapOutcome } from '../domain/verdict.ts';
+import { shouldKeepItemText, type TapOutcome } from '../domain/verdict.ts';
 import type { BadgePool } from './badge-pool.ts';
 import { waitForClipboard } from './clipboard-wait.ts';
 import { isGameImage } from './game-window.ts';
@@ -151,7 +151,7 @@ async function finishTap(ports: TapPorts, start: TapStart, copied: Promise<CopyR
     const { outcome, error } = decideOrError({ text, localData, settings: decided });
     const isMarkedStale = localData !== undefined && isStale(localData.fetchedAt, start.at);
     const badgeShown = await ports.badges.show(badgeContentOf(outcome, isMarkedStale));
-    const itemText = outcome === 'item-text-not-parsed' ? text : undefined;
+    const itemText = shouldKeepItemText(outcome) ? text : undefined;
     await ports.log.append(
       formatTapRecord({ ...start, ...copy, outcome, badgeShown, localData: localData?.version, stale: isMarkedStale, settings, itemText, error }),
     );

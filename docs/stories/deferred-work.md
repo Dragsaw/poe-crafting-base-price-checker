@@ -186,6 +186,25 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     Cross-initiative changes row for the §2.2, §6 and FR-26 citations. Story 2.5's ticket parks OQ-37.
   retry_when: never — needs a human
 
+## Deferred from: Augment advisor story 3.2 review (2026-12-07)
+
+- source_spec: `docs/initiative-augment-advisor/tickets/epic-augment-or-vendor/tickets/story-augment-or-vendor-at-the-vendor-end-to-end-plan.md`
+  summary: Owner live gate for the Advisor's augment or vendor: tap ten or more one-modifier magic items with the
+    pnpm advisor:package executable, check each Badge against a hand check of FR-26's test under the Settings Line,
+    then read OKR-2's p95 with pnpm advisor:latency.
+  evidence: Story 3.2 plan Acceptance Criteria (E03-REQ-07, OKR-2) mark this an owner step after merge; the
+    ticket's Verification row names the owner in game, and its Notes say a disagreement is logged with the item's
+    text and settled against story 3.1's tests. Remove this entry once the owner reports the sample and the p95.
+  retry_when: never — needs a human
+
+- source_spec: `docs/initiative-augment-advisor/tickets/epic-augment-or-vendor/tickets/story-augment-or-vendor-at-the-vendor-end-to-end-plan.md`
+  summary: [NOTE FOR ARCHITECT] Decide whether the Advisor's Local Data swap may block the main process for about 0.5 s, now that
+    buildAdvisorIndices runs core's crossFileChecks over every crafted class to find Unrankable classes.
+  evidence: packages/advisor/src/domain/sell-index.ts unrankableOf calls crossFileChecks(set.tracked.entries,
+    weights) at each swap, as AD-36 and AD-39 place the indices. Over the committed data/ it took 470-640 ms in a
+    Vitest run (2026-12-07). AD-34 runs the tap path in the main process, so a tap during a swap can pass INV-7.
+    Options: run the swap's index build off the main thread, or check cross-file per class on its first tap.
+
 ## Deferred from: Augment advisor story 4.1 review (2026-12-07)
 
 - source_spec: `docs/initiative-augment-advisor/tickets/epic-stays-current/tickets/story-local-data-refreshes-every-hour-and-a-day-old-set-marks-its-badges-stale-plan.md`
