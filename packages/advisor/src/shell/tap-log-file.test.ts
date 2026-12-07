@@ -5,8 +5,9 @@ import nodePath from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { latencyReport } from '../../scripts/latency.ts';
-import { TAP_LOG_FILE, TAP_LOG_ROTATED_FILE } from './app-identity.ts';
-import { createTapLogFile } from './tap-log-file.ts';
+import { REFRESH_LOG_FILE, REFRESH_LOG_ROTATED_FILE, TAP_LOG_FILE, TAP_LOG_ROTATED_FILE } from './app-identity.ts';
+import { formatRefreshRecord, RefreshRecordSchema } from './local-data/refresh-record.ts';
+import { createRefreshLogFile, createTapLogFile } from './tap-log-file.ts';
 import { formatTapRecord } from './tap-record.ts';
 
 const line = (t0: number): string =>
@@ -37,6 +38,17 @@ async function t0sIn(directory: string, name: string): Promise<number[]> {
   return latencyReport(text).taps.map((tap) => tap.t0);
 }
 
+const check = (at: string): string =>
+  formatRefreshRecord(at, 'tick', { fetched: { kind: 'unchanged', version: 'v' }, artifacts: { 'dataset.json': 304 } }, { version: 'v', fetchedAt: at });
+
+async function atsIn(directory: string, name: string): Promise<string[]> {
+  const text = await readFile(nodePath.join(directory, name), 'utf8');
+  return text
+    .trimEnd()
+    .split('\n')
+    .map((entry) => RefreshRecordSchema.parse(JSON.parse(entry)).at);
+}
+
 describe('the tap log file (AD-42)', () => {
   it('writes one newline-terminated line per append, which the latency script reads', async () => {
     const directory = await freshDirectory();
@@ -64,5 +76,25 @@ describe('the tap log file (AD-42)', () => {
     const times = Array.from({ length: 10 }, (_, index) => index + 1);
     await Promise.all(times.map((t0) => log.append(line(t0))));
     expect(await t0sIn(directory, TAP_LOG_FILE)).toEqual(times);
+  });
+});
+
+describe('the refresh log file (E04-REQ-07)', () => {
+  it('writes one line per check to its own file, apart from the tap log', async () => {
+    const directory = await freshDirectory();
+    const log = createRefreshLogFile(directory);
+    await log.append(check('2026-12-06T12:00:00.000Z'));
+    await log.append(check('2026-12-06T13:00:00.000Z'));
+    expect(await atsIn(directory, REFRESH_LOG_FILE)).toEqual(['2026-12-06T12:00:00.000Z', '2026-12-06T13:00:00.000Z']);
+    await expect(readFile(nodePath.join(directory, TAP_LOG_FILE), 'utf8')).rejects.toThrow();
+  });
+
+  it('rotates to its own rotated file', async () => {
+    const directory = await freshDirectory();
+    await writeFile(nodePath.join(directory, REFRESH_LOG_FILE), `${check('2026-12-06T12:00:00.000Z')}\n`, 'utf8');
+    const log = createRefreshLogFile(directory, 10);
+    await log.append(check('2026-12-06T13:00:00.000Z'));
+    expect(await atsIn(directory, REFRESH_LOG_ROTATED_FILE)).toEqual(['2026-12-06T12:00:00.000Z']);
+    expect(await atsIn(directory, REFRESH_LOG_FILE)).toEqual(['2026-12-06T13:00:00.000Z']);
   });
 });

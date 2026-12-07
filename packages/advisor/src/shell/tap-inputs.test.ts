@@ -30,7 +30,7 @@ describe("the tap's inputs: Local Data and the Settings Line (E02-REQ-16, E02-RE
     const { feed, records, shows } = rig({ ...TEXT, localData, settings: fixedSettings(settings) });
     await feed(CTRL_DOWN, A_DOWN);
     expect(records()[0]?.outcome).toBe(outcome);
-    expect(shows().map((call) => call.content)).toEqual([outcome === 'vendor' ? { kind: 'verdict', verdict: 'vendor' } : { kind: 'no-verdict', cause: outcome }]);
+    expect(shows().map((call) => call.content)).toEqual([outcome === 'vendor' ? { kind: 'verdict', verdict: 'vendor', stale: false } : { kind: 'no-verdict', cause: outcome, stale: false }]);
   });
 
   it('keeps *no item text* first when the copy brought no text', async () => {
@@ -70,7 +70,7 @@ describe("the tap's inputs: Local Data and the Settings Line (E02-REQ-16, E02-RE
     expect(shows()).toHaveLength(0);
     clock.advance(1050 - clock.now());
     await tap;
-    expect(shows().map((call) => call.content)).toEqual([{ kind: 'no-verdict', cause: 'settings-line-unreadable' }]);
+    expect(shows().map((call) => call.content)).toEqual([{ kind: 'no-verdict', cause: 'settings-line-unreadable', stale: false }]);
     expect(records()[0]?.settings).toBe('timed-out');
   });
 
@@ -130,7 +130,7 @@ describe('the tap outcome and its AD-42 line (E02-REQ-19, E02-REQ-20)', () => {
     });
     const { feed, records, shows } = rig({ writes: [{ at: 1030, text: ITEM_TEXT }], localData: fixedLocalData(broken) });
     await expect(feed(CTRL_DOWN, A_DOWN)).resolves.toBeUndefined();
-    expect(shows().map((call) => call.content)).toEqual([{ kind: 'no-verdict', cause: 'tap-error' }]);
+    expect(shows().map((call) => call.content)).toEqual([{ kind: 'no-verdict', cause: 'tap-error', stale: false }]);
     expect(records()).toHaveLength(1);
     expect(records()[0]).toMatchObject({ outcome: 'tap-error', localData: PUBLISHED_AT, error: 'index broken' });
   });
@@ -154,10 +154,10 @@ describe('the tap outcome and its AD-42 line (E02-REQ-19, E02-REQ-20)', () => {
     });
     await feed(CTRL_DOWN, A_DOWN, A_UP, A_DOWN, A_UP, A_DOWN, A_UP, A_DOWN);
     expect(shows().map((call) => call.content)).toEqual([
-      { kind: 'verdict', verdict: 'sell' },
-      { kind: 'no-verdict', cause: 'item-text-not-parsed' },
-      { kind: 'no-verdict', cause: 'not-magic' },
-      { kind: 'no-verdict', cause: 'no-item-text' },
+      { kind: 'verdict', verdict: 'sell', stale: false },
+      { kind: 'no-verdict', cause: 'item-text-not-parsed', stale: false },
+      { kind: 'no-verdict', cause: 'not-magic', stale: false },
+      { kind: 'no-verdict', cause: 'no-item-text', stale: false },
     ]);
     expect(records().map(({ outcome, appVersion, localData, itemText, error }) => ({ outcome, appVersion, localData, itemText, error }))).toEqual([
       { outcome: 'sell', appVersion: '0.0.0', localData: PUBLISHED_AT, itemText: undefined, error: undefined },
@@ -170,5 +170,41 @@ describe('the tap outcome and its AD-42 line (E02-REQ-19, E02-REQ-20)', () => {
   it('still parses a line written before story 2.5', () => {
     const old = { at: '2026-12-06T12:00:00.000Z', t0: 1, copySent: 2, clipboardChange: 3, badgeShown: 4, outcome: 'empty', copySkipped: JSON_NULL, appVersion: '0.0.0', localData: JSON_NULL };
     expect(TapRecordSchema.parse(old).outcome).toBe('empty');
+  });
+});
+
+describe('the stale mark on the Badge (E04-REQ-04, INV-17)', () => {
+  const entry = hybridEntry();
+  const sellPair = (fetchedAt: string) => fixedLocalData({ ...localDataWith({ tracked: [entry], dataset: [priced(entry, 2)] }), fetchedAt });
+
+  it.each([
+    ['23 h 59 min', '2026-12-05T12:01:00.000Z', false],
+    ['24 h 1 min', '2026-12-05T11:59:00.000Z', true],
+  ])('marks a sell pair whose set validated %s before the tap: %s, and keeps the Verdict', async (_label, fetchedAt, isMarked) => {
+    const { feed, records, shows } = rig({ writes: [{ at: 1030, text: ITEM_TEXT }], localData: sellPair(fetchedAt) });
+    await feed(CTRL_DOWN, A_DOWN);
+    expect(shows().map((call) => call.content)).toEqual([{ kind: 'verdict', verdict: 'sell', stale: isMarked }]);
+    expect(records()[0]).toMatchObject({ outcome: 'sell', stale: isMarked });
+  });
+
+  it('marks no Badge when there is no Local Data: the cause is *no data*', async () => {
+    const { feed, records, shows } = rig({ writes: [{ at: 1030, text: ITEM_TEXT }], localData: fixedLocalData(undefined) });
+    await feed(CTRL_DOWN, A_DOWN);
+    expect(shows().map((call) => call.content)).toEqual([{ kind: 'no-verdict', cause: 'no-local-data', stale: false }]);
+    expect(records()[0]?.stale).toBe(false);
+  });
+
+  it('decides from the current set while a refresh is in flight (INV-6)', async () => {
+    const pending: HttpPort = { send: () => new Promise(() => {}) };
+    const store = { load: () => Promise.resolve(JSON.stringify({ fetchedAt: '2026-12-06T11:00:00.000Z', artifacts: validBodies() })), save: () => Promise.resolve() };
+    const holder = createLocalDataHolder({ http: pending, store, clock: new FakeClock(), build: buildAdvisorIndices, baseUrl: 'https://pages.test/' });
+    void holder.start();
+    await vi.waitFor(() => {
+      expect(holder.current()).toBeDefined();
+    });
+    void holder.refresh();
+    const { feed, records } = rig({ writes: [{ at: 1030, text: ITEM_TEXT }], localData: holder });
+    await feed(CTRL_DOWN, A_DOWN);
+    expect(records()[0]).toMatchObject({ outcome: 'vendor', localData: PUBLISHED_AT, stale: false });
   });
 });

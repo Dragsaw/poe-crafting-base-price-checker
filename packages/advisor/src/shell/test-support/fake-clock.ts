@@ -1,5 +1,7 @@
 import type { Cancel, ClockPort } from '../ports/clock.ts';
 
+const FAKE_WALL_START = '2026-12-06T12:00:00.000Z';
+
 interface Timer {
   readonly id: number;
   readonly at: number;
@@ -10,9 +12,11 @@ interface Timer {
 export class FakeClock implements ClockPort {
   private timers: Timer[] = [];
   private nextId = 0;
+  private readonly start: number;
   time: number;
 
   constructor(start = 1000) {
+    this.start = start;
     this.time = start;
   }
 
@@ -20,8 +24,9 @@ export class FakeClock implements ClockPort {
     return this.time;
   }
 
+  /** `FAKE_WALL_START` at the start time, then moving with `time`. */
   isoNow(): string {
-    return '2026-12-06T12:00:00.000Z';
+    return new Date(Date.parse(FAKE_WALL_START) + this.time - this.start).toISOString();
   }
 
   nextPoll(): Promise<void> {

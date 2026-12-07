@@ -1,26 +1,42 @@
 import { describe, expect, it } from 'vitest';
 
 import { badgeContentOf } from './badge-content.ts';
-import { badgeWords, trayWords } from './badge-copy.ts';
+import { badgeWords, staleMarkWords, trayWords } from './badge-copy.ts';
 import { NO_VERDICT_CAUSES } from './no-verdict-cause.ts';
 import { VERDICTS } from './verdict.ts';
 
+const OUTCOMES = [...VERDICTS, ...NO_VERDICT_CAUSES];
+
 describe('the words of every outcome (E02-REQ-21, INV-14)', () => {
-  it.each([...VERDICTS, ...NO_VERDICT_CAUSES])('%s has words and no trust mark', (outcome) => {
-    const words = badgeWords(badgeContentOf(outcome));
+  it.each(OUTCOMES)('%s has words and no trust mark', (outcome) => {
+    const words = badgeWords(badgeContentOf(outcome, false));
     expect(words.trim()).not.toBe('');
     expect(words).not.toMatch(/[?!*~†]/);
   });
 
-  it('gives sell and vendor their Verdict content, and every cause its No-Verdict content, with no field for a mark (INV-14)', () => {
-    expect(badgeContentOf('sell')).toEqual({ kind: 'verdict', verdict: 'sell' });
-    expect(badgeContentOf('vendor')).toEqual({ kind: 'verdict', verdict: 'vendor' });
-    expect(badgeContentOf('one-modifier')).toEqual({ kind: 'no-verdict', cause: 'one-modifier' });
+  it('gives sell and vendor their Verdict content, and every cause its No-Verdict content, with no trust mark (INV-14)', () => {
+    expect(badgeContentOf('sell', false)).toEqual({ kind: 'verdict', verdict: 'sell', stale: false });
+    expect(badgeContentOf('vendor', false)).toEqual({ kind: 'verdict', verdict: 'vendor', stale: false });
+    expect(badgeContentOf('one-modifier', false)).toEqual({ kind: 'no-verdict', cause: 'one-modifier', stale: false });
   });
 
   it('tells the Verdicts apart from each other and from every cause', () => {
-    const words = [...VERDICTS, ...NO_VERDICT_CAUSES].map((outcome) => badgeWords(badgeContentOf(outcome)));
+    const words = OUTCOMES.map((outcome) => badgeWords(badgeContentOf(outcome, false)));
     expect(new Set(words).size).toBe(words.length);
+  });
+});
+
+describe('the stale mark (E04-REQ-04, INV-17)', () => {
+  it.each(OUTCOMES)('keeps the words of %s and adds the mark words from the copy module', (outcome) => {
+    const stale = badgeContentOf(outcome, true);
+    expect(badgeWords(stale)).toBe(badgeWords(badgeContentOf(outcome, false)));
+    expect(staleMarkWords(stale)?.trim()).toBeTruthy();
+    expect(staleMarkWords(stale)).not.toMatch(/[?!*~†]/);
+    expect(OUTCOMES.map((other) => badgeWords(badgeContentOf(other, false)))).not.toContain(staleMarkWords(stale));
+  });
+
+  it('gives a Badge that is not stale no mark', () => {
+    expect(staleMarkWords(badgeContentOf('sell', false))).toBeUndefined();
   });
 });
 
