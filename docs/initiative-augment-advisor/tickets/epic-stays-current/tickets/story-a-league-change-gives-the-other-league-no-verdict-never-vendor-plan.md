@@ -1,0 +1,112 @@
+---
+title: 'A league change gives the other-league No-Verdict, never vendor'
+type: feature
+ticket: 2
+created: '2026-12-07'
+status: in-progress
+baseline_revision: '525a5638ac5d42c6c0ab12f926959178d665c9bd'
+route: full
+route_source: auto
+risk: medium
+review: ''
+review_source: ''
+lenses_ran: []
+review_loop_iteration: 0
+followup_review_recommended: false
+context:
+  - docs/initiative-augment-advisor/tickets/epic-stays-current/tickets/story-a-league-change-gives-the-other-league-no-verdict-never-vendor.md
+  - docs/initiative-augment-advisor/arch-spine-2026-12-06/arch-spine-augment-advisor.md
+  - docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md
+  - docs/domain/game-mechanics.md
+warnings: [oversized]
+deferred: []
+---
+
+<intent-contract>
+
+## Intent
+
+**Traces:** E04-REQ-05, E04-REQ-06; INV-15; OKR-3
+
+**Problem:** After a league start the price checker re-syncs over days (price checker AD-7, GM-38). Until then every price in Local Data is from the last league, and the Verdict assembly gives vendor for every pair and transmute (story 2.5's residual risk).
+
+**Approach:** Add the *other league* member to the closed `NoVerdictCause` union at AD-40's step 4, decided once per Local Data swap from the dataset. Then guard both Verdict rules: when no counting entry supports sell or augment, but an entry that `core`'s `counts` excludes with reason `other-league` would, the tap gives *other league* instead of vendor (OQ-45).
+
+## Boundaries & Constraints
+
+**Always:** INV-15 — a No-Verdict, never a guess. The reference league is `config.json`'s `league` only (AD-40, price checker AD-19). Causes 1 to 3 and 5 to 6 keep their order. A resolve failure (cause 2) still wins over step 4. When every price is in the reference league, every Verdict stays as it is. A counting entry that supports sell or augment always wins. `no-price` (`not-yet-synced` with no observation, or a stored `not-yet-synced` of any reason), `unresolvable`, `pruned`, `over-cap` and `under-threshold` never block vendor (OQ-33). Step 4's flag is built once per swap in `buildAdvisorIndices`, not per tap (INV-7). The augment guard adds at most one more `isUsefulTransmute` fill per memo key.
+
+**Never:** Edit `packages/core`, `packages/contracts`, `packages/web`, `packages/sync` or `data/`. Edit `copy-key.ts`, `keyboard-hook-uiohook.ts` or `tap-handler.ts` (AD-41 review gate). Detect the game's own league (A-6). Re-check the threshold on a last-league price. Change the stale mark or the refresh (story 4.1).
+
+## I/O & Edge-Case Matrix
+
+| ID | Scenario | Input / State | Expected Output / Behavior | Error Handling |
+|----|----------|--------------|---------------------------|----------------|
+| E04-REQ-05 | all last league | every observation `priced` in another league; hybrid pair, jewel transmute, untracked class | `other-league` | — |
+| E04-REQ-05 | empty dataset | no `priced` observation at all | `other-league` | — |
+| E04-REQ-05 | step 4 before step 5 | all last league, Settings Line absent or unreadable | `other-league` | — |
+| E04-REQ-05 | cause 2 first | all last league, a resolve failure | `item-text-not-parsed` | — |
+| E04-REQ-06 | sell guard | mixed: the pair's only satisfied entry priced last league | `other-league` | — |
+| E04-REQ-06 | not a block | the same entry `not-yet-synced` (`never-synced`, `league-mismatch` stored) or absent, or `unresolvable` | `vendor` | — |
+| E04-REQ-06 | other exclusions | the last-league entry is pruned, or a roll is outside its band | `vendor` | — |
+| E04-REQ-06 | augment guard | mixed: the transmute useful only through a last-league entry | `other-league` | — |
+| E04-REQ-06 | augment over cap | the only useful entry is last league and over the Crafting Item Level cap | `vendor` | — |
+| E04-REQ-06 | support wins | one counting satisfied entry and one last-league one, for sell and for augment | `sell`, `augment` | — |
+| INV-15 | step 6 first | mixed data, an Unrankable class | `unrankable-class` | — |
+
+</intent-contract>
+
+## Code Map
+
+- `packages/advisor/src/domain/no-verdict-cause.ts` -- `NO_VERDICT_CAUSES`; add `'other-league'` right after `'no-local-data'`. `tap-record.ts` reads the array for `TapRecordSchema`, so the log accepts it with no other change.
+- `packages/advisor/src/domain/badge-copy.ts` -- `CAUSE_WORDS` is a total `Record`; add the provisional words `other league` (OQ-35).
+- `packages/advisor/src/domain/sell-index.ts` -- `AdvisorIndices` (built per swap by `buildAdvisorIndices`); add `hasReferenceLeaguePrice: boolean` from `set.dataset.entries` and `set.config.league`. `SellCandidate.counting` already holds `counts`' reason; drop the "story 4.2" note on it.
+- `packages/advisor/src/domain/verdict-assembly.ts` -- `decideTap`: insert step 4 after `readLines` and before `readSettings`. `sellOrVendor`: sell, then the `other-league` guard, then vendor. `augmentOrVendor`: take the three-way outcome from the augment index.
+- `packages/advisor/src/domain/augment/augment-index.ts` -- `heldIndexOf` builds `counting` per class; add an `otherLeague` per-class list (entries whose `counts(...)` with the same options gives `{ counts: false, reason: 'other-league' }`). `isUsefulAugment` becomes a function giving `'augment' | 'vendor' | 'other-league'`, memoised under the same key.
+- `packages/core/src/counts/counts.ts` -- read only: `counts` gives `other-league` only for a stored `priced` observation from another league, after the structural step.
+- `packages/advisor/src/shell/test-support/verdict-fixtures.ts` -- `localDataWith`; add a reference-league anchor entry by default, so existing fixtures with an empty dataset still pass step 4.
+- `packages/advisor/src/domain/verdict-assembly.test.ts` -- line 52 pins vendor for a last-league entry "until story 4.2"; flip it.
+- `packages/advisor/src/domain/verdict-causes.test.ts`, `augment/augment-index.test.ts`, `badge-copy.test.ts` -- cause-order and memo tests to extend.
+
+## Tasks & Acceptance
+
+**Execution:**
+- [ ] `packages/advisor/src/domain/no-verdict-cause.ts`, `badge-copy.ts` -- add the cause and its words -- AD-40's closed union.
+- [ ] `packages/advisor/src/domain/sell-index.ts` -- add `hasReferenceLeaguePrice` to `AdvisorIndices` -- step 4 per swap.
+- [ ] `packages/advisor/src/domain/augment/augment-index.ts` -- the `otherLeague` list and the three-way outcome -- the augment guard.
+- [ ] `packages/advisor/src/domain/verdict-assembly.ts` -- step 4, the sell guard, the augment outcome -- E04-REQ-05, E04-REQ-06.
+- [ ] `packages/advisor/src/shell/test-support/verdict-fixtures.ts` -- a default reference-league anchor entry for an untracked key, with an opt-out -- keeps the existing fixtures on their Verdicts.
+- [ ] `packages/advisor/src/domain/verdict-league.test.ts` (new) -- every row of the I/O matrix over a last-league and a mixed Local Data fixture -- the story's Verification.
+- [ ] `packages/advisor/src/domain/verdict-assembly.test.ts`, `augment/augment-index.test.ts`, `badge-copy.test.ts` -- flip the line-52 case; one memo test that a guarded key fills at most twice and then hits the memo; the cause's words -- regression.
+
+**Acceptance Criteria:**
+- E04-REQ-05: WHEN Local Data holds no `priced` observation in `config.json`'s league, the Badge shall show *other league* for any parsed magic item, before any Settings Line cause.
+- E04-REQ-06: IF no counting entry supports sell or augment and an entry excluded only by another league's price would, THEN the Badge shall show *other league*, not vendor.
+- E04-REQ-06: WHEN no supporting entry is excluded by another league's price, the Badge shall show vendor as before.
+- INV-15: WHEN every price is in the reference league, the Badge shall show the same Verdict or cause as before this change.
+
+## Implementation Notes
+
+## Plan Change Log
+
+## Review Triage Log
+
+## Design Notes
+
+- **Step 4 reads AD-40 literally.** No `priced` observation in the reference league gives *other league*, also for an empty dataset or one of only `not-yet-synced` states. The narrower reading ("and some price is from another league") would give vendor for every item of a league-start set whose sync stored `league-mismatch` states, which is what AD-40 *Prevents* names.
+- **Fixtures.** `localDataWith` appends one `priced` entry in the reference league for a crafted key that no test tracks (`referenceLeague: false` omits it). A dataset entry with no tracked entry is valid and no index reads it.
+- **Sell guard.**
+  ```ts
+  const satisfied = candidates.filter(({ filters }) => areStatFiltersSatisfied(filters, lines));
+  if (satisfied.some(({ counting }) => counting.counts)) return 'sell';
+  return satisfied.some(({ counting }) => !counting.counts && counting.reason === 'other-league') ? 'other-league' : 'vendor';
+  ```
+- **Augment guard.** Fill `isUsefulTransmute` over `counting` first; only when that is false and the class's `otherLeague` list is not empty, fill again over `otherLeague`. Memoise the outcome, not the boolean.
+
+## Verification
+
+**Commands:**
+- `pnpm --filter advisor test` -- expected: all pass, including `verdict-league.test.ts`.
+- `pnpm check` -- expected: exit 0.
+
+No agent browser checks: the change touches only `packages/advisor/` and `docs/`, so no page can change.
