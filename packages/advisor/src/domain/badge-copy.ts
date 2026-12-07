@@ -1,15 +1,39 @@
 import type { BadgeContent } from './badge-content.ts';
 import type { NoVerdictCause } from './no-verdict-cause.ts';
+import type { Verdict } from './verdict.ts';
 
-// The one copy module: every word a Badge shows lives here. The words are provisional (OQ-35).
+// The one copy module: every word a Badge or the tray shows lives here. The words are provisional (OQ-35).
+const VERDICT_WORDS: Readonly<Record<Verdict, string>> = {
+  sell: 'SELL',
+  vendor: 'VENDOR',
+};
+
 const CAUSE_WORDS: Readonly<Record<NoVerdictCause, string>> = {
   'no-item-text': 'no item',
+  'item-text-not-parsed': 'not parsed',
+  'not-magic': 'not magic',
+  unidentified: 'unidentified',
   'no-local-data': 'no data',
   'no-settings-line': 'no settings',
   'settings-line-unreadable': 'bad settings',
+  'one-modifier': '1 mod',
+  'tap-error': 'error',
 };
 
-/** The words a Badge shows, or the empty string for an empty Badge. */
+/** The words a Badge shows. */
 export function badgeWords(content: BadgeContent): string {
-  return content.kind === 'empty' ? '' : CAUSE_WORDS[content.cause];
+  return content.kind === 'verdict' ? VERDICT_WORDS[content.verdict] : CAUSE_WORDS[content.cause];
+}
+
+const APP_TITLE = 'Augment advisor';
+
+/** The tray's words: `localData` is the Local Data version in use, `undefined` for none. */
+export function trayWords(localData: string | undefined) {
+  const data = localData === undefined ? 'Local Data: none' : `Local Data: ${localData}`;
+  return {
+    tooltip: `${APP_TITLE}\n${data}`,
+    localData: data,
+    openLogFolder: 'Open log folder',
+    quit: 'Quit',
+  } as const;
 }

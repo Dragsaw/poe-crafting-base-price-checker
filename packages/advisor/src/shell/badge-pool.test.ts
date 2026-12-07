@@ -4,7 +4,7 @@ import { BADGE_LIFETIME_MS, BADGE_POOL_SIZE, createBadgePool, PAINT_REPORT_TIMEO
 import { FakeBadgeDisplay } from './test-support/fake-badge-display.ts';
 import { FakeClock } from './test-support/fake-clock.ts';
 
-const EMPTY = { kind: 'empty' } as const;
+const VENDOR = { kind: 'verdict', verdict: 'vendor' } as const;
 
 function rig() {
   const clock = new FakeClock(0);
@@ -15,7 +15,7 @@ function rig() {
 describe('the Badge pool (E02-REQ-09, INV-9, INV-10)', () => {
   it('hides a Badge at 5 s, not before', async () => {
     const { clock, display, pool } = rig();
-    await pool.show(EMPTY);
+    await pool.show(VENDOR);
     clock.advance(BADGE_LIFETIME_MS - 1);
     expect(display.visible).toEqual(new Set([0]));
     clock.advance(1);
@@ -27,7 +27,7 @@ describe('the Badge pool (E02-REQ-09, INV-9, INV-10)', () => {
     const { clock, display, pool } = rig();
     for (let tap = 0; tap < 13; tap++) {
       // eslint-disable-next-line no-await-in-loop -- sequential on purpose: one tap after another
-      await pool.show(EMPTY);
+      await pool.show(VENDOR);
       clock.advance(100);
     }
     const shows = display.calls.filter((call) => call.action === 'show');
@@ -45,19 +45,19 @@ describe('the Badge pool (E02-REQ-09, INV-9, INV-10)', () => {
 
   it('takes a free window before reusing a visible one', async () => {
     const { clock, display, pool } = rig();
-    await pool.show(EMPTY);
+    await pool.show(VENDOR);
     clock.advance(BADGE_LIFETIME_MS);
-    await pool.show(EMPTY);
-    await pool.show(EMPTY);
+    await pool.show(VENDOR);
+    await pool.show(VENDOR);
     expect(display.calls.filter((call) => call.action === 'show').map((call) => call.slot)).toEqual([0, 0, 1]);
   });
 
   it('resolves with the paint time, or undefined when no paint is reported in time', async () => {
     const { clock, display, pool } = rig();
     clock.advance(7);
-    await expect(pool.show(EMPTY)).resolves.toBe(7);
+    await expect(pool.show(VENDOR)).resolves.toBe(7);
     display.paints = false;
-    const unpainted = pool.show(EMPTY);
+    const unpainted = pool.show(VENDOR);
     clock.advance(PAINT_REPORT_TIMEOUT_MS);
     await expect(unpainted).resolves.toBeUndefined();
   });
@@ -68,6 +68,6 @@ describe('the Badge pool (E02-REQ-09, INV-9, INV-10)', () => {
     throwing.show = () => {
       throw new Error('window destroyed');
     };
-    await expect(createBadgePool(throwing, clock).show(EMPTY)).resolves.toBeUndefined();
+    await expect(createBadgePool(throwing, clock).show(VENDOR)).resolves.toBeUndefined();
   });
 });

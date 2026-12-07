@@ -1,9 +1,9 @@
 import nodePath from 'node:path';
 
-import { app } from 'electron';
+import { app, type Tray } from 'electron';
 
 import packageJson from '../../package.json' with { type: 'json' };
-import { buildNoIndices } from '../domain/local-data.ts';
+import { buildAdvisorIndices } from '../domain/sell-index.ts';
 import { APP_NAME } from './app-identity.ts';
 import { createBadgeDisplayElectron } from './badge-display-electron.ts';
 import { BADGE_POOL_SIZE, createBadgePool } from './badge-pool.ts';
@@ -22,6 +22,7 @@ import { createSettingsFileNode } from './settings-line/settings-file-node.ts';
 import { createSettingsLineReader } from './settings-line/settings-line-reader.ts';
 import { createTapHandler } from './tap-handler.ts';
 import { createTapLogFile } from './tap-log-file.ts';
+import { createTray } from './tray/tray.ts';
 
 // Composition root. `electron dist/main.cjs` has no package.json beside it, so the name and the
 // `userData` folder are set here, before ready, and the version comes from the bundled manifest.
@@ -39,6 +40,18 @@ function describeLocalData(report: LocalDataStartReport): string {
   return `advisor: Local Data at start ${persisted}; ${after}\n`;
 }
 
+/** The tray is a convenience: without one the hook and the Badges still run. */
+function startTray(logFolder: string, localDataVersion: () => string | undefined): Tray | undefined {
+  try {
+    return createTray(nodePath.join(import.meta.dirname, 'tray.png'), logFolder, localDataVersion);
+  } catch (error) {
+    if (!app.isPackaged) {
+      process.stderr.write(`advisor: no tray: ${error instanceof Error ? error.message : String(error)}\n`);
+    }
+    return undefined;
+  }
+}
+
 function start(filterPath: string): void {
   const clock = createPerformanceClock();
   const userData = app.getPath('userData');
@@ -46,7 +59,7 @@ function start(filterPath: string): void {
     http: createHttpFetch(),
     store: createLocalDataStoreFile(userData),
     clock,
-    build: buildNoIndices,
+    build: buildAdvisorIndices,
     baseUrl: PAGES_BASE_URL,
   });
   const display = createBadgeDisplayElectron(
@@ -75,8 +88,11 @@ function start(filterPath: string): void {
   hook.start((event) => {
     void handleKey(event);
   });
+  const tray = startTray(userData, () => localData.current()?.version);
+  // The listener also keeps the tray referenced for the app's lifetime.
   app.on('will-quit', () => {
     hook.stop();
+    tray?.destroy();
   });
   if (!app.isPackaged) {
     process.stdout.write(`advisor: hook started, ${BADGE_POOL_SIZE} Badge windows, tap log in ${userData}, filter ${filterPath}\n`);

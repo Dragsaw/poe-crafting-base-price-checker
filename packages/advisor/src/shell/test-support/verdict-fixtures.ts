@@ -1,0 +1,117 @@
+import { readFileSync } from 'node:fs';
+
+import { canonicalKey } from '@poe/contracts';
+import type { DatasetEntry, PriceState, SettingsLine, StatCatalogue, TrackedEntry } from '@poe/contracts';
+
+import { type LocalData, localDataOf } from '../../domain/local-data.ts';
+import { type AdvisorIndices, buildAdvisorIndices } from '../../domain/sell-index.ts';
+import type { SettingsLineState } from '../../domain/settings-line-state.ts';
+import { validateArtifacts } from '../local-data/artifacts.ts';
+
+// Local Data over the committed extracts and captures, for the Verdict assembly's tests.
+
+function fixture(name: string): string {
+  return readFileSync(new URL(`../../../fixtures/${name}`, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+}
+
+const json = (name: string): Record<string, unknown> => JSON.parse(fixture(name)) as Record<string, unknown>;
+
+const LEAGUE = 'Forbidden Rites';
+
+export const HYBRID = fixture('magic-body-armour-hybrid.txt');
+export const CROSSBOW = fixture('magic-crossbow.txt');
+export const BODY_ARMOUR = fixture('magic-body-armour.txt');
+export const JEWEL = fixture('magic-jewel.txt');
+
+type Crafted = Extract<TrackedEntry, { readonly kind: 'crafted' }>;
+
+/** A crafted entry that the hybrid capture's rolls satisfy: 25% Armour and Evasion, 22 Life, -46% Poison Duration. */
+export function hybridEntry(overrides: Partial<Crafted> = {}): Crafted {
+  return {
+    kind: 'crafted',
+    categoryId: 'armour.chest',
+    className: 'Body_Armours_str_dex',
+    itemLevelMin: 65,
+    prefix: {
+      kind: 'hybrid',
+      lines: [
+        { statId: 'explicit.stat_2451402625', valueMin: 21, valueMax: 26 },
+        { statId: 'explicit.stat_3299347043', valueMin: 20, valueMax: 25 },
+      ],
+    },
+    suffix: { kind: 'banded', statId: 'explicit.stat_3301100256', valueMin: -50, valueMax: -46 },
+    status: 'active',
+    ...overrides,
+  };
+}
+
+export function priced(entry: TrackedEntry, priceDivine: number, league = LEAGUE): DatasetEntry {
+  const observedAt = '2026-12-06T20:00:00.000Z';
+  return {
+    entryKey: canonicalKey(entry),
+    price: {
+      state: 'priced',
+      observation: {
+        league,
+        observedAt,
+        priceDivine,
+        sampleSize: 10,
+        exchangeObservation: { currencyId: 'exalted', rate: 0.0025, source: 'measured', league, asOf: observedAt },
+      },
+    },
+  };
+}
+
+export function unpriced(entry: TrackedEntry, price: Exclude<PriceState, { readonly state: 'priced' }>): DatasetEntry {
+  return { entryKey: canonicalKey(entry), price };
+}
+
+export interface LocalDataParts {
+  readonly tracked?: readonly TrackedEntry[];
+  readonly dataset?: readonly DatasetEntry[];
+  /** Extra `explicit` catalogue entries beside `stats.extract.json`. */
+  readonly stats?: readonly { readonly id: string; readonly text: string }[];
+  /** Replaces the Weights File's `bases`. */
+  readonly bases?: Record<string, unknown>;
+  readonly withoutWeights?: boolean;
+  readonly version?: string;
+}
+
+function catalogueWith(extra: LocalDataParts['stats'] = []): StatCatalogue {
+  const catalogue = json('stats.extract.json') as unknown as StatCatalogue;
+  return {
+    ...catalogue,
+    result: catalogue.result.map((group) =>
+      group.id === 'explicit' ? { ...group, entries: [...group.entries, ...extra.map((entry) => ({ ...entry, type: 'explicit' }))] } : group,
+    ),
+  };
+}
+
+/** Validated through AD-36's schemas, then indexed as a swap would. */
+export function localDataWith(parts: LocalDataParts = {}): LocalData<AdvisorIndices> {
+  const base = json('local-data.extract.json');
+  const weights = json('weights.extract.json');
+  const version = parts.version ?? '2026-12-06T21:11:47.998Z';
+  const validation = validateArtifacts({
+    dataset: { ...(base.dataset as object), generatedAt: version, entries: parts.dataset ?? [] },
+    tracked: { schemaVersion: '3.0.0', entries: parts.tracked ?? [] },
+    config: base.config,
+    catalogueStats: { schemaVersion: '1.0.0', ...catalogueWith(parts.stats) },
+    recipes: base.recipes,
+    ...(parts.withoutWeights !== true && { weights: { ...weights, bases: parts.bases ?? weights.bases } }),
+  });
+  if (!validation.ok) {
+    throw new Error(`fixture refused: ${validation.path} (${validation.reason})`);
+  }
+  // An invalid Weights File is dropped, not refused, so a bad `bases` would pass unseen.
+  if (parts.withoutWeights !== true && validation.set.weights === undefined) {
+    throw new Error('fixture refused: weights.json');
+  }
+  return localDataOf(validation.set, buildAdvisorIndices, '2026-12-06T22:00:00.000Z');
+}
+
+export const EMPTY_POOLS = { prefix: { poolCoverage: 'complete', entries: [] }, suffix: { poolCoverage: 'complete', entries: [] } };
+
+export function present(settings: Partial<SettingsLine> = {}): SettingsLineState {
+  return { kind: 'present', settings: { threshold: 1.5, recipeId: 'greater', craftingItemLevel: 82, ...settings } };
+}

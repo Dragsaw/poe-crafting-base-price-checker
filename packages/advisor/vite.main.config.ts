@@ -11,6 +11,8 @@ export default defineConfig(({ mode }) => {
   const entry = mode === 'preload' ? 'preload' : 'main';
   return {
     root: import.meta.dirname,
+    // `assets/` holds the tray icon, copied beside `main.cjs`.
+    publicDir: entry === 'main' ? 'assets' : false,
     // `electron dist/main.cjs` runs a CommonJS file, where `import.meta` is not defined.
     define: { 'import.meta.dirname': '__dirname' },
     build: {

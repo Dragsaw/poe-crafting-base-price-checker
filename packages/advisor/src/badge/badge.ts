@@ -6,8 +6,14 @@ const element = document.querySelector<HTMLElement>('#badge');
 
 function paint(message: BadgeMessage): void {
   if (element !== null) {
-    element.dataset.kind = message.content.kind;
-    element.textContent = badgeWords(message.content);
+    const { content } = message;
+    element.dataset.kind = content.kind;
+    if (content.kind === 'verdict') {
+      element.dataset.verdict = content.verdict;
+    } else {
+      delete element.dataset.verdict;
+    }
+    element.textContent = badgeWords(content);
     element.hidden = false;
   }
   // The second frame callback runs after the first frame with the new content was presented.

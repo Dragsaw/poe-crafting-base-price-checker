@@ -160,3 +160,28 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     fails any unknown brace header (unknown-modifier-header) or unknown section before the modifiers
     (unknown-section), a typed failure under INV-15 until the real form is known.
   retry_when: never — needs a human
+
+## Deferred from: advisor story 2.5 review (2026-12-07)
+
+- source_spec: `docs/initiative-augment-advisor/tickets/epic-sell-or-vendor/tickets/story-sell-or-vendor-at-the-vendor-end-to-end-plan.md`
+  summary: [NOTE FOR ARCHITECT] Reconcile AD-38 with AD-40 step 2 for a magic item with no explicit-modifier
+    header and no Unidentified line: AD-38 calls it Item Text not parsed, the Advisor gives unidentified.
+  evidence: arch-spine-augment-advisor.md AD-38 says such a text is Item Text not parsed; AD-40 step 2 defines
+    unidentified as an item with no explicit-modifier header. packages/advisor/src/domain/parse-cause.ts maps the
+    parser's no-modifier-header to unidentified, following AD-40 and story 2.5's Matrix.
+  retry_when: never — needs a human
+
+- source_spec: `docs/initiative-augment-advisor/tickets/epic-sell-or-vendor/tickets/story-sell-or-vendor-at-the-vendor-end-to-end-plan.md`
+  summary: Owner live gate for the Advisor: sort one inventory of two-modifier magic items by Badge alone with the
+    pnpm advisor:package executable, then read OKR-2's p95 and OKR-3's counts with pnpm advisor:latency.
+  evidence: Story 2.5 plan Acceptance Criteria (E02-REQ-18, OKR-2, OKR-3) mark this an owner step after merge; the
+    ticket's Verification row names the owner in game. scripts/latency.ts prints the tap-to-badge p95, the outcome
+    counts and the OKR-3 share. Remove this entry once the owner reports the figures.
+  retry_when: never — needs a human
+
+- source_spec: `docs/initiative-augment-advisor/tickets/epic-sell-or-vendor/tickets/story-sell-or-vendor-at-the-vendor-end-to-end-plan.md`
+  summary: [NOTE FOR PM] OQ-37: add the advisor PRD citation to the price checker PRD's §2.2, §6 and FR-26 and
+    refresh PRODUCT.md, now that E02's sell slice has landed.
+  evidence: prd-augment-advisor.md OQ table (OQ-37, owner price checker PRD owner, when E02 lands); the spine's
+    Cross-initiative changes row for the §2.2, §6 and FR-26 citations. Story 2.5's ticket parks OQ-37.
+  retry_when: never — needs a human

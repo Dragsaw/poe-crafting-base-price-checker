@@ -1,7 +1,9 @@
-import type { BadgeContent } from '../domain/badge-content.ts';
-import { contextCauseOf } from '../domain/context-cause.ts';
+import { badgeContentOf } from '../domain/badge-content.ts';
 import type { LocalData } from '../domain/local-data.ts';
+import type { AdvisorIndices } from '../domain/sell-index.ts';
 import type { SettingsLineState } from '../domain/settings-line-state.ts';
+import { decideTap, type TapInputs } from '../domain/verdict-assembly.ts';
+import type { TapOutcome } from '../domain/verdict.ts';
 import type { BadgePool } from './badge-pool.ts';
 import { waitForClipboard } from './clipboard-wait.ts';
 import { isGameImage } from './game-window.ts';
@@ -23,11 +25,12 @@ export interface TapPorts {
   readonly clock: ClockPort;
   readonly badges: BadgePool;
   readonly log: TapLogStorePort;
-  readonly localData: { current(): LocalData<unknown> | undefined };
+  readonly localData: { current(): LocalData<AdvisorIndices> | undefined };
   readonly settings: { read(): Promise<SettingsLineState> };
 }
 
-type CopyResult = Pick<TapRecordInput, 'copySent' | 'clipboardChange' | 'outcome' | 'copySkipped'>;
+/** `text` is the copied Item Text, `undefined` when the copy brought none. */
+type CopyResult = Pick<TapRecordInput, 'copySent' | 'clipboardChange' | 'copySkipped'> & { readonly text: string | undefined };
 
 function isGameInFront(foreground: ForegroundWindowPort): boolean {
   try {
@@ -63,22 +66,19 @@ async function copyOnce(ports: TapPorts): Promise<CopyResult> {
   try {
     const copySkipped = skipAtSend(ports);
     if (copySkipped !== undefined) {
-      return { copySent, clipboardChange: undefined, outcome: 'no-item-text', copySkipped };
+      return { copySent, clipboardChange: undefined, text: undefined, copySkipped };
     }
     const before = ports.clipboard.sequenceNumber();
     ports.copyKey.send();
     copySent = ports.clock.now();
     const change = await waitForClipboard(ports.clipboard, ports.clock, before, copySent);
     return change === undefined
-      ? { copySent, clipboardChange: undefined, outcome: 'no-item-text' }
-      : { copySent, clipboardChange: change.changedAt, outcome: 'empty' };
+      ? { copySent, clipboardChange: undefined, text: undefined }
+      : { copySent, clipboardChange: change.changedAt, text: change.text };
   } catch {
-    return { copySent, clipboardChange: undefined, outcome: 'no-item-text' };
+    return { copySent, clipboardChange: undefined, text: undefined };
   }
 }
-
-const badgeContentOf = (outcome: TapRecordInput['outcome']): BadgeContent =>
-  outcome === 'empty' ? { kind: 'empty' } : { kind: 'no-verdict', cause: outcome };
 
 interface TapStart {
   readonly at: string;
@@ -125,7 +125,7 @@ async function readSettings(ports: TapPorts): Promise<SettingsRead> {
 }
 
 /** In-memory only (INV-6). */
-function currentLocalData(ports: TapPorts): LocalData<unknown> | undefined {
+function currentLocalData(ports: TapPorts): LocalData<AdvisorIndices> | undefined {
   try {
     return ports.localData.current();
   } catch {
@@ -133,15 +133,25 @@ function currentLocalData(ports: TapPorts): LocalData<unknown> | undefined {
   }
 }
 
+/** A step that throws is a named No-Verdict, never a crash or a silent drop (INV-15). */
+function decideOrError(inputs: TapInputs): { readonly outcome: TapOutcome; readonly error?: string } {
+  try {
+    return { outcome: decideTap(inputs) };
+  } catch (error) {
+    return { outcome: 'tap-error', error: error instanceof Error ? error.message : String(error) };
+  }
+}
+
 async function finishTap(ports: TapPorts, start: TapStart, copied: Promise<CopyResult>, settingsRead: Promise<SettingsRead>): Promise<void> {
   try {
-    const copy = await copied;
+    const { text, ...copy } = await copied;
     const localData = currentLocalData(ports);
     const settings = await settingsRead;
     const decided: SettingsLineState = settings.kind === 'timed-out' ? { kind: 'unreadable' } : settings;
-    const outcome = copy.outcome === 'empty' ? (contextCauseOf(localData !== undefined, decided) ?? 'empty') : copy.outcome;
+    const { outcome, error } = decideOrError({ text, localData, settings: decided });
     const badgeShown = await ports.badges.show(badgeContentOf(outcome));
-    await ports.log.append(formatTapRecord({ ...start, ...copy, outcome, badgeShown, localData: localData?.version, settings }));
+    const itemText = outcome === 'item-text-not-parsed' ? text : undefined;
+    await ports.log.append(formatTapRecord({ ...start, ...copy, outcome, badgeShown, localData: localData?.version, settings, itemText, error }));
   } catch {
     // A lost log line must not take the tap down; the Badge is already on screen.
   }

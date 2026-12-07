@@ -31,7 +31,7 @@ export interface ResolvedItem {
   readonly modifiers: readonly ResolvedModifier[];
 }
 
-type ItemResolveFailureReason = 'class-ambiguous' | 'class-unmatched' | 'stat-ambiguous' | 'stat-unknown';
+export type ItemResolveFailureReason = 'class-ambiguous' | 'class-unmatched' | 'stat-ambiguous' | 'stat-unknown';
 
 interface ItemResolveFailure {
   readonly ok: false;
@@ -71,7 +71,7 @@ function isClassOf(pair: ItemClass, item: ParsedItem, isAllPlain: boolean): bool
   return pairFamily === family && isSameLetters(letters, item.defences);
 }
 
-function resolveClass(item: ParsedItem, classes: readonly ItemClass[]): ItemClass | ItemResolveFailure {
+export function resolveClass(item: ParsedItem, classes: readonly ItemClass[]): ItemClass | ItemResolveFailure {
   const suffixed = new Set(
     classes.filter((pair) => defenceLettersOf(pair.className) !== undefined).map((pair) => pair.categoryId),
   );
@@ -181,9 +181,11 @@ function trackedIdsOf(itemClass: ItemClass, tracked: readonly TrackedEntry[]): S
 
 export function resolveItem(item: ParsedItem, sources: ResolveSources): ItemResolve {
   const itemClass = resolveClass(item, sources.classes);
-  if ('ok' in itemClass) {
-    return itemClass;
-  }
+  return 'ok' in itemClass ? itemClass : resolveStats(item, itemClass, sources);
+}
+
+/** The stat lines of an item whose class is already resolved (AD-40's class-first order). */
+export function resolveStats(item: ParsedItem, itemClass: ItemClass, sources: Omit<ResolveSources, 'classes'>): ItemResolve {
   const trackedIds = trackedIdsOf(itemClass, sources.tracked);
   const modifiers: ResolvedModifier[] = [];
   for (const modifier of item.modifiers) {

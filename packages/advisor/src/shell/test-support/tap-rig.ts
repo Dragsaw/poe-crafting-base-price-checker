@@ -13,7 +13,25 @@ export const CTRL_DOWN: KeyEvent = { type: 'down', key: 'ctrl-left' };
 export const A_DOWN: KeyEvent = { type: 'down', key: 'a' };
 export const A_UP: KeyEvent = { type: 'up', key: 'a' };
 export const GAME = 'PathOfExileSteam.exe';
-export const ITEM_TEXT = 'Item Class: Body Armours\nRarity: Magic';
+/** The hybrid body armour capture: two modifiers of a class no crafted entry tracks, so *vendor*. */
+export const ITEM_TEXT = [
+  'Item Class: Body Armours',
+  'Rarity: Magic',
+  "Brute's Trailblazer Armour of the Cure",
+  '--------',
+  'Armour: 311 (augmented)',
+  'Evasion Rating: 283 (augmented)',
+  '--------',
+  'Requires: Level 59, 52 Str, 52 Dex',
+  '--------',
+  'Item Level: 65',
+  '--------',
+  `{ Prefix Modifier "Brute's" (Tier: 4) — Life, Armour, Evasion }`,
+  '25(21-26)% increased Armour and Evasion',
+  '+22(20-25) to maximum Life',
+  '{ Suffix Modifier "of the Cure" (Tier: 3) — Chaos, Ailment }',
+  '46(50-46)% reduced Poison Duration on you',
+].join('\n');
 
 interface RigOptions {
   readonly writes?: readonly ClipboardWrite[];

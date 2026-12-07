@@ -18,8 +18,24 @@ body {
   text-align: center;
 }
 
+.badge[data-verdict='sell'] {
+  border-color: #6fcf6a;
+  background: rgb(18 52 20 / 90%);
+  color: #e4ffe0;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.badge[data-verdict='vendor'] {
+  border-color: #8a8a8a;
+  background: rgb(38 38 38 / 90%);
+  color: #d0d0d0;
+  letter-spacing: 0.08em;
+}
+
 .badge[data-kind='no-verdict'] {
   border-style: dashed;
   border-color: #a08f8f;
   color: #d9cfcf;
+  font-weight: 500;
 }
