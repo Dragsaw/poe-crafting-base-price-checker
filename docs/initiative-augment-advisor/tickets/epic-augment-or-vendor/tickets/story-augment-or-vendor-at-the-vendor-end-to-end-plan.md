@@ -3,14 +3,14 @@ title: 'Augment or vendor at the vendor, end to end'
 type: feature
 ticket: 2
 created: '2026-12-07'
-status: ready-for-dev
+status: in-review
 baseline_revision: 'a8a14997ee7c086af104b3b6bacf5e1d3563d476'
 route: full
 route_source: auto
 risk: medium
-review: ''
-review_source: ''
-lenses_ran: []
+review: thorough
+review_source: auto
+lenses_ran: [blind-hunter, edge-case-hunter, verification-gap, intent-alignment, deferred-ledger-audit, must-discharge-audit, ocr-delegate]
 review_loop_iteration: 0
 followup_review_recommended: false
 context:
@@ -73,15 +73,15 @@ deferred: []
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `packages/advisor/fixtures/weights.extract.json` -- copy the real prefix pools of `jewel/Sapphire` and `armour.chest/Body_Armours_dex_int` from `data/weights.json` -- the captures' classes must be rankable in tests.
-- [ ] `packages/advisor/src/domain/item-resolve.ts` -- add `statIds` (all catalogue ids of the matched text) to `ResolvedLine` -- shared-text tier match.
-- [ ] `packages/advisor/src/domain/matched-tier.ts` (+ `.test.ts`) -- `matchTier(pool, modifier)` returns the tier, `no-matching-tier` or `several-tiers` -- AD-38.
-- [ ] `packages/advisor/src/domain/sell-index.ts` -- `unrankable: ReadonlySet<string>` in `AdvisorIndices`, built at swap from the Weights File and `crossFileChecks` -- FR-4, OQ-42.
-- [ ] `packages/advisor/src/domain/augment-index.ts` (+ `.test.ts`) -- `augmentIndexOf(localData, settings)` and the memoised useful test -- AD-39, E03-REQ-05.
-- [ ] `packages/advisor/src/domain/no-verdict-cause.ts`, `verdict.ts`, `badge-content.ts`, `badge-copy.ts` (+ test), `src/badge/badge.css` -- causes `unrankable-class`, `no-weights-file`, `no-matching-tier`, `several-tiers` replace `one-modifier`; Verdict `augment`; `keepsItemText(outcome)` -- AD-40, AD-42.
-- [ ] `packages/advisor/src/domain/verdict-assembly.ts` (+ `verdict-causes.test.ts`, `verdict-assembly.test.ts`) -- the one-modifier path -- E03-REQ-02..04.
-- [ ] `packages/advisor/src/shell/tap-record.ts`, `tap-handler.ts` (+ `tap-handler.test.ts`), `scripts/latency.test.ts` -- legacy literal, the Item Text kept for tier causes -- E03-REQ-06.
-- [ ] `packages/advisor/src/domain/augment-budget.data.test.ts` -- a cold first tap over the real `data/` files stays inside a gross budget -- E03-REQ-05 (OKR-2).
+- [x] `packages/advisor/fixtures/weights.extract.json` -- copy the real prefix pools of `jewel/Sapphire` and `armour.chest/Body_Armours_dex_int` from `data/weights.json` -- the captures' classes must be rankable in tests.
+- [x] `packages/advisor/src/domain/item-resolve.ts` -- add `statIds` (all catalogue ids of the matched text) to `ResolvedLine` -- shared-text tier match.
+- [x] `packages/advisor/src/domain/matched-tier.ts` (+ `.test.ts`) -- `matchTier(pool, modifier)` returns the tier, `no-matching-tier` or `several-tiers` -- AD-38.
+- [x] `packages/advisor/src/domain/sell-index.ts` -- `unrankable: ReadonlySet<string>` in `AdvisorIndices`, built at swap from the Weights File and `crossFileChecks` -- FR-4, OQ-42.
+- [x] `packages/advisor/src/domain/augment-index.ts` (+ `.test.ts`) -- `augmentIndexOf(localData, settings)` and the memoised useful test -- AD-39, E03-REQ-05.
+- [x] `packages/advisor/src/domain/no-verdict-cause.ts`, `verdict.ts`, `badge-content.ts`, `badge-copy.ts` (+ test), `src/badge/badge.css` -- causes `unrankable-class`, `no-weights-file`, `no-matching-tier`, `several-tiers` replace `one-modifier`; Verdict `augment`; `keepsItemText(outcome)` -- AD-40, AD-42.
+- [x] `packages/advisor/src/domain/verdict-assembly.ts` (+ `verdict-causes.test.ts`, `verdict-assembly.test.ts`) -- the one-modifier path -- E03-REQ-02..04.
+- [x] `packages/advisor/src/shell/tap-record.ts`, `tap-handler.ts` (+ `tap-handler.test.ts`), `scripts/latency.test.ts` -- legacy literal, the Item Text kept for tier causes -- E03-REQ-06.
+- [x] `packages/advisor/src/domain/augment-budget.data.test.ts` -- a cold first tap over the real `data/` files stays inside a gross budget -- E03-REQ-05 (OKR-2).
 
 **Acceptance Criteria:**
 - E03-REQ-04, INV-11: WHEN a one-modifier tap reaches step 7 and the Matched Tier is a useful transmute, the Badge shall show augment; otherwise vendor.
@@ -89,6 +89,9 @@ deferred: []
 - E03-REQ-07, OKR-2: WHEN the owner taps ten or more one-modifier magic items in the live game, each Badge shall match the owner's hand check, and `latency.ts`'s p95 shall be at or under 0.2 s (owner, after merge).
 
 ## Implementation Notes
+
+- The predicate is `shouldKeepItemText(outcome)`, not `keepsItemText`: the lint rule `unicorn/consistent-boolean-name` refuses the planned name.
+- `buildAdvisorIndices` over the committed `data/` takes about 240-280 ms at swap time (measured with the new `crossFileChecks` pass; not split further). A cold one-modifier `decideTap` takes about 1-3 ms; the gate is 50 ms.
 
 ## Plan Change Log
 

@@ -3,7 +3,7 @@ import type { LocalData } from '../domain/local-data.ts';
 import type { AdvisorIndices } from '../domain/sell-index.ts';
 import type { SettingsLineState } from '../domain/settings-line-state.ts';
 import { decideTap, type TapInputs } from '../domain/verdict-assembly.ts';
-import type { TapOutcome } from '../domain/verdict.ts';
+import { shouldKeepItemText, type TapOutcome } from '../domain/verdict.ts';
 import type { BadgePool } from './badge-pool.ts';
 import { waitForClipboard } from './clipboard-wait.ts';
 import { isGameImage } from './game-window.ts';
@@ -150,7 +150,7 @@ async function finishTap(ports: TapPorts, start: TapStart, copied: Promise<CopyR
     const decided: SettingsLineState = settings.kind === 'timed-out' ? { kind: 'unreadable' } : settings;
     const { outcome, error } = decideOrError({ text, localData, settings: decided });
     const badgeShown = await ports.badges.show(badgeContentOf(outcome));
-    const itemText = outcome === 'item-text-not-parsed' ? text : undefined;
+    const itemText = shouldKeepItemText(outcome) ? text : undefined;
     await ports.log.append(formatTapRecord({ ...start, ...copy, outcome, badgeShown, localData: localData?.version, settings, itemText, error }));
   } catch {
     // A lost log line must not take the tap down; the Badge is already on screen.

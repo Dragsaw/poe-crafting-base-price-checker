@@ -1,6 +1,6 @@
 import { canonicalKey } from '@poe/contracts';
-import type { DatasetEntry, ItemClass, SettingsLine, TrackedEntry } from '@poe/contracts';
-import { counts, statFiltersOf } from '@poe/core';
+import type { DatasetEntry, ItemClass, SettingsLine, TrackedEntry, WeightsFile } from '@poe/contracts';
+import { counts, crossFileChecks, isEmptyPool, poolOf, statFiltersOf } from '@poe/core';
 import type { Counting, StatFilter } from '@poe/core';
 
 import type { LocalData, LocalDataSet } from './local-data.ts';
@@ -22,6 +22,8 @@ export interface AdvisorIndices {
   readonly recipeIds: ReadonlySet<string>;
   /** Keyed by `classKey`. */
   readonly crafted: ReadonlyMap<string, readonly CraftedOfClass[]>;
+  /** The crafted classes that are Unrankable (FR-4, OQ-42), keyed by `classKey`; empty without a Weights File. */
+  readonly unrankable: ReadonlySet<string>;
 }
 
 export interface SellCandidate {
@@ -67,13 +69,39 @@ function craftedOf(set: LocalDataSet): Map<string, CraftedOfClass[]> {
   return crafted;
 }
 
+function isUnrankablePool(weights: WeightsFile, { categoryId, className }: ItemClass): boolean {
+  const lookup = poolOf(weights, categoryId, className);
+  if (!lookup.ok) {
+    return true;
+  }
+  const { prefix, suffix } = lookup.pools;
+  return prefix.poolCoverage === 'partial' || suffix.poolCoverage === 'partial' || isEmptyPool(prefix) || isEmptyPool(suffix);
+}
+
+function unrankableOf(set: LocalDataSet, crafted: ReadonlyMap<string, readonly CraftedOfClass[]>): Set<string> {
+  const unrankable = new Set<string>();
+  const { weights } = set;
+  if (weights === undefined) {
+    return unrankable;
+  }
+  const failing = new Set(crossFileChecks(set.tracked.entries, weights).failures.map((failure) => classKey(failure)));
+  for (const [key, [first]] of crafted) {
+    if (first !== undefined && (failing.has(key) || isUnrankablePool(weights, first.entry))) {
+      unrankable.add(key);
+    }
+  }
+  return unrankable;
+}
+
 /** The Local Data holder's index builder. It may throw, which keeps the current set (AD-36). */
 export function buildAdvisorIndices(set: LocalDataSet): AdvisorIndices {
+  const crafted = craftedOf(set);
   return {
     stats: buildStatIndex(set.catalogueStats),
     classes: classesOf(set),
     recipeIds: new Set(set.recipes.recipes.map((recipe) => recipe.id)),
-    crafted: craftedOf(set),
+    crafted,
+    unrankable: unrankableOf(set, crafted),
   };
 }
 

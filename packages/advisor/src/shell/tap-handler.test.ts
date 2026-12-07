@@ -4,8 +4,9 @@ import { CLIPBOARD_TIMEOUT_MS } from './clipboard-wait.ts';
 import type { ForegroundWindowPort } from './ports/foreground-window.ts';
 import { fakeForeground } from './test-support/fake-ports.ts';
 import { JSON_NULL } from './test-support/json-null.ts';
-import { PUBLISHED_AT } from './test-support/local-data-fixtures.ts';
+import { fixedLocalData, PUBLISHED_AT } from './test-support/local-data-fixtures.ts';
 import { A_DOWN, A_UP, CTRL_DOWN, GAME, ITEM_TEXT, rig } from './test-support/tap-rig.ts';
+import { JEWEL, jewelEntry, localDataWith, type LocalDataParts, priced, sapphireWithTwinTier } from './test-support/verdict-fixtures.ts';
 
 describe('the tap edge (E02-REQ-04, INV-3)', () => {
   it('counts a held A as one tap, and the next press as the second', async () => {
@@ -110,6 +111,20 @@ describe('the tap record (E02-REQ-10, OKR-2)', () => {
       localData: PUBLISHED_AT,
       settings: { threshold: 1.5, recipeId: 'greater', craftingItemLevel: 82 },
     });
+  });
+
+  it('keeps the Item Text of a tap that ends in a tier cause, and of no Verdict (E03-REQ-06, AD-42)', async () => {
+    const entry = jewelEntry();
+    const offRange = JEWEL.replace('Recover 1(1-2)%', 'Recover 1(1-3)%');
+    const records = async (text: string, parts: LocalDataParts) => {
+      const tap = rig({ writes: [{ at: 1010, text }], localData: fixedLocalData(localDataWith({ tracked: [entry], dataset: [priced(entry, 2)], ...parts })) });
+      await tap.feed(CTRL_DOWN, A_DOWN);
+      return tap.records().map(({ outcome, itemText }) => ({ outcome, itemText }));
+    };
+    expect(await records(offRange, {})).toEqual([{ outcome: 'no-matching-tier', itemText: offRange }]);
+    expect(await records(JEWEL, { bases: { jewel: { Sapphire: sapphireWithTwinTier() } } })).toEqual([{ outcome: 'several-tiers', itemText: JEWEL }]);
+    expect(await records(JEWEL, {})).toEqual([{ outcome: 'augment', itemText: undefined }]);
+    expect(await records(JEWEL, { withoutWeights: true })).toEqual([{ outcome: 'no-weights-file', itemText: undefined }]);
   });
 
   it('still shows the Badge when the store fails', async () => {

@@ -10,7 +10,10 @@ export const NO_VERDICT_CAUSES = [
   'no-local-data',
   'no-settings-line',
   'settings-line-unreadable',
-  'one-modifier',
+  'unrankable-class',
+  'no-weights-file',
+  'no-matching-tier',
+  'several-tiers',
   'tap-error',
 ] as const;
 

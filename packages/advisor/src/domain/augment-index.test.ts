@@ -1,0 +1,78 @@
+import { isUsefulTransmute } from '@poe/core';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { JEWEL, jewelEntry, localDataWith, type LocalDataParts, present, priced } from '../shell/test-support/verdict-fixtures.ts';
+import { augmentIndexOf } from './augment-index.ts';
+import { decideTap } from './verdict-assembly.ts';
+
+vi.mock(import('@poe/core'), async (importOriginal) => {
+  const actual = await importOriginal();
+  return { ...actual, isUsefulTransmute: vi.fn(actual.isUsefulTransmute) };
+});
+
+const fills = vi.mocked(isUsefulTransmute);
+
+/** The Settings Line that `present()` holds. */
+const LINE = { threshold: 1.5, recipeId: 'greater', craftingItemLevel: 82 } as const;
+
+const entry = jewelEntry();
+const parts: LocalDataParts = {
+  tracked: [entry],
+  dataset: [priced(entry, 2)],
+  recipes: [
+    { id: 'greater', currencies: [{ currencyId: 'greater-orb-of-transmutation', quantity: 1 }], modifierLevelMin: 44 },
+    { id: 'perfect', currencies: [{ currencyId: 'perfect-orb-of-transmutation', quantity: 1 }], modifierLevelMin: 70 },
+  ],
+};
+
+beforeEach(() => {
+  fills.mockClear();
+});
+
+describe('the augment memo (E03-REQ-05, INV-7)', () => {
+  it('fills once for 1,000 taps of one class, item level and tier', () => {
+    const localData = localDataWith(parts);
+    for (let tap = 0; tap < 1000; tap += 1) {
+      expect(decideTap({ text: JEWEL, localData, settings: present() })).toBe('augment');
+    }
+    expect(fills).toHaveBeenCalledTimes(1);
+    expect(augmentIndexOf(localData, LINE).useful.size).toBe(1);
+  });
+
+  it('fills again for another item level of the same tier', () => {
+    const localData = localDataWith(parts);
+    decideTap({ text: JEWEL, localData, settings: present() });
+    decideTap({ text: JEWEL.replace('Item Level: 80', 'Item Level: 81'), localData, settings: present() });
+    expect(fills).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    ['threshold', { threshold: 1.75 }],
+    ['recipe', { recipeId: 'perfect' }],
+    ['Crafting Item Level', { craftingItemLevel: 79 }],
+  ] as const)('is rebuilt and refilled after a change of %s', (_label, change) => {
+    const localData = localDataWith(parts);
+    decideTap({ text: JEWEL, localData, settings: present() });
+    const before = augmentIndexOf(localData, LINE);
+    decideTap({ text: JEWEL, localData, settings: present(change) });
+    expect(augmentIndexOf(localData, { ...LINE, ...change })).not.toBe(before);
+    expect(fills).toHaveBeenCalledTimes(2);
+  });
+
+  it('is rebuilt and refilled after a swap', () => {
+    const before = localDataWith(parts);
+    decideTap({ text: JEWEL, localData: before, settings: present() });
+    const swapped = localDataWith({ ...parts, version: '2026-12-07T01:00:00.000Z' });
+    decideTap({ text: JEWEL, localData: swapped, settings: present() });
+    expect(augmentIndexOf(swapped, LINE)).not.toBe(augmentIndexOf(before, LINE));
+    expect(fills).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps the counting Combinations of each class under the cap', () => {
+    const high = jewelEntry({ itemLevelMin: 82 });
+    const localData = localDataWith({ ...parts, tracked: [high], dataset: [priced(high, 2)] });
+    const counting = (craftingItemLevel: 79 | 82) => augmentIndexOf(localData, { ...LINE, craftingItemLevel }).counting.values().toArray().flat();
+    expect(counting(82)).toEqual([high]);
+    expect(counting(79)).toEqual([]);
+  });
+});
