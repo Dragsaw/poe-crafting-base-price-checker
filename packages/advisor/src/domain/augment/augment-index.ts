@@ -2,8 +2,8 @@ import type { CraftRecipe, ItemClass, ModifierWeight, SettingsLine, WeightsClass
 import { counts, isUsefulTransmute } from '@poe/core';
 import type { CombinationInput, Slot } from '@poe/core';
 
-import type { LocalData } from './local-data.ts';
-import { type AdvisorIndices, classKey } from './sell-index.ts';
+import type { LocalData } from '../local-data.ts';
+import { type AdvisorIndices, classKey } from '../sell-index.ts';
 
 type AugmentSettings = Pick<SettingsLine, 'threshold' | 'recipeId' | 'craftingItemLevel'>;
 

@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { validateArtifacts } from '../shell/local-data/artifacts.ts';
-import { JEWEL, present } from '../shell/test-support/verdict-fixtures.ts';
+import { validateArtifacts } from '../../shell/local-data/artifacts.ts';
+import { JEWEL, present } from '../../shell/test-support/verdict-fixtures.ts';
 import { augmentIndexOf } from './augment-index.ts';
-import { type LocalData, localDataOf } from './local-data.ts';
-import { type AdvisorIndices, buildAdvisorIndices } from './sell-index.ts';
-import { decideTap } from './verdict-assembly.ts';
+import { type LocalData, localDataOf } from '../local-data.ts';
+import { type AdvisorIndices, buildAdvisorIndices } from '../sell-index.ts';
+import { decideTap } from '../verdict-assembly.ts';
 
 // AD-34 leaves 50 ms of INV-7's 0.2 s for parse, decide and show. A gross gate only: `pnpm check`
 // runs this beside other stages, and OKR-2 itself is `latency.ts`'s p95 in the live game (E03-REQ-07).
@@ -20,7 +20,7 @@ const isTimed = process.env['RANK_BUDGET_TIMING'] !== 'off';
 
 /** One committed `data/` file, unparsed (pnpm test:data). */
 async function committed(name: string): Promise<unknown> {
-  return ((await import(/* @vite-ignore */ `${import.meta.dirname}/../../../../data/${name}`)) as { default: unknown }).default;
+  return ((await import(/* @vite-ignore */ `${import.meta.dirname}/../../../../../data/${name}`)) as { default: unknown }).default;
 }
 
 const PATHS = {

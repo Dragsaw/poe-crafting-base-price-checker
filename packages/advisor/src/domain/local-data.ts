@@ -25,3 +25,12 @@ export type IndexBuilder<I> = (set: LocalDataSet) => I;
 export function localDataOf<I>(set: LocalDataSet, build: IndexBuilder<I>, fetchedAt: string): LocalData<I> {
   return { set, indices: build(set), version: set.dataset.generatedAt, fetchedAt };
 }
+
+/** INV-17's bound (OQ-34). */
+const STALE_AFTER_MS = 24 * 60 * 60 * 1000;
+
+/** Strictly more than 24 h between the last whole-set validation and `at`; an unparsable time is not stale. */
+export function isStale(fetchedAt: string, at: string): boolean {
+  const age = Date.parse(at) - Date.parse(fetchedAt);
+  return age > STALE_AFTER_MS;
+}

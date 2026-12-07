@@ -2,11 +2,11 @@ import type { ItemClass, SettingsLine } from '@poe/contracts';
 import { areStatFiltersSatisfied, poolOf } from '@poe/core';
 import type { RolledLine } from '@poe/core';
 
-import { isUsefulAugment } from './augment-index.ts';
+import { isUsefulAugment } from './augment/augment-index.ts';
 import { type ResolvedItem, type ResolvedModifier, resolveClass, resolveStats } from './item-resolve.ts';
 import { type ParsedItem, parseItemText } from './item-text.ts';
 import type { LocalData } from './local-data.ts';
-import { matchTier } from './matched-tier.ts';
+import { matchTier } from './augment/matched-tier.ts';
 import type { NoVerdictCause } from './no-verdict-cause.ts';
 import { ITEM_RESOLVE_CAUSE, ITEM_TEXT_CAUSE } from './parse-cause.ts';
 import { type AdvisorIndices, classKey, type SellCandidate, sellIndexOf } from './sell-index.ts';

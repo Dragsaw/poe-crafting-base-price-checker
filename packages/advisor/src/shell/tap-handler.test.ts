@@ -43,7 +43,7 @@ describe('the clipboard change (E02-REQ-06, E02-REQ-07)', () => {
     const { clipboard, feed, records, shows } = rig();
     await feed(CTRL_DOWN, A_DOWN);
     expect(clipboard.reads).toBe(0);
-    expect(shows().map((call) => call.content)).toEqual([{ kind: 'no-verdict', cause: 'no-item-text' }]);
+    expect(shows().map((call) => call.content)).toEqual([{ kind: 'no-verdict', cause: 'no-item-text', stale: false }]);
     const [record] = records();
     expect(record).toMatchObject({ outcome: 'no-item-text', clipboardChange: JSON_NULL, copySent: 1000 });
     expect(record?.badgeShown).toBeGreaterThan(1000 + CLIPBOARD_TIMEOUT_MS);
@@ -53,7 +53,7 @@ describe('the clipboard change (E02-REQ-06, E02-REQ-07)', () => {
     const { clipboard, feed, records, shows } = rig({ startText: ITEM_TEXT, writes: [{ at: 1030, text: ITEM_TEXT }] });
     await feed(CTRL_DOWN, A_DOWN);
     expect(clipboard.reads).toBe(1);
-    expect(shows().map((call) => call.content)).toEqual([{ kind: 'verdict', verdict: 'vendor' }]);
+    expect(shows().map((call) => call.content)).toEqual([{ kind: 'verdict', verdict: 'vendor', stale: false }]);
     expect(records()[0]).toMatchObject({ outcome: 'vendor', clipboardChange: 1030 });
   });
 
@@ -109,6 +109,7 @@ describe('the tap record (E02-REQ-10, OKR-2)', () => {
       copySkipped: JSON_NULL,
       appVersion: '0.0.0',
       localData: PUBLISHED_AT,
+      stale: false,
       settings: { threshold: 1.5, recipeId: 'greater', craftingItemLevel: 82 },
     });
   });
@@ -198,7 +199,7 @@ describe('the send-time check (AD-34, INV-1, INV-2)', () => {
     await feed(CTRL_DOWN, A_DOWN);
     expect(copyKey.sends()).toBe(0);
     expect(clipboard.reads).toBe(0);
-    expect(shows().map((call) => call.content)).toEqual([{ kind: 'no-verdict', cause: 'no-item-text' }]);
+    expect(shows().map((call) => call.content)).toEqual([{ kind: 'no-verdict', cause: 'no-item-text', stale: false }]);
     expect(records()).toEqual([
       expect.objectContaining({ outcome: 'no-item-text', copySent: JSON_NULL, copySkipped: 'game-not-in-front' }),
     ]);

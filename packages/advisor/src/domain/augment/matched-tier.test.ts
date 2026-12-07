@@ -1,10 +1,10 @@
 import type { ModifierWeight, WeightsLine, WeightsPool } from '@poe/contracts';
 import { describe, expect, it } from 'vitest';
 
-import { JSON_NULL } from '../shell/test-support/json-null.ts';
-import { BODY_ARMOUR, JEWEL, localDataWith } from '../shell/test-support/verdict-fixtures.ts';
-import { type ResolvedModifier, resolveItem } from './item-resolve.ts';
-import { parseItemText } from './item-text.ts';
+import { JSON_NULL } from '../../shell/test-support/json-null.ts';
+import { BODY_ARMOUR, JEWEL, localDataWith } from '../../shell/test-support/verdict-fixtures.ts';
+import { type ResolvedModifier, resolveItem } from '../item-resolve.ts';
+import { parseItemText } from '../item-text.ts';
 import { matchTier } from './matched-tier.ts';
 
 const localData = localDataWith();

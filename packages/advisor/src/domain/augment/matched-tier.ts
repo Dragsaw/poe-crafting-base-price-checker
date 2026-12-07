@@ -1,6 +1,6 @@
 import type { ModifierWeight, WeightsLine, WeightsPool } from '@poe/contracts';
 
-import type { ResolvedModifier } from './item-resolve.ts';
+import type { ResolvedModifier } from '../item-resolve.ts';
 
 type ResolvedLine = ResolvedModifier['lines'][number];
 

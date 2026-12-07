@@ -29,6 +29,13 @@ export function badgeWords(content: BadgeContent): string {
   return content.kind === 'verdict' ? VERDICT_WORDS[content.verdict] : CAUSE_WORDS[content.cause];
 }
 
+const STALE_MARK_WORDS = 'stale data';
+
+/** The stale mark's words (INV-17), or `undefined` for a Badge that carries no mark. */
+export function staleMarkWords(content: BadgeContent): string | undefined {
+  return content.stale ? STALE_MARK_WORDS : undefined;
+}
+
 const APP_TITLE = 'Augment advisor';
 
 /** The tray's words: `localData` is the Local Data version in use, `undefined` for none. */

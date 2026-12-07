@@ -18,6 +18,27 @@ body {
   text-align: center;
 }
 
+/* The stale mark takes a second line inside the same fixed box (AD-35, INV-17). */
+.badge[data-stale='true'] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 14px;
+}
+
+.badge[data-stale='true'][hidden] {
+  display: none;
+}
+
+.badge-mark {
+  color: #f0b860;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 10px;
+}
+
 .badge[data-verdict='sell'] {
   border-color: #6fcf6a;
   background: rgb(18 52 20 / 90%);

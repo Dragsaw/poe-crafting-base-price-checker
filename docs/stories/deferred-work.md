@@ -204,4 +204,21 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     weights) at each swap, as AD-36 and AD-39 place the indices. Over the committed data/ it took 470-640 ms in a
     Vitest run (2026-12-07). AD-34 runs the tap path in the main process, so a tap during a swap can pass INV-7.
     Options: run the swap's index build off the main thread, or check cross-file per class on its first tap.
+
+## Deferred from: Augment advisor story 4.1 review (2026-12-07)
+
+- source_spec: `docs/initiative-augment-advisor/tickets/epic-stays-current/tickets/story-local-data-refreshes-every-hour-and-a-day-old-set-marks-its-badges-stale-plan.md`
+  summary: [NOTE FOR ARCHITECT] Admit the Local Data check log local-data.jsonl beside AD-42's taps.jsonl in the
+    advisor spine's Logging row, and the optional stale field on AD-42's tap line.
+  evidence: arch-spine-augment-advisor.md Logging row reads "AD-42's JSON-lines log only". Story 4.1 writes one JSON
+    line per Local Data check to local-data.jsonl (packages/advisor/src/shell/local-data/refresh-record.ts), a file
+    apart from taps.jsonl because scripts/latency.ts parses each taps.jsonl line as a tap, and adds an optional
+    stale field to the tap line (packages/advisor/src/shell/tap-record.ts).
+  retry_when: never — needs a human
+
+- source_spec: `docs/initiative-augment-advisor/tickets/epic-stays-current/tickets/story-local-data-refreshes-every-hour-and-a-day-old-set-marks-its-badges-stale-plan.md`
+  summary: Owner day run of the Advisor (E04-REQ-07): run the pnpm advisor:package executable for 24 h with no restart
+    and read the hourly check lines in %APPDATA%/poe-advisor/local-data.jsonl.
+  evidence: Story 4.1's ticket Verification row names the owner for the day run; the plan's Acceptance Criteria state
+    the pass rule. Remove this entry once the owner reports the result.
   retry_when: never — needs a human

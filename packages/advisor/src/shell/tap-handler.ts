@@ -1,5 +1,5 @@
 import { badgeContentOf } from '../domain/badge-content.ts';
-import type { LocalData } from '../domain/local-data.ts';
+import { isStale, type LocalData } from '../domain/local-data.ts';
 import type { AdvisorIndices } from '../domain/sell-index.ts';
 import type { SettingsLineState } from '../domain/settings-line-state.ts';
 import { decideTap, type TapInputs } from '../domain/verdict-assembly.ts';
@@ -149,9 +149,12 @@ async function finishTap(ports: TapPorts, start: TapStart, copied: Promise<CopyR
     const settings = await settingsRead;
     const decided: SettingsLineState = settings.kind === 'timed-out' ? { kind: 'unreadable' } : settings;
     const { outcome, error } = decideOrError({ text, localData, settings: decided });
-    const badgeShown = await ports.badges.show(badgeContentOf(outcome));
+    const isMarkedStale = localData !== undefined && isStale(localData.fetchedAt, start.at);
+    const badgeShown = await ports.badges.show(badgeContentOf(outcome, isMarkedStale));
     const itemText = shouldKeepItemText(outcome) ? text : undefined;
-    await ports.log.append(formatTapRecord({ ...start, ...copy, outcome, badgeShown, localData: localData?.version, settings, itemText, error }));
+    await ports.log.append(
+      formatTapRecord({ ...start, ...copy, outcome, badgeShown, localData: localData?.version, stale: isMarkedStale, settings, itemText, error }),
+    );
   } catch {
     // A lost log line must not take the tap down; the Badge is already on screen.
   }

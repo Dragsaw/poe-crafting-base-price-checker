@@ -29,6 +29,8 @@ export const TapRecordSchema = z.object({
   appVersion: z.string(),
   /** The version of the Local Data in use, `null` for none. */
   localData: z.string().nullable(),
+  /** The Badge carried INV-17's stale mark; absent on lines written before story 4.1. */
+  stale: z.boolean().optional(),
   /** The Settings Line the tap read; absent on lines written before story 2.4. */
   settings: z.union([SettingsLineSchema, z.enum(SETTINGS_LINE_GAPS)]).optional(),
   /** The copied Item Text, kept only for *Item Text not parsed* and a tier cause, for R-17 fixes (AD-42); capped at `ITEM_TEXT_MAX`. */
@@ -50,6 +52,7 @@ export interface TapRecordInput {
   readonly copySkipped?: CopySkip;
   readonly appVersion: string;
   readonly localData?: string;
+  readonly stale?: boolean;
   readonly settings?: SettingsLineState | { readonly kind: 'timed-out' };
   readonly itemText?: string;
   readonly error?: string;

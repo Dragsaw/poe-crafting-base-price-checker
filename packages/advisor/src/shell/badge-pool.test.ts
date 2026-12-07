@@ -4,7 +4,7 @@ import { BADGE_LIFETIME_MS, BADGE_POOL_SIZE, createBadgePool, PAINT_REPORT_TIMEO
 import { FakeBadgeDisplay } from './test-support/fake-badge-display.ts';
 import { FakeClock } from './test-support/fake-clock.ts';
 
-const VENDOR = { kind: 'verdict', verdict: 'vendor' } as const;
+const VENDOR = { kind: 'verdict', verdict: 'vendor', stale: false } as const;
 
 function rig() {
   const clock = new FakeClock(0);

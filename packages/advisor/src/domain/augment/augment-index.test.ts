@@ -1,9 +1,9 @@
 import { isUsefulTransmute } from '@poe/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { AREA_OF_EFFECT, BODY_ARMOUR, JEWEL, jewelEntry, PREFIX_JEWEL, localDataWith, type LocalDataParts, present, priced } from '../shell/test-support/verdict-fixtures.ts';
+import { AREA_OF_EFFECT, BODY_ARMOUR, JEWEL, jewelEntry, PREFIX_JEWEL, localDataWith, type LocalDataParts, present, priced } from '../../shell/test-support/verdict-fixtures.ts';
 import { augmentIndexOf } from './augment-index.ts';
-import { decideTap } from './verdict-assembly.ts';
+import { decideTap } from '../verdict-assembly.ts';
 
 vi.mock(import('@poe/core'), async (importOriginal) => {
   const actual = await importOriginal();
