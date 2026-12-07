@@ -1,13 +1,13 @@
 {
-  "runStartedAt": "2026-12-07T11:00:03.616Z",
-  "runFinishedAt": "2026-12-07T11:00:12.464Z",
+  "runStartedAt": "2026-12-07T15:00:04.322Z",
+  "runFinishedAt": "2026-12-07T15:00:13.148Z",
   "figures": {
     "requestsBySource": {
-      "tracked-list": 368,
+      "tracked-list": 397,
       "league-validation": 1,
       "session-probe": 0
     },
-    "notReachedCount": 1034,
+    "notReachedCount": 834,
     "coverage": 1,
     "rankableClassCount": 40,
     "trackedListEditedAt": {
@@ -22,6 +22,13 @@
       "entryKey": "[\"crafted\",\"armour.gloves\",\"Gloves_str_dex\",82,[\"explicit.stat_1050105434\",105,124],[\"explicit.stat_1671376347\",41,45]]",
       "status": 405,
       "message": "[\"crafted\",\"armour.gloves\",\"Gloves_str_dex\",82,[\"explicit.stat_1050105434\",105,124],[\"explicit.stat_1671376347\",41,45]]: the trade search answered 405; the chunk is aborted"
+    },
+    {
+      "kind": "currency-rate-fallback",
+      "currencyId": "greater-orb-of-transmutation",
+      "league": "Forbidden Rites",
+      "action": "floored",
+      "fileRate": 0.0000226
     }
   ],
   "schemaVersion": "1.4.0"
