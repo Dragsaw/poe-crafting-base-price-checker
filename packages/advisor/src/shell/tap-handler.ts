@@ -6,7 +6,7 @@ import type { BadgePool } from './badge-pool.ts';
 import { waitForClipboard } from './clipboard-wait.ts';
 import { isGameImage } from './game-window.ts';
 import type { ClipboardPort } from './ports/clipboard.ts';
-import type { ClockPort } from './ports/clock.ts';
+import type { Cancel, ClockPort } from './ports/clock.ts';
 import type { CopyKeyPort } from './ports/copy-key.ts';
 import type { ForegroundWindowPort } from './ports/foreground-window.ts';
 import type { KeyEvent } from './ports/keyboard-hook.ts';
@@ -92,12 +92,35 @@ async function copyAfter(previous: Promise<unknown>, ports: TapPorts): Promise<C
   return copyOnce(ports);
 }
 
-/** Started at the key-down beside the copy (AD-37); never rejects, so a tap that ends early leaves nothing pending. */
-async function readSettings(ports: TapPorts): Promise<SettingsLineState> {
+/**
+ * INV-7 leaves 50 ms past A-1's 150 ms clipboard timeout for parse, decide and show. The read starts at
+ * the key-down beside the copy, so this bound adds nothing to a tap whose copy takes as long.
+ */
+const SETTINGS_READ_TIMEOUT_MS = 50;
+
+/** A read past the bound is logged apart and decided as *Settings Line unreadable*. */
+type SettingsRead = SettingsLineState | { readonly kind: 'timed-out' };
+
+async function readOrUnreadable(ports: TapPorts): Promise<SettingsLineState> {
   try {
     return await ports.settings.read();
   } catch {
     return { kind: 'unreadable' };
+  }
+}
+
+/** Started at the key-down beside the copy (AD-37); never rejects, and its timer is cleared once it settles. */
+async function readSettings(ports: TapPorts): Promise<SettingsRead> {
+  let cancel: Cancel | undefined;
+  const timedOut = new Promise<SettingsRead>((resolve) => {
+    cancel = ports.clock.schedule(SETTINGS_READ_TIMEOUT_MS, () => {
+      resolve({ kind: 'timed-out' });
+    });
+  });
+  try {
+    return await Promise.race([readOrUnreadable(ports), timedOut]);
+  } finally {
+    cancel?.();
   }
 }
 
@@ -110,13 +133,14 @@ function currentLocalData(ports: TapPorts): LocalData<unknown> | undefined {
   }
 }
 
-async function finishTap(ports: TapPorts, start: TapStart, copied: Promise<CopyResult>, settingsRead: Promise<SettingsLineState>): Promise<void> {
+async function finishTap(ports: TapPorts, start: TapStart, copied: Promise<CopyResult>, settingsRead: Promise<SettingsRead>): Promise<void> {
   try {
     const copy = await copied;
     const localData = currentLocalData(ports);
-    const outcome = copy.outcome === 'empty' ? (contextCauseOf(localData !== undefined, await settingsRead) ?? 'empty') : copy.outcome;
-    const badgeShown = await ports.badges.show(badgeContentOf(outcome));
     const settings = await settingsRead;
+    const decided: SettingsLineState = settings.kind === 'timed-out' ? { kind: 'unreadable' } : settings;
+    const outcome = copy.outcome === 'empty' ? (contextCauseOf(localData !== undefined, decided) ?? 'empty') : copy.outcome;
+    const badgeShown = await ports.badges.show(badgeContentOf(outcome));
     await ports.log.append(formatTapRecord({ ...start, ...copy, outcome, badgeShown, localData: localData?.version, settings }));
   } catch {
     // A lost log line must not take the tap down; the Badge is already on screen.

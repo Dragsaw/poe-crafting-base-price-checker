@@ -136,14 +136,6 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     publishes in one fetch; story 4.1's hourly refresh makes it more likely to matter.
   retry_when: never — needs a human
 
-- source_spec: `docs/initiative-augment-advisor/tickets/epic-sell-or-vendor/tickets/story-local-data-loads-at-start-and-the-settings-line-is-read-from-the-saved-filter-plan.md`
-  summary: Check whether the per-tap Settings Line stat and first-line read can stall the Badge past INV-7.
-  evidence: packages/advisor/src/shell/tap-handler.ts awaits the settings read before badges.show, with no time
-    bound. On a local Documents folder a stat is sub-millisecond; a OneDrive placeholder or a network path could
-    stall (GM-47 marks a redirected folder untested). Unverified (medium if true). Settled by the AD-42 log on a
-    redirected Documents folder.
-  retry_when: never — needs a human
-
 ## Deferred from: advisor story 2.2 review (2026-12-07)
 
 - source_spec: `docs/initiative-augment-advisor/tickets/epic-sell-or-vendor/tickets/story-the-item-text-parser-reads-class-modifiers-and-stat-ids-plan.md`

@@ -50,6 +50,33 @@ describe("the tap's inputs: Local Data and the Settings Line (E02-REQ-16, E02-RE
     expect(records()[0]).toMatchObject({ outcome: 'no-local-data', localData: JSON_NULL, settings: 'unreadable' });
   });
 
+  it('ends a read that passes 50 ms as *Settings Line unreadable* and logs it as timed out', async () => {
+    const { feed, records, shows } = rig({ writes: [{ at: 1060, text: ITEM_TEXT }], settings: { read: () => new Promise(() => {}) } });
+    await feed(CTRL_DOWN, A_DOWN);
+    expect(records()[0]).toMatchObject({ outcome: 'settings-line-unreadable', settings: 'timed-out' });
+    expect(shows()).toHaveLength(1);
+  });
+
+  it('holds a Badge whose text came first only until the read bound, never longer', async () => {
+    const { clock, feed, handle, records, shows } = rig({ ...TEXT, settings: { read: () => new Promise(() => {}) } });
+    await feed(CTRL_DOWN);
+    const tap = handle(A_DOWN);
+    await vi.waitFor(() => {
+      expect(clock.now()).toBeGreaterThanOrEqual(1030);
+    });
+    expect(shows()).toHaveLength(0);
+    clock.advance(1050 - clock.now());
+    await tap;
+    expect(shows().map((call) => call.content)).toEqual([{ kind: 'no-verdict', cause: 'settings-line-unreadable' }]);
+    expect(records()[0]?.settings).toBe('timed-out');
+  });
+
+  it('keeps a read that settles inside the bound', async () => {
+    const { feed, records } = rig({ writes: [{ at: 1060, text: ITEM_TEXT }] });
+    await feed(CTRL_DOWN, A_DOWN);
+    expect(records()[0]).toMatchObject({ outcome: 'empty', settings: { threshold: 1.5 } });
+  });
+
   it('reads the persisted set while the start fetch is still pending (INV-6)', async () => {
     const pending: HttpPort = { send: () => new Promise(() => {}) };
     const store = { load: () => Promise.resolve(JSON.stringify({ fetchedAt: '2026-12-06T22:00:00.000Z', artifacts: validBodies() })), save: () => Promise.resolve() };

@@ -5,7 +5,8 @@ import { SettingsLineSchema } from '@poe/contracts';
 import { NO_VERDICT_CAUSES } from '../domain/no-verdict-cause.ts';
 import type { SettingsLineState } from '../domain/settings-line-state.ts';
 
-const SETTINGS_LINE_GAPS = ['absent', 'unreadable'] as const;
+/** `timed-out`: the read passed the tap's bound and was decided as unreadable. */
+const SETTINGS_LINE_GAPS = ['absent', 'unreadable', 'timed-out'] as const;
 
 /** AD-42's tap line. Times are absolute `performance.now()` milliseconds of the main process. */
 /** Why a tap sent no copy although its key-down passed the gate: re-checked at send time (AD-34). */
@@ -44,7 +45,7 @@ export interface TapRecordInput {
   readonly copySkipped?: CopySkip;
   readonly appVersion: string;
   readonly localData?: string;
-  readonly settings?: SettingsLineState;
+  readonly settings?: SettingsLineState | { readonly kind: 'timed-out' };
 }
 
 // eslint-disable-next-line unicorn/no-null -- boundary: AD-42's line keeps a missing time as JSON `null`, which `undefined` would drop.

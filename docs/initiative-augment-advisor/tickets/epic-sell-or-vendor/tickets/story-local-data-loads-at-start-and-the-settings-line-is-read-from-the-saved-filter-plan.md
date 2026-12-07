@@ -119,6 +119,7 @@ deferred:
 - `pnpm advisor:latency` read a scratch log with one pre-2.4 line and two new lines: 3 taps, 0 unreadable.
 - A note on entry 5 (story 2.5) records that the recipe-id half of AD-40 cause 5 and the one cause order belong to the Verdict assembly.
 - Final tree (after the review patches and the merge of story 2.2, 2026-12-07): `pnpm advisor:dev` printed `Local Data at start 2026-12-06T21:11:47.998Z; fetched 2026-12-06T21:11:47.998Z from https://dragsaw.github.io/poe-crafting-base-price-checker/, all six artifacts valid`, then was stopped by its own process tree.
+- Owner review of `tap-handler.ts` (delegated, 2026-12-07): the per-tap settings read is now bounded at 50 ms from the key-down, through the clock port. That is INV-7's 0.2 s less A-1's 150 ms clipboard timeout, the share AD-34 leaves for parse, decide and show. Because the read runs beside the copy, the bound adds nothing to a tap whose copy takes as long. A read past it decides as *Settings Line unreadable* and logs `settings: "timed-out"`. A late read still fills the reader's cache for the next tap. This resolves the deferred entry on an unbounded read, which is removed from `docs/stories/deferred-work.md`; its frontmatter record stays, as the field is append-only.
 - Not measured: main-thread time to validate the 7.5 MB set at start; a tap in that window could be late.
 
 ## Plan Change Log
