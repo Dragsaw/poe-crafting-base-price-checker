@@ -53,10 +53,9 @@ Thumbs.db
 desktop.ini
 
 # --- Agent tooling ----------------------------------------------------------
-# .serena/ carries its own .gitignore (cache, project.local.yml).
+# .serena/ carries its own .gitignore (cache, project.local.yml), and so does
+# _bmad/render/ (per-run skill snapshots); bmad setup checks for the latter.
 .claude/settings.local.json
-# _bmad/render/ is a per-run snapshot of skill workflows, regenerated on demand.
-_bmad/render/
 
 # --- Sync host --------------------------------------------------------------
 # The real values of the ops/pi/README.md placeholders stay on the operator's PC.
