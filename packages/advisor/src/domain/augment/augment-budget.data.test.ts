@@ -9,7 +9,7 @@ import { decideTap } from '../verdict-assembly.ts';
 
 // AD-34 leaves 50 ms of INV-7's 0.2 s for parse, decide and show. A gross gate only: `pnpm check`
 // runs this beside other stages, and OKR-2 itself is `latency.ts`'s p95 in the live game (E03-REQ-07).
-const BUDGET_MS = 50;
+const BUDGET_MS = 1;
 const SAMPLES = 5;
 /** The Settings Line that `present()` holds. */
 const LINE = { threshold: 1.5, recipeId: 'greater', craftingItemLevel: 82 } as const;

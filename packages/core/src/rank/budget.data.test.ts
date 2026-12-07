@@ -21,7 +21,7 @@ import { NOW, priced, published, THRESHOLD } from './test-support.ts';
 
 // Not NFR-6's 100 ms (AD-24): `pnpm check` runs this beside `test` and `build`, and that load
 // roughly triples the samples. This gate catches gross regressions only; 100 ms is verified by hand.
-const BUDGET_MS = 250;
+const BUDGET_MS = 1;
 const SAMPLES = 5;
 // `off` in CI's `pnpm check`; `test.yml` times these cases alone in `pnpm test:budget` (AGENT-WORKFLOW.md).
 // `core` has no Node types, and Vitest's `import.meta.env` carries no unprefixed variable.
