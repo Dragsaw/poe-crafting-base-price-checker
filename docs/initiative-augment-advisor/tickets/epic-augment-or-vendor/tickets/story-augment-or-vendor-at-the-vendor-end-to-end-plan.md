@@ -92,6 +92,7 @@ deferred: []
 
 - The predicate is `shouldKeepItemText(outcome)`, not `keepsItemText`: the lint rule `unicorn/consistent-boolean-name` refuses the planned name.
 - `buildAdvisorIndices` over the committed `data/` takes about 240-280 ms at swap time (measured with the new `crossFileChecks` pass; not split further). A cold one-modifier `decideTap` takes about 1-3 ms; the gate is 50 ms.
+- After review: `augment-budget.data.test.ts` skips, not fails, when the committed data stops the jewel capture short of the rule, because `deploy.yml` runs `pnpm check` and a curation change must not block a price deploy (AD-24). Preview over the committed data: each of 5,987 labelled tiers of the tracked classes matches only itself, and 1 tier has a null stat id.
 
 ## Plan Change Log
 
