@@ -2,3 +2,8 @@
 
 # Append-only working logs: keep both sides on merge conflicts.
 .memlog.md merge=union
+
+# BMad byte-compares these with the plugin cache, which git checks out with the
+# machine's core.autocrlf; follow the same setting so the copies match.
+_bmad/scripts/*.py text !eol
+_bmad/method/scripts/*.py text !eol
