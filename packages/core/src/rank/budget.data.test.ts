@@ -21,9 +21,10 @@ import { NOW, priced, published, THRESHOLD } from './test-support.ts';
 
 // Not NFR-6's 100 ms (AD-24): `pnpm check` runs this beside `test` and `build`, and that load
 // roughly triples the samples. This gate catches gross regressions only; 100 ms is verified by hand.
-const BUDGET_MS = 1;
+const BUDGET_MS = 250;
 const SAMPLES = 5;
-// `off` in CI's `pnpm check`; `test.yml` times these cases alone in `pnpm test:budget` (AGENT-WORKFLOW.md).
+// `deploy.yml` sets `off`: runner noise must not block a tick's price deploy (AD-24). `test.yml`
+// sets it in `pnpm check` too, and times these cases alone in `pnpm test:budget` (AGENT-WORKFLOW.md).
 // `core` has no Node types, and Vitest's `import.meta.env` carries no unprefixed variable.
 type WithProcess = { readonly process?: { readonly env: Readonly<Record<string, string | undefined>> } };
 const isTimed = (globalThis as WithProcess).process?.env['RANK_BUDGET_TIMING'] !== 'off';
@@ -88,7 +89,7 @@ function fastest(prepare: () => RankInput): { readonly fastestMs: number; readon
   return { fastestMs: Math.min(...samples), samples };
 }
 
-const describeSamples = (samples: readonly number[]) => samples.join(', ');
+const describeSamples = (samples: readonly number[]) => `samples ms: ${samples.join(', ')}`;
 
 describe.each(CRAFTING_ITEM_LEVELS)('rank over the committed data/tracked.json at L %i (NFR-6, AD-24)', (level) => {
   it('ranks at least one crafted row with a summand', () => {
@@ -102,15 +103,17 @@ describe.each(CRAFTING_ITEM_LEVELS)('rank over the committed data/tracked.json a
     expect(rank(inputAt(level, weights))).toStrictEqual(rank(inputAt(level, freshWeights())));
   });
 
-  it.skipIf(!isTimed)('re-ranks under the budget with every pool memo filled (a threshold change)', () => {
+  it.skipIf(!isTimed)('re-ranks under the budget with every pool memo filled (a threshold change)', async ({ annotate }) => {
     const input = inputAt(level, weights);
     rank(input);
     const { fastestMs, samples } = fastest(() => input);
-    expect(fastestMs, `samples ms: ${describeSamples(samples)}`).toBeLessThan(BUDGET_MS);
+    await annotate(describeSamples(samples));
+    expect(fastestMs, describeSamples(samples)).toBeLessThan(BUDGET_MS);
   });
 
-  it.skipIf(!isTimed)('ranks under the budget with every pool memo empty (a level switch to lines not yet derived)', () => {
+  it.skipIf(!isTimed)('ranks under the budget with every pool memo empty (a level switch to lines not yet derived)', async ({ annotate }) => {
     const { fastestMs, samples } = fastest(() => inputAt(level, freshWeights()));
-    expect(fastestMs, `samples ms: ${describeSamples(samples)}`).toBeLessThan(BUDGET_MS);
+    await annotate(describeSamples(samples));
+    expect(fastestMs, describeSamples(samples)).toBeLessThan(BUDGET_MS);
   });
 });

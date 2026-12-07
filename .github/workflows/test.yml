@@ -10,8 +10,8 @@
 # too, with the NFR-6 timed cases off.
 #
 # Here `pnpm check` runs with `RANK_BUDGET_TIMING: 'off'` too, and `pnpm test:budget`
-# then runs the timed cases alone: beside stage B's parallel steps the runner measured
-# its own contention, 283-489 ms, where the case alone takes under 100 ms (AGENT-WORKFLOW.md).
+# then runs the timed cases alone, so the runner times the code and not the
+# parallel load of stage B (AGENT-WORKFLOW.md).
 name: Tests
 
 on:
