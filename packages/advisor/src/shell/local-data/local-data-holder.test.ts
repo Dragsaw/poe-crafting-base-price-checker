@@ -72,10 +72,14 @@ describe('the start fetch (E02-REQ-16)', () => {
     const report = await holder.start();
     expect(http.requests.map((request) => request.url).toSorted(byCodeUnit)).toEqual(ARTIFACT_KEYS.map((key) => urlOf(key)).toSorted(byCodeUnit));
     expect(builder).toHaveBeenCalledTimes(1);
-    expect(report).toEqual({ persisted: undefined, fetched: { kind: 'swapped', version: NEW_VERSION, weights: 'present' } });
+    expect(report).toEqual({
+      persisted: undefined,
+      fetched: { kind: 'swapped', version: NEW_VERSION, weights: 'present' },
+      artifacts: Object.fromEntries(ARTIFACT_KEYS.map((key) => [LOCAL_DATA_ARTIFACTS[key].path, 200])),
+    });
     expect(holder.current()).toMatchObject({ version: NEW_VERSION, fetchedAt: '2026-12-06T12:00:00.000Z' });
     expect(store.saved).toHaveLength(1);
-    expect(JSON.parse(store.saved[0] ?? '')).toEqual({ fetchedAt: '2026-12-06T12:00:00.000Z', artifacts: validBodies(NEW_VERSION) });
+    expect(JSON.parse(store.saved[0] ?? '')).toEqual({ fetchedAt: '2026-12-06T12:00:00.000Z', artifacts: validBodies(NEW_VERSION), etags: {} });
   });
 
   it.each([
@@ -119,7 +123,8 @@ describe('the start fetch (E02-REQ-16)', () => {
     const down: HttpPort = { send: () => Promise.reject(new Error('ENOTFOUND')) };
     const { holder } = rig(down, fakeStore(persistedText()));
     const report = await holder.start();
-    expect(report).toEqual({ persisted: PUBLISHED_AT, fetched: { kind: 'kept', reason: 'dataset.json did not arrive' } });
+    expect(report).toMatchObject({ persisted: PUBLISHED_AT, fetched: { kind: 'kept', reason: 'dataset.json did not arrive' } });
+    expect(Object.values(report.artifacts)).toEqual(ARTIFACT_KEYS.map(() => 'failed'));
     expect(holder.current()?.version).toBe(PUBLISHED_AT);
   });
 

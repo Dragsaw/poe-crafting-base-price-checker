@@ -3,8 +3,8 @@ title: 'Local Data refreshes every hour and a day-old set marks its Badges stale
 type: feature
 ticket: 1
 created: '2026-12-07'
-status: ready-for-dev
-baseline_revision: ''
+status: in-review
+baseline_revision: '794d371f9e4a3adac25f531eedcc1caead1e0c1d'
 route: full
 route_source: auto
 risk: low
@@ -75,14 +75,14 @@ deferred: []
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `packages/advisor/src/shell/test-support/fake-clock.ts` -- wall clock follows `time` -- the 24 h bound and the fetch time need a moving clock.
-- [ ] `packages/advisor/src/shell/local-data/local-data-holder.ts` + test -- held bodies and ETags, `304`, `refresh()`, `etags` persisted and optional on load -- E04-REQ-01/02/03.
-- [ ] `packages/advisor/src/shell/local-data/local-data-refresher.ts` + test -- hourly tick scheduled before any await; backoff 1 min doubling, cancelled by the tick, never at or past it; no overlap -- E04-REQ-01/02.
-- [ ] `packages/advisor/src/shell/local-data/refresh-record.ts`, `tap-log-file.ts`, `app-identity.ts` + tests -- one JSON line per check in `local-data.jsonl` -- E04-REQ-07.
-- [ ] `packages/advisor/src/domain/local-data.ts`, `badge-content.ts`, `badge-copy.ts` + tests -- `isStale`, the flag, the words -- E04-REQ-04.
-- [ ] `packages/advisor/src/shell/tap-handler.ts`, `tap-record.ts` + `tap-inputs.test.ts` -- stale flag on the Badge and the line; the Verdict unchanged -- E04-REQ-04.
-- [ ] `packages/advisor/src/badge/badge.ts`, `badge.css` -- paint the mark -- E04-REQ-04.
-- [ ] `packages/advisor/src/shell/main.ts` -- wire the refresher and the refresh log -- E04-REQ-01, E04-REQ-07.
+- [x] `packages/advisor/src/shell/test-support/fake-clock.ts` -- wall clock follows `time` -- the 24 h bound and the fetch time need a moving clock.
+- [x] `packages/advisor/src/shell/local-data/local-data-holder.ts` + test -- held bodies and ETags, `304`, `refresh()`, `etags` persisted and optional on load -- E04-REQ-01/02/03.
+- [x] `packages/advisor/src/shell/local-data/local-data-refresher.ts` + test -- hourly tick scheduled before any await; backoff 1 min doubling, cancelled by the tick, never at or past it; no overlap -- E04-REQ-01/02.
+- [x] `packages/advisor/src/shell/local-data/refresh-record.ts`, `tap-log-file.ts`, `app-identity.ts` + tests -- one JSON line per check in `local-data.jsonl` -- E04-REQ-07.
+- [x] `packages/advisor/src/domain/local-data.ts`, `badge-content.ts`, `badge-copy.ts` + tests -- `isStale`, the flag, the words -- E04-REQ-04.
+- [x] `packages/advisor/src/shell/tap-handler.ts`, `tap-record.ts` + `tap-inputs.test.ts` -- stale flag on the Badge and the line; the Verdict unchanged -- E04-REQ-04.
+- [x] `packages/advisor/src/badge/badge.ts`, `badge.css` -- paint the mark -- E04-REQ-04.
+- [x] `packages/advisor/src/shell/main.ts` -- wire the refresher and the refresh log -- E04-REQ-01, E04-REQ-07.
 
 **Acceptance Criteria:**
 - E04-REQ-01: WHILE the Advisor runs, the refresh log shall show one check per hour after the start check.
@@ -90,6 +90,10 @@ deferred: []
 - E04-REQ-07: WHEN the owner runs the packaged Advisor for a day, `local-data.jsonl` shall show a start line and about 24 hourly lines, with no restart.
 
 ## Implementation Notes
+
+- The refresh tests live in `local-data-holder-refresh.test.ts`; the holder test file is at its 300-line lint cap.
+- The refresher owns the start check: `createLocalDataCheck` runs `holder.start()` for the start trigger, so the start order of story 2.4 holds.
+- Live check, 2026-12-07: the second `pnpm advisor:dev` run logged `unchanged` with `304` for all six artifacts, the persisted weak ETags sent back verbatim.
 
 ## Plan Change Log
 
