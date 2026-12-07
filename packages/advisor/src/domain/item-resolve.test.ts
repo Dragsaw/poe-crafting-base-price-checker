@@ -239,6 +239,7 @@ describe('a text two stat ids share (# to Spirit)', () => {
   it('keeps the id a tracked entry of the class names', () => {
     expect(onlyLine(resolved(spirit))).toMatchObject({
       statId: 'explicit.stat_3981240776',
+      statIds: ['explicit.stat_3981240776', 'explicit.stat_2704225257'],
       values: [{ value: 48, range: [47, 50] }],
     });
   });
@@ -251,7 +252,7 @@ describe('a text two stat ids share (# to Spirit)', () => {
   });
 
   it('leaves the id undefined when no tracked entry of the class names either', () => {
-    expect(onlyLine(resolved(spirit, { ...SOURCES, tracked: [] }))).toMatchObject({ statId: undefined });
+    expect(onlyLine(resolved(spirit, { ...SOURCES, tracked: [] }))).toMatchObject({ statId: undefined, statIds: ['explicit.stat_3981240776', 'explicit.stat_2704225257'] });
   });
 
   it('reads the ids a hybrid tracked reference names in its lines', () => {
@@ -272,7 +273,7 @@ describe('a text two stat ids share (# to Spirit)', () => {
 
   it('ignores tracked entries of another class', () => {
     const elsewhere = { ...otherSpirit, className: 'Body_Armours_str' };
-    expect(onlyLine(resolved(spirit, { ...SOURCES, tracked: [elsewhere] }))).toMatchObject({ statId: undefined });
+    expect(onlyLine(resolved(spirit, { ...SOURCES, tracked: [elsewhere] }))).toMatchObject({ statId: undefined, statIds: ['explicit.stat_3981240776', 'explicit.stat_2704225257'] });
   });
 });
 

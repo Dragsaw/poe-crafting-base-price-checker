@@ -1,7 +1,7 @@
 import { isUsefulTransmute } from '@poe/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { JEWEL, jewelEntry, localDataWith, type LocalDataParts, present, priced } from '../shell/test-support/verdict-fixtures.ts';
+import { AREA_OF_EFFECT, BODY_ARMOUR, JEWEL, jewelEntry, PREFIX_JEWEL, localDataWith, type LocalDataParts, present, priced } from '../shell/test-support/verdict-fixtures.ts';
 import { augmentIndexOf } from './augment-index.ts';
 import { decideTap } from './verdict-assembly.ts';
 
@@ -66,6 +66,43 @@ describe('the augment memo (E03-REQ-05, INV-7)', () => {
     decideTap({ text: JEWEL, localData: swapped, settings: present() });
     expect(augmentIndexOf(swapped, LINE)).not.toBe(augmentIndexOf(before, LINE));
     expect(fills).toHaveBeenCalledTimes(2);
+  });
+
+  it('fills once per class: a tap of another class is another key', () => {
+    const armour = jewelEntry({
+      categoryId: 'armour.chest',
+      className: 'Body_Armours_dex_int',
+      prefix: {
+        kind: 'hybrid',
+        lines: [
+          { statId: 'explicit.stat_4052037485', valueMin: 43, valueMax: 48 },
+          { statId: 'explicit.stat_53045048', valueMin: 142, valueMax: 161 },
+        ],
+      },
+      suffix: { kind: 'banded', statId: 'explicit.stat_3325883026', valueMin: 13.1, valueMax: 18 },
+    });
+    const localData = localDataWith({ ...parts, tracked: [entry, armour], dataset: [priced(entry, 2), priced(armour, 2)] });
+    expect(localData.indices.unrankable.size).toBe(0);
+    decideTap({ text: JEWEL, localData, settings: present() });
+    decideTap({ text: BODY_ARMOUR, localData, settings: present() });
+    expect(fills).toHaveBeenCalledTimes(2);
+    expect(augmentIndexOf(localData, LINE).useful.size).toBe(2);
+  });
+
+  it('fills once per slot: a prefix tap of the same class and item level is another key', () => {
+    const localData = localDataWith({ ...parts, stats: [AREA_OF_EFFECT] });
+    expect(decideTap({ text: JEWEL, localData, settings: present() })).toBe('augment');
+    expect(decideTap({ text: PREFIX_JEWEL, localData, settings: present() })).toBe('augment');
+    expect(fills).toHaveBeenCalledTimes(2);
+    expect(fills.mock.calls.map(([input]) => input.slot)).toEqual(['suffix', 'prefix']);
+  });
+
+  it("hands the Settings Line's recipe floor to the useful-transmute test", () => {
+    const localData = localDataWith(parts);
+    decideTap({ text: JEWEL, localData, settings: present() });
+    expect(fills.mock.lastCall?.[0].recipe.modifierLevelMin).toBe(44);
+    decideTap({ text: JEWEL, localData, settings: present({ recipeId: 'perfect' }) });
+    expect(fills.mock.lastCall?.[0].recipe.modifierLevelMin).toBe(70);
   });
 
   it('keeps the counting Combinations of each class under the cap', () => {

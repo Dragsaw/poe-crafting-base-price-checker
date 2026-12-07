@@ -56,7 +56,7 @@ function regen(range: readonly [number, number], line: Partial<ResolvedModifier[
   };
 }
 
-describe("the Matched Tier of the owner's captures (E02-REQ-02, AD-38)", () => {
+describe("the Matched Tier of the owner's captures (E03-REQ-02, AD-38)", () => {
   it('finds the one LifeRegeneration T5 of the Body_Armours_dex_int suffix pool', () => {
     const match = matchTier(suffixPool('armour.chest', 'Body_Armours_dex_int'), onlyModifier(BODY_ARMOUR));
     expect(match).toMatchObject({ kind: 'matched', tier: { modGroup: 'LifeRegeneration', tierLabel: 'T5' } });
@@ -113,6 +113,20 @@ describe('how item lines pair with tier lines', () => {
   it('reads a shared text by any of its catalogue ids', () => {
     const shared = regen([13.1, 18], { statId: undefined, statIds: ['explicit.stat_0', 'explicit.stat_1'] });
     expect(matchTier(pool(tier('T5', [{ statId: 'explicit.stat_1', ranges: [[13.1, 18]] }])), shared)).toMatchObject({ kind: 'matched' });
+  });
+
+  it('reads a shared text by its other catalogue id when the tracked entries narrowed it to one', () => {
+    const narrowed = regen([13.1, 18], { statId: 'explicit.stat_0', statIds: ['explicit.stat_0', 'explicit.stat_1'] });
+    const t5 = tier('T5', [{ statId: 'explicit.stat_1', ranges: [[13.1, 18]] }]);
+    const twin = tier('T5', [{ statId: 'explicit.stat_0', ranges: [[13.1, 18]] }], 'Twin');
+    expect(matchTier(pool(t5), narrowed)).toMatchObject({ kind: 'matched', tier: t5 });
+    expect(matchTier(pool(t5, twin), narrowed)).toEqual({ kind: 'several-tiers' });
+  });
+
+  it('matches a negated reduced line to a negative-range tier (GM-53)', () => {
+    const reduced = regen([-50, -46], { values: [{ value: -46, range: [-50, -46] }] });
+    expect(matchTier(pool(tier('T5', [{ statId: 'explicit.stat_1', ranges: [[-50, -46]] }])), reduced)).toMatchObject({ kind: 'matched' });
+    expect(matchTier(pool(tier('T5', [{ statId: 'explicit.stat_1', ranges: [[46, 50]] }])), reduced)).toEqual({ kind: 'no-matching-tier' });
   });
 
   it('pairs a hybrid modifier line by line in any order, each tier line once', () => {

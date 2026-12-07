@@ -20,7 +20,7 @@ const CAUSE_WORDS: Readonly<Record<NoVerdictCause, string>> = {
   'unrankable-class': 'unrankable',
   'no-weights-file': 'no weights',
   'no-matching-tier': 'no tier',
-  'several-tiers': 'many tiers',
+  'several-tiers': 'several tiers',
   'tap-error': 'error',
 };
 

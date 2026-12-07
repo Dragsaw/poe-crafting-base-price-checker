@@ -18,11 +18,7 @@ function isSameRanges(line: ResolvedLine, ranges: WeightsLine['ranges']): boolea
 
 function isPair(line: ResolvedLine, tierLine: WeightsLine): boolean {
   const { statId } = tierLine;
-  if (statId === null) {
-    return false;
-  }
-  const isSameStat = line.statId === undefined ? line.statIds.includes(statId) : line.statId === statId;
-  return isSameStat && isSameRanges(line, tierLine.ranges);
+  return statId !== null && line.statIds.includes(statId) && isSameRanges(line, tierLine.ranges);
 }
 
 /** Whether the item's lines pair one for one with distinct tier lines; the order of either may differ. */

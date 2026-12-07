@@ -22,6 +22,13 @@ export const HYBRID = fixture('magic-body-armour-hybrid.txt');
 export const CROSSBOW = fixture('magic-crossbow.txt');
 export const BODY_ARMOUR = fixture('magic-body-armour.txt');
 export const JEWEL = fixture('magic-jewel.txt');
+/** The jewel capture with a prefix instead: `AreaOfEffect` T1 of the Sapphire prefix pool, whose tier needs item level 75. */
+export const PREFIX_JEWEL = JEWEL.replace('Sapphire of Success', 'Wide Sapphire').replace(
+  '{ Suffix Modifier "of Success" (Tier: 1) — Life }\nRecover 1(1-2)% of maximum Life on Kill',
+  '{ Prefix Modifier "Wide" (Tier: 1) — Area }\n5(4-6)% increased Area of Effect',
+);
+/** The catalogue entry `PREFIX_JEWEL` needs beside `stats.extract.json`. */
+export const AREA_OF_EFFECT = { id: 'explicit.stat_280731498', text: '#% increased Area of Effect' };
 
 type Crafted = Extract<TrackedEntry, { readonly kind: 'crafted' }>;
 

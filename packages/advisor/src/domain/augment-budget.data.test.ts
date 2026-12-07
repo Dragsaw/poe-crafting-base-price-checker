@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { validateArtifacts } from '../shell/local-data/artifacts.ts';
 import { JEWEL, present } from '../shell/test-support/verdict-fixtures.ts';
+import { augmentIndexOf } from './augment-index.ts';
 import { type LocalData, localDataOf } from './local-data.ts';
 import { type AdvisorIndices, buildAdvisorIndices } from './sell-index.ts';
 import { decideTap } from './verdict-assembly.ts';
@@ -10,6 +11,8 @@ import { decideTap } from './verdict-assembly.ts';
 // runs this beside other stages, and OKR-2 itself is `latency.ts`'s p95 in the live game (E03-REQ-07).
 const BUDGET_MS = 50;
 const SAMPLES = 5;
+/** The Settings Line that `present()` holds. */
+const LINE = { threshold: 1.5, recipeId: 'greater', craftingItemLevel: 82 } as const;
 // Each sample validates and indexes the whole set outside the timed region: about 1 s apiece.
 const SETUP_TIMEOUT_MS = 60_000;
 // `deploy.yml` sets `off`: runner noise must not block a tick's price deploy (AD-24).
@@ -42,7 +45,9 @@ function coldLocalData(): LocalData<AdvisorIndices> {
 
 describe('a cold one-modifier tap over the committed data/ (E03-REQ-05, INV-7, OKR-2)', () => {
   it('reaches the Verdict rule for the jewel capture, so the timing covers the augment index and one memo fill', { timeout: SETUP_TIMEOUT_MS }, () => {
-    expect(['augment', 'vendor']).toContain(decideTap({ text: JEWEL, localData: coldLocalData(), settings: present() }));
+    const localData = coldLocalData();
+    expect(['augment', 'vendor']).toContain(decideTap({ text: JEWEL, localData, settings: present() }));
+    expect(augmentIndexOf(localData, LINE).useful.size).toBe(1);
   });
 
   it.skipIf(!isTimed)('decides inside the budget with the augment index not yet built', () => {
@@ -52,7 +57,9 @@ describe('a cold one-modifier tap over the committed data/ (E03-REQ-05, INV-7, O
       const started = performance.now();
       decideTap({ text: JEWEL, localData, settings: present() });
       samples.push(performance.now() - started);
+      expect(augmentIndexOf(localData, LINE).useful.size, 'the timed tap filled the memo').toBe(1);
     }
-    expect(Math.min(...samples), `samples ms: ${samples.map((ms) => ms.toFixed(1)).join(', ')}`).toBeLessThan(BUDGET_MS);
+    const median = samples.toSorted((a, b) => a - b)[Math.floor(SAMPLES / 2)] ?? Infinity;
+    expect(median, `samples ms: ${samples.map((ms) => ms.toFixed(1)).join(', ')}`).toBeLessThan(BUDGET_MS);
   }, SETUP_TIMEOUT_MS);
 });

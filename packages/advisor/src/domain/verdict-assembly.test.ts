@@ -2,6 +2,7 @@ import type { TrackedEntry } from '@poe/contracts';
 import { describe, expect, it } from 'vitest';
 
 import {
+  AREA_OF_EFFECT,
   CROSSBOW,
   HYBRID,
   hybridEntry,
@@ -9,6 +10,7 @@ import {
   jewelEntry,
   localDataWith,
   type LocalDataParts,
+  PREFIX_JEWEL,
   present,
   priced,
   unpriced,
@@ -179,6 +181,17 @@ describe('the augment rule over the jewel capture (E03-REQ-04, INV-11)', () => {
 
   it('gives vendor for one modifier of a class with no crafted tracked entry (INV-15)', () => {
     expect(decide(JEWEL, {})).toBe('vendor');
+  });
+
+  it("reads the item's own level: below the prefix tier's level 75 the augment cannot complete the Combination", () => {
+    expect(decide(JEWEL.replace('Item Level: 80', 'Item Level: 75'), only(entry, [priced(entry, 2)]))).toBe('augment');
+    expect(decide(JEWEL.replace('Item Level: 80', 'Item Level: 74'), only(entry, [priced(entry, 2)]))).toBe('vendor');
+  });
+
+  it('decides a prefix Matched Tier the same way, the augment then rolling the suffix', () => {
+    const parts = { ...only(entry, [priced(entry, 2)]), stats: [AREA_OF_EFFECT] };
+    expect(decide(PREFIX_JEWEL, parts)).toBe('augment');
+    expect(decide(PREFIX_JEWEL, parts, present({ threshold: 3 }))).toBe('vendor');
   });
 });
 
