@@ -116,6 +116,18 @@ describe('the conditional refresh (E04-REQ-01)', () => {
     expect(holder.current()?.set.weights).toBeUndefined();
   });
 
+  it('renews a set that holds no Weights File when weights.json answers 503', async () => {
+    const http = taggedSite();
+    const bodies = validBodies(NEW_VERSION);
+    answerAll(http, status(404), Object.fromEntries(ARTIFACT_KEYS.filter((key) => key !== 'weights').map((key) => [key, tagged(bodies[key], etagOf(key))])));
+    const { holder, clock } = refreshRig(http);
+    expect(await fetchedOf(holder)).toMatchObject({ kind: 'swapped', weights: 'absent' });
+    answerAll(http, status(304), { weights: status(503) });
+    clock.advance(HOUR);
+    expect(await refreshed(holder)).toEqual({ kind: 'unchanged', version: NEW_VERSION });
+    expect(holder.current()?.fetchedAt).toBe('2026-12-06T13:00:00.000Z');
+  });
+
   it('counts a 304 for an artifact with no held body as not arrived', async () => {
     const http = createFakeHttpPort();
     answerAll(http, status(304));

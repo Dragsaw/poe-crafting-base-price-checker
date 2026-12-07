@@ -97,14 +97,16 @@ describe('the backoff (E04-REQ-02)', () => {
     expect(calls.map((call) => call.trigger)).toEqual(['start', ...Array.from({ length: 5 }, () => 'retry'), 'tick', ...Array.from({ length: 5 }, () => 'retry'), 'tick']);
   });
 
-  it('stops retrying once a check succeeds', async () => {
-    const { clock, calls } = await started('kept', 'kept', 'unchanged');
-    await runFor(clock, 60);
+  it('stops retrying once a check succeeds, and a later failure starts again at 1 min', async () => {
+    const { clock, calls } = await started('kept', 'kept', 'unchanged', 'kept');
+    await runFor(clock, 64);
     expect(calls).toEqual([
       { trigger: 'start', minute: 0 },
       { trigger: 'retry', minute: 1 },
       { trigger: 'retry', minute: 3 },
       { trigger: 'tick', minute: 60 },
+      { trigger: 'retry', minute: 61 },
+      { trigger: 'retry', minute: 63 },
     ]);
   });
 });

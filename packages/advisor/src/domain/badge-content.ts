@@ -1,7 +1,10 @@
 import type { NoVerdictCause } from './no-verdict-cause.ts';
 import type { TapOutcome, Verdict } from './verdict.ts';
 
-/** What one Badge window paints (AD-35). The renderer computes nothing from it, and it carries no trust mark (INV-14). */
+/**
+ * What one Badge window paints (AD-35). The renderer computes nothing from it. It carries no trust mark (INV-14):
+ * `stale` is AD-36's stale mark (INV-17), not a trust mark.
+ */
 export type BadgeContent =
   | { readonly kind: 'verdict'; readonly verdict: Verdict; readonly stale: boolean }
   | { readonly kind: 'no-verdict'; readonly cause: NoVerdictCause; readonly stale: boolean };

@@ -37,7 +37,7 @@ export interface LocalDataHolder<I> {
   current(): LocalData<I> | undefined;
   /** Loads the persisted set, then makes the first check. Never rejects. */
   start(): Promise<LocalDataStartReport>;
-  /** One conditional check of the six artifacts. Never rejects. */
+  /** One conditional check of the six artifacts. Never rejects. One call at a time; the refresher guarantees it. */
   refresh(): Promise<LocalDataRefreshReport>;
 }
 
@@ -107,7 +107,7 @@ type Part =
   | { readonly kind: 'leave-out' }
   | { readonly kind: 'not-arrived' };
 
-function partOf(key: ArtifactKey, fetched: Fetched | undefined, hasCurrent: boolean): Part {
+function partOf(key: ArtifactKey, fetched: Fetched | undefined, isHeld: boolean): Part {
   switch (fetched?.kind) {
     case 'body': {
       return { kind: 'add', artifact: { body: fetched.value, etag: fetched.etag }, isNew: true };
@@ -119,8 +119,8 @@ function partOf(key: ArtifactKey, fetched: Fetched | undefined, hasCurrent: bool
       return { kind: 'leave-out' };
     }
     default: {
-      // With no current set there is no Weights File to protect, so a missing optional one counts as absent.
-      return { kind: hasCurrent || LOCAL_DATA_ARTIFACTS[key].required ? 'not-arrived' : 'leave-out' };
+      // An optional artifact that is not held has nothing to protect, so its failure counts as absent.
+      return { kind: isHeld || LOCAL_DATA_ARTIFACTS[key].required ? 'not-arrived' : 'leave-out' };
     }
   }
 }
@@ -128,11 +128,11 @@ function partOf(key: ArtifactKey, fetched: Fetched | undefined, hasCurrent: bool
 /** The candidate set: the new bodies and the held ones behind each `304`, with their ETags. */
 type Candidate = { readonly notArrived: string } | { readonly parts: Held; readonly isChanged: boolean };
 
-function candidateOf(responses: readonly ArtifactResponse[], held: Held, hasCurrent: boolean): Candidate {
+function candidateOf(responses: readonly ArtifactResponse[], held: Held): Candidate {
   const parts: Partial<Record<ArtifactKey, HeldArtifact>> = {};
   let isChanged = false;
   for (const [index, key] of ARTIFACT_KEYS.entries()) {
-    const part = partOf(key, responses[index]?.fetched, hasCurrent);
+    const part = partOf(key, responses[index]?.fetched, held[key] !== undefined);
     if (part.kind === 'not-arrived') {
       return { notArrived: LOCAL_DATA_ARTIFACTS[key].path };
     }
@@ -227,7 +227,7 @@ export function createLocalDataHolder<I>(dependencies: LocalDataHolderDependenci
     try {
       const responses = await fetchAll(dependencies, held);
       artifacts = statusesOf(responses);
-      return { fetched: await check(candidateOf(responses, held, current !== undefined)), artifacts };
+      return { fetched: await check(candidateOf(responses, held)), artifacts };
     } catch (error) {
       return { fetched: { kind: 'kept', reason: reasonOf(error) }, artifacts };
     }
