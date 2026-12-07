@@ -10,5 +10,5 @@
     "tsBuildInfoFile": "../../node_modules/.cache/tsconfig.advisor.tsbuildinfo"
   },
   "include": ["src", "scripts", "package.json"],
-  "references": [{ "path": "../contracts" }]
+  "references": [{ "path": "../contracts" }, { "path": "../core" }]
 }

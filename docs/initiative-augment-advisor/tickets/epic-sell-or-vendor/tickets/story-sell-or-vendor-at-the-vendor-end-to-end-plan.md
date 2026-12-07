@@ -80,22 +80,22 @@ deferred: []
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `packages/advisor/package.json`, `tsconfig.json`, lockfile -- `@poe/core` workspace dep; `electron-builder` 26.18.1 devDep; script `package`; root `advisor:package`.
-- [ ] `src/domain/no-verdict-cause.ts` -- union in AD-40 order: `no-item-text`, `item-text-not-parsed`, `not-magic`, `unidentified`, `no-local-data`, `no-settings-line`, `settings-line-unreadable`, `one-modifier`, then `tap-error`.
-- [ ] `src/domain/verdict.ts` -- `Verdict = 'sell' | 'vendor'`, `TapOutcome = Verdict | NoVerdictCause`.
-- [ ] `src/domain/parse-cause.ts` -- exhaustive `Record<ItemTextFailureReason, NoVerdictCause>` and `Record<ItemResolveFailureReason, NoVerdictCause>`.
-- [ ] `src/domain/sell-index.ts` -- `buildAdvisorIndices(set)` (stat index, class pairs = tracked ∪ weights, recipe ids, per-class crafted entries with filters and dataset entry) and `sellIndexOf(localData, settings)` memoised on (LocalData object, threshold), keeping each entry's `counts` result.
-- [ ] `src/domain/verdict-assembly.ts` -- `decideTap({ text, localData, settings })` in AD-40 order; `sell`/`vendor` rule; delete `context-cause.ts`.
-- [ ] `src/domain/badge-content.ts`, `badge-copy.ts` -- Verdict and No-Verdict content; words for every outcome; tray words.
-- [ ] `src/badge/badge.ts`, `badge.css` -- paint `data-kind` and `data-verdict`; distinct sell, vendor, No-Verdict looks.
-- [ ] `src/shell/tap-handler.ts` -- carry `text`; one guarded `decideTap` call; a throw gives `tap-error` with a Badge and a line.
-- [ ] `src/shell/tap-record.ts` -- outcome enum = `empty` (old lines) + Verdicts + causes; optional `itemText`.
-- [ ] `src/shell/tray/tray.ts` + `assets/tray.png` -- provisional tray: tooltip, Local Data version, open log folder, quit.
-- [ ] `src/shell/main.ts` -- `buildAdvisorIndices`, tray.
-- [ ] `scripts/latency.ts` (+ test) -- outcome counts and the OKR-3 share.
-- [ ] `scripts/package.ts` -- stage `dist/` + native packages into `release/app`, run electron-builder portable x64, `npmRebuild: false`, `publish: null`, `.node` files unpacked.
-- [ ] Tests -- every Matrix row (domain Vitest over captures and extracts; tap rig for throw and record).
-- [ ] `docs/.../arch-spine-augment-advisor.md` -- record the packager (Stack, AD-43) and drop its *Explicitly deferred* row.
+- [x] `packages/advisor/package.json`, `tsconfig.json`, lockfile -- `@poe/core` workspace dep; `electron-builder` 26.18.1 devDep; script `package`; root `advisor:package`.
+- [x] `src/domain/no-verdict-cause.ts` -- union in AD-40 order: `no-item-text`, `item-text-not-parsed`, `not-magic`, `unidentified`, `no-local-data`, `no-settings-line`, `settings-line-unreadable`, `one-modifier`, then `tap-error`.
+- [x] `src/domain/verdict.ts` -- `Verdict = 'sell' | 'vendor'`, `TapOutcome = Verdict | NoVerdictCause`.
+- [x] `src/domain/parse-cause.ts` -- exhaustive `Record<ItemTextFailureReason, NoVerdictCause>` and `Record<ItemResolveFailureReason, NoVerdictCause>`.
+- [x] `src/domain/sell-index.ts` -- `buildAdvisorIndices(set)` (stat index, class pairs = tracked ∪ weights, recipe ids, per-class crafted entries with filters and dataset entry) and `sellIndexOf(localData, settings)` memoised on (LocalData object, threshold), keeping each entry's `counts` result.
+- [x] `src/domain/verdict-assembly.ts` -- `decideTap({ text, localData, settings })` in AD-40 order; `sell`/`vendor` rule; delete `context-cause.ts`.
+- [x] `src/domain/badge-content.ts`, `badge-copy.ts` -- Verdict and No-Verdict content; words for every outcome; tray words.
+- [x] `src/badge/badge.ts`, `badge.css` -- paint `data-kind` and `data-verdict`; distinct sell, vendor, No-Verdict looks.
+- [x] `src/shell/tap-handler.ts` -- carry `text`; one guarded `decideTap` call; a throw gives `tap-error` with a Badge and a line.
+- [x] `src/shell/tap-record.ts` -- outcome enum = `empty` (old lines) + Verdicts + causes; optional `itemText`.
+- [x] `src/shell/tray/tray.ts` + `assets/tray.png` -- provisional tray: tooltip, Local Data version, open log folder, quit.
+- [x] `src/shell/main.ts` -- `buildAdvisorIndices`, tray.
+- [x] `scripts/latency.ts` (+ test) -- outcome counts and the OKR-3 share.
+- [x] `scripts/package.ts` -- stage `dist/` + native packages into `release/app`, run electron-builder portable x64, `npmRebuild: false`, `publish: null`, `.node` files unpacked.
+- [x] Tests -- every Matrix row (domain Vitest over captures and extracts; tap rig for throw and record).
+- [x] `docs/.../arch-spine-augment-advisor.md` -- record the packager (Stack, AD-43) and drop its *Explicitly deferred* row.
 
 **Acceptance Criteria:**
 - E02-REQ-18, E02-REQ-19, E02-REQ-20, E02-REQ-21: WHEN `pnpm vitest run --project advisor` runs, every Matrix row shall pass.
@@ -106,7 +106,15 @@ deferred: []
 
 ## Implementation Notes
 
+- `pnpm install` stopped on `electron-winstaller`'s install script (pulled in by electron-builder); `allowBuilds` names it `false`, so the packager adds no install script.
+- electron-builder finds no pnpm tree for `release/app` and falls back to traversing its flat `node_modules`; the asar holds `koffi`, `@koromix/koffi-win32-x64`, `uiohook-napi` and `node-gyp-build`, with every `.node` unpacked. `win.signAndEditExecutable: false` skips winCodeSign, so the exe keeps the default Electron icon and metadata.
+- The tray icon is copied beside `main.cjs` by the main build's `publicDir` (`assets/`).
+- OKR-3's base in `pnpm advisor:latency` leaves out `empty`, `no-item-text`, `not-magic` and `unidentified`; `item-text-not-parsed` and `tap-error` stay in, so a parser break shows as a drop (R-17).
+
 ## Plan Change Log
+
+- Matrix row *cause 2 (resolve)* lists "a line with 0 or 3+ values" as `item-text-not-parsed`; Design Notes map a valueless line to `[0]`. Under the Matrix reading a tracked `valueless` reference could never give sell (INV-12), so the build keeps `[0]` and refuses only 3+ values.
+- Matrix row *cause 2* maps `no-modifier-header` to `unidentified` (AD-40 step 2). AD-38's sentence that such a text is *Item Text not parsed* disagrees; AD-38 is left for its owner.
 
 ## Review Triage Log
 

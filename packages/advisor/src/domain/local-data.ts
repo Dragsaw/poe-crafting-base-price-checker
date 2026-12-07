@@ -22,9 +22,6 @@ export interface LocalData<I> {
 
 export type IndexBuilder<I> = (set: LocalDataSet) => I;
 
-/** The builder until story 2.5 supplies the sell index: no index at all. */
-export const buildNoIndices: IndexBuilder<Readonly<Record<string, never>>> = () => ({});
-
 export function localDataOf<I>(set: LocalDataSet, build: IndexBuilder<I>, fetchedAt: string): LocalData<I> {
   return { set, indices: build(set), version: set.dataset.generatedAt, fetchedAt };
 }

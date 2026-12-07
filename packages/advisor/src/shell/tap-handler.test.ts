@@ -52,8 +52,8 @@ describe('the clipboard change (E02-REQ-06, E02-REQ-07)', () => {
     const { clipboard, feed, records, shows } = rig({ startText: ITEM_TEXT, writes: [{ at: 1030, text: ITEM_TEXT }] });
     await feed(CTRL_DOWN, A_DOWN);
     expect(clipboard.reads).toBe(1);
-    expect(shows().map((call) => call.content)).toEqual([{ kind: 'empty' }]);
-    expect(records()[0]).toMatchObject({ outcome: 'empty', clipboardChange: 1030 });
+    expect(shows().map((call) => call.content)).toEqual([{ kind: 'verdict', verdict: 'vendor' }]);
+    expect(records()[0]).toMatchObject({ outcome: 'vendor', clipboardChange: 1030 });
   });
 
   it('reads once per change, and waits past an empty text for the next change', async () => {
@@ -65,7 +65,7 @@ describe('the clipboard change (E02-REQ-06, E02-REQ-07)', () => {
     });
     await feed(CTRL_DOWN, A_DOWN);
     expect(clipboard.reads).toBe(2);
-    expect(records()[0]).toMatchObject({ outcome: 'empty', clipboardChange: 1040 });
+    expect(records()[0]).toMatchObject({ outcome: 'vendor', clipboardChange: 1040 });
   });
 
   it('still times out after an empty text with no later change', async () => {
@@ -104,7 +104,7 @@ describe('the tap record (E02-REQ-10, OKR-2)', () => {
       copySent: 1000,
       clipboardChange: 1042,
       badgeShown: 1042,
-      outcome: 'empty',
+      outcome: 'vendor',
       copySkipped: JSON_NULL,
       appVersion: '0.0.0',
       localData: PUBLISHED_AT,
@@ -123,7 +123,7 @@ describe('the copy and its clipboard change', () => {
   it('reads the sequence number before the copy, so a change the copy makes at once counts', async () => {
     const { feed, records } = rig({ copiedText: ITEM_TEXT });
     await feed(CTRL_DOWN, A_DOWN);
-    expect(records()[0]).toMatchObject({ outcome: 'empty', copySent: 1000, clipboardChange: 1001 });
+    expect(records()[0]).toMatchObject({ outcome: 'vendor', copySent: 1000, clipboardChange: 1001 });
   });
 
   it('runs a tap that arrives during an earlier tap after it, and credits each change to its own tap', async () => {
@@ -141,8 +141,8 @@ describe('the copy and its clipboard change', () => {
     expect(copyKey.sends()).toBe(2);
     expect(clipboard.reads).toBe(2);
     expect(records().map((record) => [record.t0, record.clipboardChange, record.outcome])).toEqual([
-      [1000, 1030, 'empty'],
-      [1000, 1060, 'empty'],
+      [1000, 1030, 'vendor'],
+      [1000, 1060, 'vendor'],
     ]);
   });
 

@@ -64,3 +64,42 @@ it('names no maximum once the sample is above 20', () => {
   const log = Array.from({ length: 21 }, (_, index) => tap({ clipboardChange: 102 + index })).join('\n');
   expect(formatReport(latencyReport(log))).toContain('copy latency p95 (clipboardChange - copySent): 20.0 ms (n = 21)\n');
 });
+
+describe('the outcome counts and verdict coverage (E02-REQ-20, OKR-3)', () => {
+  const log = [
+    tap({ outcome: 'sell' }),
+    tap({ outcome: 'vendor' }),
+    tap({ outcome: 'vendor' }),
+    tap({ outcome: 'item-text-not-parsed', itemText: 'Item Class: Gloves' }),
+    tap({ outcome: 'one-modifier' }),
+    tap({ outcome: 'no-item-text' }),
+    tap({ outcome: 'not-magic' }),
+    tap({ outcome: 'unidentified' }),
+    tap({}),
+  ].join('\n');
+
+  it('counts each outcome and the share of Verdicts among taps on magic items with one or two modifiers', () => {
+    const report = latencyReport(log);
+    expect(Object.fromEntries(report.outcomes)).toEqual({
+      sell: 1,
+      vendor: 2,
+      'item-text-not-parsed': 1,
+      'one-modifier': 1,
+      'no-item-text': 1,
+      'not-magic': 1,
+      unidentified: 1,
+      empty: 1,
+    });
+    expect(report.coverage).toEqual({ verdicts: 3, taps: 5 });
+  });
+
+  it('prints the counts and the coverage with its base', () => {
+    const printed = formatReport(latencyReport(log));
+    expect(printed).toMatch(/^ {2}vendor +2$/m);
+    expect(printed).toContain('verdict coverage (OKR-3): 60.0% (3 Verdicts of 5 taps; outside the base: empty, no-item-text, not-magic, unidentified)');
+  });
+
+  it('prints no share without a tap in the base', () => {
+    expect(formatReport(latencyReport(tap({ outcome: 'no-item-text' })))).toContain('verdict coverage (OKR-3): - (0 Verdicts of 0 taps;');
+  });
+});

@@ -9,7 +9,7 @@ export default {
     tsPreCompilationDeps: true,
     doNotFollow: { path: 'node_modules' },
     exclude: {
-      path: '^packages/[^/]+/(node_modules|dist)/|^tools/boundary-check/fixture/',
+      path: '^packages/[^/]+/(node_modules|dist|release)/|^tools/boundary-check/fixture/',
     },
     enhancedResolveOptions: {
       exportsFields: ['exports'],

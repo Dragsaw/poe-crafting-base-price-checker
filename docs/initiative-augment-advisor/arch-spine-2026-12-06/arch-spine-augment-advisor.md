@@ -359,7 +359,7 @@ OKR-2 check: the decision part of the tap is an in-process function call over me
 - **Binds:** E02, E04
 - **Prevents:** release tooling in the deploy workflow; an auto-updater that adds a network call and a code path nobody asked for.
 - **Rule:**
-  - The owner builds the Advisor on the Windows PC with one `pnpm` script.
+  - The owner builds the Advisor on the Windows PC with one `pnpm` script, `pnpm advisor:package`, which runs electron-builder's `portable` target.
   - The build gives a portable Windows x64 executable. It is not signed and it has no auto-update.
   - The deploy workflow and the sync host never build or package the Advisor.
   - A new version is a new build that the owner runs.
@@ -387,8 +387,9 @@ The price checker spine's *Stack* holds for everything the two share: Node 24.21
 | Electron | 45.4.1 (embeds Node 24.22.3) | npm registry and releases.electronjs.org, 2026-12-06; published 2026-11-19 |
 | uiohook-napi (keyboard hook, synthetic copy keystroke) | 1.5.5 | npm registry, 2026-12-06; published 2026-03-21 |
 | koffi (Win32 calls: foreground window, clipboard sequence number) | 3.3.8 | npm registry, 2026-12-06; published 2026-11-13 |
+| electron-builder (packager, AD-43) | 26.18.1 | npm registry, 2026-12-07; published 2026-10-26 |
 
-Each pin is at least 14 days old on the day it was read. pnpm's minimum-release-age gate stays on. Vite builds the main-process bundle and the Badge renderer. The packager is E02's choice (*Explicitly deferred*).
+Each pin is at least 14 days old on the day it was read. pnpm's minimum-release-age gate stays on. Vite builds the main-process bundle and the Badge renderer. electron-builder packages them (AD-43).
 
 ## Structural seed and operations
 
@@ -480,7 +481,6 @@ The owner accepted these on 2026-12-06. The price checker's documents own the te
 
 | Deferred | Owner | Revisit when |
 | --- | --- | --- |
-| The packager (electron-builder or another) and the exact build script | E02 | E02's first build |
 | A tray icon or status window (data age, quit, log location) | E02, provisional (OQ-35) | a UX pass writes `EXPERIENCE.md` for the Advisor |
 | Restoring the player's previous clipboard after a tap | UX | a player complaint |
 | The exact unidentified line in the Item Text (GM-54, A-7) | E02 | the first unidentified capture |

@@ -7,6 +7,8 @@ node_modules/
 # packages/web (Vite) and any tsc emit
 dist/
 build/
+# AD-43: the Advisor's staged app and its portable executable (`pnpm advisor:package`)
+packages/advisor/release/
 *.tsbuildinfo
 
 # --- Test & tooling caches --------------------------------------------------

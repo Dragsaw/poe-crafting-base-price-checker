@@ -3,7 +3,7 @@ import nodePath from 'node:path';
 import { app } from 'electron';
 
 import packageJson from '../../package.json' with { type: 'json' };
-import { buildNoIndices } from '../domain/local-data.ts';
+import { buildAdvisorIndices } from '../domain/sell-index.ts';
 import { APP_NAME } from './app-identity.ts';
 import { createBadgeDisplayElectron } from './badge-display-electron.ts';
 import { BADGE_POOL_SIZE, createBadgePool } from './badge-pool.ts';
@@ -22,6 +22,7 @@ import { createSettingsFileNode } from './settings-line/settings-file-node.ts';
 import { createSettingsLineReader } from './settings-line/settings-line-reader.ts';
 import { createTapHandler } from './tap-handler.ts';
 import { createTapLogFile } from './tap-log-file.ts';
+import { createTray } from './tray/tray.ts';
 
 // Composition root. `electron dist/main.cjs` has no package.json beside it, so the name and the
 // `userData` folder are set here, before ready, and the version comes from the bundled manifest.
@@ -46,7 +47,7 @@ function start(filterPath: string): void {
     http: createHttpFetch(),
     store: createLocalDataStoreFile(userData),
     clock,
-    build: buildNoIndices,
+    build: buildAdvisorIndices,
     baseUrl: PAGES_BASE_URL,
   });
   const display = createBadgeDisplayElectron(
@@ -71,18 +72,22 @@ function start(filterPath: string): void {
     },
     packageJson.version,
   );
+  const tray = createTray(nodePath.join(import.meta.dirname, 'tray.png'), userData);
   const hook = createKeyboardHookUiohook();
   hook.start((event) => {
     void handleKey(event);
   });
+  // The listener also keeps the tray referenced for the app's lifetime.
   app.on('will-quit', () => {
     hook.stop();
+    tray.tray.destroy();
   });
   if (!app.isPackaged) {
     process.stdout.write(`advisor: hook started, ${BADGE_POOL_SIZE} Badge windows, tap log in ${userData}, filter ${filterPath}\n`);
   }
   // Not awaited: a tap before the fetch ends reads the persisted set, or none (INV-6).
   void localData.start().then((report) => {
+    tray.update(localData.current()?.version);
     if (!app.isPackaged) {
       process.stdout.write(describeLocalData(report));
     }

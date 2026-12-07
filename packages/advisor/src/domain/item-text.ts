@@ -36,7 +36,7 @@ export interface ParsedItem {
   readonly modifiers: readonly ParsedModifier[];
 }
 
-type ItemTextFailureReason =
+export type ItemTextFailureReason =
   | 'empty'
   | 'malformed-header'
   | 'not-magic'

@@ -1,4 +1,17 @@
-/** The closed set of No-Verdict causes (AD-40). Later stories add members in AD-40's order. */
-export const NO_VERDICT_CAUSES = ['no-item-text', 'no-local-data', 'no-settings-line', 'settings-line-unreadable'] as const;
+/**
+ * The closed set of No-Verdict causes, in AD-40's order. `tap-error` comes last: AD-40 has no member
+ * for a step that throws, and the spine's *Errors* convention asks for a No-Verdict.
+ */
+export const NO_VERDICT_CAUSES = [
+  'no-item-text',
+  'item-text-not-parsed',
+  'not-magic',
+  'unidentified',
+  'no-local-data',
+  'no-settings-line',
+  'settings-line-unreadable',
+  'one-modifier',
+  'tap-error',
+] as const;
 
 export type NoVerdictCause = (typeof NO_VERDICT_CAUSES)[number];

@@ -26,6 +26,7 @@
     "advisor:setup": "pnpm --filter @poe/advisor run setup",
     "advisor:dev": "pnpm --filter @poe/advisor run dev",
     "advisor:latency": "pnpm --filter @poe/advisor run latency",
+    "advisor:package": "pnpm --filter @poe/advisor run package",
     "sync": "node --env-file-if-exists=.env packages/sync/src/sync.ts",
     "sync:batch": "node --env-file-if-exists=.env packages/sync/src/sync-batch.ts",
     "sync:dry": "node packages/sync/src/dry-run.ts",

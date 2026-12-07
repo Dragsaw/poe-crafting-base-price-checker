@@ -4,7 +4,10 @@ packages:
 # pnpm 12 fails the install on a dependency lifecycle script not named here. msw's
 # postinstall only prints a notice; koffi and uiohook-napi load prebuilt binaries, so
 # theirs stay off (AD-32). `pnpm advisor:setup` fetches the Electron binary.
+# electron-winstaller comes with electron-builder for a Squirrel target the Advisor
+# does not build (AD-43), so its script stays off.
 allowBuilds:
+  electron-winstaller: false
   koffi: false
   msw: true
   uiohook-napi: false
