@@ -1,679 +1,29 @@
 {
   "result": [
     {
-      "id": "c909484892d5df5c3777330d296fb4aa82aee034b9a7b977757bcfcee9590fb9",
+      "id": "37aad7cc4c4562d42624bac7965342d1114b3f2d8e148c8dd9b23491e72a5665",
       "listing": {
         "method": "psapi",
-        "indexed": "2026-09-25T15:03:42Z",
+        "indexed": "2026-12-12T23:18:54Z",
         "stash": {
-          "name": "상점",
+          "name": "1",
           "x": 0,
-          "y": 11
+          "y": 1
         },
         "price": {
           "type": "~b/o",
           "amount": 1,
           "currency": "exalted"
         },
-        "fee": 4029,
+        "fee": 2694,
         "account": {
           "name": "[redacted]",
-          "online": null
-        }
-      },
-      "item": {
-        "realm": "poe2",
-        "verified": true,
-        "w": 1,
-        "h": 1,
-        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvU3RlbGxhckFtdWxldCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/a44db4cd4a/StellarAmulet.png",
-        "league": "Forbidden Rites",
-        "id": "c909484892d5df5c3777330d296fb4aa82aee034b9a7b977757bcfcee9590fb9",
-        "name": "",
-        "typeLine": "Hoarder's Stellar Amulet of Archaeology",
-        "baseType": "Stellar Amulet",
-        "rarity": "Magic",
-        "ilvl": 75,
-        "identified": true,
-        "note": "~b/o 1 exalted",
-        "properties": [
-          {
-            "name": "Amulet",
-            "values": [],
-            "displayMode": 0,
-            "type": 109
-          }
-        ],
-        "requirements": [
-          {
-            "name": "Level",
-            "values": [
-              [
-                "37",
-                0
-              ]
-            ],
-            "displayMode": 0,
-            "type": 62
-          }
-        ],
-        "implicitMods": [
-          {
-            "description": "+5 to all [Attributes|Attributes]",
-            "domain": "implicit",
-            "hash": "stat.implicit.stat_1379411836",
-            "mods": [
-              {
-                "level": 31,
-                "magnitudes": [
-                  {
-                    "min": "5",
-                    "max": "7"
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "explicitMods": [
-          {
-            "description": "31% increased [ItemRarity|Rarity of Items] found",
-            "domain": "explicit",
-            "hash": "stat.explicit.stat_3917489142",
-            "mods": [
-              {
-                "name": "Hoarder's",
-                "tier": "P1",
-                "level": 47,
-                "magnitudes": [
-                  {
-                    "min": "16",
-                    "max": "19"
-                  }
-                ]
-              },
-              {
-                "name": "of Archaeology",
-                "tier": "S1",
-                "level": 40,
-                "magnitudes": [
-                  {
-                    "min": "15",
-                    "max": "18"
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "frameType": 1,
-        "frameTypeId": "Magic",
-        "extended": {
-          "hashes": {
-            "explicit": [
-              [
-                "explicit.stat_3917489142",
-                [
-                  0,
-                  1
-                ]
-              ]
-            ],
-            "implicit": [
-              [
-                "implicit.stat_1379411836",
-                [
-                  0
-                ]
-              ]
-            ]
-          }
-        }
-      }
-    },
-    {
-      "id": "ee011dc8fa60c4bbe5feccb4b3a2ac20b191ff3b41e350cc5aadef19e6bf55ae",
-      "listing": {
-        "method": "psapi",
-        "indexed": "2026-09-09T21:19:56Z",
-        "stash": {
-          "name": "1",
-          "x": 6,
-          "y": 11
+          "online": null,
+          "lastCharacterName": "[redacted]",
+          "language": "ko_KR",
+          "realm": "poe2"
         },
-        "price": {
-          "type": "~b/o",
-          "amount": 1,
-          "currency": "exalted"
-        },
-        "fee": 3448,
-        "account": {
-          "name": "[redacted]",
-          "online": null
-        }
-      },
-      "item": {
-        "realm": "poe2",
-        "verified": true,
-        "w": 1,
-        "h": 1,
-        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvQXp1cmVBbXVsZXQiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/e49b170ba2/AzureAmulet.png",
-        "league": "Forbidden Rites",
-        "id": "ee011dc8fa60c4bbe5feccb4b3a2ac20b191ff3b41e350cc5aadef19e6bf55ae",
-        "name": "",
-        "typeLine": "Collector's Azure Amulet of Archaeology",
-        "baseType": "Azure Amulet",
-        "rarity": "Magic",
-        "ilvl": 76,
-        "identified": true,
-        "note": "~b/o 1 exalted",
-        "properties": [
-          {
-            "name": "Amulet",
-            "values": [],
-            "displayMode": 0,
-            "type": 109
-          }
-        ],
-        "requirements": [
-          {
-            "name": "Level",
-            "values": [
-              [
-                "32",
-                0
-              ]
-            ],
-            "displayMode": 0,
-            "type": 62
-          }
-        ],
-        "implicitMods": [
-          {
-            "description": "23% increased Mana Regeneration Rate",
-            "domain": "implicit",
-            "hash": "stat.implicit.stat_789117908",
-            "mods": [
-              {
-                "magnitudes": [
-                  {
-                    "min": "20",
-                    "max": "30"
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "explicitMods": [
-          {
-            "description": "33% increased [ItemRarity|Rarity of Items] found",
-            "domain": "explicit",
-            "hash": "stat.explicit.stat_3917489142",
-            "mods": [
-              {
-                "name": "Collector's",
-                "tier": "P2",
-                "level": 29,
-                "magnitudes": [
-                  {
-                    "min": "12",
-                    "max": "15"
-                  }
-                ]
-              },
-              {
-                "name": "of Archaeology",
-                "tier": "S1",
-                "level": 40,
-                "magnitudes": [
-                  {
-                    "min": "15",
-                    "max": "18"
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "frameType": 1,
-        "frameTypeId": "Magic",
-        "extended": {
-          "hashes": {
-            "explicit": [
-              [
-                "explicit.stat_3917489142",
-                [
-                  0,
-                  1
-                ]
-              ]
-            ],
-            "implicit": [
-              [
-                "implicit.stat_789117908",
-                [
-                  0
-                ]
-              ]
-            ]
-          }
-        }
-      }
-    },
-    {
-      "id": "0c4b626d0111b06e7e96e2107335f13ccb37410aff1ed065ad7271b375150dbc",
-      "listing": {
-        "method": "psapi",
-        "indexed": "2026-09-25T09:35:57Z",
-        "stash": {
-          "name": "1",
-          "x": 2,
-          "y": 10
-        },
-        "price": {
-          "type": "~b/o",
-          "amount": 1,
-          "currency": "exalted"
-        },
-        "fee": 4245,
-        "account": {
-          "name": "[redacted]",
-          "online": null
-        }
-      },
-      "item": {
-        "realm": "poe2",
-        "verified": true,
-        "w": 1,
-        "h": 1,
-        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvQmxvb2RzdG9uZUFtdWxldCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/f8bbf74c8e/BloodstoneAmulet.png",
-        "league": "Forbidden Rites",
-        "id": "0c4b626d0111b06e7e96e2107335f13ccb37410aff1ed065ad7271b375150dbc",
-        "name": "",
-        "typeLine": "Hoarder's Bloodstone Amulet of Archaeology",
-        "baseType": "Bloodstone Amulet",
-        "rarity": "Magic",
-        "ilvl": 81,
-        "identified": true,
-        "note": "~b/o 1 exalted",
-        "properties": [
-          {
-            "name": "Amulet",
-            "values": [],
-            "displayMode": 0,
-            "type": 109
-          }
-        ],
-        "requirements": [
-          {
-            "name": "Level",
-            "values": [
-              [
-                "37",
-                0
-              ]
-            ],
-            "displayMode": 0,
-            "type": 62
-          }
-        ],
-        "implicitMods": [
-          {
-            "description": "+38 to maximum Life",
-            "domain": "implicit",
-            "hash": "stat.implicit.stat_3299347043",
-            "mods": [
-              {
-                "level": 23,
-                "magnitudes": [
-                  {
-                    "min": "30",
-                    "max": "40"
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "explicitMods": [
-          {
-            "description": "31% increased [ItemRarity|Rarity of Items] found",
-            "domain": "explicit",
-            "hash": "stat.explicit.stat_3917489142",
-            "mods": [
-              {
-                "name": "of Archaeology",
-                "tier": "S1",
-                "level": 40,
-                "magnitudes": [
-                  {
-                    "min": "15",
-                    "max": "18"
-                  }
-                ]
-              },
-              {
-                "name": "Hoarder's",
-                "tier": "P1",
-                "level": 47,
-                "magnitudes": [
-                  {
-                    "min": "16",
-                    "max": "19"
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "frameType": 1,
-        "frameTypeId": "Magic",
-        "extended": {
-          "hashes": {
-            "explicit": [
-              [
-                "explicit.stat_3917489142",
-                [
-                  0,
-                  1
-                ]
-              ]
-            ],
-            "implicit": [
-              [
-                "implicit.stat_3299347043",
-                [
-                  0
-                ]
-              ]
-            ]
-          }
-        }
-      }
-    },
-    {
-      "id": "ab4d4fc3ee347fd06bb4133c1d550590f82985a9e890cf7e193638a71fa455e5",
-      "listing": {
-        "method": "psapi",
-        "indexed": "2026-09-22T15:10:45Z",
-        "stash": {
-          "name": "5",
-          "x": 6,
-          "y": 9
-        },
-        "price": {
-          "type": "~b/o",
-          "amount": 1,
-          "currency": "exalted"
-        },
-        "fee": 3730,
-        "account": {
-          "name": "[redacted]",
-          "online": null
-        }
-      },
-      "item": {
-        "realm": "poe2",
-        "verified": true,
-        "w": 1,
-        "h": 1,
-        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvQmxvb2RzdG9uZUFtdWxldCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/f8bbf74c8e/BloodstoneAmulet.png",
-        "league": "Forbidden Rites",
-        "id": "ab4d4fc3ee347fd06bb4133c1d550590f82985a9e890cf7e193638a71fa455e5",
-        "name": "",
-        "typeLine": "Hoarder's Bloodstone Amulet of Raiding",
-        "baseType": "Bloodstone Amulet",
-        "rarity": "Magic",
-        "ilvl": 79,
-        "identified": true,
-        "note": "~b/o 1 exalted",
-        "properties": [
-          {
-            "name": "Amulet",
-            "values": [],
-            "displayMode": 0,
-            "type": 109
-          }
-        ],
-        "requirements": [
-          {
-            "name": "Level",
-            "values": [
-              [
-                "37",
-                0
-              ]
-            ],
-            "displayMode": 0,
-            "type": 62
-          }
-        ],
-        "implicitMods": [
-          {
-            "description": "+34 to maximum Life",
-            "domain": "implicit",
-            "hash": "stat.implicit.stat_3299347043",
-            "mods": [
-              {
-                "level": 23,
-                "magnitudes": [
-                  {
-                    "min": "30",
-                    "max": "40"
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "explicitMods": [
-          {
-            "description": "32% increased [ItemRarity|Rarity of Items] found",
-            "domain": "explicit",
-            "hash": "stat.explicit.stat_3917489142",
-            "mods": [
-              {
-                "name": "of Raiding",
-                "tier": "S2",
-                "level": 24,
-                "magnitudes": [
-                  {
-                    "min": "11",
-                    "max": "14"
-                  }
-                ]
-              },
-              {
-                "name": "Hoarder's",
-                "tier": "P1",
-                "level": 47,
-                "magnitudes": [
-                  {
-                    "min": "16",
-                    "max": "19"
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "frameType": 1,
-        "frameTypeId": "Magic",
-        "extended": {
-          "hashes": {
-            "explicit": [
-              [
-                "explicit.stat_3917489142",
-                [
-                  0,
-                  1
-                ]
-              ]
-            ],
-            "implicit": [
-              [
-                "implicit.stat_3299347043",
-                [
-                  0
-                ]
-              ]
-            ]
-          }
-        }
-      }
-    },
-    {
-      "id": "67df8f9447d630913db0a137faeba385c06dcc39d58e5c1cdc82632908271486",
-      "listing": {
-        "method": "psapi",
-        "indexed": "2026-09-21T03:05:01Z",
-        "stash": {
-          "name": "11",
-          "x": 11,
-          "y": 7
-        },
-        "price": {
-          "type": "~b/o",
-          "amount": 2,
-          "currency": "exalted"
-        },
-        "fee": 4245,
-        "account": {
-          "name": "[redacted]",
-          "online": null
-        }
-      },
-      "item": {
-        "realm": "poe2",
-        "verified": true,
-        "w": 1,
-        "h": 1,
-        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvQmxvb2RzdG9uZUFtdWxldCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/f8bbf74c8e/BloodstoneAmulet.png",
-        "league": "Forbidden Rites",
-        "id": "67df8f9447d630913db0a137faeba385c06dcc39d58e5c1cdc82632908271486",
-        "name": "",
-        "typeLine": "Hoarder's Bloodstone Amulet of Archaeology",
-        "baseType": "Bloodstone Amulet",
-        "rarity": "Magic",
-        "ilvl": 81,
-        "identified": true,
-        "note": "~b/o 2 exalted",
-        "properties": [
-          {
-            "name": "Amulet",
-            "values": [],
-            "displayMode": 0,
-            "type": 109
-          }
-        ],
-        "requirements": [
-          {
-            "name": "Level",
-            "values": [
-              [
-                "37",
-                0
-              ]
-            ],
-            "displayMode": 0,
-            "type": 62
-          }
-        ],
-        "implicitMods": [
-          {
-            "description": "+39 to maximum Life",
-            "domain": "implicit",
-            "hash": "stat.implicit.stat_3299347043",
-            "mods": [
-              {
-                "level": 23,
-                "magnitudes": [
-                  {
-                    "min": "30",
-                    "max": "40"
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "explicitMods": [
-          {
-            "description": "32% increased [ItemRarity|Rarity of Items] found",
-            "domain": "explicit",
-            "hash": "stat.explicit.stat_3917489142",
-            "mods": [
-              {
-                "name": "Hoarder's",
-                "tier": "P1",
-                "level": 47,
-                "magnitudes": [
-                  {
-                    "min": "16",
-                    "max": "19"
-                  }
-                ]
-              },
-              {
-                "name": "of Archaeology",
-                "tier": "S1",
-                "level": 40,
-                "magnitudes": [
-                  {
-                    "min": "15",
-                    "max": "18"
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "frameType": 1,
-        "frameTypeId": "Magic",
-        "extended": {
-          "hashes": {
-            "explicit": [
-              [
-                "explicit.stat_3917489142",
-                [
-                  0,
-                  1
-                ]
-              ]
-            ],
-            "implicit": [
-              [
-                "implicit.stat_3299347043",
-                [
-                  0
-                ]
-              ]
-            ]
-          }
-        }
-      }
-    },
-    {
-      "id": "3fef4f2ecd039d2c15bcff74816b8b5d97e25f1c950992140624763c535daff9",
-      "listing": {
-        "method": "psapi",
-        "indexed": "2026-09-20T21:28:42Z",
-        "stash": {
-          "name": "19",
-          "x": 11,
-          "y": 0
-        },
-        "price": {
-          "type": "~b/o",
-          "amount": 2,
-          "currency": "exalted"
-        },
-        "fee": 4221,
-        "account": {
-          "name": "[redacted]",
-          "online": null
-        }
+        "whisper": "[redacted]"
       },
       "item": {
         "realm": "poe2",
@@ -681,15 +31,15 @@
         "w": 1,
         "h": 1,
         "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvSmFkZUFtdWxldCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/ac51014172/JadeAmulet.png",
-        "league": "Forbidden Rites",
-        "id": "3fef4f2ecd039d2c15bcff74816b8b5d97e25f1c950992140624763c535daff9",
+        "league": "Conquerors of Wraeclast",
+        "id": "37aad7cc4c4562d42624bac7965342d1114b3f2d8e148c8dd9b23491e72a5665",
         "name": "",
-        "typeLine": "Hoarder's Jade Amulet of Archaeology",
+        "typeLine": "Rotund Jade Amulet of Sortilege",
         "baseType": "Jade Amulet",
         "rarity": "Magic",
-        "ilvl": 80,
+        "ilvl": 58,
         "identified": true,
-        "note": "~b/o 2 exalted",
+        "note": "~b/o 1 exalted",
         "properties": [
           {
             "name": "Amulet",
@@ -703,7 +53,7 @@
             "name": "Level",
             "values": [
               [
-                "37",
+                "40",
                 0
               ]
             ],
@@ -713,7 +63,7 @@
         ],
         "implicitMods": [
           {
-            "description": "+13 to [Dexterity|Dexterity]",
+            "description": "+14 to [Dexterity|Dexterity]",
             "domain": "implicit",
             "hash": "stat.implicit.stat_3261801346",
             "mods": [
@@ -731,28 +81,35 @@
         ],
         "explicitMods": [
           {
-            "description": "33% increased [ItemRarity|Rarity of Items] found",
+            "description": "+104 to maximum Life",
             "domain": "explicit",
-            "hash": "stat.explicit.stat_3917489142",
+            "hash": "stat.explicit.stat_3299347043",
             "mods": [
               {
-                "name": "Hoarder's",
-                "tier": "P1",
-                "level": 47,
+                "name": "Rotund",
+                "tier": "P3",
+                "level": 46,
                 "magnitudes": [
                   {
-                    "min": "16",
-                    "max": "19"
+                    "min": "100",
+                    "max": "119"
                   }
                 ]
-              },
+              }
+            ]
+          },
+          {
+            "description": "18% increased Cast Speed",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_2891184298",
+            "mods": [
               {
-                "name": "of Archaeology",
-                "tier": "S1",
-                "level": 40,
+                "name": "of Sortilege",
+                "tier": "S3",
+                "level": 51,
                 "magnitudes": [
                   {
-                    "min": "15",
+                    "min": "17",
                     "max": "18"
                   }
                 ]
@@ -766,9 +123,14 @@
           "hashes": {
             "explicit": [
               [
-                "explicit.stat_3917489142",
+                "explicit.stat_3299347043",
                 [
-                  0,
+                  0
+                ]
+              ],
+              [
+                "explicit.stat_2891184298",
+                [
                   1
                 ]
               ]
@@ -786,287 +148,29 @@
       }
     },
     {
-      "id": "783fb9d7c8f55037ed8632988c8f673d136532b5571d58d1f06834d81ec8114f",
+      "id": "6f0e2dc64d965fae2ccb2e7c52b09b1dc5805a69ef1f18af80609866561fbf7f",
       "listing": {
         "method": "psapi",
-        "indexed": "2026-09-26T18:25:01Z",
+        "indexed": "2026-12-12T07:05:35Z",
         "stash": {
-          "name": "5",
+          "name": "17",
           "x": 0,
-          "y": 4
+          "y": 3
         },
         "price": {
           "type": "~b/o",
-          "amount": 3,
+          "amount": 1,
           "currency": "exalted"
         },
-        "fee": 3789,
+        "fee": 4773,
         "account": {
           "name": "[redacted]",
-          "online": null
-        }
-      },
-      "item": {
-        "realm": "poe2",
-        "verified": true,
-        "w": 1,
-        "h": 1,
-        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvQW1iZXJBbXVsZXQiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/b2698b19ad/AmberAmulet.png",
-        "league": "Forbidden Rites",
-        "id": "783fb9d7c8f55037ed8632988c8f673d136532b5571d58d1f06834d81ec8114f",
-        "name": "",
-        "typeLine": "Hoarder's Amber Amulet of Archaeology",
-        "baseType": "Amber Amulet",
-        "rarity": "Magic",
-        "ilvl": 73,
-        "identified": true,
-        "note": "~b/o 3 exalted",
-        "properties": [
-          {
-            "name": "Amulet",
-            "values": [],
-            "displayMode": 0,
-            "type": 109
-          }
-        ],
-        "requirements": [
-          {
-            "name": "Level",
-            "values": [
-              [
-                "37",
-                0
-              ]
-            ],
-            "displayMode": 0,
-            "type": 62
-          }
-        ],
-        "implicitMods": [
-          {
-            "description": "+13 to [Strength|Strength]",
-            "domain": "implicit",
-            "hash": "stat.implicit.stat_4080418644",
-            "mods": [
-              {
-                "level": 10,
-                "magnitudes": [
-                  {
-                    "min": "10",
-                    "max": "15"
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "explicitMods": [
-          {
-            "description": "33% increased [ItemRarity|Rarity of Items] found",
-            "domain": "explicit",
-            "hash": "stat.explicit.stat_3917489142",
-            "mods": [
-              {
-                "name": "of Archaeology",
-                "tier": "S1",
-                "level": 40,
-                "magnitudes": [
-                  {
-                    "min": "15",
-                    "max": "18"
-                  }
-                ]
-              },
-              {
-                "name": "Hoarder's",
-                "tier": "P1",
-                "level": 47,
-                "magnitudes": [
-                  {
-                    "min": "16",
-                    "max": "19"
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "frameType": 1,
-        "frameTypeId": "Magic",
-        "extended": {
-          "hashes": {
-            "explicit": [
-              [
-                "explicit.stat_3917489142",
-                [
-                  0,
-                  1
-                ]
-              ]
-            ],
-            "implicit": [
-              [
-                "implicit.stat_4080418644",
-                [
-                  0
-                ]
-              ]
-            ]
-          }
-        }
-      }
-    },
-    {
-      "id": "b39bab032118e2eac0ab2904585431330863e147f6068d89807c93eedb4fdfa3",
-      "listing": {
-        "method": "psapi",
-        "indexed": "2026-09-26T18:22:42Z",
-        "stash": {
-          "name": "2",
-          "x": 1,
-          "y": 5
+          "online": null,
+          "lastCharacterName": "[redacted]",
+          "language": "en_US",
+          "realm": "poe2"
         },
-        "price": {
-          "type": "~b/o",
-          "amount": 3,
-          "currency": "exalted"
-        },
-        "fee": 4101,
-        "account": {
-          "name": "[redacted]",
-          "online": null
-        }
-      },
-      "item": {
-        "realm": "poe2",
-        "verified": true,
-        "w": 1,
-        "h": 1,
-        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvU29sYXJBbXVsZXQiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/f23b75f540/SolarAmulet.png",
-        "league": "Forbidden Rites",
-        "id": "b39bab032118e2eac0ab2904585431330863e147f6068d89807c93eedb4fdfa3",
-        "name": "",
-        "typeLine": "Hoarder's Solar Amulet of Archaeology",
-        "baseType": "Solar Amulet",
-        "rarity": "Magic",
-        "ilvl": 79,
-        "identified": true,
-        "note": "~b/o 3 exalted",
-        "properties": [
-          {
-            "name": "Amulet",
-            "values": [],
-            "displayMode": 0,
-            "type": 109
-          }
-        ],
-        "requirements": [
-          {
-            "name": "Level",
-            "values": [
-              [
-                "37",
-                0
-              ]
-            ],
-            "displayMode": 0,
-            "type": 62
-          }
-        ],
-        "implicitMods": [
-          {
-            "description": "+10 to [Spirit|Spirit]",
-            "domain": "implicit",
-            "hash": "stat.implicit.stat_3981240776",
-            "mods": [
-              {
-                "level": 38,
-                "magnitudes": [
-                  {
-                    "min": "10",
-                    "max": "15"
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "explicitMods": [
-          {
-            "description": "32% increased [ItemRarity|Rarity of Items] found",
-            "domain": "explicit",
-            "hash": "stat.explicit.stat_3917489142",
-            "mods": [
-              {
-                "name": "of Archaeology",
-                "tier": "S1",
-                "level": 40,
-                "magnitudes": [
-                  {
-                    "min": "15",
-                    "max": "18"
-                  }
-                ]
-              },
-              {
-                "name": "Hoarder's",
-                "tier": "P1",
-                "level": 47,
-                "magnitudes": [
-                  {
-                    "min": "16",
-                    "max": "19"
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "frameType": 1,
-        "frameTypeId": "Magic",
-        "extended": {
-          "hashes": {
-            "explicit": [
-              [
-                "explicit.stat_3917489142",
-                [
-                  0,
-                  1
-                ]
-              ]
-            ],
-            "implicit": [
-              [
-                "implicit.stat_3981240776",
-                [
-                  0
-                ]
-              ]
-            ]
-          }
-        }
-      }
-    },
-    {
-      "id": "79017cabc590df74862cbfadc1060ed14b4d2bba4a6e07ef6121181d8efa9cd7",
-      "listing": {
-        "method": "psapi",
-        "indexed": "2026-10-08T14:00:15Z",
-        "stash": {
-          "name": "shop1",
-          "x": 3,
-          "y": 8
-        },
-        "price": {
-          "type": "~b/o",
-          "amount": 3,
-          "currency": "exalted"
-        },
-        "fee": 2617,
-        "account": {
-          "name": "[redacted]",
-          "online": null
-        }
+        "whisper": "[redacted]"
       },
       "item": {
         "realm": "poe2",
@@ -1074,146 +178,15 @@
         "w": 1,
         "h": 1,
         "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvQmxvb2RzdG9uZUFtdWxldCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/f8bbf74c8e/BloodstoneAmulet.png",
-        "league": "Forbidden Rites",
-        "id": "79017cabc590df74862cbfadc1060ed14b4d2bba4a6e07ef6121181d8efa9cd7",
+        "league": "Conquerors of Wraeclast",
+        "id": "6f0e2dc64d965fae2ccb2e7c52b09b1dc5805a69ef1f18af80609866561fbf7f",
         "name": "",
-        "typeLine": "Hoarder's Bloodstone Amulet of Raiding",
-        "baseType": "Bloodstone Amulet",
-        "rarity": "Magic",
-        "ilvl": 51,
-        "identified": true,
-        "note": "~b/o 3 exalted",
-        "properties": [
-          {
-            "name": "Amulet",
-            "values": [],
-            "displayMode": 0,
-            "type": 109
-          }
-        ],
-        "requirements": [
-          {
-            "name": "Level",
-            "values": [
-              [
-                "37",
-                0
-              ]
-            ],
-            "displayMode": 0,
-            "type": 62
-          }
-        ],
-        "implicitMods": [
-          {
-            "description": "+35 to maximum Life",
-            "domain": "implicit",
-            "hash": "stat.implicit.stat_3299347043",
-            "mods": [
-              {
-                "level": 23,
-                "magnitudes": [
-                  {
-                    "min": "30",
-                    "max": "40"
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "explicitMods": [
-          {
-            "description": "32% increased [ItemRarity|Rarity of Items] found",
-            "domain": "explicit",
-            "hash": "stat.explicit.stat_3917489142",
-            "mods": [
-              {
-                "name": "Hoarder's",
-                "tier": "P1",
-                "level": 47,
-                "magnitudes": [
-                  {
-                    "min": "16",
-                    "max": "19"
-                  }
-                ]
-              },
-              {
-                "name": "of Raiding",
-                "tier": "S2",
-                "level": 24,
-                "magnitudes": [
-                  {
-                    "min": "11",
-                    "max": "14"
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "frameType": 1,
-        "frameTypeId": "Magic",
-        "extended": {
-          "hashes": {
-            "explicit": [
-              [
-                "explicit.stat_3917489142",
-                [
-                  0,
-                  1
-                ]
-              ]
-            ],
-            "implicit": [
-              [
-                "implicit.stat_3299347043",
-                [
-                  0
-                ]
-              ]
-            ]
-          }
-        }
-      }
-    },
-    {
-      "id": "869d332beef0a8453e7aade958f6bc156ca80c95d2b1151552c5cf20bfee2537",
-      "listing": {
-        "method": "psapi",
-        "indexed": "2026-09-11T05:28:32Z",
-        "stash": {
-          "name": "jewelry",
-          "x": 2,
-          "y": 9
-        },
-        "price": {
-          "type": "~b/o",
-          "amount": 3,
-          "currency": "exalted"
-        },
-        "fee": 3403,
-        "account": {
-          "name": "[redacted]",
-          "online": null
-        }
-      },
-      "item": {
-        "realm": "poe2",
-        "verified": true,
-        "w": 1,
-        "h": 1,
-        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvQmxvb2RzdG9uZUFtdWxldCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/f8bbf74c8e/BloodstoneAmulet.png",
-        "league": "Forbidden Rites",
-        "id": "869d332beef0a8453e7aade958f6bc156ca80c95d2b1151552c5cf20bfee2537",
-        "name": "",
-        "typeLine": "Hoarder's Bloodstone Amulet of Raiding",
+        "typeLine": "Stout Bloodstone Amulet of Prestidigitation",
         "baseType": "Bloodstone Amulet",
         "rarity": "Magic",
         "ilvl": 70,
         "identified": true,
-        "note": "~b/o 3 exalted",
+        "note": "~b/o 1 exalted",
         "properties": [
           {
             "name": "Amulet",
@@ -1227,7 +200,7 @@
             "name": "Level",
             "values": [
               [
-                "37",
+                "52",
                 0
               ]
             ],
@@ -1255,28 +228,467 @@
         ],
         "explicitMods": [
           {
-            "description": "31% increased [ItemRarity|Rarity of Items] found",
+            "description": "+62 to maximum Life",
             "domain": "explicit",
-            "hash": "stat.explicit.stat_3917489142",
+            "hash": "stat.explicit.stat_3299347043",
             "mods": [
               {
-                "name": "Hoarder's",
-                "tier": "P1",
-                "level": 47,
+                "name": "Stout",
+                "tier": "P5",
+                "level": 33,
                 "magnitudes": [
                   {
-                    "min": "16",
-                    "max": "19"
+                    "min": "60",
+                    "max": "79"
                   }
                 ]
-              },
+              }
+            ]
+          },
+          {
+            "description": "24% increased Cast Speed",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_2891184298",
+            "mods": [
               {
-                "name": "of Raiding",
-                "tier": "S2",
-                "level": 24,
+                "name": "of Prestidigitation",
+                "tier": "S1",
+                "level": 66,
                 "magnitudes": [
                   {
-                    "min": "11",
+                    "min": "21",
+                    "max": "24"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "frameType": 1,
+        "frameTypeId": "Magic",
+        "extended": {
+          "hashes": {
+            "explicit": [
+              [
+                "explicit.stat_3299347043",
+                [
+                  0
+                ]
+              ],
+              [
+                "explicit.stat_2891184298",
+                [
+                  1
+                ]
+              ]
+            ],
+            "implicit": [
+              [
+                "implicit.stat_3299347043",
+                [
+                  0
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "d2c92fb910e7eeada5ec1adff57d4bf083adb5a802d12527c89b9b1bc32978d2",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2026-12-12T12:31:27Z",
+        "stash": {
+          "name": "5",
+          "x": 2,
+          "y": 6
+        },
+        "price": {
+          "type": "~b/o",
+          "amount": 1,
+          "currency": "exalted"
+        },
+        "fee": 2161,
+        "account": {
+          "name": "[redacted]",
+          "online": null
+        }
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvTHVuYXJBbXVsZXQiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/e0eef02a23/LunarAmulet.png",
+        "league": "Conquerors of Wraeclast",
+        "id": "d2c92fb910e7eeada5ec1adff57d4bf083adb5a802d12527c89b9b1bc32978d2",
+        "name": "",
+        "typeLine": "Rotund Lunar Amulet of Talent",
+        "baseType": "Lunar Amulet",
+        "rarity": "Magic",
+        "ilvl": 56,
+        "identified": true,
+        "note": "~b/o 1 exalted",
+        "properties": [
+          {
+            "name": "Amulet",
+            "values": [],
+            "displayMode": 0,
+            "type": 109
+          }
+        ],
+        "requirements": [
+          {
+            "name": "Level",
+            "values": [
+              [
+                "36",
+                0
+              ]
+            ],
+            "displayMode": 0,
+            "type": 62
+          }
+        ],
+        "implicitMods": [
+          {
+            "description": "+30 to maximum [EnergyShield|Energy Shield]",
+            "domain": "implicit",
+            "hash": "stat.implicit.stat_3489782002",
+            "mods": [
+              {
+                "level": 18,
+                "magnitudes": [
+                  {
+                    "min": "20",
+                    "max": "30"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "explicitMods": [
+          {
+            "description": "+110 to maximum Life",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_3299347043",
+            "mods": [
+              {
+                "name": "Rotund",
+                "tier": "P3",
+                "level": 46,
+                "magnitudes": [
+                  {
+                    "min": "100",
+                    "max": "119"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "description": "12% increased Cast Speed",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_2891184298",
+            "mods": [
+              {
+                "name": "of Talent",
+                "tier": "S6",
+                "magnitudes": [
+                  {
+                    "min": "9",
+                    "max": "12"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "frameType": 1,
+        "frameTypeId": "Magic",
+        "extended": {
+          "hashes": {
+            "explicit": [
+              [
+                "explicit.stat_3299347043",
+                [
+                  0
+                ]
+              ],
+              [
+                "explicit.stat_2891184298",
+                [
+                  1
+                ]
+              ]
+            ],
+            "implicit": [
+              [
+                "implicit.stat_3489782002",
+                [
+                  0
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "d87d2330a84d29f4843841559ed9c7018f200122cda2a425f169d1f83847ee9b",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2026-12-12T12:42:12Z",
+        "stash": {
+          "name": "Welcome",
+          "x": 10,
+          "y": 9
+        },
+        "price": {
+          "type": "~b/o",
+          "amount": 1,
+          "currency": "exalted"
+        },
+        "fee": 2535,
+        "account": {
+          "name": "[redacted]",
+          "online": null
+        }
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvU29sYXJBbXVsZXQiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/f23b75f540/SolarAmulet.png",
+        "league": "Conquerors of Wraeclast",
+        "id": "d87d2330a84d29f4843841559ed9c7018f200122cda2a425f169d1f83847ee9b",
+        "name": "",
+        "typeLine": "Robust Solar Amulet of Expertise",
+        "baseType": "Solar Amulet",
+        "rarity": "Magic",
+        "ilvl": 61,
+        "identified": true,
+        "note": "~b/o 1 exalted",
+        "properties": [
+          {
+            "name": "Amulet",
+            "values": [],
+            "displayMode": 0,
+            "type": 109
+          }
+        ],
+        "requirements": [
+          {
+            "name": "Level",
+            "values": [
+              [
+                "30",
+                0
+              ]
+            ],
+            "displayMode": 0,
+            "type": 62
+          }
+        ],
+        "implicitMods": [
+          {
+            "description": "+10 to [Spirit|Spirit]",
+            "domain": "implicit",
+            "hash": "stat.implicit.stat_3981240776",
+            "mods": [
+              {
+                "level": 38,
+                "magnitudes": [
+                  {
+                    "min": "10",
+                    "max": "15"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "explicitMods": [
+          {
+            "description": "+98 to maximum Life",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_3299347043",
+            "mods": [
+              {
+                "name": "Robust",
+                "tier": "P4",
+                "level": 38,
+                "magnitudes": [
+                  {
+                    "min": "80",
+                    "max": "99"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "description": "16% increased Cast Speed",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_2891184298",
+            "mods": [
+              {
+                "name": "of Expertise",
+                "tier": "S4",
+                "level": 35,
+                "magnitudes": [
+                  {
+                    "min": "15",
+                    "max": "16"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "frameType": 1,
+        "frameTypeId": "Magic",
+        "extended": {
+          "hashes": {
+            "explicit": [
+              [
+                "explicit.stat_3299347043",
+                [
+                  1
+                ]
+              ],
+              [
+                "explicit.stat_2891184298",
+                [
+                  0
+                ]
+              ]
+            ],
+            "implicit": [
+              [
+                "implicit.stat_3981240776",
+                [
+                  0
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "b2e4eda6710398b8a7885798750ffb85513939412b9b39ec0349670bcac2e93f",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2026-12-12T18:40:03Z",
+        "stash": {
+          "name": "1",
+          "x": 11,
+          "y": 9
+        },
+        "price": {
+          "type": "~b/o",
+          "amount": 1,
+          "currency": "exalted"
+        },
+        "fee": 1689,
+        "account": {
+          "name": "[redacted]",
+          "online": null,
+          "lastCharacterName": "[redacted]",
+          "language": "en_US",
+          "realm": "poe2"
+        },
+        "whisper": "[redacted]"
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvU3RlbGxhckFtdWxldCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/a44db4cd4a/StellarAmulet.png",
+        "league": "Conquerors of Wraeclast",
+        "id": "b2e4eda6710398b8a7885798750ffb85513939412b9b39ec0349670bcac2e93f",
+        "name": "",
+        "typeLine": "Sanguine Stellar Amulet of Nimbleness",
+        "baseType": "Stellar Amulet",
+        "rarity": "Magic",
+        "ilvl": 38,
+        "identified": true,
+        "note": "~b/o 1 exalted",
+        "properties": [
+          {
+            "name": "Amulet",
+            "values": [],
+            "displayMode": 0,
+            "type": 109
+          }
+        ],
+        "requirements": [
+          {
+            "name": "Level",
+            "values": [
+              [
+                "24",
+                0
+              ]
+            ],
+            "displayMode": 0,
+            "type": 62
+          }
+        ],
+        "implicitMods": [
+          {
+            "description": "+5 to all [Attributes|Attributes]",
+            "domain": "implicit",
+            "hash": "stat.implicit.stat_1379411836",
+            "mods": [
+              {
+                "level": 31,
+                "magnitudes": [
+                  {
+                    "min": "5",
+                    "max": "7"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "explicitMods": [
+          {
+            "description": "+31 to maximum Life",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_3299347043",
+            "mods": [
+              {
+                "name": "Sanguine",
+                "tier": "P7",
+                "level": 16,
+                "magnitudes": [
+                  {
+                    "min": "30",
+                    "max": "39"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "description": "13% increased Cast Speed",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_2891184298",
+            "mods": [
+              {
+                "name": "of Nimbleness",
+                "tier": "S5",
+                "level": 18,
+                "magnitudes": [
+                  {
+                    "min": "13",
                     "max": "14"
                   }
                 ]
@@ -1290,16 +702,746 @@
           "hashes": {
             "explicit": [
               [
-                "explicit.stat_3917489142",
+                "explicit.stat_3299347043",
                 [
-                  0,
+                  1
+                ]
+              ],
+              [
+                "explicit.stat_2891184298",
+                [
+                  0
+                ]
+              ]
+            ],
+            "implicit": [
+              [
+                "implicit.stat_1379411836",
+                [
+                  0
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "b60beb79f214d8b11314f4af563d9e974e115d9a5d0876623989890bfffd4581",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2026-12-12T18:07:30Z",
+        "stash": {
+          "name": "1",
+          "x": 4,
+          "y": 2
+        },
+        "price": {
+          "type": "~b/o",
+          "amount": 1,
+          "currency": "exalted"
+        },
+        "fee": 3280,
+        "account": {
+          "name": "[redacted]",
+          "online": null
+        }
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvTHVuYXJBbXVsZXQiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/e0eef02a23/LunarAmulet.png",
+        "league": "Conquerors of Wraeclast",
+        "id": "b60beb79f214d8b11314f4af563d9e974e115d9a5d0876623989890bfffd4581",
+        "name": "",
+        "typeLine": "Athlete's Lunar Amulet of Talent",
+        "baseType": "Lunar Amulet",
+        "rarity": "Magic",
+        "ilvl": 73,
+        "identified": true,
+        "note": "~b/o 1 exalted",
+        "properties": [
+          {
+            "name": "Amulet",
+            "values": [],
+            "displayMode": 0,
+            "type": 109
+          }
+        ],
+        "requirements": [
+          {
+            "name": "Level",
+            "values": [
+              [
+                "48",
+                0
+              ]
+            ],
+            "displayMode": 0,
+            "type": 62
+          }
+        ],
+        "implicitMods": [
+          {
+            "description": "+29 to maximum [EnergyShield|Energy Shield]",
+            "domain": "implicit",
+            "hash": "stat.implicit.stat_3489782002",
+            "mods": [
+              {
+                "level": 18,
+                "magnitudes": [
+                  {
+                    "min": "20",
+                    "max": "30"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "explicitMods": [
+          {
+            "description": "+141 to maximum Life",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_3299347043",
+            "mods": [
+              {
+                "name": "Athlete's",
+                "tier": "P1",
+                "level": 60,
+                "magnitudes": [
+                  {
+                    "min": "140",
+                    "max": "159"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "description": "11% increased Cast Speed",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_2891184298",
+            "mods": [
+              {
+                "name": "of Talent",
+                "tier": "S6",
+                "magnitudes": [
+                  {
+                    "min": "9",
+                    "max": "12"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "frameType": 1,
+        "frameTypeId": "Magic",
+        "extended": {
+          "hashes": {
+            "explicit": [
+              [
+                "explicit.stat_3299347043",
+                [
+                  0
+                ]
+              ],
+              [
+                "explicit.stat_2891184298",
+                [
                   1
                 ]
               ]
             ],
             "implicit": [
               [
-                "implicit.stat_3299347043",
+                "implicit.stat_3489782002",
+                [
+                  0
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "fbb338f78f33b9ac94e7b127cea4adc908215bd367bac80ff60cdddd7815388c",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2026-12-12T09:14:16Z",
+        "stash": {
+          "name": "8",
+          "x": 0,
+          "y": 1
+        },
+        "price": {
+          "type": "~b/o",
+          "amount": 1,
+          "currency": "exalted"
+        },
+        "fee": 3147,
+        "account": {
+          "name": "[redacted]",
+          "online": null,
+          "lastCharacterName": "[redacted]",
+          "language": "en_US",
+          "realm": "poe2"
+        },
+        "whisper": "[redacted]"
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvU3RlbGxhckFtdWxldCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/a44db4cd4a/StellarAmulet.png",
+        "league": "Conquerors of Wraeclast",
+        "id": "fbb338f78f33b9ac94e7b127cea4adc908215bd367bac80ff60cdddd7815388c",
+        "name": "",
+        "typeLine": "Stout Stellar Amulet of Legerdemain",
+        "baseType": "Stellar Amulet",
+        "rarity": "Magic",
+        "ilvl": 60,
+        "identified": true,
+        "note": "~b/o 1 exalted",
+        "properties": [
+          {
+            "name": "Amulet",
+            "values": [],
+            "displayMode": 0,
+            "type": 109
+          }
+        ],
+        "requirements": [
+          {
+            "name": "Level",
+            "values": [
+              [
+                "48",
+                0
+              ]
+            ],
+            "displayMode": 0,
+            "type": 62
+          }
+        ],
+        "implicitMods": [
+          {
+            "description": "+5 to all [Attributes|Attributes]",
+            "domain": "implicit",
+            "hash": "stat.implicit.stat_1379411836",
+            "mods": [
+              {
+                "level": 31,
+                "magnitudes": [
+                  {
+                    "min": "5",
+                    "max": "7"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "explicitMods": [
+          {
+            "description": "+61 to maximum Life",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_3299347043",
+            "mods": [
+              {
+                "name": "Stout",
+                "tier": "P5",
+                "level": 33,
+                "magnitudes": [
+                  {
+                    "min": "60",
+                    "max": "79"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "description": "19% increased Cast Speed",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_2891184298",
+            "mods": [
+              {
+                "name": "of Legerdemain",
+                "tier": "S2",
+                "level": 60,
+                "magnitudes": [
+                  {
+                    "min": "19",
+                    "max": "20"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "frameType": 1,
+        "frameTypeId": "Magic",
+        "extended": {
+          "hashes": {
+            "explicit": [
+              [
+                "explicit.stat_3299347043",
+                [
+                  0
+                ]
+              ],
+              [
+                "explicit.stat_2891184298",
+                [
+                  1
+                ]
+              ]
+            ],
+            "implicit": [
+              [
+                "implicit.stat_1379411836",
+                [
+                  0
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "fffa5d51ece11aaa027308a8af80087d3e27d0baf3aa382db8e93a909a4c60f9",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2026-12-12T06:21:59Z",
+        "stash": {
+          "name": "5",
+          "x": 3,
+          "y": 7
+        },
+        "price": {
+          "type": "~b/o",
+          "amount": 1,
+          "currency": "exalted"
+        },
+        "fee": 2409,
+        "account": {
+          "name": "[redacted]",
+          "online": null,
+          "lastCharacterName": "[redacted]",
+          "language": "en_US",
+          "realm": "poe2"
+        },
+        "whisper": "[redacted]"
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvQ3JpbXNvbkFtdWxldCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/6306715ae7/CrimsonAmulet.png",
+        "league": "Conquerors of Wraeclast",
+        "id": "fffa5d51ece11aaa027308a8af80087d3e27d0baf3aa382db8e93a909a4c60f9",
+        "name": "",
+        "typeLine": "Robust Crimson Amulet of Sortilege",
+        "baseType": "Crimson Amulet",
+        "rarity": "Magic",
+        "ilvl": 51,
+        "identified": true,
+        "note": "~b/o 1 exalted",
+        "properties": [
+          {
+            "name": "Amulet",
+            "values": [],
+            "displayMode": 0,
+            "type": 109
+          }
+        ],
+        "requirements": [
+          {
+            "name": "Level",
+            "values": [
+              [
+                "40",
+                0
+              ]
+            ],
+            "displayMode": 0,
+            "type": 62
+          }
+        ],
+        "implicitMods": [
+          {
+            "description": "2.2 Life Regeneration per second",
+            "domain": "implicit",
+            "hash": "stat.implicit.stat_3325883026",
+            "mods": [
+              {
+                "magnitudes": [
+                  {
+                    "min": "2",
+                    "max": "4"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "explicitMods": [
+          {
+            "description": "+84 to maximum Life",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_3299347043",
+            "mods": [
+              {
+                "name": "Robust",
+                "tier": "P4",
+                "level": 38,
+                "magnitudes": [
+                  {
+                    "min": "80",
+                    "max": "99"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "description": "18% increased Cast Speed",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_2891184298",
+            "mods": [
+              {
+                "name": "of Sortilege",
+                "tier": "S3",
+                "level": 51,
+                "magnitudes": [
+                  {
+                    "min": "17",
+                    "max": "18"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "frameType": 1,
+        "frameTypeId": "Magic",
+        "extended": {
+          "hashes": {
+            "explicit": [
+              [
+                "explicit.stat_3299347043",
+                [
+                  1
+                ]
+              ],
+              [
+                "explicit.stat_2891184298",
+                [
+                  0
+                ]
+              ]
+            ],
+            "implicit": [
+              [
+                "implicit.stat_3325883026",
+                [
+                  0
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "65c2bf80386025677fbdfd1c2c672ebe8bd632283daf2767b00170ba8137c97a",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2026-12-12T23:16:04Z",
+        "stash": {
+          "name": "2",
+          "x": 0,
+          "y": 2
+        },
+        "price": {
+          "type": "~b/o",
+          "amount": 1,
+          "currency": "exalted"
+        },
+        "fee": 1788,
+        "account": {
+          "name": "[redacted]",
+          "online": null,
+          "lastCharacterName": "[redacted]",
+          "language": "en_US",
+          "realm": "poe2"
+        },
+        "whisper": "[redacted]"
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvQ3JpbXNvbkFtdWxldCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/6306715ae7/CrimsonAmulet.png",
+        "league": "Conquerors of Wraeclast",
+        "id": "65c2bf80386025677fbdfd1c2c672ebe8bd632283daf2767b00170ba8137c97a",
+        "name": "",
+        "typeLine": "Stalwart Crimson Amulet of Talent",
+        "baseType": "Crimson Amulet",
+        "rarity": "Magic",
+        "ilvl": 49,
+        "identified": true,
+        "note": "~b/o 1 exalted",
+        "properties": [
+          {
+            "name": "Amulet",
+            "values": [],
+            "displayMode": 0,
+            "type": 109
+          }
+        ],
+        "requirements": [
+          {
+            "name": "Level",
+            "values": [
+              [
+                "19",
+                0
+              ]
+            ],
+            "displayMode": 0,
+            "type": 62
+          }
+        ],
+        "implicitMods": [
+          {
+            "description": "2.2 Life Regeneration per second",
+            "domain": "implicit",
+            "hash": "stat.implicit.stat_3325883026",
+            "mods": [
+              {
+                "magnitudes": [
+                  {
+                    "min": "2",
+                    "max": "4"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "explicitMods": [
+          {
+            "description": "+49 to maximum Life",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_3299347043",
+            "mods": [
+              {
+                "name": "Stalwart",
+                "tier": "P6",
+                "level": 24,
+                "magnitudes": [
+                  {
+                    "min": "40",
+                    "max": "59"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "description": "11% increased Cast Speed",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_2891184298",
+            "mods": [
+              {
+                "name": "of Talent",
+                "tier": "S6",
+                "magnitudes": [
+                  {
+                    "min": "9",
+                    "max": "12"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "frameType": 1,
+        "frameTypeId": "Magic",
+        "extended": {
+          "hashes": {
+            "explicit": [
+              [
+                "explicit.stat_3299347043",
+                [
+                  0
+                ]
+              ],
+              [
+                "explicit.stat_2891184298",
+                [
+                  1
+                ]
+              ]
+            ],
+            "implicit": [
+              [
+                "implicit.stat_3325883026",
+                [
+                  0
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "1a30ea733c501adc9346671148c45f9890e0aaf1be9f17f9ecf4a13cad2eec69",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2026-12-12T16:26:45Z",
+        "stash": {
+          "name": "$",
+          "x": 0,
+          "y": 9
+        },
+        "price": {
+          "type": "~b/o",
+          "amount": 1,
+          "currency": "exalted"
+        },
+        "fee": 1492,
+        "account": {
+          "name": "[redacted]",
+          "online": null,
+          "lastCharacterName": "[redacted]",
+          "language": "en_US",
+          "realm": "poe2"
+        },
+        "whisper": "[redacted]"
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvQ3JpbXNvbkFtdWxldCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/6306715ae7/CrimsonAmulet.png",
+        "league": "Conquerors of Wraeclast",
+        "id": "1a30ea733c501adc9346671148c45f9890e0aaf1be9f17f9ecf4a13cad2eec69",
+        "name": "",
+        "typeLine": "Sanguine Crimson Amulet of Talent",
+        "baseType": "Crimson Amulet",
+        "rarity": "Magic",
+        "ilvl": 18,
+        "identified": true,
+        "note": "~b/o 1 exalted",
+        "properties": [
+          {
+            "name": "Amulet",
+            "values": [],
+            "displayMode": 0,
+            "type": 109
+          }
+        ],
+        "requirements": [
+          {
+            "name": "Level",
+            "values": [
+              [
+                "12",
+                0
+              ]
+            ],
+            "displayMode": 0,
+            "type": 62
+          }
+        ],
+        "implicitMods": [
+          {
+            "description": "2 Life Regeneration per second",
+            "domain": "implicit",
+            "hash": "stat.implicit.stat_3325883026",
+            "mods": [
+              {
+                "magnitudes": [
+                  {
+                    "min": "2",
+                    "max": "4"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "explicitMods": [
+          {
+            "description": "+34 to maximum Life",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_3299347043",
+            "mods": [
+              {
+                "name": "Sanguine",
+                "tier": "P7",
+                "level": 16,
+                "magnitudes": [
+                  {
+                    "min": "30",
+                    "max": "39"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "description": "12% increased Cast Speed",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_2891184298",
+            "mods": [
+              {
+                "name": "of Talent",
+                "tier": "S6",
+                "magnitudes": [
+                  {
+                    "min": "9",
+                    "max": "12"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "frameType": 1,
+        "frameTypeId": "Magic",
+        "extended": {
+          "hashes": {
+            "explicit": [
+              [
+                "explicit.stat_3299347043",
+                [
+                  1
+                ]
+              ],
+              [
+                "explicit.stat_2891184298",
+                [
+                  0
+                ]
+              ]
+            ],
+            "implicit": [
+              [
+                "implicit.stat_3325883026",
                 [
                   0
                 ]

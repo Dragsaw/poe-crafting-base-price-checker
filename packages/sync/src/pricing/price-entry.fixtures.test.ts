@@ -4,7 +4,6 @@ import { fileURLToPath } from 'node:url';
 import {
   canonicalKey,
   CatalogueItemsFileSchema,
-  ConfigFileSchema,
   createFakeClockPort,
   DatasetEntrySchema,
   TrackedFileSchema,
@@ -12,6 +11,7 @@ import {
 import type { CurrencyRate, TrackedEntry } from '@poe/contracts';
 import { describe, expect, it } from 'vitest';
 
+import { RECORDED_LEAGUE } from '../test-support/recorded-league.ts';
 import { createTradeClient } from '../trade/client.ts';
 import { FIXTURE_WORKLOAD_PATH, pricingFixtureName, searchFixtureName } from './fixture-names.ts';
 import { createFixtureHttpPort, readPricingFixtures } from './fixture-port.ts';
@@ -33,7 +33,7 @@ function readFrozen(path: string): unknown {
   return JSON.parse(readFileSync(new URL(`test/fixtures/frozen-data/${path}`, ROOT), 'utf8'));
 }
 
-const league = ConfigFileSchema.parse(readFrozen('config.json')).league;
+const league = RECORDED_LEAGUE;
 // Pinned, not read from the player's `data/currencies.json`: a rate edit must not turn the
 // suite red. The fixture digests do not depend on rates.
 const PINNED_AS_OF = '2026-09-26T00:00:00Z';
@@ -125,8 +125,8 @@ describe('createPricingStep against the recorded captures', () => {
       entry?.price.state === 'priced' ? entry.price.observation.priceDivine : [],
     );
     // Worked by hand from the six recorded fetches and the pinned rates above:
-    // e.g. 30 ex and 35 ex first → 32.5 ex × 0.002012 = 0.0654, and the
-    // summed-statId entry's 1 ex and 1 ex first → 0.002.
-    expect(prices.toSorted((a, b) => a - b)).toEqual([0.002, 0.0654, 0.0905, 1, 1, 94]);
+    // First two captures per entry, in exalted × 0.002012: 30+30 → 0.0604, lone 25 → 0.0503,
+    // lone 10 → 0.0201, 2+2 → 0.004, and 1+1 → 0.002 twice.
+    expect(prices.toSorted((a, b) => a - b)).toEqual([0.002, 0.002, 0.004, 0.0201, 0.0503, 0.0604]);
   });
 });

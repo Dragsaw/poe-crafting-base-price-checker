@@ -4,18 +4,27 @@ import nodePath from 'node:path';
 
 import { CurrenciesFileSchema } from '@poe/contracts';
 import { http, HttpResponse } from 'msw';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { server } from '../../test/setup.ts';
 import { refreshCurrencies } from './currencies-refresh.ts';
 import { capturedBody, existingFile, LEAGUE } from './fixture.ts';
-import { POE2SCOUT_BASE, serialiseCurrencies } from './plan.ts';
+import { LEAGUES_URL, POE2SCOUT_BASE, serialiseCurrencies } from './plan.ts';
 
 const ENDPOINT = `${POE2SCOUT_BASE}/Leagues/forbiddenrites/Currencies/ByCategory`;
 const NOW = new Date('2026-10-11T12:34:56.789Z');
 const EXALTED_RATE = 0.00133;
 
 const scratch: string[] = [];
+
+/** poe2scout's league list, whose `ShortName` is the slug of the currency endpoint. */
+function serveLeagues(leagues = [{ Value: LEAGUE, ShortName: 'forbiddenrites' }]) {
+  server.use(http.get(LEAGUES_URL, () => HttpResponse.json(leagues)));
+}
+
+beforeEach(() => {
+  serveLeagues();
+});
 
 afterEach(() => {
   for (const directory of scratch.splice(0)) {
@@ -144,6 +153,11 @@ describe('refreshCurrencies', () => {
     it('on an HTTP error, naming the status', async () => {
       server.use(http.get(ENDPOINT, () => HttpResponse.text('down', { status: 503 })));
       expect(await runAndCompare()).toEqual(failedWith('HTTP 503'));
+    });
+
+    it('when poe2scout lists no league of that name, naming the league', async () => {
+      serveLeagues([{ Value: 'Standard', ShortName: 'standard' }]);
+      expect(await runAndCompare()).toEqual(failedWith(`no league named "${LEAGUE}"`));
     });
 
     it('on a network error', async () => {

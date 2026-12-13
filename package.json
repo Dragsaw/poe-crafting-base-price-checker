@@ -36,6 +36,7 @@
     "currencies:refresh": "node tools/currencies-refresh/currencies-refresh.ts",
     "tracked:lookup": "node .claude/skills/tracked-json/scripts/lookup.ts",
     "tracked:check": "node packages/sync/src/curation/check.ts",
+    "tracked:orphans": "node .claude/skills/tracked-json/scripts/orphans.ts",
     "tracked:regenerate": "node .claude/skills/tracked-json/scripts/regenerate.ts"
   },
   "dependencies": {

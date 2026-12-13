@@ -26,9 +26,13 @@ function rateOf(result: ReturnType<typeof planned>, currencyId: string) {
 }
 
 describe('leagueSlug', () => {
-  it('lowercases and drops every non-alphanumeric character', () => {
-    expect(leagueSlug('Forbidden Rites')).toBe('forbiddenrites');
-    expect(leagueSlug("Dawn of the Hunt (HC) 0.2")).toBe('dawnofthehunthc02');
+  it('is the ShortName poe2scout lists for the league, not a squashed name', () => {
+    const leagues = [
+      { Value: 'Conquerors of Wraeclast', ShortName: 'conquerors' },
+      { Value: 'HC Conquerors of Wraeclast', ShortName: 'conquerorshc' },
+    ];
+    expect(leagueSlug(leagues, 'Conquerors of Wraeclast')).toBe('conquerors');
+    expect(leagueSlug(leagues, 'Forbidden Rites')).toBeUndefined();
   });
 
   it('builds the currency-category URL for a page', () => {

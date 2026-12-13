@@ -44,6 +44,11 @@ is named for a digest of its own request (method, URL and body), so
 `pnpm sync:dry` serves back only the answer to exactly that request. A search
 that found nothing has no fetch file.
 
+The current captures are of the league Conquerors of Wraeclast. The unit tests
+that read them pin that name in `packages/sync/src/test-support/recorded-league.ts`.
+`pnpm sync:dry` and its data test use the league of `data/config.json`, so a
+league switch there needs a new recording and a matching change to that constant.
+
 The workload includes one summed-`statId` entry, an Amulets rarity T1 prefix and T1
 suffix. Its search carries the one summed filter, and its fetch leg is the capture that
 GM-33 (`docs/domain/game-mechanics.md`) rests on.
@@ -56,7 +61,9 @@ cut each `PriceLogs` to its first entry, and write it as two-space JSON.
 
 `tracked.json` is the one hand-edited file here. It is the recorder's input,
 not a capture: a small fixed workload, one entry per distinct search shape,
-that the fixture-backed tests own. It is deliberately not `data/tracked.json`,
+that the fixture-backed tests own. Its bands and item levels are chosen so that each
+search finds listings; that is why the raw Utility Belt entry asks for item level 1, not
+the 82 of `data/tracked.json`. It is deliberately not `data/tracked.json`,
 so the player's list can grow with no new recording. `pnpm sync:dry` skips a
 real tracked entry whose search this workload does not cover and lists it as
 `unrecorded`. An edit to `tracked.json` changes the digests, so it needs a new

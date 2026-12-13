@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process';
-import { readdirSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import nodePath from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -99,7 +99,9 @@ describe('pnpm sync:dry over the live data/', () => {
     ]);
     // The league gate ran once, against the recorded leagues fixture (Story 1.11).
     expect(printed.figures.requestsBySource['league-validation']).toBe(1);
-    expect(printed.records.some((record) => record.kind === 'league-mismatch')).toBe(false);
+    // A carried record from a run in an earlier league is history, not this gate's verdict.
+    const { league } = JSON.parse(readFileSync(nodePath.join(DATA_DIR, 'config.json'), 'utf8')) as { league: string };
+    expect(printed.records.some((record) => record.kind === 'league-mismatch' && record.configuredLeague === league)).toBe(false);
 
     expect(snapshot(DATA_DIR)).toEqual(before);
   });

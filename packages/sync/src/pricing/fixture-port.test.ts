@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { LeaguesPayloadSchema } from '@poe/contracts';
 import { describe, expect, it, vi } from 'vitest';
 
+import { RECORDED_LEAGUE } from '../test-support/recorded-league.ts';
 import { rejectionOf } from '../test-support/rejection-of.ts';
 import { TRADE_LEAGUES_URL } from '../trade/endpoints.ts';
 import { LEAGUES_FIXTURE_NAME, pricingFixtureName, servedFixtureName } from './fixture-names.ts';
@@ -81,7 +82,7 @@ describe('the offline fixture port', () => {
 
     expect(response.status).toBe(200);
     const leagues = LeaguesPayloadSchema.parse(JSON.parse(response.body));
-    expect(leagues.result.map((league) => league.id)).toContain('Forbidden Rites');
+    expect(leagues.result.map((league) => league.id)).toContain(RECORDED_LEAGUE);
     expect(http.requests).toHaveLength(1);
   });
 

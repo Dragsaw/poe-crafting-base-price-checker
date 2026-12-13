@@ -222,3 +222,23 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   evidence: Story 4.1's ticket Verification row names the owner for the day run; the plan's Acceptance Criteria state
     the pass rule. Remove this entry once the owner reports the result.
   retry_when: never — needs a human
+
+## Deferred from: 1.0 league switch review (2026-12-13)
+
+- source_spec: `docs/stories/plan-1-0-league-switch.md`
+  summary: Add raw-base entries for Daggers, One_Hand_Swords, Two_Hand_Swords and Traps to data/tracked.json.
+  evidence: The 1.0 switch added only crafted entries for these classes (docs/stories/1-0-league-tracked-fixes.md,
+    decision 9): the trade catalogue gives no base level, so the endgame raw bases could not be chosen unattended.
+  retry_when: never — needs a human
+
+- source_spec: `docs/stories/plan-1-0-league-switch.md`
+  summary: Add crafted shield entries once the weights producer ships a Crest_Shields table (GM-58).
+  evidence: The 1.0 weights file has no Shields_* or Crest_Shields class; the three raw shield entries stay as
+    they are (docs/stories/1-0-league-tracked-fixes.md, decision 8).
+  retry_when: never — needs a human
+
+- source_spec: `docs/stories/plan-1-0-league-switch.md`
+  summary: Re-check the Daggers, One_Hand_Swords, Two_Hand_Swords and Traps entries when the producer replaces
+    their placeholder weights (all 1, provenance uniform-prior).
+  evidence: Their EV ranks rest on uniform odds until then (docs/stories/1-0-league-tracked-fixes.md, decision 9).
+  retry_when: never — needs a human
