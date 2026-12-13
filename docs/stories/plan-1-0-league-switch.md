@@ -84,7 +84,14 @@ Status: built
   - `pnpm check`: green.
   - `pnpm currencies:refresh`: wrote 7 rates for the new league.
   - Real `pnpm sync:batch`: bounded, 4 completed, all priced in the new league; no unknown-stat, unknown-class or catalogue-miss record.
-  - Live trade2 searches for one entry each of Daggers, Traps, One/Two Hand Swords, more-spell Wands, Foci, crit Bows, crit Gloves and a raw Crest shield: all answered HTTP 200.
+  - Live trade2 searches with the pricing search body, one entry each: Daggers, Traps, One and Two Hand Swords, more-spell Wands, Foci, crit Bows, crit Gloves and a raw Crest shield.
+    - All nine answered HTTP 200, so trade knows each id and category.
+    - Eight found no listing at their T1 bands. Only the Bows entry found one: a Greatbow whose `stat_2375316951` rolls as suffix S1 57–66, with its prefix in band.
+  - Unbanded live probes at item level 80+ checked the slots against real items:
+    - Wands `stat_586295982` "more Spell Damage": a prefix (P7, P8), 594 listings.
+    - Traps `stat_239953100` "+# to Level of all Trap Skills": a suffix (S3, S4), 627 listings.
+    - Daggers `stat_2375316951`: a suffix (S5, S6), 165 listings.
+  - `rankableClassCount` rose from 40 to 44.
   - Agent browser: the header shows CONQUERORS OF WRAECLAST and the list renders.
 - **Residual risks:**
   - The new classes have placeholder weights and no raw bases.
