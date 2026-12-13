@@ -90,7 +90,7 @@ async function fetchPage(slug: string, page: number): Promise<Result<Page>> {
 }
 
 async function fetchSlug(league: string): Promise<Result<string>> {
-  const leagues = await getJson(LEAGUES_URL, Poe2ScoutLeaguesSchema, (status) => `GET ${LEAGUES_URL} returned HTTP ${String(status)}`);
+  const leagues = await getJson(LEAGUES_URL, Poe2ScoutLeaguesSchema, (status) => `league list: GET ${LEAGUES_URL} returned HTTP ${String(status)}`);
   if (!leagues.ok) {
     return leagues;
   }

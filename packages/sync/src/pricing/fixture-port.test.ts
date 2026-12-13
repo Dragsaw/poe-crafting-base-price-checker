@@ -7,11 +7,11 @@ import { fileURLToPath } from 'node:url';
 import { LeaguesPayloadSchema } from '@poe/contracts';
 import { describe, expect, it, vi } from 'vitest';
 
+import { RECORDED_LEAGUE } from '../test-support/recorded-league.ts';
 import { rejectionOf } from '../test-support/rejection-of.ts';
 import { TRADE_LEAGUES_URL } from '../trade/endpoints.ts';
 import { LEAGUES_FIXTURE_NAME, pricingFixtureName, servedFixtureName } from './fixture-names.ts';
 import { createFixtureHttpPort, readPricingFixtures } from './fixture-port.ts';
-import { RECORDED_LEAGUE } from '../test-support/recorded-league.ts';
 
 vi.mock('node:fs/promises', async (importOriginal) => {
   const actual = await importOriginal<typeof import('node:fs/promises')>();

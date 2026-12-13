@@ -28,7 +28,7 @@ export interface OrphanReport {
   readonly orphans: readonly Orphan[];
 }
 
-/** What the trade catalogue offers: explicit stat ids and non-unique base types. */
+/** What the trade catalogue offers: every stat id it lists (all groups, prefixed) and non-unique base types. */
 export interface TradeIds {
   readonly statIds: ReadonlySet<string>;
   readonly baseTypeIds: ReadonlySet<string>;

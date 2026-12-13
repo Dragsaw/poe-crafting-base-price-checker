@@ -11,8 +11,8 @@ import {
 import type { CurrencyRate, TrackedEntry } from '@poe/contracts';
 import { describe, expect, it } from 'vitest';
 
-import { createTradeClient } from '../trade/client.ts';
 import { RECORDED_LEAGUE } from '../test-support/recorded-league.ts';
+import { createTradeClient } from '../trade/client.ts';
 import { FIXTURE_WORKLOAD_PATH, pricingFixtureName, searchFixtureName } from './fixture-names.ts';
 import { createFixtureHttpPort, readPricingFixtures } from './fixture-port.ts';
 import { createPricingStep, FETCH_LIMIT } from './price-entry.ts';
@@ -125,8 +125,8 @@ describe('createPricingStep against the recorded captures', () => {
       entry?.price.state === 'priced' ? entry.price.observation.priceDivine : [],
     );
     // Worked by hand from the six recorded fetches and the pinned rates above:
-    // e.g. 30 ex and 30 ex first → 30 ex × 0.002012 = 0.0604, and a lone
-    // 25 ex capture → 0.0503.
+    // First two captures per entry, in exalted × 0.002012: 30+30 → 0.0604, lone 25 → 0.0503,
+    // lone 10 → 0.0201, 2+2 → 0.004, and 1+1 → 0.002 twice.
     expect(prices.toSorted((a, b) => a - b)).toEqual([0.002, 0.002, 0.004, 0.0201, 0.0503, 0.0604]);
   });
 });

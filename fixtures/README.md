@@ -61,7 +61,9 @@ cut each `PriceLogs` to its first entry, and write it as two-space JSON.
 
 `tracked.json` is the one hand-edited file here. It is the recorder's input,
 not a capture: a small fixed workload, one entry per distinct search shape,
-that the fixture-backed tests own. It is deliberately not `data/tracked.json`,
+that the fixture-backed tests own. Its bands and item levels are chosen so that each
+search finds listings; that is why the raw Utility Belt entry asks for item level 1, not
+the 82 of `data/tracked.json`. It is deliberately not `data/tracked.json`,
 so the player's list can grow with no new recording. `pnpm sync:dry` skips a
 real tracked entry whose search this workload does not cover and lists it as
 `unrecorded`. An edit to `tracked.json` changes the digests, so it needs a new
