@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "league": "Conquerors of Wraeclast",
-  "generatedAt": "2026-12-13T00:50:07.988Z",
+  "generatedAt": "2026-12-13T02:59:14.484Z",
   "entries": [
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",47,[\"explicit.stat_3917489142\",16,19],[\"explicit.stat_3917489142\",15,18]]",
@@ -60,37 +60,99 @@
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",66,[\"explicit.stat_3299347043\",140,159],[\"explicit.stat_2891184298\",21,24]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T00:50:29.578Z",
+          "priceDivine": 0.014,
+          "sampleSize": 4,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.014,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T00:50:29.578Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQTY7DIAxG7-J1VDWEUUOvMqoiF9zKEvkRkCpVxN3HtLNINJ2d4dnvA68QE6Y5wnmFcUo8DnCGSHYOePUEuXpxwd8rpOdEQnFwUMGNfaLwBuzkmpbJs-V0KANdo4xp9OmoG-l9oJ-pJPQs-lofK-hxkerLSIDjWLLEcUMfKVcfhao1dd1qZdo_QlX_-pT-oLvky-a17190m_OmtJjoPobnbhloLcUotwfsZ0-p7CRg4LRv6_HOFnIWmgK6_yKmwJZ2g7SgUNc5fvBAxZDzDyUqRcyWAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",66,[\"explicit.stat_3917489142\",16,19],[\"explicit.stat_2891184298\",21,24]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T00:51:20.344Z",
+          "priceDivine": 0.07,
+          "sampleSize": 5,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.014,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T00:51:20.344Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQS4rDMAxA76J1KNgTOkmvMpSg2moROB9spaQE333k6SwS2u5kPelJ1gpJUOYEpxXGSXgc4ASJ3BzxEghy9ccV_6wgj4mU4uChgisHofgE7DVNyxTYsRxKQ_fVmu-6aU1ttfaOYaYyoWfVm2MFPS4atKr3nMokNVwxJMrVW51VlWlq2zYvOmv-dbZ-ozvn82bX5x-6zXsTOhS6jfGxOwU6Rylp9oD9HEjKRSJGln1Zjzd2kLNSieg_jZgiO9o10oJKfef5zgMVQ86_pzAYXpQBAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",66,[\"explicit.stat_3981240776\",47,50],[\"explicit.stat_2891184298\",21,24]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T00:52:10.923Z",
+          "priceDivine": 0.175,
+          "sampleSize": 8,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.014,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T00:52:10.923Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ22rDMAyG30XXoTRethxeZZSg2WoROAdspaQEv_vkdRcJ6-5sfdL329ogCsoSodtgmoWnETqIZJeAX54gFT9c8ecG8phJKY4OCriyFwpPwE7LtM6eLcspD_RvbVOa6lzXH9p7R79QThhY9VVdwIArdO9n1TuOOUkNV_SRUvFSZ5q2LJvKtM0fnSl_daZ6obuky-6tzz_0u_vuaFHoNoXHYRVoLcWo1RMOiyfJGwkYWI5tA97YQkpKJaD7L2IObOkwSCsqdb3jO4-UDSl9A8Q0CAyUAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",68,[\"explicit.stat_3299347043\",140,159],[\"explicit.stat_2901986750\",15,16]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T00:53:01.439Z",
+          "priceDivine": 1.5,
+          "sampleSize": 2,
+          "exchangeObservation": {
+            "currencyId": "divine",
+            "rate": 1,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T00:53:01.439Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ3WrDMAxG30XXoaRN0s59lVGCZqtF4PxgKyUl-N0ntxQS1t3JPtL5bC0QBWWKcF5gGIWHHs4QyU4BfzxBKp5c8fcC8hhJKfYOCriyFwovwE6vaR49W5ZdHmirgzFVfSrrSnvv6CfKCR2rfl-XBXQ4a9UYDXAcc5Y6rugjpeKj8GDKvfk6npryr7B5-44fdJd0Wb329Yt2dV6VFoVuQ3hsloHWUox6u8Nu8iR5JwEDy7atwxtbSEmpBHT_RYyBLW0GaUalrnV8556yIaVfhvly3pYBAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",68,[\"explicit.stat_3299347043\",140,159],[\"explicit.stat_2923486259\",20,23]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T00:53:52.108Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ3WrDMAxG30XXobROus59lVGCaqtF4PxgKyUl-N0nrwwS1t3JPtL5bC2QBGVKcF5gGIWHHs6QyE0Rr4EgVz9c8dcC8hxJKfYeKrhxEIovwF6vaR4DO5ZdGWhrY23dnPZNrb0PDBOVhI5Vf2j2FXQ4a3W0GuA5lSx13DAkytVbobGmbj4_zNH-EZpfn6nf6C75snrt6xft6rwqHQrdh_jcLAOdo5T0dofdFEjKTiJGlm1bh3d2kLNSiej_ixgjO9oM0oxKfev5wT0VQ87fVzej_JYBAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",68,[\"explicit.stat_3917489142\",16,19],[\"explicit.stat_2901986750\",15,16]]",
@@ -183,9 +245,11 @@
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",70,[\"explicit.stat_3489782002\",71,79],[\"explicit.stat_2891184298\",21,24]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T00:54:42.656Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ22rDMAxA_0XPoTReoE5_ZZSg2WoROBdspaQE__vklkLCujdZRzqStUISlDnBeYVxEh4HOEMiN0f8CQS5enLF3yvIYyKlOHio4MpBKL4Ae03TMgV2LIfS0H01tj1Zczwarb1jmKlM6Fn1p7qCHhcNWtV7TmWSGq4YEuXqo87Ytq5tY1r7R2feOtN80F3yZbPr6w_d5r0JHQrdxvjYnQKdo5Q0e8B-DiTlIhEjy76sxxs7yFmpRPT_jZgiO9o10oJKfef5zgMVQ86_9JeaLpQBAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",70,[\"explicit.stat_3489782002\",71,79],[\"explicit.stat_2901986750\",15,16]]",
@@ -256,23 +320,68 @@
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",71,[\"explicit.stat_3299347043\",140,159],[\"explicit.stat_1671376347\",36,40]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T00:55:33.264Z",
+          "priceDivine": 0.245,
+          "sampleSize": 2,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.014,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T00:55:33.264Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ3W6DMAxG38XXqIKFgeirTBVyE7eyFH6UmIoK5d3nrLsArbtzcuzzJd4gCsoS4bzBNAtPI5whkl0CXj1BKn644q8N5DmTUhwdFHBjLxRegJ1e0zp7tiynPNCbj64zdVvWRnsf6BfKCQOrvqrLAgZctfrsNMBxzFnquKGPlIq3wqppK9M26vwjNM2vry7f6C7psnvt6xf97rwrLQrdp_A8LAOtpRj19oTD4knyTgIGlmPbgHe2kJJSCej-i5gDWzoM0opKXe_4wSNlQ0rfeauMRZYBAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",71,[\"explicit.stat_3299347043\",140,159],[\"explicit.stat_3372524247\",36,40]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T00:56:23.909Z",
+          "priceDivine": 1,
+          "sampleSize": 1,
+          "exchangeObservation": {
+            "currencyId": "divine",
+            "rate": 1,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T00:56:23.909Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQTYrDMAxG76J1KJnEbUivMpSg2moROD_YSkkJvvvI0y4SprOT_aT32VohCsoc4bzCOAmPA5whkp0DXj1BKn654u8V5DmRUhwcFHBjLxRegJ1e0zJ5tiyHPNDVVdvWpilNrb0P9DPlhJ5V_2XKAnpctDq2GuA45ix13NBHSsVnYd1Ux8pUpvkjrE9vnyk_6C7psnnt6xfd5rwpLQrdx_DcLQOtpRj19oD97EnyTgIGln1bj3e2kJJSCej-i5gCW9oN0oJKXef4wQNlQ0o_eqklgZYBAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",71,[\"explicit.stat_3299347043\",140,159],[\"explicit.stat_4220027924\",36,40]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T00:57:14.701Z",
+          "priceDivine": 1,
+          "sampleSize": 1,
+          "exchangeObservation": {
+            "currencyId": "divine",
+            "rate": 1,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T00:57:14.701Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ3WrDMAxG30XXoXiJ15K-yihBs9UicH6wlZIS_O6T114krLuTfaTz2VohCcqc4LzCOAmPA5whkZsjfgeCXP1yxV8ryGMipTh4qODKQSg-AXu9pmUK7FgOZaBr6rZt7MnYRnvvGGYqCT2r_sOaCnpctPpsNcBzKlnquGJIlKu3QlvXxtSntrZ_hM3x5bPmje6SL5vXPn_Rbc6b0qHQbYyP3TLQOUpJbw_Yz4Gk7CRiZNm39XhjBzkrlYj-v4gpsqPdIC2o1Hee7zxQMeT8A6dgg3SWAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",71,[\"explicit.stat_3489782002\",71,79],[\"explicit.stat_1671376347\",36,40]]",
@@ -475,44 +584,82 @@
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",72,[\"explicit.stat_3299347043\",140,159],[\"explicit.stat_587431675\",35,40]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T00:58:05.453Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ3WrDMAxG30XXoaSL0yx9lVGCZqtF4PxgKyUl-N0nt7tIWHcn-0jns7VCFJQ5wnmFcRIeBzhDJDsH_PYEqXhyxV8ryGMipTg4KODKXii8ADu9pmXybFkOeaCrPtq2Mk1pKu29o58pJ_Ss-qMpC-hx0apuNcBxzFnquKKPlIq3wvqzMdXx1NR_fFX9qzPlG9slXTaPfX2i25w3pUWh2xgeu12gtRSj3h6wnz1JXknAwLJv6_HGFlJSKgHdfxFTYEu7QVpQqesc33mgbEjpB8xCrDqVAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",72,[\"explicit.stat_3489782002\",71,79],[\"explicit.stat_587431675\",35,40]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T00:58:56.397Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ3a6CMAyA36XXxKCAoK9yYkjPVk2T8ZOtGAzZu59OvYDouev6tV-7LhAEZQpwXmAYhYcezhDITB5_HUHMnlzxzwLyGEkp9hYyuLIT8i_AVtM0j44Nyy41tEXZnOrmkOcHrb2jmyhN6Fj19T6DDmcNTqq3HNIkNVzRBYrZV13V1GWxP9bVh62o3rYy_2K7xMtq1dcX2tV7FRoUug3-sbkEGkMhaHaH3eRI0kE8epZtWYc3NhCjUvFo_xsxeja0aaQZldrW8p17SoYY_wAFh2tdkwEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",72,[\"explicit.stat_3917489142\",16,19],[\"explicit.stat_587431675\",35,40]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T00:59:47.747Z",
+          "priceDivine": 2,
+          "sampleSize": 1,
+          "exchangeObservation": {
+            "currencyId": "divine",
+            "rate": 1,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T00:59:47.747Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ3a6CMAyA36XXxIiAiK9iDKlbNU3GT7ZiMGTvbnc8F5Djuev6tV-7LhAEZQpwXmAYhYcezhDITB5vjiBmP1zxZQF5jaQUewsZ3NkJ-Q9gq2maR8eGZZca2qLJ6_LU5OVBa5_oJkoTOlZ9fsygw1mDRvWWQ5qkhju6QDH7qqtOdVnkx7r6YyuqX1u5_2K7xutq1c8X2tV7FRoUegz-tbkEGkMhaHaH3eRI0kE8epZtWYcPNhCjUvFo_xsxeja0aaQZldrW8pN7SoYY3wBbOLWTAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",72,[\"explicit.stat_3981240776\",47,50],[\"explicit.stat_587431675\",35,40]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T01:00:39.089Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQTY7CMAxG7-J1hWDaEqZXGaHKJAZZSn-UuKioyt1xYBathtklfvb7Ei8QBWWK0CwwjMJDDw1EslPAiydIxYsr_llAHiMpxd5BAVf2QuEN2GmZ5tGzZdnlgbb8Ph2-qr0xR-29o58oJ3Ss-soU0OEMTb1XveOYk9RwRR8pFR919clU5eFo6j-2sv61VZ9s53RePfX9hXZ1Xx0tCt2G8NhsAq2lGLW6w27yJHkhAQPLtq3DG1tISakEdP9FjIEtbQZpRqWudXznnrIhpSezDt7NkwEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",74,[\"explicit.stat_3299347043\",140,159],[\"explicit.stat_328541901\",31,33]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T01:01:30.074Z",
+          "priceDivine": 0.57,
+          "sampleSize": 2,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.014,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T01:01:30.074Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQTY7CMAxG7-J1hVpSxJSrIFSZxCBL6Y8SFxVVuTsOzKLVDDsnz35f4gWioEwRTgsMo_DQwwki2Sng1ROk4s0VnxeQ50hKsXdQwI29UPgAdnpN8-jZsuzyQGv2TWPqY1kb7X2gnygndKz6qi4L6HDW6tBogOOYs9RxQx8pFV-EP4e6asrqj89Uvzpj_rFd0mX12M8n2tV5VVoUug_hudkFWksx6u0Ou8mT5JUEDCzbtg7vbCElpRLQfYsYA1vaDNKMSl3r-ME9ZUNKL73WfdmVAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",74,[\"explicit.stat_3299347043\",140,159],[\"explicit.stat_3556824919\",35,39]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T01:02:21.128Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ3W7CMAxG38XXFQLSsoVXmVDlJQZZSn-UuKioyrvPgV20GrtzcuzzJV4gCcqU4LzAMAoPPZwhkZsifgeCXD254q8F5DGSUuw9VHDlIBRfgL1e0zwGdiy7MtCao7Wm_tjXRnvvGCYqCR2r_lDvK-hw1qqxGuA5lSx1XDEkytV7YdOcPo-1Pdg_QtP8-sw73SVfVq99_aJdnVelQ6HbEB-bZaBzlJLe7rCbAknZScTIsm3r8MYOclYqEf1_EWNkR5tBmlGpbz3fuadiyPkHO6ny15YBAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",74,[\"explicit.stat_3489782002\",71,79],[\"explicit.stat_328541901\",31,33]]",
@@ -759,9 +906,11 @@
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",75,[\"explicit.stat_1050105434\",165,179],[\"explicit.stat_2891184298\",21,24]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T01:03:12.244Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQTYrDMAyF76J1KHWaTpNepZSgsdUicH6wlZISfPeRp10kTGchkPSk79laIArKFOG8wDAKDz2cIZKdAn57glT86ipfFpDnSKpi76CAG3uh8BLYaZvm0bNl2eWF1uyPe43qUOnsA_1E2aFjxZuvYwEdzpqdGjVwHLOXMm7oI6XiI7CsG2PqqmzqP8DSvHll9QF3TdfVa1-_aFf1KrUodB_Cc3MMtJZi1O4Ou8mT5JsEDCzbsQ7vbCElVSWg-89iDGxps0gzqupaxw_uKRNS-gHLhTSZlgEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",75,[\"explicit.stat_1050105434\",165,179],[\"explicit.stat_2901986750\",15,16]]",
@@ -920,9 +1069,11 @@
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",75,[\"explicit.stat_1050105434\",165,179],[\"explicit.stat_587431675\",35,40]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T01:04:03.434Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ7aqDMAyG7yW_ZSjqPNutjCFZm41A_aCN4pDe-0nPGCjb-RFI8ibP22aFIChTgPMKwyg89HCGQGbyeHMEMfvTVb6sIM-RVMXeQgZ3dkL-JbDVNi2jY8NySAttkde5RlVWOjujmyg5dKz44lhn0OGiWXNSA8sheSnjji5QzL4C65-mKotjU3_wyjeuyr_QrvG6eezrE-2m3qQGhR6Df-5ugcZQCNo9YDc5knQSj55lP9bhgw3EqKp4tP9ZjJ4N7RZpQVVta3nmnhIhxl97gyVOlQEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",75,[\"explicit.stat_1050105434\",165,179],[\"explicit.stat_9187492\",3,3]]",
@@ -1059,9 +1210,24 @@
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",75,[\"explicit.stat_2482852589\",45,50],[\"explicit.stat_2891184298\",21,24]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T01:04:54.823Z",
+          "priceDivine": 0.14,
+          "sampleSize": 3,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.014,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T01:04:54.823Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ3WrDMAxG30XXoSwmASevMkrQbLUInB9spaQEv_vkdRcJ6-5sHel8tnZIgrIm6HeYF-F5gh4SuTXiVyDI1Q9X_LmDPBdSipOHCm4chOILsNcybUtgx3IpA4NprLGtaW2nvQ8MK5WEkVXftBWMuEHffqjecypJarhhSJSr9zrb1bVtTGf_6Ez9qzPNG901Xw9vff1hONwPR4dC9zk-T6tA5yglrV5wXANJ2UjEyHJuG_HODnJWKhH9fxFLZEenQdpQqR88P3iiYsj5G_dL7D6UAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",75,[\"explicit.stat_2482852589\",45,50],[\"explicit.stat_2901986750\",15,16]]",
@@ -1220,9 +1386,11 @@
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",75,[\"explicit.stat_2482852589\",45,50],[\"explicit.stat_587431675\",35,40]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T01:05:46.255Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ3WrDMAxG30XXoWxpvKZ5lRKCaqtF4PxgKyUl-N0nrwwS1t3ZOtL5bK0QBWWO0KwwTsLjAA1EsnPAqydIxQ9XfFlBnhMpxcFBATf2QuEF2GmZlsmzZTnkga6s6rI2panP2vtAP1NO6Fn1lSmgxwUa86F6xzEnqeGGPlIq3upMfaqOn18n88d2_LVV72xtajdPfX2h29w3R4tC9zE8d5tAaylGrR6wnz1JXkjAwLJv6_HOFlJSKgHdfxFTYEu7QVpQqescP3igbEjpG5_ezfGTAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",75,[\"explicit.stat_2482852589\",45,50],[\"explicit.stat_9187492\",3,3]]",
@@ -1359,9 +1527,11 @@
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",75,[\"explicit.stat_2748665614\",7,8],[\"explicit.stat_2891184298\",21,24]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T01:06:37.695Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQTYrDMAxG76J1KCSkqZurlBJUWy0C5wdbKSnBd688nUXCdHa2nvQ-WytEQZkjtCuMk_A4QAuR7Bzw5glS8cMVX1aQ10RKcXBQwJ29UPgAdlqmZfJsWQ55oKtOtWmaY1PW2vtEP1NO6Fn1pwJ6XKA1Knccc47O39FHSsV3mTmXpamrs_kjq8pfW1V_0V3TdfPSzw-6zX1ztCj0GMNrtwi0lmLU6gH72ZPkfQQMLPu2Hh9sISWlEtD9FzEFtrQbpAWVus7xkwfKhpTePl07jZIBAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",75,[\"explicit.stat_2748665614\",7,8],[\"explicit.stat_2901986750\",15,16]]",
@@ -1520,9 +1690,11 @@
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",75,[\"explicit.stat_2748665614\",7,8],[\"explicit.stat_587431675\",35,40]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T01:07:29.259Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ3crCMAyG7yXHQ_Rzf-xWPmTENkqg-6HNZDJ676bqwYZ61uZJnrfNAkFQpgDNAsMoPPTQQCAzeTw7gpg9ueL_BeQ-klLsLWRwYSfkX4CtlmkeHRuWXRpo_6q8LsuiPOTae0M3UUroWPVVBh3O0NQqtxxSjs5f0AWK2VdZUVf58VBWxYfrWLxl-f6L7RRPq4e-PtCu7qujQaHr4O-bPaAxFIJWd9hNjiStw6Nn2bZ1eGUDMSoVj_ZXxOjZ0GaQZlRqW8s37ikZYnwAZzmhQJEBAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",75,[\"explicit.stat_2748665614\",7,8],[\"explicit.stat_9187492\",3,3]]",
@@ -1549,142 +1721,351 @@
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",75,[\"explicit.stat_2974417149\",39,45],[\"explicit.stat_1202301673\",3,3]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T01:08:20.913Z",
+          "priceDivine": 5,
+          "sampleSize": 1,
+          "exchangeObservation": {
+            "currencyId": "divine",
+            "rate": 1,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T01:08:20.913Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQy47CMAxF_8XrCtEHU7W_MkKVSQyylD6UuKioyr_jDCxawewSH_vcxCsEQZkDtCuMk_A4QAuBzOzx4ghi9scV_64gj4mU4mAhgys7If8CbLVMy-TYsBzSQFc0dVXldV412ntHN1NK6Fn1ZZNBjwu01Un1lkNKUsMVXaCYfdXlxbEoj_lPXX7q3rbyi-wcz5uXvn7Qbe6bo0Gh2-gfu0WgMRSCVg_Yz44k7cOjZ9m39XhjAzEqFY_2v4jJs6HdIC2o1HaW7zxQMsT4BBKsmVSSAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",75,[\"explicit.stat_2974417149\",39,45],[\"explicit.stat_124131830\",3,3]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T01:09:12.606Z",
+          "priceDivine": 8,
+          "sampleSize": 1,
+          "exchangeObservation": {
+            "currencyId": "divine",
+            "rate": 1,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T01:09:12.606Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ3WrDMAxG30XXocyNR5e8yihBs9UicH6wlZIS_O6T214krLuzdaTz2VohCcqcoF1hnITHAVpI5OaIP4EgVw-u-HsFuU-kFAcPFVw4CMUnYK9lWqbAjuVQBrpjc7LWnIxttPeGYaaS0LPq66aCHhdo7afqPaeSpIYLhkS5eqszR2tq81V__LW9ZPUb1zmfNw99fqDb3DdHh0LXMd53e0DnKCWtHrCfA0lZR8TIsm_r8coOclYqEf1_EVNkR7tBWlCp7zzfeKBiyPkX0PLrZZEBAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",75,[\"explicit.stat_2974417149\",39,45],[\"explicit.stat_1379411836\",21,22]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T01:10:04.446Z",
+          "priceDivine": 0.119,
+          "sampleSize": 2,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.014,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T01:10:04.446Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ3W6DMAxG38XXqFKAjcGrTBXyEreyFH6UmIoK5d3ntL0ArbtLfOzzJd4gCsoSodtgmoWnETqIZJeAP54gFQ-u-HsDuc-kFEcHBVzYC4UnYKdlWmfPluWUB_qyberaNKZutfeGfqGcMLDqq7aAAVfo6g_VO445SQ0X9JFS8VZnqqatjfmqPv_oSvPSleUb3Tmdd299_qHf3XdHi0LXKdwPq0BrKUatnnBYPEneSMDAcmwb8MoWUlIqAd1_EXNgS4dBWlGp6x3feKRsSOkX6WHV_ZQBAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",75,[\"explicit.stat_2974417149\",39,45],[\"explicit.stat_1671376347\",36,40]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T01:10:56.379Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ3WrDMAxG30XXoSyLF5O8yihBs9UicH6wlZIS_O5TWgoJ6-5sHel8tlZIgjInaFcYJ-FxgBYSuTniTyDIxYMr_l5B7hMpxcFDARcOQvEJ2GuZlimwYzltA91nY40pbWka7b1hmGlL6Fn1VVNAjwu05kv1ntOWpIYLhkS5eKsra1tWtq6M_aurX7qPN7pzPu_e-vxDt7vvjg6FrmO8H1aBzlFKWj1hPweSbSMRI8uxrccrO8hZqUT0_0VMkR0dBmlBpb7zfOOBNkPOv-hfgtaUAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",75,[\"explicit.stat_2974417149\",39,45],[\"explicit.stat_2162097452\",3,3]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T01:11:48.368Z",
+          "priceDivine": 5.5,
+          "sampleSize": 2,
+          "exchangeObservation": {
+            "currencyId": "divine",
+            "rate": 1,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T01:11:48.368Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ3QrCMAxG3yXXQ9ycyvYqIiO2UQLdD20mk9F3N1UvNtS7Nic5X5sZgqCMAeoZ-kG476CGQGb0eHEEMXtxxacZ5DGQUuwsZHBlJ-TfgK2WaRocG5ZNGmiK6liW-TEvK-29oxspJbSs-l2VQYsT1OVe9ZZDSlLDFV2gmP3W5Ydiq8p98a372HY_ZOd4Xrz0_YNmcV8cDQrdev9YLQKNoRC0usF2dCRpHx49y7qtxRsbiFGpeLT_IgbPhlaDNKFS21i-c0fJEOMTb62jwZIBAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",75,[\"explicit.stat_2974417149\",39,45],[\"explicit.stat_2891184298\",21,24]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T01:12:40.526Z",
+          "priceDivine": 0.245,
+          "sampleSize": 4,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.014,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T01:12:40.526Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ3WrDMAxG30XXoeDMo3FeZZSg2moROD_YSkkJfvcp6y4S1t3ZOtL5bK2QBWXO0K4wTsLjAC1k8nPCayQo1Q9X_LWCPCdSikOACm4chdILcNAyLVNkz3LaBrrana01Z2Od9j4wzrQl9Kz6D1dBjwu09lP1gfOWpIYbxkyleq9rnDGNrV3zR1ebX11t3-gu5bJ76-sP3e6-O3oUuo_peVgFek85a_WE_RxJto0kTCzHth7v7KEUpZIw_BcxJfZ0GKQFlYYu8IMH2gylfAO03ktflAEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",75,[\"explicit.stat_2974417149\",39,45],[\"explicit.stat_2901986750\",15,16]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T01:13:32.720Z",
+          "priceDivine": 0.14,
+          "sampleSize": 3,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.014,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T01:13:32.720Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ3WrDMAxG30XXodRb0ix5lVGCZqtF4PxgKyUl-N0nt71I2Hpn60jns7VCFJQ5QrvCOAmPA7QQyc4BfzxBKh5c8fcKcp9IKQ4OCriwFwpPwE7LtEyeLcshD3QfTV2WpjZlo7039DPlhJ5V_9kU0OMCbVmp3nHMSWq4oI-Uije6o2m-TnV1_KMz1UtnTv_ozum8eevzD93mvjlaFLqO4b5bBVpLMWr1gP3sSfJGAgaWfVuPV7aQklIJ6N5FTIEt7QZpQaWuc3zjgbIhpV8XDXxNlAEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",75,[\"explicit.stat_2974417149\",39,45],[\"explicit.stat_2923486259\",20,23]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T01:14:25.016Z",
+          "priceDivine": 1.07,
+          "sampleSize": 2,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.014,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T01:14:25.016Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ3WrDMAxG30XXoayOuy55lVGCZqtF4PxgKyUl-N0nr7tI2Hpn60jns7VCEpQ5QbvCOAmPA7SQyM0RvwJBrn644s8V5DGRUhw8VHDlIBSfgL2WaZkCO5ZDGehMc7b2eD7aRnvvGGYqCT2rvm4q6HGB1p5U7zmVJDVcMSTK1Qudqe3Huzn91Zm3X52p_9Fd8mXz1ucfus19c3QodBvjY7cKdI5S0uoB-zmQlI1EjCz7th5v7CBnpRLRv4qYIjvaDdKCSn3n-c4DFUPO38bDrW-UAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",75,[\"explicit.stat_2974417149\",39,45],[\"explicit.stat_328541901\",31,33]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T01:15:17.357Z",
+          "priceDivine": 0.056,
+          "sampleSize": 3,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.014,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T01:15:17.357Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ3WrDMAxG30XXocyNS5e8yihBtdUicH6wlZIS_O6T110krLuzdaTz2VohCcqcoF1hnITHAVpI5OaI10CQqx-u-GsFeU6kFAcPFdw4CMUXYK9lWqbAjuVQBrpjc7bWnI1ttPeBYaaS0LPq66aCHhdo7Un1nlNJUsMNQ6JcvdXVx8-TNc2H-Wszv7a6fmO75Mvmqa8vdJv75uhQ6D7G524T6BylpNUD9nMgKQuJGFn2bT3e2UHOSiWi_y9iiuxoN0gLKvWd5wcPVAw5fwMw2nbekwEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",75,[\"explicit.stat_2974417149\",39,45],[\"explicit.stat_3372524247\",36,40]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T01:16:09.819Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ3WrDMAxG30XXoayJ25C8yihBtdUicH6wlZIS_O6TWwYJ6-5sHel8tlaIgjJHaFcYJ-FxgBYi2Tng1ROk4sUVf68gz4mU4uCggBt7ofAG7LRMy-TZshzyQFc2tTHH-mga7X2gnykn9Kz6qimgxwVac1K945iT1HBDHykVH3VVVZen0pSm_qs7_-q-Pugu6bJ56_sP3ea-OVoUuo_huVsFWksxavWA_exJ8kYCBpZ9W493tpCSUgno_ouYAlvaDdKCSl3n-MEDZUNKP-tdKxKUAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",75,[\"explicit.stat_2974417149\",39,45],[\"explicit.stat_3556824919\",35,39]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T01:17:02.415Z",
+          "priceDivine": 1,
+          "sampleSize": 1,
+          "exchangeObservation": {
+            "currencyId": "divine",
+            "rate": 1,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T01:17:02.415Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQTYrDMAxG76J1KKRJpnWuMpSgsdUicH6wlZISfPeRp10kkNnZetL7bK0QBWWO0K4wTsLjAC1EsnPAH0-Qij-u-HsFeU2kFAcHBdzZC4U3YKdlWibPluWUB7qzudR1eSlro71P9DPlhJ5VX5kCelygrRvVO445SQ139JFScairmubreq5NeaBrPrrKHOhu6bZ56_sP3ea-OVoUeozhtVsFWksxavWE_exJ8kYCBpZ9W48PtpCSUgno_ouYAlvaDdKCSl3n-MkDZUNKv6pd_ESUAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",75,[\"explicit.stat_2974417149\",39,45],[\"explicit.stat_3917489142\",15,18]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T01:17:55.029Z",
+          "priceDivine": 0.126,
+          "sampleSize": 6,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.014,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T01:17:55.029Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQTYrDMAxG76J1KLh1SZOrDCWotloEzg-2UlKC7z7ydBYJ09nZetL7bK2QBGVO0K4wTsLjAC0kcnPEWyDI1Q9X_LWCvCZSioOHCu4chOIbsNcyLVNgx3IoA92xqa01tbGN9j4xzFQSelb9qamgxwVae1a951SS1HDHkChXH3WnxtT20hh7_KMz51-duXzQXfN189b3H7rNfXN0KPQY42u3CnSOUtLqAfs5kJSNRIws-7YeH-wgZ6US0f8XMUV2tBukBZX6zvOTByqGnL8BynCZiZQBAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",75,[\"explicit.stat_2974417149\",39,45],[\"explicit.stat_4220027924\",36,40]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T01:18:47.768Z",
+          "priceDivine": 0.528,
+          "sampleSize": 3,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.014,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T01:18:47.768Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ3WrDMAxG30XXoaSet5C8yihBs9UicH6wlZIS_O6TVwYJ6-5sHel8tjZIgrIk6DaYZuFphA4SuSXiVyDI1Q9X_LmBPGZSiqOHCq4chOITsNcyrXNgx3IqA71pG2vPzdm22nvHsFBJGFj1b20FA67Q2XfVe04lSQ1XDIly9VJnjalr07TG_tV9_OrqF7pLvuze-vxDv7vvjg6FblN8HFaBzlFKWj3hsASSspGIkeXYNuCNHeSsVCL6_yLmyI4Og7SiUt97vvNIxZDzNzaUjeeUAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",75,[\"explicit.stat_2974417149\",39,45],[\"explicit.stat_587431675\",35,40]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T01:19:40.621Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ3WrDMAxG30XXoSyr0yx5lVGCaqtF4PxgKyUl-N0ntwwS1t3ZOtL5bK0QBWWO0K4wTsLjAC1EsnPAiydIxZMr_l5BHhMpxcFBAVf2QuEF2GmZlsmzZTnkge6zqY0p69I02ntHP1NO6Fn1x6aAHhdoTaV6xzEnqeGKPlIq3uqqr9ocy1Nd_bVVv7aPN7ZzOm-e-vpCt7lvjhaFbmN47DaB1lKMWj1gP3uSvJCAgWXf1uONLaSkVAK6_yKmwJZ2g7SgUtc5vvNA2ZDSD0FOpz2TAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",75,[\"explicit.stat_2974417149\",39,45],[\"explicit.stat_9187492\",3,3]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T01:20:33.555Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQTYrDMAxG76J1KKT1kHGuMpSg2moROD_YSkkJvvvIbRcJ09nZetL7hFZIgjInaFcYJ-FxgBYSuTniJRDk6skV_6wgj4mU4uChgisHofgC7LVMyxTYsRzKQHe0jTF1UxurvXcMM5WEnlV_shX0uEBrvlTvOZUkNVwxJMrVR52tvxtjj39db9Xpg-mcz5s1X-t3m__m6VDoNsbH7groHKWk1QP2cyApx4gYWfZtPd7YQc5KJaL_L2KK7Gg3SAsq9Z3nOw9UDDn_AmPG-HCPAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",75,[\"explicit.stat_3299347043\",140,159],[\"explicit.stat_1202301673\",3,3]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T01:21:26.572Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQTYrDMAxG76J1KEmcaUmvMpSg2moROD_YSkkJvvvI7SwSprOT_aT32VohCsoc4bzCOAmPA5whkp0DXj1BKl5c8fcK8pxIKQ4OCrixFwpvwE6vaZk8W5ZDHuhM3bamOZWN0d4H-plyQs-qr5qygB4Xrb5aDXAcc5Y6bugjpeKjsKrL2pTV8fRXaH515oPski6bt77_0G3Om9Ki0H0Mz90q0FqKUW8P2M-eJG8kYGDZt_V4ZwspKZWA7r-IKbCl3SAtqNR1jh88UDak9AMWOFEylAEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",75,[\"explicit.stat_3299347043\",140,159],[\"explicit.stat_124131830\",3,3]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T01:22:19.706Z",
+          "priceDivine": 12,
+          "sampleSize": 1,
+          "exchangeObservation": {
+            "currencyId": "divine",
+            "rate": 1,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T01:22:19.706Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQTY7CMAxG7-J1hVrSEVOuglBlEoMspT9KXFRU5e44A4tWAzsnz35f4gWioEwRjgsMo_DQwxEi2SngxROk4o8rPi0gj5GUYu-ggCt7ofAC7PSa5tGzZdnlgdbsm8bUh7I22ntHP1FO6Fj1VV0W0OGs1U-jAY5jzlLHFX2kVHwUVvu6MtWvKf_5zNtmPrjO6bx66usL7eq8Ki0K3Ybw2GwCraUY9XaH3eRJ8kICBpZtW4c3tpCSUgnovkWMgS1tBmlGpa51fOeesiGlJwo8RKuTAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",75,[\"explicit.stat_3299347043\",140,159],[\"explicit.stat_1379411836\",21,22]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T01:23:12.967Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ3WrDMAxG30XXodRxti59lVGCZqtF4PxgKyUl-N0nr7tIWHcn-0jns7VCEpQ5wXmFcRIeBzhDIjdH_AoEufrhij9XkMdESnHwUMGVg1B8AvZ6TcsU2LEcykBn67a1zenYWO29Y5ipJPSsetMcK-hx0eqt1QDPqWSp44ohUa5eCo09tY0xH_b9j7A2v766fqG75Mvmtc9fdJvzpnQodBvjY7cMdI5S0tsD9nMgKTuJGFn2bT3e2EHOSiWi_y9iiuxoN0gLKvWd5zsPVAw5fwN4ldtulgEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",75,[\"explicit.stat_3299347043\",140,159],[\"explicit.stat_2162097452\",3,3]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T01:24:06.396Z",
+          "priceDivine": 5,
+          "sampleSize": 1,
+          "exchangeObservation": {
+            "currencyId": "divine",
+            "rate": 1,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T01:24:06.396Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQTY7CMAxG7-J1hUpTBpWrjFBlEoMspT9KXFRU5e44A4tWMDsnz35f4gWioEwRTgsMo_DQwwki2SngxROk4o8r_l1AHiMpxd5BAVf2QuEF2Ok1zaNny7LLA62pmsbUx7I22ntHP1FO6Fj1-7osoMNZq0OjAY5jzlLHFX2kVHwVVvufqmyO9aH6EJq3znyRndN59dbXH9rVeVVaFLoN4bFZBVpLMertDrvJk-SNBAws27YOb2whJaUS0P0XMQa2tBmkGZW61vGde8qGlJ5rOWunlAEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",75,[\"explicit.stat_3299347043\",140,159],[\"explicit.stat_9187492\",3,3]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T01:24:59.853Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQTY7CMAxG7-J1hYAUQbjKCFUmMchS-qPERUVV7o4zzKIVzM7Js9-XeIYkKGOC8wz9INx3cIZEbox4DQS5-uWKf2aQ50BKsfNQwY2DUHwD9npN0xDYsWzKQGP21pr6uK2N9j4wjFQSWlb9rt5W0OKk1cFqgOdUstRxw5AoV1-Fdnc61nb_YTN_LvPFdMmXxUPfH2gW50XpUOjex-dqD-gcpaS3G2zHQFLWETGyrNtavLODnJVKRP9fxBDZ0WqQJlTqG88P7qgYcn4BFC5ZO5EBAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",75,[\"explicit.stat_3489782002\",71,79],[\"explicit.stat_1202301673\",3,3]]",
@@ -2129,9 +2510,11 @@
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",75,[\"explicit.stat_983749596\",7,8],[\"explicit.stat_2891184298\",21,24]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T01:25:53.375Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ3WrDMAxG30XXoZAsW-28yihBs9UicH6wlZIS_O6T110krLuzdaTz2dogCcqSoNtgmoWnETpI5JaIX4EgVz9c8ecG8phJKY4eKrhyEIpPwF7LtM6BHcupDPTWvJ1b-24_tPWOYaESMLDazxUMuEJn1O05lRgdv2JIlKuXrsbYujZtY80fWVP_2pr2he6SL7uHPj_Q7-67o0Oh2xQfhz2gc5SSVk84LIGkrCNiZDm2DXhjBzkrlYj-v4g5sqPDIK2o1Pee7zxSMeT8DRP1FlqRAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",75,[\"explicit.stat_983749596\",7,8],[\"explicit.stat_2901986750\",15,16]]",
@@ -2290,9 +2673,11 @@
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",75,[\"explicit.stat_983749596\",7,8],[\"explicit.stat_587431675\",35,40]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T01:26:47.020Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQy4rDMAxF_0XrUDokaR6_UkpQbbUInAe2UlKC_73ydBYJ0-5sHelcoRWCoMwB2hXGSXgcoIVAZvZ4dQQx--WKzyvIcyKlOFjI4MZOyL8BWy3TMjk2LIc00DV1XhVN2Zy09YFuphTQs9qrDHpcoK3VbTmkGB2_oQsUs4-usq6K_OdUlf9cefknK44fbJd42ez53r_b_DdPg0L30T93Z0BjKAStHrCfHUm6hkfPsm_r8c4GYlQqHu23iMmzod0gLajUdpYfPFAyxPgChvrbYJABAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",75,[\"explicit.stat_983749596\",7,8],[\"explicit.stat_9187492\",3,3]]",
@@ -2429,9 +2814,24 @@
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",77,[\"explicit.stat_2106365538\",45,50],[\"explicit.stat_2891184298\",21,24]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T01:27:40.717Z",
+          "priceDivine": 1,
+          "sampleSize": 1,
+          "exchangeObservation": {
+            "currencyId": "divine",
+            "rate": 1,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T01:27:40.717Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQTY6DMAxG7-I1qgqFinKVUYXcxK0shR8lBlGh3L1OOwvQdHaJn_2-xCsEQZkCNCsMo_DQQwOBzOTx5ghi9uaKf1aQ50hKsbeQwZ2dkP8AtlqmZXRsWA5poC3y4_l0rqpTrb0zuolSQseqL6sMOlygqY6qtxxSkhru6ALF7LuuvuR5XRaXv7oi_9UV5RfdNV43b_38od3cN0eDQo_BP3erQGMoBK0esJscSdqIR8-yb-vwwQZiVCoe7X8Ro2dDu0FaUKltLc_cUzLE-AIfNxG0lAEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",77,[\"explicit.stat_2106365538\",45,50],[\"explicit.stat_2901986750\",15,16]]",
@@ -2590,9 +2990,24 @@
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",77,[\"explicit.stat_2106365538\",45,50],[\"explicit.stat_587431675\",35,40]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T01:28:34.498Z",
+          "priceDivine": 1,
+          "sampleSize": 1,
+          "exchangeObservation": {
+            "currencyId": "divine",
+            "rate": 1,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T01:28:34.498Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ7arCMAyG7yW_h6hbp-xWREZsowS6D9pMJqP3bnrkwMbx_GvzJM_bZoEoKFOEZoFhFB56aCCSnQLePEEqfrjiywLyGkkp9g4KuLMXCh_ATss0j54tyy4PtMfDvi5rY8qz9j7RT5QTOlZ9ZQrocIbG7FXvOOYkNdzRR0rFV505n6ryUJ_MH1v5a6u-2a7punrq5wvt6r46WhR6DOG12QRaSzFqdYfd5EnyQgIGlm1bhw-2kJJSCej-ixgDW9oM0oxKXev4yT1lQ0pvhNp4aZMBAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",77,[\"explicit.stat_2106365538\",45,50],[\"explicit.stat_9187492\",3,3]]",
@@ -2707,16 +3122,20 @@
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",79,[\"explicit.stat_2974417149\",39,45],[\"explicit.stat_789117908\",60,69]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T01:29:28.447Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQTY7CMAxG7-J1hehQKOlVEKpMYpCl9EeJi4qq3H2cYRathtklfvb7Ei8QBWWK0CwwjMJDDw1EslPAmydIxQ9XfFlAXiMpxd5BAXf2QuEN2GmZ5tGzZdnlgfbL1FVV1mVltPeJfqKc0LHqD6aADmdoqqPqHcecpIY7-kip-Kirz6Ysa7M__7Gd9r-2k_lgu6br6qnvL7Sr--poUegxhNdmE2gtxajVHXaTJ8kLCRhYtm0dPthCSkoloPsvYgxsaTNIMyp1reMn95QNKX0DGLzbipMBAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",79,[\"explicit.stat_3299347043\",140,159],[\"explicit.stat_789117908\",60,69]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T01:30:22.462Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ3WrDMAxG30XXoSRL1tR9lVGCaqtF4PxgKyUl-N0nrwwS1t3JPtL5bK0QBWWOcF5hnITHAc4Qyc4Br54gFT9c8dcK8pxIKQ4OCrixFwovwE6vaZk8W5ZDHujqD2Pqpi2bWnsf6GfKCT2rvmrKAnpctPo0GuA45ix13NBHSsVbYXsyVdWa8vTHd_zVHd_ZLumyeezrE93mvCktCt3H8NztAq2lGPX2gP3sSfJKAgaWfVuPd7aQklIJ6P6LmAJb2g3Sgkpd5_jBA2VDSt-VsNCNlQEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",79,[\"explicit.stat_3489782002\",71,79],[\"explicit.stat_789117908\",60,69]]",
@@ -2897,16 +3316,46 @@
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",80,[\"explicit.stat_2974417149\",39,45],[\"explicit.stat_2901986750\",17,18]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T01:31:16.624Z",
+          "priceDivine": 1.4,
+          "sampleSize": 1,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.014,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T01:31:16.624Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQTY7CMAxG7-J1hchQprRXQagyiUGW0h8lLiqqcnecYRatZtglfvb7Ei8QBWWK0CwwjMJDDw1EslPAqydIxQ9XfF5AniMpxd5BATf2QuEN2GmZ5tGzZdnlgfarrsrSVKastfeBfqKc0LHqD3UBHc7QlEfVO445SQ039JFS8UG3N_Xpuzru_-hM9aszp390l3RZvfX9h3Z1Xx0tCt2H8NysAq2lGLW6w27yJHkjAQPLtq3DO1tISakEdJ8ixsCWNoM0o1LXOn5wT9mQ0gup7x7rlAEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",80,[\"explicit.stat_3299347043\",140,159],[\"explicit.stat_2901986750\",17,18]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T01:32:10.816Z",
+          "priceDivine": 2,
+          "sampleSize": 1,
+          "exchangeObservation": {
+            "currencyId": "divine",
+            "rate": 1,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T01:32:10.816Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ3WrDMAxG30XXoaRN2tR9lVGCZqtF4PxgKyUl-N0ntwwS1t3JPtL5bC0QBWWKcFlgGIWHHi4QyU4Bvz1BKl5c8dcC8hxJKfYOCrixFwpvwE6vaR49W5ZdHmirgzFV3ZR1pb0P9BPlhI5Vv6_LAjqctToaDXAcc5Y6bugjpeKj8GDKvTmfmmP5V9j8-s4fdNd0Xb32_Yt2dV6VFoXuQ3huloHWUox6u8Nu8iR5JwEDy7atwztbSEmpBHT_RYyBLW0GaUalrnX84J6yIaUfOBsQeJYBAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",80,[\"explicit.stat_3489782002\",71,79],[\"explicit.stat_2901986750\",17,18]]",
@@ -3043,9 +3492,11 @@
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",80,[\"explicit.stat_3489782002\",80,89],[\"explicit.stat_2891184298\",21,24]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T01:33:05.146Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ22rDMAxA_0XPoSReYE5_ZZSg2moROBdspaQE__vkdQ8J695kHelI1gZJUJYE5w2mWXga4QyJ3BLxGghy9cMVf20gz5mU4uihghsHofgC7DVN6xzYsZxKQ__R2u7Tmro2WvvAsFCZMLDqbV3BgKsGneo9pzJJDTcMiXL1Vmds1zS2NZ39ozPNr860b3SXfNnt-vpDv3vvQodC9yk-D6dA5yglzZ5wWAJJuUjEyHIsG_DODnJWKhH9fyPmyI4OjbSiUt97fvBIxZDzNxFsq2aUAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",80,[\"explicit.stat_3489782002\",80,89],[\"explicit.stat_2901986750\",15,16]]",
@@ -3226,9 +3677,24 @@
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",80,[\"explicit.stat_3489782002\",80,89],[\"explicit.stat_587431675\",35,40]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T01:33:59.629Z",
+          "priceDivine": 1,
+          "sampleSize": 1,
+          "exchangeObservation": {
+            "currencyId": "divine",
+            "rate": 1,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T01:33:59.629Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ3a6CMAyA36XXxHAEDuirGEPqVk2T8ZOtGAzZu9vpuYAcvev6tV-7LhAEZQpwXGAYhYcejhDITB4vjiBmL674tIA8RlKKvYUMruyE_Buw1TTNo2PDsksNbVE2h7rZ5_lea-_oJkoTOlZ9k2fQ4azBQfWWQ5qkhiu6QDH7qKuauix-fuvqn62o_mxl_sF2jufVqu8vtKv3KjQodBv8Y3MJNIZC0OwOu8mRpIN49Czbsg5vbCBGpeLRfhsxeja0aaQZldrW8p17SoYYn6Ippt6TAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",80,[\"explicit.stat_3489782002\",80,89],[\"explicit.stat_789117908\",60,69]]",
@@ -3431,16 +3897,20 @@
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",81,[\"explicit.stat_2974417149\",39,45],[\"explicit.stat_2923486259\",24,27]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T01:34:54.145Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ3WrDMAxG30XXoVDXXZa8yihBtdUicH6wlZIS_O6T110kbL2zdaTz2VohCcqcoF1hnITHAVpI5OaI10CQqx-u-GsFeU6kFAcPFdw4CMUXYK9lWqbAjuVQBjrT1NYe66NttPeBYaaS0LPqT00FPS7Q2rPqPaeSpIYbhkS5eqMzJ_v5Yc5_dcb-6kz9j-6SL5u3vv7Qbe6bo0Oh-xifu1Wgc5SSVg_Yz4GkbCRiZNm39XhnBzkrlYj-XcQU2dFukBZU6jvPDx6oGHL-BoCj97CUAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",81,[\"explicit.stat_3299347043\",140,159],[\"explicit.stat_2923486259\",24,27]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T01:35:48.782Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ3W7CMAxG38XXFWJpgJVXmVDlJQZZSn-UuKioyrvPgV20GrtzcuzzJV4gCcqU4LzAMAoPPZwhkZsifgeCXD254q8F5DGSUuw9VHDlIBRfgL1e0zwGdiy7MtDWpmlqe9rbWnvvGCYqCR2r_sPuK-hw1urQaIDnVLLUccWQKFdvhaYxtf08mkPzR2jsr8-c3ugu-bJ67esX7eq8Kh0K3Yb42CwDnaOU9HaH3RRIyk4iRpZtW4c3dpCzUono_4sYIzvaDNKMSn3r-c49FUPOPxFX-SOWAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",81,[\"explicit.stat_3489782002\",71,79],[\"explicit.stat_2923486259\",24,27]]",
@@ -3797,9 +4267,11 @@
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",82,[\"explicit.stat_1050105434\",180,189],[\"explicit.stat_2891184298\",21,24]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T01:36:43.514Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQTYrDMAyF76J1KHGaQtKrlBJUWy0C5wdbKSnBd688nUXCdBYCSU_6nq0VoqDMEc4rjJPwOMAZItk54M0TpOJHV_mygrwmUhUHBwXc2QuFj8BO27RMni3LIS90pjyVGvWx1tkn-pmyQ8-KN01ZQI9Lzlo1cByzlzLu6COl4iuwalpjmrpqmz_AyvzyqvoL7pqum9d-ftFt6k1qUegxhtfuGGgtxajdA_azJ8k3CRhY9mM9PthCSqpKQPefxRTY0m6RFlTVdY6fPFAmpPQGULbluJYBAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",82,[\"explicit.stat_1050105434\",180,189],[\"explicit.stat_2901986750\",15,16]]",
@@ -4046,9 +4518,11 @@
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",82,[\"explicit.stat_1050105434\",180,189],[\"explicit.stat_587431675\",35,40]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T01:37:38.353Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ2wrCMAyG3yXXQza2eXoVkRHbKIHuQJvJZPTdTdWLDfUikORPvr_NDEFQxgDHGfpBuO_gCIHM6PHiCGL20lU-zSCPgVTFzkIGV3ZC_i2w1TZNg2PDskkLTZHXuUZVVjp7RzdScmhZ8cU-z6DFKWUHNbAckpcyrugCxewnsN7vqrLY7uovXll_cFX-g3aO58Vj359oFvUiNSh06_1jdQs0hkLQ7gbb0ZGkk3j0LOuxFm9sIEZVxaP9ZzF4NrRapAlVtY3lO3eUCDE-AU-t4iuVAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",82,[\"explicit.stat_1050105434\",180,189],[\"explicit.stat_789117908\",60,69]]",
@@ -4361,58 +4835,87 @@
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",82,[\"explicit.stat_2974417149\",39,45],[\"explicit.stat_1379411836\",23,24]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T01:38:33.297Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ3W6DMAxG38XXqFIgG4NXmSrkJW5lKfwoMRUVyrvPtL0ArbtLfOzzJV4hCcqcoF1hnITHAVpI5OaIP4EgFw-u-HsFuU-kFAcPBVw4CMUnYK9lWqbAjuW0DXRlU1tramMb7b1hmGlL6Fn1VVNAjwu09kP1ntOWpIYLhkS5eKszVd1YY76qzz-6snrpSvtGd87n3Vuff-h2993RodB1jPfDKtA5SkmrJ-znQLJtJGJkObb1eGUHOSuViP6_iCmyo8MgLajUd55vPNBmyPkXfuLtY5QBAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",82,[\"explicit.stat_2974417149\",39,45],[\"explicit.stat_1671376347\",41,45]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T01:39:28.347Z",
+      "lastSearchId": "H4sIAAAAAAAAA32Q3WrDMAxG30XXoeDFq0leZZSg2WoROD_YSkkJfvcp601Cu93ZOtL5bK2QBWXO0K4wTsLjAC1k8nPC70hQql-u-GsFeUykFIcAFVw5CqUn4KBlWqbInuW0DXQfjbPWOGMb7b1jnGlL6Fn1dVNBjwu09lP1gfOWpIYrxkyleqszZ2dqd66te9FZ85_uUi67tz7_0O3uu6NHoduYHodVoPeUs1ZP2M-RZNtIwsRybOvxxh5KUSoJw18RU2JPh0FaUGnoAt95oM1Qyg9cKbnclAEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",82,[\"explicit.stat_2974417149\",39,45],[\"explicit.stat_3372524247\",41,45]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T01:40:23.537Z",
+      "lastSearchId": "H4sIAAAAAAAAA32QTYrDMAxG76J1KCRxCclVSgmqrRaB84OtlJTgu1eebhJmpjtbT3qfrQ2ioCwRug2mWXgaoYNIdgl48wSp-OGKLxvIayalODoo4M5eKHwAOy3TOnu2LKc80FdtY0zZlKbV3if6hXLCwKqv2wIGXKEzZ9U7jjlJDXf0kVLxp66um-pcmco0v3Sm_Ka7puvurZ8_9Lv77mhR6DGF12EVaC3FqNUTDosnyRsJGFiObQM-2EJKSiWg-y9iDmzpMEgrKnW94yePlA0pvQFfKxAYlAEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",82,[\"explicit.stat_2974417149\",39,45],[\"explicit.stat_4220027924\",41,45]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T01:41:18.788Z",
+      "lastSearchId": "H4sIAAAAAAAAA32Q3WrDMAxG30XXoTSeR0heZZSg2WoROD_YSkkJfvfJ601Cu93ZOtL5bG2QBGVJ0G0wzcLTCB0kckvE70CQq1-u-GsDecykFEcPFVw5CMUnYK9lWufAjuVUBnrTNtbWTW1b7b1jWKgkDKz6j7aCAVfo7KfqPaeSpIYrhkS5equzxpzPpmmNfdHZ-j_dJV92b33-od_dd0eHQrcpPg6rQOcoJa2ecFgCSdlIxMhybBvwxg5yVioR_V8Rc2RHh0FaUanvPd95pGLI-QeC4rbtlAEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",82,[\"explicit.stat_3299347043\",140,159],[\"explicit.stat_1379411836\",23,24]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T01:42:14.164Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ3WrDMAxG30XXoTSxty59lVGCZqtF4PxgKyUl-N0nr7tIWHcn-0jns7VCEpQ5wXmFcRIeBzhDIjdH_AoEufrhij9XkMdESnHwUMGVg1B8AvZ6TcsU2LEcykBnmrY19nS0RnvvGGYqCT2rvrbHCnpctHprNcBzKlnquGJIlKuXwtqcWlvXH-b9j7Axv77GvtBd8mXz2ucvus15UzoUuo3xsVsGOkcp6e0B-zmQlJ1EjCz7th5v7CBnpRLR_xcxRXa0G6QFlfrO850HKoacvwHvFuPwlgEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",82,[\"explicit.stat_3299347043\",140,159],[\"explicit.stat_1671376347\",41,45]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T01:43:09.628Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQTY7CMAxG7-J1hSgNVOUqCFUmMchS-qPERUVV7o4zzKLVMDsnz35f4gWioEwRzgsMo_DQwxki2SngzROk4ocrviwgr5GUYu-ggDt7ofAB7PSa5tGzZdnlgbY6NE1l6r2ptPeJfqKc0LHqS7MvoMNZq2OjAY5jzlLHHX2kVHwVlqe6rOqTOv8ITfnrM8cvumu6rl77-UW7Oq9Ki0KPIbw2y0BrKUa93WE3eZK8k4CBZdvW4YMtpKRUArr_IsbAljaDNKNS1zp-ck_ZkNIbzd23T5YBAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",82,[\"explicit.stat_3299347043\",140,159],[\"explicit.stat_3372524247\",41,45]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T01:44:05.209Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQTYrDMAxG76J1KG3iENKrDCWotloEzg-2UlKC7z7ytIuEdnayn_Q-WytEQZkjnFcYJ-FxgDNEsnPAqydIxR9X_LOCPCdSioODAm7shcILsNNrWibPluWQB7qqbNvKNEdTae8D_Uw5oWfVn8yxgB4XrepWAxzHnKWOG_pIqfgurJqyLk1pmg-hOb19pv6iu6TL5rWvX3Sb86a0KHQfw3O3DLSWYtTbA_azJ8k7CRhY9m093tlCSkoloPsvYgpsaTdICyp1neMHD5QNKf0Czt8ei5YBAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",82,[\"explicit.stat_3299347043\",140,159],[\"explicit.stat_4220027924\",41,45]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T01:45:00.829Z",
+          "priceDivine": 2,
+          "sampleSize": 1,
+          "exchangeObservation": {
+            "currencyId": "divine",
+            "rate": 1,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T01:45:00.829Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQTYrDMAxG76J1KKnjUtKrDCWotloEzg-2UlKC7z7ydBYJ09nJftL7bK2QBGVOcFlhnITHAS6QyM0Rb4EgVz9c8dcK8ppIKQ4eKrhzEIpvwF6vaZkCO5ZDGega07aNPde20d4nhplKQs-qP9q6gh4XrU6tBnhOJUsddwyJcvVRaI2pa3Nujf0jtMdfnz190F3zdfPa9y-6zXlTOhR6jPG1WwY6Rynp7QH7OZCUnUSMLPu2Hh_sIGelEtH_FzFFdrQbpAWV-s7zkwcqhpy_ARMWuH6WAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",82,[\"explicit.stat_3489782002\",71,79],[\"explicit.stat_1379411836\",23,24]]",
@@ -4879,16 +5382,33 @@
     {
       "entryKey": "[\"crafted\",\"accessory.belt\",\"Belts\",68,[\"explicit.stat_3299347043\",160,179],[\"explicit.stat_2923486259\",20,23]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T01:45:56.597Z",
+          "priceDivine": 1.5,
+          "sampleSize": 2,
+          "exchangeObservation": {
+            "currencyId": "divine",
+            "rate": 1,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T01:45:56.597Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ3WrDMAxG30XXoXRO2s59lVGCaqtF4PxgKyUl-N0nrwwS1t3JPtL5bC2QBGVKcF5gGIWHHs6QyE0Rr4EgVz9c8dcC8hxJKfYeKrhxEIovwF6vaR4DO5ZdGWhrY23dnPZNrb0PDBOVhI5V_3HcV9DhrNXJaoDnVLLUccOQKFdvhcaauvk8moP9IzS_PlO_0V3yZfXa1y_a1XlVOhS6D_G5WQY6Rynp7e5KQcpGIkaWbVOHd3aQs1KJ6P8LGCM72gzSjEp96_nBPRVDzt-Zbaq8lAEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.belt\",\"Belts\",68,[\"explicit.stat_3299347043\",160,179],[\"explicit.stat_3325883026\",23.1,29]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T01:46:52.507Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQy4rDMAxF_0XrENK4r_RXhhJUWy0C54GtlJTgfx95OouE6exkH-lcWwtEQZkiXBYYRuGhhwtEslPAmydIxQ9X_LWAvEZSir2DAu7shcIbsNNrmkfPlqXMA62pm8bsT9XeaO8T_UQ5oWPV745VAR3OWp0aDXAcc5Y67ugjpeKz0NSH89lU9fGPsDbl7tdYfxJe03X13vc_2tV5VVoUegzhtVkHWksx6m15Iy95JwEDy7apwwdbSEmpBHT_BYyBLW0GaUalrnX85J6yIaVv_RdAuJYBAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.belt\",\"Belts\",70,[\"explicit.stat_809229260\",268,311],[\"explicit.stat_2923486259\",20,23]]",
@@ -5003,23 +5523,68 @@
     {
       "entryKey": "[\"crafted\",\"accessory.belt\",\"Belts\",71,[\"explicit.stat_3299347043\",160,179],[\"explicit.stat_1671376347\",36,40]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T01:47:48.503Z",
+          "priceDivine": 4,
+          "sampleSize": 1,
+          "exchangeObservation": {
+            "currencyId": "divine",
+            "rate": 1,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T01:47:48.503Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQTYrDMAxG76J1KMk4JKRXGUpQbbUInB9spaQE373ydBYJ09nJftL7bG0QBWWJcN5gmoWnEc4QyS4Br54gFT9c8fcG8pxJKY4OCrixFwpvwE6vaZ09W5ZTHujNV9eZui1ro70P9AvlhIFVXzVlAQOuWrWdBjiOOUsdN_SRUvFRWDVtZdpGnX-Epvn11eUH3SVddq99_6LfnXelRaH7FJ6HZaC1FKPenq7kJW8kYGA5Ng14ZwspKZWA7r-AObClwyCtqNT1jh88Ujak9AJ_VsqdlAEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.belt\",\"Belts\",71,[\"explicit.stat_3299347043\",160,179],[\"explicit.stat_3372524247\",36,40]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T01:48:44.622Z",
+          "priceDivine": 2,
+          "sampleSize": 5,
+          "exchangeObservation": {
+            "currencyId": "divine",
+            "rate": 1,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T01:48:44.622Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQTYrDMAxG76J1KJnE05BeZShBtdUicH6wlZISfPeR2y4SprOT_aT32VohCsoc4bTCOAmPA5wgkp0DXjxBKp5c8c8K8phIKQ4OCriyFwovwE6vaZk8W5ZDHujqqm1r05Sm1t47-plyQs-q_zqWBfS4aNW0GuA45ix1XNFHSsVnYd1U35WpTPNHWB_fPlN-0J3TefPa1y-6zXlTWhS6jeGxWwZaSzHq7eFCXvJGAgaWfVOPN7aQklIJ6P4LmAJb2g3Sgkpd5_jOA2VDSr9NLyAClAEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.belt\",\"Belts\",71,[\"explicit.stat_3299347043\",160,179],[\"explicit.stat_4220027924\",36,40]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T01:49:40.862Z",
+          "priceDivine": 2,
+          "sampleSize": 1,
+          "exchangeObservation": {
+            "currencyId": "divine",
+            "rate": 1,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T01:49:40.862Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ36rDIAyH3yXXZXisrHSvMkbJNBsB-we1o6P47otn56LlbHfRL_l-mhViwjRHOK0wTonHAU4Qyc4Br54gV79c8HmF9JxIKA4OKrixTxTegJ1c0zJ5tpwOZaCrddvWplGmlt4H-plKQs-i_zmqCnpcpGpaCXAcS5Y4bugj5eqj0GitlG5abf4J6-Ofz6gPuku-bF77_kW3OW9Ki4nuY3juloHWUoxye7iST2UjAQOnfVOPd7aQs9AU0H0LmAJb2g3SgkJd5_jBAxVDzi-hKwSzlAEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.belt\",\"Belts\",71,[\"explicit.stat_809229260\",268,311],[\"explicit.stat_1671376347\",36,40]]",
@@ -5222,9 +5787,11 @@
     {
       "entryKey": "[\"crafted\",\"accessory.belt\",\"Belts\",81,[\"explicit.stat_3299347043\",160,179],[\"explicit.stat_2923486259\",24,27]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T01:50:37.181Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQTY7CMAxG7-J1hZi00ClXGaHKJAZZSn-UuKioyt3HGWbRCtg5efb7Ei8QBWWKcFpgGIWHHk4QyU4BL54gFX9c8c8C8hhJKfYOCriyFwpPwE6vaR49W5ZdHmhL0zRlVe-rUnvv6CfKCR2r_uu4L6DDWau60QDHMWep44o-UireCk1jyur7aA7Ni9BU_z5Tv9Gd03n12ucv2tV5VVoUug3hsVkGWksx6u3uQl7yRgIGlm1Thze2kJJSCeg-BYyBLW0GaUalrnV8556yIaVf-A9-hpQBAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.belt\",\"Belts\",81,[\"explicit.stat_809229260\",268,311],[\"explicit.stat_2923486259\",24,27]]",
@@ -5317,9 +5884,24 @@
     {
       "entryKey": "[\"crafted\",\"accessory.ring\",\"Rings\",47,[\"explicit.stat_3917489142\",16,19],[\"explicit.stat_3917489142\",15,18]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T01:51:33.559Z",
+          "priceDivine": 0.028,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.014,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T01:51:33.559Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WPwQrCMAyG3yXnIUyFqa8iMmIbR6DrRpqNyei7m-plO3hL8yXfn66QFHVKcFthGJWHCDdI5CbBZyDI1Zcbvq-g75GMYvRQwYuDkvwAe2vTMgZ2rIey0J6udXO-XOvz0WZnDBOVhJ5Nf6or6HGxojG951SSzPDCkCg_8mMj_4W2m_emdKjUDfLe3Y7OUUrWPQjHrnxAUFj3Qz127CBnoyro_wWMwo52i7SgUd96njlSMeT8ATTd68pDAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.ring\",\"Rings\",47,[\"explicit.stat_3917489142\",16,19],[\"explicit.stat_707457662\",6,6.9]]",
@@ -5346,9 +5928,24 @@
     {
       "entryKey": "[\"crafted\",\"accessory.ring\",\"Rings\",60,[\"explicit.stat_3917489142\",16,19],[\"explicit.stat_2891184298\",19,20]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T01:52:30.171Z",
+          "priceDivine": 0.056,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.014,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T01:52:30.171Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQS4rDMAxA76J1KJNM6MS9ylCCaqtB4HywlZISfPfK01kktN3JetKTrBWioMwRTiuMk_A4wAki2TngxROk4o8r_l1B7hMpxcFBAVf2QuEJ2GmalsmzZTnkhvbblD91Y8q60tob-pnyhJ5VXx4L6HHRwKjeccyT1HBFHykVb3WVqsqmrkzzqjP_uurrje6czptdn39oN-9NaFGoG8N9dwq0lmLU7CHw0OV7BAws-6IeO7aQklIJ6D4NmAJb2jXSgkpd6_jGA2VDSg-adxg1kgEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.ring\",\"Rings\",68,[\"explicit.stat_3917489142\",16,19],[\"explicit.stat_2901986750\",15,16]]",
@@ -5529,9 +6126,24 @@
     {
       "entryKey": "[\"crafted\",\"accessory.ring\",\"Rings\",75,[\"explicit.stat_1050105434\",165,179],[\"explicit.stat_2891184298\",19,20]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T01:53:26.837Z",
+          "priceDivine": 1,
+          "sampleSize": 8,
+          "exchangeObservation": {
+            "currencyId": "divine",
+            "rate": 1,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T01:53:26.837Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQTYrDMAyF76J1KEmaTpNepZSgsdUgcH6wlZISfPeRp10kTGchkPSk79laIQjKHOCywjgJjwNcIJCZPX47gpj96ipfV5DnRKriYCGDOzsh_xLYapuWybFhOaSFtshPuUZ1rHT2gW6m5NCz4ouvUwY9LpqdGzWwHJKXMu7oAsXsI7Csm6Koq7Kp_wKbN6_MP-Bu8bZ57esX7abepAaFutE_d8dAYygE7R48D126iEfPsh_qsWMDMaoqHu1_BpNnQ7tFWlBV21p-8ECJEOMPxWmM_JQBAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.ring\",\"Rings\",75,[\"explicit.stat_1050105434\",165,179],[\"explicit.stat_2901986750\",15,16]]",
@@ -5734,9 +6346,24 @@
     {
       "entryKey": "[\"crafted\",\"accessory.ring\",\"Rings\",75,[\"explicit.stat_1573130764\",31,37],[\"explicit.stat_2891184298\",19,20]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T01:54:23.641Z",
+          "priceDivine": 2,
+          "sampleSize": 1,
+          "exchangeObservation": {
+            "currencyId": "divine",
+            "rate": 1,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T01:54:23.641Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ3a6CMAyA36XXxDjwCPgqhpC6VdJk_GQbBkP27qfTcwE5etf1a792XcEHDLOHywrjFHgc4AKe9OzwZgli9uKCryuE50RCcTCQwZ1tIPcGbCRNy2RZczikhlb9lIUqjuX5JLUPtDOlCT2LvlAZ9LhIUIresE-TxHBH6ylmH3V5VStVnfK6-qdT9Z8uP37QNbHZ7Pr-Q7t5b0KNgbrRPXenQK3Je8keHA9duodDx2Ff1GPHGmIUGhyabwMmx5p2jbSgUNMafvBAyRDjL3_RrmOSAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.ring\",\"Rings\",75,[\"explicit.stat_1573130764\",31,37],[\"explicit.stat_2901986750\",15,16]]",
@@ -5939,9 +6566,24 @@
     {
       "entryKey": "[\"crafted\",\"accessory.ring\",\"Rings\",75,[\"explicit.stat_3032590688\",21,25.5],[\"explicit.stat_2891184298\",19,20]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T01:55:20.564Z",
+          "priceDivine": 1.35,
+          "sampleSize": 2,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.014,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T01:55:20.564Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQb4uDMAyHv0tei6ibQ_dVjiG5NpNA_UMbh0P63S_dOFBu9y7tkzy_NhsEQVkCXDeYZuFphCsEMovHb0cQsxdX_LWBPGdSiqOFDO7shPwbsNVrWmfHhiVPA92pOFV1W1yaRnsf6BZKCQOrviozGHDVos5rDbAcUpY67ugCxeyjsGrasmzOVftXWLa_wuKD7hZvu9e-f9HtzrvSoFA_-edhGWgMhaC3ueexTxvx6FmOTQP2bCBGpeLR_hcwezZ0GKQVldrO8oNHSoYYfwBd1oxElAEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.ring\",\"Rings\",75,[\"explicit.stat_3032590688\",21,25.5],[\"explicit.stat_2901986750\",15,16]]",
@@ -6078,72 +6720,196 @@
     {
       "entryKey": "[\"crafted\",\"accessory.ring\",\"Rings\",75,[\"explicit.stat_3291658075\",35,40],[\"explicit.stat_1379411836\",11,13]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T01:56:17.611Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ3c7CIAyG76XHi5EP589u5YtZKtSlCfsJMDOzcO8W9WCLegZ92ueFzhAixjFANUM_RO47qCCQGT1eHEEqnlzw_wzxPpBQ7CwUcGUXyb8AWynTNDg2HDd5oNZ_J7Uvj9tDKb03dCPlhJZFr8sCWpyg2m1FbznkJDFc0QVKxVed0ofTTqmj3n_olHrrlP6iO6fz4q2vP9SL--JoMFLT-_tqFWgMhSDVjeeuyfvw6Dmum1ps2EBKQqNH-ytg8GxoNUgTCrW15Rt3lA0pPQDIrWdYkgEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.ring\",\"Rings\",75,[\"explicit.stat_3291658075\",35,40],[\"explicit.stat_1671376347\",36,40]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T01:57:14.778Z",
+          "priceDivine": 0.168,
+          "sampleSize": 4,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.014,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T01:57:14.778Z",
+      "lastSearchId": "H4sIAAAAAAAAA32Qy46DMAxF_8VrVJVSoOVXqgq5iYsshYcSU1Gh_Ps40w1oHrvExz438QpBUOYAzQrjJDwO0EAgM3t8OIKYfXPFtxXkPZFSHCxk8GQn5D-ArZZpmRwblkMaaIvTNa_Ky7EutfeFbqaU0LPqizKDHhdozkfVWw4pSQ1PdIFi9qsur-q8qKviXP_UVf_p7vG-eevnD-3mvjkaFOpG_96tAo2hELR68Dx0aR8ePcu-qceODcSoVDzavwImz4Z2g7SgUttafvFAyRDjFyfIHMKSAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.ring\",\"Rings\",75,[\"explicit.stat_3291658075\",35,40],[\"explicit.stat_2557965901\",7,7.9]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T01:58:12.006Z",
+          "priceDivine": 0.014,
+          "sampleSize": 1,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.014,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T01:58:12.006Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQy46DMAxF_8VrhOgjpfArFUKexEWWwkNJqKhQ_n2ctgvQdHaJj31u4hV8wDB7qFcYp8DjADV40rPDH0sQsxcXfFshPCcSioOBDO5sA7k3YCNlWibLmkOeBtrTsTpc1LUolfQ-0M6UEnoW_Ull0OMC9bkQvWGfksRwR-spZl91R6XK6qKq4vBHV35sZV590TWx2bz1_Yd2c98cNQbqRvfcrQK1Ju-lmjseurQPh47DvqnHjjXEKDQ4NP8FTI417QZpQaGmNfzggZIhxl_B6VPrkgEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.ring\",\"Rings\",75,[\"explicit.stat_3291658075\",35,40],[\"explicit.stat_2891184298\",19,20]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T01:59:09.255Z",
+          "priceDivine": 1,
+          "sampleSize": 2,
+          "exchangeObservation": {
+            "currencyId": "divine",
+            "rate": 1,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T01:59:09.255Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQTY6DMAxG7-I1qgotU-Aqowq5iYsshR8lpqJCufs401mA2tklfvb7Eq8QBGUO0KwwTsLjAA0EMrPHmyOI2S9X_L2CPCdSioOFDO7shPwLsNUyLZNjw3JIA-2pqPOvsjpeSu19oJspJfSs-lOZQY8LNOej6i2HlKSGO7pAMfuoK6o6z6tzUVdvurz-0xWfdNd43bz19Yd2c98cDQp1o3_uVoHGUAhaPXgeurQPj55l39RjxwZiVCoe7X8Bk2dDu0FaUKltLT94oGSI8QfdXTWBkgEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.ring\",\"Rings\",75,[\"explicit.stat_3291658075\",35,40],[\"explicit.stat_2901986750\",15,16]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T02:00:06.760Z",
+          "priceDivine": 1,
+          "sampleSize": 3,
+          "exchangeObservation": {
+            "currencyId": "divine",
+            "rate": 1,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T02:00:06.760Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ3WrDMAxG30XXoSTtkjZ5lVGCZqtB4PxgKyUl-N0rtwwS1t3ZOtL5bK0QBGUO0KwwTsLjAA0EMrPHH0cQsxdX_L2CPCZSioOFDG7shPwbsNUyLZNjw3JIA-3pWBdVecnPpfbe0c2UEnpW_anMoMcFmq9c9ZZDSlLDDV2gmH3UHeu8qC_Vucz_6IpfXVF90F3jdfPW9x_azX1zNCjUjf6xWwUaQyFo9eB56NI-PHqWfVOPHRuIUal4tP8FTJ4N7QZpQaW2tXzngZIhxiemvuDtkgEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.ring\",\"Rings\",75,[\"explicit.stat_3291658075\",35,40],[\"explicit.stat_2923486259\",20,23]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T02:01:04.396Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQTY6DMAxG7-I1qmgoncJVKoTcxEWWwo-SUFGh3H2c6SxAbXeJn_2-xCv4gGH2UK8wToHHAWrwpGeHN0sQsz8u-LpCeE4kFAcDGdzZBnIvwEbKtEyWNYdDGmgLVR3P5SX_KaX3gXamlNCz6Isygx4XqE-56A37lCSGO1pPMfuoU5UqTpezKqs3ncr_dar4oGtis3nr6w_t5r45agzUje65WwVqTd5L9eB46NI-HDoO-6YeO9YQo9Dg0HwLmBxr2g3SgkJNa_jBAyVDjL_B83zjkgEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.ring\",\"Rings\",75,[\"explicit.stat_3291658075\",35,40],[\"explicit.stat_3372524247\",36,40]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T02:02:02.043Z",
+          "priceDivine": 1,
+          "sampleSize": 3,
+          "exchangeObservation": {
+            "currencyId": "divine",
+            "rate": 1,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T02:02:02.043Z",
+      "lastSearchId": "H4sIAAAAAAAAA32QS6rDMAxF96JxKH35NK_ZSilBtdUgcD7YSkkJ3nvldpLwPjNbRzrX1gpBUOYAzQrjJDwO0EAgM3u8OYKYvbniywrynEgpDhYyuLMT8h_AVsu0TI4NyyENtEV-_jpV38e60t4HuplSQs-qL6oMelygKY-qtxxSkhru6ALF7HddUedVXuZl_VN3-k93jdfNWz9_aDf3zdGgUDf6524VaAyFoNWD56FL-_DoWfZNPXZsIEal4tH-FTB5NrQbpAWV2tbygwdKhhhfFbH2XZIBAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.ring\",\"Rings\",75,[\"explicit.stat_3291658075\",35,40],[\"explicit.stat_3917489142\",15,18]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T02:02:59.781Z",
+          "priceDivine": 1,
+          "sampleSize": 1,
+          "exchangeObservation": {
+            "currencyId": "divine",
+            "rate": 1,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T02:02:59.781Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ7arCMAyG7yW_h1jddNutiIycNo5A90HbyWT03k-qCBvqvzZP8rxtFvABw-ShXmAYAw891OBJTw7_LEHMnlzwZYHwGEko9gYyuLEN5F6AjZRpHi1rDrs00BwPlToV5f5cSO8d7UQpoWPRH4sMOpyhzveiN-xTkhhuaD3F7LuuUue8rFR--NCpt06VX3TXeF299fWHZnVfHTUGagf32KwCtSbvpbpz3LdpHw4dh21Thy1riFFocGh-BYyONW0GaUahpjF8556SIcZ_tZnEZJIBAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.ring\",\"Rings\",75,[\"explicit.stat_3291658075\",35,40],[\"explicit.stat_4220027924\",36,40]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T02:03:57.706Z",
+          "priceDivine": 1.5,
+          "sampleSize": 2,
+          "exchangeObservation": {
+            "currencyId": "divine",
+            "rate": 1,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T02:03:57.706Z",
+      "lastSearchId": "H4sIAAAAAAAAA32Q3WrDMAxG30XXoWRu0q55lVGCZqtB4PxgKyUl-N0ntzcJ3XZn60jns7VCFJQ5QrPCOAmPAzQQyc4Bvz1BKp5c8dcK8phIKQ4OCrixFwovwE7LtEyeLcshD7RHc_k41Z_ludbeO_qZckLPqj_WBfS4QFOVqnccc5IabugjpeJXXWVMWZrzxVTvutN_umu6bt76-kO7uW-OFoW6MTx2q0BrKUatHgIPXd5HwMCyb-qxYwspKZWA7q-AKbCl3SAtqNS1ju88UDak9AP5tdLskgEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.ring\",\"Rings\",75,[\"explicit.stat_3291658075\",35,40],[\"explicit.stat_707457662\",6,6.9]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T02:04:55.677Z",
+          "priceDivine": 0.28,
+          "sampleSize": 1,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.014,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T02:04:55.677Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQTY6DMAxG7-I1QkxbQstVKoTcxEWWwo-SUFGh3H2c6SxAbXeJn_2-xCv4gGH2UK8wToHHAWrwpGeHN0sQsz8u-LpCeE4kFAcDGdzZBnIvwEbKtEyWNYc8DbTHw-VHleeiKqX3gXamlNCz6I9lBj0uUJ8K0Rv2KUkMd7SeYvZRVxXVqayUOrzZ1L9M5ZcPtiY2m6e-vtBu7pujxkDd6J67TaDW5L1Uc8dDl9bh0HHYN_XYsYYYhQaH5lvA5FjTbpAWFGpaww8eKBli_AWQ_X19kQEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.ring\",\"Rings\",75,[\"explicit.stat_4067062424\",26.5,30.5],[\"explicit.stat_1379411836\",11,13]]",
@@ -6214,9 +6980,24 @@
     {
       "entryKey": "[\"crafted\",\"accessory.ring\",\"Rings\",75,[\"explicit.stat_4067062424\",26.5,30.5],[\"explicit.stat_2891184298\",19,20]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T02:05:53.773Z",
+          "priceDivine": 1,
+          "sampleSize": 2,
+          "exchangeObservation": {
+            "currencyId": "divine",
+            "rate": 1,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T02:05:53.773Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ3W6DMAxG38XXCEFGGfAqU4XcxEWWwo-SUFGhvPucdRegdXeJj32-xDv4gGH10O0wL4HnCTrwpFeHN0sQsx8u-GuH8FxIKE4GMrizDeRegI2UaVssaw55Guirov4salWpSnofaFdKCSOLXtX5JYMRN-g-ivwiEYZ9ShPLHa2nmL1VqqYty6ZSbfNHWba_QlW80V3j9fDe1z_6w_1w1BhomN3ztA7UmryXau54GtJOHDoO56YRB9YQo9Dg0PwXsDjWdBqkDYWa3vCDJ0qGGL8BKtkwCZYBAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.ring\",\"Rings\",75,[\"explicit.stat_4067062424\",26.5,30.5],[\"explicit.stat_2901986750\",15,16]]",
@@ -6353,72 +7134,196 @@
     {
       "entryKey": "[\"crafted\",\"accessory.ring\",\"Rings\",75,[\"explicit.stat_736967255\",35,40],[\"explicit.stat_1379411836\",11,13]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T02:06:52.040Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQTY7DIAxG7-J1VJXSJNNcpaoiF9zIEvkRkCpVxN3HTGeRaDo78LPfB14hRIxzgGaFcYo8DtBAIDN7vDuCVPxwwdcV4msioThYKODBLpJ_A7ZSpmVybDge8kBb6-pS1aeylNYnuplyQM9i12UBPS7QnI9itxxykAge6AKl4qNN6fpyVupLV390Sv3qlP6gu6Xb5qnvL7Sb--ZoMFI3-tduE2gMhSDVg-ehy-vw6Dnum3rs2EBKQqNH-1_A5NnQbpAWFGpby08eKBtS-gbjHXfikQEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.ring\",\"Rings\",75,[\"explicit.stat_736967255\",35,40],[\"explicit.stat_1671376347\",36,40]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T02:07:50.371Z",
+          "priceDivine": 0.535,
+          "sampleSize": 5,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.014,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T02:07:50.371Z",
+      "lastSearchId": "H4sIAAAAAAAAA32Q22rDMAyG30XXoaxLY7O8yihBtdUgcA7YSkkJfvfJ603CDne2Pun7bW2QBGVJ0G4wzcLTCC0kckvEWyDI1TdX_LmBPGdSiqOHCu4chOILsNcyrXNgx3IqA52tzYex702jrQ8MC5WAgdVeNxUMuEJ7eVO751SCVHDHkChXv9rOxp5ra-qL_akz_-mu-bp76usL3e6-OzoU6qf4PGwCnaOUtHqKPPZlHREjy7FpwJ4d5KxUIvq_AubIjg6DtKJS33l-8EjFkPMXDHgMeJEBAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.ring\",\"Rings\",75,[\"explicit.stat_736967255\",35,40],[\"explicit.stat_2557965901\",7,7.9]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T02:08:48.836Z",
+          "priceDivine": 1,
+          "sampleSize": 1,
+          "exchangeObservation": {
+            "currencyId": "divine",
+            "rate": 1,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T02:08:48.836Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ3W6DMAxG38XXCHXrIIJXmSrkJS6yFH6UmIoK5d3nrL0AtbtLfOzzJd4gCsoSod1gmoWnEVqIZJeAP54gFX9c8fcGcp9JKY4OCriyFwoPwE7LtM6eLUuZBzpzrpvafFaVtt7QL5QDBlb7uSpgwBXar5PaHcccpIIr-kipeGtTj2nqqjl9vOjM02bK5o3uki67pz6-0O3uu6NFoX4K98Mm0FqKUatl4LHP6wgYWI5NA_ZsISWlEtD9FzAHtnQYpBWVus7xjUfKhpR-AepZQ1GRAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.ring\",\"Rings\",75,[\"explicit.stat_736967255\",35,40],[\"explicit.stat_2891184298\",19,20]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T02:09:47.509Z",
+          "priceDivine": 1.5,
+          "sampleSize": 4,
+          "exchangeObservation": {
+            "currencyId": "divine",
+            "rate": 1,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T02:09:47.509Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQTY6DMAxG7-I1qgZaWuAqowp5EhdZCj9KTEWFcvc67SxA09klfvb7Eq8QBGUO0KwwTsLjAA0EMrPHH0cQsxdX_L2CPCZSioOFDG7shPwbsNUyLZNjw3JIA-3leK7Pl6IstfWObqYU0LPaj2UGPS7QnL7UbjmkIBXc0AWK2UdbUdV5Xp2Kuvqjy-tfXfFJd43XzVPfX2g3983RoFA3-sduE2gMhaDVg-ehS-vw6Fn2TT12bCBGpeLR_hcweTa0G6QFldrW8p0HSoYYn_btJTuRAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.ring\",\"Rings\",75,[\"explicit.stat_736967255\",35,40],[\"explicit.stat_2901986750\",15,16]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T02:10:46.265Z",
+          "priceDivine": 1,
+          "sampleSize": 2,
+          "exchangeObservation": {
+            "currencyId": "divine",
+            "rate": 1,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T02:10:46.265Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ3WrDMAxG30XXoSRtkyx5lVGCZqtB4PxgKyUl-N0nrwwS1t3ZOtL5bG0QBGUJ0G4wzcLTCC0EMovHL0cQsx-u-HMDec6kFEcLGdzZCfkXYKtlWmfHhuWUBrr6UjVVfS5LbX2gWygFDKz2S5nBgCu011ztlkMKUsEdXaCYvbWdm7xoPqq6zP_oil9dUb3R3eJt99TXF7rdfXc0KNRP_nnYBBpDIWj15Hns0zo8epZj04A9G4hRqXi0_wXMng0dBmlFpbaz_OCRkiHGb40O8FeRAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.ring\",\"Rings\",75,[\"explicit.stat_736967255\",35,40],[\"explicit.stat_2923486259\",20,23]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T02:11:45.081Z",
+          "priceDivine": 1.78,
+          "sampleSize": 2,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.014,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T02:11:45.081Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ3W6DMAxG38XXqKpCoYNXmSrkJS6yFH6UmIoK5d3nrLsArbtLfOzzJd4gCsoSod1gmoWnEVqIZJeAX54gFT9c8ecG8pxJKY4OCrizFwovwE7LtM6eLcspD3TXsm7qq6kqbX2gXygHDKz2sipgwBXay1ntjmMOUsEdfaRUvLWZxpSXj9pUzR-dOf_qTPlGd0u33VNfX-h2993RolA_hedhE2gtxajVU-Cxz-sIGFiOTQP2bCElpRLQ_RcwB7Z0GKQVlbrO8YNHyoaUvgHqQ2xZkQEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.ring\",\"Rings\",75,[\"explicit.stat_736967255\",35,40],[\"explicit.stat_3372524247\",36,40]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T02:12:44.008Z",
+          "priceDivine": 1,
+          "sampleSize": 3,
+          "exchangeObservation": {
+            "currencyId": "divine",
+            "rate": 1,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T02:12:44.008Z",
+      "lastSearchId": "H4sIAAAAAAAAA32Qy4rDMAxF_0XrUEqeNL8ylKCx1SBwHthKSQn-95HbTULb2dk60rm2NgiCsgRoN5hm4WmEFgKZxeOvI4jZkyv-2UAeMynF0UIGN3ZC_gXYapnW2bFhOaWBrinqS93kVaWtd3QLpYCB1V5UGQy4Qlue1W45pCAV3NAFitlHW1GoKi_zsnnX1f_prvG6e-rrC93uvjsaFOon_zhsAo2hELR68jz2aR0ePcuxacCeDcSoVDzabwGzZ0OHQVpRqe0s33mkZIjxDz4B5ueRAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.ring\",\"Rings\",75,[\"explicit.stat_736967255\",35,40],[\"explicit.stat_3917489142\",15,18]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T02:13:43.134Z",
+          "priceDivine": 1,
+          "sampleSize": 4,
+          "exchangeObservation": {
+            "currencyId": "divine",
+            "rate": 1,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T02:13:43.134Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ3WrDMAxG30XXoSxN0jR5lVGCZqtB4PxgKyUl-N0nrwwS1t3ZOtL5bG0QBGUJ0G4wzcLTCC0EMovHL0cQsx-u-HMDec6kFEcLGdzZCfkXYKtlWmfHhuWUBrq6uDSX-lxV2vpAt1AKGFjtRZXBgCu05YfaLYcUpII7ukAxe2srmrwur01env_o8l9dfn2ju8Xb7qmvL3S7--5oUKif_POwCTSGQtDqyfPYp3V49CzHpgF7NhCjUvFo_wuYPRs6DNKKSm1n-cEjJUOM354p1N6RAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.ring\",\"Rings\",75,[\"explicit.stat_736967255\",35,40],[\"explicit.stat_4220027924\",36,40]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T02:14:42.350Z",
+          "priceDivine": 1.5,
+          "sampleSize": 2,
+          "exchangeObservation": {
+            "currencyId": "divine",
+            "rate": 1,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T02:14:42.350Z",
+      "lastSearchId": "H4sIAAAAAAAAA32Q2YrDMAxF_0XPoQQ3C82vDCVobDUInAVbKSnB_z7y9CVhljdbRzrX1g5RUNYI3Q7zIjxP0EEkuwb89ASp-OaKP3aQ10JKcXJQwIO9UHgDdlqmbfFsWS55oG-vza1pTV1r6xP9SjlgZLVf6wJG3KCrSrU7jjlIBQ_0kVLxq60ypixNezPVT13zn-6e7oenvr_QH-6Ho0WhYQ6v0ybQWopRq5fA05DXETCwnJtGHNhCSkoloPsrYAls6TRIGyp1veMnT5QNKX0B0gXCVpEBAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.ring\",\"Rings\",75,[\"explicit.stat_736967255\",35,40],[\"explicit.stat_707457662\",6,6.9]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T02:15:41.696Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQTYrDMAxG76J1CKVtHJqrDCWothoEzg-2UlKC7z7ytIuEdna2nvQ-WytEQZkjNCuMk_A4QAOR7Bzw5glS8ccV_6wgz4mU4uCggDt7ofAC7LRMy-TZspR5oK1P5mLqY1Vp6wP9TDmgZ7WfqgJ6XKA5H9TuOOYgFdzRR0rFd9uhPle1MccPm3nLTHn5Yrum6-alrx-0m_vmaFGoG8Nztwi0lmLUahl46PI2AgaWfVOPHVtISakEdP8FTIEt7QZpQaWudfzggbIhpV9k0_u9kAEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.ring\",\"Rings\",79,[\"explicit.stat_1050105434\",165,179],[\"explicit.stat_789117908\",60,69]]",
@@ -6489,9 +7394,11 @@
     {
       "entryKey": "[\"crafted\",\"accessory.ring\",\"Rings\",79,[\"explicit.stat_3291658075\",35,40],[\"explicit.stat_789117908\",60,69]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T02:16:41.197Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQy4rDMAxF_0XrUJK2ef5KCUFjq0HgPLCdkhL87yO3XSRMZ2frSOfa2sB59IuDZoNp9jyN0IAjtVj8MQQheXHBtw38cyahOGpI4M7Gk30D1lKmdTas2J_iQHc511mRV2mZS-8DzUIxYWDRX_IEBlyhuaai1-xikhjuaByF5KuurOosK-u0-mMr0o-tqL_Y2tDunvr-Qre7744KPfWTfR42gUqRc1I9WR77uA6Llv2xacCeFYQg1FvU_wXMlhUdBmlFobrT_OCRoiGEX8vnJwaRAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.ring\",\"Rings\",79,[\"explicit.stat_3917489142\",16,19],[\"explicit.stat_789117908\",60,69]]",
@@ -6540,9 +7447,11 @@
     {
       "entryKey": "[\"crafted\",\"accessory.ring\",\"Rings\",79,[\"explicit.stat_736967255\",35,40],[\"explicit.stat_789117908\",60,69]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T02:17:40.733Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQTY6DMAxG7-I1qui0QOEqowp5EhdZCj9KTEWFcvdx2i5A09klfvb7Eq8QBGUO0KwwTsLjAA0EMrPHH0cQsydX_L2CPCZSioOFDG7shPwLsNUyLZNjw3JIA211Kuuy-ioKbb2jmykF9Kz2U5FBjws051ztlkMKUsENXaCYfbZd6uOxqvPLH1uZv21l_cF2jdfNS18_aDf3zdGgUDf6x24RaAyFoNWD56FL2_DoWfZNPXZsIEal4tH-FzB5NrQbpAWV2tbynQdKhhh_AT_JocaQAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.ring\",\"Rings\",81,[\"explicit.stat_1050105434\",165,179],[\"explicit.stat_2923486259\",24,27]]",
@@ -6613,9 +7522,11 @@
     {
       "entryKey": "[\"crafted\",\"accessory.ring\",\"Rings\",81,[\"explicit.stat_3291658075\",35,40],[\"explicit.stat_2923486259\",24,27]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T02:18:40.406Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ3c6CMAyG76XHxOgAFW7liyF1q6TJ-Mk2DIbs3u3UA4h-Z1uf9nm3LuADhslDvcAwBh56qMGTnhxeLUHMXlzw3wLhMZJQ7A1kcGMbyL0BGynTPFrWHHZpoMlVdTiW5_2plN472olSQseiz8sMOpyhLvaiN-xTkhhuaD3F7KdOVSovzkdVVl86VXx06vRDd4mX1Vvff2hW99VRY6B2cI_NKlBr8l6qO8d9m_bh0HHYNnXYsoYYhQaH5r-A0bGmzSDNKNQ0hu_cUzLE-ASgkajZkgEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.ring\",\"Rings\",81,[\"explicit.stat_3917489142\",16,19],[\"explicit.stat_2923486259\",24,27]]",
@@ -6664,9 +7575,24 @@
     {
       "entryKey": "[\"crafted\",\"accessory.ring\",\"Rings\",81,[\"explicit.stat_736967255\",35,40],[\"explicit.stat_2923486259\",24,27]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T02:19:40.295Z",
+          "priceDivine": 2,
+          "sampleSize": 1,
+          "exchangeObservation": {
+            "currencyId": "divine",
+            "rate": 1,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T02:19:40.295Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQy4rDMAxF_0XrUAbn1eRXSgmqrQaB88B2Skrwv488nUVC252tI51rawMfMCwe2g2mOfA0Qgue9OLwZgli9scFXzYIz5mE4mgggzvbQO4F2EiZ1tmy5nBKA12dV01Vq7KU1gfahVLAwGLPywwGXKEtfsRu2KcgEdzReorZR5tqVF6cK1U2bzpV_OtU_UF3jdfdU19f6Hb33VFjoH5yz8MmUGvyXqonx2Of1uHQcTg2DdizhhiFBofmW8DsWNNhkFYUajrDDx4pGWL8BYshuGORAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.ring\",\"Rings\",82,[\"explicit.stat_1050105434\",165,179],[\"explicit.stat_1671376347\",41,45]]",
@@ -6869,23 +7795,29 @@
     {
       "entryKey": "[\"crafted\",\"accessory.ring\",\"Rings\",82,[\"explicit.stat_3291658075\",35,40],[\"explicit.stat_1671376347\",41,45]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T02:20:40.243Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ22rDMAyG30XXoTTLacurjBI0Ww0C54CtlJTgd5_cUkhYd2frk77f1gZBUJYA7QbTLDyN0EIgs3j8cQQxe3DF3xvIfSalOFrI4MpOyD8BWy3TOjs2LKc00BUfX3ldfZ6bSntv6BZKCQOrvqgyGHCFtjyr3nJISWq4ogsUs7e6vG7yoqmLsvmjK_OXrnqju8TL7q3PP3S7--5oUKif_P2wCjSGQtDqyfPYp3149CzHpgF7NhCjUvFo_wuYPRs6DNKKSm1n-cYjJUOMvweOr3SSAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.ring\",\"Rings\",82,[\"explicit.stat_3291658075\",35,40],[\"explicit.stat_3372524247\",41,45]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T02:21:40.288Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ3WrDMAxG30XXobRJvGx5lVGCZqtB4PxgKyUl-N0nrwwS1t3ZOtL5bG0QBWWJ0G4wzcLTCC1EskvAL0-Qih-u-HMDecykFEcHBdzYC4UnYKdlWmfPluWUB7qq_Li8mfdzY7T3jn6hnDCw6itTwIArtPVZ9Y5jTlLDDX2kVLzWVU1pyrqsmz-6-vKrMy9013TdvfX5h2533x0tCvVTeBxWgdZSjFo9BR77vI-AgeXYNGDPFlJSKgHdfwFzYEuHQVpRqesc33mkbEjpGzX3ReuSAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.ring\",\"Rings\",82,[\"explicit.stat_3291658075\",35,40],[\"explicit.stat_4220027924\",41,45]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T02:22:40.591Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ3WrDMAxG30XXoaRusq55lVGCaqtB4PxgKyUl-N0nrwwS1t3ZOtL5bK0QBWWO0KwwTsLjAA1EsnPAmydIxQ9X_LWCPCdSioODAu7shcILsNMyLZNny3LIA-3JXI4f9Wd5rrX3gX6mnNCz6k91AT0u0FSl6h3HnKSGO_pIqXirq4wpS3O-mOqPrjr-6uo3umu6bt76-kO7uW-OFoW6MTx3q0BrKUatHgIPXd5HwMCyb-qxYwspKZWA7r-AKbCl3SAtqNS1jh88UDak9A3Z82FakgEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.ring\",\"Rings\",82,[\"explicit.stat_3917489142\",16,19],[\"explicit.stat_1671376347\",41,45]]",
@@ -7022,23 +7954,29 @@
     {
       "entryKey": "[\"crafted\",\"accessory.ring\",\"Rings\",82,[\"explicit.stat_736967255\",35,40],[\"explicit.stat_1671376347\",41,45]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T02:23:40.912Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ22rDMAyG30XXoSzLwSyvMkrQbDUInAO2UlKC333yyiBh3Z2tT_p-WztEQVkjdDvMi_A8QQeR7BrwyxOk4ocr_txBHgspxclBATf2QuEJ2GmZtsWzZbnkgd5U7Udr3ptGW-_oV8oBI6u9agoYcYOuflO745iDVHBDHykVL21la8rKtFVt_ujq8lfXvNBd0_Xw1OcX-sP9cLQoNMzhcdoEWksxavUSeBryOgIGlnPTiANbSEmpBHT_BSyBLZ0GaUOlrnd854myIaVvLD6_zpEBAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.ring\",\"Rings\",82,[\"explicit.stat_736967255\",35,40],[\"explicit.stat_3372524247\",41,45]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T02:24:41.398Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQW4rDMAxF96LvUNo8GiZbGUrQ2GoQOA9spaQE733klkJC2z9bRzrX1gpBUOYAzQrjJDwO0EAgM3v8cwQxe3DFvyvIfSKlOFjI4MpOyD8BWy3TMjk2LIc00NbF-edc51WlrTd0M6WAntVeVBn0uEBTHtVuOaQgFVzRBYrZR1tRqCov87J-05Wnl676oLvEy-apzy-0m_vmaFCoG_19twk0hkLQ6sHz0KV1ePQs-6YeOzYQo1LxaL8FTJ4N7QZpQaW2tXzjgZIhxn8eR1VRkQEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"accessory.ring\",\"Rings\",82,[\"explicit.stat_736967255\",35,40],[\"explicit.stat_4220027924\",41,45]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T02:25:42.035Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ3WrDMAxG30XXoWRu0tC8yihBs9UgcH6wlZIS_O6TVwYJ6-5sHel8tjaIgrJEaDeYZuFphBYi2SXglydIxQ9X_LmBPGdSiqODAu7shcILsNMyrbNny3LKA11zvlwvjalrbX2gXygHDKz2c13AgCu0Val2xzEHqeCOPlIq3toqY8rSNFdT_dFVH7-6-o3ulm67p76-0O3uu6NFoX4Kz8Mm0FqKUaunwGOf1xEwsBybBuzZQkpKJaD7L2AObOkwSCsqdZ3jB4-UDSl9A_JDceCRAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"armour.boots\",\"Boots_dex\",54,[\"explicit.stat_53045048\",147,176],[\"explicit.stat_3917489142\",15,18]]",
@@ -18480,30 +19418,38 @@
     {
       "entryKey": "[\"crafted\",\"armour.focus\",\"Foci\",59,[\"explicit.stat_124131830\",1,1],[\"explicit.stat_274716455\",30,34]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T02:26:42.753Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQy4rDMAxF_0XrUOomfdBfKSWotlIEThxkJ6QE__so0y4SprPy4-geCc0QE6YhwnWG0CcOHVwhkh0EH54gF79c8W2G9OpJKXYOCmjYJ5I3YKffNPWeLafdEqjNoTKluZR7LR3RD7Q0aFntpoAWJz3V7TgubTTeoI-Ui6-uw7k6m1N1PP5xlfuPrKy-2O75vprzPX-9eq-uFhM9g7w2a0BpwyC7Jljdj_oFhdO2pMUnW8hZaRJ0_-l7YUubIE2o1NWOR-5oMeT8A9Je8OOMAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"armour.focus\",\"Foci\",59,[\"explicit.stat_124131830\",1,1],[\"explicit.stat_737908626\",54,59]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T02:27:43.603Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ24qDQAyG3yXXUmrt-VWWIulMLIHRkUwsFpl337jdC2W7V3P48n8JmSAp6pDgOkHslWMHV0jkBsF7IMjFDzf8NYG-ejKKnYcCGg5K8gbs7ZvGPrBj3cyButzty6o8V1srfWIYaG7QstnLAloc7TS35zS3sXiDIVEuPrpO1emyPR93xz-uw_5Xdrh8sN3ybTHne_568V5cHSo9orxWa0Bp4yCbJjrbj_kFhXVd0uKDHeRsVAX9f_pe2NEqSCMa9bXnJ3c0G3L-Bgc-LVKMAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"armour.focus\",\"Foci\",59,[\"explicit.stat_3217704906\",20,21],[\"explicit.stat_274716455\",30,34]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T02:28:44.625Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ3aqDMAyA3yXXMvzbZHuVMSRr4whUK2kdDum7L55xQDk7d0m-5EubBULEOAW4LODHyH6ACwQyk-DdEaTshyu-LhBfIynFwUIGHbtI8gFstUzz6NhwPKwDbVUWTZPX5_ykvU90E60belZ9mWfQ46xBoXrLYd2khg5doJR91ZVN3RSn-nj8Y6t-bVX9xXZLt81TP19oN_kmNBjp4eW1uwRK7yc5dN7oidQvKBz3LT0-2EBKSqOg_U8_ChvaDdKMSm1r-ckDrYaU3geZtouPAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"armour.focus\",\"Foci\",59,[\"explicit.stat_3217704906\",20,21],[\"explicit.stat_737908626\",54,59]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T02:29:45.735Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ3c6CMAxA36XXxCD-IL6KMaTfVkyTwchWDIbs3b-iXkDUu7anPd06QRSUIcJ5At8L-w7OEMkMAf8cQcqeXPFlAnn0pBQ7Cxk07ITCC7DVMo29Y8OymQfqXbEty3xf5UftvaMbaN7QsuqLPIMWRw22qrcc501qaNBFStlXXbkrq_x0LD5th_3bdqi-2K7punjq6wv1Il-EBoVuPjxWl8DQ-iFsGm_0ROoPGFjWLS3e2EBKSiWg_aXvAxtaDdKISm1t-c4dzYaU_gHS-Ws6jwEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"armour.focus\",\"Foci\",60,[\"explicit.stat_2974417149\",75,89],[\"explicit.stat_124131830\",2,2]]",
@@ -18715,16 +19661,33 @@
     {
       "entryKey": "[\"crafted\",\"armour.focus\",\"Foci\",66,[\"explicit.stat_124131830\",1,1],[\"explicit.stat_2339757871\",20,23]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T02:30:46.986Z",
+          "priceDivine": 2,
+          "sampleSize": 1,
+          "exchangeObservation": {
+            "currencyId": "divine",
+            "rate": 1,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T02:30:46.986Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ3WrDMAxG30XXodTxSrq-yihBs5UicOIgOyUl-N2rrLtIWHfln6PvyNYCKWOeElwWiGPmOMAFErlJ8DsQlOqHK_5aID9GUoqDhwo6DpnkBdjrNc1jYMf5sAZaU38Ya872qKV3DBOtDXpWu6mgx1lXdXtOaxuNdxgSleqtq7b2szk158b8kdXHX1tt3-iu5bp56OsD7ea82TrMdIvy2M0BpY-THLrodEDqFxTO-5Ieb-ygFKVZ0P-nH4Ud7YI0o1Lfer7zQKuhlCdrNAqWjQEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"armour.focus\",\"Foci\",66,[\"explicit.stat_3217704906\",20,21],[\"explicit.stat_2339757871\",20,23]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T02:31:48.414Z",
+      "lastSearchId": "H4sIAAAAAAAAA32QS4rDMAxA76J1KPnMjNtepZSgsZUicOJgKyUl-O6jTDcJtN1JetKTrQWSoEwJzguEUTgMcIZEdor46wly8c8VXxaQx0hKcXBQQMdeKD4BOy3TPHq2LId1oG3qypjy61T-aO8d_UTrhp5VX5cF9DhrUKnecVo3qaFDnygXL3V105zMtzma6oOueaG75uvmrc8_tJt8E1oUuoX42J0CYx-meOiC1RupP2Jk2bf0eGMLOSuViO6dfoxsaTdIMyp1reM7D7Qacv4D91TbYJABAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"armour.focus\",\"Foci\",66,[\"explicit.stat_3291658075\",75,89],[\"explicit.stat_2339757871\",20,23]]",
@@ -18795,16 +19758,20 @@
     {
       "entryKey": "[\"crafted\",\"armour.focus\",\"Foci\",68,[\"explicit.stat_124131830\",1,1],[\"explicit.stat_2923486259\",20,23]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T02:32:50.020Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ3c6CMAyG76XHxMjwM-qtGEPqVkyTwUg3DIbs3r-iHkDUo_08fZ9unSAmTEOE0wShTxw6OEEkOwhePUEunlzxeYL06Ekpdg4KaNgnkhdgp9c09p4tp80cqEuzK6vyUG219I5-oLlBy2ovC2hx1FXdjuPcRuMN-ki5-OoyR1PtDnvzd_yQme3bZqovuku-LB76-kC9OC-2FhPdgjxWc0BpwyCbJlgdkPoFhdO6pMUbW8hZaRJ0v_S9sKVVkEZU6mrHd-5oNuT8D18tq8qNAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"armour.focus\",\"Foci\",68,[\"explicit.stat_3217704906\",20,21],[\"explicit.stat_2923486259\",20,23]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T02:33:51.666Z",
+      "lastSearchId": "H4sIAAAAAAAAA32Q3aqDMAyA3yXXMlzdn3uVMSRr4whUK2kdDum7n3h2o7Bz7pJ8yZc2M8SEaYxwnSEMiUMPV4hkR8GHJ8jFL1d8myG9B1KKvYMCWvaJ5APYaZmmwbPltFsGmsrsz-fyUJcn7X2hH2nZ0LHqTVlAh5MGe9U7jssmNbToI-Xiq87UpjpcTuZY_6Orvuju-b566-cPzSpfhRYTPYO8N6dA6cIouzZYvZH6BYXTtqXDJ1vIWWkSdH_pB2FLm0GaUKlrHL-4p8WQ8w_DTXo8kAEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"armour.focus\",\"Foci\",68,[\"explicit.stat_3291658075\",75,89],[\"explicit.stat_2923486259\",20,23]]",
@@ -18941,9 +19908,24 @@
     {
       "entryKey": "[\"crafted\",\"armour.focus\",\"Foci\",70,[\"explicit.stat_1050105434\",150,164],[\"explicit.stat_2891184298\",25,27]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T02:34:53.458Z",
+          "priceDivine": 2,
+          "sampleSize": 2,
+          "exchangeObservation": {
+            "currencyId": "divine",
+            "rate": 1,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T02:34:53.458Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQUYuDMAyA_0ueZainO7e_cgzJtXEEqpW0Dof0v1_c7kHZ9lBI8yVf2iwQIsYpwHkBP0b2A5whkJkEfx1Byh5c8c8C8T6SUhwsZNCxiyRPwFbTNI-ODcfD2tAWeZ3rqb4qrb2hm2id0LPqizrPoMdZo2OlAyyHdZY6OnSBUvZWWDanomiq8tS8CMv631d-v9Fd0mXz2ucv2s19ExqMdPVy3y0DpfeTHDpvdEvqFxSO-5Ier2wgJaVR0H7Sj8KGdo00o1LbWr7xQKshpT_aOQ41kgEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"armour.focus\",\"Foci\",70,[\"explicit.stat_1050105434\",150,164],[\"explicit.stat_2923486259\",20,23]]",
@@ -18992,16 +19974,46 @@
     {
       "entryKey": "[\"crafted\",\"armour.focus\",\"Foci\",70,[\"explicit.stat_124131830\",1,1],[\"explicit.stat_2891184298\",25,27]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T02:35:55.432Z",
+          "priceDivine": 15,
+          "sampleSize": 2,
+          "exchangeObservation": {
+            "currencyId": "divine",
+            "rate": 1,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T02:35:55.432Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQTY7CMAxG7-J1hSaB0RSuglDlSVxkKW2qxEVFVe4-7sCiFbDKz_P3nHiGLChjhtMMcRCOPZwgkxsT_gaCUv1zxecZ5D6QUuw9VNByEEoPwF6vaRoCO5bdEmiMPZi9qfdfWnrDMNLSoGO1mwo6nHRVt-e8tNF4iyFTqd66bH00pj7YY_0is99Pm_15o7uUy-qhjw80q_Nq61DoGtN9MwdMXRzTro1OB6T-hIllW9LhlR2UolQS-k_6IbGjTZAmVOobzzfuaTGU8gcirSd3jQEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"armour.focus\",\"Foci\",70,[\"explicit.stat_3217704906\",20,21],[\"explicit.stat_2891184298\",25,27]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T02:36:57.469Z",
+          "priceDivine": 1,
+          "sampleSize": 1,
+          "exchangeObservation": {
+            "currencyId": "divine",
+            "rate": 1,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T02:36:57.469Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ4YqDMAyA3yW_Zai3O3WvcgzJtXEEqpU2Dof03Rc3DpRt_5J8yZc2C0RBmSKcFvCjsB_gBJHMFPDPEaTswRX_LiC3kZTiYCGDjp1QeAK2WqZ5dGxYDutA-1UWVZUfm_xHe6_oJlo39Kz6Ms-gx1mDQvWW47pJDR26SCl7qyvrpijqY9nUr7rvf131RndO581bn39oN_kmNCh08eG2OwWG3k_h0HmjN1J_wMCyb-nxwgZSUioB7Sf9GNjQbpBmVGpby1ceaDWkdAe-zfaBkAEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"armour.focus\",\"Foci\",70,[\"explicit.stat_3291658075\",75,89],[\"explicit.stat_2891184298\",29,32]]",
@@ -19028,9 +20040,24 @@
     {
       "entryKey": "[\"crafted\",\"armour.focus\",\"Foci\",70,[\"explicit.stat_4015621042\",92,100],[\"explicit.stat_2891184298\",25,27]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T02:37:59.731Z",
+          "priceDivine": 1,
+          "sampleSize": 3,
+          "exchangeObservation": {
+            "currencyId": "divine",
+            "rate": 1,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T02:37:59.731Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQwW6DMAxA_8VnVJGIrsCvTBVyE1NZCgQloaJC-feZdgfQupvjZz87XiEmTHOEdgU_JfYjtBDJzAFvjiAXLy74e4X0nEgojhYK6NklCm_AVtK0TI4Np9PW0FWlOn9pVVZaah_oZtomDCz6Rhcw4AKtKkvxW47bKFH06CLl4qNP141SdaWb-o9Pn399-vJBd83X3bLvT3S79y40mOjuw_NwCwyDn8Op90aOJP6AgdOxZMA7G8hZaApo_9NPgQ0dGmlBobaz_OCRNkPOPxGg2BuRAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"armour.focus\",\"Foci\",70,[\"explicit.stat_4052037485\",81,90],[\"explicit.stat_124131830\",2,2]]",
@@ -19101,9 +20128,24 @@
     {
       "entryKey": "[\"crafted\",\"armour.focus\",\"Foci\",70,[\"explicit.stat_4052037485\",81,90],[\"explicit.stat_2891184298\",25,27]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T02:39:02.134Z",
+          "priceDivine": 1,
+          "sampleSize": 3,
+          "exchangeObservation": {
+            "currencyId": "divine",
+            "rate": 1,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T02:39:02.134Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQwW6DMAxA_8VnVEEGauBXpgp5iaksBYKSUFGh_PvMugNo3c3xs58dbxATpiVCt4GfE_sJOohkloBfjiAXP1zw5wbpOZNQnCwUMLBLFF6AraRpnR0bTpe9oa_LRpUf11o3UvtAt9A-YWTR66qAEVfo2lL0luM-SQwDuki5eKtTuq0qXatW_9Gp5lenrm90t3w77Pr6Q394H0KDie4-PE-nwDD6JVwGb-RG4g8YOJ1LRryzgZyFpoD2P_0c2NCpkVYUanvLD55oN-T8DfQxwAqQAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"armour.focus\",\"Foci\",70,[\"explicit.stat_4052037485\",81,90],[\"explicit.stat_2923486259\",20,23]]",
@@ -19240,44 +20282,69 @@
     {
       "entryKey": "[\"crafted\",\"armour.focus\",\"Foci\",71,[\"explicit.stat_124131830\",1,1],[\"explicit.stat_1671376347\",36,40]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T02:40:04.667Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ3WrDMAxG30XXodRzSEZfZZSg2koROHGQnZIS_O5T1l0krLvyz9F3ZGuFlDHPCS4rxClzHOECidwseAsEpfrhir9WyM-JlOLooYKeQyZ5AfZ6TcsU2HE-bYHOfNTGmk971tIHhpm2BgOr3VQw4KKruj2nrY3GewyJSvXe1bTGto2t2z8y2_za6vMb3bVcdw99faDbnXdbh5nuUZ6HOaAMcZZTH50OSP2CwvlYMuCdHZSiNAv6__STsKNDkBZU6jvPDx5pM5TyDTz7yL6NAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"armour.focus\",\"Foci\",71,[\"explicit.stat_124131830\",1,1],[\"explicit.stat_3372524247\",36,40]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T02:41:07.252Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ366CMAyH36XXxAhDPfFVTgzp2YppMhjZisGQvfsp6gVEvdqfr7-vW2dIgjImOM8QBuHQwxkS2THinyfIxYMr_p1B7gMpxd5BAS17ofgE7PSapsGzZdktgaas6tKUP2avpTf0Iy0NOlZ7WUCHk67qdpyWNhpv0SfKxUeXMafqUNVVfXqTmePLVu8_6C75snro8wPN6rzaWhS6hnjfzAFjF8a4a4PVAak_YmTZlnR4ZQs5K5WI7pt-iGxpE6QJlbrG8Y17Wgw5_wOLknkmjQEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"armour.focus\",\"Foci\",71,[\"explicit.stat_124131830\",1,1],[\"explicit.stat_4220027924\",36,40]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T02:42:10.053Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQTY6DMAxG7-I1qiCgzkyvMqqQm5jKUiDICRUVyt1rpl2A2lnl5_l7TrxATJimCKcFwpg4DHCCSHYSvHiCXPxxxb8LpPtISnFwUEDHPpE8ATu9pnn0bDkd1kBbmaaqq--61NIb-onWBj2rvSqgx1lXdTuOaxuNd-gj5eKjqzGmLM3Xj2neZPXxZWvKD7pzPm8e-vxAuzlvthYTXYPcd3NA6cMkhy5YHZD6BYXTvqTHK1vIWWkSdP_pR2FLuyDNqNS1jm880GrI-QG3Ls2kjQEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"armour.focus\",\"Foci\",71,[\"explicit.stat_3217704906\",20,21],[\"explicit.stat_1671376347\",36,40]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T02:43:12.927Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQUYuDMAyA_0ueZegUy-2vHENybRyBaqWNwyH97xe3PSi3e0vyJV_arJAEZU5wWSFMwmGECySyc8QfT5CLJ1f8vYI8JlKKo4MCevZC8QXYaZmWybNlOW0DXX2ujCmbr7LV3jv6mbYNA6v-XBYw4KJBpXrHadukhh59olx81FWtqWrT1o35o6vbt64pP-iu-bp76-sP3S7fhRaFbiE-DqfAOIQ5nvpg9UbqjxhZji0D3thCzkolovtPP0W2dBikBZW6zvGdR9oMOf8CoJsZSJABAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"armour.focus\",\"Foci\",71,[\"explicit.stat_3217704906\",20,21],[\"explicit.stat_3372524247\",36,40]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2026-12-13T02:44:15.956Z",
+          "priceDivine": 0.462,
+          "sampleSize": 1,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.014,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2026-12-13T00:50:12Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2026-12-13T02:44:15.956Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQwW6DMAxA_8VnVNHAitZfmSrkJqayFAhKTEWF8u8zbQ-gdTfbz35OvEASlCnBeYEwCocBzpDIThGvniAXT674ZwF5jKQUBwcFdOyF4guw0zLNo2fLclgH2socm6asv8uT9t7RT7Ru6Fn1piygx1mDo-odp3WTGjr0iXLxWVc15svUpm7-6KrTW1eXH3SXfNm89fWHdpNvQotCtxAfu1Ng7MMUD12weiP1R4ws-5Yeb2whZ6US0f2nHyNb2g3SjEpd6_jOA62GnH8BF_Ko0JABAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"armour.focus\",\"Foci\",71,[\"explicit.stat_3217704906\",20,21],[\"explicit.stat_4220027924\",36,40]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T02:45:19.239Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQwWrDMAxA_0XnUFw3NLS_MkpQbaUInDjYSkkJ_vcp6w4J626SnvRka4EsKFOG6wJxFI4DXCGTmxLeA0GpfrjirwXkNZJSHDxU0HEQSm_AXss0j4Edy2EdaE_22DSmvpiz9j4xTLRu6Fn11lTQ46zBUfWe87pJDR2GTKX6qKutNcY2F1v_0Z3Ov7rafNDdym3z1vcf2k2-CR0KPWJ67U6BqY9TOnTR6Y3UnzCx7Ft6fLCDUpRKQv-ffkzsaDdIMyr1recnD7QaSvkGK04cUpABAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"armour.focus\",\"Foci\",71,[\"explicit.stat_3291658075\",75,89],[\"explicit.stat_1671376347\",36,40]]",
@@ -19634,9 +20701,11 @@
     {
       "entryKey": "[\"crafted\",\"armour.focus\",\"Foci\",78,[\"hybrid\",[[\"explicit.stat_1050105434\",33,39],[\"explicit.stat_4015621042\",39,42]]],[\"explicit.stat_2891184298\",25,27]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T02:46:22.597Z",
+      "lastSearchId": "H4sIAAAAAAAAA42Q0YqDMBBF_2WepWiMu9pfWYrMJmMZiEZiLBbJv--47YPSLuxDYJIzc4bcFaaIcZ7gvIIfI_sBzjCRmQN-O4KU_XLBXyvE-0hCcbCQQccuUngAtvJMy-jYcDxtA22RV7kcXWrpvaGbadvQs-jLMoMeFyka0Vuetk1i6NBNlLK3Op0X1Ycqcq1edc1Tp9W_dapuiqLWqqlfdKp66tTnG90lXXZff0TS7u670mCkqw_3Q7IYej-HU-eNRC7-gIHjsaXHKxtISWgMaP_Sj4ENHQZpQaG2tXzjgTZDSj_YDX0x3wEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"armour.focus\",\"Foci\",78,[\"hybrid\",[[\"explicit.stat_1050105434\",33,39],[\"explicit.stat_4015621042\",39,42]]],[\"explicit.stat_2923486259\",20,23]]",
@@ -19751,16 +20820,20 @@
     {
       "entryKey": "[\"crafted\",\"armour.focus\",\"Foci\",79,[\"explicit.stat_124131830\",1,1],[\"explicit.stat_789117908\",60,69]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T02:47:26.052Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ366CMAyH36XXxDA1Cr6KMaRnK6bJYKQbBkP27qcczwVEvdqfr7-vTWeICdMY4TJDGBKHHi4QyY6CP54gF39c8XWG9BxIKfYOCmjZJ5IXYKffNA2eLafdEmjM_mgOpjqUWvpAP9LSoGO1mwI6nPRUt-O4tNF4iz5SLj66zlVtzLkuqzfXqfyXneoPtlu-reZ8zd-s3qurxUT3IM_NGlC6MMquDVb3o35B4bQt6fDOFnJWmgTdN_0gbGkTpAmVusbxg3taDDn_AmYhqC2MAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"armour.focus\",\"Foci\",79,[\"explicit.stat_3217704906\",20,21],[\"explicit.stat_789117908\",60,69]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T02:48:29.718Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ0arCMAxA_yXPQzavbM5fuciIbSaBbh1pJ5PRfzdThA31LclJTtrMECLGMcBpBj9E9j2cIJAZBS-OIGVPrvh_hngfSCn2FjJo2UWSF2CrZZoGx4bjbhlo_vZFVeWHOi-194ZupGVDx6rf5xl0OGlQqN5yWDapoUUXKGVfddWxLoqqzo8ftvJtK-svtnM6r576-kKzylehwUhXL_fNJVA6P8qu9UZPpH5B4bht6fDKBlJSGgXtL_0gbGgzSBMqtY3lG_e0GFJ6ALPm7kWPAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"armour.focus\",\"Foci\",79,[\"explicit.stat_3291658075\",75,89],[\"explicit.stat_789117908\",60,69]]",
@@ -19919,30 +20992,38 @@
     {
       "entryKey": "[\"crafted\",\"armour.focus\",\"Foci\",81,[\"explicit.stat_124131830\",1,1],[\"explicit.stat_2339757871\",24,27]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T02:49:33.457Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ366CMAyH36XXxJyBJ6ivYgypWzFNBiNbMRiyd7eoF5Djudqfr7-vW2dIgjImOM0QBuHQwwkS2THi1RPk4sUVn2eQx0BKsXdQQMteKL4BO72mafBsWXZLoDHl3lTmUP1o6R39SEuDjtVuCuhw0lXdjtPSRuMt-kS5-Ooqq-pY_9aH2vyRlfuPray_6C75snro-wPN6rzaWhS6hfjYzAFjF8a4a4PVAak_YmTZlnR4Yws5K5WI7j_9ENnSJkgTKnWN4zv3tBhyfgK1hlrOjQEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"armour.focus\",\"Foci\",81,[\"explicit.stat_124131830\",1,1],[\"explicit.stat_2923486259\",24,27]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T02:50:37.342Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQTY6DMAxG7-I1qkqgnbZXGVXITUxlKRCUmIoK5e5jpl2AprPKz_P3nHiGJChjgssMYRAOPVwgkR0j3jxBLn654u8Z5DmQUuwdFNCyF4ovwE6vaRo8W5bdEmhKU5dVear2WvpAP9LSoGO1lwV0OOmqbsdpaaPxFn2iXHx0mbOp6tPRHM5_ZKZ-28zXB901X1cPfX2gWZ1XW4tC9xCfmzlg7MIYd22wOiD1R4ws25IO72whZ6US0f2nHyJb2gRpQqWucfzgnhZDzj-Bn_uSjQEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"armour.focus\",\"Foci\",81,[\"explicit.stat_3217704906\",20,21],[\"explicit.stat_2339757871\",24,27]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T02:51:41.410Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ22rDMAxA_0XPoeTSzWt_ZZSg2UoROHGQnZIS_O9VWgYJ694kHenI1gIxYZoinBcIY-IwwBki2UnwxxPk4skVfy-Q7iMpxcFBAR37RPIC7LRM8-jZcjqsA21TV8aUx1P5qb039BOtG3pWfV0W0OOsQaV6x3HdpIYOfaRcvNXVTXMyH-bLVH91x1-deaO75Mvmra8_tJt8E1pMdA1y350CpQ-THLpg9UbqFxRO-5Yer2whZ6VJ0P2nH4Ut7QZpRqWudXzjgVZDzg8p5os4kAEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"armour.focus\",\"Foci\",81,[\"explicit.stat_3217704906\",20,21],[\"explicit.stat_2923486259\",24,27]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T02:52:45.640Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ4YqDMAyA3yW_ZbjOm-de5RiStXEEqpU2Dof03S_eOFBu9y_Jl3xps0ASlCnBZYEwCocBLpDIThFvniAXP1zx1wLyHEkpDg4K6NgLxRdgp2WaR8-W5bAOtCdzrOuyasqz9j7QT7Ru6Fn1piygx1mDo-odp3WTGjr0iXLxVmcac6o-z-aj-aurfnX1G901Xzdvff2h3eSb0KLQPcTn7hQY-zDFQxes3kj9ESPLvqXHO1vIWalEdP_px8iWdoM0o1LXOn7wQKsh528d_ypkkAEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"armour.focus\",\"Foci\",81,[\"explicit.stat_3291658075\",75,89],[\"explicit.stat_2339757871\",24,27]]",
@@ -20233,44 +21314,56 @@
     {
       "entryKey": "[\"crafted\",\"armour.focus\",\"Foci\",82,[\"explicit.stat_124131830\",1,1],[\"explicit.stat_1671376347\",41,45]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T02:53:49.989Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ7arCMAyG7yW_h9iz6Q7eykFGbDMJdOtIO5mM3ruZImzo-dWPJ--TNjPEhGmMcJohDIlDDyeIZEfBiyfIxZMr_psh3QdSir2DAlr2ieQF2Ok1TYNny2m3BBrzU5nS_JZ7Lb2hH2lp0LHaTQEdTrqq23Fc2mi8RR8pF99dx9qU9bGs6g9Z9bZVhy-6cz6vHvr6QLM6r7YWE12D3DdzQOnCKLs2WB2Q-gWF07akwytbyFlpEnT_6QdhS5sgTajUNY5v3NNiyPkBHiCUtY0BAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"armour.focus\",\"Foci\",82,[\"explicit.stat_124131830\",1,1],[\"explicit.stat_3372524247\",41,45]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T02:54:54.504Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ7arCMAyG7yW_h5xtFcVbERmxzSTQraPNZDJ67ydThA31Vz-evE_azJAEZUxwmiEMwqGHEySyY8SrJ8jFkys-zyCPgZRi76CAlr1QfAF2ek3T4Nmy7JZAU1amrMtj_aeld_QjLQ06VntZQIeTrup2nJY2Gm_RJ8rFV1ddH6p9ZSpz-JCZt83sv-gu-bJ66OsDzeq82loUuoX42MwBYxfGuGuD1QGpP2Jk2ZZ0eGMLOSuViO6XfohsaROkCZW6xvGde1oMOf8DqUklLY0BAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"armour.focus\",\"Foci\",82,[\"explicit.stat_124131830\",1,1],[\"explicit.stat_4220027924\",41,45]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T02:55:59.208Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ3WrDMAxG30XXoSSuR7e-yihBtZUicOIgOyUl-N2ntAwS1l355-g7srVAypinBOcF4pg5DnCGRG4SvAaCUj254u8F8mMkpTh4qKDjkElegL1e0zwGdpwPa6BtjG2Ozeex1tI7honWBj2rvamgx1lXdXtOaxuNdxgSleqtyxpT1-b0Zewfmf212Y83uku5bB76-kC7OW-2DjPdojx2c0Dp4ySHLjodkPoFhfO-pMcbOyhFaRb0_-lHYUe7IM2o1Lee7zzQaijlB5X1ka-NAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"armour.focus\",\"Foci\",82,[\"explicit.stat_3217704906\",20,21],[\"explicit.stat_1671376347\",41,45]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T02:57:04.008Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ0aqDMAxA_yXPMuz0WrZfGUOyNo5AtdLW4ZD--41390HZ9pbkJCdtFogJ0xThvIAfE_sBzhDJTAFvjiAXf1zwZYH0HEkoDhYK6NglCi_AVso0j44Np8M60FZHpXVZn8pGeh_oJlo39Cz6Y1lAj7MESvSW47pJDB26SLn4qFONVpVuqlq_6Wr1r6t_Puiu-bp56-sP7SbfhAYT3X147k6BofdTOHTeyI3EHzBw2rf0eGcDOQtNAe03_RjY0G6QZhRqW8sPHmg15PwLgkBFQ5ABAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"armour.focus\",\"Foci\",82,[\"explicit.stat_3217704906\",20,21],[\"explicit.stat_3372524247\",41,45]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T02:58:08.960Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQ0aqDMAxA_yXPMrTrJtuvjCFZG0egWmmrOKT_fuPdHpS7-5bkJCdtFogJ0xjhuoAfEvserhDJjAEfjiAXv1zwbYH0Gkgo9hYKaNklCm_AVso0D44Np8M60BxVVdelvpRn6Z3QjbRu6Fj0qiygw1mCSvSW47pJDC26SLn4rjvW6qS00vUfna4-On36orvn--at7z80m3wTGkz09OG1OwWGzo_h0HojNxJ_wMBp39Lhkw3kLDQFtP_ph8CGdoM0o1DbWJ64p9WQ8w81KfTbkAEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"armour.focus\",\"Foci\",82,[\"explicit.stat_3217704906\",20,21],[\"explicit.stat_4220027924\",41,45]]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "no-listings"
+      },
+      "lastAttemptedAt": "2026-12-13T02:59:14.107Z",
+      "lastSearchId": "H4sIAAAAAAAAA3WQwWrDMAxA_0XnUBzXW2h_pZSg2UoROHGwnZIS_O9T1h0S2t4kPenJ1gIpY54SnBcIY-YwwBkS2Snijyco1R8XfFkgP0YSioODCjr2meITsJMyzaNny_mwDrRHXTeNMif1Lb139BOtG3oWvVYV9DhLUIvecVo3iaFDn6hUb3VGa6V0c9LmRWfqf535eqO7luvmrc8_tJt8E1rMdAvxsTsFxj5M8dAFKzcSf8TIed_S440tlCI0R3Sf9GNkS7tBmlGoax3feaDVUMovCZVAWZABAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"crafted\",\"armour.focus\",\"Foci\",82,[\"explicit.stat_3291658075\",75,89],[\"explicit.stat_1671376347\",41,45]]",
@@ -68130,49 +69223,49 @@
       "rate": 1,
       "source": "measured",
       "league": "Conquerors of Wraeclast",
-      "asOf": "2026-12-13T00:49:48Z"
+      "asOf": "2026-12-13T00:50:12Z"
     },
     {
       "currencyId": "exalted",
       "rate": 0.014,
       "source": "measured",
       "league": "Conquerors of Wraeclast",
-      "asOf": "2026-12-13T00:49:48Z"
+      "asOf": "2026-12-13T00:50:12Z"
     },
     {
       "currencyId": "chaos",
       "rate": 0.0596,
       "source": "measured",
       "league": "Conquerors of Wraeclast",
-      "asOf": "2026-12-13T00:49:48Z"
+      "asOf": "2026-12-13T00:50:12Z"
     },
     {
       "currencyId": "greater-orb-of-transmutation",
       "rate": 0.0053,
       "source": "measured",
       "league": "Conquerors of Wraeclast",
-      "asOf": "2026-12-13T00:49:48Z"
+      "asOf": "2026-12-13T00:50:12Z"
     },
     {
       "currencyId": "greater-orb-of-augmentation",
       "rate": 0.004,
       "source": "measured",
       "league": "Conquerors of Wraeclast",
-      "asOf": "2026-12-13T00:49:48Z"
+      "asOf": "2026-12-13T00:50:12Z"
     },
     {
       "currencyId": "perfect-orb-of-transmutation",
       "rate": 0.0917,
       "source": "measured",
       "league": "Conquerors of Wraeclast",
-      "asOf": "2026-12-13T00:49:48Z"
+      "asOf": "2026-12-13T00:50:12Z"
     },
     {
       "currencyId": "perfect-orb-of-augmentation",
       "rate": 0.102,
       "source": "measured",
       "league": "Conquerors of Wraeclast",
-      "asOf": "2026-12-13T00:49:48Z"
+      "asOf": "2026-12-13T00:50:12Z"
     }
   ]
 }
