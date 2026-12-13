@@ -8,24 +8,21 @@ import { rank } from '../rank.ts';
 import { INVESTIGATION_PRICES } from './stop-early.fixture.ts';
 import { craftedRows, LEAGUE, NOW, priced, published, rateOf } from './test-support.ts';
 
-/** One committed `data/` file, unparsed (pnpm test:data). */
-async function committed(name: string): Promise<unknown> {
-  const here = (import.meta as { readonly dirname: string }).dirname;
-  return ((await import(/* @vite-ignore */ `${here}/../../../../data/${name}`)) as { default: unknown }).default;
-}
+// The investigation's inputs, frozen at weights 0.5.5.4.2 (commit dffcca4): the 1.0 data/ no longer holds its summands.
+const here = (import.meta as { readonly dirname: string }).dirname;
+const frozen = ((await import(/* @vite-ignore */ `${here}/stop-early.frozen.json`)) as { default: Record<'tracked' | 'weights' | 'recipes', unknown> }).default;
 
 function parsed<S extends Parameters<typeof parseEnvelope>[0]>(name: string, schema: S, raw: unknown, expected: string) {
   const result = parseEnvelope(schema, raw, expected);
   if (!result.ok) {
-    throw new Error(`the committed ${name} was refused: ${result.reason}`);
+    throw new Error(`the frozen ${name} was refused: ${result.reason}`);
   }
   return result.value;
 }
 
-const [trackedRaw, weightsRaw, recipesRaw] = await Promise.all(['tracked.json', 'weights.json', 'recipes.json'].map((name) => committed(name)));
-const tracked = parsed('tracked.json', TrackedFileSchema, trackedRaw, TRACKED_SCHEMA_VERSION);
-const weights = parsed('weights.json', WeightsFileSchema, weightsRaw, WEIGHTS_SCHEMA_VERSION);
-const recipes = parsed('recipes.json', RecipesFileSchema, recipesRaw, SUPPORTED_SCHEMA_VERSION);
+const tracked = parsed('tracked', TrackedFileSchema, frozen.tracked, TRACKED_SCHEMA_VERSION);
+const weights = parsed('weights', WeightsFileSchema, frozen.weights, WEIGHTS_SCHEMA_VERSION);
+const recipes = parsed('recipes', RecipesFileSchema, frozen.recipes, SUPPORTED_SCHEMA_VERSION);
 
 // The investigation's rates (dataset asOf 2026-11-30T07:00Z), frozen with its prices.
 const TRANSMUTE = 0.0182;
@@ -34,7 +31,7 @@ const byKey = new Map<string, TrackedEntry>(tracked.entries.map((entry) => [cano
 const dataset = Object.entries(INVESTIGATION_PRICES).flatMap(([key, price]) => {
   const entry = byKey.get(key);
   if (entry === undefined) {
-    throw new Error(`the frozen summand ${key} is no longer in data/tracked.json`);
+    throw new Error(`the frozen summand ${key} is not in the frozen tracked list`);
   }
   return [published(entry, priced(price, LEAGUE))];
 });

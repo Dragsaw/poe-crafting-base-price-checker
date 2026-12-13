@@ -1,697 +1,137 @@
 {
   "result": [
     {
-      "id": "5e80f7b2a183e802ec6a42268460479a779e5f144895e6a2032cc0b2326b2ea4",
+      "id": "e01ae12f3f1de7e409fd8f22b31a523d8b7198cb8532ae255104a7890ad48068",
       "listing": {
         "method": "psapi",
-        "indexed": "2026-10-09T19:49:58Z",
+        "indexed": "2026-12-12T16:03:47Z",
         "stash": {
-          "name": "Traders",
-          "x": 3,
-          "y": 9
-        },
-        "price": {
-          "type": "~b/o",
-          "amount": 30,
-          "currency": "exalted"
-        },
-        "fee": 728,
-        "account": {
-          "name": "[redacted]",
-          "online": null,
-          "lastCharacterName": "[redacted]",
-          "language": "en_US",
-          "realm": "poe2"
-        },
-        "whisper": "[redacted]"
-      },
-      "item": {
-        "realm": "poe2",
-        "verified": true,
-        "w": 2,
-        "h": 1,
-        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQmVsdHMvQmFzZXR5cGVzL0JlbHQxMCIsInciOjIsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/d95952e174/Belt10.png",
-        "league": "Forbidden Rites",
-        "id": "5e80f7b2a183e802ec6a42268460479a779e5f144895e6a2032cc0b2326b2ea4",
-        "name": "",
-        "typeLine": "Utility Belt",
-        "baseType": "Utility Belt",
-        "rarity": "Normal",
-        "ilvl": 82,
-        "identified": true,
-        "note": "~b/o 30 exalted",
-        "properties": [
-          {
-            "name": "Belt",
-            "values": [],
-            "displayMode": 0,
-            "type": 109
-          }
-        ],
-        "requirements": [
-          {
-            "name": "Level",
-            "values": [
-              [
-                "55",
-                0
-              ]
-            ],
-            "displayMode": 0,
-            "type": 62
-          }
-        ],
-        "implicitMods": [
-          {
-            "description": "Has 2 [Charm] Slots",
-            "domain": "implicit",
-            "hash": "stat.implicit.stat_1416292992",
-            "mods": [
-              {
-                "magnitudes": [
-                  {
-                    "min": "1",
-                    "max": "3"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "description": "20% of [Flask|Flask] Recovery applied Instantly",
-            "domain": "implicit",
-            "hash": "stat.implicit.stat_462041840",
-            "mods": [
-              {
-                "level": 69,
-                "magnitudes": [
-                  {
-                    "min": "20",
-                    "max": "20"
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "frameType": 0,
-        "frameTypeId": "Normal",
-        "extended": {
-          "hashes": {
-            "implicit": [
-              [
-                "implicit.stat_1416292992",
-                [
-                  1
-                ]
-              ],
-              [
-                "implicit.stat_462041840",
-                [
-                  0
-                ]
-              ]
-            ]
-          }
-        }
-      }
-    },
-    {
-      "id": "e6fb79db528b067444eb1037dc2f39f0f61256c674f139b97b50dbf465682b18",
-      "listing": {
-        "method": "psapi",
-        "indexed": "2026-10-09T06:39:15Z",
-        "stash": {
-          "name": "1",
-          "x": 6,
-          "y": 9
-        },
-        "price": {
-          "type": "~b/o",
-          "amount": 35,
-          "currency": "exalted"
-        },
-        "fee": 728,
-        "account": {
-          "name": "[redacted]",
-          "online": null
-        }
-      },
-      "item": {
-        "realm": "poe2",
-        "verified": true,
-        "w": 2,
-        "h": 1,
-        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQmVsdHMvQmFzZXR5cGVzL0JlbHQxMCIsInciOjIsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/d95952e174/Belt10.png",
-        "league": "Forbidden Rites",
-        "id": "e6fb79db528b067444eb1037dc2f39f0f61256c674f139b97b50dbf465682b18",
-        "name": "",
-        "typeLine": "Utility Belt",
-        "baseType": "Utility Belt",
-        "rarity": "Normal",
-        "ilvl": 82,
-        "identified": true,
-        "note": "~b/o 35 exalted",
-        "properties": [
-          {
-            "name": "Belt",
-            "values": [],
-            "displayMode": 0,
-            "type": 109
-          }
-        ],
-        "requirements": [
-          {
-            "name": "Level",
-            "values": [
-              [
-                "55",
-                0
-              ]
-            ],
-            "displayMode": 0,
-            "type": 62
-          }
-        ],
-        "implicitMods": [
-          {
-            "description": "Has 2 [Charm] Slots",
-            "domain": "implicit",
-            "hash": "stat.implicit.stat_1416292992",
-            "mods": [
-              {
-                "magnitudes": [
-                  {
-                    "min": "1",
-                    "max": "3"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "description": "20% of [Flask|Flask] Recovery applied Instantly",
-            "domain": "implicit",
-            "hash": "stat.implicit.stat_462041840",
-            "mods": [
-              {
-                "level": 69,
-                "magnitudes": [
-                  {
-                    "min": "20",
-                    "max": "20"
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "frameType": 0,
-        "frameTypeId": "Normal",
-        "extended": {
-          "hashes": {
-            "implicit": [
-              [
-                "implicit.stat_1416292992",
-                [
-                  1
-                ]
-              ],
-              [
-                "implicit.stat_462041840",
-                [
-                  0
-                ]
-              ]
-            ]
-          }
-        }
-      }
-    },
-    {
-      "id": "4420a9797d7a09230afe65dd5ac769bf15c70fc30778cdc943062706cd2f5225",
-      "listing": {
-        "method": "psapi",
-        "indexed": "2026-10-09T00:13:40Z",
-        "stash": {
-          "name": "2",
+          "name": "14",
           "x": 0,
-          "y": 1
-        },
-        "price": {
-          "type": "~b/o",
-          "amount": 35,
-          "currency": "exalted"
-        },
-        "fee": 728,
-        "account": {
-          "name": "[redacted]",
-          "online": null
-        }
-      },
-      "item": {
-        "realm": "poe2",
-        "verified": true,
-        "w": 2,
-        "h": 1,
-        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQmVsdHMvQmFzZXR5cGVzL0JlbHQxMCIsInciOjIsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/d95952e174/Belt10.png",
-        "league": "Forbidden Rites",
-        "id": "4420a9797d7a09230afe65dd5ac769bf15c70fc30778cdc943062706cd2f5225",
-        "name": "",
-        "typeLine": "Utility Belt",
-        "baseType": "Utility Belt",
-        "rarity": "Normal",
-        "ilvl": 82,
-        "identified": true,
-        "note": "~b/o 35 exalted",
-        "properties": [
-          {
-            "name": "Belt",
-            "values": [],
-            "displayMode": 0,
-            "type": 109
-          }
-        ],
-        "requirements": [
-          {
-            "name": "Level",
-            "values": [
-              [
-                "55",
-                0
-              ]
-            ],
-            "displayMode": 0,
-            "type": 62
-          }
-        ],
-        "implicitMods": [
-          {
-            "description": "Has 1 [Charm] Slot",
-            "domain": "implicit",
-            "hash": "stat.implicit.stat_1416292992",
-            "mods": [
-              {
-                "magnitudes": [
-                  {
-                    "min": "1",
-                    "max": "3"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "description": "20% of [Flask|Flask] Recovery applied Instantly",
-            "domain": "implicit",
-            "hash": "stat.implicit.stat_462041840",
-            "mods": [
-              {
-                "level": 69,
-                "magnitudes": [
-                  {
-                    "min": "20",
-                    "max": "20"
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "frameType": 0,
-        "frameTypeId": "Normal",
-        "extended": {
-          "hashes": {
-            "implicit": [
-              [
-                "implicit.stat_1416292992",
-                [
-                  1
-                ]
-              ],
-              [
-                "implicit.stat_462041840",
-                [
-                  0
-                ]
-              ]
-            ]
-          }
-        }
-      }
-    },
-    {
-      "id": "3d4170110c3fcc3b097311ced4d06dbb6c97c5bfb034fa71f6fe80f5f34fa0bf",
-      "listing": {
-        "method": "psapi",
-        "indexed": "2026-10-09T09:38:34Z",
-        "stash": {
-          "name": "2",
-          "x": 10,
-          "y": 1
-        },
-        "price": {
-          "type": "~b/o",
-          "amount": 40,
-          "currency": "exalted"
-        },
-        "fee": 728,
-        "account": {
-          "name": "[redacted]",
-          "online": null
-        }
-      },
-      "item": {
-        "realm": "poe2",
-        "verified": true,
-        "w": 2,
-        "h": 1,
-        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQmVsdHMvQmFzZXR5cGVzL0JlbHQxMCIsInciOjIsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/d95952e174/Belt10.png",
-        "league": "Forbidden Rites",
-        "id": "3d4170110c3fcc3b097311ced4d06dbb6c97c5bfb034fa71f6fe80f5f34fa0bf",
-        "name": "",
-        "typeLine": "Utility Belt",
-        "baseType": "Utility Belt",
-        "rarity": "Normal",
-        "ilvl": 82,
-        "identified": true,
-        "note": "~b/o 40 exalted",
-        "properties": [
-          {
-            "name": "Belt",
-            "values": [],
-            "displayMode": 0,
-            "type": 109
-          }
-        ],
-        "requirements": [
-          {
-            "name": "Level",
-            "values": [
-              [
-                "55",
-                0
-              ]
-            ],
-            "displayMode": 0,
-            "type": 62
-          }
-        ],
-        "implicitMods": [
-          {
-            "description": "Has 2 [Charm] Slots",
-            "domain": "implicit",
-            "hash": "stat.implicit.stat_1416292992",
-            "mods": [
-              {
-                "magnitudes": [
-                  {
-                    "min": "1",
-                    "max": "3"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "description": "20% of [Flask|Flask] Recovery applied Instantly",
-            "domain": "implicit",
-            "hash": "stat.implicit.stat_462041840",
-            "mods": [
-              {
-                "level": 69,
-                "magnitudes": [
-                  {
-                    "min": "20",
-                    "max": "20"
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "frameType": 0,
-        "frameTypeId": "Normal",
-        "extended": {
-          "hashes": {
-            "implicit": [
-              [
-                "implicit.stat_1416292992",
-                [
-                  1
-                ]
-              ],
-              [
-                "implicit.stat_462041840",
-                [
-                  0
-                ]
-              ]
-            ]
-          }
-        }
-      }
-    },
-    {
-      "id": "41003a9aa3b531a02d3e22926932f5149a55fa1954b00eda7bfdc3a3a44ff46b",
-      "listing": {
-        "method": "psapi",
-        "indexed": "2026-10-09T01:53:21Z",
-        "stash": {
-          "name": "$$$$",
-          "x": 0,
-          "y": 9
-        },
-        "price": {
-          "type": "~b/o",
-          "amount": 40,
-          "currency": "exalted"
-        },
-        "fee": 728,
-        "account": {
-          "name": "[redacted]",
-          "online": null
-        }
-      },
-      "item": {
-        "realm": "poe2",
-        "verified": true,
-        "w": 2,
-        "h": 1,
-        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQmVsdHMvQmFzZXR5cGVzL0JlbHQxMCIsInciOjIsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/d95952e174/Belt10.png",
-        "league": "Forbidden Rites",
-        "id": "41003a9aa3b531a02d3e22926932f5149a55fa1954b00eda7bfdc3a3a44ff46b",
-        "name": "",
-        "typeLine": "Utility Belt",
-        "baseType": "Utility Belt",
-        "rarity": "Normal",
-        "ilvl": 82,
-        "identified": true,
-        "note": "~b/o 40 exalted",
-        "properties": [
-          {
-            "name": "Belt",
-            "values": [],
-            "displayMode": 0,
-            "type": 109
-          }
-        ],
-        "requirements": [
-          {
-            "name": "Level",
-            "values": [
-              [
-                "55",
-                0
-              ]
-            ],
-            "displayMode": 0,
-            "type": 62
-          }
-        ],
-        "implicitMods": [
-          {
-            "description": "Has 3 [Charm] Slots",
-            "domain": "implicit",
-            "hash": "stat.implicit.stat_1416292992",
-            "mods": [
-              {
-                "magnitudes": [
-                  {
-                    "min": "1",
-                    "max": "3"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "description": "20% of [Flask|Flask] Recovery applied Instantly",
-            "domain": "implicit",
-            "hash": "stat.implicit.stat_462041840",
-            "mods": [
-              {
-                "level": 69,
-                "magnitudes": [
-                  {
-                    "min": "20",
-                    "max": "20"
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "frameType": 0,
-        "frameTypeId": "Normal",
-        "extended": {
-          "hashes": {
-            "implicit": [
-              [
-                "implicit.stat_1416292992",
-                [
-                  1
-                ]
-              ],
-              [
-                "implicit.stat_462041840",
-                [
-                  0
-                ]
-              ]
-            ]
-          }
-        }
-      }
-    },
-    {
-      "id": "d07384040a9374542ca71b93df4c4c8dff5cae487afcc93a0f08e7f976d61712",
-      "listing": {
-        "method": "psapi",
-        "indexed": "2026-10-09T01:53:21Z",
-        "stash": {
-          "name": "$$$$",
-          "x": 0,
-          "y": 10
-        },
-        "price": {
-          "type": "~b/o",
-          "amount": 40,
-          "currency": "exalted"
-        },
-        "fee": 728,
-        "account": {
-          "name": "[redacted]",
-          "online": null
-        }
-      },
-      "item": {
-        "realm": "poe2",
-        "verified": true,
-        "w": 2,
-        "h": 1,
-        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQmVsdHMvQmFzZXR5cGVzL0JlbHQxMCIsInciOjIsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/d95952e174/Belt10.png",
-        "league": "Forbidden Rites",
-        "id": "d07384040a9374542ca71b93df4c4c8dff5cae487afcc93a0f08e7f976d61712",
-        "name": "",
-        "typeLine": "Utility Belt",
-        "baseType": "Utility Belt",
-        "rarity": "Normal",
-        "ilvl": 82,
-        "identified": true,
-        "note": "~b/o 40 exalted",
-        "properties": [
-          {
-            "name": "Belt",
-            "values": [],
-            "displayMode": 0,
-            "type": 109
-          }
-        ],
-        "requirements": [
-          {
-            "name": "Level",
-            "values": [
-              [
-                "55",
-                0
-              ]
-            ],
-            "displayMode": 0,
-            "type": 62
-          }
-        ],
-        "implicitMods": [
-          {
-            "description": "Has 3 [Charm] Slots",
-            "domain": "implicit",
-            "hash": "stat.implicit.stat_1416292992",
-            "mods": [
-              {
-                "magnitudes": [
-                  {
-                    "min": "1",
-                    "max": "3"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "description": "20% of [Flask|Flask] Recovery applied Instantly",
-            "domain": "implicit",
-            "hash": "stat.implicit.stat_462041840",
-            "mods": [
-              {
-                "level": 69,
-                "magnitudes": [
-                  {
-                    "min": "20",
-                    "max": "20"
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "frameType": 0,
-        "frameTypeId": "Normal",
-        "extended": {
-          "hashes": {
-            "implicit": [
-              [
-                "implicit.stat_1416292992",
-                [
-                  1
-                ]
-              ],
-              [
-                "implicit.stat_462041840",
-                [
-                  0
-                ]
-              ]
-            ]
-          }
-        }
-      }
-    },
-    {
-      "id": "24bff1d2cb83ae30d4de3074b1020dda8c98f2cffddb06b98852f0a8f662100d",
-      "listing": {
-        "method": "psapi",
-        "indexed": "2026-10-09T13:51:14Z",
-        "stash": {
-          "name": "5",
-          "x": 7,
           "y": 4
         },
         "price": {
           "type": "~b/o",
-          "amount": 43,
+          "amount": 1,
           "currency": "exalted"
         },
-        "fee": 728,
+        "fee": 584,
+        "account": {
+          "name": "[redacted]",
+          "online": null,
+          "lastCharacterName": "[redacted]",
+          "language": "ja_JP",
+          "realm": "poe2"
+        },
+        "whisper": "[redacted]"
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 2,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQmVsdHMvQmFzZXR5cGVzL0JlbHQxMCIsInciOjIsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/d95952e174/Belt10.png",
+        "league": "Conquerors of Wraeclast",
+        "id": "e01ae12f3f1de7e409fd8f22b31a523d8b7198cb8532ae255104a7890ad48068",
+        "name": "",
+        "typeLine": "Utility Belt",
+        "baseType": "Utility Belt",
+        "rarity": "Normal",
+        "ilvl": 66,
+        "identified": true,
+        "note": "~b/o 1 exalted",
+        "properties": [
+          {
+            "name": "Belt",
+            "values": [],
+            "displayMode": 0,
+            "type": 109
+          }
+        ],
+        "requirements": [
+          {
+            "name": "Level",
+            "values": [
+              [
+                "55",
+                0
+              ]
+            ],
+            "displayMode": 0,
+            "type": 62
+          }
+        ],
+        "implicitMods": [
+          {
+            "description": "Has 1 [Charm] Slot",
+            "domain": "implicit",
+            "hash": "stat.implicit.stat_1416292992",
+            "mods": [
+              {
+                "magnitudes": [
+                  {
+                    "min": "1",
+                    "max": "2"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "description": "20% of [Flask|Flask] Recovery applied Instantly",
+            "domain": "implicit",
+            "hash": "stat.implicit.stat_462041840",
+            "mods": [
+              {
+                "level": 69,
+                "magnitudes": [
+                  {
+                    "min": "20",
+                    "max": "20"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "frameType": 0,
+        "frameTypeId": "Normal",
+        "extended": {
+          "hashes": {
+            "implicit": [
+              [
+                "implicit.stat_1416292992",
+                [
+                  1
+                ]
+              ],
+              [
+                "implicit.stat_462041840",
+                [
+                  0
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "664ac0e29c26472fba1d0f18c9f8885f2134a0f990461262270f158e97e698f6",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2026-12-12T20:52:28Z",
+        "stash": {
+          "name": "6",
+          "x": 0,
+          "y": 0
+        },
+        "price": {
+          "type": "~b/o",
+          "amount": 1,
+          "currency": "exalted"
+        },
+        "fee": 624,
         "account": {
           "name": "[redacted]",
           "online": null
@@ -703,15 +143,355 @@
         "w": 2,
         "h": 1,
         "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQmVsdHMvQmFzZXR5cGVzL0JlbHQxMCIsInciOjIsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/d95952e174/Belt10.png",
-        "league": "Forbidden Rites",
-        "id": "24bff1d2cb83ae30d4de3074b1020dda8c98f2cffddb06b98852f0a8f662100d",
+        "league": "Conquerors of Wraeclast",
+        "id": "664ac0e29c26472fba1d0f18c9f8885f2134a0f990461262270f158e97e698f6",
         "name": "",
         "typeLine": "Utility Belt",
         "baseType": "Utility Belt",
         "rarity": "Normal",
-        "ilvl": 82,
+        "ilvl": 70,
         "identified": true,
-        "note": "~b/o 43 exalted",
+        "note": "~b/o 1 exalted",
+        "properties": [
+          {
+            "name": "Belt",
+            "values": [],
+            "displayMode": 0,
+            "type": 109
+          }
+        ],
+        "requirements": [
+          {
+            "name": "Level",
+            "values": [
+              [
+                "55",
+                0
+              ]
+            ],
+            "displayMode": 0,
+            "type": 62
+          }
+        ],
+        "implicitMods": [
+          {
+            "description": "Has 1 [Charm] Slot",
+            "domain": "implicit",
+            "hash": "stat.implicit.stat_1416292992",
+            "mods": [
+              {
+                "magnitudes": [
+                  {
+                    "min": "1",
+                    "max": "2"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "description": "20% of [Flask|Flask] Recovery applied Instantly",
+            "domain": "implicit",
+            "hash": "stat.implicit.stat_462041840",
+            "mods": [
+              {
+                "level": 69,
+                "magnitudes": [
+                  {
+                    "min": "20",
+                    "max": "20"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "frameType": 0,
+        "frameTypeId": "Normal",
+        "extended": {
+          "hashes": {
+            "implicit": [
+              [
+                "implicit.stat_1416292992",
+                [
+                  1
+                ]
+              ],
+              [
+                "implicit.stat_462041840",
+                [
+                  0
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "d9d51b13131bb1f5ce34fda1a4a7c6a927c13f06fd99143ac7553c8d049f19e9",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2026-12-12T15:50:41Z",
+        "stash": {
+          "name": "11",
+          "x": 0,
+          "y": 0
+        },
+        "price": {
+          "type": "~b/o",
+          "amount": 1,
+          "currency": "exalted"
+        },
+        "fee": 584,
+        "account": {
+          "name": "[redacted]",
+          "online": null
+        }
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 2,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQmVsdHMvQmFzZXR5cGVzL0JlbHQxMCIsInciOjIsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/d95952e174/Belt10.png",
+        "league": "Conquerors of Wraeclast",
+        "id": "d9d51b13131bb1f5ce34fda1a4a7c6a927c13f06fd99143ac7553c8d049f19e9",
+        "name": "",
+        "typeLine": "Utility Belt",
+        "baseType": "Utility Belt",
+        "rarity": "Normal",
+        "ilvl": 66,
+        "identified": true,
+        "note": "~b/o 1 exalted",
+        "properties": [
+          {
+            "name": "Belt",
+            "values": [],
+            "displayMode": 0,
+            "type": 109
+          }
+        ],
+        "requirements": [
+          {
+            "name": "Level",
+            "values": [
+              [
+                "55",
+                0
+              ]
+            ],
+            "displayMode": 0,
+            "type": 62
+          }
+        ],
+        "implicitMods": [
+          {
+            "description": "Has 1 [Charm] Slot",
+            "domain": "implicit",
+            "hash": "stat.implicit.stat_1416292992",
+            "mods": [
+              {
+                "magnitudes": [
+                  {
+                    "min": "1",
+                    "max": "2"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "description": "20% of [Flask|Flask] Recovery applied Instantly",
+            "domain": "implicit",
+            "hash": "stat.implicit.stat_462041840",
+            "mods": [
+              {
+                "level": 69,
+                "magnitudes": [
+                  {
+                    "min": "20",
+                    "max": "20"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "frameType": 0,
+        "frameTypeId": "Normal",
+        "extended": {
+          "hashes": {
+            "implicit": [
+              [
+                "implicit.stat_1416292992",
+                [
+                  1
+                ]
+              ],
+              [
+                "implicit.stat_462041840",
+                [
+                  0
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "bc33178a9a68af6971ada3d6f6d0c428817589b913ddb8f2894c93a426ceb7a5",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2026-12-12T20:41:43Z",
+        "stash": {
+          "name": "misc",
+          "x": 6,
+          "y": 11
+        },
+        "price": {
+          "type": "~b/o",
+          "amount": 1,
+          "currency": "exalted"
+        },
+        "fee": 508,
+        "account": {
+          "name": "[redacted]",
+          "online": null,
+          "lastCharacterName": "[redacted]",
+          "language": "en_US",
+          "realm": "poe2"
+        },
+        "whisper": "[redacted]"
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 2,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQmVsdHMvQmFzZXR5cGVzL0JlbHQxMCIsInciOjIsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/d95952e174/Belt10.png",
+        "league": "Conquerors of Wraeclast",
+        "id": "bc33178a9a68af6971ada3d6f6d0c428817589b913ddb8f2894c93a426ceb7a5",
+        "name": "",
+        "typeLine": "Utility Belt",
+        "baseType": "Utility Belt",
+        "rarity": "Normal",
+        "ilvl": 54,
+        "identified": true,
+        "note": "~b/o 1 exalted",
+        "properties": [
+          {
+            "name": "Belt",
+            "values": [],
+            "displayMode": 0,
+            "type": 109
+          }
+        ],
+        "requirements": [
+          {
+            "name": "Level",
+            "values": [
+              [
+                "55",
+                0
+              ]
+            ],
+            "displayMode": 0,
+            "type": 62
+          }
+        ],
+        "implicitMods": [
+          {
+            "description": "Has 1 [Charm] Slot",
+            "domain": "implicit",
+            "hash": "stat.implicit.stat_1416292992",
+            "mods": [
+              {
+                "magnitudes": [
+                  {
+                    "min": "1",
+                    "max": "2"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "description": "20% of [Flask|Flask] Recovery applied Instantly",
+            "domain": "implicit",
+            "hash": "stat.implicit.stat_462041840",
+            "mods": [
+              {
+                "level": 69,
+                "magnitudes": [
+                  {
+                    "min": "20",
+                    "max": "20"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "frameType": 0,
+        "frameTypeId": "Normal",
+        "extended": {
+          "hashes": {
+            "implicit": [
+              [
+                "implicit.stat_1416292992",
+                [
+                  1
+                ]
+              ],
+              [
+                "implicit.stat_462041840",
+                [
+                  0
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "9bef4867748158bd116a86ed3f9bc24b251af7e00651a3e9d64f99044f138702",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2026-12-12T11:51:31Z",
+        "stash": {
+          "name": "5",
+          "x": 2,
+          "y": 3
+        },
+        "price": {
+          "type": "~b/o",
+          "amount": 1,
+          "currency": "exalted"
+        },
+        "fee": 588,
+        "account": {
+          "name": "[redacted]",
+          "online": null
+        }
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 2,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQmVsdHMvQmFzZXR5cGVzL0JlbHQxMCIsInciOjIsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/d95952e174/Belt10.png",
+        "league": "Conquerors of Wraeclast",
+        "id": "9bef4867748158bd116a86ed3f9bc24b251af7e00651a3e9d64f99044f138702",
+        "name": "",
+        "typeLine": "Utility Belt",
+        "baseType": "Utility Belt",
+        "rarity": "Normal",
+        "ilvl": 67,
+        "identified": true,
+        "note": "~b/o 1 exalted",
         "properties": [
           {
             "name": "Belt",
@@ -743,7 +523,7 @@
                 "magnitudes": [
                   {
                     "min": "1",
-                    "max": "3"
+                    "max": "2"
                   }
                 ]
               }
@@ -789,133 +569,21 @@
       }
     },
     {
-      "id": "e3535ae36a708d8287728a61243da54d75aca1887121e253cb23eff59e8897d9",
+      "id": "12736714e44a08357a064a99345177da5f5e4d651efb6092bebbf73c09a87f61",
       "listing": {
         "method": "psapi",
-        "indexed": "2026-10-09T18:36:13Z",
+        "indexed": "2026-12-13T00:05:13Z",
         "stash": {
-          "name": "5",
-          "x": 3,
-          "y": 2
+          "name": "1",
+          "x": 2,
+          "y": 11
         },
         "price": {
           "type": "~b/o",
-          "amount": 49,
+          "amount": 1,
           "currency": "exalted"
         },
-        "fee": 728,
-        "account": {
-          "name": "[redacted]",
-          "online": null
-        }
-      },
-      "item": {
-        "realm": "poe2",
-        "verified": true,
-        "w": 2,
-        "h": 1,
-        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQmVsdHMvQmFzZXR5cGVzL0JlbHQxMCIsInciOjIsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/d95952e174/Belt10.png",
-        "league": "Forbidden Rites",
-        "id": "e3535ae36a708d8287728a61243da54d75aca1887121e253cb23eff59e8897d9",
-        "name": "",
-        "typeLine": "Utility Belt",
-        "baseType": "Utility Belt",
-        "rarity": "Normal",
-        "ilvl": 82,
-        "identified": true,
-        "note": "~b/o 49 exalted",
-        "properties": [
-          {
-            "name": "Belt",
-            "values": [],
-            "displayMode": 0,
-            "type": 109
-          }
-        ],
-        "requirements": [
-          {
-            "name": "Level",
-            "values": [
-              [
-                "55",
-                0
-              ]
-            ],
-            "displayMode": 0,
-            "type": 62
-          }
-        ],
-        "implicitMods": [
-          {
-            "description": "Has 1 [Charm] Slot",
-            "domain": "implicit",
-            "hash": "stat.implicit.stat_1416292992",
-            "mods": [
-              {
-                "magnitudes": [
-                  {
-                    "min": "1",
-                    "max": "3"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "description": "20% of [Flask|Flask] Recovery applied Instantly",
-            "domain": "implicit",
-            "hash": "stat.implicit.stat_462041840",
-            "mods": [
-              {
-                "level": 69,
-                "magnitudes": [
-                  {
-                    "min": "20",
-                    "max": "20"
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "frameType": 0,
-        "frameTypeId": "Normal",
-        "extended": {
-          "hashes": {
-            "implicit": [
-              [
-                "implicit.stat_1416292992",
-                [
-                  1
-                ]
-              ],
-              [
-                "implicit.stat_462041840",
-                [
-                  0
-                ]
-              ]
-            ]
-          }
-        }
-      }
-    },
-    {
-      "id": "4a05e518732ea39f6f0930ab3c35c0d4e9648b06521557f1b2cc02ece8265892",
-      "listing": {
-        "method": "psapi",
-        "indexed": "2026-10-09T11:17:08Z",
-        "stash": {
-          "name": "10",
-          "x": 7,
-          "y": 9
-        },
-        "price": {
-          "type": "~b/o",
-          "amount": 50,
-          "currency": "exalted"
-        },
-        "fee": 728,
+        "fee": 512,
         "account": {
           "name": "[redacted]",
           "online": null,
@@ -931,15 +599,15 @@
         "w": 2,
         "h": 1,
         "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQmVsdHMvQmFzZXR5cGVzL0JlbHQxMCIsInciOjIsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/d95952e174/Belt10.png",
-        "league": "Forbidden Rites",
-        "id": "4a05e518732ea39f6f0930ab3c35c0d4e9648b06521557f1b2cc02ece8265892",
+        "league": "Conquerors of Wraeclast",
+        "id": "12736714e44a08357a064a99345177da5f5e4d651efb6092bebbf73c09a87f61",
         "name": "",
         "typeLine": "Utility Belt",
         "baseType": "Utility Belt",
         "rarity": "Normal",
-        "ilvl": 82,
+        "ilvl": 56,
         "identified": true,
-        "note": "~b/o 50 exalted",
+        "note": "~b/o 1 exalted",
         "properties": [
           {
             "name": "Belt",
@@ -971,7 +639,7 @@
                 "magnitudes": [
                   {
                     "min": "1",
-                    "max": "3"
+                    "max": "2"
                   }
                 ]
               }
@@ -1017,21 +685,21 @@
       }
     },
     {
-      "id": "b3eb6a51dfaae4f544994ff6d3771e2dd3227a6515f22b7da293ba8547d3fb9f",
+      "id": "db93ededf990d81de91cd4f048c608ec3a42e764383e6de9fae0b07b9cc4b793",
       "listing": {
         "method": "psapi",
-        "indexed": "2026-10-09T12:30:44Z",
+        "indexed": "2026-12-12T16:23:47Z",
         "stash": {
-          "name": "11",
-          "x": 10,
-          "y": 2
+          "name": "1",
+          "x": 0,
+          "y": 0
         },
         "price": {
           "type": "~b/o",
-          "amount": 50,
+          "amount": 1,
           "currency": "exalted"
         },
-        "fee": 728,
+        "fee": 584,
         "account": {
           "name": "[redacted]",
           "online": null
@@ -1043,15 +711,15 @@
         "w": 2,
         "h": 1,
         "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQmVsdHMvQmFzZXR5cGVzL0JlbHQxMCIsInciOjIsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/d95952e174/Belt10.png",
-        "league": "Forbidden Rites",
-        "id": "b3eb6a51dfaae4f544994ff6d3771e2dd3227a6515f22b7da293ba8547d3fb9f",
+        "league": "Conquerors of Wraeclast",
+        "id": "db93ededf990d81de91cd4f048c608ec3a42e764383e6de9fae0b07b9cc4b793",
         "name": "",
         "typeLine": "Utility Belt",
         "baseType": "Utility Belt",
         "rarity": "Normal",
-        "ilvl": 82,
+        "ilvl": 65,
         "identified": true,
-        "note": "~b/o 50 exalted",
+        "note": "~b/o 1 exalted",
         "properties": [
           {
             "name": "Belt",
@@ -1083,7 +751,347 @@
                 "magnitudes": [
                   {
                     "min": "1",
-                    "max": "3"
+                    "max": "2"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "description": "20% of [Flask|Flask] Recovery applied Instantly",
+            "domain": "implicit",
+            "hash": "stat.implicit.stat_462041840",
+            "mods": [
+              {
+                "level": 69,
+                "magnitudes": [
+                  {
+                    "min": "20",
+                    "max": "20"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "frameType": 0,
+        "frameTypeId": "Normal",
+        "extended": {
+          "hashes": {
+            "implicit": [
+              [
+                "implicit.stat_1416292992",
+                [
+                  1
+                ]
+              ],
+              [
+                "implicit.stat_462041840",
+                [
+                  0
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "4e7728ab8088ef247acb2bd0c24821f54aec8c86226de8b5066fc78146d407b3",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2026-12-12T22:14:17Z",
+        "stash": {
+          "name": "3",
+          "x": 10,
+          "y": 0
+        },
+        "price": {
+          "type": "~b/o",
+          "amount": 1,
+          "currency": "exalted"
+        },
+        "fee": 592,
+        "account": {
+          "name": "[redacted]",
+          "online": null,
+          "lastCharacterName": "[redacted]",
+          "language": "en_US",
+          "realm": "poe2"
+        },
+        "whisper": "[redacted]"
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 2,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQmVsdHMvQmFzZXR5cGVzL0JlbHQxMCIsInciOjIsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/d95952e174/Belt10.png",
+        "league": "Conquerors of Wraeclast",
+        "id": "4e7728ab8088ef247acb2bd0c24821f54aec8c86226de8b5066fc78146d407b3",
+        "name": "",
+        "typeLine": "Utility Belt",
+        "baseType": "Utility Belt",
+        "rarity": "Normal",
+        "ilvl": 68,
+        "identified": true,
+        "note": "~b/o 1 exalted",
+        "properties": [
+          {
+            "name": "Belt",
+            "values": [],
+            "displayMode": 0,
+            "type": 109
+          }
+        ],
+        "requirements": [
+          {
+            "name": "Level",
+            "values": [
+              [
+                "55",
+                0
+              ]
+            ],
+            "displayMode": 0,
+            "type": 62
+          }
+        ],
+        "implicitMods": [
+          {
+            "description": "Has 1 [Charm] Slot",
+            "domain": "implicit",
+            "hash": "stat.implicit.stat_1416292992",
+            "mods": [
+              {
+                "magnitudes": [
+                  {
+                    "min": "1",
+                    "max": "2"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "description": "20% of [Flask|Flask] Recovery applied Instantly",
+            "domain": "implicit",
+            "hash": "stat.implicit.stat_462041840",
+            "mods": [
+              {
+                "level": 69,
+                "magnitudes": [
+                  {
+                    "min": "20",
+                    "max": "20"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "frameType": 0,
+        "frameTypeId": "Normal",
+        "extended": {
+          "hashes": {
+            "implicit": [
+              [
+                "implicit.stat_1416292992",
+                [
+                  1
+                ]
+              ],
+              [
+                "implicit.stat_462041840",
+                [
+                  0
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "02991a00600dad73921384b27b6c1b20bf01d7cb09a2eaaae9b416d60605f342",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2026-12-12T11:57:22Z",
+        "stash": {
+          "name": "5",
+          "x": 4,
+          "y": 8
+        },
+        "price": {
+          "type": "~b/o",
+          "amount": 1,
+          "currency": "exalted"
+        },
+        "fee": 584,
+        "account": {
+          "name": "[redacted]",
+          "online": null
+        }
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 2,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQmVsdHMvQmFzZXR5cGVzL0JlbHQxMCIsInciOjIsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/d95952e174/Belt10.png",
+        "league": "Conquerors of Wraeclast",
+        "id": "02991a00600dad73921384b27b6c1b20bf01d7cb09a2eaaae9b416d60605f342",
+        "name": "",
+        "typeLine": "Utility Belt",
+        "baseType": "Utility Belt",
+        "rarity": "Normal",
+        "ilvl": 65,
+        "identified": true,
+        "note": "~b/o 1 exalted",
+        "properties": [
+          {
+            "name": "Belt",
+            "values": [],
+            "displayMode": 0,
+            "type": 109
+          }
+        ],
+        "requirements": [
+          {
+            "name": "Level",
+            "values": [
+              [
+                "55",
+                0
+              ]
+            ],
+            "displayMode": 0,
+            "type": 62
+          }
+        ],
+        "implicitMods": [
+          {
+            "description": "Has 1 [Charm] Slot",
+            "domain": "implicit",
+            "hash": "stat.implicit.stat_1416292992",
+            "mods": [
+              {
+                "magnitudes": [
+                  {
+                    "min": "1",
+                    "max": "2"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "description": "20% of [Flask|Flask] Recovery applied Instantly",
+            "domain": "implicit",
+            "hash": "stat.implicit.stat_462041840",
+            "mods": [
+              {
+                "level": 69,
+                "magnitudes": [
+                  {
+                    "min": "20",
+                    "max": "20"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "frameType": 0,
+        "frameTypeId": "Normal",
+        "extended": {
+          "hashes": {
+            "implicit": [
+              [
+                "implicit.stat_1416292992",
+                [
+                  1
+                ]
+              ],
+              [
+                "implicit.stat_462041840",
+                [
+                  0
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "490e7390d0f031ebb9b609dd2ae216a423fa1dff50e5344c65f0850c592f8ad8",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2026-12-12T10:40:36Z",
+        "stash": {
+          "name": "5",
+          "x": 3,
+          "y": 11
+        },
+        "price": {
+          "type": "~b/o",
+          "amount": 1,
+          "currency": "exalted"
+        },
+        "fee": 508,
+        "account": {
+          "name": "[redacted]",
+          "online": null
+        }
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 2,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQmVsdHMvQmFzZXR5cGVzL0JlbHQxMCIsInciOjIsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/d95952e174/Belt10.png",
+        "league": "Conquerors of Wraeclast",
+        "id": "490e7390d0f031ebb9b609dd2ae216a423fa1dff50e5344c65f0850c592f8ad8",
+        "name": "",
+        "typeLine": "Utility Belt",
+        "baseType": "Utility Belt",
+        "rarity": "Normal",
+        "ilvl": 54,
+        "identified": true,
+        "note": "~b/o 1 exalted",
+        "properties": [
+          {
+            "name": "Belt",
+            "values": [],
+            "displayMode": 0,
+            "type": 109
+          }
+        ],
+        "requirements": [
+          {
+            "name": "Level",
+            "values": [
+              [
+                "55",
+                0
+              ]
+            ],
+            "displayMode": 0,
+            "type": 62
+          }
+        ],
+        "implicitMods": [
+          {
+            "description": "Has 1 [Charm] Slot",
+            "domain": "implicit",
+            "hash": "stat.implicit.stat_1416292992",
+            "mods": [
+              {
+                "magnitudes": [
+                  {
+                    "min": "1",
+                    "max": "2"
                   }
                 ]
               }

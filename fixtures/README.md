@@ -44,6 +44,11 @@ is named for a digest of its own request (method, URL and body), so
 `pnpm sync:dry` serves back only the answer to exactly that request. A search
 that found nothing has no fetch file.
 
+The current captures are of the league Conquerors of Wraeclast. The unit tests
+that read them pin that name in `packages/sync/src/test-support/recorded-league.ts`.
+`pnpm sync:dry` and its data test use the league of `data/config.json`, so a
+league switch there needs a new recording and a matching change to that constant.
+
 The workload includes one summed-`statId` entry, an Amulets rarity T1 prefix and T1
 suffix. Its search carries the one summed filter, and its fetch leg is the capture that
 GM-33 (`docs/domain/game-mechanics.md`) rests on.

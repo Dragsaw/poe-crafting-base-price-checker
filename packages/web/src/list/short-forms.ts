@@ -131,6 +131,13 @@ export const SHORT_FORMS: Readonly<Record<string, string>> = {
   'explicit.stat_3091578504': 'Minion Atk/Cast Spd',
   'explicit.stat_491450213': 'Minion Crit Chance',
   'explicit.stat_1854213750': 'Minion Crit Dmg',
+  'explicit.stat_2375316951': 'Crit Chance',
+  'explicit.stat_586295982': 'More Spell Dmg',
+  'explicit.stat_2886964002': 'More Spell Dmg',
+  'explicit.stat_3217704906': 'More Spell Dmg',
+  'explicit.stat_239953100': 'Trap Skills',
+  'explicit.stat_3417757416': 'Trap Cooldown',
+  'explicit.stat_1010044143': 'Trap Limit',
 };
 
 /** The short form for `statId`, or `undefined` for a product gap (no entry in the table). */

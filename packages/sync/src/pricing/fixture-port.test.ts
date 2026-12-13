@@ -11,6 +11,7 @@ import { rejectionOf } from '../test-support/rejection-of.ts';
 import { TRADE_LEAGUES_URL } from '../trade/endpoints.ts';
 import { LEAGUES_FIXTURE_NAME, pricingFixtureName, servedFixtureName } from './fixture-names.ts';
 import { createFixtureHttpPort, readPricingFixtures } from './fixture-port.ts';
+import { RECORDED_LEAGUE } from '../test-support/recorded-league.ts';
 
 vi.mock('node:fs/promises', async (importOriginal) => {
   const actual = await importOriginal<typeof import('node:fs/promises')>();
@@ -81,7 +82,7 @@ describe('the offline fixture port', () => {
 
     expect(response.status).toBe(200);
     const leagues = LeaguesPayloadSchema.parse(JSON.parse(response.body));
-    expect(leagues.result.map((league) => league.id)).toContain('Forbidden Rites');
+    expect(leagues.result.map((league) => league.id)).toContain(RECORDED_LEAGUE);
     expect(http.requests).toHaveLength(1);
   });
 

@@ -64,24 +64,20 @@ describe('the committed data/', () => {
     expect(t1?.untrackable).toBeNull();
   });
 
-  it('reports the Time-Lost Diamond IncisionChance as untrackable, and offers JewelRadiusLargerRadius as a one-line family', () => {
+  it('offers the Time-Lost Diamond JewelRadiusLargerRadius as a one-line family', () => {
     const found = lookupMods(loadWeights(read), { className: 'Time-Lost_Diamond' });
-    const incision = found.mods.find((row) => row.modGroup === 'IncisionChance');
-
-    expect(incision).toMatchObject({ slot: 'prefix', statIds: [], trackable: false });
-    expect(incision?.untrackable.map((item) => item.reason)).toEqual(['not-in-game']);
     const radius = found.mods.find(
       (row) => row.modGroup === 'JewelRadiusLargerRadius' && row.statIds.includes('explicit.stat_3891355829|1'),
     );
     expect(radius).toMatchObject({ statIds: ['explicit.stat_3891355829|1'], trackable: true, untrackable: [] });
   });
 
-  it('splits the Amulets gem-level suffix modGroup into its four mod families', () => {
+  it('splits the Amulets gem-level suffix modGroup into its five mod families', () => {
     const found = lookupMods(loadWeights(read), { className: 'Amulets', slot: 'suffix' });
     const families = found.mods.filter((row) => row.modGroup === 'IncreaseSocketedGemLevel');
 
-    expect(families.map((row) => row.statIds.length)).toEqual([1, 1, 1, 1]);
-    expect(families.map((row) => row.text)).toEqual(Array.from({ length: 4 }, () => 'IncreaseSocketedGemLevel'));
+    expect(families.map((row) => row.statIds.length)).toEqual([1, 1, 1, 1, 1]);
+    expect(families.map((row) => row.text)).toEqual(Array.from({ length: 5 }, () => 'IncreaseSocketedGemLevel'));
   });
 });
 

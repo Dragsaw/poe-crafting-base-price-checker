@@ -75,6 +75,9 @@ search or the Pick-up Filter.**
 | GM-18 | A stat line carries at most two `#`. | owner | 2026-09-19 |
 | GM-19 | A line with two `#` rolls two numbers. Measured as the average of the two, the value ranges of adjacent tiers overlap. Example: Bows, *Adds # to # Lightning Damage*, T7 43.0–56.5 and T8 56.0–80.0. | measured (poe2db, by the weights producer) | 2026-09-13 |
 | GM-20 | Every modifier tier has a maximum roll. | owner | 2026-11-30 |
+| GM-55 | In patch 1.0, "+# to Level of all Spell Skills", its per-element variants (Chaos, Cold, Fire, Lightning, Physical) and "+# to Level of all Minion Skills" are prefixes on Wands, Staves, Foci and Sceptres. In patch 0.5 they were suffixes. | measured (poe2db via the weights producer, `data/weights.json` `gamePatch` 1.0.0, and its `release/mod-diff-0.5.5.4.2-to-1.0.0.md`) | 2026-12-13 |
+| GM-56 | In patch 1.0, Wands, Staves and Foci roll "#% more Spell Damage", alone and in the hybrid with "+# to maximum Mana", in place of "#% increased Spell Damage". The per-element "#% increased <element> Damage" prefixes of these classes are gone. | measured (poe2db via the weights producer, `data/weights.json` `gamePatch` 1.0.0, and its `release/mod-diff-0.5.5.4.2-to-1.0.0.md`) | 2026-12-13 |
+| GM-57 | In patch 1.0, weapons roll "#% increased Critical Hit Chance" in place of "+#% to Critical Hit Chance", in the same mod group. Gloves no longer roll "#% increased Critical Damage Bonus" and roll "#% increased Critical Hit Chance" instead. | measured (poe2db via the weights producer, `data/weights.json` `gamePatch` 1.0.0, and its `release/mod-diff-0.5.5.4.2-to-1.0.0.md`) | 2026-12-13 |
 
 ## Base types and item classes
 
@@ -85,6 +88,8 @@ search or the Pick-up Filter.**
 | GM-23 | The game shows a magic gear drop's unidentified tier. Tiers 4 and 5 are the two best. Jewels always drop at least magic, with at least one modifier, so they show no unidentified tier the way plain gear does. | owner (loot-filter forge) for the tiers; owner for the jewel clause | 2026-10-31; jewel clause 2026-11-30 |
 | GM-24 | Magic items show in blue and normal items in grey, in the game and on the trade site. | owner | by 2026-10-09 |
 | GM-25 | `ilvl` is the game's own short form of "item level". | owner | 2026-11-30 |
+| GM-58 | In patch 1.0, poe2db lists no Shields_str, Shields_str_dex or Shields_str_int class. Crest_Shields replaces them and has no modifier table. The trade site still offers the category `armour.shield` and the earlier shield base types, such as Golden Targe. | measured (poe2db via the weights producer; `data/catalogue/*.json` from trade2) | 2026-12-13 |
+| GM-59 | Traps are an item class in patch 1.0, with the trade category `weapon.trap`. Their pool has three prefixes (flat cold, fire and lightning damage) and five suffixes (Dexterity, Intelligence, +# to Level of all Trap Skills, trap cooldown recovery, trap limit). | measured (poe2db via the weights producer; `data/catalogue/filters.json` from trade2) | 2026-12-13 |
 
 ## Item filter
 
@@ -103,7 +108,7 @@ search or the Pick-up Filter.**
 | Id | Fact | Source | Confirmed |
 | --- | --- | --- | --- |
 | GM-41 | Ctrl+Alt+C on an item copies its advanced text. The text gives `Item Class`, `Rarity` and `Item Level`. For each explicit modifier it gives a header, `{ Prefix Modifier "<name>" (Tier: <n>) — <tags> }` or the same with `Suffix`, then the modifier's stat lines. Each value shows its roll range in brackets, for example `+20(17-20) to Intelligence`. A modifier with two stat lines lists both under one header. | owner (two copies of magic Wands) | 2026-12-04 |
-| GM-42 | The tier number in the advanced copy is the same as poe2db's tier label: T1 is the best tier. One slot of one item class can hold two mod groups with the same tier number. Example: on Wands, prefix T4 is both the spell damage and mana hybrid (30–34%) and flat spell damage (65–74%). The tier number together with the roll ranges identifies one tier. | measured (the owner's copies against `data/weights.json`, which comes from poe2db) | 2026-12-05 |
+| GM-42 | The tier number in the advanced copy is the same as poe2db's tier label: T1 is the best tier. One slot of one item class can hold two mod groups with the same tier number. Example (patch 0.5): on Wands, prefix T4 is both the spell damage and mana hybrid (30–34%) and flat spell damage (65–74%). The tier number together with the roll ranges identifies one tier. | measured (the owner's copies against `data/weights.json`, which comes from poe2db) | 2026-12-05 |
 | GM-44 | The game binds no action to Ctrl+A. | owner | 2026-12-06 |
 | GM-46 | The advanced copy of an armour item shows one property line for each defence type of its base: `Armour`, `Evasion Rating` or `Energy Shield`. Example: a body armour with an evasion and energy shield base shows `Evasion Rating: 237` and `Energy Shield: 73`. | owner captures of a magic body armour and a magic jewel (`docs/initiative-augment-advisor/arch-spine-2026-12-06/captures/`) | 2026-12-06 |
 | GM-48 | Ctrl+Alt+C with no item under the cursor copies nothing, and the clipboard keeps what it held before. | owner | 2026-12-06 |
@@ -126,6 +131,8 @@ search or the Pick-up Filter.**
 | GM-36 | The PoE2 trade site publishes no currency exchange. Exchange rates between the main currencies move slowly. | owner | 2026-09-19 |
 | GM-37 | The trade stat catalogue is a flat list of stat ids and texts. It carries no tiers, no weights, no item-level requirement and no link to a base type or class. A modifier pool cannot be derived from the trade site. | measured | 2026-09-12 |
 | GM-40 | A trade search identifier expires after about six months without use. Opening a linked search uses it. An expired search shows the trade site's *"search is no longer valid"* page. | GGG staff, forum thread 3524729, for PoE1; owner for PoE2 | 2026-11-30 |
+| GM-60 | The trade stat catalogue can give one modifier text a separate stat id per item class. In patch 1.0, "#% increased Critical Hit Chance" is `explicit.stat_2375316951` on weapons and `explicit.stat_587431675` on armour and jewellery. "#% more Spell Damage" is `explicit.stat_586295982` on Wands, `explicit.stat_2886964002` on Staves and `explicit.stat_3217704906` on Foci. | measured (live trade2 search counts in Conquerors of Wraeclast on non-unique items, by the weights producer, its `release/README.md` decision 6) | 2026-12-13 |
+| GM-61 | A trade stat can carry fewer numbers than the modifier rolls. `explicit.stat_2910761524` ("#% chance for Spell Skills to fire # additional Projectiles") has one `#`; the modifier rolls two numbers, and the first is the one trade filters. `explicit.stat_1434716233` ("Warcries Empower # additional Attacks") rolls 1 and shows no number on trade. | measured (by the weights producer, its `release/README.md` decision 7) | 2026-12-13 |
 
 ## Leagues and patches
 
@@ -133,3 +140,4 @@ search or the Pick-up Filter.**
 | --- | --- | --- | --- |
 | GM-38 | Three or four leagues start each year. A new league starts with an empty economy: prices of the last league do not carry over. | owner (brief) | 2026-09-12 |
 | GM-39 | A game patch can change the modifier data: modifiers, tiers and weights can be added, removed or changed. | owner (brief) | 2026-09-12 |
+| GM-62 | Patch 1.0 started the trade leagues `Conquerors of Wraeclast` (softcore) and `HC Conquerors of Wraeclast`, beside `Standard` and `Hardcore`. | measured (trade2 `/data/leagues`) | 2026-12-13 |
