@@ -21,8 +21,13 @@ export const Poe2ScoutPageSchema = z.looseObject({
 
 export type Poe2ScoutItem = z.infer<typeof Poe2ScoutItemSchema>;
 
-export function leagueSlug(league: string): string {
-  return league.toLowerCase().replaceAll(/[^a-z0-9]/g, '');
+export const Poe2ScoutLeaguesSchema = z.array(z.looseObject({ Value: z.string(), ShortName: z.string().min(1) }));
+
+export const LEAGUES_URL = `${POE2SCOUT_BASE}/Leagues`;
+
+/** poe2scout's id for a league is its `ShortName`, which is not derivable from the name (`conquerors`). */
+export function leagueSlug(leagues: z.infer<typeof Poe2ScoutLeaguesSchema>, league: string): string | undefined {
+  return leagues.find((entry) => entry.Value === league)?.ShortName;
 }
 
 export function currenciesUrl(slug: string, page: number): string {

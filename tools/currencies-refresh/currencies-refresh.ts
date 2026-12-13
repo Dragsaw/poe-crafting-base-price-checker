@@ -9,9 +9,11 @@ import type { z } from 'zod';
 import { isInvokedDirectly } from '../entry-guard/is-invoked-directly.ts';
 import {
   currenciesUrl,
+  LEAGUES_URL,
   leagueSlug,
   planRates,
   type Poe2ScoutItem,
+  Poe2ScoutLeaguesSchema,
   Poe2ScoutPageSchema,
   secondPrecisionIso,
   serialiseCurrencies,
@@ -57,8 +59,7 @@ function readEnvelope<S extends z.ZodType>(schema: S, path: string): Result<z.in
 
 type Page = z.infer<typeof Poe2ScoutPageSchema>;
 
-async function fetchPage(slug: string, page: number): Promise<Result<Page>> {
-  const url = currenciesUrl(slug, page);
+async function getJson<S extends z.ZodType>(url: string, schema: S, onStatus: (status: number) => string): Promise<Result<z.infer<S>>> {
   let response: Response;
   try {
     response = await fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
@@ -68,7 +69,7 @@ async function fetchPage(slug: string, page: number): Promise<Result<Page>> {
   if (!response.ok) {
     return {
       ok: false,
-      error: `GET ${url} returned HTTP ${String(response.status)}; the league slug "${slug}" must match a poe2scout league id`,
+      error: onStatus(response.status),
     };
   }
   let body: unknown;
@@ -77,10 +78,31 @@ async function fetchPage(slug: string, page: number): Promise<Result<Page>> {
   } catch (error) {
     return { ok: false, error: `GET ${url} returned a body that is not JSON: ${String(error)}` };
   }
-  const parsed = Poe2ScoutPageSchema.safeParse(body);
+  const parsed = schema.safeParse(body);
   return parsed.success
     ? { ok: true, value: parsed.data }
     : { ok: false, error: `GET ${url} failed the response schema: ${describeIssues(parsed.error.issues)}` };
+}
+
+async function fetchPage(slug: string, page: number): Promise<Result<Page>> {
+  const url = currenciesUrl(slug, page);
+  return getJson(url, Poe2ScoutPageSchema, (status) => `GET ${url} returned HTTP ${String(status)}; the league slug "${slug}" must match a poe2scout league id`);
+}
+
+async function fetchSlug(league: string): Promise<Result<string>> {
+  const leagues = await getJson(LEAGUES_URL, Poe2ScoutLeaguesSchema, (status) => `GET ${LEAGUES_URL} returned HTTP ${String(status)}`);
+  if (!leagues.ok) {
+    return leagues;
+  }
+  const slug = leagueSlug(leagues.value, league);
+  return slug === undefined
+    ? { ok: false, error: `poe2scout lists no league named "${league}" (it lists: ${leagues.value.map((entry) => entry.Value).join(', ')})` }
+    : { ok: true, value: slug };
+}
+
+async function fetchLeagueItems(league: string): Promise<Result<Poe2ScoutItem[]>> {
+  const slug = await fetchSlug(league);
+  return slug.ok ? fetchItems(slug.value) : slug;
 }
 
 // Pages are fetched one after another, each only once the previous one says more remain.
@@ -114,7 +136,7 @@ export async function refreshCurrencies(options: RefreshOptions): Promise<number
   }
 
   const { league } = config.value;
-  const items = await fetchItems(leagueSlug(league));
+  const items = await fetchLeagueItems(league);
   if (!items.ok) {
     return fail(items.error);
   }
