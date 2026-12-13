@@ -1,17 +1,18 @@
 {
-  "runStartedAt": "2026-12-11T07:00:15.544Z",
+  "runStartedAt": "2026-12-13T00:48:51.011Z",
+  "runFinishedAt": "2026-12-13T00:49:44.903Z",
   "figures": {
     "requestsBySource": {
-      "tracked-list": 0,
+      "tracked-list": 2,
       "league-validation": 1,
-      "session-probe": 0
+      "session-probe": 1
     },
-    "notReachedCount": 490,
+    "notReachedCount": 1068,
     "coverage": 1,
-    "rankableClassCount": 40,
+    "rankableClassCount": 44,
     "trackedListEditedAt": {
       "source": "git-author-date",
-      "at": "2026-11-15T13:14:31.000Z"
+      "at": "2026-12-13T00:21:48.000Z"
     }
   },
   "records": [
@@ -27,7 +28,7 @@
       "currencyId": "greater-orb-of-transmutation",
       "league": "Forbidden Rites",
       "action": "floored",
-      "fileRate": 0.0000226
+      "fileRate": 0.0000342
     },
     {
       "kind": "run-failure",
