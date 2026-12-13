@@ -16,6 +16,8 @@ A one-off migration did four things. It mapped each orphaned reference to its 1.
 - new or changed entries: 1490, each one in the table;
 - unlogged changes: 0; logged rows with no change behind them: 0.
 
+Rows 1491 to 1522 (A6) are hand edits by the tracked-json skill, outside that comparison.
+
 After the migration, `pnpm tracked:orphans` reports `orphans: []`, and `pnpm tracked:check` exits 0 with every check passed and `unreachable` empty.
 
 ## Decisions (made unattended)
@@ -28,7 +30,7 @@ After the migration, `pnpm tracked:orphans` reports `orphans: []`, and `pnpm tra
 6. **Gloves (R2, A2).** "#% increased Critical Damage Bonus" left the gloves pool. It is a different modifier from the "#% increased Critical Hit Chance" that came in, so the old entries were tombstoned, and new entries pair the critical hit chance suffix with the tracked gloves prefixes.
 7. **Jewels (M3, R2).** On Emerald, "Critical Damage Bonus for Attack Damage" maps to the 1.0 modifier of the same group, "#% increased Critical Damage Bonus". The weapon-specific attack speeds, "Critical Hit Chance for Attacks" and "Critical Damage Bonus with Spears" have no successor. On Sapphire, critical hit chance, spell critical hit chance and minion critical hit chance have no successor.
 8. **Shields: kept, unchanged.** The three raw shield entries (Tawhoan Tower Shield, Golden Targe, Blacksteel Crest Shield) stay active. A raw search sends only the base type, the item level and the rarity. The trade site still has the category `armour.shield` and these base types (GM-58). The class names `Shields_*` are no longer in the weights file. Raw entries do not need the pool, and the raw `Tablet` entries already work this way. No crafted shield entry existed. When the producer has a Crest_Shields table, add crafted entries for it.
-9. **New classes (A3, A4).** Daggers, One_Hand_Swords and Two_Hand_Swords track the families that the martial weapons already track. Traps track their three flat damage prefixes × three of their five suffixes (GM-59). The attributes were left out. All four classes have placeholder weights (all 1), so their odds have provenance `uniform-prior`. Only crafted entries were added: the trade catalogue gives no base level, so this run could not choose the endgame raw bases. Adding raw bases for the four classes is left to the owner.
+9. **New classes (A3, A4).** Daggers, One_Hand_Swords and Two_Hand_Swords track the families that the martial weapons already track. Traps track their three flat damage prefixes × three of their five suffixes (GM-59). The attributes were left out. All four classes have placeholder weights (all 1), so their odds have provenance `uniform-prior`. The trade catalogue gives no base level, so the raw bases come from the poe2db class pages (GM-63): every base whose required level is 70 or more, with item level 82 like the other raw entries (A6). Temporal Blade and Primordial Blade are on poe2db but are not trade base types (GM-63), so they have no entry.
 10. **Not tracked.** `stat_2910761524` (spell projectiles: two rolls, one `#` on trade) and `stat_1434716233` (warcries: no number on trade) are in no entry (GM-61). The banded interval of these lines would not match what trade filters.
 
 ## Reason codes
@@ -46,6 +48,7 @@ After the migration, `pnpm tracked:orphans` reports `orphans: []`, and `pnpm tra
 | A3 | New tracked class (Daggers, One_Hand_Swords, Two_Hand_Swords). Same families as the tracked martial weapons (Spears, Quarterstaves, Bows): flat physical, cold, fire and lightning damage, increased physical damage, the physical damage and accuracy hybrid, and elemental damage with attacks × local attack speed, increased critical hit chance, critical damage bonus and +melee skills. Placeholder weights (all 1). |
 | A4 | New class Traps (weapon.trap). poe2db lists 3 prefixes (flat cold, fire, lightning damage) and 5 suffixes. Tracked the 3 prefixes × +trap skills, trap cooldown recovery and trap limit; not the attributes. Placeholder weights (all 1). |
 | A5 | T2 sibling that pnpm tracked:regenerate adds where tier 1 first rolls above Crafting Item Level 79 (FR-22, FR-38). |
+| A6 | Raw base of a new class (Daggers, One_Hand_Swords, Two_Hand_Swords, Traps): a base that the poe2db class page lists with required level 70 or more and that is a trade base type (GM-63). Item level 82, as for the other raw entries. |
 
 ## Summary by class
 
@@ -55,7 +58,7 @@ After the migration, `pnpm tracked:orphans` reports `orphans: []`, and `pnpm tra
 | Belts | 0 | 6 | 0 | 0 |
 | Bows | 13 | 0 | 0 | 0 |
 | Crossbows | 11 | 39 | 0 | 0 |
-| Daggers | 0 | 0 | 0 | 65 |
+| Daggers | 0 | 0 | 0 | 73 |
 | Emerald | 14 | 127 | 84 | 0 |
 | Foci | 14 | 4 | 35 | 14 |
 | Gloves_dex | 0 | 14 | 9 | 9 |
@@ -64,7 +67,7 @@ After the migration, `pnpm tracked:orphans` reports `orphans: []`, and `pnpm tra
 | Gloves_str | 0 | 14 | 9 | 9 |
 | Gloves_str_dex | 0 | 15 | 9 | 9 |
 | Gloves_str_int | 0 | 15 | 9 | 9 |
-| One_Hand_Swords | 0 | 0 | 0 | 65 |
+| One_Hand_Swords | 0 | 0 | 0 | 72 |
 | Quarterstaves | 11 | 25 | 0 | 0 |
 | Quivers | 0 | 35 | 0 | 0 |
 | Rings | 0 | 36 | 0 | 0 |
@@ -73,10 +76,10 @@ After the migration, `pnpm tracked:orphans` reports `orphans: []`, and `pnpm tra
 | Spears | 11 | 0 | 0 | 0 |
 | Staves | 15 | 12 | 115 | 30 |
 | Talismans | 7 | 12 | 0 | 0 |
-| Traps | 0 | 0 | 0 | 30 |
-| Two_Hand_Swords | 0 | 0 | 0 | 65 |
+| Traps | 0 | 0 | 0 | 38 |
+| Two_Hand_Swords | 0 | 0 | 0 | 74 |
 | Wands | 20 | 12 | 190 | 30 |
-| **Total** | 116 | 509 | 508 | 357 |
+| **Total** | 116 | 509 | 508 | 389 |
 
 ## Changes
 
@@ -1572,3 +1575,35 @@ After the migration, `pnpm tracked:orphans` reports `orphans: []`, and `pnpm tra
 | 1488 | Wands | added | P: # to Level of all Lightning Spell Skills 4–4 (T1) · S: #% increased Cast Speed 25–27 (T2) · ilvl 75 | — | added | A5 |
 | 1489 | Wands | added | P: # to Level of all Physical Spell Skills 4–4 (T1) · S: #% increased Cast Speed 25–27 (T2) · ilvl 75 | — | added | A5 |
 | 1490 | Wands | added | P: # to Level of all Spell Skills 3–3 (T1) · S: #% increased Cast Speed 25–27 (T2) · ilvl 70 | — | added | A5 |
+| 1491 | Daggers | added | Raw: Honed Dagger (poe2db level 72) · ilvl 82 | — | added | A6 |
+| 1492 | Daggers | added | Raw: Crescent Dagger (poe2db level 79) · ilvl 82 | — | added | A6 |
+| 1493 | Daggers | added | Raw: Ornate Knife (poe2db level 77) · ilvl 82 | — | added | A6 |
+| 1494 | Daggers | added | Raw: Midnight Dirk (poe2db level 74) · ilvl 82 | — | added | A6 |
+| 1495 | Daggers | added | Raw: Ritual Dagger (poe2db level 78) · ilvl 82 | — | added | A6 |
+| 1496 | Daggers | added | Raw: Plate Piercer (poe2db level 75) · ilvl 82 | — | added | A6 |
+| 1497 | Daggers | added | Raw: Spectral Kris (poe2db level 76) · ilvl 82 | — | added | A6 |
+| 1498 | Daggers | added | Raw: Storm Dagger (poe2db level 77) · ilvl 82 | — | added | A6 |
+| 1499 | One_Hand_Swords | added | Raw: Sabre (poe2db level 71) · ilvl 82 | — | added | A6 |
+| 1500 | One_Hand_Swords | added | Raw: Molten Shortsword (poe2db level 79) · ilvl 82 | — | added | A6 |
+| 1501 | One_Hand_Swords | added | Raw: Messer (poe2db level 77) · ilvl 82 | — | added | A6 |
+| 1502 | One_Hand_Swords | added | Raw: Machete (poe2db level 75) · ilvl 82 | — | added | A6 |
+| 1503 | One_Hand_Swords | added | Raw: Kalguuran Shortsword (poe2db level 73) · ilvl 82 | — | added | A6 |
+| 1504 | One_Hand_Swords | added | Raw: Imperial Sword (poe2db level 78) · ilvl 82 | — | added | A6 |
+| 1505 | One_Hand_Swords | added | Raw: Vampiric Sword (poe2db level 76) · ilvl 82 | — | added | A6 |
+| 1506 | Two_Hand_Swords | added | Raw: Greatsword (poe2db level 73) · ilvl 82 | — | added | A6 |
+| 1507 | Two_Hand_Swords | added | Raw: Khanda (poe2db level 77) · ilvl 82 | — | added | A6 |
+| 1508 | Two_Hand_Swords | added | Raw: Flamberge (poe2db level 71) · ilvl 82 | — | added | A6 |
+| 1509 | Two_Hand_Swords | added | Raw: Lithe Blade (poe2db level 72) · ilvl 82 | — | added | A6 |
+| 1510 | Two_Hand_Swords | added | Raw: Balanced Longsword (poe2db level 79) · ilvl 82 | — | added | A6 |
+| 1511 | Two_Hand_Swords | added | Raw: Ancestral Sword (poe2db level 76) · ilvl 82 | — | added | A6 |
+| 1512 | Two_Hand_Swords | added | Raw: Ornate Longsword (poe2db level 74) · ilvl 82 | — | added | A6 |
+| 1513 | Two_Hand_Swords | added | Raw: Holy Longsword (poe2db level 75) · ilvl 82 | — | added | A6 |
+| 1514 | Two_Hand_Swords | added | Raw: Tyrant Blade (poe2db level 78) · ilvl 82 | — | added | A6 |
+| 1515 | Traps | added | Raw: Amphora Trap (poe2db level 72) · ilvl 82 | — | added | A6 |
+| 1516 | Traps | added | Raw: Arsonist's Trap (poe2db level 75) · ilvl 82 | — | added | A6 |
+| 1517 | Traps | added | Raw: Lethal Trap (poe2db level 74) · ilvl 82 | — | added | A6 |
+| 1518 | Traps | added | Raw: Voltaic Trap (poe2db level 78) · ilvl 82 | — | added | A6 |
+| 1519 | Traps | added | Raw: Hook Trap (poe2db level 76) · ilvl 82 | — | added | A6 |
+| 1520 | Traps | added | Raw: Heavy Trap (poe2db level 77) · ilvl 82 | — | added | A6 |
+| 1521 | Traps | added | Raw: Mechanised Trap (poe2db level 79) · ilvl 82 | — | added | A6 |
+| 1522 | Traps | added | Raw: Masterwork Trap (poe2db level 78) · ilvl 82 | — | added | A6 |

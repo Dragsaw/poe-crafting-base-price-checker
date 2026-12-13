@@ -7837,6 +7837,262 @@
     },
     {
       "kind": "raw",
+      "baseTypeId": "Honed Dagger",
+      "categoryId": "weapon.dagger",
+      "className": "Daggers",
+      "itemLevelMin": 82,
+      "status": "active"
+    },
+    {
+      "kind": "raw",
+      "baseTypeId": "Crescent Dagger",
+      "categoryId": "weapon.dagger",
+      "className": "Daggers",
+      "itemLevelMin": 82,
+      "status": "active"
+    },
+    {
+      "kind": "raw",
+      "baseTypeId": "Ornate Knife",
+      "categoryId": "weapon.dagger",
+      "className": "Daggers",
+      "itemLevelMin": 82,
+      "status": "active"
+    },
+    {
+      "kind": "raw",
+      "baseTypeId": "Midnight Dirk",
+      "categoryId": "weapon.dagger",
+      "className": "Daggers",
+      "itemLevelMin": 82,
+      "status": "active"
+    },
+    {
+      "kind": "raw",
+      "baseTypeId": "Ritual Dagger",
+      "categoryId": "weapon.dagger",
+      "className": "Daggers",
+      "itemLevelMin": 82,
+      "status": "active"
+    },
+    {
+      "kind": "raw",
+      "baseTypeId": "Plate Piercer",
+      "categoryId": "weapon.dagger",
+      "className": "Daggers",
+      "itemLevelMin": 82,
+      "status": "active"
+    },
+    {
+      "kind": "raw",
+      "baseTypeId": "Spectral Kris",
+      "categoryId": "weapon.dagger",
+      "className": "Daggers",
+      "itemLevelMin": 82,
+      "status": "active"
+    },
+    {
+      "kind": "raw",
+      "baseTypeId": "Storm Dagger",
+      "categoryId": "weapon.dagger",
+      "className": "Daggers",
+      "itemLevelMin": 82,
+      "status": "active"
+    },
+    {
+      "kind": "raw",
+      "baseTypeId": "Sabre",
+      "categoryId": "weapon.onesword",
+      "className": "One_Hand_Swords",
+      "itemLevelMin": 82,
+      "status": "active"
+    },
+    {
+      "kind": "raw",
+      "baseTypeId": "Molten Shortsword",
+      "categoryId": "weapon.onesword",
+      "className": "One_Hand_Swords",
+      "itemLevelMin": 82,
+      "status": "active"
+    },
+    {
+      "kind": "raw",
+      "baseTypeId": "Messer",
+      "categoryId": "weapon.onesword",
+      "className": "One_Hand_Swords",
+      "itemLevelMin": 82,
+      "status": "active"
+    },
+    {
+      "kind": "raw",
+      "baseTypeId": "Machete",
+      "categoryId": "weapon.onesword",
+      "className": "One_Hand_Swords",
+      "itemLevelMin": 82,
+      "status": "active"
+    },
+    {
+      "kind": "raw",
+      "baseTypeId": "Kalguuran Shortsword",
+      "categoryId": "weapon.onesword",
+      "className": "One_Hand_Swords",
+      "itemLevelMin": 82,
+      "status": "active"
+    },
+    {
+      "kind": "raw",
+      "baseTypeId": "Imperial Sword",
+      "categoryId": "weapon.onesword",
+      "className": "One_Hand_Swords",
+      "itemLevelMin": 82,
+      "status": "active"
+    },
+    {
+      "kind": "raw",
+      "baseTypeId": "Vampiric Sword",
+      "categoryId": "weapon.onesword",
+      "className": "One_Hand_Swords",
+      "itemLevelMin": 82,
+      "status": "active"
+    },
+    {
+      "kind": "raw",
+      "baseTypeId": "Greatsword",
+      "categoryId": "weapon.twosword",
+      "className": "Two_Hand_Swords",
+      "itemLevelMin": 82,
+      "status": "active"
+    },
+    {
+      "kind": "raw",
+      "baseTypeId": "Khanda",
+      "categoryId": "weapon.twosword",
+      "className": "Two_Hand_Swords",
+      "itemLevelMin": 82,
+      "status": "active"
+    },
+    {
+      "kind": "raw",
+      "baseTypeId": "Flamberge",
+      "categoryId": "weapon.twosword",
+      "className": "Two_Hand_Swords",
+      "itemLevelMin": 82,
+      "status": "active"
+    },
+    {
+      "kind": "raw",
+      "baseTypeId": "Lithe Blade",
+      "categoryId": "weapon.twosword",
+      "className": "Two_Hand_Swords",
+      "itemLevelMin": 82,
+      "status": "active"
+    },
+    {
+      "kind": "raw",
+      "baseTypeId": "Balanced Longsword",
+      "categoryId": "weapon.twosword",
+      "className": "Two_Hand_Swords",
+      "itemLevelMin": 82,
+      "status": "active"
+    },
+    {
+      "kind": "raw",
+      "baseTypeId": "Ancestral Sword",
+      "categoryId": "weapon.twosword",
+      "className": "Two_Hand_Swords",
+      "itemLevelMin": 82,
+      "status": "active"
+    },
+    {
+      "kind": "raw",
+      "baseTypeId": "Ornate Longsword",
+      "categoryId": "weapon.twosword",
+      "className": "Two_Hand_Swords",
+      "itemLevelMin": 82,
+      "status": "active"
+    },
+    {
+      "kind": "raw",
+      "baseTypeId": "Holy Longsword",
+      "categoryId": "weapon.twosword",
+      "className": "Two_Hand_Swords",
+      "itemLevelMin": 82,
+      "status": "active"
+    },
+    {
+      "kind": "raw",
+      "baseTypeId": "Tyrant Blade",
+      "categoryId": "weapon.twosword",
+      "className": "Two_Hand_Swords",
+      "itemLevelMin": 82,
+      "status": "active"
+    },
+    {
+      "kind": "raw",
+      "baseTypeId": "Amphora Trap",
+      "categoryId": "weapon.trap",
+      "className": "Traps",
+      "itemLevelMin": 82,
+      "status": "active"
+    },
+    {
+      "kind": "raw",
+      "baseTypeId": "Arsonist's Trap",
+      "categoryId": "weapon.trap",
+      "className": "Traps",
+      "itemLevelMin": 82,
+      "status": "active"
+    },
+    {
+      "kind": "raw",
+      "baseTypeId": "Lethal Trap",
+      "categoryId": "weapon.trap",
+      "className": "Traps",
+      "itemLevelMin": 82,
+      "status": "active"
+    },
+    {
+      "kind": "raw",
+      "baseTypeId": "Voltaic Trap",
+      "categoryId": "weapon.trap",
+      "className": "Traps",
+      "itemLevelMin": 82,
+      "status": "active"
+    },
+    {
+      "kind": "raw",
+      "baseTypeId": "Hook Trap",
+      "categoryId": "weapon.trap",
+      "className": "Traps",
+      "itemLevelMin": 82,
+      "status": "active"
+    },
+    {
+      "kind": "raw",
+      "baseTypeId": "Heavy Trap",
+      "categoryId": "weapon.trap",
+      "className": "Traps",
+      "itemLevelMin": 82,
+      "status": "active"
+    },
+    {
+      "kind": "raw",
+      "baseTypeId": "Mechanised Trap",
+      "categoryId": "weapon.trap",
+      "className": "Traps",
+      "itemLevelMin": 82,
+      "status": "active"
+    },
+    {
+      "kind": "raw",
+      "baseTypeId": "Masterwork Trap",
+      "categoryId": "weapon.trap",
+      "className": "Traps",
+      "itemLevelMin": 82,
+      "status": "active"
+    },
+    {
+      "kind": "raw",
       "baseTypeId": "Abyss Tablet",
       "categoryId": "map.tablet",
       "className": "Tablet",

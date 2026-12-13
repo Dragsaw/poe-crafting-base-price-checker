@@ -90,6 +90,7 @@ search or the Pick-up Filter.**
 | GM-25 | `ilvl` is the game's own short form of "item level". | owner | 2026-11-30 |
 | GM-58 | In patch 1.0, poe2db lists no Shields_str, Shields_str_dex or Shields_str_int class. Crest_Shields replaces them and has no modifier table. The trade site still offers the category `armour.shield` and the earlier shield base types, such as Golden Targe. | measured (poe2db via the weights producer; `data/catalogue/*.json` from trade2) | 2026-12-13 |
 | GM-59 | Traps are an item class in patch 1.0, with the trade category `weapon.trap`. Their pool has three prefixes (flat cold, fire and lightning damage) and five suffixes (Dexterity, Intelligence, +# to Level of all Trap Skills, trap cooldown recovery, trap limit). | measured (poe2db via the weights producer; `data/catalogue/filters.json` from trade2) | 2026-12-13 |
+| GM-63 | poe2db lists the base types of an item class, each with its required level, on the class page (for example `poe2db.tw/us/Daggers#DaggersItem`). The trade site's item list has no base level. Two bases that poe2db lists in patch 1.0 are not trade base types: Temporal Blade (One_Hand_Swords, level 76) and Primordial Blade (Two_Hand_Swords, level 90). | measured (poe2db class pages; live trade2 `/data/items` and `data/catalogue/*.json`) | 2026-12-13 |
 
 ## Item filter
 
