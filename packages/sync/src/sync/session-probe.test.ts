@@ -2,6 +2,8 @@ import { createFakeHttpPort, SYNC_PROGRESS_SCHEMA_VERSION } from '@poe/contracts
 import type { HttpPort, HttpRequest, HttpResponse, TrackedEntry } from '@poe/contracts';
 import { describe, expect, it, vi } from 'vitest';
 
+import { withEvidence } from '../test-support/outcome-line.ts';
+
 import { PROGRESS_PATH } from '../chunk/run-chunk.ts';
 import { backoffMs, COLD_EVEN_INTERVAL_MS, syncSessionCommand } from '../sync.ts';
 import type { SyncSessionDependencies } from '../sync.ts';
@@ -100,7 +102,7 @@ describe('pnpm sync: the session with injected ports', () => {
         ['POST', COOKIE],
         ['POST', COOKIE],
       ]);
-      expect(auth).toEqual([{ line: 'pnpm sync: authenticated', requestsBefore: 3 }]);
+      expect(auth).toEqual([{ line: withEvidence('pnpm sync: authenticated'), requestsBefore: 3 }]);
       expect(err).toEqual([]);
       const report = await reportOf(fs);
       expect(report?.figures.requestsBySource).toEqual({
@@ -129,7 +131,7 @@ describe('pnpm sync: the session with injected ports', () => {
 
       expect(await syncSessionCommand(deps)).toBe(0);
 
-      expect(auth).toEqual([{ line: `pnpm sync: unauthenticated (${reason})`, requestsBefore: 3 }]);
+      expect(auth).toEqual([{ line: withEvidence(`pnpm sync: unauthenticated (${reason})`), requestsBefore: 3 }]);
       expect(err).toEqual([]);
       expect(cookies(http)).toEqual([
         ['GET', undefined],
@@ -174,7 +176,7 @@ describe('pnpm sync: the session with injected ports', () => {
         ['POST', undefined],
         ['POST', COOKIE],
       ]);
-      expect(auth).toEqual([{ line: 'pnpm sync: authenticated', requestsBefore: 5 }]);
+      expect(auth).toEqual([{ line: withEvidence('pnpm sync: authenticated'), requestsBefore: 5 }]);
     });
 
     it('CAP-3: the second chunk’s fetch gets a 403: one expired line, the hold-off written, backoff(1), and no later Cookie or probe', async () => {
@@ -203,7 +205,7 @@ describe('pnpm sync: the session with injected ports', () => {
 
       expect(await syncSessionCommand(deps)).toBe(0);
 
-      expect(auth.map((entry) => entry.line)).toEqual(['pnpm sync: authenticated', 'pnpm sync: unauthenticated (expired)']);
+      expect(auth.map((entry) => entry.line)).toEqual([withEvidence('pnpm sync: authenticated'), withEvidence('pnpm sync: unauthenticated (expired)')]);
       expect(err).toEqual([]);
       expect(cookies(http)).toEqual([
         // Chunk 1: the gate, the baseline, the probe, the fetch.
@@ -244,7 +246,7 @@ describe('pnpm sync: the session with injected ports', () => {
 
       expect(await syncSessionCommand(deps)).toBe(0);
 
-      expect(auth).toEqual([{ line: 'pnpm sync: unauthenticated (held-off)', requestsBefore: 0 }]);
+      expect(auth).toEqual([{ line: withEvidence('pnpm sync: unauthenticated (held-off)'), requestsBefore: 0 }]);
       expect(http.requests.every((request) => request.headers['cookie'] === undefined)).toBe(true);
       const progress = JSON.parse((await fs.readTextFile(PROGRESS_PATH)) ?? '{}') as Record<string, unknown>;
       expect(progress['authHoldOffUntil']).toBe(HOLD_OFF);

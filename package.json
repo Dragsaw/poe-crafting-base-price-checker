@@ -30,6 +30,7 @@
     "advisor:package": "pnpm --filter @poe/advisor run package",
     "sync": "node --env-file-if-exists=.env packages/sync/src/sync.ts",
     "sync:batch": "node --env-file-if-exists=.env packages/sync/src/sync-batch.ts",
+    "sync:auth-status": "node --env-file-if-exists=.env packages/sync/src/auth-status/auth-status.ts",
     "sync:dry": "node packages/sync/src/dry-run.ts",
     "fixtures:record": "node --env-file-if-exists=.env packages/sync/src/fixtures-record.ts",
     "catalogue:refresh": "node --env-file-if-exists=.env packages/sync/src/catalogue-refresh.ts",

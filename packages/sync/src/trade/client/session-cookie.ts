@@ -2,7 +2,8 @@ import type { HttpResponse } from '@poe/contracts';
 
 import type { TradeGovernorAuth, TradeRequest, TradeYieldResult } from '../client.ts';
 import { invalidRequestsFor, isInvalidRequest, isSuccess } from '../invalid-requests.ts';
-import { rateLimitPolicyOf, ruleNameCount } from '../rate-limit-headers.ts';
+import { rateLimitPolicyOf, ruleNameCount, ruleNames } from '../rate-limit-headers.ts';
+import { describeEvidence, describeThrow, legOf } from './auth-evidence.ts';
 import { describe429 } from './describe-429.ts';
 import { fold, paceLane, readingFor } from './governor-context.ts';
 import type { FoldedResponse, GovernorContext, IssuedExchange } from './governor-context.ts';
@@ -35,6 +36,21 @@ export function isDowngrade(holder: AuthHolder, response: HttpResponse): boolean
     rateLimitPolicyOf(response.headers) === holder.baselinePolicy &&
     ruleNameCount(response.headers) <= baseline
   );
+}
+
+// Scrubbed before `describeEvidence` cuts the body, so the cut cannot split a cookie form.
+function evidenceOf(
+  holder: AuthHolder,
+  leg: string,
+  response: HttpResponse,
+  baselineRules: readonly string[] | undefined,
+): string {
+  const scrubbed: HttpResponse = {
+    status: response.status,
+    headers: holder.redact({ ...response.headers }),
+    body: holder.redact(response.body),
+  };
+  return describeEvidence(leg, scrubbed, baselineRules);
 }
 
 /** The standing headers, plus the cookie on a marked request once `authenticated` (AD-30). */
@@ -72,7 +88,7 @@ export function expireSession(
 ): TradeYieldResult {
   context.isCookieDropped = true;
   resetPacingState(context.pacing);
-  auth.holder.expire();
+  auth.holder.expire(evidenceOf(auth.holder, legOf(issued.lane), issued.response, auth.holder.baselineRuleNames));
   return {
     kind: 'yield',
     lane: issued.lane,
@@ -88,18 +104,20 @@ export function expireSession(
 /** The holder's verdict on the probe's answer, once it is neither a throw nor a `429`. */
 function settleProbeStatus(holder: AuthHolder, baseline: HttpResponse, response: HttpResponse): void {
   const { status } = response;
+  const baselineNames = ruleNames(baseline.headers);
+  const evidence = evidenceOf(holder, 'probe', response, baselineNames);
   if (isSuccess(status)) {
     // Kept by the holder: every later cookie answer under the baseline's policy is tested against
     // it.
     const baselineCount = ruleNameCount(baseline.headers);
-    holder.rememberBaseline(baselineCount, rateLimitPolicyOf(baseline.headers));
-    holder.settle(ruleNameCount(response.headers) > baselineCount ? 'authenticated' : 'not-elevated');
+    holder.rememberBaseline(baselineCount, rateLimitPolicyOf(baseline.headers), baselineNames);
+    holder.settle(ruleNameCount(response.headers) > baselineCount ? 'authenticated' : 'not-elevated', evidence);
   } else if (isInvalidRequest(status)) {
     // Every 401 and 403 included, a Cloudflare 403 too (AD-30).
-    holder.settle('probe-rejected');
+    holder.settle('probe-rejected', evidence);
   } else {
     // A 5xx, or any other answer that is neither 2xx nor 4xx.
-    holder.settle('probe-failed');
+    holder.settle('probe-failed', evidence);
   }
 }
 
@@ -119,9 +137,9 @@ export async function probe(context: GovernorContext, auth: TradeGovernorAuth, b
       headers: auth.holder.withCookie(headersFor(request, context.userAgent)),
       body: request.body,
     });
-  } catch {
-    // The error may quote the request, so it goes nowhere. Pricing goes on unauthenticated.
-    auth.holder.settle('probe-failed');
+  } catch (error) {
+    // The error may quote the request, so only its class name is kept. Pricing goes on unauthenticated.
+    auth.holder.settle('probe-failed', describeThrow('probe', error));
     return;
   }
 

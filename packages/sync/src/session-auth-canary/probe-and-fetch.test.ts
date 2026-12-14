@@ -4,6 +4,8 @@ import { createFakeClockPort, createFakeGitPort, createFakeHttpPort } from '@poe
 import type { HttpRequest } from '@poe/contracts';
 import { describe, expect, it } from 'vitest';
 
+import { withEvidence } from '../test-support/outcome-line.ts';
+
 import { composeChunk } from '../compose-chunk.ts';
 import { NamedError } from '../test-support/named-error.ts';
 import { TRADE_LEAGUES_URL, tradeFetchUrl, tradeSearchUrl } from '../trade/endpoints.ts';
@@ -84,7 +86,7 @@ describe('CAP-4: the probe and the requests after it', () => {
 
     expect(http.threw()).toBe(1);
     expect(code).toBe(0);
-    expect(lines).toContain('pnpm sync:batch: unauthenticated (probe-failed)');
+    expect(lines).toContainEqual(withEvidence('pnpm sync:batch: unauthenticated (probe-failed)'));
     const scanned = [...lines, ...captured.texts, ...(await captured.files())].join('\n');
     expect(leaksIn(scanned)).toEqual([]);
   });
@@ -97,7 +99,7 @@ describe('CAP-4: the probe and the requests after it', () => {
 
     expect(http.threw()).toBe(1);
     expect(code).toBe(0);
-    expect(lines).toContain('pnpm sync: unauthenticated (probe-failed)');
+    expect(lines).toContainEqual(withEvidence('pnpm sync: unauthenticated (probe-failed)'));
     const scanned = [...lines, ...captured.texts, ...(await captured.files())].join('\n');
     expect(leaksIn(scanned)).toEqual([]);
   });
@@ -109,7 +111,7 @@ describe('CAP-4: the probe and the requests after it', () => {
     const { lines } = await runBatch(captured, http.port, ENV);
 
     expect(http.threw()).toBe(1);
-    expect(lines).toContain('pnpm sync:batch: authenticated');
+    expect(lines).toContainEqual(withEvidence('pnpm sync:batch: authenticated'));
     const scanned = [...lines, ...captured.texts, ...(await captured.files())].join('\n');
     expect(leaksIn(scanned)).toEqual([]);
   });

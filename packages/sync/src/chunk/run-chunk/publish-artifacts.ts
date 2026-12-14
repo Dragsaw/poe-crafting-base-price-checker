@@ -6,14 +6,12 @@ import {
 } from '@poe/contracts';
 import type { DatasetEntry, SyncProgressFile } from '@poe/contracts';
 
+import { AUTH_HOLD_OFF_MS } from '../../trade/auth-settle.ts';
 import { writeArtifact } from '../../write-artifact.ts';
 import { buildDatasetFile } from '../publish-dataset.ts';
 import type { ChunkPublication } from '../run-chunk.ts';
 import { DATASET_PATH, PROGRESS_PATH } from './data-paths.ts';
 import type { RunState } from './run-state.ts';
-
-/** How long a failed session cookie is held off (AD-30). */
-const AUTH_HOLD_OFF_MS = 24 * 60 * 60 * 1000;
 
 /** `write` sets the field from this write's `now`, `clear` removes it, none keeps the old. */
 function nextHoldOff(state: RunState, holdOff: 'write' | 'clear' | undefined): string | undefined {

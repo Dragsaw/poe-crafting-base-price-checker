@@ -2,6 +2,8 @@ import { createFakeClockPort, createFakeHttpPort } from '@poe/contracts';
 import type { HttpResponse } from '@poe/contracts';
 import { describe, expect, it } from 'vitest';
 
+import { withEvidence } from '../../test-support/outcome-line.ts';
+
 import { createSessionAuth, SESSION_COOKIE_ENV_VAR } from '../session-auth.ts';
 import { createTradeGovernor } from '../client.ts';
 import {
@@ -79,7 +81,7 @@ describe('the session probe (AD-30)', () => {
     ]);
     // The probe repeats the baseline's method, path and body.
     expect(probesOf(h.sent)[0]?.body).toBe(BODY);
-    expect(h.lines).toEqual(['authenticated']);
+    expect(h.lines).toEqual([withEvidence('authenticated')]);
     expect(h.holder.state).toEqual({ kind: 'authenticated' });
     // The baseline's answer is the result, never the probe's.
     expect(baseline.kind === 'response' && baseline.response.body).toBe(BASELINE_BODY);
@@ -100,7 +102,7 @@ describe('the session probe (AD-30)', () => {
     const ip = h.governor.pacing.ledger[SEARCH_POLICY]?.rules.find((rule) => rule.name === 'Ip');
     expect(ip?.state[0]?.hits).toBe(2);
     // Fewer rule names than the baseline: not live.
-    expect(h.lines).toEqual(['unauthenticated (not-elevated)']);
+    expect(h.lines).toEqual([withEvidence('unauthenticated (not-elevated)')]);
   });
 
   it.each([
@@ -113,7 +115,7 @@ describe('the session probe (AD-30)', () => {
     await h.fetch();
     await h.search();
 
-    expect(h.lines).toEqual(['unauthenticated (not-elevated)']);
+    expect(h.lines).toEqual([withEvidence('unauthenticated (not-elevated)')]);
     expect(probesOf(h.sent)).toHaveLength(1);
     expect(httpOf(h.sent).map((entry) => entry.cookie)).toEqual([undefined, undefined, undefined]);
   });
@@ -127,7 +129,7 @@ describe('the session probe (AD-30)', () => {
       const fetched = await h.fetch();
       const again = await h.search();
 
-      expect(h.lines).toEqual(['unauthenticated (probe-rejected)']);
+      expect(h.lines).toEqual([withEvidence('unauthenticated (probe-rejected)')]);
       expect(baseline.invalidRequests).toBe(0);
       // Threshold 1 is not reached: the requests after the probe still go out.
       expect(fetched.kind).toBe('response');
@@ -149,7 +151,7 @@ describe('the session probe (AD-30)', () => {
 
     expect(baseline.kind === 'response' && baseline.response.body).toBe(BASELINE_BODY);
     expect(fetched.kind).toBe('response');
-    expect(h.lines).toEqual(['unauthenticated (probe-failed)']);
+    expect(h.lines).toEqual([withEvidence('unauthenticated (probe-failed)')]);
     expect(h.sent.at(-1)).toMatchObject({ port: 'http', method: 'GET', cookie: undefined });
     expect(h.governor.latchedRetryAfterMs()).toBeUndefined();
   });
@@ -191,7 +193,7 @@ describe('the session probe (AD-30)', () => {
     await next.clients.pricing.send({ method: 'POST', url: SEARCH_URL, body: BODY, cookieEligible: true });
 
     expect(probe.requests).toHaveLength(1);
-    expect(first.lines).toEqual(['authenticated']);
+    expect(first.lines).toEqual([withEvidence('authenticated')]);
   });
 
   it.each([
@@ -254,7 +256,7 @@ describe('the session probe (AD-30)', () => {
     await h.search();
 
     expect(probesOf(h.sent)).toHaveLength(1);
-    expect(h.lines).toEqual(['authenticated']);
+    expect(h.lines).toEqual([withEvidence('authenticated')]);
   });
 
   it.each([

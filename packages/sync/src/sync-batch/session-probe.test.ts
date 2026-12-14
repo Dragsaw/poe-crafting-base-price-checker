@@ -2,6 +2,8 @@ import { canonicalKey, createFakeHttpPort, SYNC_PROGRESS_SCHEMA_VERSION, SYNC_RE
 import type { DatasetEntry, FilesystemPort, HttpRequest, HttpResponse, TrackedEntry } from '@poe/contracts';
 import { describe, expect, it } from 'vitest';
 
+import { withEvidence } from '../test-support/outcome-line.ts';
+
 import { DATASET_PATH, PROGRESS_PATH } from '../chunk/run-chunk.ts';
 import type { SyncCommandDependencies } from '../sync-batch.ts';
 import { syncCommand } from '../sync-batch.ts';
@@ -121,7 +123,7 @@ describe('pnpm sync:batch: the live composition with injected ports', () => {
       expect(http.requests[3]?.url).toBe(tradeFetchUrl(RESULTS, 'S1'));
       // The fetch answers fewer rules than the probe, under its own policy: not tested, no
       // downgrade.
-      expect(auth).toEqual([{ line: 'pnpm sync:batch: authenticated', requestsBefore: 3 }]);
+      expect(auth).toEqual([{ line: withEvidence('pnpm sync:batch: authenticated'), requestsBefore: 3 }]);
       expect(err).toEqual([]);
       expect(out).toEqual(['pnpm sync:batch: completed, 1 completed']);
       const report = await reportOf(fs);
@@ -148,7 +150,7 @@ describe('pnpm sync:batch: the live composition with injected ports', () => {
 
       expect(await syncCommand(probing(deps, answer))).toBe(0);
 
-      expect(auth).toEqual([{ line: `pnpm sync:batch: unauthenticated (${reason})`, requestsBefore: 3 }]);
+      expect(auth).toEqual([{ line: withEvidence(`pnpm sync:batch: unauthenticated (${reason})`), requestsBefore: 3 }]);
       expect(err).toEqual([]);
       expect(out).toEqual(['pnpm sync:batch: completed, 1 completed']);
       expect(cookies(http)).toEqual([
@@ -215,8 +217,8 @@ describe('pnpm sync:batch: the live composition with injected ports', () => {
       expect(await syncCommand(probingThen(deps, [LIVE], () => downgrading))).toBe(0);
 
       expect(auth.map((entry) => entry.line)).toEqual([
-        'pnpm sync:batch: authenticated',
-        'pnpm sync:batch: unauthenticated (expired)',
+        withEvidence('pnpm sync:batch: authenticated'),
+        withEvidence('pnpm sync:batch: unauthenticated (expired)'),
       ]);
       expect(err).toEqual([]);
       expect(out).toEqual(['pnpm sync:batch: yielded, 0 completed']);
@@ -250,8 +252,8 @@ describe('pnpm sync:batch: the live composition with injected ports', () => {
         ['POST', COOKIE],
       ]);
       expect(auth.map((entry) => entry.line)).toEqual([
-        'pnpm sync:batch: authenticated',
-        'pnpm sync:batch: unauthenticated (expired)',
+        withEvidence('pnpm sync:batch: authenticated'),
+        withEvidence('pnpm sync:batch: unauthenticated (expired)'),
       ]);
       expect(err).toEqual([]);
       expect(out).toEqual(['pnpm sync:batch: yielded, 1 completed']);
@@ -276,7 +278,7 @@ describe('pnpm sync:batch: the live composition with injected ports', () => {
 
       expect(await syncCommand(probing(deps, LIVE))).toBe(0);
 
-      expect(auth).toEqual([{ line: 'pnpm sync:batch: unauthenticated (held-off)', requestsBefore: 0 }]);
+      expect(auth).toEqual([{ line: withEvidence('pnpm sync:batch: unauthenticated (held-off)'), requestsBefore: 0 }]);
       expect(http.requests.every((request) => request.headers['cookie'] === undefined)).toBe(true);
       const report = await reportOf(fs);
       expect(report?.figures.requestsBySource['session-probe']).toBe(0);
@@ -289,7 +291,7 @@ describe('pnpm sync:batch: the live composition with injected ports', () => {
 
       expect(await syncCommand(probing(deps, LIVE))).toBe(0);
 
-      expect(auth.map((entry) => entry.line)).toEqual(['pnpm sync:batch: authenticated']);
+      expect(auth.map((entry) => entry.line)).toEqual([withEvidence('pnpm sync:batch: authenticated')]);
       expect(await progressOf(fs)).not.toHaveProperty('authHoldOffUntil');
     });
 

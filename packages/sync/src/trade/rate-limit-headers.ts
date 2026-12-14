@@ -109,8 +109,8 @@ export function parseRateLimitHeaders(
   const rules: RateLimitRule[] = [];
   const skips: RateLimitSkip[] = [];
 
-  const ruleNames = ruleNamesOf(normalised.get(RULES_HEADER));
-  for (const name of ruleNames) {
+  const names = ruleNamesOf(normalised.get(RULES_HEADER));
+  for (const name of names) {
     const key = `${RULE_HEADER_PREFIX}${name.toLowerCase()}`;
     const policyRawValue = normalised.get(key);
 
@@ -172,6 +172,11 @@ export function parseRateLimitHeaders(
 /** `|names(X-Rate-Limit-Rules)|`; the probe compares only this. */
 export function ruleNameCount(headers: Readonly<Record<string, string>>): number {
   return ruleNamesOf(lowerCaseHeaders(headers).get(RULES_HEADER)).length;
+}
+
+/** `names(X-Rate-Limit-Rules)`, verbatim and de-duplicated, in header order. */
+export function ruleNames(headers: Readonly<Record<string, string>>): readonly string[] {
+  return ruleNamesOf(lowerCaseHeaders(headers).get(RULES_HEADER));
 }
 
 /** `policy(X-Rate-Limit-Policy)`, trimmed and case-folded. */

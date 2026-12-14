@@ -1,6 +1,8 @@
 import { createFakeClockPort, createFakeHttpPort } from '@poe/contracts';
 import { describe, expect, it } from 'vitest';
 
+import { withEvidence } from '../../test-support/outcome-line.ts';
+
 import { createSessionAuth, SESSION_COOKIE_ENV_VAR } from '../session-auth.ts';
 import { createTradeGovernor, penaltyRetryAfterMs } from '../client.ts';
 import {
@@ -78,7 +80,7 @@ describe('the session probe (AD-30)', () => {
         const lanePolicies = pacing.lanePolicies;
 
         await h.search();
-        expect(h.lines).toEqual(['authenticated']);
+        expect(h.lines).toEqual([withEvidence('authenticated')]);
         expect(Object.keys(pacing.ledger)).not.toHaveLength(0);
 
         const fetched = await h.fetch();
@@ -87,7 +89,7 @@ describe('the session probe (AD-30)', () => {
         expect(fetched.kind === 'yield' && fetched.response).toBeUndefined();
         expect(fetched.kind === 'yield' && penaltyRetryAfterMs(fetched)).toBeUndefined();
         expect(fetched.invalidRequests).toBe(0);
-        expect(h.lines).toEqual(['authenticated', 'unauthenticated (expired)']);
+        expect(h.lines).toEqual([withEvidence('authenticated'), withEvidence('unauthenticated (expired)')]);
         expect(h.holder.state).toEqual({ kind: 'unauthenticated', reason: 'expired' });
         expect(h.holder.pendingHoldOff()).toBe('write');
         // Cold, in place: the same object and the same lane memo.
@@ -116,7 +118,7 @@ describe('the session probe (AD-30)', () => {
 
       expect(searched).toMatchObject({ kind: 'yield', reason: 'session-expired' });
       expect(searched.kind === 'yield' && searched.response).toBeUndefined();
-      expect(h.lines).toEqual(['authenticated', 'unauthenticated (expired)']);
+      expect(h.lines).toEqual([withEvidence('authenticated'), withEvidence('unauthenticated (expired)')]);
     });
 
     it('still live: no line, and the answer is used', async () => {
@@ -126,7 +128,7 @@ describe('the session probe (AD-30)', () => {
       const fetched = await h.fetch();
 
       expect(fetched.kind === 'response' && fetched.response.status).toBe(200);
-      expect(h.lines).toEqual(['authenticated']);
+      expect(h.lines).toEqual([withEvidence('authenticated')]);
       expect(h.holder.state).toEqual({ kind: 'authenticated' });
     });
 
@@ -148,7 +150,7 @@ describe('the session probe (AD-30)', () => {
         const fetched = await h.fetch();
 
         expect(fetched.kind === 'response' && fetched.response.status).toBe(200);
-        expect(h.lines).toEqual(['authenticated']);
+        expect(h.lines).toEqual([withEvidence('authenticated')]);
         expect(h.holder.state).toEqual({ kind: 'authenticated' });
         expect(h.holder.pendingHoldOff()).toBe('clear');
       },
@@ -172,7 +174,7 @@ describe('the session probe (AD-30)', () => {
       const searched = await h.search();
 
       expect(searched).toMatchObject({ kind: 'yield', reason: 'session-expired' });
-      expect(h.lines).toEqual(['authenticated', 'unauthenticated (expired)']);
+      expect(h.lines).toEqual([withEvidence('authenticated'), withEvidence('unauthenticated (expired)')]);
     });
 
     it.each([
@@ -190,7 +192,7 @@ describe('the session probe (AD-30)', () => {
 
       expect(fetched.kind).toBe(kind);
       expect(fetched.kind === 'yield' ? fetched.reason : undefined).not.toBe('session-expired');
-      expect(h.lines).toEqual(['authenticated']);
+      expect(h.lines).toEqual([withEvidence('authenticated')]);
       expect(h.holder.state).toEqual({ kind: 'authenticated' });
     });
 
@@ -219,7 +221,7 @@ describe('the session probe (AD-30)', () => {
 
       expect(probe.requests).toEqual([]);
       expect(http.requests.every((request) => request.headers['cookie'] === undefined)).toBe(true);
-      expect(h.lines).toEqual(['authenticated', 'unauthenticated (expired)']);
+      expect(h.lines).toEqual([withEvidence('authenticated'), withEvidence('unauthenticated (expired)')]);
     });
   });
 });
