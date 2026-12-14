@@ -4,6 +4,7 @@
 
 import { fileURLToPath } from 'node:url';
 
+import { createSettleRecorder } from './auth-status/status-file.ts';
 import type { ChunkOutcome } from './chunk/run-chunk.ts';
 import { composeChunk } from './compose-chunk.ts';
 import type { ComposeChunkPorts } from './compose-chunk.ts';
@@ -38,7 +39,8 @@ export { LOCAL_POLL_MS, runWait } from './sync/session-wait.ts';
 export type { WaitPorts } from './sync/session-wait.ts';
 export { preWaitMs, sessionEvenIntervalMs } from './sync/session-pacing.ts';
 
-const PREFIX = 'pnpm sync:';
+const COMMAND = 'pnpm sync';
+const PREFIX = `${COMMAND}:`;
 const MS_PER_HOUR = 60 * 60 * 1000;
 
 /** `--pinned-max-age <hours>`'s default (AD-7): a pinned entry is due once it is older. */
@@ -228,7 +230,8 @@ export async function syncSessionCommand(dependencies: SyncSessionDependencies):
   }
 
   // One holder per process: each settle prints one line, once.
-  const auth = createSessionAuth(env, { onSettle: (line) => stderr(`${PREFIX} ${line}`) });
+  const recorder = createSettleRecorder(ports, COMMAND, stderr);
+  const auth = createSessionAuth(env, { onSettle: recorder.onSettle });
   const runtime: SessionRuntime = {
     ports,
     userAgent: contact.userAgent,
@@ -253,6 +256,7 @@ export async function syncSessionCommand(dependencies: SyncSessionDependencies):
     // line. A holder still unsettled had no 2xx pricing search to probe on,
     // or only probe 429s.
     auth.settle('not-probed');
+    await recorder.flushed();
   }
 
   stdout(`${PREFIX} stopped`);

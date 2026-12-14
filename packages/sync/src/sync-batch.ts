@@ -4,6 +4,7 @@
 
 import { fileURLToPath } from 'node:url';
 
+import { createSettleRecorder } from './auth-status/status-file.ts';
 import type { ChunkOutcome } from './chunk/run-chunk.ts';
 import { composeChunk } from './compose-chunk.ts';
 import type { ComposeChunkPorts } from './compose-chunk.ts';
@@ -40,7 +41,8 @@ export async function syncCommand(dependencies: SyncCommandDependencies): Promis
   // After the contact refusal. Each settle prints one line, at the moment it
   // settles: an edge state here, before the first request; a probe outcome
   // from the governor.
-  const auth = createSessionAuth(env, { onSettle: (line) => stderr(`pnpm sync:batch: ${line}`) });
+  const recorder = createSettleRecorder(ports, 'pnpm sync:batch', stderr);
+  const auth = createSessionAuth(env, { onSettle: recorder.onSettle });
   try {
     const outcome = await runSync({ ...ports, userAgent: contact.userAgent, auth });
     const kind = outcome.kind === 'deferred' ? `deferred until ${outcome.notBefore}` : outcome.kind;
@@ -55,6 +57,7 @@ export async function syncCommand(dependencies: SyncCommandDependencies): Promis
     // The process ends after this one chunk: a holder still unsettled had no
     // 2xx pricing search to probe on, or only a probe 429.
     auth.settle('not-probed');
+    await recorder.flushed();
   }
 }
 

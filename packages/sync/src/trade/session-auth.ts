@@ -5,18 +5,10 @@
 import { Buffer } from 'node:buffer';
 import { inspect } from 'node:util';
 
-export const SESSION_COOKIE_ENV_VAR = 'POESESSID';
+import { AUTH_HOLD_OFF_MS } from './auth-settle.ts';
+import type { SessionAuthReason, SettleListener } from './auth-settle.ts';
 
-/** The reasons, verbatim: the console prints them as identifiers. */
-export type SessionAuthReason =
-  | 'absent'
-  | 'malformed'
-  | 'held-off'
-  | 'not-elevated'
-  | 'probe-rejected'
-  | 'probe-failed'
-  | 'not-probed'
-  | 'expired';
+export const SESSION_COOKIE_ENV_VAR = 'POESESSID';
 
 /** What the next progress write does with `authHoldOffUntil`; none carries it forward. */
 export type HoldOffAction = 'write' | 'clear';
@@ -49,7 +41,7 @@ const COOKIE_HEADER = 'cookie';
 
 export interface SessionAuthOptions {
   /** Receives each console line once, at the moment the holder settles. */
-  readonly onSettle?: (line: string) => void;
+  readonly onSettle?: SettleListener;
 }
 
 /** Raw, URL-encoded and base64 at three alignments, longest first so no form is half-replaced. */
@@ -103,9 +95,11 @@ export class SessionAuth {
   readonly #forms: readonly string[];
   /** Changed by `settle` only from `unsettled`, and by `expire` only from `authenticated`. */
   #state: SessionAuthState;
-  readonly #onSettle: ((line: string) => void) | undefined;
+  readonly #onSettle: SettleListener | undefined;
   /** The baseline's rule-name count, kept from the probe for the whole process. */
   #baselineRuleCount: number | undefined;
+  /** The baseline's rule names, kept for the evidence of a later downgrade only. */
+  #baselineRuleNames: readonly string[] | undefined;
   /** The baseline's `policy(X-Rate-Limit-Policy)`, kept with the count. */
   #baselinePolicy: string | undefined;
   /** The hold-off action no progress write has applied yet. */
@@ -115,7 +109,7 @@ export class SessionAuth {
   constructor(
     value: string | undefined,
     state: SessionAuthState,
-    onSettle?: (line: string) => void,
+    onSettle?: SettleListener,
   ) {
     this.#value = value;
     this.#forms = value === undefined ? [] : redactableForms(value);
@@ -123,12 +117,18 @@ export class SessionAuth {
     this.#onSettle = onSettle;
   }
 
-  #moveTo(state: SessionAuthState, action: HoldOffAction | undefined): void {
+  #moveTo(
+    state: SessionAuthState,
+    outcome: SessionAuthReason | 'authenticated',
+    evidence: string | undefined,
+  ): void {
     this.#state = state;
+    const action = HOLD_OFF_ACTIONS[outcome];
     if (action !== undefined) {
       this.#pendingHoldOff = action;
     }
-    this.#onSettle?.(describeState(state));
+    const scrubbed = evidence === undefined ? undefined : scrub(evidence, this.#forms);
+    this.#onSettle?.(lineOf(state, scrubbed), { outcome, evidence: scrubbed });
   }
 
   get state(): SessionAuthState {
@@ -160,29 +160,36 @@ export class SessionAuth {
     return this.#baselinePolicy;
   }
 
-  /** Called once, at the probe, before settling. Counts only: no rule name is kept. */
-  rememberBaseline(ruleCount: number, policy: string | undefined): void {
+  /** The baseline's rule names; `undefined` until the governor probed on a 2xx. */
+  get baselineRuleNames(): readonly string[] | undefined {
+    return this.#baselineRuleNames;
+  }
+
+  /** Called once, at the probe, before settling. The test reads the count; the names are evidence. */
+  rememberBaseline(ruleCount: number, policy: string | undefined, ruleNames: readonly string[] = []): void {
     this.#baselineRuleCount = ruleCount;
     this.#baselinePolicy = policy;
+    this.#baselineRuleNames = ruleNames;
   }
 
   /** Settles by a reason row. A no-op unless `unsettled`, so no line prints twice. */
-  settle(outcome: SessionAuthReason | 'authenticated'): void {
+  settle(outcome: SessionAuthReason | 'authenticated', evidence?: string): void {
     if (this.#state.kind !== 'unsettled') {
       return;
     }
     this.#moveTo(
       outcome === 'authenticated' ? { kind: 'authenticated' } : { kind: 'unauthenticated', reason: outcome },
-      HOLD_OFF_ACTIONS[outcome],
+      outcome,
+      evidence,
     );
   }
 
   /** The downgrade; a no-op unless `authenticated`. Returns whether it moved. */
-  expire(): boolean {
+  expire(evidence?: string): boolean {
     if (this.#state.kind !== 'authenticated') {
       return false;
     }
-    this.#moveTo({ kind: 'unauthenticated', reason: 'expired' }, HOLD_OFF_ACTIONS.expired);
+    this.#moveTo({ kind: 'unauthenticated', reason: 'expired' }, 'expired', evidence);
     return true;
   }
 
@@ -191,9 +198,13 @@ export class SessionAuth {
     if (holdOffUntil === undefined || !this.canProbe) {
       return;
     }
-    if (Date.parse(now) < Date.parse(holdOffUntil)) {
-      this.settle('held-off');
+    const until = Date.parse(holdOffUntil);
+    const nowMs = Date.parse(now);
+    if (Number.isNaN(until) || Number.isNaN(nowMs) || nowMs >= until) {
+      return;
     }
+    const written = new Date(until - AUTH_HOLD_OFF_MS).toISOString();
+    this.settle('held-off', `until ${holdOffUntil}, written ${written}`);
   }
 
   /** The hold-off action no progress write has applied yet, or `undefined`. */
@@ -281,6 +292,11 @@ function describeState(state: SessionAuthState): string {
   return state.kind === 'unauthenticated' ? `unauthenticated (${state.reason})` : state.kind;
 }
 
+/** The state alone keeps the old line, so a grep on the state prefix still matches. */
+function lineOf(state: SessionAuthState, evidence: string | undefined): string {
+  return evidence === undefined ? describeState(state) : `${describeState(state)}: ${evidence}`;
+}
+
 /** Settles the shell-edge states `absent` and `malformed`; a valid value is unsettled. */
 export function createSessionAuth(
   environment: Readonly<Record<string, string | undefined>>,
@@ -294,7 +310,7 @@ export function createSessionAuth(
       reason: value === '' ? 'absent' : 'malformed',
     };
     // Settled at the edge: the line prints now, before the first request.
-    onSettle?.(describeState(state));
+    onSettle?.(describeState(state), { outcome: state.reason, evidence: undefined });
     return new SessionAuth(undefined, state, onSettle);
   }
   return new SessionAuth(value, { kind: 'unsettled' }, onSettle);

@@ -15,8 +15,8 @@ const IMPORTS_HOLDER = /from\s+['"][^'"]*session-auth(?:\.ts)?['"]/;
 /** May name the variable: the two shells and the holder. */
 const MAY_NAME = new Set(['sync/src/sync.ts', 'sync/src/sync-batch.ts', 'sync/src/trade/session-auth.ts']);
 
-/** May import the holder's values: the two shells. */
-const MAY_IMPORT = new Set(['sync/src/sync.ts', 'sync/src/sync-batch.ts']);
+/** May import the holder's values: the two shells, and `pnpm sync:auth-status` for the shape check and the scrub. */
+const MAY_IMPORT = new Set(['sync/src/sync.ts', 'sync/src/sync-batch.ts', 'sync/src/auth-status/auth-status.ts']);
 
 /** May import the holder's type only (`import type`): the governor path. */
 const MAY_IMPORT_TYPE = new Set(['sync/src/compose-chunk.ts', 'sync/src/trade/client.ts']);

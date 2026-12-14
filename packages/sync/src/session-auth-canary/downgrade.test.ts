@@ -4,6 +4,8 @@ import { createFakeClockPort, createFakeGitPort, createFakeHttpPort } from '@poe
 import type { HttpPort, HttpRequest, TrackedEntry } from '@poe/contracts';
 import { describe, expect, it } from 'vitest';
 
+import { withEvidence } from '../test-support/outcome-line.ts';
+
 import { composeChunk } from '../compose-chunk.ts';
 import { TRADE_LEAGUES_URL, tradeFetchUrl, tradeSearchUrl } from '../trade/endpoints.ts';
 import { createSessionAuth, SESSION_COOKIE_ENV_VAR } from '../trade/session-auth.ts';
@@ -86,7 +88,7 @@ describe('CAP-4: the downgrade', () => {
 
     expect(code).toBe(0);
     expect(http.downgraded()).toBe(1);
-    expect(lines).toContain('pnpm sync:batch: unauthenticated (expired)');
+    expect(lines).toContainEqual(withEvidence('pnpm sync:batch: unauthenticated (expired)'));
     const scanned = [...lines, ...captured.texts, ...(await captured.files())].join('\n');
     expect(scanned).toContain('authHoldOffUntil');
     expect(leaksIn(scanned)).toEqual([]);
@@ -100,7 +102,7 @@ describe('CAP-4: the downgrade', () => {
 
     expect(code).toBe(0);
     expect(http.downgraded()).toBe(1);
-    expect(lines).toContain('pnpm sync: unauthenticated (expired)');
+    expect(lines).toContainEqual(withEvidence('pnpm sync: unauthenticated (expired)'));
     const scanned = [...lines, ...captured.texts, ...(await captured.files())].join('\n');
     expect(scanned).toContain('authHoldOffUntil');
     expect(leaksIn(scanned)).toEqual([]);

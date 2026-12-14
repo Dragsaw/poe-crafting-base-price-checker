@@ -275,7 +275,7 @@ describe('the downgrade and the hold-off', () => {
     const { holder, lines } = withLines(CANARY);
     holder.settleHeldOffIfDue(LATER, NOW);
     expect(holder.state).toEqual({ kind: 'unauthenticated', reason: 'held-off' });
-    expect(lines).toEqual(['unauthenticated (held-off)']);
+    expect(lines).toEqual([`unauthenticated (held-off): until ${LATER}, written ${NOW}`]);
     expect(holder.pendingHoldOff()).toBeUndefined();
     expect(holder.canProbe).toBe(false);
   });

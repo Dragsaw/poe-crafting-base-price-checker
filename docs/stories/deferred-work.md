@@ -236,3 +236,15 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     their placeholder weights (all 1, provenance uniform-prior).
   evidence: Their EV ranks rest on uniform odds until then (docs/stories/1-0-league-tracked-fixes.md, decision 9).
   retry_when: never — needs a human
+
+## Deferred from: sync session-auth diagnostics (2026-12-14)
+
+- source_spec: `docs/stories/plan-sync-auth-diagnostics.md`
+  summary: [NOTE FOR ARCHITECT] Restate AD-30: the read-only pnpm sync:auth-status also imports the session holder and reads POESESSID, and the git-ignored .sync-auth-status.json is a local trace beside the two AD-30 names.
+  evidence: `test/session-cookie-shells.test.ts` `MAY_IMPORT` now names `sync/src/auth-status/auth-status.ts`; `packages/sync/src/auth-status/status-file.ts` writes `.sync-auth-status.json`. AD-30 in `ARCHITECTURE-SPINE.md` still says only the `sync` and `sync:batch` shells read the cookie and names only the `session-probe` count and `authHoldOffUntil` as traces.
+  retry_when: never — needs a human
+
+- source_spec: `docs/stories/plan-sync-auth-diagnostics.md`
+  summary: [NOTE FOR OPERATOR/ARCHITECT] ops/pi/README.md gives no sanctioned step for clearing an active authHoldOffUntil after a cookie rotation (set-poesessid.sh does not clear it); owner decided 2026-12-14 not to auto-clear.
+  evidence: `ops/pi/set-poesessid.sh` writes only the `POESESSID=` line of `.env`; `SessionAuth.settleHeldOffIfDue` in `packages/sync/src/trade/session-auth.ts` settles `held-off` from `data/sync-progress.json` alone, so a rotated cookie waits out the hold-off.
+  retry_when: never — needs a human
