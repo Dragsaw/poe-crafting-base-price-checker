@@ -248,3 +248,9 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   summary: [NOTE FOR OPERATOR/ARCHITECT] ops/pi/README.md gives no sanctioned step for clearing an active authHoldOffUntil after a cookie rotation (set-poesessid.sh does not clear it); owner decided 2026-12-14 not to auto-clear.
   evidence: `ops/pi/set-poesessid.sh` writes only the `POESESSID=` line of `.env`; `SessionAuth.settleHeldOffIfDue` in `packages/sync/src/trade/session-auth.ts` settles `held-off` from `data/sync-progress.json` alone, so a rotated cookie waits out the hold-off.
   retry_when: never — needs a human
+
+## Deferred from: Pages deploy retry review (2026-12-16)
+
+- source_spec: `docs/stories/plan-ci-pages-deploy-retry.md`
+  summary: Scope `pages: write` and `id-token: write` to the `deploy` job of `deploy.yml`, so the `build` job runs with `contents: read` only.
+  evidence: `.github/workflows/deploy.yml` sets both permissions at workflow level, so `build` inherits them while it runs `pnpm install`, `pnpm check` and `pnpm build` (third-party package code) and never calls `deploy-pages`. Pre-existing in the single-job layout; the build/deploy split makes per-job scoping possible. OCR review finding, plan Review Triage Log.
