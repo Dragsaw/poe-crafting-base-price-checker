@@ -258,11 +258,6 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
 ## Deferred from: sync any-currency search (2026-12-17)
 
 - source_spec: `docs/stories/plan-sync-any-currency-search.md`
-  summary: A human `pnpm fixtures:record` must replace the six `fixtures/trade-search-*.json` captures, then recompute the worked price list in `price-entry.fixtures.test.ts`.
-  evidence: The search body no longer carries `trade_filters`, so the captures' digests no longer match. Until the re-record, `packages/sync/src/pricing/price-entry.fixtures.test.ts` (8 tests) and `packages/sync/src/dry-run/repository-snapshot.test.ts` "prices every non-pruned entry of the fixture workload from the recorded captures" fail.
-  retry_when: never — needs a human
-
-- source_spec: `docs/stories/plan-sync-any-currency-search.md`
   summary: Measure from the re-recorded fetch captures whether the default price option ("Exalted Orb Equivalent", GM-64) sorts across currencies by value, and record the fact in `docs/domain/game-mechanics.md`.
   evidence: GM-35 states the per-currency sort as the owner observed it; no capture of a search without a price option exists yet. `sync` orders the fetched listings by divine value either way (AD-16).
   retry_when: never — needs a human
