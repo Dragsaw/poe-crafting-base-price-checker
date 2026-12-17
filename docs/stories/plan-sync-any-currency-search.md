@@ -3,7 +3,7 @@ title: 'Sync searches every listing currency and converts each listing with the 
 type: feature
 ticket: ''
 created: '2026-12-17'
-status: built
+status: in-progress
 baseline_revision: 'b4bb42c0409d569765397378cdb290e205401e52'
 route: full
 route_source: pinned
@@ -38,22 +38,22 @@ deferred:
 
 **Problem:** In the PoE 2 1.0 league most listings ask chaos orbs. AD-16 sends the trade price option `exalted_divine` (GM-34), so every chaos listing is invisible: samples are thin, and a base listed only in chaos shows `no-listings`.
 
-**Approach (owner decision, 2026-12-17):** The search sends no price option, the trade site's default, so a listing in any currency is returned. `sync` converts each fetched listing to divine with the rates of `data/currencies.json` (AD-20). A listing in a currency with no current rate is skipped, not priced and not counted, and the sync report names each such currency with the number of listings skipped.
+**Approach (owner decision, 2026-12-17):** The search sends no price option, the trade site's default, so a listing in any currency is returned. `sync` converts each fetched listing to divine with the rates of `data/currencies.json` (AD-20). **Revised by the owner on PR #289 (2026-12-17):** a listing in a currency with no current rate is not skipped. It counts as worth 0 divine and takes part in the cheapest-two choice like any other listing, and the sync report names each such currency with the number of listings counted as 0. The owner accepts the consequence: an entry with two or more unrated-currency listings prices at about 0 (the 0.0001 floor).
 
 ## Boundaries & Constraints
 
 **Always:**
-- The same requests as today: one search, one fetch of the first `FETCH_LIMIT` (10) result ids, no top-up when listings are skipped. Pacing, the governor, POESESSID (AD-30) and the hold-off are unchanged.
+- The same requests as today: one search, one fetch of the first `FETCH_LIMIT` (10) result ids, no top-up. Pacing, the governor, POESESSID (AD-30) and the hold-off are unchanged.
 - The search body has no `trade_filters` key (the price option was its only filter). The rest of the body is byte-identical.
-- The price is the mean of the two cheapest convertible listings by unrounded divine value (stable order, so ties keep result order), or the one listing's value. The exchange observation is the rate of the first of those two not in divine, else divine's rate.
-- `sampleSize` counts convertible listings only.
-- At least one readable listing and none convertible → `not-yet-synced` / `no-exchange-rate`. Zero readable listings → `no-listings`, as today.
-- New sync-report record `unrated-listing-currency`: subject `currencyId` and `league` (the active league), observation `skippedListings` (running total in the chunk, since a repeat record replaces the last). `SYNC_REPORT_SCHEMA_VERSION` 1.4.0 → 1.5.0.
+- An unrated listing's divine value is 0. The price is the mean of the two cheapest listings by unrounded divine value (stable order, so ties keep result order), or the one listing's value, published at least at the 0.0001 floor (`roundPrice`). The exchange observation is the rate of the first of those two that is rated and not divine, else divine's rate.
+- `sampleSize` counts every readable listing, rated or not.
+- Unrated counts as 0 only while divine has a current rate, which means the rate file is for the active league. With no current divine rate, every rate is from another league (AD-19), and pricing everything at 0 would wipe the board after a league reset. In that case, an entry with readable listings stays `not-yet-synced` / `no-exchange-rate`. Zero readable listings → `no-listings`, as today.
+- New sync-report record `unrated-listing-currency`: subject `currencyId` and `league` (the active league), observation `listingsCountedAsZero` (running total in the chunk, since a repeat record replaces the last; the field is renamed from `skippedListings`, never released). `SYNC_REPORT_SCHEMA_VERSION` 1.4.0 → 1.5.0.
 - Owner docs: spine AD-16, AD-20 and the *Logging* convention, revision 60, memlog `[USER]` row; PRD FR-23's missing-rate bullet, revision 49, memlog row; `epics.md` lines that assert the old body, result-order pricing or the whole-entry `no-exchange-rate`; `game-mechanics.md` GM-64 (measured: the price option's default, `id: null`, is labelled "Exalted Orb Equivalent", and the option list) and GM-65 (owner, 2026-12-17: no price option returns listings in every currency). GM-34 and GM-35 stay.
 
 **Never:**
 - No change to `tools/currencies-refresh`, `data/currencies.json`, rate rounding, `resolveRates`, or the trade client.
-- No hand-written, renamed or edited trade fixture. Only a human `pnpm fixtures:record` replaces the six `fixtures/trade-search-*.json` captures, whose digests the new body no longer matches.
+- No hand-written, renamed or edited trade fixture. The captures were re-recorded by a human at f581a1c; use them as they are.
 - No `openwiki/` edit. No claim about the trade site's cross-currency sort in `game-mechanics.md`.
 
 ## I/O & Edge-Case Matrix
@@ -62,10 +62,10 @@ deferred:
 |----|----------|--------------|---------------------------|----------------|
 | E1 | Chaos listings | 5, 7, 9 chaos; chaos rate 0.0433 | priced `roundDivine((5+7)/2 × 0.0433)`; `sampleSize` 3; exchange observation chaos | none |
 | E2 | Mixed, out of value order | result order: 1 divine, 20 chaos, 1 exalted (0.002012) | pair = exalted 0.002012 and chaos 0.866; divine not priced | none |
-| E3 | Unrated among rated | 1 regal, 2 chaos, 3 chaos | regal skipped; priced from the chaos pair; `sampleSize` 2; record regal `skippedListings` 1 | none |
-| E4 | Only unrated | 2 regal, 4 vaal | `no-exchange-rate`; records regal 1, vaal 1 | none |
+| E3 | Unrated among rated | 1 regal, 2 chaos, 3 chaos; chaos 0.0433 | pair = regal 0 and 2 chaos 0.0866 → 0.0433; `sampleSize` 3; exchange observation chaos; record regal `listingsCountedAsZero` 1 | none |
+| E4 | Only unrated | 2 regal, 4 vaal | priced 0.0001; `sampleSize` 2; exchange observation divine; records regal 1, vaal 1 | none |
 | E5 | No readable listing | fetch result empty or all null | `no-listings` | none |
-| E6 | Rates of another league only | exalted rate in `Standard` | every listing unrated → `no-exchange-rate` with a record | none |
+| E6 | Rates of another league only | divine and exalted rates in `Standard` | `no-exchange-rate`; no price at 0 | none |
 | E7 | Search body | any entry | no `trade_filters`; rest unchanged | none |
 
 </intent-contract>
@@ -92,7 +92,7 @@ deferred:
 
 **Acceptance Criteria:**
 - WHEN `sync` builds any search, the body shall carry no `trade_filters` key.
-- WHEN a fetched listing's currency has no current rate, `sync` shall leave it out of the price and `sampleSize`, and the sync report shall carry an `unrated-listing-currency` record for that currency with the skipped count.
+- WHEN a fetched listing's currency has no current rate and divine has one, `sync` shall count the listing as 0 divine in the cheapest-two choice and in `sampleSize`, and the sync report shall carry an `unrated-listing-currency` record for that currency with the count.
 - WHEN a fetch holds listings in several rated currencies, the price shall be the mean of the two lowest divine values among them.
 
 ## Implementation Notes
@@ -104,6 +104,22 @@ deferred:
 - `PriceObservation`'s `priceDivine` and `sampleSize` descriptions and the `run-chunk.ts` step-records comment follow the new rule.
 
 ## Plan Change Log
+
+### 2026-12-17 — Owner revision on PR #289: an unrated listing counts as 0
+- **Trigger:** owner decision. Do not skip a listing in a currency the rate file lacks (regal, alch, vaal, annul, aug, transmute, mirror, and so on). Count it as 0 divine.
+- **Amended (intent, by the owner):** Approach, the price, `sampleSize`, the `no-exchange-rate` and record bullets, E3, E4, E6 and AC2. The record field is renamed `listingsCountedAsZero`.
+- **Code to change:**
+  - `price-entry.ts` `priceOf` gives an unrated listing value 0 when `rates.has('divine')`, and the exchange observation skips unrated listings.
+  - `sync-run-report.ts` renames the field and its description.
+  - `price-entry.test.ts` and `price-entry.unrated-and-floor.test.ts` cover E3, E4 and E6 and the chunk total.
+  - `price-entry.fixtures.test.ts`: `sampleSize` counts all readable captures again. The worked list becomes `[0.0001, 0.001, 0.004, 0.4426, 1.2424, 1.4386]`. The 1 alch + 1 exalted capture is (0 + 0.002012)/2 → 0.001. The 1 regal + 1 regal capture is 0, floored to 0.0001. The other four are unchanged.
+  - `figures-and-carry-over.test.ts` follows the field name.
+- **Docs to change:**
+  - AD-16 (the effect sentence about skipped listings becomes the at-about-0 consequence) and AD-20 (the missing-rate rule), with a spine memlog row (no new revision: rev 60 is unmerged).
+  - FR-23 (PRD memlog row, no new revision: rev 49 is unmerged) and the `epics.md` lines.
+  - The `deferred-work.md` NOTE FOR UX now says `no-exchange-rate` is left only for rates of another league.
+- **Avoids:** a sample that hides cheap unrated listings and prices high.
+- **KEEP:** the search body, the value sort, the 0.0001 floor, the chunk running total, and the re-recorded captures as they are.
 
 ### 2026-12-17 — Follow-up after the advisor's pre-report check
 - **Trigger:** (1) a per-step `skippedListings` reads "1" after 200 entries skipped one currency each, which does not answer the owner's "log how many"; (2) `DivineAmountSchema` refuses a `priceDivine` of 0, and one listing in a currency rated below 0.00005 (greater-orb-of-transmutation has been 0.0000422) rounds to 0, which would make the whole dataset unwritable.
