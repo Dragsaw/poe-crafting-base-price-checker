@@ -9,6 +9,8 @@ import { createPricingStep } from './price-entry.ts';
 import { itemTypesOf } from './search-body.ts';
 import { ENTRY, ids, KEY, LEAGUE, listings, NOW, ok, rate, RATES, SEARCH_ID, SEARCH_URL, setup } from './price-entry.test-support.ts';
 
+const CHAOS = rate('chaos', 0.0433);
+
 const SEARCH_HEADERS = {
   'x-rate-limit-policy': 'trade-search-request-limit',
   'x-rate-limit-rules': 'Ip',
@@ -23,8 +25,8 @@ const FETCH_HEADERS = {
 };
 
 describe('createPricingStep: a priced entry', () => {
-  it('sends one search and one fetch of at most 10 ids, then prices the mean of the first two', async () => {
-    // 6.5 differs from the median (5.5), the lower median (5) and the two lowest (1.5).
+  it('sends one search and one fetch of at most 10 ids, then prices the mean of the two cheapest', async () => {
+    // 1.5 differs from the median (5.5), the lower median (5) and the first two in result order (6.5).
     const prices = [9, 4, 1, 10, 2, 8, 3, 7, 6, 5].map((n) => [n, 'divine'] as const);
     const { http, run } = setup({ results: ids(12), fetch: ok(listings(prices), FETCH_HEADERS), search: undefined });
 
@@ -43,7 +45,7 @@ describe('createPricingStep: a priced entry', () => {
         observation: {
           league: LEAGUE,
           observedAt: NOW,
-          priceDivine: 6.5,
+          priceDivine: 1.5,
           sampleSize: 10,
           exchangeObservation: rate('divine', 1),
         },
@@ -55,11 +57,30 @@ describe('createPricingStep: a priced entry', () => {
     expect(DatasetEntrySchema.parse(result.entry)).toEqual(result.entry);
   });
 
-  it('prices the first two in result order without a re-sort, and counts all three', async () => {
-    // 300 ex = 0.6036 div and 1 div are first; the cheaper 100 ex third is counted, never priced.
+  it('prices chaos listings at the chaos rate (E1)', async () => {
+    // (5 + 7) / 2 × 0.0433 = 0.2598.
     const { run } = setup({
       results: ids(3),
-      fetch: ok(listings([[300, 'exalted'], [1, 'divine'], [100, 'exalted']])),
+      fetch: ok(listings([[5, 'chaos'], [7, 'chaos'], [9, 'chaos']])),
+      rates: [...RATES, CHAOS],
+    });
+
+    const result = await run();
+
+    expect(result).toMatchObject({ kind: 'completed' });
+    expect(result).not.toHaveProperty('records');
+    expect(result.entry?.price).toEqual({
+      state: 'priced',
+      observation: { league: LEAGUE, observedAt: NOW, priceDivine: 0.2598, sampleSize: 3, exchangeObservation: CHAOS },
+    });
+  });
+
+  it('orders a mixed sample by divine value, not by result order (E2)', async () => {
+    // 1 ex = 0.002012 and 20 c = 0.866 are the two cheapest; the 1 div listed first is counted, never priced.
+    const { run } = setup({
+      results: ids(3),
+      fetch: ok(listings([[1, 'divine'], [20, 'chaos'], [1, 'exalted']])),
+      rates: [...RATES, CHAOS],
     });
 
     const result = await run();
@@ -69,25 +90,40 @@ describe('createPricingStep: a priced entry', () => {
       observation: {
         league: LEAGUE,
         observedAt: NOW,
-        priceDivine: 0.8018,
+        priceDivine: 0.434,
         sampleSize: 3,
         exchangeObservation: rate('exalted', 0.002),
       },
     });
   });
 
+  it('keeps result order between listings of equal value', async () => {
+    // 1 chaos and 2 exalted are both 0.5 div: the one listed first gives the exchange observation.
+    const rates = [rate('divine', 1), rate('chaos', 0.5), rate('exalted', 0.25)];
+    const chaosFirst = setup({ results: ids(3), fetch: ok(listings([[1, 'divine'], [1, 'chaos'], [2, 'exalted']])), rates });
+    const exaltedFirst = setup({ results: ids(3), fetch: ok(listings([[1, 'divine'], [2, 'exalted'], [1, 'chaos']])), rates });
+
+    const [chaos, exalted] = await Promise.all([chaosFirst.run(), exaltedFirst.run()]);
+    expect(chaos.entry?.price).toMatchObject({
+      observation: { priceDivine: 0.5, exchangeObservation: rate('chaos', 0.5) },
+    });
+    expect(exalted.entry?.price).toMatchObject({
+      observation: { priceDivine: 0.5, exchangeObservation: rate('exalted', 0.25) },
+    });
+  });
+
   it('takes the exchange observation from the first non-divine listing of the pair', async () => {
-    // (1 + 0.5030) / 2 over unrounded values = 0.7515.
-    const { run } = setup({ results: ids(2), fetch: ok(listings([[1, 'divine'], [250, 'exalted']])) });
+    // Divine is the cheaper of the pair: (0.5 + 0.6036) / 2 over unrounded values = 0.5518.
+    const { run } = setup({ results: ids(2), fetch: ok(listings([[0.5, 'divine'], [300, 'exalted']])) });
     const result = await run();
     expect(result.entry?.price).toMatchObject({
       state: 'priced',
-      observation: { priceDivine: 0.7515, sampleSize: 2, exchangeObservation: rate('exalted', 0.002) },
+      observation: { priceDivine: 0.5518, sampleSize: 2, exchangeObservation: rate('exalted', 0.002) },
     });
   });
 
   it('takes divine’s own rate when both listings of the pair are in divine', async () => {
-    const { run } = setup({ results: ids(3), fetch: ok(listings([[1, 'divine'], [2, 'divine'], [100, 'exalted']])) });
+    const { run } = setup({ results: ids(3), fetch: ok(listings([[1, 'divine'], [2, 'divine'], [1000, 'exalted']])) });
     const result = await run();
     expect(result.entry?.price).toMatchObject({
       state: 'priced',
@@ -147,21 +183,62 @@ describe('createPricingStep: states by cause', () => {
     });
   });
 
-  it('one listing in a currency with no rate is not-yet-synced / no-exchange-rate', async () => {
-    const { run } = setup({ results: ids(2), fetch: ok(listings([[1, 'divine'], [5, 'chaos']])) });
+  it('skips an unrated listing, prices the rated ones and reports the skip (E3)', async () => {
+    const { run } = setup({
+      results: ids(3),
+      fetch: ok(listings([[1, 'regal'], [2, 'chaos'], [3, 'chaos']])),
+      rates: [...RATES, CHAOS],
+    });
+
     const result = await run();
+
+    expect(result.kind).toBe('completed');
+    expect(result.entry?.price).toEqual({
+      state: 'priced',
+      observation: { league: LEAGUE, observedAt: NOW, priceDivine: 0.1083, sampleSize: 2, exchangeObservation: CHAOS },
+    });
+    expect(result).toMatchObject({ records: [
+      { kind: 'unrated-listing-currency', currencyId: 'regal', league: LEAGUE, skippedListings: 1 },
+    ] });
+  });
+
+  it('counts each skip of one unrated currency in its record', async () => {
+    const { run } = setup({
+      results: ids(4),
+      fetch: ok(listings([[1, 'regal'], [2, 'regal'], [3, 'vaal'], [5, 'chaos']])),
+      rates: [...RATES, CHAOS],
+    });
+
+    const result = await run();
+
+    expect(result.entry?.price).toEqual({
+      state: 'priced',
+      observation: { league: LEAGUE, observedAt: NOW, priceDivine: 0.2165, sampleSize: 1, exchangeObservation: CHAOS },
+    });
+    expect(result).toMatchObject({ records: [
+      { kind: 'unrated-listing-currency', currencyId: 'regal', league: LEAGUE, skippedListings: 2 },
+      { kind: 'unrated-listing-currency', currencyId: 'vaal', league: LEAGUE, skippedListings: 1 },
+    ] });
+  });
+
+  it('only unrated listings is no-exchange-rate, with one record per currency (E4)', async () => {
+    const { run } = setup({
+      results: ids(2),
+      fetch: ok(listings([[2, 'regal'], [4, 'vaal']])),
+    });
+
+    const result = await run();
+
     expect(result.kind).toBe('completed');
     expect(result.entry?.price).toEqual({ state: 'not-yet-synced', reason: 'no-exchange-rate' });
     expect(result.entry?.lastSearchId).toBe(SEARCH_ID);
+    expect(result).toMatchObject({ records: [
+      { kind: 'unrated-listing-currency', currencyId: 'regal', league: LEAGUE, skippedListings: 1 },
+      { kind: 'unrated-listing-currency', currencyId: 'vaal', league: LEAGUE, skippedListings: 1 },
+    ] });
   });
 
-  it('an unrated currency after the priced pair is still no-exchange-rate', async () => {
-    const { run } = setup({ results: ids(3), fetch: ok(listings([[1, 'divine'], [2, 'divine'], [5, 'chaos']])) });
-    const result = await run();
-    expect(result.entry?.price).toEqual({ state: 'not-yet-synced', reason: 'no-exchange-rate' });
-  });
-
-  it('a rate from another league is treated as missing', async () => {
+  it('a rate from another league is treated as missing (E6)', async () => {
     const { run } = setup({
       results: ids(1),
       fetch: ok(listings([[100, 'exalted']])),
@@ -169,6 +246,9 @@ describe('createPricingStep: states by cause', () => {
     });
     const result = await run();
     expect(result.entry?.price).toEqual({ state: 'not-yet-synced', reason: 'no-exchange-rate' });
+    expect(result).toMatchObject({ records: [
+      { kind: 'unrated-listing-currency', currencyId: 'exalted', league: LEAGUE, skippedListings: 1 },
+    ] });
   });
 
   it('a fetch with no priceable listing is no-listings, with the search fields set', async () => {

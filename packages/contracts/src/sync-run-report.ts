@@ -48,8 +48,8 @@ export const RequestsBySourceSchema = z
   .describe('Requests the chunk consumed per chunk source, so budget drift is attributable (AD-12, FR-14).');
 
 
-/** 1.2.0 adds `session-probe`, 1.3.0 the `co-rollable-combination` check, 1.4.0 `currency-rate-fallback`; an older build refuses a newer report. */
-export const SYNC_REPORT_SCHEMA_VERSION = '1.4.0';
+/** 1.2.0 adds `session-probe`, 1.3.0 the `co-rollable-combination` check, 1.4.0 `currency-rate-fallback`, 1.5.0 `unrated-listing-currency`; an older build refuses a newer report. */
+export const SYNC_REPORT_SCHEMA_VERSION = '1.5.0';
 
 export const SyncRunFiguresSchema = z
   .strictObject({
@@ -195,6 +195,17 @@ export const CurrencyRateFallbackRecordSchema = z.strictObject({
   keptAsOf: IsoTimestampSchema.optional().describe('The kept rate’s own `asOf`, on `kept` only.'),
 });
 
+/** A fetched listing asks a currency with no current rate: it is not priced and not counted (AD-20). */
+export const UnratedListingCurrencyRecordSchema = z.strictObject({
+  kind: z.literal('unrated-listing-currency'),
+  currencyId: CurrencyIdSchema,
+  league: LeagueIdSchema.describe('The active league, in which the currency had no current rate.'),
+  skippedListings: z
+    .int()
+    .min(1)
+    .describe('How many fetched listings asked this currency in the latest step that skipped it. A repeat replaces the count.'),
+});
+
 export const SyncRunRecordSchema = z.discriminatedUnion('kind', [
   StaleLockBrokenRecordSchema,
   PinnedStarvationRecordSchema,
@@ -205,6 +216,7 @@ export const SyncRunRecordSchema = z.discriminatedUnion('kind', [
   RunFailureRecordSchema,
   LeagueMismatchRecordSchema,
   CurrencyRateFallbackRecordSchema,
+  UnratedListingCurrencyRecordSchema,
 ]);
 
 export type StaleLockBrokenRecord = z.infer<typeof StaleLockBrokenRecordSchema>;
@@ -216,6 +228,7 @@ export type CrossFileGateFailureRecord = z.infer<typeof CrossFileGateFailureReco
 export type RunFailureRecord = z.infer<typeof RunFailureRecordSchema>;
 export type LeagueMismatchRecord = z.infer<typeof LeagueMismatchRecordSchema>;
 export type CurrencyRateFallbackRecord = z.infer<typeof CurrencyRateFallbackRecordSchema>;
+export type UnratedListingCurrencyRecord = z.infer<typeof UnratedListingCurrencyRecordSchema>;
 export type SyncRunRecord = z.infer<typeof SyncRunRecordSchema>;
 
 export type SyncRunRecordKind = SyncRunRecord['kind'];
@@ -235,6 +248,7 @@ export const RECORD_SUBJECTS: {
   'run-failure': ['reason', 'entryKey', 'status'],
   'league-mismatch': ['configuredLeague'],
   'currency-rate-fallback': ['currencyId', 'league'],
+  'unrated-listing-currency': ['currencyId', 'league'],
 };
 
 /** `same(a, b) ⇔ a.kind = b.kind ∧ subject(a) = subject(b)`; an absent subject is a value. */

@@ -197,6 +197,7 @@ export {
   SyncRunRecordSchema,
   SyncRunReportSchema,
   UncataloguedWeightsIdRecordSchema,
+  UnratedListingCurrencyRecordSchema,
   UnresolvableRecordSchema,
   WeightsAbsentRecordSchema,
 } from './sync-run-report.ts';
@@ -216,6 +217,7 @@ export type {
   SyncRunRecordKind,
   SyncRunReport,
   UncataloguedWeightsIdRecord,
+  UnratedListingCurrencyRecord,
   UnresolvableRecord,
   WeightsAbsentRecord,
 } from './sync-run-report.ts';

@@ -97,6 +97,7 @@ describe('createPricingStep against the recorded captures', () => {
           result: (RecordedListing | null)[];
         }
       ).result.filter((item) => item?.listing?.price?.amount !== undefined);
+      const convertible = captured.filter((item) => rates.some((rate) => rate.currencyId === item?.listing?.price?.currency));
 
       expect(result.kind).toBe('completed');
       const priced = result.entry;
@@ -109,12 +110,12 @@ describe('createPricingStep against the recorded captures', () => {
         return;
       }
 
-      expect(priced.price.observation.sampleSize).toBe(captured.length);
+      expect(priced.price.observation.sampleSize).toBe(convertible.length);
       expect(priced.price.observation.league).toBe(league);
     },
   );
 
-  it('prices the mean of the first two normalised captures', async () => {
+  it('prices the mean of the two cheapest normalised captures', async () => {
     const results = await Promise.all(
       tracked.map(async (entry) => {
         const { result } = await priceWithCaptures(entry);
@@ -124,9 +125,9 @@ describe('createPricingStep against the recorded captures', () => {
     const prices = results.flatMap(({ entry }) =>
       entry?.price.state === 'priced' ? entry.price.observation.priceDivine : [],
     );
-    // Worked by hand from the six recorded fetches and the pinned rates above:
-    // First two captures per entry, in exalted × 0.002012: 30+30 → 0.0604, lone 25 → 0.0503,
-    // lone 10 → 0.0201, 2+2 → 0.004, and 1+1 → 0.002 twice.
+    // Worked from the exalted-only captures recorded before the any-currency search (AD-16):
+    // 30+30 → 0.0604, lone 25 → 0.0503, lone 10 → 0.0201, 2+2 → 0.004, 1+1 → 0.002 twice.
+    // Recompute after the next `pnpm fixtures:record`.
     expect(prices.toSorted((a, b) => a - b)).toEqual([0.002, 0.002, 0.004, 0.0201, 0.0503, 0.0604]);
   });
 });

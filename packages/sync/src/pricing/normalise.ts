@@ -36,7 +36,7 @@ export function toDivine(amount: number, rate: CurrencyRate): number {
   return amount * rate.rate;
 }
 
-// The values in their given order, never re-sorted (AD-16). Throws on an empty sample: no
+// Takes the values in the order given; the caller orders them (AD-16). Throws on an empty sample: no
 // listings is `no-listings`, never a price.
 export function meanOfFirstTwo(values: readonly number[]): number {
   const [first, second] = values;

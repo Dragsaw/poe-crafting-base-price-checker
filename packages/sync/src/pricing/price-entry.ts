@@ -10,6 +10,7 @@ import type {
   LeagueId,
   PriceState,
   TrackedEntry,
+  UnratedListingCurrencyRecord,
 } from '@poe/contracts';
 
 import { markUnresolvable } from '../chunk/catalogue-check.ts';
@@ -120,39 +121,58 @@ function parseListings(body: string): Listing[] | undefined {
   return items.flatMap((item) => listingOf(item) ?? []);
 }
 
-/** `no-exchange-rate` where a listing's currency has no rate: nothing unnormalised (AD-20). */
+interface Priced {
+  readonly price: PriceState;
+  readonly records: readonly UnratedListingCurrencyRecord[];
+}
+
+/** A listing whose currency has no rate is skipped and reported; none rated is `no-exchange-rate` (AD-20). */
 function priceOf(
   listings: readonly Listing[],
   rates: ReadonlyMap<string, CurrencyRate>,
   league: LeagueId,
   observedAt: string,
-): PriceState {
+): Priced {
   if (listings.length === 0) {
-    return { state: 'no-listings' };
+    return { price: { state: 'no-listings' }, records: [] };
   }
   const normalised: { readonly value: number; readonly rate: CurrencyRate }[] = [];
+  const skipped = new Map<string, number>();
   for (const listing of listings) {
     const rate = rates.get(listing.currency);
     if (rate === undefined) {
-      return { state: 'not-yet-synced', reason: 'no-exchange-rate' };
+      skipped.set(listing.currency, (skipped.get(listing.currency) ?? 0) + 1);
+    } else {
+      normalised.push({ value: toDivine(listing.amount, rate), rate });
     }
-    normalised.push({ value: toDivine(listing.amount, rate), rate });
   }
-  const priced = normalised.slice(0, 2);
+  const records = [...skipped].map(
+    ([currencyId, skippedListings]): UnratedListingCurrencyRecord => ({
+      kind: 'unrated-listing-currency',
+      currencyId,
+      league,
+      skippedListings,
+    }),
+  );
+  // The trade sort is per listing currency (GM-35), so the sample is ordered by divine value here (AD-16).
+  const priced = normalised.toSorted((a, b) => a.value - b.value).slice(0, 2);
   const [first] = priced;
   if (first === undefined) {
-    throw new RangeError('priceOf: a non-empty sample has no first listing');
+    return { price: { state: 'not-yet-synced', reason: 'no-exchange-rate' }, records };
   }
   const exchange = priced.find((listing) => listing.rate.currencyId !== DIVINE_CURRENCY_ID) ?? first;
   return {
-    state: 'priced',
-    observation: {
-      league,
-      observedAt,
-      priceDivine: roundDivine(meanOfFirstTwo(priced.map((listing) => listing.value))),
-      sampleSize: normalised.length,
-      exchangeObservation: outputRate(exchange.rate),
+    price: {
+      state: 'priced',
+      observation: {
+        league,
+        observedAt,
+        priceDivine: roundDivine(meanOfFirstTwo(priced.map((listing) => listing.value))),
+        sampleSize: normalised.length,
+        exchangeObservation: outputRate(exchange.rate),
+      },
     },
+    records,
   };
 }
 
@@ -298,9 +318,11 @@ async function priceEntry(context: StepContext, tracked: TrackedEntry): Promise<
     return fetch;
   }
   const { listings, remaining: fetchRemaining } = fetch;
+  const { price, records } = priceOf(listings, rates, league, attemptedAt);
   return {
     kind: 'completed',
-    entry: { ...searched, price: priceOf(listings, rates, league, attemptedAt) },
+    entry: { ...searched, price },
+    ...(records.length > 0 && { records }),
     ...(searchRemaining !== undefined && { searchRemaining }),
     ...(fetchRemaining !== undefined && { fetchRemaining }),
   };

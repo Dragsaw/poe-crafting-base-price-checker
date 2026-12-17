@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { LeagueMismatchRecordSchema, PinnedStarvationRecordSchema, SyncRunRecordSchema } from '../sync-run-report';
+import {
+  LeagueMismatchRecordSchema,
+  PinnedStarvationRecordSchema,
+  SyncRunRecordSchema,
+  UnratedListingCurrencyRecordSchema,
+} from '../sync-run-report';
 import { byCodeUnit } from '../test-support';
 
 describe('SyncRunRecordSchema', () => {
@@ -158,6 +163,19 @@ describe('SyncRunRecordSchema', () => {
         message: 'x',
       }).success,
     ).toBe(false);
+  });
+
+  it('carries an unrated-listing-currency record with a positive skipped count', () => {
+    const record = { kind: 'unrated-listing-currency', currencyId: 'regal', league: 'Standard', skippedListings: 2 };
+    expect(SyncRunRecordSchema.parse(record)).toEqual(record);
+    expect(Object.keys(UnratedListingCurrencyRecordSchema.shape).toSorted(byCodeUnit)).toEqual([
+      'currencyId',
+      'kind',
+      'league',
+      'skippedListings',
+    ]);
+    expect(SyncRunRecordSchema.safeParse({ ...record, skippedListings: 0 }).success).toBe(false);
+    expect(SyncRunRecordSchema.safeParse({ ...record, currencyId: '' }).success).toBe(false);
   });
 
   it('has no `failed push` record — revision 18 removed every git write', () => {

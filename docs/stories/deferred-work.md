@@ -254,3 +254,20 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
 - source_spec: `docs/stories/plan-ci-pages-deploy-retry.md`
   summary: Scope `pages: write` and `id-token: write` to the `deploy` job of `deploy.yml`, so the `build` job runs with `contents: read` only.
   evidence: `.github/workflows/deploy.yml` sets both permissions at workflow level, so `build` inherits them while it runs `pnpm install`, `pnpm check` and `pnpm build` (third-party package code) and never calls `deploy-pages`. Pre-existing in the single-job layout; the build/deploy split makes per-job scoping possible. OCR review finding, plan Review Triage Log.
+
+## Deferred from: sync any-currency search (2026-12-17)
+
+- source_spec: `docs/stories/plan-sync-any-currency-search.md`
+  summary: A human `pnpm fixtures:record` must replace the six `fixtures/trade-search-*.json` captures, then recompute the worked price list in `price-entry.fixtures.test.ts`.
+  evidence: The search body no longer carries `trade_filters`, so the captures' digests no longer match. Until the re-record, `packages/sync/src/pricing/price-entry.fixtures.test.ts` (8 tests) and `packages/sync/src/dry-run/repository-snapshot.test.ts` "prices every non-pruned entry of the fixture workload from the recorded captures" fail.
+  retry_when: never — needs a human
+
+- source_spec: `docs/stories/plan-sync-any-currency-search.md`
+  summary: Measure from the re-recorded fetch captures whether the default price option ("Exalted Orb Equivalent", GM-64) sorts across currencies by value, and record the fact in `docs/domain/game-mechanics.md`.
+  evidence: GM-35 states the per-currency sort as the owner observed it; no capture of a search without a price option exists yet. `sync` orders the fetched listings by divine value either way (AD-16).
+  retry_when: never — needs a human
+
+- source_spec: `docs/stories/plan-sync-any-currency-search.md`
+  summary: [NOTE FOR UX] `EXPERIENCE.md`'s `no-exchange-rate` text "no Divine rate for its currency" now means every readable listing lacked a rate, possibly in several currencies, and `web` shows no `unrated-listing-currency` record.
+  evidence: `packages/web/src/list/row/trust-words.ts` keeps the old text; `packages/web` reads only `pinned-starvation` from the report records (`problem-summary.ts`).
+  retry_when: never — needs a human

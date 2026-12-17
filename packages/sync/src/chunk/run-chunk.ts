@@ -27,7 +27,7 @@ export type StepResult =
       readonly searchRemaining?: number;
       readonly fetchRemaining?: number;
       readonly entry?: DatasetEntry;
-      /** Report records the step raised for this entry (a `jewel`-arm miss). */
+      /** Report records the step raised for this entry (a `jewel`-arm miss, an unrated listing currency). */
       readonly records?: readonly SyncRunRecord[];
     }
   | {
