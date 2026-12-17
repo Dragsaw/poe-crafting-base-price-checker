@@ -1,21 +1,338 @@
 {
   "result": [
     {
-      "id": "ddc1f12635866476f28e98d692941288ad5d7686c093dd4f629a86dd9bf82451",
+      "id": "9238fa5d14aeebdd544e3aa3af0d9779620e4168d28053dde63c5ed2b57e3ce5",
       "listing": {
         "method": "psapi",
-        "indexed": "2026-12-12T23:11:45Z",
+        "indexed": "2026-12-17T16:10:48Z",
         "stash": {
-          "name": "1st c",
-          "x": 1,
-          "y": 9
+          "name": "4",
+          "x": 4,
+          "y": 11
         },
         "price": {
           "type": "~b/o",
-          "amount": 30,
-          "currency": "exalted"
+          "amount": 6,
+          "currency": "chaos"
         },
-        "fee": 3192,
+        "fee": 2774,
+        "account": {
+          "name": "[redacted]",
+          "online": null,
+          "lastCharacterName": "[redacted]",
+          "language": "ja_JP",
+          "realm": "poe2"
+        },
+        "whisper": "[redacted]"
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL0VtZXJhbGRKZXdlbCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/0df7b1d23b/EmeraldJewel.png",
+        "league": "Conquerors of Wraeclast",
+        "id": "9238fa5d14aeebdd544e3aa3af0d9779620e4168d28053dde63c5ed2b57e3ce5",
+        "name": "",
+        "typeLine": "Combat Emerald of Alacrity",
+        "baseType": "Emerald",
+        "rarity": "Magic",
+        "ilvl": 65,
+        "identified": true,
+        "note": "~b/o 6 chaos",
+        "properties": [
+          {
+            "name": "[Jewel]",
+            "values": [],
+            "displayMode": 0,
+            "type": 109
+          }
+        ],
+        "explicitMods": [
+          {
+            "description": "3% increased [Attack] Speed",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_681332047",
+            "mods": [
+              {
+                "name": "of Alacrity",
+                "tier": "S1",
+                "magnitudes": [
+                  {
+                    "min": "2",
+                    "max": "4"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "description": "8% increased [Attack] Damage",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_2843214518",
+            "mods": [
+              {
+                "name": "Combat",
+                "tier": "P1",
+                "magnitudes": [
+                  {
+                    "min": "8",
+                    "max": "12"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+        "frameType": 1,
+        "frameTypeId": "Magic",
+        "extended": {
+          "hashes": {
+            "explicit": [
+              [
+                "explicit.stat_681332047",
+                [
+                  1
+                ]
+              ],
+              [
+                "explicit.stat_2843214518",
+                [
+                  0
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "bf8bb141b7a6e208f570fe2f7ee5c4aa5bc70eb29a560a5585977d768eba42c1",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2026-12-17T15:55:37Z",
+        "stash": {
+          "name": "4",
+          "x": 10,
+          "y": 1
+        },
+        "price": {
+          "type": "~b/o",
+          "amount": 7,
+          "currency": "chaos"
+        },
+        "fee": 3344,
+        "account": {
+          "name": "[redacted]",
+          "online": null,
+          "lastCharacterName": "[redacted]",
+          "language": "ja_JP",
+          "realm": "poe2"
+        },
+        "whisper": "[redacted]"
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL0VtZXJhbGRKZXdlbCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/0df7b1d23b/EmeraldJewel.png",
+        "league": "Conquerors of Wraeclast",
+        "id": "bf8bb141b7a6e208f570fe2f7ee5c4aa5bc70eb29a560a5585977d768eba42c1",
+        "name": "",
+        "typeLine": "Combat Emerald of Alacrity",
+        "baseType": "Emerald",
+        "rarity": "Magic",
+        "ilvl": 80,
+        "identified": true,
+        "note": "~b/o 7 chaos",
+        "properties": [
+          {
+            "name": "[Jewel]",
+            "values": [],
+            "displayMode": 0,
+            "type": 109
+          }
+        ],
+        "explicitMods": [
+          {
+            "description": "2% increased [Attack] Speed",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_681332047",
+            "mods": [
+              {
+                "name": "of Alacrity",
+                "tier": "S1",
+                "magnitudes": [
+                  {
+                    "min": "2",
+                    "max": "4"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "description": "11% increased [Attack] Damage",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_2843214518",
+            "mods": [
+              {
+                "name": "Combat",
+                "tier": "P1",
+                "magnitudes": [
+                  {
+                    "min": "8",
+                    "max": "12"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+        "frameType": 1,
+        "frameTypeId": "Magic",
+        "extended": {
+          "hashes": {
+            "explicit": [
+              [
+                "explicit.stat_681332047",
+                [
+                  1
+                ]
+              ],
+              [
+                "explicit.stat_2843214518",
+                [
+                  0
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "10ca82b96917f248542e771d51c3dcdd444ccbd32148df226f701c2e30569d27",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2026-12-16T13:29:02Z",
+        "stash": {
+          "name": "6",
+          "x": 1,
+          "y": 5
+        },
+        "price": {
+          "type": "~b/o",
+          "amount": 7,
+          "currency": "chaos"
+        },
+        "fee": 3001,
+        "account": {
+          "name": "[redacted]",
+          "online": null
+        }
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL0VtZXJhbGRKZXdlbCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/0df7b1d23b/EmeraldJewel.png",
+        "league": "Conquerors of Wraeclast",
+        "id": "10ca82b96917f248542e771d51c3dcdd444ccbd32148df226f701c2e30569d27",
+        "name": "",
+        "typeLine": "Combat Emerald of Alacrity",
+        "baseType": "Emerald",
+        "rarity": "Magic",
+        "ilvl": 73,
+        "identified": true,
+        "note": "~b/o 7 chaos",
+        "properties": [
+          {
+            "name": "[Jewel]",
+            "values": [],
+            "displayMode": 0,
+            "type": 109
+          }
+        ],
+        "explicitMods": [
+          {
+            "description": "2% increased [Attack] Speed",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_681332047",
+            "mods": [
+              {
+                "name": "of Alacrity",
+                "tier": "S1",
+                "magnitudes": [
+                  {
+                    "min": "2",
+                    "max": "4"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "description": "8% increased [Attack] Damage",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_2843214518",
+            "mods": [
+              {
+                "name": "Combat",
+                "tier": "P1",
+                "magnitudes": [
+                  {
+                    "min": "8",
+                    "max": "12"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+        "frameType": 1,
+        "frameTypeId": "Magic",
+        "extended": {
+          "hashes": {
+            "explicit": [
+              [
+                "explicit.stat_681332047",
+                [
+                  1
+                ]
+              ],
+              [
+                "explicit.stat_2843214518",
+                [
+                  0
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "d7e5419bb6dd038be369f268b8eac3bdb4c1623b40241590cde8bac33e834bda",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2026-12-16T22:27:48Z",
+        "stash": {
+          "name": "2",
+          "x": 2,
+          "y": 3
+        },
+        "price": {
+          "type": "~b/o",
+          "amount": 7,
+          "currency": "chaos"
+        },
+        "fee": 3344,
         "account": {
           "name": "[redacted]",
           "online": null,
@@ -32,14 +349,117 @@
         "h": 1,
         "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL0VtZXJhbGRKZXdlbCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/0df7b1d23b/EmeraldJewel.png",
         "league": "Conquerors of Wraeclast",
-        "id": "ddc1f12635866476f28e98d692941288ad5d7686c093dd4f629a86dd9bf82451",
+        "id": "d7e5419bb6dd038be369f268b8eac3bdb4c1623b40241590cde8bac33e834bda",
         "name": "",
         "typeLine": "Combat Emerald of Alacrity",
         "baseType": "Emerald",
         "rarity": "Magic",
-        "ilvl": 76,
+        "ilvl": 80,
         "identified": true,
-        "note": "~b/o 30 exalted",
+        "note": "~b/o 7 chaos",
+        "properties": [
+          {
+            "name": "[Jewel]",
+            "values": [],
+            "displayMode": 0,
+            "type": 109
+          }
+        ],
+        "explicitMods": [
+          {
+            "description": "2% increased [Attack] Speed",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_681332047",
+            "mods": [
+              {
+                "name": "of Alacrity",
+                "tier": "S1",
+                "magnitudes": [
+                  {
+                    "min": "2",
+                    "max": "4"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "description": "11% increased [Attack] Damage",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_2843214518",
+            "mods": [
+              {
+                "name": "Combat",
+                "tier": "P1",
+                "magnitudes": [
+                  {
+                    "min": "8",
+                    "max": "12"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+        "frameType": 1,
+        "frameTypeId": "Magic",
+        "extended": {
+          "hashes": {
+            "explicit": [
+              [
+                "explicit.stat_681332047",
+                [
+                  0
+                ]
+              ],
+              [
+                "explicit.stat_2843214518",
+                [
+                  1
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "e725b5028e05792c0ee352ae2a95f33d4c3524b5b60fde8a711a145466c8023e",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2026-12-16T23:57:08Z",
+        "stash": {
+          "name": "10",
+          "x": 10,
+          "y": 0
+        },
+        "price": {
+          "type": "~b/o",
+          "amount": 7,
+          "currency": "chaos"
+        },
+        "fee": 3249,
+        "account": {
+          "name": "[redacted]",
+          "online": null
+        }
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL0VtZXJhbGRKZXdlbCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/0df7b1d23b/EmeraldJewel.png",
+        "league": "Conquerors of Wraeclast",
+        "id": "e725b5028e05792c0ee352ae2a95f33d4c3524b5b60fde8a711a145466c8023e",
+        "name": "",
+        "typeLine": "Combat Emerald of Alacrity",
+        "baseType": "Emerald",
+        "rarity": "Magic",
+        "ilvl": 79,
+        "identified": true,
+        "note": "~b/o 7 chaos",
         "properties": [
           {
             "name": "[Jewel]",
@@ -108,21 +528,21 @@
       }
     },
     {
-      "id": "82d2719b808b70dacc3d848184bb51eaf27b93af156f7eb62b6c0e04698c91c2",
+      "id": "b3cbf3a791aa9d5836f7effbfbfb35bbbe4a12f05538dadf50fc566758c236df",
       "listing": {
         "method": "psapi",
-        "indexed": "2026-12-12T12:22:38Z",
+        "indexed": "2026-12-17T11:39:45Z",
         "stash": {
-          "name": "4",
-          "x": 9,
-          "y": 10
+          "name": "6",
+          "x": 6,
+          "y": 6
         },
         "price": {
           "type": "~b/o",
-          "amount": 30,
-          "currency": "exalted"
+          "amount": 7,
+          "currency": "chaos"
         },
-        "fee": 3001,
+        "fee": 3363,
         "account": {
           "name": "[redacted]",
           "online": null
@@ -135,14 +555,14 @@
         "h": 1,
         "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL0VtZXJhbGRKZXdlbCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/0df7b1d23b/EmeraldJewel.png",
         "league": "Conquerors of Wraeclast",
-        "id": "82d2719b808b70dacc3d848184bb51eaf27b93af156f7eb62b6c0e04698c91c2",
+        "id": "b3cbf3a791aa9d5836f7effbfbfb35bbbe4a12f05538dadf50fc566758c236df",
         "name": "",
         "typeLine": "Combat Emerald of Alacrity",
         "baseType": "Emerald",
         "rarity": "Magic",
-        "ilvl": 73,
+        "ilvl": 81,
         "identified": true,
-        "note": "~b/o 30 exalted",
+        "note": "~b/o 7 chaos",
         "properties": [
           {
             "name": "[Jewel]",
@@ -153,7 +573,7 @@
         ],
         "explicitMods": [
           {
-            "description": "3% increased [Attack] Speed",
+            "description": "2% increased [Attack] Speed",
             "domain": "explicit",
             "hash": "stat.explicit.stat_681332047",
             "mods": [
@@ -170,7 +590,7 @@
             ]
           },
           {
-            "description": "10% increased [Attack] Damage",
+            "description": "9% increased [Attack] Damage",
             "domain": "explicit",
             "hash": "stat.explicit.stat_2843214518",
             "mods": [
@@ -196,13 +616,13 @@
               [
                 "explicit.stat_681332047",
                 [
-                  0
+                  1
                 ]
               ],
               [
                 "explicit.stat_2843214518",
                 [
-                  1
+                  0
                 ]
               ]
             ]
@@ -211,21 +631,231 @@
       }
     },
     {
-      "id": "e7d3d0d5be74e89bd9b8bb41806551bdc53cbc473ca4a42a0ae3e3e212405c86",
+      "id": "16c24398c12a23e1c953f0924e1cd870a1f23d50457f4d29cc9766f818a431b2",
       "listing": {
         "method": "psapi",
-        "indexed": "2026-12-12T23:46:35Z",
+        "indexed": "2026-12-16T18:38:29Z",
         "stash": {
-          "name": "4",
-          "x": 9,
-          "y": 8
+          "name": "11",
+          "x": 10,
+          "y": 2
         },
         "price": {
           "type": "~b/o",
-          "amount": 60,
-          "currency": "exalted"
+          "amount": 7,
+          "currency": "chaos"
         },
-        "fee": 2261,
+        "fee": 3001,
+        "account": {
+          "name": "[redacted]",
+          "online": null
+        }
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL0VtZXJhbGRKZXdlbCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/0df7b1d23b/EmeraldJewel.png",
+        "league": "Conquerors of Wraeclast",
+        "id": "16c24398c12a23e1c953f0924e1cd870a1f23d50457f4d29cc9766f818a431b2",
+        "name": "",
+        "typeLine": "Combat Emerald of Alacrity",
+        "baseType": "Emerald",
+        "rarity": "Magic",
+        "ilvl": 72,
+        "identified": true,
+        "note": "~b/o 7 chaos",
+        "properties": [
+          {
+            "name": "[Jewel]",
+            "values": [],
+            "displayMode": 0,
+            "type": 109
+          }
+        ],
+        "explicitMods": [
+          {
+            "description": "2% increased [Attack] Speed",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_681332047",
+            "mods": [
+              {
+                "name": "of Alacrity",
+                "tier": "S1",
+                "magnitudes": [
+                  {
+                    "min": "2",
+                    "max": "4"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "description": "9% increased [Attack] Damage",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_2843214518",
+            "mods": [
+              {
+                "name": "Combat",
+                "tier": "P1",
+                "magnitudes": [
+                  {
+                    "min": "8",
+                    "max": "12"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+        "frameType": 1,
+        "frameTypeId": "Magic",
+        "extended": {
+          "hashes": {
+            "explicit": [
+              [
+                "explicit.stat_681332047",
+                [
+                  1
+                ]
+              ],
+              [
+                "explicit.stat_2843214518",
+                [
+                  0
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "d8b2f950b26f51d7758208fd62967608b63bb6f5b3bd5d6e6256d54f046a0ad4",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2026-12-17T09:21:47Z",
+        "stash": {
+          "name": "Jewels",
+          "x": 0,
+          "y": 1
+        },
+        "price": {
+          "type": "~b/o",
+          "amount": 7,
+          "currency": "chaos"
+        },
+        "fee": 3001,
+        "account": {
+          "name": "[redacted]",
+          "online": null,
+          "lastCharacterName": "[redacted]",
+          "language": "en_US",
+          "realm": "poe2"
+        },
+        "whisper": "[redacted]"
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL0VtZXJhbGRKZXdlbCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/0df7b1d23b/EmeraldJewel.png",
+        "league": "Conquerors of Wraeclast",
+        "id": "d8b2f950b26f51d7758208fd62967608b63bb6f5b3bd5d6e6256d54f046a0ad4",
+        "name": "",
+        "typeLine": "Combat Emerald of Alacrity",
+        "baseType": "Emerald",
+        "rarity": "Magic",
+        "ilvl": 73,
+        "identified": true,
+        "note": "~b/o 7 chaos",
+        "properties": [
+          {
+            "name": "[Jewel]",
+            "values": [],
+            "displayMode": 0,
+            "type": 109
+          }
+        ],
+        "explicitMods": [
+          {
+            "description": "2% increased [Attack] Speed",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_681332047",
+            "mods": [
+              {
+                "name": "of Alacrity",
+                "tier": "S1",
+                "magnitudes": [
+                  {
+                    "min": "2",
+                    "max": "4"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "description": "8% increased [Attack] Damage",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_2843214518",
+            "mods": [
+              {
+                "name": "Combat",
+                "tier": "P1",
+                "magnitudes": [
+                  {
+                    "min": "8",
+                    "max": "12"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+        "frameType": 1,
+        "frameTypeId": "Magic",
+        "extended": {
+          "hashes": {
+            "explicit": [
+              [
+                "explicit.stat_681332047",
+                [
+                  1
+                ]
+              ],
+              [
+                "explicit.stat_2843214518",
+                [
+                  0
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "49be83f0b43eebf2847d7d2d5c9fb6877ee9046a45498f9fc94de877f81ec0a1",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2026-12-17T14:05:30Z",
+        "stash": {
+          "name": "5",
+          "x": 0,
+          "y": 2
+        },
+        "price": {
+          "type": "~b/o",
+          "amount": 7,
+          "currency": "chaos"
+        },
+        "fee": 3249,
         "account": {
           "name": "[redacted]",
           "online": null,
@@ -242,14 +872,14 @@
         "h": 1,
         "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL0VtZXJhbGRKZXdlbCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/0df7b1d23b/EmeraldJewel.png",
         "league": "Conquerors of Wraeclast",
-        "id": "e7d3d0d5be74e89bd9b8bb41806551bdc53cbc473ca4a42a0ae3e3e212405c86",
+        "id": "49be83f0b43eebf2847d7d2d5c9fb6877ee9046a45498f9fc94de877f81ec0a1",
         "name": "",
         "typeLine": "Combat Emerald of Alacrity",
         "baseType": "Emerald",
         "rarity": "Magic",
-        "ilvl": 47,
+        "ilvl": 79,
         "identified": true,
-        "note": "~b/o 60 exalted",
+        "note": "~b/o 7 chaos",
         "properties": [
           {
             "name": "[Jewel]",
@@ -260,7 +890,7 @@
         ],
         "explicitMods": [
           {
-            "description": "4% increased [Attack] Speed",
+            "description": "2% increased [Attack] Speed",
             "domain": "explicit",
             "hash": "stat.explicit.stat_681332047",
             "mods": [
@@ -277,320 +907,7 @@
             ]
           },
           {
-            "description": "9% increased [Attack] Damage",
-            "domain": "explicit",
-            "hash": "stat.explicit.stat_2843214518",
-            "mods": [
-              {
-                "name": "Combat",
-                "tier": "P1",
-                "magnitudes": [
-                  {
-                    "min": "8",
-                    "max": "12"
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
-        "frameType": 1,
-        "frameTypeId": "Magic",
-        "extended": {
-          "hashes": {
-            "explicit": [
-              [
-                "explicit.stat_681332047",
-                [
-                  0
-                ]
-              ],
-              [
-                "explicit.stat_2843214518",
-                [
-                  1
-                ]
-              ]
-            ]
-          }
-        }
-      }
-    },
-    {
-      "id": "cf5677bd0c22befdbfdbf6e7804895b14067958a189404bb871535169bd83913",
-      "listing": {
-        "method": "psapi",
-        "indexed": "2026-12-13T00:14:14Z",
-        "stash": {
-          "name": "7",
-          "x": 6,
-          "y": 0
-        },
-        "price": {
-          "type": "~b/o",
-          "amount": 1,
-          "currency": "divine"
-        },
-        "fee": 2584,
-        "account": {
-          "name": "[redacted]",
-          "online": null,
-          "lastCharacterName": "[redacted]",
-          "language": "en_US",
-          "realm": "poe2"
-        },
-        "whisper": "[redacted]"
-      },
-      "item": {
-        "realm": "poe2",
-        "verified": true,
-        "w": 1,
-        "h": 1,
-        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL0VtZXJhbGRKZXdlbCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/0df7b1d23b/EmeraldJewel.png",
-        "league": "Conquerors of Wraeclast",
-        "id": "cf5677bd0c22befdbfdbf6e7804895b14067958a189404bb871535169bd83913",
-        "name": "",
-        "typeLine": "Combat Emerald of Alacrity",
-        "baseType": "Emerald",
-        "rarity": "Magic",
-        "ilvl": 60,
-        "identified": true,
-        "note": "~b/o 1 divine",
-        "properties": [
-          {
-            "name": "[Jewel]",
-            "values": [],
-            "displayMode": 0,
-            "type": 109
-          }
-        ],
-        "explicitMods": [
-          {
-            "description": "4% increased [Attack] Speed",
-            "domain": "explicit",
-            "hash": "stat.explicit.stat_681332047",
-            "mods": [
-              {
-                "name": "of Alacrity",
-                "tier": "S1",
-                "magnitudes": [
-                  {
-                    "min": "2",
-                    "max": "4"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "description": "11% increased [Attack] Damage",
-            "domain": "explicit",
-            "hash": "stat.explicit.stat_2843214518",
-            "mods": [
-              {
-                "name": "Combat",
-                "tier": "P1",
-                "magnitudes": [
-                  {
-                    "min": "8",
-                    "max": "12"
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
-        "frameType": 1,
-        "frameTypeId": "Magic",
-        "extended": {
-          "hashes": {
-            "explicit": [
-              [
-                "explicit.stat_681332047",
-                [
-                  0
-                ]
-              ],
-              [
-                "explicit.stat_2843214518",
-                [
-                  1
-                ]
-              ]
-            ]
-          }
-        }
-      }
-    },
-    {
-      "id": "8c144efd193edbd63dce919739e2eeb914d1f6c23fdffce67157ce9d13e291a4",
-      "listing": {
-        "method": "psapi",
-        "indexed": "2026-12-12T23:16:38Z",
-        "stash": {
-          "name": "8",
-          "x": 2,
-          "y": 4
-        },
-        "price": {
-          "type": "~b/o",
-          "amount": 1,
-          "currency": "divine"
-        },
-        "fee": 2413,
-        "account": {
-          "name": "[redacted]",
-          "online": null
-        }
-      },
-      "item": {
-        "realm": "poe2",
-        "verified": true,
-        "w": 1,
-        "h": 1,
-        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL0VtZXJhbGRKZXdlbCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/0df7b1d23b/EmeraldJewel.png",
-        "league": "Conquerors of Wraeclast",
-        "id": "8c144efd193edbd63dce919739e2eeb914d1f6c23fdffce67157ce9d13e291a4",
-        "name": "",
-        "typeLine": "Combat Emerald of Alacrity",
-        "baseType": "Emerald",
-        "rarity": "Magic",
-        "ilvl": 53,
-        "identified": true,
-        "note": "~b/o 1 divine",
-        "properties": [
-          {
-            "name": "[Jewel]",
-            "values": [],
-            "displayMode": 0,
-            "type": 109
-          }
-        ],
-        "explicitMods": [
-          {
-            "description": "4% increased [Attack] Speed",
-            "domain": "explicit",
-            "hash": "stat.explicit.stat_681332047",
-            "mods": [
-              {
-                "name": "of Alacrity",
-                "tier": "S1",
-                "magnitudes": [
-                  {
-                    "min": "2",
-                    "max": "4"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "description": "11% increased [Attack] Damage",
-            "domain": "explicit",
-            "hash": "stat.explicit.stat_2843214518",
-            "mods": [
-              {
-                "name": "Combat",
-                "tier": "P1",
-                "magnitudes": [
-                  {
-                    "min": "8",
-                    "max": "12"
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
-        "frameType": 1,
-        "frameTypeId": "Magic",
-        "extended": {
-          "hashes": {
-            "explicit": [
-              [
-                "explicit.stat_681332047",
-                [
-                  0
-                ]
-              ],
-              [
-                "explicit.stat_2843214518",
-                [
-                  1
-                ]
-              ]
-            ]
-          }
-        }
-      }
-    },
-    {
-      "id": "b15411c80486be8229b1f7d05a211cd0d522fb9f3998f906adba6e054d34d643",
-      "listing": {
-        "method": "psapi",
-        "indexed": "2026-12-12T16:01:48Z",
-        "stash": {
-          "name": "9",
-          "x": 6,
-          "y": 7
-        },
-        "price": {
-          "type": "~b/o",
-          "amount": 1,
-          "currency": "divine"
-        },
-        "fee": 2451,
-        "account": {
-          "name": "[redacted]",
-          "online": null
-        }
-      },
-      "item": {
-        "realm": "poe2",
-        "verified": true,
-        "w": 1,
-        "h": 1,
-        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL0VtZXJhbGRKZXdlbCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/0df7b1d23b/EmeraldJewel.png",
-        "league": "Conquerors of Wraeclast",
-        "id": "b15411c80486be8229b1f7d05a211cd0d522fb9f3998f906adba6e054d34d643",
-        "name": "",
-        "typeLine": "Combat Emerald of Alacrity",
-        "baseType": "Emerald",
-        "rarity": "Magic",
-        "ilvl": 57,
-        "identified": true,
-        "note": "~b/o 1 divine",
-        "properties": [
-          {
-            "name": "[Jewel]",
-            "values": [],
-            "displayMode": 0,
-            "type": 109
-          }
-        ],
-        "explicitMods": [
-          {
-            "description": "4% increased [Attack] Speed",
-            "domain": "explicit",
-            "hash": "stat.explicit.stat_681332047",
-            "mods": [
-              {
-                "name": "of Alacrity",
-                "tier": "S1",
-                "magnitudes": [
-                  {
-                    "min": "2",
-                    "max": "4"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "description": "9% increased [Attack] Damage",
+            "description": "8% increased [Attack] Damage",
             "domain": "explicit",
             "hash": "stat.explicit.stat_2843214518",
             "mods": [
@@ -631,128 +948,21 @@
       }
     },
     {
-      "id": "4f0d4a8714f3150aa8bc044672361acc95bdafca7210e8a93399f0dbe893edcd",
+      "id": "6390967137abf7fa7c0f2dfd73ba7eab80ce2eccfdcde04e6d1b161e13fe3f39",
       "listing": {
         "method": "psapi",
-        "indexed": "2026-12-12T21:39:38Z",
+        "indexed": "2026-12-17T15:04:59Z",
         "stash": {
-          "name": "2",
+          "name": "5",
           "x": 11,
-          "y": 2
+          "y": 8
         },
         "price": {
           "type": "~b/o",
-          "amount": 1,
-          "currency": "divine"
+          "amount": 50,
+          "currency": "exalted"
         },
-        "fee": 2774,
-        "account": {
-          "name": "[redacted]",
-          "online": null,
-          "lastCharacterName": "[redacted]",
-          "language": "es_ES",
-          "realm": "poe2"
-        },
-        "whisper": "[redacted]"
-      },
-      "item": {
-        "realm": "poe2",
-        "verified": true,
-        "w": 1,
-        "h": 1,
-        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL0VtZXJhbGRKZXdlbCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/0df7b1d23b/EmeraldJewel.png",
-        "league": "Conquerors of Wraeclast",
-        "id": "4f0d4a8714f3150aa8bc044672361acc95bdafca7210e8a93399f0dbe893edcd",
-        "name": "",
-        "typeLine": "Combat Emerald of Alacrity",
-        "baseType": "Emerald",
-        "rarity": "Magic",
-        "ilvl": 66,
-        "identified": true,
-        "note": "~b/o 1 divine",
-        "properties": [
-          {
-            "name": "[Jewel]",
-            "values": [],
-            "displayMode": 0,
-            "type": 109
-          }
-        ],
-        "explicitMods": [
-          {
-            "description": "4% increased [Attack] Speed",
-            "domain": "explicit",
-            "hash": "stat.explicit.stat_681332047",
-            "mods": [
-              {
-                "name": "of Alacrity",
-                "tier": "S1",
-                "magnitudes": [
-                  {
-                    "min": "2",
-                    "max": "4"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "description": "10% increased [Attack] Damage",
-            "domain": "explicit",
-            "hash": "stat.explicit.stat_2843214518",
-            "mods": [
-              {
-                "name": "Combat",
-                "tier": "P1",
-                "magnitudes": [
-                  {
-                    "min": "8",
-                    "max": "12"
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
-        "frameType": 1,
-        "frameTypeId": "Magic",
-        "extended": {
-          "hashes": {
-            "explicit": [
-              [
-                "explicit.stat_681332047",
-                [
-                  1
-                ]
-              ],
-              [
-                "explicit.stat_2843214518",
-                [
-                  0
-                ]
-              ]
-            ]
-          }
-        }
-      }
-    },
-    {
-      "id": "18c5f73a9d9bd7d194aaefa5f5eb93588cc479d72b1c4183f0df781862458650",
-      "listing": {
-        "method": "psapi",
-        "indexed": "2026-12-12T11:55:22Z",
-        "stash": {
-          "name": "1",
-          "x": 4,
-          "y": 6
-        },
-        "price": {
-          "type": "~b/o",
-          "amount": 1,
-          "currency": "divine"
-        },
-        "fee": 2451,
+        "fee": 1994,
         "account": {
           "name": "[redacted]",
           "online": null
@@ -765,14 +975,14 @@
         "h": 1,
         "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL0VtZXJhbGRKZXdlbCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/0df7b1d23b/EmeraldJewel.png",
         "league": "Conquerors of Wraeclast",
-        "id": "18c5f73a9d9bd7d194aaefa5f5eb93588cc479d72b1c4183f0df781862458650",
+        "id": "6390967137abf7fa7c0f2dfd73ba7eab80ce2eccfdcde04e6d1b161e13fe3f39",
         "name": "",
         "typeLine": "Combat Emerald of Alacrity",
         "baseType": "Emerald",
         "rarity": "Magic",
-        "ilvl": 58,
+        "ilvl": 24,
         "identified": true,
-        "note": "~b/o 1 divine",
+        "note": "~b/o 50 exalted",
         "properties": [
           {
             "name": "[Jewel]",
@@ -783,7 +993,7 @@
         ],
         "explicitMods": [
           {
-            "description": "3% increased [Attack] Speed",
+            "description": "2% increased [Attack] Speed",
             "domain": "explicit",
             "hash": "stat.explicit.stat_681332047",
             "mods": [
@@ -800,217 +1010,7 @@
             ]
           },
           {
-            "description": "10% increased [Attack] Damage",
-            "domain": "explicit",
-            "hash": "stat.explicit.stat_2843214518",
-            "mods": [
-              {
-                "name": "Combat",
-                "tier": "P1",
-                "magnitudes": [
-                  {
-                    "min": "8",
-                    "max": "12"
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
-        "frameType": 1,
-        "frameTypeId": "Magic",
-        "extended": {
-          "hashes": {
-            "explicit": [
-              [
-                "explicit.stat_681332047",
-                [
-                  1
-                ]
-              ],
-              [
-                "explicit.stat_2843214518",
-                [
-                  0
-                ]
-              ]
-            ]
-          }
-        }
-      }
-    },
-    {
-      "id": "bfb15d25aefddeb02aa0ca50651cd4a3443808033c5a1580cd2ad1d52e8c44ee",
-      "listing": {
-        "method": "psapi",
-        "indexed": "2026-12-12T22:09:46Z",
-        "stash": {
-          "name": "6",
-          "x": 9,
-          "y": 5
-        },
-        "price": {
-          "type": "~b/o",
-          "amount": 1,
-          "currency": "divine"
-        },
-        "fee": 2812,
-        "account": {
-          "name": "[redacted]",
-          "online": null,
-          "lastCharacterName": "[redacted]",
-          "language": "en_US",
-          "realm": "poe2"
-        },
-        "whisper": "[redacted]"
-      },
-      "item": {
-        "realm": "poe2",
-        "verified": true,
-        "w": 1,
-        "h": 1,
-        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL0VtZXJhbGRKZXdlbCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/0df7b1d23b/EmeraldJewel.png",
-        "league": "Conquerors of Wraeclast",
-        "id": "bfb15d25aefddeb02aa0ca50651cd4a3443808033c5a1580cd2ad1d52e8c44ee",
-        "name": "",
-        "typeLine": "Combat Emerald of Alacrity",
-        "baseType": "Emerald",
-        "rarity": "Magic",
-        "ilvl": 69,
-        "identified": true,
-        "note": "~b/o 1 divine",
-        "properties": [
-          {
-            "name": "[Jewel]",
-            "values": [],
-            "displayMode": 0,
-            "type": 109
-          }
-        ],
-        "explicitMods": [
-          {
-            "description": "3% increased [Attack] Speed",
-            "domain": "explicit",
-            "hash": "stat.explicit.stat_681332047",
-            "mods": [
-              {
-                "name": "of Alacrity",
-                "tier": "S1",
-                "magnitudes": [
-                  {
-                    "min": "2",
-                    "max": "4"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "description": "11% increased [Attack] Damage",
-            "domain": "explicit",
-            "hash": "stat.explicit.stat_2843214518",
-            "mods": [
-              {
-                "name": "Combat",
-                "tier": "P1",
-                "magnitudes": [
-                  {
-                    "min": "8",
-                    "max": "12"
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
-        "frameType": 1,
-        "frameTypeId": "Magic",
-        "extended": {
-          "hashes": {
-            "explicit": [
-              [
-                "explicit.stat_681332047",
-                [
-                  0
-                ]
-              ],
-              [
-                "explicit.stat_2843214518",
-                [
-                  1
-                ]
-              ]
-            ]
-          }
-        }
-      }
-    },
-    {
-      "id": "79e5a17ceaa9267e121c9051581f4e41ac6f9f82e2375a3dfa568f9fd74e7726",
-      "listing": {
-        "method": "psapi",
-        "indexed": "2026-12-12T15:41:15Z",
-        "stash": {
-          "name": "7",
-          "x": 9,
-          "y": 5
-        },
-        "price": {
-          "type": "~b/o",
-          "amount": 1,
-          "currency": "divine"
-        },
-        "fee": 3344,
-        "account": {
-          "name": "[redacted]",
-          "online": null
-        }
-      },
-      "item": {
-        "realm": "poe2",
-        "verified": true,
-        "w": 1,
-        "h": 1,
-        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL0VtZXJhbGRKZXdlbCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/0df7b1d23b/EmeraldJewel.png",
-        "league": "Conquerors of Wraeclast",
-        "id": "79e5a17ceaa9267e121c9051581f4e41ac6f9f82e2375a3dfa568f9fd74e7726",
-        "name": "",
-        "typeLine": "Combat Emerald of Alacrity",
-        "baseType": "Emerald",
-        "rarity": "Magic",
-        "ilvl": 80,
-        "identified": true,
-        "note": "~b/o 1 divine",
-        "properties": [
-          {
-            "name": "[Jewel]",
-            "values": [],
-            "displayMode": 0,
-            "type": 109
-          }
-        ],
-        "explicitMods": [
-          {
-            "description": "3% increased [Attack] Speed",
-            "domain": "explicit",
-            "hash": "stat.explicit.stat_681332047",
-            "mods": [
-              {
-                "name": "of Alacrity",
-                "tier": "S1",
-                "magnitudes": [
-                  {
-                    "min": "2",
-                    "max": "4"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "description": "12% increased [Attack] Damage",
+            "description": "8% increased [Attack] Damage",
             "domain": "explicit",
             "hash": "stat.explicit.stat_2843214518",
             "mods": [

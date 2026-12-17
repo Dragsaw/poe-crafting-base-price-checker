@@ -1,176 +1,25 @@
 {
   "result": [
     {
-      "id": "37aad7cc4c4562d42624bac7965342d1114b3f2d8e148c8dd9b23491e72a5665",
+      "id": "4303ab4341c4ec483ac8a038baf9216c7f70341256e69f51a466b15433acd800",
       "listing": {
         "method": "psapi",
-        "indexed": "2026-12-12T23:18:54Z",
+        "indexed": "2026-12-17T10:54:18Z",
         "stash": {
-          "name": "1",
-          "x": 0,
-          "y": 1
+          "name": "Maplestory",
+          "x": 2,
+          "y": 4
         },
         "price": {
           "type": "~b/o",
           "amount": 1,
-          "currency": "exalted"
+          "currency": "regal"
         },
-        "fee": 2694,
+        "fee": 1876,
         "account": {
           "name": "[redacted]",
-          "online": null,
-          "lastCharacterName": "[redacted]",
-          "language": "ko_KR",
-          "realm": "poe2"
-        },
-        "whisper": "[redacted]"
-      },
-      "item": {
-        "realm": "poe2",
-        "verified": true,
-        "w": 1,
-        "h": 1,
-        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvSmFkZUFtdWxldCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/ac51014172/JadeAmulet.png",
-        "league": "Conquerors of Wraeclast",
-        "id": "37aad7cc4c4562d42624bac7965342d1114b3f2d8e148c8dd9b23491e72a5665",
-        "name": "",
-        "typeLine": "Rotund Jade Amulet of Sortilege",
-        "baseType": "Jade Amulet",
-        "rarity": "Magic",
-        "ilvl": 58,
-        "identified": true,
-        "note": "~b/o 1 exalted",
-        "properties": [
-          {
-            "name": "Amulet",
-            "values": [],
-            "displayMode": 0,
-            "type": 109
-          }
-        ],
-        "requirements": [
-          {
-            "name": "Level",
-            "values": [
-              [
-                "40",
-                0
-              ]
-            ],
-            "displayMode": 0,
-            "type": 62
-          }
-        ],
-        "implicitMods": [
-          {
-            "description": "+14 to [Dexterity|Dexterity]",
-            "domain": "implicit",
-            "hash": "stat.implicit.stat_3261801346",
-            "mods": [
-              {
-                "level": 10,
-                "magnitudes": [
-                  {
-                    "min": "10",
-                    "max": "15"
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "explicitMods": [
-          {
-            "description": "+104 to maximum Life",
-            "domain": "explicit",
-            "hash": "stat.explicit.stat_3299347043",
-            "mods": [
-              {
-                "name": "Rotund",
-                "tier": "P3",
-                "level": 46,
-                "magnitudes": [
-                  {
-                    "min": "100",
-                    "max": "119"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "description": "18% increased Cast Speed",
-            "domain": "explicit",
-            "hash": "stat.explicit.stat_2891184298",
-            "mods": [
-              {
-                "name": "of Sortilege",
-                "tier": "S3",
-                "level": 51,
-                "magnitudes": [
-                  {
-                    "min": "17",
-                    "max": "18"
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "frameType": 1,
-        "frameTypeId": "Magic",
-        "extended": {
-          "hashes": {
-            "explicit": [
-              [
-                "explicit.stat_3299347043",
-                [
-                  0
-                ]
-              ],
-              [
-                "explicit.stat_2891184298",
-                [
-                  1
-                ]
-              ]
-            ],
-            "implicit": [
-              [
-                "implicit.stat_3261801346",
-                [
-                  0
-                ]
-              ]
-            ]
-          }
+          "online": null
         }
-      }
-    },
-    {
-      "id": "6f0e2dc64d965fae2ccb2e7c52b09b1dc5805a69ef1f18af80609866561fbf7f",
-      "listing": {
-        "method": "psapi",
-        "indexed": "2026-12-12T07:05:35Z",
-        "stash": {
-          "name": "17",
-          "x": 0,
-          "y": 3
-        },
-        "price": {
-          "type": "~b/o",
-          "amount": 1,
-          "currency": "exalted"
-        },
-        "fee": 4773,
-        "account": {
-          "name": "[redacted]",
-          "online": null,
-          "lastCharacterName": "[redacted]",
-          "language": "en_US",
-          "realm": "poe2"
-        },
-        "whisper": "[redacted]"
       },
       "item": {
         "realm": "poe2",
@@ -179,14 +28,14 @@
         "h": 1,
         "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvQmxvb2RzdG9uZUFtdWxldCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/f8bbf74c8e/BloodstoneAmulet.png",
         "league": "Conquerors of Wraeclast",
-        "id": "6f0e2dc64d965fae2ccb2e7c52b09b1dc5805a69ef1f18af80609866561fbf7f",
+        "id": "4303ab4341c4ec483ac8a038baf9216c7f70341256e69f51a466b15433acd800",
         "name": "",
-        "typeLine": "Stout Bloodstone Amulet of Prestidigitation",
+        "typeLine": "Stalwart Bloodstone Amulet of Nimbleness",
         "baseType": "Bloodstone Amulet",
         "rarity": "Magic",
-        "ilvl": 70,
+        "ilvl": 47,
         "identified": true,
-        "note": "~b/o 1 exalted",
+        "note": "~b/o 1 regal",
         "properties": [
           {
             "name": "Amulet",
@@ -200,7 +49,7 @@
             "name": "Level",
             "values": [
               [
-                "52",
+                "19",
                 0
               ]
             ],
@@ -210,7 +59,7 @@
         ],
         "implicitMods": [
           {
-            "description": "+30 to maximum Life",
+            "description": "+32 to maximum Life",
             "domain": "implicit",
             "hash": "stat.implicit.stat_3299347043",
             "mods": [
@@ -228,450 +77,18 @@
         ],
         "explicitMods": [
           {
-            "description": "+62 to maximum Life",
+            "description": "+42 to maximum Life",
             "domain": "explicit",
             "hash": "stat.explicit.stat_3299347043",
             "mods": [
               {
-                "name": "Stout",
-                "tier": "P5",
-                "level": 33,
+                "name": "Stalwart",
+                "tier": "P6",
+                "level": 24,
                 "magnitudes": [
                   {
-                    "min": "60",
-                    "max": "79"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "description": "24% increased Cast Speed",
-            "domain": "explicit",
-            "hash": "stat.explicit.stat_2891184298",
-            "mods": [
-              {
-                "name": "of Prestidigitation",
-                "tier": "S1",
-                "level": 66,
-                "magnitudes": [
-                  {
-                    "min": "21",
-                    "max": "24"
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "frameType": 1,
-        "frameTypeId": "Magic",
-        "extended": {
-          "hashes": {
-            "explicit": [
-              [
-                "explicit.stat_3299347043",
-                [
-                  0
-                ]
-              ],
-              [
-                "explicit.stat_2891184298",
-                [
-                  1
-                ]
-              ]
-            ],
-            "implicit": [
-              [
-                "implicit.stat_3299347043",
-                [
-                  0
-                ]
-              ]
-            ]
-          }
-        }
-      }
-    },
-    {
-      "id": "d2c92fb910e7eeada5ec1adff57d4bf083adb5a802d12527c89b9b1bc32978d2",
-      "listing": {
-        "method": "psapi",
-        "indexed": "2026-12-12T12:31:27Z",
-        "stash": {
-          "name": "5",
-          "x": 2,
-          "y": 6
-        },
-        "price": {
-          "type": "~b/o",
-          "amount": 1,
-          "currency": "exalted"
-        },
-        "fee": 2161,
-        "account": {
-          "name": "[redacted]",
-          "online": null
-        }
-      },
-      "item": {
-        "realm": "poe2",
-        "verified": true,
-        "w": 1,
-        "h": 1,
-        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvTHVuYXJBbXVsZXQiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/e0eef02a23/LunarAmulet.png",
-        "league": "Conquerors of Wraeclast",
-        "id": "d2c92fb910e7eeada5ec1adff57d4bf083adb5a802d12527c89b9b1bc32978d2",
-        "name": "",
-        "typeLine": "Rotund Lunar Amulet of Talent",
-        "baseType": "Lunar Amulet",
-        "rarity": "Magic",
-        "ilvl": 56,
-        "identified": true,
-        "note": "~b/o 1 exalted",
-        "properties": [
-          {
-            "name": "Amulet",
-            "values": [],
-            "displayMode": 0,
-            "type": 109
-          }
-        ],
-        "requirements": [
-          {
-            "name": "Level",
-            "values": [
-              [
-                "36",
-                0
-              ]
-            ],
-            "displayMode": 0,
-            "type": 62
-          }
-        ],
-        "implicitMods": [
-          {
-            "description": "+30 to maximum [EnergyShield|Energy Shield]",
-            "domain": "implicit",
-            "hash": "stat.implicit.stat_3489782002",
-            "mods": [
-              {
-                "level": 18,
-                "magnitudes": [
-                  {
-                    "min": "20",
-                    "max": "30"
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "explicitMods": [
-          {
-            "description": "+110 to maximum Life",
-            "domain": "explicit",
-            "hash": "stat.explicit.stat_3299347043",
-            "mods": [
-              {
-                "name": "Rotund",
-                "tier": "P3",
-                "level": 46,
-                "magnitudes": [
-                  {
-                    "min": "100",
-                    "max": "119"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "description": "12% increased Cast Speed",
-            "domain": "explicit",
-            "hash": "stat.explicit.stat_2891184298",
-            "mods": [
-              {
-                "name": "of Talent",
-                "tier": "S6",
-                "magnitudes": [
-                  {
-                    "min": "9",
-                    "max": "12"
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "frameType": 1,
-        "frameTypeId": "Magic",
-        "extended": {
-          "hashes": {
-            "explicit": [
-              [
-                "explicit.stat_3299347043",
-                [
-                  0
-                ]
-              ],
-              [
-                "explicit.stat_2891184298",
-                [
-                  1
-                ]
-              ]
-            ],
-            "implicit": [
-              [
-                "implicit.stat_3489782002",
-                [
-                  0
-                ]
-              ]
-            ]
-          }
-        }
-      }
-    },
-    {
-      "id": "d87d2330a84d29f4843841559ed9c7018f200122cda2a425f169d1f83847ee9b",
-      "listing": {
-        "method": "psapi",
-        "indexed": "2026-12-12T12:42:12Z",
-        "stash": {
-          "name": "Welcome",
-          "x": 10,
-          "y": 9
-        },
-        "price": {
-          "type": "~b/o",
-          "amount": 1,
-          "currency": "exalted"
-        },
-        "fee": 2535,
-        "account": {
-          "name": "[redacted]",
-          "online": null
-        }
-      },
-      "item": {
-        "realm": "poe2",
-        "verified": true,
-        "w": 1,
-        "h": 1,
-        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvU29sYXJBbXVsZXQiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/f23b75f540/SolarAmulet.png",
-        "league": "Conquerors of Wraeclast",
-        "id": "d87d2330a84d29f4843841559ed9c7018f200122cda2a425f169d1f83847ee9b",
-        "name": "",
-        "typeLine": "Robust Solar Amulet of Expertise",
-        "baseType": "Solar Amulet",
-        "rarity": "Magic",
-        "ilvl": 61,
-        "identified": true,
-        "note": "~b/o 1 exalted",
-        "properties": [
-          {
-            "name": "Amulet",
-            "values": [],
-            "displayMode": 0,
-            "type": 109
-          }
-        ],
-        "requirements": [
-          {
-            "name": "Level",
-            "values": [
-              [
-                "30",
-                0
-              ]
-            ],
-            "displayMode": 0,
-            "type": 62
-          }
-        ],
-        "implicitMods": [
-          {
-            "description": "+10 to [Spirit|Spirit]",
-            "domain": "implicit",
-            "hash": "stat.implicit.stat_3981240776",
-            "mods": [
-              {
-                "level": 38,
-                "magnitudes": [
-                  {
-                    "min": "10",
-                    "max": "15"
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "explicitMods": [
-          {
-            "description": "+98 to maximum Life",
-            "domain": "explicit",
-            "hash": "stat.explicit.stat_3299347043",
-            "mods": [
-              {
-                "name": "Robust",
-                "tier": "P4",
-                "level": 38,
-                "magnitudes": [
-                  {
-                    "min": "80",
-                    "max": "99"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "description": "16% increased Cast Speed",
-            "domain": "explicit",
-            "hash": "stat.explicit.stat_2891184298",
-            "mods": [
-              {
-                "name": "of Expertise",
-                "tier": "S4",
-                "level": 35,
-                "magnitudes": [
-                  {
-                    "min": "15",
-                    "max": "16"
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "frameType": 1,
-        "frameTypeId": "Magic",
-        "extended": {
-          "hashes": {
-            "explicit": [
-              [
-                "explicit.stat_3299347043",
-                [
-                  1
-                ]
-              ],
-              [
-                "explicit.stat_2891184298",
-                [
-                  0
-                ]
-              ]
-            ],
-            "implicit": [
-              [
-                "implicit.stat_3981240776",
-                [
-                  0
-                ]
-              ]
-            ]
-          }
-        }
-      }
-    },
-    {
-      "id": "b2e4eda6710398b8a7885798750ffb85513939412b9b39ec0349670bcac2e93f",
-      "listing": {
-        "method": "psapi",
-        "indexed": "2026-12-12T18:40:03Z",
-        "stash": {
-          "name": "1",
-          "x": 11,
-          "y": 9
-        },
-        "price": {
-          "type": "~b/o",
-          "amount": 1,
-          "currency": "exalted"
-        },
-        "fee": 1689,
-        "account": {
-          "name": "[redacted]",
-          "online": null,
-          "lastCharacterName": "[redacted]",
-          "language": "en_US",
-          "realm": "poe2"
-        },
-        "whisper": "[redacted]"
-      },
-      "item": {
-        "realm": "poe2",
-        "verified": true,
-        "w": 1,
-        "h": 1,
-        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvU3RlbGxhckFtdWxldCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/a44db4cd4a/StellarAmulet.png",
-        "league": "Conquerors of Wraeclast",
-        "id": "b2e4eda6710398b8a7885798750ffb85513939412b9b39ec0349670bcac2e93f",
-        "name": "",
-        "typeLine": "Sanguine Stellar Amulet of Nimbleness",
-        "baseType": "Stellar Amulet",
-        "rarity": "Magic",
-        "ilvl": 38,
-        "identified": true,
-        "note": "~b/o 1 exalted",
-        "properties": [
-          {
-            "name": "Amulet",
-            "values": [],
-            "displayMode": 0,
-            "type": 109
-          }
-        ],
-        "requirements": [
-          {
-            "name": "Level",
-            "values": [
-              [
-                "24",
-                0
-              ]
-            ],
-            "displayMode": 0,
-            "type": 62
-          }
-        ],
-        "implicitMods": [
-          {
-            "description": "+5 to all [Attributes|Attributes]",
-            "domain": "implicit",
-            "hash": "stat.implicit.stat_1379411836",
-            "mods": [
-              {
-                "level": 31,
-                "magnitudes": [
-                  {
-                    "min": "5",
-                    "max": "7"
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "explicitMods": [
-          {
-            "description": "+31 to maximum Life",
-            "domain": "explicit",
-            "hash": "stat.explicit.stat_3299347043",
-            "mods": [
-              {
-                "name": "Sanguine",
-                "tier": "P7",
-                "level": 16,
-                "magnitudes": [
-                  {
-                    "min": "30",
-                    "max": "39"
+                    "min": "40",
+                    "max": "59"
                   }
                 ]
               }
@@ -716,7 +133,7 @@
             ],
             "implicit": [
               [
-                "implicit.stat_1379411836",
+                "implicit.stat_3299347043",
                 [
                   0
                 ]
@@ -727,21 +144,21 @@
       }
     },
     {
-      "id": "b60beb79f214d8b11314f4af563d9e974e115d9a5d0876623989890bfffd4581",
+      "id": "29d8fd46bfd6a090e0ead295648fdbae78447f718326b9e527114f492e42d9f6",
       "listing": {
         "method": "psapi",
-        "indexed": "2026-12-12T18:07:30Z",
+        "indexed": "2026-12-17T12:48:05Z",
         "stash": {
-          "name": "1",
-          "x": 4,
-          "y": 2
+          "name": "5",
+          "x": 1,
+          "y": 9
         },
         "price": {
           "type": "~b/o",
           "amount": 1,
-          "currency": "exalted"
+          "currency": "regal"
         },
-        "fee": 3280,
+        "fee": 3850,
         "account": {
           "name": "[redacted]",
           "online": null
@@ -752,16 +169,16 @@
         "verified": true,
         "w": 1,
         "h": 1,
-        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvTHVuYXJBbXVsZXQiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/e0eef02a23/LunarAmulet.png",
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvQmxvb2RzdG9uZUFtdWxldCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/f8bbf74c8e/BloodstoneAmulet.png",
         "league": "Conquerors of Wraeclast",
-        "id": "b60beb79f214d8b11314f4af563d9e974e115d9a5d0876623989890bfffd4581",
+        "id": "29d8fd46bfd6a090e0ead295648fdbae78447f718326b9e527114f492e42d9f6",
         "name": "",
-        "typeLine": "Athlete's Lunar Amulet of Talent",
-        "baseType": "Lunar Amulet",
+        "typeLine": "Virile Bloodstone Amulet of Legerdemain",
+        "baseType": "Bloodstone Amulet",
         "rarity": "Magic",
-        "ilvl": 73,
+        "ilvl": 69,
         "identified": true,
-        "note": "~b/o 1 exalted",
+        "note": "~b/o 1 regal",
         "properties": [
           {
             "name": "Amulet",
@@ -785,16 +202,16 @@
         ],
         "implicitMods": [
           {
-            "description": "+29 to maximum [EnergyShield|Energy Shield]",
+            "description": "+31 to maximum Life",
             "domain": "implicit",
-            "hash": "stat.implicit.stat_3489782002",
+            "hash": "stat.implicit.stat_3299347043",
             "mods": [
               {
-                "level": 18,
+                "level": 23,
                 "magnitudes": [
                   {
-                    "min": "20",
-                    "max": "30"
+                    "min": "30",
+                    "max": "40"
                   }
                 ]
               }
@@ -803,164 +220,18 @@
         ],
         "explicitMods": [
           {
-            "description": "+141 to maximum Life",
+            "description": "+120 to maximum Life",
             "domain": "explicit",
             "hash": "stat.explicit.stat_3299347043",
             "mods": [
               {
-                "name": "Athlete's",
-                "tier": "P1",
-                "level": 60,
+                "name": "Virile",
+                "tier": "P2",
+                "level": 54,
                 "magnitudes": [
                   {
-                    "min": "140",
-                    "max": "159"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "description": "11% increased Cast Speed",
-            "domain": "explicit",
-            "hash": "stat.explicit.stat_2891184298",
-            "mods": [
-              {
-                "name": "of Talent",
-                "tier": "S6",
-                "magnitudes": [
-                  {
-                    "min": "9",
-                    "max": "12"
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "frameType": 1,
-        "frameTypeId": "Magic",
-        "extended": {
-          "hashes": {
-            "explicit": [
-              [
-                "explicit.stat_3299347043",
-                [
-                  0
-                ]
-              ],
-              [
-                "explicit.stat_2891184298",
-                [
-                  1
-                ]
-              ]
-            ],
-            "implicit": [
-              [
-                "implicit.stat_3489782002",
-                [
-                  0
-                ]
-              ]
-            ]
-          }
-        }
-      }
-    },
-    {
-      "id": "fbb338f78f33b9ac94e7b127cea4adc908215bd367bac80ff60cdddd7815388c",
-      "listing": {
-        "method": "psapi",
-        "indexed": "2026-12-12T09:14:16Z",
-        "stash": {
-          "name": "8",
-          "x": 0,
-          "y": 1
-        },
-        "price": {
-          "type": "~b/o",
-          "amount": 1,
-          "currency": "exalted"
-        },
-        "fee": 3147,
-        "account": {
-          "name": "[redacted]",
-          "online": null,
-          "lastCharacterName": "[redacted]",
-          "language": "en_US",
-          "realm": "poe2"
-        },
-        "whisper": "[redacted]"
-      },
-      "item": {
-        "realm": "poe2",
-        "verified": true,
-        "w": 1,
-        "h": 1,
-        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvU3RlbGxhckFtdWxldCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/a44db4cd4a/StellarAmulet.png",
-        "league": "Conquerors of Wraeclast",
-        "id": "fbb338f78f33b9ac94e7b127cea4adc908215bd367bac80ff60cdddd7815388c",
-        "name": "",
-        "typeLine": "Stout Stellar Amulet of Legerdemain",
-        "baseType": "Stellar Amulet",
-        "rarity": "Magic",
-        "ilvl": 60,
-        "identified": true,
-        "note": "~b/o 1 exalted",
-        "properties": [
-          {
-            "name": "Amulet",
-            "values": [],
-            "displayMode": 0,
-            "type": 109
-          }
-        ],
-        "requirements": [
-          {
-            "name": "Level",
-            "values": [
-              [
-                "48",
-                0
-              ]
-            ],
-            "displayMode": 0,
-            "type": 62
-          }
-        ],
-        "implicitMods": [
-          {
-            "description": "+5 to all [Attributes|Attributes]",
-            "domain": "implicit",
-            "hash": "stat.implicit.stat_1379411836",
-            "mods": [
-              {
-                "level": 31,
-                "magnitudes": [
-                  {
-                    "min": "5",
-                    "max": "7"
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "explicitMods": [
-          {
-            "description": "+61 to maximum Life",
-            "domain": "explicit",
-            "hash": "stat.explicit.stat_3299347043",
-            "mods": [
-              {
-                "name": "Stout",
-                "tier": "P5",
-                "level": 33,
-                "magnitudes": [
-                  {
-                    "min": "60",
-                    "max": "79"
+                    "min": "120",
+                    "max": "139"
                   }
                 ]
               }
@@ -1005,7 +276,7 @@
             ],
             "implicit": [
               [
-                "implicit.stat_1379411836",
+                "implicit.stat_3299347043",
                 [
                   0
                 ]
@@ -1016,21 +287,21 @@
       }
     },
     {
-      "id": "fffa5d51ece11aaa027308a8af80087d3e27d0baf3aa382db8e93a909a4c60f9",
+      "id": "fe9690f51fbdad49e70b9bdcf2e05ed890b60ffa5d083cc7c41ceccf17fe8e7d",
       "listing": {
         "method": "psapi",
-        "indexed": "2026-12-12T06:21:59Z",
+        "indexed": "2026-12-15T18:03:21Z",
         "stash": {
-          "name": "5",
-          "x": 3,
-          "y": 7
+          "name": "\\\\",
+          "x": 4,
+          "y": 6
         },
         "price": {
           "type": "~b/o",
           "amount": 1,
-          "currency": "exalted"
+          "currency": "alch"
         },
-        "fee": 2409,
+        "fee": 2453,
         "account": {
           "name": "[redacted]",
           "online": null,
@@ -1045,16 +316,16 @@
         "verified": true,
         "w": 1,
         "h": 1,
-        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvQ3JpbXNvbkFtdWxldCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/6306715ae7/CrimsonAmulet.png",
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvQXp1cmVBbXVsZXQiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/e49b170ba2/AzureAmulet.png",
         "league": "Conquerors of Wraeclast",
-        "id": "fffa5d51ece11aaa027308a8af80087d3e27d0baf3aa382db8e93a909a4c60f9",
+        "id": "fe9690f51fbdad49e70b9bdcf2e05ed890b60ffa5d083cc7c41ceccf17fe8e7d",
         "name": "",
-        "typeLine": "Robust Crimson Amulet of Sortilege",
-        "baseType": "Crimson Amulet",
+        "typeLine": "Rotund Azure Amulet of Expertise",
+        "baseType": "Azure Amulet",
         "rarity": "Magic",
-        "ilvl": 51,
+        "ilvl": 53,
         "identified": true,
-        "note": "~b/o 1 exalted",
+        "note": "~b/o 1 alch",
         "properties": [
           {
             "name": "Amulet",
@@ -1068,7 +339,7 @@
             "name": "Level",
             "values": [
               [
-                "40",
+                "36",
                 0
               ]
             ],
@@ -1078,15 +349,15 @@
         ],
         "implicitMods": [
           {
-            "description": "2.2 Life Regeneration per second",
+            "description": "26% increased Mana Regeneration Rate",
             "domain": "implicit",
-            "hash": "stat.implicit.stat_3325883026",
+            "hash": "stat.implicit.stat_789117908",
             "mods": [
               {
                 "magnitudes": [
                   {
-                    "min": "2",
-                    "max": "4"
+                    "min": "20",
+                    "max": "30"
                   }
                 ]
               }
@@ -1095,36 +366,36 @@
         ],
         "explicitMods": [
           {
-            "description": "+84 to maximum Life",
+            "description": "+113 to maximum Life",
             "domain": "explicit",
             "hash": "stat.explicit.stat_3299347043",
             "mods": [
               {
-                "name": "Robust",
-                "tier": "P4",
-                "level": 38,
+                "name": "Rotund",
+                "tier": "P3",
+                "level": 46,
                 "magnitudes": [
                   {
-                    "min": "80",
-                    "max": "99"
+                    "min": "100",
+                    "max": "119"
                   }
                 ]
               }
             ]
           },
           {
-            "description": "18% increased Cast Speed",
+            "description": "16% increased Cast Speed",
             "domain": "explicit",
             "hash": "stat.explicit.stat_2891184298",
             "mods": [
               {
-                "name": "of Sortilege",
-                "tier": "S3",
-                "level": 51,
+                "name": "of Expertise",
+                "tier": "S4",
+                "level": 35,
                 "magnitudes": [
                   {
-                    "min": "17",
-                    "max": "18"
+                    "min": "15",
+                    "max": "16"
                   }
                 ]
               }
@@ -1151,7 +422,7 @@
             ],
             "implicit": [
               [
-                "implicit.stat_3325883026",
+                "implicit.stat_789117908",
                 [
                   0
                 ]
@@ -1162,45 +433,41 @@
       }
     },
     {
-      "id": "65c2bf80386025677fbdfd1c2c672ebe8bd632283daf2767b00170ba8137c97a",
+      "id": "b8159c1450373c7dfb08c1ae1d156594c89d1a785e98316106190430f3372de4",
       "listing": {
         "method": "psapi",
-        "indexed": "2026-12-12T23:16:04Z",
+        "indexed": "2026-12-15T02:49:55Z",
         "stash": {
-          "name": "2",
-          "x": 0,
-          "y": 2
+          "name": "4",
+          "x": 3,
+          "y": 11
         },
         "price": {
           "type": "~b/o",
           "amount": 1,
-          "currency": "exalted"
+          "currency": "alch"
         },
-        "fee": 1788,
+        "fee": 2713,
         "account": {
           "name": "[redacted]",
-          "online": null,
-          "lastCharacterName": "[redacted]",
-          "language": "en_US",
-          "realm": "poe2"
-        },
-        "whisper": "[redacted]"
+          "online": null
+        }
       },
       "item": {
         "realm": "poe2",
         "verified": true,
         "w": 1,
         "h": 1,
-        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvQ3JpbXNvbkFtdWxldCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/6306715ae7/CrimsonAmulet.png",
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvQW1iZXJBbXVsZXQiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/b2698b19ad/AmberAmulet.png",
         "league": "Conquerors of Wraeclast",
-        "id": "65c2bf80386025677fbdfd1c2c672ebe8bd632283daf2767b00170ba8137c97a",
+        "id": "b8159c1450373c7dfb08c1ae1d156594c89d1a785e98316106190430f3372de4",
         "name": "",
-        "typeLine": "Stalwart Crimson Amulet of Talent",
-        "baseType": "Crimson Amulet",
+        "typeLine": "Stout Amber Amulet of Talent",
+        "baseType": "Amber Amulet",
         "rarity": "Magic",
-        "ilvl": 49,
+        "ilvl": 80,
         "identified": true,
-        "note": "~b/o 1 exalted",
+        "note": "~b/o 1 alch",
         "properties": [
           {
             "name": "Amulet",
@@ -1214,7 +481,7 @@
             "name": "Level",
             "values": [
               [
-                "19",
+                "26",
                 0
               ]
             ],
@@ -1224,15 +491,16 @@
         ],
         "implicitMods": [
           {
-            "description": "2.2 Life Regeneration per second",
+            "description": "+12 to [Strength|Strength]",
             "domain": "implicit",
-            "hash": "stat.implicit.stat_3325883026",
+            "hash": "stat.implicit.stat_4080418644",
             "mods": [
               {
+                "level": 10,
                 "magnitudes": [
                   {
-                    "min": "2",
-                    "max": "4"
+                    "min": "10",
+                    "max": "15"
                   }
                 ]
               }
@@ -1241,18 +509,303 @@
         ],
         "explicitMods": [
           {
-            "description": "+49 to maximum Life",
+            "description": "+66 to maximum Life",
             "domain": "explicit",
             "hash": "stat.explicit.stat_3299347043",
             "mods": [
               {
-                "name": "Stalwart",
-                "tier": "P6",
-                "level": 24,
+                "name": "Stout",
+                "tier": "P5",
+                "level": 33,
                 "magnitudes": [
                   {
-                    "min": "40",
-                    "max": "59"
+                    "min": "60",
+                    "max": "79"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "description": "9% increased Cast Speed",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_2891184298",
+            "mods": [
+              {
+                "name": "of Talent",
+                "tier": "S6",
+                "magnitudes": [
+                  {
+                    "min": "9",
+                    "max": "12"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "frameType": 1,
+        "frameTypeId": "Magic",
+        "extended": {
+          "hashes": {
+            "explicit": [
+              [
+                "explicit.stat_3299347043",
+                [
+                  1
+                ]
+              ],
+              [
+                "explicit.stat_2891184298",
+                [
+                  0
+                ]
+              ]
+            ],
+            "implicit": [
+              [
+                "implicit.stat_4080418644",
+                [
+                  0
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "a814a98c956430d2ddc5c48cc5f12db38b296fe1ef5b33d6ad3ad81b6d31b966",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2026-12-15T00:58:09Z",
+        "stash": {
+          "name": "7",
+          "x": 9,
+          "y": 2
+        },
+        "price": {
+          "type": "~b/o",
+          "amount": 1,
+          "currency": "alch"
+        },
+        "fee": 2801,
+        "account": {
+          "name": "[redacted]",
+          "online": null
+        }
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvQmxvb2RzdG9uZUFtdWxldCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/f8bbf74c8e/BloodstoneAmulet.png",
+        "league": "Conquerors of Wraeclast",
+        "id": "a814a98c956430d2ddc5c48cc5f12db38b296fe1ef5b33d6ad3ad81b6d31b966",
+        "name": "",
+        "typeLine": "Stout Bloodstone Amulet of Expertise",
+        "baseType": "Bloodstone Amulet",
+        "rarity": "Magic",
+        "ilvl": 71,
+        "identified": true,
+        "note": "~b/o 1 alch",
+        "properties": [
+          {
+            "name": "Amulet",
+            "values": [],
+            "displayMode": 0,
+            "type": 109
+          }
+        ],
+        "requirements": [
+          {
+            "name": "Level",
+            "values": [
+              [
+                "28",
+                0
+              ]
+            ],
+            "displayMode": 0,
+            "type": 62
+          }
+        ],
+        "implicitMods": [
+          {
+            "description": "+39 to maximum Life",
+            "domain": "implicit",
+            "hash": "stat.implicit.stat_3299347043",
+            "mods": [
+              {
+                "level": 23,
+                "magnitudes": [
+                  {
+                    "min": "30",
+                    "max": "40"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "explicitMods": [
+          {
+            "description": "+65 to maximum Life",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_3299347043",
+            "mods": [
+              {
+                "name": "Stout",
+                "tier": "P5",
+                "level": 33,
+                "magnitudes": [
+                  {
+                    "min": "60",
+                    "max": "79"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "description": "15% increased Cast Speed",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_2891184298",
+            "mods": [
+              {
+                "name": "of Expertise",
+                "tier": "S4",
+                "level": 35,
+                "magnitudes": [
+                  {
+                    "min": "15",
+                    "max": "16"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "frameType": 1,
+        "frameTypeId": "Magic",
+        "extended": {
+          "hashes": {
+            "explicit": [
+              [
+                "explicit.stat_3299347043",
+                [
+                  0
+                ]
+              ],
+              [
+                "explicit.stat_2891184298",
+                [
+                  1
+                ]
+              ]
+            ],
+            "implicit": [
+              [
+                "implicit.stat_3299347043",
+                [
+                  0
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "39f769f0bb6cab1655d80911d952dcc3f520fe16d1cfb168ce80aaf1f9504119",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2026-12-14T12:13:58Z",
+        "stash": {
+          "name": "for Sale",
+          "x": 1,
+          "y": 0
+        },
+        "price": {
+          "type": "~b/o",
+          "amount": 1,
+          "currency": "alch"
+        },
+        "fee": 1836,
+        "account": {
+          "name": "[redacted]",
+          "online": null
+        }
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvR29sZEFtdWxldCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/7da5b5dc6e/GoldAmulet.png",
+        "league": "Conquerors of Wraeclast",
+        "id": "39f769f0bb6cab1655d80911d952dcc3f520fe16d1cfb168ce80aaf1f9504119",
+        "name": "",
+        "typeLine": "Sanguine Gold Amulet of Talent",
+        "baseType": "Gold Amulet",
+        "rarity": "Magic",
+        "ilvl": 56,
+        "identified": true,
+        "note": "~b/o 1 alch",
+        "properties": [
+          {
+            "name": "Amulet",
+            "values": [],
+            "displayMode": 0,
+            "type": 109
+          }
+        ],
+        "requirements": [
+          {
+            "name": "Level",
+            "values": [
+              [
+                "35",
+                0
+              ]
+            ],
+            "displayMode": 0,
+            "type": 62
+          }
+        ],
+        "implicitMods": [
+          {
+            "description": "12% increased [ItemRarity|Rarity of Items] found",
+            "domain": "implicit",
+            "hash": "stat.implicit.stat_3917489142",
+            "mods": [
+              {
+                "level": 44,
+                "magnitudes": [
+                  {
+                    "min": "12",
+                    "max": "20"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "explicitMods": [
+          {
+            "description": "+30 to maximum Life",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_3299347043",
+            "mods": [
+              {
+                "name": "Sanguine",
+                "tier": "P7",
+                "level": 16,
+                "magnitudes": [
+                  {
+                    "min": "30",
+                    "max": "39"
                   }
                 ]
               }
@@ -1296,7 +849,7 @@
             ],
             "implicit": [
               [
-                "implicit.stat_3325883026",
+                "implicit.stat_3917489142",
                 [
                   0
                 ]
@@ -1307,45 +860,41 @@
       }
     },
     {
-      "id": "1a30ea733c501adc9346671148c45f9890e0aaf1be9f17f9ecf4a13cad2eec69",
+      "id": "befffddee36589ac18c53de8e16776414dcca8b214e4677a6680c65415bd9e8b",
       "listing": {
         "method": "psapi",
-        "indexed": "2026-12-12T16:26:45Z",
+        "indexed": "2026-12-17T09:18:01Z",
         "stash": {
-          "name": "$",
-          "x": 0,
-          "y": 9
+          "name": "13",
+          "x": 1,
+          "y": 4
         },
         "price": {
           "type": "~b/o",
           "amount": 1,
-          "currency": "exalted"
+          "currency": "alch"
         },
-        "fee": 1492,
+        "fee": 4692,
         "account": {
           "name": "[redacted]",
-          "online": null,
-          "lastCharacterName": "[redacted]",
-          "language": "en_US",
-          "realm": "poe2"
-        },
-        "whisper": "[redacted]"
+          "online": null
+        }
       },
       "item": {
         "realm": "poe2",
         "verified": true,
         "w": 1,
         "h": 1,
-        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvQ3JpbXNvbkFtdWxldCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/6306715ae7/CrimsonAmulet.png",
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvQXp1cmVBbXVsZXQiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/e49b170ba2/AzureAmulet.png",
         "league": "Conquerors of Wraeclast",
-        "id": "1a30ea733c501adc9346671148c45f9890e0aaf1be9f17f9ecf4a13cad2eec69",
+        "id": "befffddee36589ac18c53de8e16776414dcca8b214e4677a6680c65415bd9e8b",
         "name": "",
-        "typeLine": "Sanguine Crimson Amulet of Talent",
-        "baseType": "Crimson Amulet",
+        "typeLine": "Stalwart Azure Amulet of Prestidigitation",
+        "baseType": "Azure Amulet",
         "rarity": "Magic",
-        "ilvl": 18,
+        "ilvl": 70,
         "identified": true,
-        "note": "~b/o 1 exalted",
+        "note": "~b/o 1 alch",
         "properties": [
           {
             "name": "Amulet",
@@ -1359,7 +908,7 @@
             "name": "Level",
             "values": [
               [
-                "12",
+                "52",
                 0
               ]
             ],
@@ -1369,15 +918,15 @@
         ],
         "implicitMods": [
           {
-            "description": "2 Life Regeneration per second",
+            "description": "22% increased Mana Regeneration Rate",
             "domain": "implicit",
-            "hash": "stat.implicit.stat_3325883026",
+            "hash": "stat.implicit.stat_789117908",
             "mods": [
               {
                 "magnitudes": [
                   {
-                    "min": "2",
-                    "max": "4"
+                    "min": "20",
+                    "max": "30"
                   }
                 ]
               }
@@ -1386,35 +935,36 @@
         ],
         "explicitMods": [
           {
-            "description": "+34 to maximum Life",
+            "description": "+48 to maximum Life",
             "domain": "explicit",
             "hash": "stat.explicit.stat_3299347043",
             "mods": [
               {
-                "name": "Sanguine",
-                "tier": "P7",
-                "level": 16,
+                "name": "Stalwart",
+                "tier": "P6",
+                "level": 24,
                 "magnitudes": [
                   {
-                    "min": "30",
-                    "max": "39"
+                    "min": "40",
+                    "max": "59"
                   }
                 ]
               }
             ]
           },
           {
-            "description": "12% increased Cast Speed",
+            "description": "21% increased Cast Speed",
             "domain": "explicit",
             "hash": "stat.explicit.stat_2891184298",
             "mods": [
               {
-                "name": "of Talent",
-                "tier": "S6",
+                "name": "of Prestidigitation",
+                "tier": "S1",
+                "level": 66,
                 "magnitudes": [
                   {
-                    "min": "9",
-                    "max": "12"
+                    "min": "21",
+                    "max": "24"
                   }
                 ]
               }
@@ -1441,7 +991,436 @@
             ],
             "implicit": [
               [
-                "implicit.stat_3325883026",
+                "implicit.stat_789117908",
+                [
+                  0
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "1de5170e7e5721c73e4ee8a792ba81da0fb180c23edce3a6f0cffe94eac152d8",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2026-12-16T06:19:23Z",
+        "stash": {
+          "name": "WHAT R U BUYIN",
+          "x": 7,
+          "y": 1
+        },
+        "price": {
+          "type": "~b/o",
+          "amount": 1,
+          "currency": "exalted"
+        },
+        "fee": 5067,
+        "account": {
+          "name": "[redacted]",
+          "online": null
+        }
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvU3RlbGxhckFtdWxldCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/a44db4cd4a/StellarAmulet.png",
+        "league": "Conquerors of Wraeclast",
+        "id": "1de5170e7e5721c73e4ee8a792ba81da0fb180c23edce3a6f0cffe94eac152d8",
+        "name": "",
+        "typeLine": "Rotund Stellar Amulet of Prestidigitation",
+        "baseType": "Stellar Amulet",
+        "rarity": "Magic",
+        "ilvl": 72,
+        "identified": true,
+        "note": "~b/o 1 exalted",
+        "properties": [
+          {
+            "name": "Amulet",
+            "values": [],
+            "displayMode": 0,
+            "type": 109
+          }
+        ],
+        "requirements": [
+          {
+            "name": "Level",
+            "values": [
+              [
+                "52",
+                0
+              ]
+            ],
+            "displayMode": 0,
+            "type": 62
+          }
+        ],
+        "implicitMods": [
+          {
+            "description": "+5 to all [Attributes|Attributes]",
+            "domain": "implicit",
+            "hash": "stat.implicit.stat_1379411836",
+            "mods": [
+              {
+                "level": 31,
+                "magnitudes": [
+                  {
+                    "min": "5",
+                    "max": "7"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "explicitMods": [
+          {
+            "description": "+109 to maximum Life",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_3299347043",
+            "mods": [
+              {
+                "name": "Rotund",
+                "tier": "P3",
+                "level": 46,
+                "magnitudes": [
+                  {
+                    "min": "100",
+                    "max": "119"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "description": "21% increased Cast Speed",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_2891184298",
+            "mods": [
+              {
+                "name": "of Prestidigitation",
+                "tier": "S1",
+                "level": 66,
+                "magnitudes": [
+                  {
+                    "min": "21",
+                    "max": "24"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "frameType": 1,
+        "frameTypeId": "Magic",
+        "extended": {
+          "hashes": {
+            "explicit": [
+              [
+                "explicit.stat_3299347043",
+                [
+                  1
+                ]
+              ],
+              [
+                "explicit.stat_2891184298",
+                [
+                  0
+                ]
+              ]
+            ],
+            "implicit": [
+              [
+                "implicit.stat_1379411836",
+                [
+                  0
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "d223e6e509903d515db7bece50e7bd7c21e5ab7c2a51ae3cabdd7348669acd38",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2026-12-15T09:19:50Z",
+        "stash": {
+          "name": "4",
+          "x": 4,
+          "y": 7
+        },
+        "price": {
+          "type": "~b/o",
+          "amount": 1,
+          "currency": "exalted"
+        },
+        "fee": 2002,
+        "account": {
+          "name": "[redacted]",
+          "online": null
+        }
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvQW1iZXJBbXVsZXQiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/b2698b19ad/AmberAmulet.png",
+        "league": "Conquerors of Wraeclast",
+        "id": "d223e6e509903d515db7bece50e7bd7c21e5ab7c2a51ae3cabdd7348669acd38",
+        "name": "",
+        "typeLine": "Stalwart Amber Amulet of Nimbleness",
+        "baseType": "Amber Amulet",
+        "rarity": "Magic",
+        "ilvl": 53,
+        "identified": true,
+        "note": "~b/o 1 exalted",
+        "properties": [
+          {
+            "name": "Amulet",
+            "values": [],
+            "displayMode": 0,
+            "type": 109
+          }
+        ],
+        "requirements": [
+          {
+            "name": "Level",
+            "values": [
+              [
+                "19",
+                0
+              ]
+            ],
+            "displayMode": 0,
+            "type": 62
+          }
+        ],
+        "implicitMods": [
+          {
+            "description": "+10 to [Strength|Strength]",
+            "domain": "implicit",
+            "hash": "stat.implicit.stat_4080418644",
+            "mods": [
+              {
+                "level": 10,
+                "magnitudes": [
+                  {
+                    "min": "10",
+                    "max": "15"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "explicitMods": [
+          {
+            "description": "+50 to maximum Life",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_3299347043",
+            "mods": [
+              {
+                "name": "Stalwart",
+                "tier": "P6",
+                "level": 24,
+                "magnitudes": [
+                  {
+                    "min": "40",
+                    "max": "59"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "description": "14% increased Cast Speed",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_2891184298",
+            "mods": [
+              {
+                "name": "of Nimbleness",
+                "tier": "S5",
+                "level": 18,
+                "magnitudes": [
+                  {
+                    "min": "13",
+                    "max": "14"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "frameType": 1,
+        "frameTypeId": "Magic",
+        "extended": {
+          "hashes": {
+            "explicit": [
+              [
+                "explicit.stat_3299347043",
+                [
+                  1
+                ]
+              ],
+              [
+                "explicit.stat_2891184298",
+                [
+                  0
+                ]
+              ]
+            ],
+            "implicit": [
+              [
+                "implicit.stat_4080418644",
+                [
+                  0
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "3de530e7d417d2a2497449a9658d8f20573a065607ad2bc886e23f64f5bec1e2",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2026-12-12T16:10:13Z",
+        "stash": {
+          "name": "12",
+          "x": 8,
+          "y": 11
+        },
+        "price": {
+          "type": "~b/o",
+          "amount": 1,
+          "currency": "exalted"
+        },
+        "fee": 1791,
+        "account": {
+          "name": "[redacted]",
+          "online": null
+        }
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvTHVuYXJBbXVsZXQiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/e0eef02a23/LunarAmulet.png",
+        "league": "Conquerors of Wraeclast",
+        "id": "3de530e7d417d2a2497449a9658d8f20573a065607ad2bc886e23f64f5bec1e2",
+        "name": "",
+        "typeLine": "Stout Lunar Amulet of Nimbleness",
+        "baseType": "Lunar Amulet",
+        "rarity": "Magic",
+        "ilvl": 34,
+        "identified": true,
+        "note": "~b/o 1 exalted",
+        "properties": [
+          {
+            "name": "Amulet",
+            "values": [],
+            "displayMode": 0,
+            "type": 109
+          }
+        ],
+        "requirements": [
+          {
+            "name": "Level",
+            "values": [
+              [
+                "26",
+                0
+              ]
+            ],
+            "displayMode": 0,
+            "type": 62
+          }
+        ],
+        "implicitMods": [
+          {
+            "description": "+28 to maximum [EnergyShield|Energy Shield]",
+            "domain": "implicit",
+            "hash": "stat.implicit.stat_3489782002",
+            "mods": [
+              {
+                "level": 18,
+                "magnitudes": [
+                  {
+                    "min": "20",
+                    "max": "30"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "explicitMods": [
+          {
+            "description": "+69 to maximum Life",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_3299347043",
+            "mods": [
+              {
+                "name": "Stout",
+                "tier": "P5",
+                "level": 33,
+                "magnitudes": [
+                  {
+                    "min": "60",
+                    "max": "79"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "description": "13% increased Cast Speed",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_2891184298",
+            "mods": [
+              {
+                "name": "of Nimbleness",
+                "tier": "S5",
+                "level": 18,
+                "magnitudes": [
+                  {
+                    "min": "13",
+                    "max": "14"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "frameType": 1,
+        "frameTypeId": "Magic",
+        "extended": {
+          "hashes": {
+            "explicit": [
+              [
+                "explicit.stat_3299347043",
+                [
+                  0
+                ]
+              ],
+              [
+                "explicit.stat_2891184298",
+                [
+                  1
+                ]
+              ]
+            ],
+            "implicit": [
+              [
+                "implicit.stat_3489782002",
                 [
                   0
                 ]
