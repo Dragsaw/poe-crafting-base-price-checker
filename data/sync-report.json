@@ -1,13 +1,12 @@
 {
-  "runStartedAt": "2026-12-17T14:59:49.084Z",
-  "runFinishedAt": "2026-12-17T14:59:57.277Z",
+  "runStartedAt": "2026-12-17T17:59:07.620Z",
   "figures": {
     "requestsBySource": {
-      "tracked-list": 719,
+      "tracked-list": 546,
       "league-validation": 1,
       "session-probe": 1
     },
-    "notReachedCount": 2444,
+    "notReachedCount": 2172,
     "coverage": 1,
     "rankableClassCount": 44,
     "trackedListEditedAt": {
@@ -51,6 +50,13 @@
       "entryKey": "[\"crafted\",\"armour.gloves\",\"Gloves_int\",82,[\"hybrid\",[[\"explicit.stat_3299347043\",42,49],[\"explicit.stat_4015621042\",39,42]]],[\"explicit.stat_4220027924\",41,45]]",
       "status": 405,
       "message": "[\"crafted\",\"armour.gloves\",\"Gloves_int\",82,[\"hybrid\",[[\"explicit.stat_3299347043\",42,49],[\"explicit.stat_4015621042\",39,42]]],[\"explicit.stat_4220027924\",41,45]]: the trade search answered 405; the chunk is aborted"
+    },
+    {
+      "kind": "run-failure",
+      "reason": "trade-request-rejected",
+      "entryKey": "[\"crafted\",\"armour.gloves\",\"Gloves_dex_int\",78,[\"hybrid\",[[\"explicit.stat_1999113824\",39,42],[\"explicit.stat_3299347043\",42,49]]],[\"explicit.stat_681332047\",14,16]]",
+      "status": 405,
+      "message": "[\"crafted\",\"armour.gloves\",\"Gloves_dex_int\",78,[\"hybrid\",[[\"explicit.stat_1999113824\",39,42],[\"explicit.stat_3299347043\",42,49]]],[\"explicit.stat_681332047\",14,16]]: the trade search answered 405; the chunk is aborted"
     }
   ],
   "schemaVersion": "1.4.0"
