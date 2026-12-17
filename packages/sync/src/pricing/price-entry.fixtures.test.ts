@@ -97,7 +97,6 @@ describe('createPricingStep against the recorded captures', () => {
           result: (RecordedListing | null)[];
         }
       ).result.filter((item) => item?.listing?.price?.amount !== undefined);
-      const convertible = captured.filter((item) => rates.some((rate) => rate.currencyId === item?.listing?.price?.currency));
 
       expect(result.kind).toBe('completed');
       const priced = result.entry;
@@ -110,7 +109,7 @@ describe('createPricingStep against the recorded captures', () => {
         return;
       }
 
-      expect(priced.price.observation.sampleSize).toBe(convertible.length);
+      expect(priced.price.observation.sampleSize).toBe(captured.length);
       expect(priced.price.observation.league).toBe(league);
     },
   );
@@ -125,9 +124,9 @@ describe('createPricingStep against the recorded captures', () => {
     const prices = results.flatMap(({ entry }) =>
       entry?.price.state === 'priced' ? entry.price.observation.priceDivine : [],
     );
-    // Any-currency captures (AD-16), pinned rates, alch/regal skipped: 11+11 c → 1.4386, 9+10 c →
-    // 1.2424, 50 ex + 6 c → 0.4426, 2+2 ex → 0.004 (below 1 c), 1+1 ex → 0.002 twice.
+    // Any-currency captures (AD-16), pinned rates, alch/regal counted as 0 (AD-20): 11+11 c → 1.4386,
+    // 9+10 c → 1.2424, 50 ex + 6 c → 0.4426, 2+2 ex → 0.004, 1 alch + 1 ex → 0.001, 1+1 regal → 0.0001 floor.
     // Recompute after the next `pnpm fixtures:record`.
-    expect(prices.toSorted((a, b) => a - b)).toEqual([0.002, 0.002, 0.004, 0.4426, 1.2424, 1.4386]);
+    expect(prices.toSorted((a, b) => a - b)).toEqual([0.0001, 0.001, 0.004, 0.4426, 1.2424, 1.4386]);
   });
 });

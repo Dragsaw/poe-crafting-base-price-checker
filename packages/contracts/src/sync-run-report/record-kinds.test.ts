@@ -165,16 +165,16 @@ describe('SyncRunRecordSchema', () => {
     ).toBe(false);
   });
 
-  it('carries an unrated-listing-currency record with a positive skipped count', () => {
-    const record = { kind: 'unrated-listing-currency', currencyId: 'regal', league: 'Standard', skippedListings: 2 };
+  it('carries an unrated-listing-currency record with a positive count', () => {
+    const record = { kind: 'unrated-listing-currency', currencyId: 'regal', league: 'Standard', listingsCountedAsZero: 2 };
     expect(SyncRunRecordSchema.parse(record)).toEqual(record);
     expect(Object.keys(UnratedListingCurrencyRecordSchema.shape).toSorted(byCodeUnit)).toEqual([
       'currencyId',
       'kind',
       'league',
-      'skippedListings',
+      'listingsCountedAsZero',
     ]);
-    expect(SyncRunRecordSchema.safeParse({ ...record, skippedListings: 0 }).success).toBe(false);
+    expect(SyncRunRecordSchema.safeParse({ ...record, listingsCountedAsZero: 0 }).success).toBe(false);
     expect(SyncRunRecordSchema.safeParse({ ...record, currencyId: '' }).success).toBe(false);
   });
 

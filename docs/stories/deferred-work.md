@@ -263,6 +263,26 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   retry_when: never — needs a human
 
 - source_spec: `docs/stories/plan-sync-any-currency-search.md`
-  summary: [NOTE FOR UX] `EXPERIENCE.md`'s `no-exchange-rate` text "no Divine rate for its currency" now means every readable listing lacked a rate, possibly in several currencies, and `web` shows no `unrated-listing-currency` record.
+  summary: [NOTE FOR UX] `EXPERIENCE.md`'s `no-exchange-rate` text "no Divine rate for its currency" now applies only when divine has no current rate for the active league (rates of another league), since a listing in an unrated currency counts as 0 Divine; and `web` shows no `unrated-listing-currency` record.
   evidence: `packages/web/src/list/row/trust-words.ts` keeps the old text; `packages/web` reads only `pinned-starvation` from the report records (`problem-summary.ts`).
+  retry_when: never — needs a human
+
+- source_spec: `docs/stories/plan-sync-any-currency-search.md`
+  summary: Add rates to `data/currencies.json` for the listing currencies `sync` counts as 0: regal, alch, vaal, annul, aug, transmute, mirror, and the greater and perfect chaos, exalted and regal orbs.
+  evidence: Each listing in such a currency pulls an entry's price toward 0, and two of them price it at the 0.0001 floor (plan E4, FR-23, AD-20). The sync report names each currency in an `unrated-listing-currency` record.
+  retry_when: never — needs a human
+
+- source_spec: `docs/stories/plan-sync-any-currency-search.md`
+  summary: Decide whether a priced pair in two rated non-divine currencies should record both exchange observations.
+  evidence: AD-16's one-observation rule records only the first one's rate (`priceOf` in `packages/sync/src/pricing/price-entry.ts`); the plan frontmatter `deferred[0]`. The rates are refreshed together, so their `asOf` agree today.
+  retry_when: never — needs a human
+
+- source_spec: `docs/stories/plan-sync-any-currency-search.md`
+  summary: Decide whether a currency that `resolveRates` skips (a non-positive file rate and no last good rate) should keep `no-exchange-rate` instead of counting as 0.
+  evidence: A skipped currency has no current rate, so its listings now count as 0 divine (AD-20). A broken chaos rate on its first appearance would price most entries near 0.
+  retry_when: never — needs a human
+
+- source_spec: `docs/stories/plan-sync-any-currency-search.md`
+  summary: Decide whether a trust reason is needed for a price built from listings counted as 0.
+  evidence: `sampleSize` counts listings counted as 0 (AD-16, AD-20), so `core`'s trust rule (`THIN_BELOW_LISTINGS`) can mark a near-0 price as well sampled.
   retry_when: never — needs a human

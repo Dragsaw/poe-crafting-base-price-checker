@@ -821,9 +821,9 @@ So that every figure the tool shows me is one comparable number resting on a met
 
 **Given** a returned sample of listings
 **When** `sync` takes the estimate
-**Then** the price is the mean of the two cheapest convertible listings by unrounded Divine value, and a tie keeps result order
-**And** with one convertible listing the price is that listing's
-**And** `sampleSize` is the count of convertible listings, not the two that were priced (AD-16; `price-entry.ts` in `packages/sync/src/pricing/`).
+**Then** the price is the mean of the two cheapest readable listings by unrounded Divine value, and a tie keeps result order
+**And** with one readable listing the price is that listing's
+**And** `sampleSize` is the count of readable listings, rated or not, not the two that were priced (AD-16; `price-entry.ts` in `packages/sync/src/pricing/`).
 
 **Given** a returned listing
 **When** `sync` normalises it
@@ -836,11 +836,11 @@ So that every figure the tool shows me is one comparable number resting on a met
 **And** it writes divine's own rate as exactly `1`
 **And** it issues no request of any kind for a rate (AD-20).
 
-**Given** a listing whose currency has no current rate for the active league
+**Given** a listing whose currency has no current rate for the active league, while divine has a current rate for the active league
 **When** `sync` writes the entry
-**Then** the listing is not priced and not counted in `sampleSize`, and `sync` never stores it unnormalised
-**And** the sync report carries an `unrated-listing-currency` record for that currency with the number of listings skipped
-**And** where no readable listing of the fetch converts, the entry's state is `not-yet-synced` with reason `no-exchange-rate` (FR-23, FR-9, AD-20).
+**Then** the listing counts as 0 Divine in the cheapest-two choice and in `sampleSize`, and `sync` never stores it unnormalised
+**And** the sync report carries an `unrated-listing-currency` record for that currency with the number of listings counted as 0
+**And** where divine has no current rate for the active league, an entry with readable listings is `not-yet-synced` with reason `no-exchange-rate` (FR-23, FR-9, AD-20).
 
 **Given** a search that returns zero listings
 **When** `sync` writes the entry

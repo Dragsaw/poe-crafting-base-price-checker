@@ -958,7 +958,7 @@ its own spine (AD-32 to AD-43) governs its inside.
   (GM-64), which narrows no currency (GM-65); a named option such as `exalted_divine` is a
   filter (GM-34) and would hide every listing in the other currencies. `sync` converts each fetched
   listing to divine with the committed rates, and a listing in a currency with no current
-  rate is skipped (AD-20). **The one narrowing in this AD that is a choice is the
+  rate counts as 0 divine (AD-20). **The one narrowing in this AD that is a choice is the
   condition filter**: it drops every listing not in the condition FR-3 prices, so a rarely
   listed base type, such as a rare tablet type, shows `no-listings` more often.
 
@@ -988,15 +988,15 @@ its own spine (AD-32 to AD-43) governs its inside.
   adapter side. If the filter turns out to reject non-integer edges, that is a failure to
   surface, not one to paper over here.
 
-  The `PriceObservation` is the **mean of the two cheapest convertible listings of the
-  fetch, by divine value** (AD-20), and the one listing's value when only one converts. A
-  listing is convertible when its currency has a current rate. `sync` orders the
-  convertible listings by unrounded divine value, and a tie keeps result order. The
-  observation is recorded with the number of convertible listings fetched, not two: the
-  others are counted, never priced, so `sampleSize` measures depth for the trust rule. A
-  skipped listing is not counted. The mean is taken over unrounded divine values and
-  rounded once. Its exchange observation is the rate of the first of the two listings not
-  in divine, or divine's own rate when both are in divine.
+  The `PriceObservation` is the **mean of the two cheapest readable listings of the
+  fetch, by divine value** (AD-20), and the one listing's value when only one is readable.
+  A listing in a currency with no current rate has divine value 0 (AD-20). `sync` orders
+  the readable listings by unrounded divine value, and a tie keeps result order. The
+  observation is recorded with the number of readable listings fetched, rated or not, not
+  two: the others are counted, never priced, so `sampleSize` measures depth for the trust
+  rule. The mean is taken over unrounded divine values and rounded once. Its exchange
+  observation is the rate of the first of the two listings that is rated and not in
+  divine, or divine's own rate when there is none.
 
   **`sync` records the search identifier on the entry rather than on the observation**
   (AD-9), whenever the trade site answers the search, **whatever that answer contains**.
@@ -1052,12 +1052,11 @@ its own spine (AD-32 to AD-43) governs its inside.
   globally cheapest ten. `sync` orders the fetched listings by divine value for that
   reason, so the pair priced is the two cheapest of the ten, but a cheaper listing past the
   tenth result is not seen, and no second fetch looks for it. Second, **a listing in a
-  currency with no current rate is skipped** (AD-20), so the sample can be smaller than the
-  fetch, and an entry whose fetched listings all ask such currencies is `not-yet-synced` /
-  `no-exchange-rate`; no top-up fetch replaces a skipped listing. Because a skipped listing
-  is not priced, the two priced listings can be dearer than the cheapest listing on the
-  market until the player adds that currency's rate. Third, fewer than 10 results is valid
-  and records the true count; zero readable listings is
+  currency with no current rate counts as 0 divine** (AD-20), so an entry with two or more
+  such listings in its fetch, or whose only readable listing is one, prices at the 0.0001
+  floor, and an entry with one beside rated listings prices at half its cheapest rated
+  listing, until the player adds that currency's rate. Third, fewer than 10 results is
+  valid and records the true count; zero readable listings is
   `no-listings`. Fourth, **the priced population is deliberately wider than the weighted
   one** — a band containing one tier still admits the neighbouring tier's tail, which
   neither the search nor the curator can exclude (AD-11). *[ASSUMPTION]* What keeps that
@@ -1471,9 +1470,9 @@ its own spine (AD-32 to AD-43) governs its inside.
   **Listing-side normalisation uses every rate in the file.** AD-16 emits no price option,
   so a fetched listing can ask any currency. Each one is converted with its currency's
   current rate, and divine's written `1` covers divine. A currency the file does not rate
-  is not converted: the listing is skipped, as the missing-rate rule below states. The
-  player widens the priced sample by adding a rate to the file; the sync report names each
-  currency that cost listings.
+  is not converted: the listing counts as 0 divine, as the missing-rate rule below states.
+  The player corrects the price by adding a rate to the file; the sync report names each
+  currency counted as 0.
 
   **AD-16 is expressly not the instrument here either, and the reason is not cost.** AD-16's
   search is item-shaped — `query.type`, rarity, item level, stat filters — and has no form a
@@ -1502,13 +1501,15 @@ its own spine (AD-32 to AD-43) governs its inside.
   (AD-10). **An exchange ratio is not an asking price**
   — AD-12's *"every price in the
   system is an asking price"* is about payouts, which this is not. **If a listing's
-  currency has no current rate, `sync` skips that listing**: it is not priced and not
-  counted in `sampleSize`, and it is never stored unnormalised. The sync report carries an
-  `unrated-listing-currency` record for each such currency, with the number of listings
-  skipped so far in the chunk. An entry with at least one readable listing and none convertible is written
-  as `not-yet-synced` / `no-exchange-rate`: there is no "priced but not yet convertible"
-  state, because a half-normalised dataset is one where the ranking is silently wrong
-  rather than visibly empty. The rule is FR-23's.
+  currency has no current rate, `sync` counts that listing as 0 divine** in the
+  cheapest-two choice and in `sampleSize`, and it is never stored unnormalised. The sync
+  report carries an `unrated-listing-currency` record for each such currency, with the
+  number of listings counted as 0 so far in the chunk. **This holds only while divine has
+  a current rate for the active league.** With none, every rate is another league's (AD-19), and pricing every
+  listing at 0 would wipe the board after a league reset, so an entry with at least one
+  readable listing is written as `not-yet-synced` / `no-exchange-rate`: there is no
+  "priced but not yet convertible" state, because a half-normalised dataset is one where
+  the ranking is silently wrong rather than visibly empty. The rule is FR-23's.
 
   **`dataset.json` carries the current `CurrencyRate` set alongside the per-entry
   observations, and that is how rates reach `core`.** `core` computes craft cost from those
@@ -1522,9 +1523,9 @@ its own spine (AD-32 to AD-43) governs its inside.
   **A rate that `sync` would publish as zero or less is never published.** A positive rate
   that rounds to 0 at 4dp is published as 0.0001, the smallest 4dp value; this overstates a
   currency cheaper than that (greater-orb-of-transmutation about 5x), and the owner accepts
-  that. A listing price is floored the same way: one listing in such a currency is
-  published at 0.0001, never refused. When a loaded rate is not a positive finite number, `sync` keeps the previous
-  `dataset.json` rate of that currency and league, copied through with its own `asOf`, and
+  that. A price is floored the same way: one listing in such a currency, or a pair of
+  listings counted as 0, is published at 0.0001, never refused. When a loaded rate is not
+  a positive finite number, `sync` keeps the previous `dataset.json` rate of that currency and league, copied through with its own `asOf`, and
   prices with it. A listing price converted with it carries that old `asOf` into AD-10's
   propagation; a Craft Cost using it is not aged, as above. With no such rate the currency
   has none, and the missing-rate rule above applies. The sync report records each floored,

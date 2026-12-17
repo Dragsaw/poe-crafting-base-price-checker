@@ -126,39 +126,39 @@ interface Priced {
   readonly records: readonly UnratedListingCurrencyRecord[];
 }
 
-/** A listing whose currency has no rate is skipped and reported; none rated is `no-exchange-rate` (AD-20). */
+/** A listing whose currency has no current rate counts as 0 divine and is reported (AD-20). */
 function priceOf(listings: readonly Listing[], context: StepContext, observedAt: string): Priced {
-  const { rates, league, skippedInChunk } = context;
+  const { rates, league, countedAsZeroInChunk } = context;
   if (listings.length === 0) {
     return { price: { state: 'no-listings' }, records: [] };
   }
-  const normalised: { readonly value: number; readonly rate: CurrencyRate }[] = [];
-  const skipped = new Set<string>();
+  const divine = rates.get(DIVINE_CURRENCY_ID);
+  // No current divine rate means every rate is another league's (AD-19): pricing at 0 would wipe the board.
+  if (divine === undefined) {
+    return { price: { state: 'not-yet-synced', reason: 'no-exchange-rate' }, records: [] };
+  }
+  const normalised: { readonly value: number; readonly rate: CurrencyRate | undefined }[] = [];
+  const unrated = new Set<string>();
   for (const listing of listings) {
     const rate = rates.get(listing.currency);
     if (rate === undefined) {
-      skipped.add(listing.currency);
-      skippedInChunk.set(listing.currency, (skippedInChunk.get(listing.currency) ?? 0) + 1);
-    } else {
-      normalised.push({ value: toDivine(listing.amount, rate), rate });
+      unrated.add(listing.currency);
+      countedAsZeroInChunk.set(listing.currency, (countedAsZeroInChunk.get(listing.currency) ?? 0) + 1);
     }
+    normalised.push({ value: rate === undefined ? 0 : toDivine(listing.amount, rate), rate });
   }
   // A repeat record replaces the last, so each carries the chunk's running total.
-  const records = [...skipped].map(
+  const records = [...unrated].map(
     (currencyId): UnratedListingCurrencyRecord => ({
       kind: 'unrated-listing-currency',
       currencyId,
       league,
-      skippedListings: skippedInChunk.get(currencyId) ?? 0,
+      listingsCountedAsZero: countedAsZeroInChunk.get(currencyId) ?? 0,
     }),
   );
   // The trade sort is per listing currency (GM-35), so the sample is ordered by divine value here (AD-16).
   const priced = normalised.toSorted((a, b) => a.value - b.value).slice(0, 2);
-  const [first] = priced;
-  if (first === undefined) {
-    return { price: { state: 'not-yet-synced', reason: 'no-exchange-rate' }, records };
-  }
-  const exchange = priced.find((listing) => listing.rate.currencyId !== DIVINE_CURRENCY_ID) ?? first;
+  const exchange = priced.find(({ rate }) => rate !== undefined && rate.currencyId !== DIVINE_CURRENCY_ID)?.rate ?? divine;
   return {
     price: {
       state: 'priced',
@@ -167,7 +167,7 @@ function priceOf(listings: readonly Listing[], context: StepContext, observedAt:
         observedAt,
         priceDivine: roundPrice(meanOfFirstTwo(priced.map((listing) => listing.value))),
         sampleSize: normalised.length,
-        exchangeObservation: outputRate(exchange.rate),
+        exchangeObservation: outputRate(exchange),
       },
     },
     records,
@@ -181,8 +181,8 @@ interface StepContext {
   readonly clock: ClockPort;
   readonly rates: ReadonlyMap<string, CurrencyRate>;
   readonly published: ReadonlyMap<string, DatasetEntry>;
-  /** Listings skipped per unrated currency so far in this chunk. */
-  readonly skippedInChunk: Map<string, number>;
+  /** Listings counted as 0 per unrated currency so far in this chunk. */
+  readonly countedAsZeroInChunk: Map<string, number>;
 }
 
 type Yielded = Extract<StepResult, { kind: 'yielded' }>;
@@ -337,7 +337,7 @@ export function createPricingStep(options: PricingStepOptions): ChunkStep {
     clock,
     rates: currentRates(options.rates, league),
     published: new Map(options.dataset.map((entry) => [entry.entryKey, entry])),
-    skippedInChunk: new Map(),
+    countedAsZeroInChunk: new Map(),
   };
   return (tracked: TrackedEntry) => priceEntry(context, tracked);
 }

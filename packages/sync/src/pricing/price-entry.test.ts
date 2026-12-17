@@ -183,7 +183,8 @@ describe('createPricingStep: states by cause', () => {
     });
   });
 
-  it('skips an unrated listing, prices the rated ones and reports the skip (E3)', async () => {
+  it('counts an unrated listing as 0 divine in the pair and the sample, and reports it (E3)', async () => {
+    // Pair: regal at 0 and 2 chaos at 0.0866 → 0.0433.
     const { run } = setup({
       results: ids(3),
       fetch: ok(listings([[1, 'regal'], [2, 'chaos'], [3, 'chaos']])),
@@ -195,33 +196,14 @@ describe('createPricingStep: states by cause', () => {
     expect(result.kind).toBe('completed');
     expect(result.entry?.price).toEqual({
       state: 'priced',
-      observation: { league: LEAGUE, observedAt: NOW, priceDivine: 0.1083, sampleSize: 2, exchangeObservation: CHAOS },
+      observation: { league: LEAGUE, observedAt: NOW, priceDivine: 0.0433, sampleSize: 3, exchangeObservation: CHAOS },
     });
     expect(result).toMatchObject({ records: [
-      { kind: 'unrated-listing-currency', currencyId: 'regal', league: LEAGUE, skippedListings: 1 },
+      { kind: 'unrated-listing-currency', currencyId: 'regal', league: LEAGUE, listingsCountedAsZero: 1 },
     ] });
   });
 
-  it('counts each skip of one unrated currency in its record', async () => {
-    const { run } = setup({
-      results: ids(4),
-      fetch: ok(listings([[1, 'regal'], [2, 'regal'], [3, 'vaal'], [5, 'chaos']])),
-      rates: [...RATES, CHAOS],
-    });
-
-    const result = await run();
-
-    expect(result.entry?.price).toEqual({
-      state: 'priced',
-      observation: { league: LEAGUE, observedAt: NOW, priceDivine: 0.2165, sampleSize: 1, exchangeObservation: CHAOS },
-    });
-    expect(result).toMatchObject({ records: [
-      { kind: 'unrated-listing-currency', currencyId: 'regal', league: LEAGUE, skippedListings: 2 },
-      { kind: 'unrated-listing-currency', currencyId: 'vaal', league: LEAGUE, skippedListings: 1 },
-    ] });
-  });
-
-  it('only unrated listings is no-exchange-rate, with one record per currency (E4)', async () => {
+  it('only unrated listings prices at the 0.0001 floor with divine’s rate, one record per currency (E4)', async () => {
     const { run } = setup({
       results: ids(2),
       fetch: ok(listings([[2, 'regal'], [4, 'vaal']])),
@@ -230,25 +212,27 @@ describe('createPricingStep: states by cause', () => {
     const result = await run();
 
     expect(result.kind).toBe('completed');
-    expect(result.entry?.price).toEqual({ state: 'not-yet-synced', reason: 'no-exchange-rate' });
-    expect(result.entry?.lastSearchId).toBe(SEARCH_ID);
+    expect(result.entry?.price).toEqual({
+      state: 'priced',
+      observation: { league: LEAGUE, observedAt: NOW, priceDivine: 0.0001, sampleSize: 2, exchangeObservation: rate('divine', 1) },
+    });
+    expect(DatasetEntrySchema.parse(result.entry)).toEqual(result.entry);
     expect(result).toMatchObject({ records: [
-      { kind: 'unrated-listing-currency', currencyId: 'regal', league: LEAGUE, skippedListings: 1 },
-      { kind: 'unrated-listing-currency', currencyId: 'vaal', league: LEAGUE, skippedListings: 1 },
+      { kind: 'unrated-listing-currency', currencyId: 'regal', league: LEAGUE, listingsCountedAsZero: 1 },
+      { kind: 'unrated-listing-currency', currencyId: 'vaal', league: LEAGUE, listingsCountedAsZero: 1 },
     ] });
   });
 
-  it('a rate from another league is treated as missing (E6)', async () => {
+  it('rates of another league only is no-exchange-rate, never a price at 0 (E6)', async () => {
     const { run } = setup({
-      results: ids(1),
-      fetch: ok(listings([[100, 'exalted']])),
-      rates: [rate('divine', 1), rate('exalted', 0.002, 'Standard')],
+      results: ids(2),
+      fetch: ok(listings([[100, 'exalted'], [1, 'divine']])),
+      rates: [rate('divine', 1, 'Standard'), rate('exalted', 0.002, 'Standard')],
     });
     const result = await run();
     expect(result.entry?.price).toEqual({ state: 'not-yet-synced', reason: 'no-exchange-rate' });
-    expect(result).toMatchObject({ records: [
-      { kind: 'unrated-listing-currency', currencyId: 'exalted', league: LEAGUE, skippedListings: 1 },
-    ] });
+    expect(result.entry?.lastSearchId).toBe(SEARCH_ID);
+    expect(result).not.toHaveProperty('records');
   });
 
   it('a fetch with no priceable listing is no-listings, with the search fields set', async () => {

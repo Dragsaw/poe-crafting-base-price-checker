@@ -3,7 +3,7 @@ title: 'Sync searches every listing currency and converts each listing with the 
 type: feature
 ticket: ''
 created: '2026-12-17'
-status: in-progress
+status: built
 baseline_revision: 'b4bb42c0409d569765397378cdb290e205401e52'
 route: full
 route_source: pinned
@@ -53,7 +53,7 @@ deferred:
 
 **Never:**
 - No change to `tools/currencies-refresh`, `data/currencies.json`, rate rounding, `resolveRates`, or the trade client.
-- No hand-written, renamed or edited trade fixture. The captures were re-recorded by a human at f581a1c; use them as they are.
+- No hand-written, renamed or edited trade fixture. The captures were re-recorded by a human at 1e11c5a; use them as they are.
 - No `openwiki/` edit. No claim about the trade site's cross-currency sort in `game-mechanics.md`.
 
 ## I/O & Edge-Case Matrix
@@ -171,6 +171,41 @@ deferred:
     - `[false]` `reject` Same-subject records merge — by design (`isSameRecord`), documented in the description.
     - `[false]` `reject` `toSorted` needs ES2023 — typecheck and the Node in use pass.
 
+### 2026-12-17 — Review pass 2 (owner revision: unrated counts as 0)
+- verdicts: 24 findings — high 0, medium 10, low 8, false 6, maybe-false 0
+- findings:
+  - blind-hunter
+    - `[low]` `patch` Plan cites f581a1c for the re-record; it is 1e11c5a — citations fixed.
+    - `[medium]` `patch` The guard tests divine, but FR-23/AD-20 say "no rate current" — wording aligned to "divine has no current rate"; the live file always carries divine.
+    - `[medium]` `defer` A currency `resolveRates` skips now counts as 0 — needs a non-positive rate with no last good rate, so only on a currency's first appearance; ledgered.
+    - `[medium]` `defer` `sampleSize` counts 0-valued listings, so the trust rule can call a near-0 price well sampled — the owner asked that they count like any listing; ledgered.
+    - `[low]` `reject` No record when divine has no current rate — the published rates carry their own league (AD-19), which names the cause.
+    - `[medium]` `patch` Dropped cross-league single-currency test — re-added (case b).
+    - `[medium]` `patch` No test for a single unrated listing or an unrated+divine pair — added (cases c, d).
+    - `[low]` `patch` AD-16 omits the one-listing case; over-long lines — fixed.
+    - `[low]` `reject` An all-unrated pair records divine's asOf — the floor price carries the rate set it was priced under; AD-10 ages it with that set.
+    - `[medium]` `patch` Rate seeding unowned — ledgered.
+    - `[false]` `reject` Plan status fields disagree — Finalize writes both.
+    - `[low]` `reject` Memlog rows restate AD-20 — a memlog records the decision, as earlier rows do.
+  - edge-case-hunter
+    - `[medium]` `patch` Divine-missing with current non-divine rates — same root as the guard-wording row.
+    - `[low]` `reject` No record in that case — duplicate.
+    - `[false]` `reject` Fixture `sampleSize` filter ignores unreadable captures — the re-recorded captures hold none, and the test asserts against them.
+    - `[medium]` `patch` Deleted cross-league test — duplicate of case b.
+    - `[low]` `patch` One-listing doc claim — duplicate, fixed.
+    - `[false]` `reject` "Every rate is another league's" claim — true of a file `currencies:refresh` writes (divine always present); the wording now names divine.
+  - verification-gap
+    - `[medium]` `patch` No test pins `no-listings` over the divine guard — added (case a).
+    - `[false]` `reject` Plan status line — as above.
+  - intent-alignment (descriptive): the divine guard narrows the owner's literal words; kept and stated in the PR (it keeps a league reset from pricing the board at 0).
+  - deferred-ledger-audit
+    - `[medium]` `patch` Exchange-observation deferral unledgered — added.
+    - `[low]` `patch` Rate seeding unledgered — added (same patch).
+  - must-discharge-audit: zero findings (no epic).
+  - ocr-delegate
+    - `[false]` `reject` Strict-schema rename breaks stored reports — 1.5.0 is unreleased; no report carries `skippedListings`.
+    - `[false]` `reject` Name the bare 0; compute `rate === undefined` once — style only.
+
 ## Design Notes
 
 Why order by divine value: with any currency, a result set can span up to a dozen currencies, and the trade site's ordering across them is unmeasured (GM-35 is the owner's reading under `exalted_divine`). Ordering the ten fetched listings is right under either reading and costs no request. It replaces AD-16's accepted "does not re-sort" effect.
@@ -189,10 +224,12 @@ Agent browser checks: not required. `web` renders no generic report record (`pro
 
 Status: built
 
-- **Change:** the trade search sends no price option (no `trade_filters`), so listings in every currency come back. Each fetched listing converts to divine with `data/currencies.json`. A listing in an unrated currency is skipped, not priced and not counted, and the report records `unrated-listing-currency` per currency with the count (sync-report 1.5.0). The convertible listings are ordered by divine value before the two cheapest are averaged. Requests, pacing and auth are unchanged.
+- **Change:** the trade search sends no price option (no `trade_filters`), so listings in every currency come back. Each fetched listing converts to divine with `data/currencies.json`. A listing in an unrated currency counts as 0 divine in the cheapest-two choice and in `sampleSize` (owner revision on PR #289), and the report records `unrated-listing-currency` per currency with `listingsCountedAsZero` (sync-report 1.5.0). With no current divine rate (rates of another league only), an entry with readable listings stays `no-exchange-rate`. The listings are ordered by divine value before the two cheapest are averaged. Requests, pacing and auth are unchanged.
 - **Files:** `search-body.ts` (+ tests, frozen snapshot), `price-entry.ts` (+ tests, fixture test), `normalise.ts` (comment), `sync-run-report.ts` (+ index, tests), `price-observation.ts` and `run-chunk.ts` (descriptions), the run-chunk carry-over test; spine rev 60 + memlog, PRD rev 49 + memlog, `epics.md`, `game-mechanics.md` GM-64/65, `deferred-work.md`.
-- **Review:** 31 findings; 13 patch rows applied (tests for the exchange observation and multi-skip count, comments, the spine effects paragraph and GM-35 citation, schema descriptions, the fixture test's sampleSize filter, ledger entries); 3 deferred (two above, the live-capture measurement in the ledger); the rest rejected with reasons in the triage log.
+- **Review:** 31 findings; 13 patch rows applied (tests for the exchange observation and multi-skip count, comments, the spine effects paragraph and GM-35 citation, schema descriptions, the fixture test's sampleSize filter, since reverted by the owner revision, ledger entries); 3 deferred (two above, the live-capture measurement in the ledger); the rest rejected with reasons in the triage log.
 - **Follow-up review recommended:** false (no high patched; medium patches were test and doc gaps, now verified).
-- **Verification:** `pnpm check`: 7 of 8 stages pass; `test` fails only on the 8 `price-entry.fixtures.test.ts` tests and one `repository-snapshot.test.ts` case, which need a human `pnpm fixtures:record` (ledgered). All other 3434 tests pass.
+- **Review pass 2 (owner revision):** 24 findings; patches: four tests (no-listings under the divine guard, a cross-league rate, one unrated listing, unrated+divine pair), the guard wording in FR-23/AD-20/epics, AD-16's one-listing case, plan citations, four ledger entries; deferred to the ledger: rate seeding, two exchange observations, a resolveRates-skipped currency counted as 0, the trust rule on near-0 prices; the rest rejected in the triage log. Follow-up review: false.
+- **Verification:** after the owner revision, `pnpm check` passes all 8 stages against the re-recorded captures (1e11c5a), `price-entry.fixtures.test.ts` included.
 - **Follow-up:** chunk running total for `skippedListings`; price floor at 0.0001 (Plan Change Log). Min-price, sanity or outlier logic: none exists in `core` or `sync` (grep for min price, outlier, sanity, exalted), so nothing else assumed exalted/divine.
-- **Residual risks:** the trade site's order across currencies under the default option is unmeasured; currencies without a rate (regal, alch, vaal, annul, aug, transmute, mirror, greater/perfect chaos/exalted/regal) are skipped until the owner adds them to `data/currencies.json`.
+- **Owner revision (PR #289):** implemented in `price-entry.ts`, `sync-run-report.ts` (field rename), `price-observation.ts` descriptions, the tests (E3, E4, E6, chunk total; the fixture test's `sampleSize` counts every readable capture and its worked list is `[0.0001, 0.001, 0.004, 0.4426, 1.2424, 1.4386]`), AD-16, AD-20, FR-23, `epics.md`, both memlogs and the NOTE FOR UX.
+- **Residual risks:** the trade site's order across currencies under the default option is unmeasured; currencies without a rate (regal, alch, vaal, annul, aug, transmute, mirror, greater/perfect chaos/exalted/regal) price at 0 until the owner adds them to `data/currencies.json`, so an entry with two such listings shows about 0.

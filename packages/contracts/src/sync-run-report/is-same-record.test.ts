@@ -72,8 +72,8 @@ describe('isSameRecord', () => {
       observation: { kind: 'currency-rate-fallback', currencyId: 'chaos', league: 'A', action: 'kept', fileRate: -1, keptRate: 0.09, keptAsOf: '2026-12-05T04:00:00Z' },
     },
     {
-      base: { kind: 'unrated-listing-currency', currencyId: 'regal', league: 'A', skippedListings: 1 },
-      observation: { kind: 'unrated-listing-currency', currencyId: 'regal', league: 'A', skippedListings: 4 },
+      base: { kind: 'unrated-listing-currency', currencyId: 'regal', league: 'A', listingsCountedAsZero: 1 },
+      observation: { kind: 'unrated-listing-currency', currencyId: 'regal', league: 'A', listingsCountedAsZero: 4 },
     },
   ];
 
