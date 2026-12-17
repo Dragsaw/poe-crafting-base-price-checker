@@ -56,7 +56,7 @@ describe('the contracts barrel', () => {
     expect(contracts.isSameRecord).toBeTypeOf('function');
     expect(contracts.RECORD_SUBJECTS).toBeDefined();
     expect(contracts.ChunkRequestSourceSchema).toBeDefined();
-    expect(contracts.SYNC_REPORT_SCHEMA_VERSION).toBe('1.4.0');
+    expect(contracts.SYNC_REPORT_SCHEMA_VERSION).toBe('1.5.0');
     expect(contracts.SYNC_PROGRESS_SCHEMA_VERSION).toBe('1.2.0');
     expect(contracts.TRACKED_SCHEMA_VERSION).toBe('3.0.0');
     expect(contracts.SUPPORTED_SCHEMA_VERSION).toBe('1.0.0');

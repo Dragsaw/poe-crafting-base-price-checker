@@ -1,43 +1,39 @@
 {
   "result": [
     {
-      "id": "1783bb775bef7db9c3d17f58c79de0d9a6c51b02a072e02aa6b58621f1236f22",
+      "id": "2bd81b6ddb74ae317672002e4bb96aef88871ae55336a8299db0ef2ef9e729b0",
       "listing": {
         "method": "psapi",
-        "indexed": "2026-12-12T17:26:30Z",
+        "indexed": "2026-12-15T23:27:09Z",
         "stash": {
-          "name": "4",
-          "x": 1,
-          "y": 2
+          "name": "",
+          "x": 0,
+          "y": 0
         },
         "price": {
           "type": "~b/o",
           "amount": 2,
           "currency": "exalted"
         },
-        "fee": 2878,
+        "fee": 4221,
         "account": {
           "name": "[redacted]",
-          "online": null,
-          "lastCharacterName": "[redacted]",
-          "language": "en_US",
-          "realm": "poe2"
-        },
-        "whisper": "[redacted]"
+          "online": null
+        }
       },
       "item": {
         "realm": "poe2",
         "verified": true,
         "w": 1,
         "h": 1,
-        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvSmFkZUFtdWxldCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/ac51014172/JadeAmulet.png",
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvQW1iZXJBbXVsZXQiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/b2698b19ad/AmberAmulet.png",
         "league": "Conquerors of Wraeclast",
-        "id": "1783bb775bef7db9c3d17f58c79de0d9a6c51b02a072e02aa6b58621f1236f22",
+        "id": "2bd81b6ddb74ae317672002e4bb96aef88871ae55336a8299db0ef2ef9e729b0",
         "name": "",
-        "typeLine": "Hoarder's Jade Amulet of Archaeology",
-        "baseType": "Jade Amulet",
+        "typeLine": "Hoarder's Amber Amulet of Archaeology",
+        "baseType": "Amber Amulet",
         "rarity": "Magic",
-        "ilvl": 51,
+        "ilvl": 80,
         "identified": true,
         "note": "~b/o 2 exalted",
         "properties": [
@@ -63,9 +59,9 @@
         ],
         "implicitMods": [
           {
-            "description": "+12 to [Dexterity|Dexterity]",
+            "description": "+11 to [Strength|Strength]",
             "domain": "implicit",
-            "hash": "stat.implicit.stat_3261801346",
+            "hash": "stat.implicit.stat_4080418644",
             "mods": [
               {
                 "level": 10,
@@ -81,21 +77,10 @@
         ],
         "explicitMods": [
           {
-            "description": "35% increased [ItemRarity|Rarity of Items] found",
+            "description": "31% increased [ItemRarity|Rarity of Items] found",
             "domain": "explicit",
             "hash": "stat.explicit.stat_3917489142",
             "mods": [
-              {
-                "name": "of Archaeology",
-                "tier": "S1",
-                "level": 40,
-                "magnitudes": [
-                  {
-                    "min": "15",
-                    "max": "18"
-                  }
-                ]
-              },
               {
                 "name": "Hoarder's",
                 "tier": "P1",
@@ -104,6 +89,17 @@
                   {
                     "min": "16",
                     "max": "19"
+                  }
+                ]
+              },
+              {
+                "name": "of Archaeology",
+                "tier": "S1",
+                "level": 40,
+                "magnitudes": [
+                  {
+                    "min": "15",
+                    "max": "18"
                   }
                 ]
               }
@@ -125,7 +121,7 @@
             ],
             "implicit": [
               [
-                "implicit.stat_3261801346",
+                "implicit.stat_4080418644",
                 [
                   0
                 ]
@@ -136,14 +132,14 @@
       }
     },
     {
-      "id": "4124d7ceea2fee5821e4a0c75972a21ec853d7bebccd51d0f0d61b0add17564b",
+      "id": "84f4421adb8a6359d556ee56390b63a1941ad8144a0b934193e766c9508bc2cd",
       "listing": {
         "method": "psapi",
-        "indexed": "2026-12-12T14:12:31Z",
+        "indexed": "2026-12-17T02:43:38Z",
         "stash": {
-          "name": "1",
-          "x": 11,
-          "y": 0
+          "name": "21",
+          "x": 0,
+          "y": 2
         },
         "price": {
           "type": "~b/o",
@@ -153,20 +149,24 @@
         "fee": 2792,
         "account": {
           "name": "[redacted]",
-          "online": null
-        }
+          "online": null,
+          "lastCharacterName": "[redacted]",
+          "language": "en_US",
+          "realm": "poe2"
+        },
+        "whisper": "[redacted]"
       },
       "item": {
         "realm": "poe2",
         "verified": true,
         "w": 1,
         "h": 1,
-        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvQ3JpbXNvbkFtdWxldCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/6306715ae7/CrimsonAmulet.png",
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvQW1iZXJBbXVsZXQiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/b2698b19ad/AmberAmulet.png",
         "league": "Conquerors of Wraeclast",
-        "id": "4124d7ceea2fee5821e4a0c75972a21ec853d7bebccd51d0f0d61b0add17564b",
+        "id": "84f4421adb8a6359d556ee56390b63a1941ad8144a0b934193e766c9508bc2cd",
         "name": "",
-        "typeLine": "Hoarder's Crimson Amulet of Raiding",
-        "baseType": "Crimson Amulet",
+        "typeLine": "Hoarder's Amber Amulet of Raiding",
+        "baseType": "Amber Amulet",
         "rarity": "Magic",
         "ilvl": 56,
         "identified": true,
@@ -194,15 +194,151 @@
         ],
         "implicitMods": [
           {
-            "description": "3.8 Life Regeneration per second",
+            "description": "+10 to [Strength|Strength]",
             "domain": "implicit",
-            "hash": "stat.implicit.stat_3325883026",
+            "hash": "stat.implicit.stat_4080418644",
             "mods": [
               {
+                "level": 10,
                 "magnitudes": [
                   {
-                    "min": "2",
-                    "max": "4"
+                    "min": "10",
+                    "max": "15"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "explicitMods": [
+          {
+            "description": "32% increased [ItemRarity|Rarity of Items] found",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_3917489142",
+            "mods": [
+              {
+                "name": "Hoarder's",
+                "tier": "P1",
+                "level": 47,
+                "magnitudes": [
+                  {
+                    "min": "16",
+                    "max": "19"
+                  }
+                ]
+              },
+              {
+                "name": "of Raiding",
+                "tier": "S2",
+                "level": 24,
+                "magnitudes": [
+                  {
+                    "min": "11",
+                    "max": "14"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "frameType": 1,
+        "frameTypeId": "Magic",
+        "extended": {
+          "hashes": {
+            "explicit": [
+              [
+                "explicit.stat_3917489142",
+                [
+                  0,
+                  1
+                ]
+              ]
+            ],
+            "implicit": [
+              [
+                "implicit.stat_4080418644",
+                [
+                  0
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "56a2ff6466d2b661ee2bc797202ecb7da5f9afb8ced9047a51daefde8e0d6d9a",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2026-12-15T23:19:30Z",
+        "stash": {
+          "name": "7",
+          "x": 4,
+          "y": 11
+        },
+        "price": {
+          "type": "~b/o",
+          "amount": 2,
+          "currency": "exalted"
+        },
+        "fee": 2770,
+        "account": {
+          "name": "[redacted]",
+          "online": null,
+          "lastCharacterName": "[redacted]",
+          "language": "ru_RU",
+          "realm": "poe2"
+        },
+        "whisper": "[redacted]"
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvTHVuYXJBbXVsZXQiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/e0eef02a23/LunarAmulet.png",
+        "league": "Conquerors of Wraeclast",
+        "id": "56a2ff6466d2b661ee2bc797202ecb7da5f9afb8ced9047a51daefde8e0d6d9a",
+        "name": "",
+        "typeLine": "Hoarder's Lunar Amulet of Raiding",
+        "baseType": "Lunar Amulet",
+        "rarity": "Magic",
+        "ilvl": 53,
+        "identified": true,
+        "note": "~b/o 2 exalted",
+        "properties": [
+          {
+            "name": "Amulet",
+            "values": [],
+            "displayMode": 0,
+            "type": 109
+          }
+        ],
+        "requirements": [
+          {
+            "name": "Level",
+            "values": [
+              [
+                "37",
+                0
+              ]
+            ],
+            "displayMode": 0,
+            "type": 62
+          }
+        ],
+        "implicitMods": [
+          {
+            "description": "+22 to maximum [EnergyShield|Energy Shield]",
+            "domain": "implicit",
+            "hash": "stat.implicit.stat_3489782002",
+            "mods": [
+              {
+                "level": 18,
+                "magnitudes": [
+                  {
+                    "min": "20",
+                    "max": "30"
                   }
                 ]
               }
@@ -255,7 +391,7 @@
             ],
             "implicit": [
               [
-                "implicit.stat_3325883026",
+                "implicit.stat_3489782002",
                 [
                   0
                 ]
@@ -266,26 +402,26 @@
       }
     },
     {
-      "id": "2a39e1fcab72f54e3bc7e35e9114edebce9e39c589922b28e9dad00027638263",
+      "id": "275cd7745398681ab9c5c85bb09c3b54603e247cbde64087c3f5369e171a031c",
       "listing": {
         "method": "psapi",
-        "indexed": "2026-12-12T19:54:30Z",
+        "indexed": "2026-12-17T10:39:12Z",
         "stash": {
-          "name": "4",
-          "x": 6,
-          "y": 8
+          "name": "10",
+          "x": 1,
+          "y": 1
         },
         "price": {
           "type": "~b/o",
-          "amount": 2,
+          "amount": 3,
           "currency": "exalted"
         },
-        "fee": 2319,
+        "fee": 2792,
         "account": {
           "name": "[redacted]",
           "online": null,
           "lastCharacterName": "[redacted]",
-          "language": "ko_KR",
+          "language": "en_US",
           "realm": "poe2"
         },
         "whisper": "[redacted]"
@@ -295,16 +431,277 @@
         "verified": true,
         "w": 1,
         "h": 1,
-        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvTHVuYXJBbXVsZXQiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/e0eef02a23/LunarAmulet.png",
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvSmFkZUFtdWxldCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/ac51014172/JadeAmulet.png",
         "league": "Conquerors of Wraeclast",
-        "id": "2a39e1fcab72f54e3bc7e35e9114edebce9e39c589922b28e9dad00027638263",
+        "id": "275cd7745398681ab9c5c85bb09c3b54603e247cbde64087c3f5369e171a031c",
         "name": "",
-        "typeLine": "Collector's Lunar Amulet of Archaeology",
-        "baseType": "Lunar Amulet",
+        "typeLine": "Hoarder's Jade Amulet of Raiding",
+        "baseType": "Jade Amulet",
+        "rarity": "Magic",
+        "ilvl": 55,
+        "identified": true,
+        "note": "~b/o 3 exalted",
+        "properties": [
+          {
+            "name": "Amulet",
+            "values": [],
+            "displayMode": 0,
+            "type": 109
+          }
+        ],
+        "requirements": [
+          {
+            "name": "Level",
+            "values": [
+              [
+                "37",
+                0
+              ]
+            ],
+            "displayMode": 0,
+            "type": 62
+          }
+        ],
+        "implicitMods": [
+          {
+            "description": "+11 to [Dexterity|Dexterity]",
+            "domain": "implicit",
+            "hash": "stat.implicit.stat_3261801346",
+            "mods": [
+              {
+                "level": 10,
+                "magnitudes": [
+                  {
+                    "min": "10",
+                    "max": "15"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "explicitMods": [
+          {
+            "description": "31% increased [ItemRarity|Rarity of Items] found",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_3917489142",
+            "mods": [
+              {
+                "name": "Hoarder's",
+                "tier": "P1",
+                "level": 47,
+                "magnitudes": [
+                  {
+                    "min": "16",
+                    "max": "19"
+                  }
+                ]
+              },
+              {
+                "name": "of Raiding",
+                "tier": "S2",
+                "level": 24,
+                "magnitudes": [
+                  {
+                    "min": "11",
+                    "max": "14"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "frameType": 1,
+        "frameTypeId": "Magic",
+        "extended": {
+          "hashes": {
+            "explicit": [
+              [
+                "explicit.stat_3917489142",
+                [
+                  0,
+                  1
+                ]
+              ]
+            ],
+            "implicit": [
+              [
+                "implicit.stat_3261801346",
+                [
+                  0
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "5209eda84863b1f9e7324f89a55c7320ef7c03abd60e1b91d23ff6bf8973a341",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2026-12-16T19:43:22Z",
+        "stash": {
+          "name": "5",
+          "x": 0,
+          "y": 9
+        },
+        "price": {
+          "type": "~b/o",
+          "amount": 5,
+          "currency": "exalted"
+        },
+        "fee": 2617,
+        "account": {
+          "name": "[redacted]",
+          "online": null
+        }
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvQXp1cmVBbXVsZXQiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/e49b170ba2/AzureAmulet.png",
+        "league": "Conquerors of Wraeclast",
+        "id": "5209eda84863b1f9e7324f89a55c7320ef7c03abd60e1b91d23ff6bf8973a341",
+        "name": "",
+        "typeLine": "Hoarder's Azure Amulet of Raiding",
+        "baseType": "Azure Amulet",
+        "rarity": "Magic",
+        "ilvl": 51,
+        "identified": true,
+        "note": "~b/o 5 exalted",
+        "properties": [
+          {
+            "name": "Amulet",
+            "values": [],
+            "displayMode": 0,
+            "type": 109
+          }
+        ],
+        "requirements": [
+          {
+            "name": "Level",
+            "values": [
+              [
+                "37",
+                0
+              ]
+            ],
+            "displayMode": 0,
+            "type": 62
+          }
+        ],
+        "implicitMods": [
+          {
+            "description": "29% increased Mana Regeneration Rate",
+            "domain": "implicit",
+            "hash": "stat.implicit.stat_789117908",
+            "mods": [
+              {
+                "magnitudes": [
+                  {
+                    "min": "20",
+                    "max": "30"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "explicitMods": [
+          {
+            "description": "31% increased [ItemRarity|Rarity of Items] found",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_3917489142",
+            "mods": [
+              {
+                "name": "of Raiding",
+                "tier": "S2",
+                "level": 24,
+                "magnitudes": [
+                  {
+                    "min": "11",
+                    "max": "14"
+                  }
+                ]
+              },
+              {
+                "name": "Hoarder's",
+                "tier": "P1",
+                "level": 47,
+                "magnitudes": [
+                  {
+                    "min": "16",
+                    "max": "19"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "frameType": 1,
+        "frameTypeId": "Magic",
+        "extended": {
+          "hashes": {
+            "explicit": [
+              [
+                "explicit.stat_3917489142",
+                [
+                  0,
+                  1
+                ]
+              ]
+            ],
+            "implicit": [
+              [
+                "implicit.stat_789117908",
+                [
+                  0
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "0e406aee9353f75795cd972b2b495575cba60eaf38aa65b3a584f4a2d4161e80",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2026-12-17T04:58:54Z",
+        "stash": {
+          "name": "9",
+          "x": 6,
+          "y": 3
+        },
+        "price": {
+          "type": "~b/o",
+          "amount": 5,
+          "currency": "exalted"
+        },
+        "fee": 2319,
+        "account": {
+          "name": "[redacted]",
+          "online": null
+        }
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvQ3JpbXNvbkFtdWxldCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/6306715ae7/CrimsonAmulet.png",
+        "league": "Conquerors of Wraeclast",
+        "id": "0e406aee9353f75795cd972b2b495575cba60eaf38aa65b3a584f4a2d4161e80",
+        "name": "",
+        "typeLine": "Collector's Crimson Amulet of Archaeology",
+        "baseType": "Crimson Amulet",
         "rarity": "Magic",
         "ilvl": 44,
         "identified": true,
-        "note": "~b/o 2 exalted",
+        "note": "~b/o 5 exalted",
         "properties": [
           {
             "name": "Amulet",
@@ -328,16 +725,15 @@
         ],
         "implicitMods": [
           {
-            "description": "+21 to maximum [EnergyShield|Energy Shield]",
+            "description": "2.3 Life Regeneration per second",
             "domain": "implicit",
-            "hash": "stat.implicit.stat_3489782002",
+            "hash": "stat.implicit.stat_3325883026",
             "mods": [
               {
-                "level": 18,
                 "magnitudes": [
                   {
-                    "min": "20",
-                    "max": "30"
+                    "min": "2",
+                    "max": "4"
                   }
                 ]
               }
@@ -390,7 +786,7 @@
             ],
             "implicit": [
               [
-                "implicit.stat_3489782002",
+                "implicit.stat_3325883026",
                 [
                   0
                 ]
@@ -401,26 +797,26 @@
       }
     },
     {
-      "id": "d67aaec25de5c5a4afb2e66ff98acfb4a1b29d9525148dd6777fc134f93f8e84",
+      "id": "8bb72de6f37bb21544f35611fbce6b47fb2cb57a6b7034e8b6d48474e5ad8e3e",
       "listing": {
         "method": "psapi",
-        "indexed": "2026-12-13T00:04:26Z",
+        "indexed": "2026-12-14T13:49:41Z",
         "stash": {
-          "name": "1",
-          "x": 11,
-          "y": 11
+          "name": "16",
+          "x": 0,
+          "y": 0
         },
         "price": {
           "type": "~b/o",
-          "amount": 3,
-          "currency": "exalted"
+          "amount": 1,
+          "currency": "chaos"
         },
-        "fee": 3730,
+        "fee": 3046,
         "account": {
           "name": "[redacted]",
           "online": null,
           "lastCharacterName": "[redacted]",
-          "language": "zh_TW",
+          "language": "en_US",
           "realm": "poe2"
         },
         "whisper": "[redacted]"
@@ -432,14 +828,14 @@
         "h": 1,
         "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvTHVuYXJBbXVsZXQiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/e0eef02a23/LunarAmulet.png",
         "league": "Conquerors of Wraeclast",
-        "id": "d67aaec25de5c5a4afb2e66ff98acfb4a1b29d9525148dd6777fc134f93f8e84",
+        "id": "8bb72de6f37bb21544f35611fbce6b47fb2cb57a6b7034e8b6d48474e5ad8e3e",
         "name": "",
-        "typeLine": "Hoarder's Lunar Amulet of Raiding",
+        "typeLine": "Hoarder's Lunar Amulet of Archaeology",
         "baseType": "Lunar Amulet",
         "rarity": "Magic",
-        "ilvl": 79,
+        "ilvl": 54,
         "identified": true,
-        "note": "~b/o 3 exalted",
+        "note": "~b/o 1 chaos",
         "properties": [
           {
             "name": "Amulet",
@@ -481,10 +877,21 @@
         ],
         "explicitMods": [
           {
-            "description": "32% increased [ItemRarity|Rarity of Items] found",
+            "description": "34% increased [ItemRarity|Rarity of Items] found",
             "domain": "explicit",
             "hash": "stat.explicit.stat_3917489142",
             "mods": [
+              {
+                "name": "of Archaeology",
+                "tier": "S1",
+                "level": 40,
+                "magnitudes": [
+                  {
+                    "min": "15",
+                    "max": "18"
+                  }
+                ]
+              },
               {
                 "name": "Hoarder's",
                 "tier": "P1",
@@ -493,17 +900,6 @@
                   {
                     "min": "16",
                     "max": "19"
-                  }
-                ]
-              },
-              {
-                "name": "of Raiding",
-                "tier": "S2",
-                "level": 24,
-                "magnitudes": [
-                  {
-                    "min": "11",
-                    "max": "14"
                   }
                 ]
               }
@@ -536,155 +932,21 @@
       }
     },
     {
-      "id": "ae5603902c76adff4b5de62cbf8fa33f0b97516ebff8245fc2477f14fa80a906",
+      "id": "48616a71a6abd723eb0ae6335ebc5411157a3ae5f9dd9c8ec62733de9671c875",
       "listing": {
         "method": "psapi",
-        "indexed": "2026-12-12T22:13:41Z",
+        "indexed": "2026-12-15T22:07:49Z",
         "stash": {
-          "name": "Sell",
-          "x": 4,
-          "y": 10
-        },
-        "price": {
-          "type": "~b/o",
-          "amount": 4,
-          "currency": "exalted"
-        },
-        "fee": 3046,
-        "account": {
-          "name": "[redacted]",
-          "online": null,
-          "lastCharacterName": "[redacted]",
-          "language": "en_US",
-          "realm": "poe2"
-        },
-        "whisper": "[redacted]"
-      },
-      "item": {
-        "realm": "poe2",
-        "verified": true,
-        "w": 1,
-        "h": 1,
-        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvQXp1cmVBbXVsZXQiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/e49b170ba2/AzureAmulet.png",
-        "league": "Conquerors of Wraeclast",
-        "id": "ae5603902c76adff4b5de62cbf8fa33f0b97516ebff8245fc2477f14fa80a906",
-        "name": "",
-        "typeLine": "Hoarder's Azure Amulet of Archaeology",
-        "baseType": "Azure Amulet",
-        "rarity": "Magic",
-        "ilvl": 53,
-        "identified": true,
-        "note": "~b/o 4 exalted",
-        "properties": [
-          {
-            "name": "Amulet",
-            "values": [],
-            "displayMode": 0,
-            "type": 109
-          }
-        ],
-        "requirements": [
-          {
-            "name": "Level",
-            "values": [
-              [
-                "37",
-                0
-              ]
-            ],
-            "displayMode": 0,
-            "type": 62
-          }
-        ],
-        "implicitMods": [
-          {
-            "description": "26% increased Mana Regeneration Rate",
-            "domain": "implicit",
-            "hash": "stat.implicit.stat_789117908",
-            "mods": [
-              {
-                "magnitudes": [
-                  {
-                    "min": "20",
-                    "max": "30"
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "explicitMods": [
-          {
-            "description": "33% increased [ItemRarity|Rarity of Items] found",
-            "domain": "explicit",
-            "hash": "stat.explicit.stat_3917489142",
-            "mods": [
-              {
-                "name": "Hoarder's",
-                "tier": "P1",
-                "level": 47,
-                "magnitudes": [
-                  {
-                    "min": "16",
-                    "max": "19"
-                  }
-                ]
-              },
-              {
-                "name": "of Archaeology",
-                "tier": "S1",
-                "level": 40,
-                "magnitudes": [
-                  {
-                    "min": "15",
-                    "max": "18"
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "frameType": 1,
-        "frameTypeId": "Magic",
-        "extended": {
-          "hashes": {
-            "explicit": [
-              [
-                "explicit.stat_3917489142",
-                [
-                  0,
-                  1
-                ]
-              ]
-            ],
-            "implicit": [
-              [
-                "implicit.stat_789117908",
-                [
-                  0
-                ]
-              ]
-            ]
-          }
-        }
-      }
-    },
-    {
-      "id": "ccdc36bdbf5b0669b0f0211c9bd3b3224893aad8a847d9d3ea6de2c68be25958",
-      "listing": {
-        "method": "psapi",
-        "indexed": "2026-12-12T23:37:18Z",
-        "stash": {
-          "name": "1",
+          "name": "onlyfas",
           "x": 11,
-          "y": 11
+          "y": 8
         },
         "price": {
           "type": "~b/o",
-          "amount": 4,
-          "currency": "exalted"
+          "amount": 1,
+          "currency": "chaos"
         },
-        "fee": 3046,
+        "fee": 3070,
         "account": {
           "name": "[redacted]",
           "online": null
@@ -695,420 +957,16 @@
         "verified": true,
         "w": 1,
         "h": 1,
-        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvQXp1cmVBbXVsZXQiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/e49b170ba2/AzureAmulet.png",
-        "league": "Conquerors of Wraeclast",
-        "id": "ccdc36bdbf5b0669b0f0211c9bd3b3224893aad8a847d9d3ea6de2c68be25958",
-        "name": "",
-        "typeLine": "Hoarder's Azure Amulet of Archaeology",
-        "baseType": "Azure Amulet",
-        "rarity": "Magic",
-        "ilvl": 54,
-        "identified": true,
-        "note": "~b/o 4 exalted",
-        "properties": [
-          {
-            "name": "Amulet",
-            "values": [],
-            "displayMode": 0,
-            "type": 109
-          }
-        ],
-        "requirements": [
-          {
-            "name": "Level",
-            "values": [
-              [
-                "37",
-                0
-              ]
-            ],
-            "displayMode": 0,
-            "type": 62
-          }
-        ],
-        "implicitMods": [
-          {
-            "description": "28% increased Mana Regeneration Rate",
-            "domain": "implicit",
-            "hash": "stat.implicit.stat_789117908",
-            "mods": [
-              {
-                "magnitudes": [
-                  {
-                    "min": "20",
-                    "max": "30"
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "explicitMods": [
-          {
-            "description": "32% increased [ItemRarity|Rarity of Items] found",
-            "domain": "explicit",
-            "hash": "stat.explicit.stat_3917489142",
-            "mods": [
-              {
-                "name": "Hoarder's",
-                "tier": "P1",
-                "level": 47,
-                "magnitudes": [
-                  {
-                    "min": "16",
-                    "max": "19"
-                  }
-                ]
-              },
-              {
-                "name": "of Archaeology",
-                "tier": "S1",
-                "level": 40,
-                "magnitudes": [
-                  {
-                    "min": "15",
-                    "max": "18"
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "frameType": 1,
-        "frameTypeId": "Magic",
-        "extended": {
-          "hashes": {
-            "explicit": [
-              [
-                "explicit.stat_3917489142",
-                [
-                  0,
-                  1
-                ]
-              ]
-            ],
-            "implicit": [
-              [
-                "implicit.stat_789117908",
-                [
-                  0
-                ]
-              ]
-            ]
-          }
-        }
-      }
-    },
-    {
-      "id": "3346623b3e7e99388f46a05a3c5d2fdab98f6b002b239bcb9ad10ea50c06ee5f",
-      "listing": {
-        "method": "psapi",
-        "indexed": "2026-12-12T22:40:27Z",
-        "stash": {
-          "name": "离线",
-          "x": 0,
-          "y": 10
-        },
-        "price": {
-          "type": "~b/o",
-          "amount": 5,
-          "currency": "exalted"
-        },
-        "fee": 3501,
-        "account": {
-          "name": "[redacted]",
-          "online": null,
-          "lastCharacterName": "[redacted]",
-          "language": "zh_TW",
-          "realm": "poe2"
-        },
-        "whisper": "[redacted]"
-      },
-      "item": {
-        "realm": "poe2",
-        "verified": true,
-        "w": 1,
-        "h": 1,
-        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvU29sYXJBbXVsZXQiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/f23b75f540/SolarAmulet.png",
-        "league": "Conquerors of Wraeclast",
-        "id": "3346623b3e7e99388f46a05a3c5d2fdab98f6b002b239bcb9ad10ea50c06ee5f",
-        "name": "",
-        "typeLine": "Hoarder's Solar Amulet of Archaeology",
-        "baseType": "Solar Amulet",
-        "rarity": "Magic",
-        "ilvl": 65,
-        "identified": true,
-        "note": "~b/o 5 exalted",
-        "properties": [
-          {
-            "name": "Amulet",
-            "values": [],
-            "displayMode": 0,
-            "type": 109
-          }
-        ],
-        "requirements": [
-          {
-            "name": "Level",
-            "values": [
-              [
-                "37",
-                0
-              ]
-            ],
-            "displayMode": 0,
-            "type": 62
-          }
-        ],
-        "implicitMods": [
-          {
-            "description": "+14 to [Spirit|Spirit]",
-            "domain": "implicit",
-            "hash": "stat.implicit.stat_3981240776",
-            "mods": [
-              {
-                "level": 38,
-                "magnitudes": [
-                  {
-                    "min": "10",
-                    "max": "15"
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "explicitMods": [
-          {
-            "description": "37% increased [ItemRarity|Rarity of Items] found",
-            "domain": "explicit",
-            "hash": "stat.explicit.stat_3917489142",
-            "mods": [
-              {
-                "name": "Hoarder's",
-                "tier": "P1",
-                "level": 47,
-                "magnitudes": [
-                  {
-                    "min": "16",
-                    "max": "19"
-                  }
-                ]
-              },
-              {
-                "name": "of Archaeology",
-                "tier": "S1",
-                "level": 40,
-                "magnitudes": [
-                  {
-                    "min": "15",
-                    "max": "18"
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "frameType": 1,
-        "frameTypeId": "Magic",
-        "extended": {
-          "hashes": {
-            "explicit": [
-              [
-                "explicit.stat_3917489142",
-                [
-                  0,
-                  1
-                ]
-              ]
-            ],
-            "implicit": [
-              [
-                "implicit.stat_3981240776",
-                [
-                  0
-                ]
-              ]
-            ]
-          }
-        }
-      }
-    },
-    {
-      "id": "d269b6e68f3ee9d68e6d5dd7a4c6e04180c2f2655b911da39334fc2c16ba313c",
-      "listing": {
-        "method": "psapi",
-        "indexed": "2026-12-12T20:35:05Z",
-        "stash": {
-          "name": "12",
-          "x": 11,
-          "y": 1
-        },
-        "price": {
-          "type": "~b/o",
-          "amount": 5,
-          "currency": "exalted"
-        },
-        "fee": 3070,
-        "account": {
-          "name": "[redacted]",
-          "online": null,
-          "lastCharacterName": "[redacted]",
-          "language": "ru_RU",
-          "realm": "poe2"
-        },
-        "whisper": "[redacted]"
-      },
-      "item": {
-        "realm": "poe2",
-        "verified": true,
-        "w": 1,
-        "h": 1,
-        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvQmxvb2RzdG9uZUFtdWxldCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/f8bbf74c8e/BloodstoneAmulet.png",
-        "league": "Conquerors of Wraeclast",
-        "id": "d269b6e68f3ee9d68e6d5dd7a4c6e04180c2f2655b911da39334fc2c16ba313c",
-        "name": "",
-        "typeLine": "Hoarder's Bloodstone Amulet of Archaeology",
-        "baseType": "Bloodstone Amulet",
-        "rarity": "Magic",
-        "ilvl": 56,
-        "identified": true,
-        "note": "~b/o 5 exalted",
-        "properties": [
-          {
-            "name": "Amulet",
-            "values": [],
-            "displayMode": 0,
-            "type": 109
-          }
-        ],
-        "requirements": [
-          {
-            "name": "Level",
-            "values": [
-              [
-                "37",
-                0
-              ]
-            ],
-            "displayMode": 0,
-            "type": 62
-          }
-        ],
-        "implicitMods": [
-          {
-            "description": "+36 to maximum Life",
-            "domain": "implicit",
-            "hash": "stat.implicit.stat_3299347043",
-            "mods": [
-              {
-                "level": 23,
-                "magnitudes": [
-                  {
-                    "min": "30",
-                    "max": "40"
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "explicitMods": [
-          {
-            "description": "33% increased [ItemRarity|Rarity of Items] found",
-            "domain": "explicit",
-            "hash": "stat.explicit.stat_3917489142",
-            "mods": [
-              {
-                "name": "of Archaeology",
-                "tier": "S1",
-                "level": 40,
-                "magnitudes": [
-                  {
-                    "min": "15",
-                    "max": "18"
-                  }
-                ]
-              },
-              {
-                "name": "Hoarder's",
-                "tier": "P1",
-                "level": 47,
-                "magnitudes": [
-                  {
-                    "min": "16",
-                    "max": "19"
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "frameType": 1,
-        "frameTypeId": "Magic",
-        "extended": {
-          "hashes": {
-            "explicit": [
-              [
-                "explicit.stat_3917489142",
-                [
-                  0,
-                  1
-                ]
-              ]
-            ],
-            "implicit": [
-              [
-                "implicit.stat_3299347043",
-                [
-                  0
-                ]
-              ]
-            ]
-          }
-        }
-      }
-    },
-    {
-      "id": "515874c2448dc05439053217b3f751c304249665dcc18c64f380ff92c59e5d96",
-      "listing": {
-        "method": "psapi",
-        "indexed": "2026-12-12T22:10:59Z",
-        "stash": {
-          "name": "4",
-          "x": 11,
-          "y": 9
-        },
-        "price": {
-          "type": "~b/o",
-          "amount": 5,
-          "currency": "exalted"
-        },
-        "fee": 2814,
-        "account": {
-          "name": "[redacted]",
-          "online": null,
-          "lastCharacterName": "[redacted]",
-          "language": "en_US",
-          "realm": "poe2"
-        },
-        "whisper": "[redacted]"
-      },
-      "item": {
-        "realm": "poe2",
-        "verified": true,
-        "w": 1,
-        "h": 1,
         "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvU3RlbGxhckFtdWxldCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/a44db4cd4a/StellarAmulet.png",
         "league": "Conquerors of Wraeclast",
-        "id": "515874c2448dc05439053217b3f751c304249665dcc18c64f380ff92c59e5d96",
+        "id": "48616a71a6abd723eb0ae6335ebc5411157a3ae5f9dd9c8ec62733de9671c875",
         "name": "",
-        "typeLine": "Hoarder's Stellar Amulet of Raiding",
+        "typeLine": "Hoarder's Stellar Amulet of Archaeology",
         "baseType": "Stellar Amulet",
         "rarity": "Magic",
-        "ilvl": 58,
+        "ilvl": 55,
         "identified": true,
-        "note": "~b/o 5 exalted",
+        "note": "~b/o 1 chaos",
         "properties": [
           {
             "name": "Amulet",
@@ -1150,18 +1008,18 @@
         ],
         "explicitMods": [
           {
-            "description": "31% increased [ItemRarity|Rarity of Items] found",
+            "description": "35% increased [ItemRarity|Rarity of Items] found",
             "domain": "explicit",
             "hash": "stat.explicit.stat_3917489142",
             "mods": [
               {
-                "name": "of Raiding",
-                "tier": "S2",
-                "level": 24,
+                "name": "of Archaeology",
+                "tier": "S1",
+                "level": 40,
                 "magnitudes": [
                   {
-                    "min": "11",
-                    "max": "14"
+                    "min": "15",
+                    "max": "18"
                   }
                 ]
               },
@@ -1205,21 +1063,21 @@
       }
     },
     {
-      "id": "0c83c8617c4fe31675fe50cc8f067ffef35a7a10898397c3d83277645909982a",
+      "id": "35e86dc3327b8d2d0587153ab04fed39758f77385a67fbfd97284239d7729dce",
       "listing": {
         "method": "psapi",
-        "indexed": "2026-12-12T23:19:33Z",
+        "indexed": "2026-12-14T15:54:09Z",
         "stash": {
-          "name": "Shop",
-          "x": 0,
-          "y": 4
+          "name": "4",
+          "x": 1,
+          "y": 1
         },
         "price": {
           "type": "~b/o",
-          "amount": 6,
-          "currency": "exalted"
+          "amount": 1,
+          "currency": "chaos"
         },
-        "fee": 2854,
+        "fee": 4029,
         "account": {
           "name": "[redacted]",
           "online": null
@@ -1230,16 +1088,16 @@
         "verified": true,
         "w": 1,
         "h": 1,
-        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvU29sYXJBbXVsZXQiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/f23b75f540/SolarAmulet.png",
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvQW1iZXJBbXVsZXQiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/b2698b19ad/AmberAmulet.png",
         "league": "Conquerors of Wraeclast",
-        "id": "0c83c8617c4fe31675fe50cc8f067ffef35a7a10898397c3d83277645909982a",
+        "id": "35e86dc3327b8d2d0587153ab04fed39758f77385a67fbfd97284239d7729dce",
         "name": "",
-        "typeLine": "Hoarder's Solar Amulet of Archaeology",
-        "baseType": "Solar Amulet",
+        "typeLine": "Hoarder's Amber Amulet of Archaeology",
+        "baseType": "Amber Amulet",
         "rarity": "Magic",
-        "ilvl": 47,
+        "ilvl": 75,
         "identified": true,
-        "note": "~b/o 6 exalted",
+        "note": "~b/o 1 chaos",
         "properties": [
           {
             "name": "Amulet",
@@ -1263,12 +1121,12 @@
         ],
         "implicitMods": [
           {
-            "description": "+12 to [Spirit|Spirit]",
+            "description": "+10 to [Strength|Strength]",
             "domain": "implicit",
-            "hash": "stat.implicit.stat_3981240776",
+            "hash": "stat.implicit.stat_4080418644",
             "mods": [
               {
-                "level": 38,
+                "level": 10,
                 "magnitudes": [
                   {
                     "min": "10",
@@ -1281,7 +1139,7 @@
         ],
         "explicitMods": [
           {
-            "description": "34% increased [ItemRarity|Rarity of Items] found",
+            "description": "32% increased [ItemRarity|Rarity of Items] found",
             "domain": "explicit",
             "hash": "stat.explicit.stat_3917489142",
             "mods": [
@@ -1304,6 +1162,141 @@
                   {
                     "min": "16",
                     "max": "19"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "frameType": 1,
+        "frameTypeId": "Magic",
+        "extended": {
+          "hashes": {
+            "explicit": [
+              [
+                "explicit.stat_3917489142",
+                [
+                  0,
+                  1
+                ]
+              ]
+            ],
+            "implicit": [
+              [
+                "implicit.stat_4080418644",
+                [
+                  0
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "426997b2a9001d17218fde1d3cd5f227de6a5c33d6826b274bc90b6d52e900a2",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2026-12-14T08:07:24Z",
+        "stash": {
+          "name": "6",
+          "x": 7,
+          "y": 0
+        },
+        "price": {
+          "type": "~b/o",
+          "amount": 1,
+          "currency": "chaos"
+        },
+        "fee": 2878,
+        "account": {
+          "name": "[redacted]",
+          "online": null,
+          "lastCharacterName": "[redacted]",
+          "language": "ru_RU",
+          "realm": "poe2"
+        },
+        "whisper": "[redacted]"
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CYXNldHlwZXMvU29sYXJBbXVsZXQiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/f23b75f540/SolarAmulet.png",
+        "league": "Conquerors of Wraeclast",
+        "id": "426997b2a9001d17218fde1d3cd5f227de6a5c33d6826b274bc90b6d52e900a2",
+        "name": "",
+        "typeLine": "Hoarder's Solar Amulet of Archaeology",
+        "baseType": "Solar Amulet",
+        "rarity": "Magic",
+        "ilvl": 49,
+        "identified": true,
+        "note": "~b/o 1 chaos",
+        "properties": [
+          {
+            "name": "Amulet",
+            "values": [],
+            "displayMode": 0,
+            "type": 109
+          }
+        ],
+        "requirements": [
+          {
+            "name": "Level",
+            "values": [
+              [
+                "37",
+                0
+              ]
+            ],
+            "displayMode": 0,
+            "type": 62
+          }
+        ],
+        "implicitMods": [
+          {
+            "description": "+11 to [Spirit|Spirit]",
+            "domain": "implicit",
+            "hash": "stat.implicit.stat_3981240776",
+            "mods": [
+              {
+                "level": 38,
+                "magnitudes": [
+                  {
+                    "min": "10",
+                    "max": "15"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "explicitMods": [
+          {
+            "description": "32% increased [ItemRarity|Rarity of Items] found",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_3917489142",
+            "mods": [
+              {
+                "name": "Hoarder's",
+                "tier": "P1",
+                "level": 47,
+                "magnitudes": [
+                  {
+                    "min": "16",
+                    "max": "19"
+                  }
+                ]
+              },
+              {
+                "name": "of Archaeology",
+                "tier": "S1",
+                "level": 40,
+                "magnitudes": [
+                  {
+                    "min": "15",
+                    "max": "18"
                   }
                 ]
               }

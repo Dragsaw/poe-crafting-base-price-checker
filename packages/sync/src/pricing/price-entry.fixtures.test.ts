@@ -114,7 +114,7 @@ describe('createPricingStep against the recorded captures', () => {
     },
   );
 
-  it('prices the mean of the first two normalised captures', async () => {
+  it('prices the mean of the two cheapest normalised captures', async () => {
     const results = await Promise.all(
       tracked.map(async (entry) => {
         const { result } = await priceWithCaptures(entry);
@@ -124,9 +124,9 @@ describe('createPricingStep against the recorded captures', () => {
     const prices = results.flatMap(({ entry }) =>
       entry?.price.state === 'priced' ? entry.price.observation.priceDivine : [],
     );
-    // Worked by hand from the six recorded fetches and the pinned rates above:
-    // First two captures per entry, in exalted × 0.002012: 30+30 → 0.0604, lone 25 → 0.0503,
-    // lone 10 → 0.0201, 2+2 → 0.004, and 1+1 → 0.002 twice.
-    expect(prices.toSorted((a, b) => a - b)).toEqual([0.002, 0.002, 0.004, 0.0201, 0.0503, 0.0604]);
+    // Any-currency captures (AD-16), pinned rates, alch/regal counted as 0 (AD-20): 11+11 c → 1.4386,
+    // 9+10 c → 1.2424, 50 ex + 6 c → 0.4426, 2+2 ex → 0.004, 1 alch + 1 ex → 0.001, 1+1 regal → 0.0001 floor.
+    // Recompute after the next `pnpm fixtures:record`.
+    expect(prices.toSorted((a, b) => a - b)).toEqual([0.0001, 0.001, 0.004, 0.4426, 1.2424, 1.4386]);
   });
 });

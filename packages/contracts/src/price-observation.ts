@@ -11,13 +11,13 @@ export const PriceObservationSchema = z
     ),
     observedAt: IsoTimestampSchema.describe('When the observation was made.'),
     priceDivine: DivineAmountSchema.describe(
-      'The price estimate from the first listings returned, normalised to divine (AD-16).',
+      'The price estimate from the two cheapest listings fetched, normalised to divine; a listing whose currency has no current rate counts as 0 (AD-16, AD-20).',
     ),
     sampleSize: z
       .int()
       .min(1)
       .describe(
-        'The number of listings actually returned, not the number requested. Fewer than 10 is valid and records the true count; zero is `no-listings`, never an observation (AD-16).',
+        'The number of readable listings fetched, not the number requested; a listing whose currency has no current rate is counted (AD-20). Fewer than 10 is valid and records the true count; zero is `no-listings`, never an observation (AD-16).',
       ),
     exchangeObservation: CurrencyRateSchema.describe(
       'The exchange observation used to normalise this price — rate, source, league and timestamp. It participates in AD-10’s propagation like any other input (AD-20).',

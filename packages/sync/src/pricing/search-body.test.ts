@@ -6,7 +6,6 @@ import { buildSearchBody, UnknownClassBaseTypeError } from './search-body.ts';
 import { crafted, itemTypes } from './search-body.test-support.ts';
 
 const STATUS = { option: 'securable' };
-const TRADE_FILTERS = { filters: { price: { option: 'exalted_divine' } } };
 const SORT = { price: 'asc' };
 
 describe('buildSearchBody: raw', () => {
@@ -23,7 +22,6 @@ describe('buildSearchBody: raw', () => {
         stats: [{ type: 'and', filters: [] }],
         filters: {
           type_filters: { filters: { ilvl: { min: 82 }, rarity: { option: 'normal' } } },
-          trade_filters: TRADE_FILTERS,
         },
       },
       sort: SORT,
@@ -52,11 +50,11 @@ describe('buildSearchBody: condition filters', () => {
       itemTypes,
     );
     expect(JSON.stringify(raw)).toBe(
-      '{"query":{"status":{"option":"securable"},"type":"Gold Amulet","stats":[{"type":"and","filters":[]}],"filters":{"type_filters":{"filters":{"ilvl":{"min":82},"rarity":{"option":"normal"}}},"trade_filters":{"filters":{"price":{"option":"exalted_divine"}}}}},"sort":{"price":"asc"}}',
+      '{"query":{"status":{"option":"securable"},"type":"Gold Amulet","stats":[{"type":"and","filters":[]}],"filters":{"type_filters":{"filters":{"ilvl":{"min":82},"rarity":{"option":"normal"}}}}},"sort":{"price":"asc"}}',
     );
     const boots = buildSearchBody(crafted('armour.boots', 'Boots_str_int'), itemTypes);
     expect(JSON.stringify(boots)).toBe(
-      '{"query":{"status":{"option":"securable"},"stats":[{"type":"and","filters":[{"id":"explicit.stat_1","value":{"min":47,"max":50.5},"disabled":false},{"id":"explicit.stat_2","value":{},"disabled":false}]}],"filters":{"type_filters":{"filters":{"category":{"option":"armour.boots"},"rarity":{"option":"magic"}}},"equipment_filters":{"filters":{"ar":{"min":1},"ev":{"max":0},"es":{"min":1}}},"trade_filters":{"filters":{"price":{"option":"exalted_divine"}}}}},"sort":{"price":"asc"}}',
+      '{"query":{"status":{"option":"securable"},"stats":[{"type":"and","filters":[{"id":"explicit.stat_1","value":{"min":47,"max":50.5},"disabled":false},{"id":"explicit.stat_2","value":{},"disabled":false}]}],"filters":{"type_filters":{"filters":{"category":{"option":"armour.boots"},"rarity":{"option":"magic"}}},"equipment_filters":{"filters":{"ar":{"min":1},"ev":{"max":0},"es":{"min":1}}}}},"sort":{"price":"asc"}}',
     );
   });
 
@@ -131,7 +129,6 @@ describe('buildSearchBody: crafted', () => {
               rarity: { option: 'magic' },
             },
           },
-          trade_filters: TRADE_FILTERS,
         },
       },
       sort: SORT,

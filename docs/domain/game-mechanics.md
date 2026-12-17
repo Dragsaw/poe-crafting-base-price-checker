@@ -3,7 +3,7 @@ title: PoE2 game mechanics — reference
 type: domain-reference
 status: living
 created: 2026-11-30
-updated: 2026-12-06
+updated: 2026-12-17
 ---
 
 # PoE2 game mechanics
@@ -129,6 +129,8 @@ search or the Pick-up Filter.**
 | GM-33 | The trade site sums one stat id across an item's modifiers. A filter on that stat id compares the sum. | measured (the summed-filter fetch capture, `fixtures/README.md`) | by 2026-10-09 |
 | GM-34 | The trade price option `exalted_divine` is a filter: it returns only listings that ask exalted or divine. It is not PoE1's denomination-only reading. | owner | 2026-09-19 |
 | GM-35 | The trade search's ascending price sort is per listing currency. A result set that spans currencies is not sorted by value across them. | owner | 2026-11-30 |
+| GM-64 | The trade site's *Buyout Price* filter has a price option. Its default option has the id `null` and the label "Exalted Orb Equivalent". The other options are `exalted_divine` ("Exalted or Divine Orbs"), `aug`, `transmute`, `exalted`, `regal`, `chaos`, `vaal`, `alch`, `divine`, `annul` and `mirror`, each labelled with its currency's name. | measured (trade2 `/data/filters`, `data/catalogue/filters.json`) | 2026-12-13 |
+| GM-65 | A trade search that names no price option returns listings in every currency. | owner | 2026-12-17 |
 | GM-36 | The PoE2 trade site publishes no currency exchange. Exchange rates between the main currencies move slowly. | owner | 2026-09-19 |
 | GM-37 | The trade stat catalogue is a flat list of stat ids and texts. It carries no tiers, no weights, no item-level requirement and no link to a base type or class. A modifier pool cannot be derived from the trade site. | measured | 2026-09-12 |
 | GM-40 | A trade search identifier expires after about six months without use. Opening a linked search uses it. An expired search shows the trade site's *"search is no longer valid"* page. | GGG staff, forum thread 3524729, for PoE1; owner for PoE2 | 2026-11-30 |

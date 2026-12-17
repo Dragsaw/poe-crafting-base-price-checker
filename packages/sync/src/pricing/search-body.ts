@@ -65,9 +65,6 @@ export interface SearchBody {
           readonly es: FilterEdge;
         };
       };
-      readonly trade_filters: {
-        readonly filters: { readonly price: { readonly option: 'exalted_divine' } };
-      };
     };
   };
   readonly sort: { readonly price: 'asc' };
@@ -125,7 +122,6 @@ function equipmentFiltersOf(letters: ReadonlySet<DefenceLetter>) {
 
 // One fixed key order: the body goes through JSON.stringify and fixtures key on its bytes.
 const STATUS = { option: 'securable' } as const;
-const TRADE_FILTERS = { filters: { price: { option: 'exalted_divine' } } } as const;
 const SORT = { price: 'asc' } as const;
 
 /** The AD-16 body for one entry; `acceptedTier` is never read. @throws UnknownClassBaseTypeError */
@@ -140,7 +136,6 @@ export function buildSearchBody(entry: TrackedEntry, itemTypes: ItemTypes): Sear
         stats,
         filters: {
           type_filters: { filters: { ilvl, rarity: { option: 'normal' } } },
-          trade_filters: TRADE_FILTERS,
         },
       },
       sort: SORT,
@@ -162,7 +157,6 @@ export function buildSearchBody(entry: TrackedEntry, itemTypes: ItemTypes): Sear
           filters: {
             type_filters: typeFilters,
             equipment_filters: equipmentFiltersOf(letters),
-            trade_filters: TRADE_FILTERS,
           },
         },
         sort: SORT,
@@ -174,7 +168,7 @@ export function buildSearchBody(entry: TrackedEntry, itemTypes: ItemTypes): Sear
           status: STATUS,
           type: discriminator.baseTypeId,
           stats,
-          filters: { type_filters: typeFilters, trade_filters: TRADE_FILTERS },
+          filters: { type_filters: typeFilters },
         },
         sort: SORT,
       };
@@ -184,7 +178,7 @@ export function buildSearchBody(entry: TrackedEntry, itemTypes: ItemTypes): Sear
         query: {
           status: STATUS,
           stats,
-          filters: { type_filters: typeFilters, trade_filters: TRADE_FILTERS },
+          filters: { type_filters: typeFilters },
         },
         sort: SORT,
       };

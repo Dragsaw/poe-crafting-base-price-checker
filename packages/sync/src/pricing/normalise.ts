@@ -31,12 +31,17 @@ export function currentRates(
   return current;
 }
 
+/** A positive price that rounds to 0 at 4dp publishes as `RATE_FLOOR`, as a rate does (AD-20). */
+export function roundPrice(value: number): number {
+  return Math.max(roundDivine(value), RATE_FLOOR);
+}
+
 /** The raw `amount × rate`, unrounded; the caller rounds once with `roundDivine` (AD-16). */
 export function toDivine(amount: number, rate: CurrencyRate): number {
   return amount * rate.rate;
 }
 
-// The values in their given order, never re-sorted (AD-16). Throws on an empty sample: no
+// Takes the values in the order given; the caller orders them (AD-16). Throws on an empty sample: no
 // listings is `no-listings`, never a price.
 export function meanOfFirstTwo(values: readonly number[]): number {
   const [first, second] = values;

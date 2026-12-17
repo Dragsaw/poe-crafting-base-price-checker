@@ -11,6 +11,7 @@ import {
   C,
   FIVE_HOURS_AGO,
   harness,
+  key,
   NOW,
   reportOf,
   run,
@@ -145,6 +146,23 @@ describe('runChunk: the Sync Report', () => {
     await run(ports, starvingStep());
     const report = await reportOf(fs);
     expect(report?.records).toEqual([STARVED]);
+  });
+
+  it('two steps that count one currency as 0 leave one record, with the last step’s count', async () => {
+    const { fs, ports } = harness([A, B]);
+    const counted = new Map([[key(A), 1], [key(B), 3]]);
+    const { step, visited } = scriptedStep((entry) => ({
+      kind: 'completed',
+      records: [{ kind: 'unrated-listing-currency', currencyId: 'regal', league: 'Standard', listingsCountedAsZero: counted.get(key(entry)) ?? 0 }],
+    }));
+
+    await run(ports, step);
+
+    const report = await reportOf(fs);
+    expect(visited).toHaveLength(2);
+    expect(report?.records).toEqual([
+      { kind: 'unrated-listing-currency', currencyId: 'regal', league: 'Standard', listingsCountedAsZero: counted.get(visited.at(-1) ?? '') },
+    ]);
   });
 
   it.each([
