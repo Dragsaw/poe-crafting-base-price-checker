@@ -6,9 +6,9 @@ altitude: feature
 paradigm: 'functional core / imperative shell with ports-and-adapters at the edges'
 scope: 'Whole system: trade-API sync, price estimation, valuation and ranking, published dataset, web view, and the weights-file contract.'
 status: final
-revision: 59
+revision: 60
 created: '2026-09-12'
-updated: '2026-12-06'
+updated: '2026-12-17'
 binds: []
 sources:
   - docs/stories/archive/spec-tracked-hybrid-mods/SPEC.md
@@ -946,23 +946,21 @@ its own spine (AD-32 to AD-43) governs its inside.
   | stat filters | **one per distinct `statId`** across both affixes, in one `and` group: a `banded` line carries **both `min` and `max`**; a `valueless` line carries the stat id and **no edges at all**. A `hybrid` reference contributes one filter per line, and a **summed `statId`** is **one** filter, below |
   | **the condition filter** | **every entry**, either kind: `conditionFiltersOf` keyed by the entry's `categoryId`, a hand-kept `sync` constant (`packages/sync/src/pricing/condition-filters.ts`, binding under AD-0), appended to the stat filters' `and` group. A category with no row adds nothing. It prices a base in the condition `prd.md` FR-3 names. An entry whose own line names a condition stat id is refused before any request |
   | `query.status` | `{"option": "securable"}`, **always emitted** — the option `/api/trade2/data/filters` labels **"Instant Buyout"** |
-  | `trade_filters.filters.price` | `{"option": "exalted_divine"}`, **always emitted** — see below |
+  | `trade_filters` | **never emitted** — see below |
   | `sort` | price **ascending** |
 
   **`query.status` is the instant-buyout limb, and `trade_filters.sale_type` is not
   emitted at all.** Emitting it as well would be an unmeasured second predicate over the
   population AD-17 weighs.
 
-  **The price filter is emitted, and it narrows the population on purpose.**
-  `trade_filters.filters.price` takes the **filter**
-  reading (GM-34): `{"option": "exalted_divine"}` restricts
-  the results to listings asking exalted or divine. Without it a result set carries vaal,
-  chaos and every other denomination, and AD-20 would need a hand-maintained rate for each
-  before the median could be taken — a per-currency maintenance burden on the player for
-  listings this product does not need. **This is one of the two narrowings in this AD that
-  are a choice**; its cost is stated below. **The other is the condition filter**: it drops
-  every listing not in the condition FR-3 prices, so a rarely listed base type, such as a
-  rare tablet type, shows `no-listings` more often.
+  **No price option is emitted, so the search returns a listing in any currency.** The
+  body carries no `trade_filters` key: the trade site applies its default price option
+  (GM-64), which narrows no currency (GM-65); a named option such as `exalted_divine` is a
+  filter (GM-34) and would hide every listing in the other currencies. `sync` converts each fetched
+  listing to divine with the committed rates, and a listing in a currency with no current
+  rate is skipped (AD-20). **The one narrowing in this AD that is a choice is the
+  condition filter**: it drops every listing not in the condition FR-3 prices, so a rarely
+  listed base type, such as a rare tablet type, shows `no-listings` more often.
 
   Three traps make this costly to get right in code, and all three are recorded with their
   evidence in `buildSearchBody` (`packages/sync/src/pricing/search-body.ts`) and its tests, binding
@@ -990,13 +988,15 @@ its own spine (AD-32 to AD-43) governs its inside.
   adapter side. If the filter turns out to reject non-integer edges, that is a failure to
   surface, not one to paper over here.
 
-  The `PriceObservation` is the **mean of the first two listings in the result order, each
-  normalised to divine** (AD-20), and the one listing's price when only one is returned. It
-  is recorded with the sample size actually returned, not two: the other listings are
-  fetched and counted, never priced, so `sampleSize` measures depth for the trust rule. The
-  mean is taken over unrounded divine values and rounded once. Its exchange observation is
-  the rate of the first of the two listings not in divine, or divine's own rate when both
-  are in divine.
+  The `PriceObservation` is the **mean of the two cheapest convertible listings of the
+  fetch, by divine value** (AD-20), and the one listing's value when only one converts. A
+  listing is convertible when its currency has a current rate. `sync` orders the
+  convertible listings by unrounded divine value, and a tie keeps result order. The
+  observation is recorded with the number of convertible listings fetched, not two: the
+  others are counted, never priced, so `sampleSize` measures depth for the trust rule. A
+  skipped listing is not counted. The mean is taken over unrounded divine values and
+  rounded once. Its exchange observation is the rate of the first of the two listings not
+  in divine, or divine's own rate when both are in divine.
 
   **`sync` records the search identifier on the entry rather than on the observation**
   (AD-9), whenever the trade site answers the search, **whatever that answer contains**.
@@ -1047,16 +1047,18 @@ its own spine (AD-32 to AD-43) governs its inside.
   discriminator.** Separating jewel classes by stat filters instead discriminates only
   *usually*, so adopting it for any class must route back to `prd.md` FR-1 first.
 
-  Four further effects are accepted and recorded rather than corrected. Under the API's
-  per-currency sort (GM-35), a result set spanning currencies may not be the globally
-  cheapest ten — the price filter above holds that span to **two** currencies rather than
-  removing it. Because the price is the first two results, this effect reaches the price
-  directly: in a result set that spans both currencies, the pair priced may not be the two
-  cheapest in divine. This is accepted, and `sync` does not re-sort. That filter's own cost is the second effect: **a listing asking any other
-  currency is invisible**, so the sample can be smaller than the market and `no-listings`
-  can fire on a base that has listings in chaos alone. Fewer than 10 results is valid and
-  records the true count; zero is
-  `no-listings`. And **the priced population is deliberately wider than the weighted
+  Four further effects are accepted and recorded rather than corrected. First, the trade
+  sort is per listing currency (GM-35), so the ten fetched listings may not be the
+  globally cheapest ten. `sync` orders the fetched listings by divine value for that
+  reason, so the pair priced is the two cheapest of the ten, but a cheaper listing past the
+  tenth result is not seen, and no second fetch looks for it. Second, **a listing in a
+  currency with no current rate is skipped** (AD-20), so the sample can be smaller than the
+  fetch, and an entry whose fetched listings all ask such currencies is `not-yet-synced` /
+  `no-exchange-rate`; no top-up fetch replaces a skipped listing. Because a skipped listing
+  is not priced, the two priced listings can be dearer than the cheapest listing on the
+  market until the player adds that currency's rate. Third, fewer than 10 results is valid
+  and records the true count; zero readable listings is
+  `no-listings`. Fourth, **the priced population is deliberately wider than the weighted
   one** — a band containing one tier still admits the neighbouring tier's tail, which
   neither the search nor the curator can exclude (AD-11). *[ASSUMPTION]* What keeps that
   mismatch cheap is this AD's own ascending sort, which sees the excluded tail last, plus
@@ -1466,13 +1468,12 @@ its own spine (AD-32 to AD-43) governs its inside.
   instead would make every divine-denominated recipe uncostable by this AD's own
   missing-rate rule — permanently, and for the denomination everything else is expressed in.
 
-  **Listing-side normalisation needs exactly one sourced rate.** AD-16 emits
-  `trade_filters.filters.price` as `exalted_divine`, so a price reaching this step is
-  denominated in exalted or divine and nothing else; the file needs **exalted**, and divine's
-  written `1` covers the rest. That bound holds only on the listing side — a recipe still
-  spends whatever currency it spends, and the missing-rate rule still applies per currency
-  named in `data/recipes.json`. A builder must not read the narrow listing set as permission
-  to trim the file.
+  **Listing-side normalisation uses every rate in the file.** AD-16 emits no price option,
+  so a fetched listing can ask any currency. Each one is converted with its currency's
+  current rate, and divine's written `1` covers divine. A currency the file does not rate
+  is not converted: the listing is skipped, as the missing-rate rule below states. The
+  player widens the priced sample by adding a rate to the file; the sync report names each
+  currency that cost listings.
 
   **AD-16 is expressly not the instrument here either, and the reason is not cost.** AD-16's
   search is item-shaped — `query.type`, rarity, item level, stat filters — and has no form a
@@ -1500,11 +1501,14 @@ its own spine (AD-32 to AD-43) governs its inside.
   a crafted row's timestamp**: the Craft Cost rates are not timestamp inputs of that row
   (AD-10). **An exchange ratio is not an asking price**
   — AD-12's *"every price in the
-  system is an asking price"* is about payouts, which this is not. If a listing's currency
-  has no current rate, `sync` writes the
-  entry as `not-yet-synced` rather than storing it unnormalised: there is no "priced but not
-  yet convertible" state, because a half-normalised dataset is one where the ranking is
-  silently wrong rather than visibly empty.
+  system is an asking price"* is about payouts, which this is not. **If a listing's
+  currency has no current rate, `sync` skips that listing**: it is not priced and not
+  counted in `sampleSize`, and it is never stored unnormalised. The sync report carries an
+  `unrated-listing-currency` record for each such currency, with the number of listings the
+  step skipped. An entry with at least one readable listing and none convertible is written
+  as `not-yet-synced` / `no-exchange-rate`: there is no "priced but not yet convertible"
+  state, because a half-normalised dataset is one where the ranking is silently wrong
+  rather than visibly empty. The rule is FR-23's.
 
   **`dataset.json` carries the current `CurrencyRate` set alongside the per-entry
   observations, and that is how rates reach `core`.** `core` computes craft cost from those
@@ -1810,7 +1814,7 @@ AD-14 → AD-19; AD-18 → AD-17; AD-21, AD-22 → AD-3; AD-23 → AD-12; AD-26 
 | Error shape | `core` returns typed results and never throws for expected conditions such as no listings, a missing weight, or an unresolvable stat. `sync` throws only for unrecoverable run failures. Everything else lands in `sync-report.json`. |
 | Validation | Zod schemas in `contracts` are the single source of truth and types are `z.infer`red. Validate at every trust boundary: API response, before artifact write, and on artifact load. |
 | Schema versioning | Every published artifact and input file carries `schemaVersion`. A consumer refuses an unknown major version rather than guessing. |
-| Logging | `sync` emits structured records into `sync-report.json`, not free-text console output. The report is data the view reads. **The one console-only fact is AD-30's auth state line**, and it never enters the report. **The report holds two kinds of entry, and `SyncRunReport` types them apart.** **Figures** describe the latest chunk and are overwritten by the next one: requests consumed per source (AD-12), the not-reached count (AD-7), the coverage fraction with its denominator (AD-27), the tracked-list edit date (AD-12). **Records** describe an event the player must see: `stale-lock-broken` (AD-7), pinned-starvation (AD-7), an `unresolvable` entry (AD-9), a cross-file gate failure (AD-12), a floored, kept or skipped currency rate (AD-20). **A record survives the chunk that wrote it.** `sync-report.json` carries the current chunk's records plus every **unacknowledged** record from earlier chunks — a record is cleared by the player's edit, never by the next run. **A repeat is the same record, not a new one:** a record's identity is its kind plus its subject fields, and a repeat replaces its observation fields in place and keeps its position — replacing is not clearing (per-kind fields: `isSameRecord` in `packages/contracts/src/sync-run-report.ts`, binding under AD-0). A report rewritten wholesale each chunk would erase a `stale-lock-broken` or pinned-starvation record within minutes of its being written, which is the window in which nobody is looking. |
+| Logging | `sync` emits structured records into `sync-report.json`, not free-text console output. The report is data the view reads. **The one console-only fact is AD-30's auth state line**, and it never enters the report. **The report holds two kinds of entry, and `SyncRunReport` types them apart.** **Figures** describe the latest chunk and are overwritten by the next one: requests consumed per source (AD-12), the not-reached count (AD-7), the coverage fraction with its denominator (AD-27), the tracked-list edit date (AD-12). **Records** describe an event the player must see: `stale-lock-broken` (AD-7), pinned-starvation (AD-7), an `unresolvable` entry (AD-9), a cross-file gate failure (AD-12), a floored, kept or skipped currency rate (AD-20), a listing currency with no current rate (AD-20). **A record survives the chunk that wrote it.** `sync-report.json` carries the current chunk's records plus every **unacknowledged** record from earlier chunks — a record is cleared by the player's edit, never by the next run. **A repeat is the same record, not a new one:** a record's identity is its kind plus its subject fields, and a repeat replaces its observation fields in place and keeps its position — replacing is not clearing (per-kind fields: `isSameRecord` in `packages/contracts/src/sync-run-report.ts`, binding under AD-0). A report rewritten wholesale each chunk would erase a `stale-lock-broken` or pinned-starvation record within minutes of its being written, which is the window in which nobody is looking. |
 | Config | No runtime environment lookups in `core`. `sync` reads `data/config.json` plus a small env overlay: the required `User-Agent` and, for the `sync` and `sync:batch` shells only, the optional session cookie (AD-30). Both are read at the shell edge and passed in as values. |
 | Tests | Vitest everywhere. `core` is tested as pure functions with literal inputs, `sync` against recorded fixtures through ports, `web` with MSW-served artifacts. |
 

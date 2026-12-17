@@ -807,8 +807,7 @@ So that every figure the tool shows me is one comparable number resting on a met
 **Given** any search
 **When** `sync` emits it
 **Then** `query.status` is `{"option": "securable"}`, always
-**And** `trade_filters.filters.price` is `{"option": "exalted_divine"}`, always
-**And** `sync` does not emit `trade_filters.sale_type` at all
+**And** the search carries no `trade_filters` key, so it names no price option and no sale type
 **And** `sort` is price ascending (AD-16).
 
 **Given** a modifier reference on the search
@@ -822,9 +821,9 @@ So that every figure the tool shows me is one comparable number resting on a met
 
 **Given** a returned sample of listings
 **When** `sync` takes the estimate
-**Then** the price is the mean of the first two listings in the result order, after normalisation to Divine
-**And** with one listing the price is that listing's
-**And** `sampleSize` is the count returned, not the two that were priced (AD-16; `normalise.ts` in `packages/sync/src/pricing/`).
+**Then** the price is the mean of the two cheapest convertible listings by unrounded Divine value, and a tie keeps result order
+**And** with one convertible listing the price is that listing's
+**And** `sampleSize` is the count of convertible listings, not the two that were priced (AD-16; `price-entry.ts` in `packages/sync/src/pricing/`).
 
 **Given** a returned listing
 **When** `sync` normalises it
@@ -839,8 +838,9 @@ So that every figure the tool shows me is one comparable number resting on a met
 
 **Given** a listing whose currency has no current rate for the active league
 **When** `sync` writes the entry
-**Then** the entry's state is `not-yet-synced` with reason `no-exchange-rate`
-**And** `sync` never stores the listing unnormalised (FR-23, FR-9).
+**Then** the listing is not priced and not counted in `sampleSize`, and `sync` never stores it unnormalised
+**And** the sync report carries an `unrated-listing-currency` record for that currency with the number of listings skipped
+**And** where no readable listing of the fetch converts, the entry's state is `not-yet-synced` with reason `no-exchange-rate` (FR-23, FR-9, AD-20).
 
 **Given** a search that returns zero listings
 **When** `sync` writes the entry

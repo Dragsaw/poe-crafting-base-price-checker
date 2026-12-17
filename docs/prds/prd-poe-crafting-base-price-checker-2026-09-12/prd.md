@@ -1,9 +1,9 @@
 ---
 title: PoE2 Crafting Base Price Checker
 status: final
-revision: 48
+revision: 49
 created: 2026-09-12
-updated: 2026-12-06
+updated: 2026-12-17
 sources:
   - docs/briefs/brief-poe-crafting-base-price-checker-2026-09-12/brief.md
   - docs/briefs/brief-poe-crafting-base-price-checker-2026-09-12/addendum.md
@@ -420,7 +420,7 @@ Raw listing currency never enters valuation; every price the player sees is a Di
 
 **Consequences (testable):**
 - `sync` normalises each listing to Divine once, at the sync boundary, and records the exchange observation used (AD-20).
-- A listing whose currency has no current rate is written as `not-yet-synced` for lack of an exchange rate, never stored unnormalised (AD-20, FR-9).
+- A listing whose currency has no current rate is left out of the price and the sample size, never stored unnormalised, and the Sync Report names each such currency with the number of listings left out (AD-20, FR-25). An entry whose readable listings all lack a current rate is written as `not-yet-synced` for lack of an exchange rate (FR-9).
 - Currency rates are refreshed before any priced entry in the same Chunk (AD-7, AD-20).
 
 #### FR-24: Fail loudly on an unresolvable stat id or Base Type
