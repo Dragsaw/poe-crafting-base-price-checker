@@ -17,7 +17,7 @@ import { markUnresolvable } from '../chunk/catalogue-check.ts';
 import type { ChunkStep, StepResult } from '../chunk/run-chunk.ts';
 import type { TradeClient } from '../trade/client.ts';
 import { FETCH_LANE, SEARCH_LANE, tradeFetchUrl, tradeSearchUrl } from '../trade/endpoints.ts';
-import { currentRates, DIVINE_CURRENCY_ID, meanOfFirstTwo, outputRate, roundDivine, toDivine } from './normalise.ts';
+import { currentRates, DIVINE_CURRENCY_ID, meanOfFirstTwo, outputRate, roundPrice, toDivine } from './normalise.ts';
 import { sendLeg, yieldedWith } from './price-entry-leg.ts';
 import { buildSearchBody, UnknownClassBaseTypeError } from './search-body.ts';
 import type { ItemTypes } from './search-body.ts';
@@ -127,31 +127,29 @@ interface Priced {
 }
 
 /** A listing whose currency has no rate is skipped and reported; none rated is `no-exchange-rate` (AD-20). */
-function priceOf(
-  listings: readonly Listing[],
-  rates: ReadonlyMap<string, CurrencyRate>,
-  league: LeagueId,
-  observedAt: string,
-): Priced {
+function priceOf(listings: readonly Listing[], context: StepContext, observedAt: string): Priced {
+  const { rates, league, skippedInChunk } = context;
   if (listings.length === 0) {
     return { price: { state: 'no-listings' }, records: [] };
   }
   const normalised: { readonly value: number; readonly rate: CurrencyRate }[] = [];
-  const skipped = new Map<string, number>();
+  const skipped = new Set<string>();
   for (const listing of listings) {
     const rate = rates.get(listing.currency);
     if (rate === undefined) {
-      skipped.set(listing.currency, (skipped.get(listing.currency) ?? 0) + 1);
+      skipped.add(listing.currency);
+      skippedInChunk.set(listing.currency, (skippedInChunk.get(listing.currency) ?? 0) + 1);
     } else {
       normalised.push({ value: toDivine(listing.amount, rate), rate });
     }
   }
+  // A repeat record replaces the last, so each carries the chunk's running total.
   const records = [...skipped].map(
-    ([currencyId, skippedListings]): UnratedListingCurrencyRecord => ({
+    (currencyId): UnratedListingCurrencyRecord => ({
       kind: 'unrated-listing-currency',
       currencyId,
       league,
-      skippedListings,
+      skippedListings: skippedInChunk.get(currencyId) ?? 0,
     }),
   );
   // The trade sort is per listing currency (GM-35), so the sample is ordered by divine value here (AD-16).
@@ -167,7 +165,7 @@ function priceOf(
       observation: {
         league,
         observedAt,
-        priceDivine: roundDivine(meanOfFirstTwo(priced.map((listing) => listing.value))),
+        priceDivine: roundPrice(meanOfFirstTwo(priced.map((listing) => listing.value))),
         sampleSize: normalised.length,
         exchangeObservation: outputRate(exchange.rate),
       },
@@ -183,6 +181,8 @@ interface StepContext {
   readonly clock: ClockPort;
   readonly rates: ReadonlyMap<string, CurrencyRate>;
   readonly published: ReadonlyMap<string, DatasetEntry>;
+  /** Listings skipped per unrated currency so far in this chunk. */
+  readonly skippedInChunk: Map<string, number>;
 }
 
 type Yielded = Extract<StepResult, { kind: 'yielded' }>;
@@ -289,7 +289,7 @@ async function runFetch(
 }
 
 async function priceEntry(context: StepContext, tracked: TrackedEntry): Promise<StepResult> {
-  const { league, clock, rates, published } = context;
+  const { clock, published } = context;
   const entryKey = canonicalKey(tracked);
   const built = serialisedSearch(tracked, context.itemTypes);
   if (built.kind === 'unresolvable') {
@@ -318,7 +318,7 @@ async function priceEntry(context: StepContext, tracked: TrackedEntry): Promise<
     return fetch;
   }
   const { listings, remaining: fetchRemaining } = fetch;
-  const { price, records } = priceOf(listings, rates, league, attemptedAt);
+  const { price, records } = priceOf(listings, context, attemptedAt);
   return {
     kind: 'completed',
     entry: { ...searched, price },
@@ -337,6 +337,7 @@ export function createPricingStep(options: PricingStepOptions): ChunkStep {
     clock,
     rates: currentRates(options.rates, league),
     published: new Map(options.dataset.map((entry) => [entry.entryKey, entry])),
+    skippedInChunk: new Map(),
   };
   return (tracked: TrackedEntry) => priceEntry(context, tracked);
 }

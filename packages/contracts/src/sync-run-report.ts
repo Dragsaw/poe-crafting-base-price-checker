@@ -203,7 +203,7 @@ export const UnratedListingCurrencyRecordSchema = z.strictObject({
   skippedListings: z
     .int()
     .min(1)
-    .describe('How many fetched listings asked this currency in the latest step that skipped it. A repeat replaces the count.'),
+    .describe('How many fetched listings asked this currency so far in the chunk that wrote this record. A repeat replaces the count.'),
 });
 
 export const SyncRunRecordSchema = z.discriminatedUnion('kind', [

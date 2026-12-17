@@ -1504,8 +1504,8 @@ its own spine (AD-32 to AD-43) governs its inside.
   system is an asking price"* is about payouts, which this is not. **If a listing's
   currency has no current rate, `sync` skips that listing**: it is not priced and not
   counted in `sampleSize`, and it is never stored unnormalised. The sync report carries an
-  `unrated-listing-currency` record for each such currency, with the number of listings the
-  step skipped. An entry with at least one readable listing and none convertible is written
+  `unrated-listing-currency` record for each such currency, with the number of listings
+  skipped so far in the chunk. An entry with at least one readable listing and none convertible is written
   as `not-yet-synced` / `no-exchange-rate`: there is no "priced but not yet convertible"
   state, because a half-normalised dataset is one where the ranking is silently wrong
   rather than visibly empty. The rule is FR-23's.
@@ -1522,7 +1522,8 @@ its own spine (AD-32 to AD-43) governs its inside.
   **A rate that `sync` would publish as zero or less is never published.** A positive rate
   that rounds to 0 at 4dp is published as 0.0001, the smallest 4dp value; this overstates a
   currency cheaper than that (greater-orb-of-transmutation about 5x), and the owner accepts
-  that. When a loaded rate is not a positive finite number, `sync` keeps the previous
+  that. A listing price is floored the same way: one listing in such a currency is
+  published at 0.0001, never refused. When a loaded rate is not a positive finite number, `sync` keeps the previous
   `dataset.json` rate of that currency and league, copied through with its own `asOf`, and
   prices with it. A listing price converted with it carries that old `asOf` into AD-10's
   propagation; a Craft Cost using it is not aged, as above. With no such rate the currency

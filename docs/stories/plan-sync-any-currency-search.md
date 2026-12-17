@@ -48,7 +48,7 @@ deferred:
 - The price is the mean of the two cheapest convertible listings by unrounded divine value (stable order, so ties keep result order), or the one listing's value. The exchange observation is the rate of the first of those two not in divine, else divine's rate.
 - `sampleSize` counts convertible listings only.
 - At least one readable listing and none convertible → `not-yet-synced` / `no-exchange-rate`. Zero readable listings → `no-listings`, as today.
-- New sync-report record `unrated-listing-currency`: subject `currencyId` and `league` (the active league), observation `skippedListings` (count in the step that wrote it). `SYNC_REPORT_SCHEMA_VERSION` 1.4.0 → 1.5.0.
+- New sync-report record `unrated-listing-currency`: subject `currencyId` and `league` (the active league), observation `skippedListings` (running total in the chunk, since a repeat record replaces the last). `SYNC_REPORT_SCHEMA_VERSION` 1.4.0 → 1.5.0.
 - Owner docs: spine AD-16, AD-20 and the *Logging* convention, revision 60, memlog `[USER]` row; PRD FR-23's missing-rate bullet, revision 49, memlog row; `epics.md` lines that assert the old body, result-order pricing or the whole-entry `no-exchange-rate`; `game-mechanics.md` GM-64 (measured: the price option's default, `id: null`, is labelled "Exalted Orb Equivalent", and the option list) and GM-65 (owner, 2026-12-17: no price option returns listings in every currency). GM-34 and GM-35 stay.
 
 **Never:**
@@ -104,6 +104,12 @@ deferred:
 - `PriceObservation`'s `priceDivine` and `sampleSize` descriptions and the `run-chunk.ts` step-records comment follow the new rule.
 
 ## Plan Change Log
+
+### 2026-12-17 — Follow-up after the advisor's pre-report check
+- **Trigger:** (1) a per-step `skippedListings` reads "1" after 200 entries skipped one currency each, which does not answer the owner's "log how many"; (2) `DivineAmountSchema` refuses a `priceDivine` of 0, and one listing in a currency rated below 0.00005 (greater-orb-of-transmutation has been 0.0000422) rounds to 0, which would make the whole dataset unwritable.
+- **Amended:** the intent's record bullet now pins a chunk running total (owner's ask, not a new scope). `priceOf` floors a positive price at 0.0001 (`roundPrice`), as AD-20 already floors a rate; AD-20 states it. Tests in `price-entry.unrated-and-floor.test.ts`.
+- **Avoids:** an understated report; an `unrecoverable-error` run over one cheap listing.
+- **KEEP:** everything else in the reviewed diff.
 
 ## Review Triage Log
 
@@ -172,4 +178,5 @@ Status: built
 - **Review:** 31 findings; 13 patch rows applied (tests for the exchange observation and multi-skip count, comments, the spine effects paragraph and GM-35 citation, schema descriptions, the fixture test's sampleSize filter, ledger entries); 3 deferred (two above, the live-capture measurement in the ledger); the rest rejected with reasons in the triage log.
 - **Follow-up review recommended:** false (no high patched; medium patches were test and doc gaps, now verified).
 - **Verification:** `pnpm check`: 7 of 8 stages pass; `test` fails only on the 8 `price-entry.fixtures.test.ts` tests and one `repository-snapshot.test.ts` case, which need a human `pnpm fixtures:record` (ledgered). All other 3434 tests pass.
+- **Follow-up:** chunk running total for `skippedListings`; price floor at 0.0001 (Plan Change Log). Min-price, sanity or outlier logic: none exists in `core` or `sync` (grep for min price, outlier, sanity, exalted), so nothing else assumed exalted/divine.
 - **Residual risks:** the trade site's order across currencies under the default option is unmeasured; currencies without a rate (regal, alch, vaal, annul, aug, transmute, mirror, greater/perfect chaos/exalted/regal) are skipped until the owner adds them to `data/currencies.json`.
