@@ -125,9 +125,9 @@ describe('createPricingStep against the recorded captures', () => {
     const prices = results.flatMap(({ entry }) =>
       entry?.price.state === 'priced' ? entry.price.observation.priceDivine : [],
     );
-    // Worked from the exalted-only captures recorded before the any-currency search (AD-16):
-    // 30+30 → 0.0604, lone 25 → 0.0503, lone 10 → 0.0201, 2+2 → 0.004, 1+1 → 0.002 twice.
+    // Any-currency captures (AD-16), pinned rates, alch/regal skipped: 11+11 c → 1.4386, 9+10 c →
+    // 1.2424, 50 ex + 6 c → 0.4426, 2+2 ex → 0.004 (below 1 c), 1+1 ex → 0.002 twice.
     // Recompute after the next `pnpm fixtures:record`.
-    expect(prices.toSorted((a, b) => a - b)).toEqual([0.002, 0.002, 0.004, 0.0201, 0.0503, 0.0604]);
+    expect(prices.toSorted((a, b) => a - b)).toEqual([0.002, 0.002, 0.004, 0.4426, 1.2424, 1.4386]);
   });
 });
