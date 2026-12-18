@@ -1,13 +1,12 @@
 {
-  "runStartedAt": "2026-12-18T10:59:28.931Z",
-  "runFinishedAt": "2026-12-18T10:59:37.447Z",
+  "runStartedAt": "2026-12-18T14:53:38.871Z",
   "figures": {
     "requestsBySource": {
-      "tracked-list": 750,
+      "tracked-list": 729,
       "league-validation": 1,
       "session-probe": 1
     },
-    "notReachedCount": 1085,
+    "notReachedCount": 731,
     "coverage": 1,
     "rankableClassCount": 44,
     "trackedListEditedAt": {
@@ -100,6 +99,13 @@
       "currencyId": "aug",
       "league": "Conquerors of Wraeclast",
       "listingsCountedAsZero": 1
+    },
+    {
+      "kind": "run-failure",
+      "reason": "trade-request-rejected",
+      "entryKey": "[\"crafted\",\"jewel\",\"Emerald\",75,[\"explicit.stat_3028809864\",12,18],[\"explicit.stat_1829102168\",6,9]]",
+      "status": 405,
+      "message": "[\"crafted\",\"jewel\",\"Emerald\",75,[\"explicit.stat_3028809864\",12,18],[\"explicit.stat_1829102168\",6,9]]: the trade search answered 405; the chunk is aborted"
     }
   ],
   "schemaVersion": "1.5.0"
