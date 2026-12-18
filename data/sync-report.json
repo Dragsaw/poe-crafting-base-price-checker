@@ -1,12 +1,13 @@
 {
-  "runStartedAt": "2026-12-17T17:59:07.620Z",
+  "runStartedAt": "2026-12-18T03:00:00.321Z",
+  "runFinishedAt": "2026-12-18T03:00:08.511Z",
   "figures": {
     "requestsBySource": {
-      "tracked-list": 546,
+      "tracked-list": 649,
       "league-validation": 1,
       "session-probe": 1
     },
-    "notReachedCount": 2172,
+    "notReachedCount": 1848,
     "coverage": 1,
     "rankableClassCount": 44,
     "trackedListEditedAt": {
@@ -57,7 +58,31 @@
       "entryKey": "[\"crafted\",\"armour.gloves\",\"Gloves_dex_int\",78,[\"hybrid\",[[\"explicit.stat_1999113824\",39,42],[\"explicit.stat_3299347043\",42,49]]],[\"explicit.stat_681332047\",14,16]]",
       "status": 405,
       "message": "[\"crafted\",\"armour.gloves\",\"Gloves_dex_int\",78,[\"hybrid\",[[\"explicit.stat_1999113824\",39,42],[\"explicit.stat_3299347043\",42,49]]],[\"explicit.stat_681332047\",14,16]]: the trade search answered 405; the chunk is aborted"
+    },
+    {
+      "kind": "unrated-listing-currency",
+      "currencyId": "annul",
+      "league": "Conquerors of Wraeclast",
+      "listingsCountedAsZero": 1
+    },
+    {
+      "kind": "unrated-listing-currency",
+      "currencyId": "alch",
+      "league": "Conquerors of Wraeclast",
+      "listingsCountedAsZero": 1
+    },
+    {
+      "kind": "unrated-listing-currency",
+      "currencyId": "chance",
+      "league": "Conquerors of Wraeclast",
+      "listingsCountedAsZero": 1
+    },
+    {
+      "kind": "unrated-listing-currency",
+      "currencyId": "mirror",
+      "league": "Conquerors of Wraeclast",
+      "listingsCountedAsZero": 1
     }
   ],
-  "schemaVersion": "1.4.0"
+  "schemaVersion": "1.5.0"
 }
