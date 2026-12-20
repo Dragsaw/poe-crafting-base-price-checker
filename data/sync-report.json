@@ -1,13 +1,13 @@
 {
-  "runStartedAt": "2026-12-20T18:59:10.131Z",
-  "runFinishedAt": "2026-12-20T18:59:22.905Z",
+  "runStartedAt": "2026-12-20T22:59:49.163Z",
+  "runFinishedAt": "2026-12-20T22:59:57.431Z",
   "figures": {
     "requestsBySource": {
-      "tracked-list": 354,
+      "tracked-list": 390,
       "league-validation": 1,
-      "session-probe": 1
+      "session-probe": 0
     },
-    "notReachedCount": 1086,
+    "notReachedCount": 891,
     "coverage": 1,
     "rankableClassCount": 44,
     "trackedListEditedAt": {
@@ -87,7 +87,7 @@
       "kind": "unrated-listing-currency",
       "currencyId": "regal",
       "league": "Conquerors of Wraeclast",
-      "listingsCountedAsZero": 2
+      "listingsCountedAsZero": 1
     },
     {
       "kind": "unrated-listing-currency",
