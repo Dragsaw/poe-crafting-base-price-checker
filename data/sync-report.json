@@ -1,13 +1,13 @@
 {
-  "runStartedAt": "2026-12-20T10:59:46.480Z",
-  "runFinishedAt": "2026-12-20T10:59:55.226Z",
+  "runStartedAt": "2026-12-20T14:59:06.501Z",
+  "runFinishedAt": "2026-12-20T14:59:27.241Z",
   "figures": {
     "requestsBySource": {
-      "tracked-list": 388,
+      "tracked-list": 344,
       "league-validation": 1,
       "session-probe": 0
     },
-    "notReachedCount": 1438,
+    "notReachedCount": 1266,
     "coverage": 1,
     "rankableClassCount": 44,
     "trackedListEditedAt": {
@@ -111,6 +111,12 @@
     {
       "kind": "unrated-listing-currency",
       "currencyId": "perfect-exalted-orb",
+      "league": "Conquerors of Wraeclast",
+      "listingsCountedAsZero": 1
+    },
+    {
+      "kind": "unrated-listing-currency",
+      "currencyId": "transmute",
       "league": "Conquerors of Wraeclast",
       "listingsCountedAsZero": 1
     }
