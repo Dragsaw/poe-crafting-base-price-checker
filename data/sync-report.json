@@ -1,13 +1,13 @@
 {
-  "runStartedAt": "2026-12-21T18:59:40.838Z",
-  "runFinishedAt": "2026-12-21T18:59:49.577Z",
+  "runStartedAt": "2026-12-21T22:59:03.345Z",
+  "runFinishedAt": "2026-12-21T22:59:11.638Z",
   "figures": {
     "requestsBySource": {
-      "tracked-list": 152,
+      "tracked-list": 323,
       "league-validation": 1,
-      "session-probe": 0
+      "session-probe": 1
     },
-    "notReachedCount": 3257,
+    "notReachedCount": 3092,
     "coverage": 1,
     "rankableClassCount": 44,
     "trackedListEditedAt": {
