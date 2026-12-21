@@ -1,13 +1,13 @@
 {
-  "runStartedAt": "2026-12-21T02:59:28.409Z",
-  "runFinishedAt": "2026-12-21T02:59:36.812Z",
+  "runStartedAt": "2026-12-21T06:59:36.419Z",
+  "runFinishedAt": "2026-12-21T06:59:44.778Z",
   "figures": {
     "requestsBySource": {
-      "tracked-list": 393,
+      "tracked-list": 386,
       "league-validation": 1,
       "session-probe": 0
     },
-    "notReachedCount": 694,
+    "notReachedCount": 497,
     "coverage": 1,
     "rankableClassCount": 44,
     "trackedListEditedAt": {
@@ -69,7 +69,7 @@
       "kind": "unrated-listing-currency",
       "currencyId": "alch",
       "league": "Conquerors of Wraeclast",
-      "listingsCountedAsZero": 1
+      "listingsCountedAsZero": 3
     },
     {
       "kind": "unrated-listing-currency",
