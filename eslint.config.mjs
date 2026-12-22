@@ -153,6 +153,7 @@ export default tseslint.config(
       '!.claude/skills/tracked-json/scripts/',
       '.serena/**',
       '.impeccable/**',
+      '.agents/**',
     ],
   },
   {

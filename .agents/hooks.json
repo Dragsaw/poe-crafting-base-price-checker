@@ -1,0 +1,48 @@
+{
+  "poe-safety-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command|read_file|view_file|edit_file|write_file|replace_file_content|multi_replace_file_content|write_to_file|call_mcp_tool",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ../tools/lint-on-edit/safety-guard.ts",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "poe-lint-on-edit": {
+    "PostToolUse": [
+      {
+        "matcher": "edit_file|write_file|replace_file_content|multi_replace_file_content|write_to_file|call_mcp_tool|.*(replace_content|replace_symbol_body|insert_after_symbol|insert_before_symbol|rename_symbol|replace_in_files|safe_delete_symbol)",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ../tools/lint-on-edit/lint-on-edit.ts",
+            "timeout": 40
+          }
+        ]
+      }
+    ]
+  },
+  "poe-typecheck-on-stop": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node ../tools/lint-on-edit/typecheck-on-stop.ts",
+        "timeout": 120
+      }
+    ]
+  },
+  "poe-serena-startup": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "node -e \"process.stdout.write(JSON.stringify({injectSteps:[{systemMessage:{systemMessage:'Serena MCP is active. Call initial_instructions before any other Serena tool on code.'}}]}))\"",
+        "timeout": 10
+      }
+    ]
+  }
+}

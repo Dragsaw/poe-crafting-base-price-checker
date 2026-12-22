@@ -27,12 +27,57 @@ const TYPESCRIPT_FILE = /\.tsx?$/;
 /** ESLint lints CSS comment runs too (epic 4 retro A6). */
 const LINTED_FILE = /\.(?:tsx?|css)$/;
 const SKIPPED_SEGMENT = /(^|\/)(node_modules|dist)\//;
-const SERENA_PREFIX = 'mcp__serena__';
+const RENAME_SYMBOL = /(?:^|[_:/])rename_symbol$/;
+const REPLACE_IN_FILES = /(?:^|[_:/])replace_in_files$/;
+const SERENA_EDIT_TOOLS = new Set([
+  'replace_content',
+  'replace_symbol_body',
+  'insert_after_symbol',
+  'insert_before_symbol',
+  'rename_symbol',
+  'replace_in_files',
+  'safe_delete_symbol',
+]);
+
+export type HookFormat = 'claude' | 'antigravity';
 
 export interface HookPayload {
+  readonly format: HookFormat;
   readonly toolName: string;
   /** The raw path the tool names, absolute or relative to the project. Empty when it names none. */
   readonly path: string;
+}
+
+function asRecord(value: unknown): Record<string, unknown> {
+  return typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : {};
+}
+
+function pathField(fields: Readonly<Record<string, unknown>>): string {
+  const candidate = fields.Path ?? fields.TargetFile ?? fields.file_path ?? fields.relative_path;
+  return typeof candidate === 'string' ? candidate : '';
+}
+
+function parseAntigravityPayload(toolCallValue: unknown): HookPayload {
+  const toolCall = asRecord(toolCallValue);
+  const name = typeof toolCall.name === 'string' ? toolCall.name : '';
+  const fields = asRecord(toolCall.args);
+  if (name === 'call_mcp_tool') {
+    const innerName = typeof fields.ToolName === 'string' ? fields.ToolName : '';
+    return SERENA_EDIT_TOOLS.has(innerName)
+      ? { format: 'antigravity', toolName: innerName, path: pathField(asRecord(fields.Arguments)) }
+      : { format: 'antigravity', toolName: '', path: '' };
+  }
+  return { format: 'antigravity', toolName: name, path: pathField(fields) };
+}
+
+function parseClaudePayload(object: Readonly<Record<string, unknown>>): HookPayload {
+  const fields = asRecord(object.tool_input);
+  const candidate = fields.file_path ?? fields.relative_path;
+  return {
+    format: 'claude',
+    toolName: typeof object.tool_name === 'string' ? object.tool_name : '',
+    path: typeof candidate === 'string' ? candidate : '',
+  };
 }
 
 /** The hook JSON on stdin. Returns `undefined` for anything that is not a tool payload. */
@@ -44,13 +89,8 @@ export function parsePayload(text: string): HookPayload | undefined {
     return undefined;
   }
   if (typeof parsed !== 'object' || parsed === null) {return undefined;}
-  const { tool_name: toolName, tool_input: input } = parsed as { tool_name?: unknown; tool_input?: unknown };
-  const fields = typeof input === 'object' && input !== null ? (input as Record<string, unknown>) : {};
-  const candidate = fields.file_path ?? fields.relative_path;
-  return {
-    toolName: typeof toolName === 'string' ? toolName : '',
-    path: typeof candidate === 'string' ? candidate : '',
-  };
+  const object = parsed as Record<string, unknown>;
+  return 'toolCall' in object ? parseAntigravityPayload(object.toolCall) : parseClaudePayload(object);
 }
 
 export type PathKind = 'file' | 'directory' | 'missing';
@@ -79,8 +119,7 @@ function wantedFile(candidate: string, dependencies: SelectionDependencies): str
 
 // `replace_in_files` may name a directory or no path, and a rename reaches the references.
 function canReachOtherFiles(payload: HookPayload, namedKind: PathKind): boolean {
-  const name = payload.toolName.slice(SERENA_PREFIX.length);
-  return payload.toolName.startsWith(SERENA_PREFIX) && (name === 'rename_symbol' || (name === 'replace_in_files' && namedKind !== 'file'));
+  return RENAME_SYMBOL.test(payload.toolName) || (REPLACE_IN_FILES.test(payload.toolName) && namedKind !== 'file');
 }
 
 /** The edited files of any extension, repository-relative with forward slashes. Ignores missing files and directories. */
@@ -168,11 +207,21 @@ export function formatReport(findings: Readonly<Partial<Record<CheckName, string
 export interface HookResult {
   readonly code: 0 | 2;
   readonly report: string;
+  readonly stdout?: string;
 }
 
 export interface HookDependencies extends SelectionDependencies {
   readonly checks: Readonly<Record<CheckName, Check>>;
   readonly timeoutMs: number;
+}
+
+function finishHook(format: HookFormat, report: string): HookResult {
+  if (format === 'antigravity') {
+    const stdout =
+      report === '' ? '{}' : JSON.stringify({ overwriteResult: `Edit applied, but lint-on-edit found issues:\n\n${report}` });
+    return { code: 0, report: '', stdout };
+  }
+  return { code: report === '' ? 0 : 2, report };
 }
 
 /** Runs one check; a throw or a timeout becomes a finding, because a silent failure would pass the file. */
@@ -192,12 +241,12 @@ async function guarded(name: CheckName, check: Check, files: readonly string[], 
   }
 }
 
-/** The whole hook: stdin text in, exit code and stderr report out. The checks run concurrently. */
+/** The whole hook: stdin text in, exit code and report out. The checks run concurrently. */
 export async function runHook(stdin: string, dependencies: HookDependencies): Promise<HookResult> {
   const payload = parsePayload(stdin);
   if (payload === undefined) {return { code: 0, report: '' };}
   const files = await selectFiles(payload, dependencies);
-  if (files.length === 0) {return { code: 0, report: '' };}
+  if (files.length === 0) {return finishHook(payload.format, '');}
   const results = await Promise.all(
     CHECK_NAMES.map(async (name) => {
       const own = checkedBy(name, files);
@@ -206,7 +255,7 @@ export async function runHook(stdin: string, dependencies: HookDependencies): Pr
     }),
   );
   const report = formatReport(Object.fromEntries(results));
-  return { code: report === '' ? 0 : 2, report };
+  return finishHook(payload.format, report);
 }
 
 interface RunOptions {
@@ -309,6 +358,7 @@ async function main(): Promise<number> {
     checks: realChecks(root),
     timeoutMs: TIMEOUT_MS,
   });
+  if (result.stdout !== undefined) {process.stdout.write(`${result.stdout}\n`);}
   if (result.report !== '') {process.stderr.write(`${result.report}\n`);}
   return result.code;
 }
