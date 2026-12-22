@@ -1,6 +1,6 @@
 # OCR delegate review
 
-Invoke the `open-code-review:delegate-review` skill and follow it, with these changes:
+Invoke the OCR delegate-review skill (`open-code-review:delegate-review` in Claude Code, or `delegate-review` from `.agents/plugins/poe-workspace/skills/delegate-review/SKILL.md` in Antigravity) and follow it, with these changes:
 
 - The parent chose the diff. Do not run `ocr delegate preview`. The files to review are the `+++ b/<path>` paths in the diff file. Review the hunks in the diff file, not a new `git diff`.
 - If the parent gives a spec path, read the spec as background. Do not audit the diff against its acceptance criteria. Another layer does that. If the spec path is empty, there is no spec. Do not look for one.

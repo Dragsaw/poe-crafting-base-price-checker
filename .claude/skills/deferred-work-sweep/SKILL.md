@@ -6,7 +6,7 @@ description: One unattended pass over the deferred-work queue. Syncs the GitHub 
 
 You run unattended. Never ask a question. Each path through this procedure ends with the report in section 6. `AGENTS.md` applies at all steps.
 
-**How to launch:** start each run in a fresh Orca worktree with `orca worktree create --name dw-run-<ts> --no-parent --agent claude --prompt "/deferred-work-sweep"`, where `<ts>` is the local date and time as `YYYYMMDD-hhmmss` (24-hour time, two digits for each part). The run stops in any other checkout (section 2).
+**How to launch:** start each run in a fresh Orca worktree with `orca worktree create --name dw-run-<ts> --no-parent --agent <agent> --prompt "/deferred-work-sweep"` (where `<agent>` is `claude` or `antigravity`), where `<ts>` is the local date and time as `YYYYMMDD-hhmmss` (24-hour time, two digits for each part). The run stops in any other checkout (section 2).
 
 ## Rules for all steps
 
@@ -20,7 +20,7 @@ You run unattended. Never ask a question. Each path through this procedure ends 
 - Never run `git reset --hard`, `git clean` or `rm -rf`.
 - Never remove the Orca worktree of the run or its branch, on any path. A human removes them in Orca.
 - Never change `docs/stories/sprint-status.yaml`.
-- Write each commit message to `MSG_FILE` with the Write tool, then run `git commit -F "<MSG_FILE>"`. Never put a message on the command line: a summary can contain backticks, `$` or `{}`. The one exception is the fixed claim message of step 1.5, which holds only an id and `RUN_ID`. If the PR mechanism takes its body through a shell command, pass the body through a file in `<TMP>` in the same way. End each commit message with `ATTRIBUTION` and each PR body with `PR_ATTRIBUTION`.
+- Write each commit message to `MSG_FILE` with the file-write tool, then run `git commit -F "<MSG_FILE>"`. Never put a message on the command line: a summary can contain backticks, `$` or `{}`. The one exception is the fixed claim message of step 1.5, which holds only an id and `RUN_ID`. If the PR mechanism takes its body through a shell command, pass the body through a file in `<TMP>` in the same way. End each commit message with `ATTRIBUTION` and each PR body with `PR_ATTRIBUTION`.
 - This file names pull request operations ("list the open PRs", "open a PR", "open a PR as a draft") but not the mechanism that does them. Use the mechanism that the session provides for the hosting service of `REMOTE`. Issue operations use `gh`, which `pnpm deferred:issues` also needs.
 - The network use of `git fetch`, `git push`, `git ls-remote`, `pnpm deferred:issues`, and the PR and issue operations in this file is the sweep's own. It does not make an entry that needs network access eligible (condition 3 of section 1).
 - A "go to section N" instruction names a top-level section of this file. This file writes a numbered step inside a section as "step N.M".
@@ -31,7 +31,7 @@ You run unattended. Never ask a question. Each path through this procedure ends 
 - `PRIMARY_BRANCH` = `master`
 - `REMOTE` = `origin`
 - `BASE` = `origin/master`, the remote-tracking branch. Every read of the ledger and every rebase uses `BASE`, not the local `PRIMARY_BRANCH`: merges happen on the remote, so the local branch can be behind.
-- `PRIMARY` = the main working tree. Get it with `git worktree list --porcelain | sed -n '1s/^worktree //p'`. The path contains spaces, so always quote it. The run never works in `PRIMARY`: only the check of section 2 uses this value.
+- `PRIMARY` = the main working tree. Get it with `git worktree list --porcelain | node -e "console.log(require('fs').readFileSync(0,'utf8').split(/\r?\n/)[0].replace(/^worktree /,''))"`. The path contains spaces, so always quote it. The run never works in `PRIMARY`: only the check of section 2 uses this value.
 - `TODAY` = the date of today as `YYYY-MM-DD`
 - `RUN_ID` = the output of `node -p "require('crypto').randomUUID()"`. Set it once, at the start of section 1, and reuse it. It names this run in its claim commit.
 - `CLAIM_REF` = `deferred-claim/<ITEM_ID>`, the remote branch whose existence claims the issue of `ITEM_ID`. A claim does not expire. A human deletes the ref of a run that crashed.
@@ -154,7 +154,7 @@ If `ITEM_REINTEGRATE` is not `none`, an earlier run finished the work, and only 
 
 ### 3.2 Run build-auto
 
-Invoke the skill `bmad-method:bmad-build-auto` one time. Give it the intent below as its argument, and nothing else. Replace each placeholder. Do not add selection logic, ledger instructions or git instructions to the intent.
+Invoke the `bmad-build-auto` skill (`bmad-method:bmad-build-auto` in Claude Code) one time. Give it the intent below as its argument, and nothing else. Replace each placeholder. Do not add selection logic, ledger instructions or git instructions to the intent.
 
 ```
 Tracking identifier: deferred-<ITEM_SLUG>
@@ -255,7 +255,7 @@ Do the steps in this order. All steps run in the worktree.
     A human who resolves the blocker removes the label `sweep:blocked` from the issue. Condition 2 then no longer applies, and the next run may build the issue.
 
     If `INTEGRATE_BRANCH` is not set, set it to `none`. If `FAILED_STEP` is not set, set it to `none`.
-3. **Post the comment.** Write the text below to `<TMP>/dw-attempt-<ITEM_ID>.txt` with the Write tool. Replace each placeholder with a value on one line. Then run `gh issue comment <ITEM_ISSUE> --body-file "<TMP>/dw-attempt-<ITEM_ID>.txt"`.
+3. **Post the comment.** Write the text below to `<TMP>/dw-attempt-<ITEM_ID>.txt` with the file-write tool. Replace each placeholder with a value on one line. Then run `gh issue comment <ITEM_ISSUE> --body-file "<TMP>/dw-attempt-<ITEM_ID>.txt"`.
    ```
    sweep-attempt
    attempt: <ITEM_ATTEMPT>
