@@ -32,7 +32,7 @@ A crafting base price checker for Path of Exile. The repository is a pnpm worksp
 ## Conventions that differ from defaults
 
 - A test setup blocks the network with an MSW `onUnhandledRequest` callback. The callback records the URL and throws. A global `afterEach` then fails the test and names each escaped URL. Copy `test/setup.ts`. The `"error"` string does not fail a test. Do not substitute that string for the callback.
-- Use a connected MCP tool, not Read, Grep or Edit, when the tool does the task above the text level. Examples are symbol lookup, references, implementations, renames, symbol-body edits and diagnostics. MCP tools start deferred, so load them with ToolSearch before the first call. When a server's instructions name a first call, such as Serena `initial_instructions`, make that call before any other tool of that server. Use Read, Grep and Edit for docs and config.
+- Use a connected MCP tool, not text read, search or edit tools, when the tool does the task above the text level. Examples are symbol lookup, references, implementations, renames, symbol-body edits and diagnostics. MCP tools may start deferred or lazy-loaded: load or read their tool schema (e.g., via `ToolSearch` in Claude Code, or the server's schema directory and `call_mcp_tool` in Antigravity) before the first call. When a server's instructions name a first call, such as Serena `initial_instructions`, make that call before any other tool of that server. Use text read, search and edit tools for docs and config.
 
 ## Known pitfalls
 

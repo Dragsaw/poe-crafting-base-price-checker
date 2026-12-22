@@ -103,7 +103,7 @@ Read `{project-root}/_bmad/custom/prompts/impeccable-design-review.md` and follo
 id = "ocr-delegate"
 name = "OCR Delegate Reviewer"
 instruction = """
-Launch a context-free subagent on the Sonnet model (set the subagent's model to `sonnet`) with this prompt:
+Launch a context-free subagent with this prompt:
 
 Read `{project-root}/_bmad/custom/prompts/ocr-delegate-review.md` and follow it. The diff is at `{diff_file}`. The spec is at `{claims_file}`. If the spec path is empty, there is no spec.
 """
@@ -112,7 +112,7 @@ Read `{project-root}/_bmad/custom/prompts/ocr-delegate-review.md` and follow it.
 id = "ocr-delegate"
 name = "OCR Delegate Reviewer"
 instruction = """
-Launch a context-free subagent on the Sonnet model (set the subagent's model to `sonnet`) with this prompt:
+Launch a context-free subagent with this prompt:
 
 Read `{project-root}/_bmad/custom/prompts/ocr-delegate-review.md` and follow it. The diff is at `{diff_file}`. The spec is at `{claims_file}`. If the spec path is empty, there is no spec.
 """
