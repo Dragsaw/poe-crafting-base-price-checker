@@ -67,12 +67,17 @@ function probe(
 describe('parsePayload', () => {
   it('reads file_path from Edit, Write and MultiEdit', () => {
     for (const toolName of ['Edit', 'Write', 'MultiEdit']) {
-      expect(parsePayload(payload(toolName, { file_path: '/repo/a.ts' }))).toEqual({ toolName, path: '/repo/a.ts' });
+      expect(parsePayload(payload(toolName, { file_path: '/repo/a.ts' }))).toEqual({
+        format: 'claude',
+        toolName,
+        path: '/repo/a.ts',
+      });
     }
   });
 
   it('reads relative_path from a Serena tool', () => {
     expect(parsePayload(payload('mcp__serena__replace_content', { relative_path: 'a/b.ts', needle: 'x' }))).toEqual({
+      format: 'claude',
       toolName: 'mcp__serena__replace_content',
       path: 'a/b.ts',
     });

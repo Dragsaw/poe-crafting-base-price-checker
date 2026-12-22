@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import {
   hasRunningSubagent,
+  isAntigravityStop,
   isRepeatStop,
   isTypescriptInput,
   parsePorcelain,
@@ -17,13 +18,37 @@ import {
 
 const FIRST_STOP = JSON.stringify({ hook_event_name: 'Stop', stop_hook_active: false });
 const REPEAT_STOP = JSON.stringify({ hook_event_name: 'Stop', stop_hook_active: true });
+const AGY_FIRST_STOP = JSON.stringify({
+  hookEventName: 'Stop',
+  terminationReason: 'NO_TOOL_CALL',
+  fullyIdle: true,
+  continuationActive: false,
+});
+const AGY_REPEAT_STOP = JSON.stringify({
+  hookEventName: 'Stop',
+  terminationReason: 'NO_TOOL_CALL',
+  fullyIdle: true,
+  continuationActive: true,
+});
 const ERROR = "tools/a.ts(3,5): error TS2322: Type 'string' is not assignable to type 'number'.";
 const TS_CHANGED = () => Promise.resolve(['tools/a.ts']);
 
+describe('isAntigravityStop', () => {
+  it('detects Antigravity camelCase payloads and rejects Claude Code payloads', () => {
+    expect(isAntigravityStop(AGY_FIRST_STOP)).toBe(true);
+    expect(isAntigravityStop(JSON.stringify({ continuationActive: false }))).toBe(true);
+    expect(isAntigravityStop(JSON.stringify({ terminationReason: 'NO_TOOL_CALL' }))).toBe(true);
+    expect(isAntigravityStop(FIRST_STOP)).toBe(false);
+    expect(isAntigravityStop('garbage')).toBe(false);
+  });
+});
+
 describe('isRepeatStop', () => {
-  it('reads stop_hook_active', () => {
+  it('reads stop_hook_active and continuationActive', () => {
     expect(isRepeatStop(REPEAT_STOP)).toBe(true);
     expect(isRepeatStop(FIRST_STOP)).toBe(false);
+    expect(isRepeatStop(AGY_REPEAT_STOP)).toBe(true);
+    expect(isRepeatStop(AGY_FIRST_STOP)).toBe(false);
   });
 
   it('is false for a payload without the field or for text that is not JSON', () => {
@@ -118,6 +143,47 @@ describe('runStopHook with background tasks', () => {
   });
 });
 
+describe('runStopHook with Antigravity payloads', () => {
+  it('exits 0 with continue decision on first stop with errors', async () => {
+    const result = await runStopHook(AGY_FIRST_STOP, () => Promise.resolve(`${ERROR}\n`), TS_CHANGED);
+    expect(result.code).toBe(0);
+    expect(result.report).toBe('');
+    const output = JSON.parse(result.stdout ?? '') as { decision?: string; reason?: string };
+    expect(output.decision).toBe('continue');
+    expect(output.reason).toContain(ERROR);
+  });
+
+  it('exits 0 with {} when clean or no TypeScript files changed', async () => {
+    expect(await runStopHook(AGY_FIRST_STOP, () => Promise.resolve(''), TS_CHANGED)).toEqual({
+      code: 0,
+      report: '',
+      stdout: '{}',
+    });
+    expect(await runStopHook(AGY_FIRST_STOP, () => Promise.resolve(ERROR), () => Promise.resolve(['README.md']))).toEqual({
+      code: 0,
+      report: '',
+      stdout: '{}',
+    });
+  });
+
+  it('skips typecheck and exits 0 with {} on repeat stop, fullyIdle false, or non-normal termination', async () => {
+    let didRun = false;
+    const typecheck = () => {
+      didRun = true;
+      return Promise.resolve(ERROR);
+    };
+    const payloads = [
+      AGY_REPEAT_STOP,
+      JSON.stringify({ terminationReason: 'NO_TOOL_CALL', fullyIdle: false, continuationActive: false }),
+      JSON.stringify({ terminationReason: 'USER_CANCELED', fullyIdle: true, continuationActive: false }),
+      JSON.stringify({ terminationReason: 'ERROR', fullyIdle: true, continuationActive: false }),
+    ];
+    const results = await Promise.all(payloads.map((stdin) => runStopHook(stdin, typecheck, TS_CHANGED)));
+    expect(results).toEqual(payloads.map(() => ({ code: 0, report: '', stdout: '{}' })));
+    expect(didRun).toBe(false);
+  });
+});
+
 const timedOut = () => Promise.reject(new TypecheckTimeout(100_000));
 
 describe('runStopHook on a typecheck timeout', () => {
@@ -175,6 +241,19 @@ describe('TYPECHECK_BUDGET_MS', () => {
     const hook = settings.hooks.Stop.flatMap((group) => group.hooks).find((entry) =>
       entry.command.includes('typecheck-on-stop.ts'),
     );
+    expect(hook?.timeout).toBeDefined();
+    expect(TYPECHECK_BUDGET_MS / 1000 + 20).toBeLessThanOrEqual(hook?.timeout ?? 0);
+  });
+
+  it('stays below the Stop hook timeout in .agents/hooks.json, with room for git status', () => {
+    const hooksPath = path.resolve(import.meta.dirname, '../../.agents/hooks.json');
+    const hooks = JSON.parse(readFileSync(hooksPath, 'utf8')) as Record<
+      string,
+      { Stop?: { command: string; timeout?: number }[] }
+    >;
+    const hook = Object.values(hooks)
+      .flatMap((entry) => entry.Stop ?? [])
+      .find((entry) => entry.command.includes('typecheck-on-stop.ts'));
     expect(hook?.timeout).toBeDefined();
     expect(TYPECHECK_BUDGET_MS / 1000 + 20).toBeLessThanOrEqual(hook?.timeout ?? 0);
   });

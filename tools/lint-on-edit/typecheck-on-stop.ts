@@ -27,26 +27,36 @@ export interface StopResult {
   /** 2 blocks the stop and hands the report to the agent; 1 shows it to the user only. */
   readonly code: 0 | 1 | 2;
   readonly report: string;
+  readonly stdout?: string;
+}
+
+function parseStopJson(stdin: string): Record<string, unknown> | undefined {
+  try {
+    const parsed: unknown = JSON.parse(stdin);
+    return typeof parsed === 'object' && parsed !== null ? (parsed as Record<string, unknown>) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** True when the payload uses Antigravity camelCase Stop fields. */
+export function isAntigravityStop(stdin: string): boolean {
+  const parsed = parseStopJson(stdin);
+  return parsed !== undefined && ('continuationActive' in parsed || 'terminationReason' in parsed);
 }
 
 /** True when the agent already continues because of a Stop hook. */
 export function isRepeatStop(stdin: string): boolean {
-  try {
-    const parsed: unknown = JSON.parse(stdin);
-    return typeof parsed === 'object' && parsed !== null && (parsed as { stop_hook_active?: unknown }).stop_hook_active === true;
-  } catch {
-    return false;
-  }
+  const parsed = parseStopJson(stdin);
+  return parsed?.stop_hook_active === true || parsed?.continuationActive === true;
 }
 
-/** True when the Stop payload lists a background subagent, which may still be editing (epic 4 retro L5). */
+/** True when the Stop payload lists a running background task that may still be editing (epic 4 retro L5). */
 export function hasRunningSubagent(stdin: string): boolean {
-  try {
-    const tasks = (JSON.parse(stdin) as { background_tasks?: unknown } | null)?.background_tasks;
-    return Array.isArray(tasks) && tasks.some((task: unknown) => (task as { type?: unknown } | null)?.type === 'subagent');
-  } catch {
-    return false;
-  }
+  const parsed = parseStopJson(stdin);
+  if (parsed?.fullyIdle === false) {return true;}
+  const tasks = parsed?.background_tasks;
+  return Array.isArray(tasks) && tasks.some((task: unknown) => (task as { type?: unknown } | null)?.type === 'subagent');
 }
 
 /** Parses `git status --porcelain=v1 -z`; a rename or copy record carries its source path as the next field. */
@@ -69,23 +79,44 @@ export function isTypescriptInput(file: string): boolean {
   return /\.[cm]?tsx?$/.test(file) || /(^|\/)tsconfig[^/]*\.json$/.test(file);
 }
 
+function finishStop(isAntigravity: boolean, code: 0 | 1 | 2, report: string): StopResult {
+  if (isAntigravity) {
+    const stdout = code === 2 && report !== '' ? JSON.stringify({ decision: 'continue', reason: report }) : '{}';
+    return { code: 0, report: '', stdout };
+  }
+  return { code, report };
+}
+
+function shouldSkipAntigravityStop(parsed: Record<string, unknown> | undefined): boolean {
+  return (
+    parsed !== undefined &&
+    (('terminationReason' in parsed && parsed.terminationReason !== 'NO_TOOL_CALL') || parsed.continuationActive === true)
+  );
+}
+
+function shouldSkipStop(stdin: string, parsed: Record<string, unknown> | undefined, isAntigravity: boolean): boolean {
+  return hasRunningSubagent(stdin) || (isAntigravity && shouldSkipAntigravityStop(parsed));
+}
+
 /** A repeat stop with errors left does not block again, or an unfixable error would loop the agent. */
 export async function runStopHook(stdin: string, typecheck: Typecheck, listChanged: ListChanged): Promise<StopResult> {
-  if (hasRunningSubagent(stdin)) {return { code: 0, report: '' };}
+  const parsed = parseStopJson(stdin);
+  const isAntigravity = parsed !== undefined && ('continuationActive' in parsed || 'terminationReason' in parsed);
+  if (shouldSkipStop(stdin, parsed, isAntigravity)) {return finishStop(isAntigravity, 0, '');}
   const changed = await listChanged();
-  if (changed?.every((file) => !isTypescriptInput(file)) === true) {return { code: 0, report: '' };}
+  if (changed?.every((file) => !isTypescriptInput(file)) === true) {return finishStop(isAntigravity, 0, '');}
   const code = isRepeatStop(stdin) ? 1 : 2;
   let output;
   try {
     output = await typecheck();
   } catch (error) {
     if (!(error instanceof TypecheckTimeout)) {throw error;}
-    return { code, report: `typecheck-on-stop: ${error.message}` };
+    return finishStop(isAntigravity, code, `typecheck-on-stop: ${error.message}`);
   }
   const findings = output.trim();
-  if (findings === '') {return { code: 0, report: '' };}
+  if (findings === '') {return finishStop(isAntigravity, 0, '');}
   const heading = 'typecheck-on-stop: `tsc -b` found errors. Fix them. `pnpm check` runs the full gate.';
-  return { code, report: `${heading}\n\n${findings}` };
+  return finishStop(isAntigravity, code, `${heading}\n\n${findings}`);
 }
 
 /** `tsc -b` on the whole solution, then the `.d.ts` rewrite that `pnpm typecheck` runs. */
@@ -134,6 +165,7 @@ if (isInvokedDirectly(import.meta.url)) {
   try {
     const root = path.resolve(import.meta.dirname, '../..');
     const result = await runStopHook(await readStandardInput(), realTypecheck(root), realListChanged(root));
+    if (result.stdout !== undefined) {process.stdout.write(`${result.stdout}\n`);}
     if (result.report !== '') {process.stderr.write(`${result.report}\n`);}
     process.exitCode = result.code;
   } catch (error) {
