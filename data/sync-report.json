@@ -1,13 +1,12 @@
 {
-  "runStartedAt": "2026-12-23T18:59:42.563Z",
-  "runFinishedAt": "2026-12-23T18:59:49.112Z",
+  "runStartedAt": "2026-12-23T21:24:58.303Z",
   "figures": {
     "requestsBySource": {
-      "tracked-list": 397,
+      "tracked-list": 219,
       "league-validation": 1,
-      "session-probe": 0
+      "session-probe": 1
     },
-    "notReachedCount": 838,
+    "notReachedCount": 736,
     "coverage": 1,
     "rankableClassCount": 33,
     "trackedListEditedAt": {
@@ -125,6 +124,13 @@
       "currencyId": "greater-chaos-orb",
       "league": "Conquerors of Wraeclast",
       "listingsCountedAsZero": 1
+    },
+    {
+      "kind": "run-failure",
+      "reason": "trade-request-rejected",
+      "entryKey": "[\"crafted\",\"armour.gloves\",\"Gloves_int\",82,[\"explicit.stat_4015621042\",92,100],[\"explicit.stat_3372524247\",41,45]]",
+      "status": 405,
+      "message": "[\"crafted\",\"armour.gloves\",\"Gloves_int\",82,[\"explicit.stat_4015621042\",92,100],[\"explicit.stat_3372524247\",41,45]]: the trade search answered 405; the chunk is aborted"
     }
   ],
   "schemaVersion": "1.5.0"
