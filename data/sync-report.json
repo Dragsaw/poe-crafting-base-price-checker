@@ -1,13 +1,13 @@
 {
-  "runStartedAt": "2026-12-23T14:59:01.525Z",
-  "runFinishedAt": "2026-12-23T14:59:05.840Z",
+  "runStartedAt": "2026-12-23T18:59:42.563Z",
+  "runFinishedAt": "2026-12-23T18:59:49.112Z",
   "figures": {
     "requestsBySource": {
-      "tracked-list": 387,
+      "tracked-list": 397,
       "league-validation": 1,
       "session-probe": 0
     },
-    "notReachedCount": 1040,
+    "notReachedCount": 838,
     "coverage": 1,
     "rankableClassCount": 33,
     "trackedListEditedAt": {
@@ -93,7 +93,7 @@
       "kind": "unrated-listing-currency",
       "currencyId": "vaal",
       "league": "Conquerors of Wraeclast",
-      "listingsCountedAsZero": 5
+      "listingsCountedAsZero": 1
     },
     {
       "kind": "unrated-listing-currency",
