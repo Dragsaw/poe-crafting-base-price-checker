@@ -1,13 +1,13 @@
 {
-  "runStartedAt": "2026-12-27T18:59:26.043Z",
-  "runFinishedAt": "2026-12-27T18:59:30.674Z",
+  "runStartedAt": "2026-12-27T22:58:40.365Z",
+  "runFinishedAt": "2026-12-27T22:58:46.094Z",
   "figures": {
     "requestsBySource": {
-      "tracked-list": 117,
+      "tracked-list": 321,
       "league-validation": 1,
       "session-probe": 0
     },
-    "notReachedCount": 1178,
+    "notReachedCount": 1016,
     "coverage": 1,
     "rankableClassCount": 33,
     "trackedListEditedAt": {
@@ -69,7 +69,7 @@
       "kind": "unrated-listing-currency",
       "currencyId": "alch",
       "league": "Conquerors of Wraeclast",
-      "listingsCountedAsZero": 2
+      "listingsCountedAsZero": 1
     },
     {
       "kind": "unrated-listing-currency",
@@ -87,13 +87,13 @@
       "kind": "unrated-listing-currency",
       "currencyId": "regal",
       "league": "Conquerors of Wraeclast",
-      "listingsCountedAsZero": 2
+      "listingsCountedAsZero": 1
     },
     {
       "kind": "unrated-listing-currency",
       "currencyId": "vaal",
       "league": "Conquerors of Wraeclast",
-      "listingsCountedAsZero": 1
+      "listingsCountedAsZero": 5
     },
     {
       "kind": "unrated-listing-currency",
