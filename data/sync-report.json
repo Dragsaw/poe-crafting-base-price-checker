@@ -1,13 +1,13 @@
 {
-  "runStartedAt": "2026-12-28T18:59:17.266Z",
-  "runFinishedAt": "2026-12-28T18:59:22.172Z",
+  "runStartedAt": "2026-12-28T22:59:59.710Z",
+  "runFinishedAt": "2026-12-28T23:00:03.889Z",
   "figures": {
     "requestsBySource": {
-      "tracked-list": 400,
+      "tracked-list": 326,
       "league-validation": 1,
       "session-probe": 0
     },
-    "notReachedCount": 26,
+    "notReachedCount": 1072,
     "coverage": 1,
     "rankableClassCount": 33,
     "trackedListEditedAt": {
@@ -75,7 +75,7 @@
       "kind": "unrated-listing-currency",
       "currencyId": "chance",
       "league": "Conquerors of Wraeclast",
-      "listingsCountedAsZero": 3
+      "listingsCountedAsZero": 2
     },
     {
       "kind": "unrated-listing-currency",
