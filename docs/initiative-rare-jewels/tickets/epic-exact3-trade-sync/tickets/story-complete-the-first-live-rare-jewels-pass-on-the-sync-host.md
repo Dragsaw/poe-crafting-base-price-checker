@@ -1,0 +1,85 @@
+---
+id: 3
+type: story
+title: "Complete the first live rare-jewels pass on the sync host"
+parent: epic-exact3-trade-sync
+covers: [E03-REQ-10, E03-REQ-11]
+okrs: [OKR-1, OKR-2]
+invariants: [INV-5, INV-7, INV-13, INV-14]
+context:
+  - docs/initiative-rare-jewels/arch-spine-rare-jewels/arch-spine-rare-jewels.md
+  - docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md
+  - ops/pi/README.md
+  - ops/pi/tick.sh
+  - packages/sync/src/auth-status/auth-status.ts
+after: [2, "1.1", "1.4"]
+refined: true
+hitl: true
+risk: medium
+---
+
+# Complete the first live rare-jewels pass on the sync host
+
+## Description
+
+Everything before this story runs offline. This story proves the product on the real sync host and reads the first measurements.
+
+**Owner steps.** Only the owner has access to the host and its `.env` file. The owner does the switch, the authenticated session, and the rollback if one is necessary.
+
+**Agent steps.** After the tick publishes the prices, an agent reads the public files, computes the measures and writes the record.
+
+An unattended build stops at this story. No other story waits for it.
+
+## Requirements
+
+- **E03-REQ-10 — Switch (owner):** The owner shall switch the host by the switch procedure of `ops/pi/README.md`.
+- **E03-REQ-10 (OKR-1) — Pass time (agent):** The record shall state OKR-1 from the source in the spine's *Telemetry* table.
+- **E03-REQ-10 (OKR-2) — Yield (agent):** The record shall state OKR-2 from the source in the spine's *Telemetry* table.
+- **E03-REQ-10 — Penalties (owner):** The owner shall read the `429` lines of 24 hours from the journal for CM-1.
+- **E03-REQ-10 — Frozen files (agent):** The record shall show that no root tracked, dataset, report or progress file changed during the pass.
+- **E03-REQ-11 — Allowance (owner):** The owner shall give the search limits that `pnpm sync:auth-status` prints after an authenticated search.
+- **E03-REQ-11 — Closed question (agent):** The agent shall write the allowance into OQ-49 of the PRD and of the spine.
+- **E03-REQ-11 — Other jewel types (agent):** The agent shall compare published `Ruby` and `Emerald` prices with GM-69 and record the result for A-9.
+- **E03-REQ-10 — Failed gate:** IF OKR-1 is worse than Passable or CM-1 shows a penalty, THEN the agent shall report it to the owner.
+
+## Invariants & Boundaries
+
+- Binding invariants:
+  - `INV-5` (Exactly three modifiers)
+  - `INV-7` (Trade limits hold across a switch)
+  - `INV-13` (Frozen crafting-base snapshot)
+  - `INV-14` (One sync at a time)
+- Touched files: the story record, OQ-49 in the PRD and in the spine, and GM-69 in `docs/domain/game-mechanics.md` with source and date.
+- `data/rare-jewels/` changes only through the publish tick of the host.
+- Must not change: code, `ops/pi/`, root `data/*.json`.
+- Secret rule: nobody copies `.env`, the cookie or a journal line with a header into the record or a chat.
+- Rollback: the owner switches the profile back. No data restore is necessary (spine, *Structural seed and operations*).
+
+## Verification
+
+| Case / ID | Input / Condition | Expected Observable Output | Check Method |
+| --- | --- | --- | --- |
+| E03-REQ-10, INV-14 | The host after the switch | `pnpm sync:auth-status` names the rare-jewels profile, and one sync service runs | Owner, on the host |
+| E03-REQ-10 | The published `data/rare-jewels/dataset.json` | Each active key has one attempt in the active league | Agent, script over the published file |
+| E03-REQ-10 | OKR-1 and OKR-2 | A number for each, with the band of the PRD | Agent, same script |
+| E03-REQ-10, INV-7 | The journal of 24 hours | The number of `429` lines. The target is 0 | Owner |
+| E03-REQ-10, INV-13 | `git log` of the four root files over the pass | No commit after the switch | Agent |
+| E03-REQ-11 | OQ-49 | The limits, the date and the band that is in reach | Agent, from the owner's output |
+| E03-REQ-11, INV-5 | One `Ruby` and one `Emerald` link from the published data | Each listing on the trade page has exactly three modifiers | Owner or agent, browser |
+
+Verify: the record holds a value for each row above.
+
+## References
+
+- parent — docs/initiative-rare-jewels/tickets/epic-exact3-trade-sync/epic-exact3-trade-sync.md, Requirements
+- architecture — docs/initiative-rare-jewels/arch-spine-rare-jewels/arch-spine-rare-jewels.md, AD-45, AD-46, A-9, OQ-49, Telemetry
+- prd — docs/initiative-rare-jewels/prd-rare-jewels/prd-rare-jewels.md, OKR-1, OKR-2, CM-1, UJ-15, R-21, R-25
+- ops — ops/pi/README.md, 3. Operate
+- domain — docs/domain/game-mechanics.md, GM-69
+
+## Notes
+
+- Decision: 2026-12-31, the story is `hitl: true`, because an agent has no access to the host or its secrets. It is the only such story.
+- Assumption: PA-1. The bands of OKR-1 and OKR-2 are proposals. If the owner changes them, only the reading of this record changes.
+- Open question: OQ-49, the search allowance with the session cookie. This story closes it.
+- A pass takes between one and three days at the modelled rates of `AD-45`, plus the stops for each publish tick.

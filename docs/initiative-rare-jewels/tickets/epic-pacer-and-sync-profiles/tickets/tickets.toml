@@ -1,11 +1,11 @@
-# E01 build order: stories 1.1 and 1.2 touch disjoint files and can start in parallel alongside E02 story 2.1.
+# E01 build order. Table order is build order: 1.1 and 1.3 need nothing, 1.2 needs 1.3, 1.4 needs 1.2.
 
 [[entry]]
 id = 1
 type = "story"
-title = "Tune shared spread pacer to 88 percent utilization"
-description = "Replace the 50 percent remaining-slot spread in packages/sync/src/trade/ledger.ts with AD-45's piecewise 88 percent steady pace and 12 percent deceleration cushion."
-verify = "Vitest over ledger.test.ts and wait-and-pacing.test.ts proves ~88 percent utilization across dynamic bucket shapes, deceleration inside the final 12 percent cushion, and passing no-hardcoded-rate-limits and pnpm check."
+title = "Raise the shared trade pacer to its target share"
+description = "The even-spread pacer uses most of each trade limit and never fills one. The present rule leaves half of the allowance unused."
+verify = "A closed-loop test over six bucket shapes never reaches a limit, the six-hour buckets reach at least 85 percent, and pnpm check passes."
 covers = ["E01-REQ-01", "E01-REQ-02", "E01-REQ-03"]
 okrs = ["OKR-1"]
 invariants = ["INV-7", "INV-15"]
@@ -14,6 +14,7 @@ context = [
   "docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md",
   "packages/sync/src/trade/ledger.ts",
   "packages/sync/src/trade/ledger.test.ts",
+  "packages/sync/src/trade/client/allowance-and-governor.test.ts",
   "packages/sync/src/sync/wait-and-pacing.test.ts",
   "test/no-hardcoded-rate-limits.test.ts",
 ]
@@ -23,24 +24,87 @@ risk = "medium"
 refine = true
 
 [[entry]]
-id = 2
+id = 3
 type = "story"
-title = "Add sync profile routing and Pi tick drift-guard coexistence"
-description = "Add POE_SYNC_PROFILE validation and per-profile data paths under packages/sync/src/rare-jewels/ beside shared data/sync.lock, and expand ops/pi/tick.sh OWNED and ops/pi/README.md for both profiles."
-verify = "Unit tests verify POE_SYNC_PROFILE parsing and path isolation, test/pi-tick.test.ts verifies both profile path sets and stray-path exit 3, and pnpm check passes with root data files untouched."
-covers = ["E01-REQ-04", "E01-REQ-05", "E01-REQ-06", "E01-REQ-07"]
-okrs = ["OKR-4"]
-invariants = ["INV-13", "INV-14", "INV-15"]
+title = "Make the chunk runner serve any sync profile"
+description = "The one chunk runner takes a profile descriptor in place of fixed crafting-base types and paths. Crafting-base sync behaves exactly as before."
+verify = "Every existing sync and core test passes without an edit, and a chunk under a second test descriptor reads and writes only the paths of that descriptor."
+covers = ["E01-REQ-08"]
+okrs = []
+invariants = ["INV-3", "INV-13", "INV-14", "INV-15"]
 context = [
   "docs/initiative-rare-jewels/arch-spine-rare-jewels/arch-spine-rare-jewels.md",
+  "docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md",
+  "docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/AGENT-WORKFLOW.md",
+  "packages/sync/src/chunk/run-chunk.ts",
   "packages/sync/src/chunk/run-chunk/data-paths.ts",
+  "packages/sync/src/chunk/run-chunk/run-start.ts",
+  "packages/sync/src/chunk/catalogue-check.ts",
+  "packages/sync/src/chunk/cross-file-gate.ts",
+  "packages/sync/src/chunk/publish-dataset.ts",
+  "packages/sync/src/compose-chunk.ts",
+  "packages/sync/src/pinned-cap.ts",
+  "packages/sync/src/sync/session-state.ts",
   "packages/sync/src/sync/session-inputs.ts",
+  "packages/sync/src/sync/session-wait.ts",
+  "packages/sync/src/auth-status/auth-status.ts",
+  "packages/core/src/chunk-order.ts",
+]
+after = []
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Select the sync profile and keep trade pauses across a switch"
+description = "One setting selects crafting bases or rare jewels for the sync commands. A trade pause that one profile receives also holds the other, and the status command shows the search limits."
+verify = "Unit tests prove the profile parse, separate paths, zero requests during a pause of the other profile in both directions, and printed search limits under both profiles."
+covers = ["E01-REQ-04", "E01-REQ-05", "E01-REQ-09", "E01-REQ-10"]
+okrs = []
+invariants = ["INV-7", "INV-13", "INV-14", "INV-15"]
+context = [
+  "docs/initiative-rare-jewels/arch-spine-rare-jewels/arch-spine-rare-jewels.md",
+  "docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md",
+  "packages/sync/src/sync.ts",
+  "packages/sync/src/sync-batch.ts",
+  "packages/sync/src/compose-chunk.ts",
+  "packages/sync/src/chunk/run-chunk/data-paths.ts",
+  "packages/sync/src/chunk/run-chunk/pause-deferral.ts",
+  "packages/sync/src/chunk/run-chunk/run-start.ts",
+  "packages/sync/src/chunk/run-chunk/penalty-memory.test.ts",
+  "packages/sync/src/sync/session-inputs.ts",
+  "packages/sync/src/sync/session-wait.ts",
+  "packages/sync/src/auth-status/auth-status.ts",
+  "packages/sync/src/auth-status/status-file.ts",
+  "packages/sync/src/trade/client/pacing-state.ts",
+]
+after = [3]
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "Publish only the active profile from the sync host"
+description = "The publish tick of the sync host commits the files of the active profile and refuses any other change. The runbook tells the operator how to switch."
+verify = "On Linux, the tick tests commit only the active profile, stage a deleted owned file, and exit 3 on a dirty file of the inactive profile."
+covers = ["E01-REQ-06", "E01-REQ-07", "E01-REQ-11", "E01-REQ-12"]
+okrs = []
+invariants = ["INV-13", "INV-15"]
+context = [
+  "docs/initiative-rare-jewels/arch-spine-rare-jewels/arch-spine-rare-jewels.md",
+  "docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md",
   "ops/pi/tick.sh",
   "ops/pi/README.md",
   "test/pi-tick.test.ts",
-  "test/directory-structure.test.ts",
+  "test/pi-tick-sandbox.ts",
+  ".github/workflows/test.yml",
+  "packages/sync/src/chunk/run-chunk/data-paths.ts",
 ]
-after = []
+after = [2]
 hitl = false
 risk = "medium"
 refine = true

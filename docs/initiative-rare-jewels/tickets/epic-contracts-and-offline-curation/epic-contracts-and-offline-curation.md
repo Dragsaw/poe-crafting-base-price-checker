@@ -1,85 +1,94 @@
 ---
 type: epic
-title: "Rare-jewel contracts, offline Jev curation and workload seeding"
+title: "Rare-jewel contracts, offline curation and workload seeding"
 parent: initiative-rare-jewels
 covers: [CAP-2]
 okrs: [OKR-1, OKR-2]
-invariants: [INV-1, INV-2, INV-3, INV-4, INV-15, INV-17]
+invariants: [INV-1, INV-2, INV-3, INV-4, INV-15, INV-17, INV-19]
 sources:
   - docs/initiative-rare-jewels/prd-rare-jewels/prd-rare-jewels.md
 companions:
   - docs/initiative-rare-jewels/arch-spine-rare-jewels/arch-spine-rare-jewels.md
   - docs/domain/game-mechanics.md
+  - docs/initiative-rare-jewels/seed/README.md
 after: []
 refined: true
-risk: medium
+risk: high
 ---
 
-# Rare-jewel contracts, offline Jev curation and workload seeding
+# Rare-jewel contracts, offline curation and workload seeding
 
 ## Description
 
-Delivers PRD E02 (CAP-2): isolated Zod contracts and canonical key in `packages/contracts/src/rare-jewels/` (`AD-44`, `AD-47`), the `dependency-cruiser` offline AI fence (`AD-52`), the repeatable `pnpm jewels:curate` TypeSafe Jev (`jev-1.16.0`) CLI and `pnpm rare-jewels:check` validator in `tools/jewels-curate/`, and promotion of the owner-approved 2,982-triple curated seed (`858` Ruby, `1,162` Emerald, `962` Sapphire; `3,627` full `4/4` jackpots and `416` scarce `3/4` candidates across 25 archetypes) into `data/rare-jewels/tracked.json`.
+Delivers PRD E02 (CAP-2). It gives rare-jewel triples one format, one key and one legality check. It turns the approved seed into the committed workload. It also builds the offline tool that the operator uses to change that workload later. AI runs only in that tool.
 
 ## Outcome
 
-A validated, deduplicated static workload of 2,982 active multi-tagged `Ruby`, `Emerald` and `Sapphire` 3-mod triples sits in `data/rare-jewels/tracked.json`, backed by a repeatable offline `pnpm jewels:curate` CLI with zero AI dependencies in runtime packages (OKR-1, OKR-2).
+The sync, the valuation and the page read one legal, curated list with no duplicate, and the running product holds no AI call (OKR-1, OKR-2).
 
 ## OKRs
 
-OKR-1 and OKR-2, as the initiative table states.
+OKR-1 and OKR-2, as the PRD's *OKRs* section states. The list size sets the pass time, and the list quality sets the yield.
 
 ## Invariants
 
-- **INV-1:** This epic shall enforce PRD INV-1 (`AD-47`).
-- **INV-2:** This epic shall enforce PRD INV-2 (`AD-47`, `GM-15`, `GM-16`).
-- **INV-3:** This epic shall enforce PRD INV-3 (`AD-47`).
-- **INV-4:** This epic shall enforce PRD INV-4 (`AD-12`, `AD-47`).
-- **INV-15:** This epic shall enforce PRD INV-15 (`AD-44`).
-- **INV-17:** This epic shall enforce PRD INV-17 (`AD-52`).
+- **INV-1 — Three jewel types only:** The epic shall obey the PRD's `INV-1`.
+- **INV-2 — Legal triples only:** The epic shall obey the PRD's `INV-2`.
+- **INV-3 — One price per triple:** The epic shall obey the PRD's `INV-3`.
+- **INV-4 — Curated workload only:** The epic shall obey the PRD's `INV-4`.
+- **INV-15 — Crafting Bases and Advisor untouched:** The epic shall obey the PRD's `INV-15`.
+- **INV-17 — Offline AI only:** The epic shall obey the PRD's `INV-17`.
+- **INV-19 — Pruned is out:** The epic shall obey the PRD's `INV-19`.
 
 ## Requirements
 
-- **E02-REQ-01 — Jewel type and entry schemas:** `contracts` shall export Zod schemas accepting only `Ruby`, `Emerald` and `Sapphire` 3-mod entries (`AD-47`, INV-1).
-- **E02-REQ-02 — Canonical key:** `rareJewelCanonicalKey` shall serialise `["rare-jewel-3mod", jewelType, stat0, stat1, stat2]` without `archetypeTags` or `status` (`AD-47`, INV-3).
-- **E02-REQ-03 — Envelope invariants:** `RareJewelTrackedFileSchema` shall refuse duplicate canonical keys, unsorted `statIds` and unknown `archetypeTags` (`AD-47`).
-- **E02-REQ-04 — Offline AI fence:** `depcruise.rules.mjs` shall forbid any import from `tools/jewels-curate/` inside `packages/` (`AD-52`, INV-17).
-- **E02-REQ-05 — Deterministic candidate validation:** `tools/jewels-curate/` shall enumerate and validate `2P+1S` and `1P+2S` triples against `weights.json` and `catalogue/stats.json` (`GM-15`, `GM-16`).
-- **E02-REQ-06 — Offline check CLI:** `pnpm rare-jewels:check` shall verify pool membership, `split`, `GM-15`, `GM-16`, deduplication and target triple budget offline (`AD-47`).
-- **E02-REQ-07 (OKR-2) — Offline Jev curation CLI:** `pnpm jewels:curate` shall call `jev-1.16.0` via injectable `HttpPort` with bundled `Noul` questions and deterministic truth-table thresholds (`AD-52`).
-- **E02-REQ-08 — Loud CLI failure:** IF `TYPESAFE_API_KEY` is unset or a Jev HTTP call fails, THEN `pnpm jewels:curate` shall exit `1` without substituting `false` (`AD-52`).
-- **E02-REQ-09 (OKR-1, OKR-2) — Approved seed promotion:** `data/rare-jewels/tracked.json` shall hold the approved 2,982 active triples (`858` Ruby, `1,162` Emerald, `962` Sapphire) across 25 archetypes (`AD-47`, `AD-52`).
-- **E02-REQ-10 — Committed seed pools and data tests:** `tools/jewels-curate/` shall commit the 25-archetype pool and override inputs and verify `data/rare-jewels/tracked.json` under `pnpm test:data` (`AD-52`).
+- **E02-REQ-01 — Entry format:** `packages/contracts` shall export schemas for the tracked file of `AD-47`, for the three jewel types only.
+- **E02-REQ-02 — Canonical key:** `rareJewelCanonicalKey` shall give one key to one jewel type and one set of three stats.
+- **E02-REQ-03 — Load refusals:** The tracked-file schema shall refuse each contradiction that `AD-47` lists.
+- **E02-REQ-04 — AI fence:** The build shall fail when a file in `packages/` imports the curation tool or names the AI service.
+- **E02-REQ-05 — Candidates:** The curation tool shall form each legal triple of each archetype once, with tags from the pools.
+- **E02-REQ-06 — List check:** `pnpm rare-jewels:check` shall exit `1` on a violation and list unvalidated entries.
+- **E02-REQ-07 (OKR-2) — Curation method:** `pnpm jewels:curate` shall ask, decide and heal as `AD-52` states.
+- **E02-REQ-08 — Loud failure:** IF the key is missing or an answer is bad, THEN the curation tool shall exit `1` and write no list.
+- **E02-REQ-09 (OKR-1, OKR-2) — Seed promotion:** `data/rare-jewels/tracked.json` shall hold the seed's 3,892 entries, of which 2,982 are active.
+- **E02-REQ-10 — Inputs and data test:** The repository shall hold the archetype pools, an exceptions file and a lasting data test of the list.
+- **E02-REQ-11 — One legality function:** `packages/core` shall export one pure legality check that separates a violation from an unvalidated entry.
+- **E02-REQ-12 — Bounded spend:** The curation tool shall stop at the limits of `AD-52` and resume from its checkpoint.
+- **E02-REQ-13 — Quality gate:** The curation tool shall pass the calibration cases of `AD-52` before it scores another triple.
 
 ## Story Coverage Matrix
 
 | Story | Slice | Requirements covered | Binding invariants | OKRs |
 | --- | --- | --- | --- | --- |
-| 2.1 | Rare-jewel contracts, canonical key and `depcruise` AI fence | E02-REQ-01, E02-REQ-02, E02-REQ-03, E02-REQ-04 | INV-1, INV-3, INV-15, INV-17 | OKR-1 |
-| 2.2 | Offline Jev curation CLI (`pnpm jewels:curate`) and `pnpm rare-jewels:check` | E02-REQ-05, E02-REQ-06, E02-REQ-07, E02-REQ-08 | INV-1, INV-2, INV-3, INV-4, INV-17 | OKR-2 |
-| 2.3 | Promote approved 2,982-triple curated seed into `data/rare-jewels/tracked.json` | E02-REQ-09, E02-REQ-10 | INV-1, INV-2, INV-3, INV-4, INV-15 | OKR-1, OKR-2 |
+| 2.1 | Format, key, legality check and AI fence | E02-REQ-01, E02-REQ-02, E02-REQ-03, E02-REQ-04, E02-REQ-11 | INV-1, INV-2, INV-3, INV-15, INV-17, INV-19 | none |
+| 2.2 | Curation tool and list check | E02-REQ-05, E02-REQ-06, E02-REQ-07, E02-REQ-08, E02-REQ-12, E02-REQ-13 | INV-1, INV-2, INV-3, INV-4, INV-17 | OKR-2 |
+| 2.3 | Seed promotion and lasting data test | E02-REQ-09, E02-REQ-10 | INV-1, INV-2, INV-3, INV-4, INV-15, INV-19 | OKR-1, OKR-2 |
 
 ## Done when
 
-- `pnpm rare-jewels:check` passes on committed `data/rare-jewels/tracked.json` with 2,982 active triples (`858` Ruby, `1,162` Emerald, `962` Sapphire), 25 archetypes, zero `GM-15`/`GM-16` violations and zero duplicates.
-- Unit tests cover `tools/jewels-curate/` against fake `HttpPort` responses with zero live API calls (`AD-13`).
-- `pnpm check` passes including `depcruise` AI-fence verification, `test/directory-structure.test.ts` and unchanged root `data/tracked.json`.
+- The committed list equals the approved seed entry by entry.
+- `pnpm rare-jewels:check` reports no violation and lists the 48 unvalidated triples of GM-70.
+- The curation tool reproduces every decision of the seed from its stored scores, with no API call.
+- The boundary test and the source scan fail on an AI import or an AI name in `packages/`.
+- `pnpm check` passes with no root data file changed.
 
 ## Boundaries
 
-- Non-goal: `Diamond` or `Time-Lost_*` jewels (`INV-1`).
-- Non-goal: live calls to `api.typesafe.ai` during `pnpm check` or in any runtime package (`INV-17`, `AD-13`).
-- Non-goal: reading or printing `.env` or `TYPESAFE_API_KEY` in tests or logs.
-- Touch point: `packages/contracts/src/rare-jewels/`, `packages/contracts/src/index.ts`, `depcruise.rules.mjs`, `tools/jewels-curate/`, `data/rare-jewels/tracked.json`, `package.json`.
+- Non-goal: `Diamond` and `Time-Lost_*` jewels (INV-1).
+- Non-goal: a live AI call in a test, in CI or in a runtime package (INV-17).
+- Non-goal: a fix of the Weights File producer. GM-70 and the spine's *Explicitly deferred decisions* record that gap.
+- Touch point: `CrossFileCheckSchema` in `packages/contracts` also serves the crafting-base report. Story 2.1 owns the change.
 
 ## References
 
-- prd — docs/initiative-rare-jewels/prd-rare-jewels/prd-rare-jewels.md, Epic map E02, Offline Jev curation
+- parent — docs/initiative-rare-jewels/initiative-rare-jewels.md, Capabilities
+- prd — docs/initiative-rare-jewels/prd-rare-jewels/prd-rare-jewels.md, *Epic map* E02, UJ-14
 - architecture — docs/initiative-rare-jewels/arch-spine-rare-jewels/arch-spine-rare-jewels.md, AD-44, AD-47, AD-52
-- domain — docs/domain/game-mechanics.md, GM-15, GM-16, GM-22, GM-66, GM-67
-- seed — C:/Users/ilyal/orca/workspaces/poe-crafting-base-price-checker/curate-jewel-pools/curated-jewel-pools-final.json (owner-approved 2,982-triple Jev `jev-1.16.0` artifact)
+- domain — docs/domain/game-mechanics.md, GM-15, GM-16, GM-22, GM-66, GM-67, GM-70
+- seed — docs/initiative-rare-jewels/seed/README.md
 
 ## Notes
 
-- Decision: 2026-12-30, story 2.1 unblocks E03 (story 3.1), E04 (stories 4.1 and 4.2), E05 (story 5.1) and story 2.2 immediately.
-- Decision: 2026-12-30, the owner locked in the verified `curated-jewel-pools-final.json` seed (2,982 active triples, 3,627 full `4/4` jackpots, 416 scarce `3/4` candidates, 25 archetypes incl. Duelist Banner AoE/Glory & Sand Disk AoE) for promotion in story 2.3.
+- Decision: 2026-12-31, story 2.1 comes first, because stories 2.2, 3.1, 4.1, 4.2 and 5.1 all read its contracts.
+- Decision: 2026-12-31, story 2.3 follows story 2.2, because the check command and the candidate step prove the promoted list.
+- Assumption: PA-2 and PA-8 are working defaults that the owner can change. They affect stories 2.1, 2.2 and 2.3.
