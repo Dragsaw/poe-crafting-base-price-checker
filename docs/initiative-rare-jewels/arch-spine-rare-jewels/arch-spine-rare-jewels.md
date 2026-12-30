@@ -213,7 +213,7 @@ One probabilistic model is in use: TypeSafe Jev, in the offline curation tool (A
   - **Paths:** each profile has its own `tracked`, `dataset`, `sync-report` and `sync-progress` path. Both use `data/sync.lock` and the shared inputs of AD-44.
   - **Profile descriptor:** the runner takes one object. It holds the paths, the tracked-file parser, the key function, the entry order, the pricing step and the run-start checks. The crafting-bases descriptor is the default, so its callers do not change.
   - **Places that take the descriptor:** `runChunk` and its helpers, `chunkOrder`, `buildDatasetFile`, `checkPinnedCap`, `inputSignature`, `WaitPorts`, `isRefusal` and `auth-status`. An error message names the path of the active profile.
-  - **Sequence:** the change that adds the descriptor lands first and changes no behaviour. The rare-jewels descriptor follows.
+  - **Sequence:** the change that adds the descriptor lands first, in E01, and changes no behaviour. The penalty memory and the publish tick follow in E01. E03 adds the rare-jewels descriptor.
   - **Penalty memory:** a run reads both progress files. It honours the later `notBefore` and the later `authHoldOffUntil`. It never writes the file of the other profile. An absent file counts as no pause.
   - **Run-start checks for rare jewels, in this order:**
     1. The catalogue check. A missing entry stat marks that entry `unresolvable` (AD-9). If the exact-count stat of AD-48 is missing, the run refuses.
@@ -256,7 +256,7 @@ One probabilistic model is in use: TypeSafe Jev, in the offline curation tool (A
     - a stat in both slots of one jewel type
     - a stat outside the pools of its tags
     - a `split` that disagrees with the slots
-  - **Other files:** `dataset`, `sync-report` and `sync-progress` use the existing envelopes with this key. `CrossFileCheckSchema` gets one new value for each rare-jewels legality check.
+  - **Other files:** `dataset`, `sync-report` and `sync-progress` use the existing envelopes with this key. `CrossFileCheckSchema` has one new value for each rare-jewels legality check.
   - **Check command:** `pnpm rare-jewels:check` runs the legality check offline. It exits `1` on a violation. It lists unvalidated entries and does not fail on them.
   - **Legality:** a triple must obey GM-15 and GM-16 as the Weights File states them, with each stat in the pool of its slot.
 - **Why:** the producer of the Weights File can lag behind the game. GM-70 is the present case: 48 active triples are unvalidated, and none is a violation.
@@ -365,7 +365,7 @@ One probabilistic model is in use: TypeSafe Jev, in the offline curation tool (A
 - **Prevents:** a later curation run that changes the list because the method changed, and AI calls or keys in the runtime.
 - **Rule:** the [approved seed](../seed/README.md) is the first list. The tool does not run again to make it. `pnpm jewels:curate` repeats the method below when the operator changes the pools.
   - **Terms:** a *Noul* is a yes-or-no question that Jev answers with a probability from 0 to 1. A *hole-heal* promotes the one triple that keeps an otherwise strong jackpot from having four active triples.
-  - **Candidates:** code combines the prefix and suffix pools of each archetype into every legal triple. It removes duplicates across archetypes.
+  - **Candidates:** code combines the prefix and suffix pools of each archetype into every legal triple. It keeps one copy of each triple across archetypes.
   - **Tags:** `archetypeTags` lists each archetype whose pools hold all three stats. Jev decides no tag.
   - **Questions:** two Nouls for each candidate.
 
@@ -472,7 +472,7 @@ erDiagram
 | --- | --- | --- | --- |
 | Spread rule | proposed (AD-45) | E01 | `packages/sync/src/trade/ledger.ts` |
 | Sync profile and paths | proposed (AD-46) | E01 | `packages/sync/src/rare-jewels/` |
-| Profile descriptor of the runner | proposed (AD-46) | E03 | `packages/sync/src/chunk/` |
+| Profile descriptor of the runner | proposed (AD-46) | E01 | `packages/sync/src/chunk/` |
 | Tracked file, entry and key | proposed (AD-47) | E02 | `packages/contracts/src/rare-jewels/` |
 | Curation method | proposed (AD-52) | E02 | `tools/jewels-curate/` |
 | Search body and pricing step | proposed (AD-48) | E03 | `packages/sync/src/rare-jewels/` |
@@ -483,9 +483,9 @@ erDiagram
 
 | Epic | Capability | Lives in | Governed by |
 | --- | --- | --- | --- |
-| E01 | CAP-1 | `sync/src/trade/`, `sync/src/rare-jewels/`, `ops/pi/` | AD-45, AD-46 |
+| E01 | CAP-1 | `sync/src/trade/`, `sync/src/chunk/`, `core/src/chunk-order.ts`, `sync/src/rare-jewels/`, `ops/pi/` | AD-45, AD-46 |
 | E02 | CAP-2 | `contracts/src/rare-jewels/`, `tools/jewels-curate/`, `data/rare-jewels/tracked.json` | AD-44, AD-47, AD-52 |
-| E03 | CAP-3 | `sync/src/chunk/`, `core/src/chunk-order.ts`, `sync/src/rare-jewels/` | AD-44, AD-46, AD-48 |
+| E03 | CAP-3 | `sync/src/rare-jewels/` and the `sync` shells | AD-44, AD-46, AD-48 |
 | E04 | CAP-4, CAP-5 | `core/src/rare-jewels/` | AD-44, AD-49 |
 | E05 | CAP-4, CAP-5, CAP-6 | `web/src/`, `tools/prune-pages.mjs` | AD-44, AD-50, AD-51, price checker AD-19 |
 

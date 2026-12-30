@@ -21,7 +21,7 @@ risk: medium
 
 ## Description
 
-Prices for curated rare `Ruby`, `Emerald` and `Sapphire` jewels in Path of Exile 2, as a second mode of the existing web page. The [PRD](prd-rare-jewels/prd-rare-jewels.md) owns what the player gets. The [architecture spine](arch-spine-rare-jewels/arch-spine-rare-jewels.md) owns how (`AD-44` to `AD-52`). Game facts are cited by `GM-n` from [game-mechanics.md](../domain/game-mechanics.md). This file holds only the contract that epics and stories build against. It cites its owners by id.
+Prices for curated rare `Ruby`, `Emerald` and `Sapphire` jewels in Path of Exile 2, as a second mode of the existing web page. The [PRD](prd-rare-jewels/prd-rare-jewels.md) owns what the player gets. The [architecture spine](arch-spine-rare-jewels/arch-spine-rare-jewels.md) owns how (`AD-44` to `AD-52`). Game facts are cited by `GM-n` from [game-mechanics.md](../domain/game-mechanics.md). This file holds only the contract that epics and stories build against.
 
 ## Outcome
 
@@ -77,7 +77,7 @@ The PRD's *Invariants* section binds every child. Each line gives the handle and
 
 ## Done when
 
-- Both sync profiles run on the host under one lock, and a trade pause holds across a switch (E01).
+- Tests prove that both sync profiles share one lock, and that a trade pause holds across a switch (E01).
 - The curated list matches the [approved seed](seed/README.md) and passes the legality check (E02, `AD-47`).
 - The operator completes one full live rare-jewels pass within the Passable band of OKR-1, and no crafting-base data file changes (E03).
 - The player completes UJ-11 to UJ-13 on the published site within the Passable band of OKR-3 (E04, E05).
@@ -88,7 +88,7 @@ The PRD's *Invariants* section binds every child. Each line gives the handle and
 - Non-goal: every item under *Never* in the PRD's *Scope and non-goals*.
 - Non-goal: a second run of the curation tool to make the first list (`AD-52`).
 - Touch point: the shared pacer and the publish tick of the sync host. Owner: E01 (`AD-45`, `AD-46`).
-- Touch point: the shared chunk runner, made general for two profiles. Owner: E03 (`AD-46`).
+- Touch point: the shared chunk runner, made general for two profiles. Owner: E01 (`AD-46`).
 - Touch point: the published file list and the mode switch above the page. Owner: E05 (`AD-50`, `AD-51`).
 - Touch point: the label on frozen Crafting Bases prices. Owner: E05 (price checker `AD-19`).
 

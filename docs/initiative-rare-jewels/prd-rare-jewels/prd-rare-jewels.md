@@ -293,10 +293,11 @@ The split follows the package seams, so that separate agents can build in parall
 
 ### E01: Shared pacer speedup and sync profile plumbing
 
-Owns CAP-1. Delivers a faster sync pace and the switch between two workloads on one host. Done when both profiles run on the host with one lock, and each publishes only its own files. A pause that one profile receives must also hold the other (INV-7). Moves OKR-1. Needs nothing.
+Owns CAP-1. Delivers a faster sync pace and the switch between two workloads on one host. Done when tests prove three things. Both profiles share one lock, each publishes only its own files, and a pause that one receives also holds the other (INV-7). The first real run on the host belongs to E03. Moves OKR-1. Needs nothing.
 
 Saved for this epic:
 
+- The existing sync runner serves both profiles. The change that makes it general comes first and changes no behaviour (AD-46).
 - The pace target is 88% of the longest limit. The model gives 86% to 87.5% (AD-45).
 - A switch publishes the last output of the old profile first (AD-46).
 - The operator command that shows the session state must also show the search allowance, so that OQ-49 has evidence.
@@ -318,7 +319,7 @@ Owns CAP-3. Delivers live prices for the curated list. Done when the pipeline pa
 
 Saved for this epic:
 
-- The existing sync runner serves both profiles. The change that makes it general comes first and changes no behaviour (AD-46).
+- The general runner comes from E01. This epic adds the rare-jewels side of it (AD-46).
 - The live pass is a human step. It also answers OQ-49.
 
 ### E04: Pure valuation core (leaderboard, synergy, 4-mod inference)
