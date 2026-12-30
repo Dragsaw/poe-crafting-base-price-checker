@@ -1,0 +1,53 @@
+# Rare jewels epics in build order, matching the PRD Epic map (E01 to E05).
+# Story order and cross-epic `after` live in each epic's tickets/tickets.toml.
+
+[[epic]]
+id = 1
+slug = "epic-pacer-and-sync-profiles"
+title = "Shared pacer speedup and sync profile plumbing"
+description = "Tune the shared spread pacer to 88 percent bucket utilization and route sync and Pi publish ticks between crafting-bases and rare-jewels profiles."
+covers = ["CAP-1"]
+okrs = ["OKR-1", "OKR-4"]
+
+[[epic]]
+id = 2
+slug = "epic-contracts-and-offline-curation"
+title = "Rare-jewel contracts, offline Jev curation and workload seeding"
+description = "Define isolated rare-jewel Zod contracts, build the offline TypeSafe Jev curation and validation CLIs, and promote the approved 2,982-triple seed into data/rare-jewels/tracked.json."
+covers = ["CAP-2"]
+okrs = ["OKR-1", "OKR-2"]
+
+[[epic]]
+id = 3
+slug = "epic-exact3-trade-sync"
+title = "Exact-3-mod trade2 sync pipeline"
+description = "Build the exact-3-mod uncorrupted rare-jewel search builder, reuse governed TradeClient pricing with Divine normalisation, and wire profile-isolated sync shells and snapshot-immutability tests."
+covers = ["CAP-3"]
+okrs = ["OKR-1", "OKR-2", "OKR-4"]
+after = [
+  { epic = 1, needs = "tuned 88 percent spread pacer and POE_SYNC_PROFILE path routing" },
+  { epic = 2, needs = "RareJewelTrackedFile contracts (story 2.1) and committed data/rare-jewels/tracked.json (story 2.3)" },
+]
+
+[[epic]]
+id = 4
+slug = "epic-pure-valuation-core"
+title = "Pure valuation core for leaderboard, synergy and 4-mod inference"
+description = "Compute the 3-Mod Price Leaderboard, 1-mod and 2-mod Mod-Synergy Summary, and 4-Mod Jackpot Inference (J, B, lift) purely at read time without crafting EV or spawn weights."
+covers = ["CAP-4", "CAP-5"]
+okrs = ["OKR-3"]
+after = [
+  { epic = 2, needs = "RareJewelTrackedFile schemas and rareJewelCanonicalKey in contracts (story 2.1 only)" },
+]
+
+[[epic]]
+id = 5
+slug = "epic-lazy-rare-jewels-web"
+title = "Lazy-loaded Rare Jewels web mode and Pages delivery"
+description = "Publish isolated rare-jewels artifacts on GitHub Pages, add the lazy-loaded ?mode=rare-jewels switch, and deliver all three interactive valuation views without regressing Crafting Bases."
+covers = ["CAP-6"]
+okrs = ["OKR-3", "OKR-4"]
+after = [
+  { epic = 2, needs = "RareJewelTrackedFile contracts (story 2.1)" },
+  { epic = 4, needs = "pure leaderboard, mod-synergy and 4-mod jackpot inference derivations in core" },
+]

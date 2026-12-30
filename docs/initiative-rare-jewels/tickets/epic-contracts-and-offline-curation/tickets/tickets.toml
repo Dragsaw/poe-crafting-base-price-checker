@@ -1,0 +1,69 @@
+# E02 build order: story 2.1 unblocks 2.2, E03 (3.1), E04 (4.1, 4.2) and E05 (5.1).
+
+[[entry]]
+id = 1
+type = "story"
+title = "Define rare-jewel tracked contracts, canonical key and AI import fence"
+description = "Add AD-47 Zod schemas and rareJewelCanonicalKey under packages/contracts/src/rare-jewels/, re-export from packages/contracts/src/index.ts, and add the AD-52 dependency-cruiser rule blocking tools/jewels-curate imports in packages/."
+verify = "Vitest over contracts and tools/boundary-check/boundary.test.ts proves Ruby/Emerald/Sapphire-only enforcement, canonical key stability, duplicate/tag refusals, AI-fence rejection and directory-structure compliance."
+covers = ["E02-REQ-01", "E02-REQ-02", "E02-REQ-03", "E02-REQ-04"]
+okrs = ["OKR-1"]
+invariants = ["INV-1", "INV-3", "INV-15", "INV-17"]
+context = [
+  "docs/initiative-rare-jewels/arch-spine-rare-jewels/arch-spine-rare-jewels.md",
+  "packages/contracts/src/index.ts",
+  "packages/contracts/src/index.test.ts",
+  "packages/contracts/src/envelopes.ts",
+  "packages/contracts/src/canonical-key.ts",
+  "depcruise.rules.mjs",
+  "tools/boundary-check/boundary.test.ts",
+  "test/directory-structure.test.ts",
+]
+after = []
+hitl = false
+risk = "low"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Build offline Jev curation CLI and workload validator"
+description = "Build tools/jewels-curate/ implementing deterministic GM-15/GM-16 candidate validation, pnpm rare-jewels:check, and pnpm jewels:curate targeting TypeSafe jev-1.16.0 behind an injectable HttpPort with bundled Noul questions and truth-table decisions."
+verify = "Vitest over tools/jewels-curate/ with fake HttpPort proves candidate legality, truth-table primary and 4-mod hole-heal gates, overrides, loud exit 1 on missing key or HTTP error, zero live network calls, and passing pnpm check."
+covers = ["E02-REQ-05", "E02-REQ-06", "E02-REQ-07", "E02-REQ-08"]
+okrs = ["OKR-2"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-17"]
+context = [
+  "docs/initiative-rare-jewels/arch-spine-rare-jewels/arch-spine-rare-jewels.md",
+  "docs/initiative-rare-jewels/prd-rare-jewels/prd-rare-jewels.md",
+  "docs/domain/game-mechanics.md",
+  "packages/contracts/src/weights-file.ts",
+  "packages/contracts/src/index.ts",
+  "package.json",
+  "test/directory-structure.test.ts",
+]
+after = [1]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Promote approved 2982-triple curated seed into tracked workload"
+description = "Promote the owner-approved TypeSafe jev-1.16.0 curated seed (2,982 active triples across 25 archetypes) into tools/jewels-curate/pools.json, overrides.json and data/rare-jewels/tracked.json, verified by pnpm rare-jewels:check and test:data."
+verify = "pnpm rare-jewels:check and pnpm test:data pass on committed data/rare-jewels/tracked.json with 2,982 active triples (858 Ruby, 1,162 Emerald, 962 Sapphire), 25 archetypes, zero GM-15/GM-16 violations and unchanged root data/tracked.json."
+covers = ["E02-REQ-09", "E02-REQ-10"]
+okrs = ["OKR-1", "OKR-2"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-15"]
+context = [
+  "docs/initiative-rare-jewels/arch-spine-rare-jewels/arch-spine-rare-jewels.md",
+  "docs/initiative-rare-jewels/prd-rare-jewels/prd-rare-jewels.md",
+  "docs/domain/game-mechanics.md",
+  "package.json",
+  "test/directory-structure.test.ts",
+]
+after = [1, 2]
+hitl = false
+risk = "low"
+refine = true

@@ -1,0 +1,46 @@
+# E04 build order: stories 4.1 and 4.2 depend only on story 2.1 and can run in parallel beside E03.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Implement pure 3-mod leaderboard and mod-synergy core derivations"
+description = "Implement pure rankRareJewels and summariseModSynergy under packages/core/src/rare-jewels/ with active-league filtering, AD-10 trust marks, status buckets, and median/count synergy sorting without EV or spawn weights."
+verify = "Vitest over packages/core/src/rare-jewels/ proves leaderboard filtering/tie-breaking, active-league isolation, 1-mod and 2-mod synergy aggregation with MIN_SUPPORT=2, depcruise core purity and unchanged crafting-base core suites."
+covers = ["E04-REQ-01", "E04-REQ-02", "E04-REQ-03", "E04-REQ-04"]
+okrs = ["OKR-3"]
+invariants = ["INV-8", "INV-9", "INV-11", "INV-12", "INV-15"]
+context = [
+  "docs/initiative-rare-jewels/arch-spine-rare-jewels/arch-spine-rare-jewels.md",
+  "docs/initiative-rare-jewels/prd-rare-jewels/prd-rare-jewels.md",
+  "packages/core/src/index.ts",
+  "packages/core/src/price-trust.ts",
+  "depcruise.rules.mjs",
+  "test/directory-structure.test.ts",
+]
+after = ["2.1"]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Implement pure 4-mod jackpot inference core with J, B and lift"
+description = "Implement pure inferFourModJackpots under packages/core/src/rare-jewels/ enumerating valid GM-15/GM-16 2P+2S quadruples, computing J(Q), B(Q) and leave-one-out lift(m), gating 3/4 scarce subsets, and proving < 100 ms read-time execution over 3,600 triples."
+verify = "Vitest unit, property and 3,600-triple benchmark tests prove J/B/lift formulas, dead-mod rejection, 3/4 no-listings-only gating, zero weight reads, < 100 ms total runtime, and passing pnpm check."
+covers = ["E04-REQ-05", "E04-REQ-06", "E04-REQ-07", "E04-REQ-08"]
+okrs = ["OKR-3"]
+invariants = ["INV-8", "INV-9", "INV-10", "INV-11", "INV-12", "INV-15"]
+context = [
+  "docs/initiative-rare-jewels/arch-spine-rare-jewels/arch-spine-rare-jewels.md",
+  "docs/initiative-rare-jewels/prd-rare-jewels/prd-rare-jewels.md",
+  "docs/domain/game-mechanics.md",
+  "packages/core/src/index.ts",
+  "packages/contracts/src/weights-file.ts",
+  "depcruise.rules.mjs",
+  "test/directory-structure.test.ts",
+]
+after = ["2.1"]
+hitl = false
+risk = "medium"
+refine = true

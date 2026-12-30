@@ -1,0 +1,50 @@
+# E03 build order: story 3.1 starts as soon as 2.1 lands; story 3.2 wires E01 plumbing and E02 tracked data into the sync shells.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Build exact-3-mod trade2 search body and rare-jewel pricing step"
+description = "Implement pure buildRareJewelSearchBody and the rare-jewel pricing step under packages/sync/src/rare-jewels/, reusing TradeClient, shared Divine normalisation and AD-9 four-state recording against the committed exact-3-mod fixtures."
+verify = "Vitest over packages/sync/src/rare-jewels/ proves exact-3-mod JSON key order, unfiltered currency Divine pricing, four-state transitions, zero T1 roll persistence and fixture parity with zero network."
+covers = ["E03-REQ-01", "E03-REQ-02", "E03-REQ-03"]
+okrs = ["OKR-2"]
+invariants = ["INV-1", "INV-3", "INV-4", "INV-5", "INV-6", "INV-8"]
+context = [
+  "docs/initiative-rare-jewels/arch-spine-rare-jewels/arch-spine-rare-jewels.md",
+  "docs/domain/game-mechanics.md",
+  "packages/sync/src/pricing/search-body.ts",
+  "packages/sync/src/pricing/price-entry.ts",
+  "fixtures/trade-rare-jewel-exact3-search.json",
+  "fixtures/trade-rare-jewel-exact3-fetch.json",
+  "test/directory-structure.test.ts",
+]
+after = ["2.1"]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Wire rare-jewels profile into sync shells, dry-run and immutability tests"
+description = "Wire POE_SYNC_PROFILE=rare-jewels into compose-chunk, pnpm sync, pnpm sync:batch and pnpm sync:dry with rare-jewel offline gates, shared data/sync.lock, fixture cleanup safety and root snapshot-immutability tests."
+verify = "Offline integration and dry-run tests pass under POE_SYNC_PROFILE=rare-jewels, prove root crafting-base data files stay byte-identical, prove fixtures/trade-rare-jewel-exact3-*.json survive fixtures:record cleanup, and pnpm check passes."
+covers = ["E03-REQ-04", "E03-REQ-05", "E03-REQ-06", "E03-REQ-07"]
+okrs = ["OKR-1", "OKR-4"]
+invariants = ["INV-2", "INV-7", "INV-13", "INV-14", "INV-15"]
+context = [
+  "docs/initiative-rare-jewels/arch-spine-rare-jewels/arch-spine-rare-jewels.md",
+  "packages/sync/src/compose-chunk.ts",
+  "packages/sync/src/chunk/run-chunk.ts",
+  "packages/sync/src/sync.ts",
+  "packages/sync/src/sync-batch.ts",
+  "packages/sync/src/dry-run.ts",
+  "packages/sync/src/fixtures-record.ts",
+  "fixtures/trade-rare-jewel-exact3-search.json",
+  "fixtures/trade-rare-jewel-exact3-fetch.json",
+  "test/directory-structure.test.ts",
+]
+after = [1, "1.1", "1.2", "2.3"]
+hitl = false
+risk = "medium"
+refine = true
