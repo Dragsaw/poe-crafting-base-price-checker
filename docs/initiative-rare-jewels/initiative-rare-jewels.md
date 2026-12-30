@@ -29,7 +29,7 @@ The player finds valuable three-modifier jewels, the modifiers that carry value,
 
 ## OKRs
 
-The bands and the measurement rules live in the PRD's *OKRs* section. OKR-4 is retired, and INV-13 and INV-15 state its rule.
+The bands and the measurement rules live in the PRD's *OKRs* section.
 
 | ID | Measure | Owning children | Measured by |
 | --- | --- | --- | --- |

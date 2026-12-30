@@ -403,7 +403,7 @@ One probabilistic model is in use: TypeSafe Jev, in the offline curation tool (A
 - **Limits:**
   - `--dry-run` prints the number of candidates and requests, and sends nothing.
   - One request runs at a time. A run stops at 100 requests or 1,800,000 input tokens (A-10).
-  - A `429` or `5xx` answer gets at most five attempts. The wait follows `Retry-After`, or doubles up to 15 s. Any other error exits `1` at once.
+  - A `429` or `5xx` answer receives at most five attempts. The wait follows `Retry-After`, or doubles up to 15 s. Any other error exits `1` at once.
   - A missing or malformed answer is an error, never a "no".
   - Finished answers go to a checkpoint file that git ignores. Its key holds the model id, a digest of `state` and questions, and the triple. A new run resumes from it.
 - **Quality gate:** the 25 calibration cases of the seed run become a committed test set. A change of model, state or question must first pass it: all 14 positive cases active and all 7 negative cases pruned. The 4 edge cases are listed for the operator and do not gate (A-3).
