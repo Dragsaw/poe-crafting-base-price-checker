@@ -11,8 +11,3 @@ export const HIGHEST_CRAFTING_ITEM_LEVEL: CraftingItemLevel = Math.max(...CRAFTI
 export function isWithinCraftingItemLevel(entry: { readonly itemLevelMin: number }, level: CraftingItemLevel): boolean {
   return entry.itemLevelMin <= level;
 }
-
-/** The level is a cap: an entry whose floor is above it, crafted or raw, leaves every list and the filter (FR-38). */
-export function withinCraftingItemLevel<T extends { readonly itemLevelMin: number }>(entries: readonly T[], level: CraftingItemLevel): T[] {
-  return entries.filter((entry) => isWithinCraftingItemLevel(entry, level));
-}

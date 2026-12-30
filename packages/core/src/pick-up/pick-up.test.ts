@@ -2,6 +2,8 @@ import type { RawTrackedEntry, TrackedEntry } from '@poe/contracts';
 import { describe, expect, it } from 'vitest';
 
 import { classKeyOf } from '../crafted-classes.ts';
+import { structuralCounting } from '../counts/counts.ts';
+import { CRAFTING_ITEM_LEVELS } from '../crafting-item-level.ts';
 import type { Ranking, RecipelessClass } from '../rank.ts';
 import { pickUpPurposes } from './pick-up.ts';
 import type { PickUpEntry } from './pick-up.ts';
@@ -210,6 +212,33 @@ describe('pickUpPurposes: AC 8, a pruned Raw Base', () => {
     const ranking = { ordering: [classRow(2), rawRow(B, 1)] };
     expect(purposesOf(ranking, [rawBase('Dualstring Bow', 'pinned')])).toEqual(purposesOf(ranking, [B]));
     expect(purposesOf(ranking, [rawBase('Dualstring Bow', 'pinned')])).toEqual([white('craft', BOW_RAW_FLOOR), checkRolls()]);
+  });
+});
+
+describe('pickUpPurposes: structuralCounting agreement (E02-REQ-14, INV-13)', () => {
+  it('includes a Raw Base if and only if structuralCounting accepts it across statuses, floors and levels', () => {
+    const statuses: readonly TrackedEntry['status'][] = ['active', 'pinned', 'pruned'];
+    const floors = [75, 79, 82] as const;
+    for (const craftingItemLevel of CRAFTING_ITEM_LEVELS) {
+      for (const status of statuses) {
+        for (const itemLevelMin of floors) {
+          const entry: RawTrackedEntry = { ...rawBase('Dualstring Bow', status), itemLevelMin };
+          const entries = pickUpPurposes({
+            ranking: rankingOf({ ordering: [classRow(2)] }),
+            tracked: [entry],
+            recipeId: RECIPE,
+            craftingItemLevel,
+          });
+          expect(entries.length > 0).toBe(structuralCounting(entry, { craftingItemLevel }).counts);
+        }
+      }
+    }
+  });
+
+  it('drops an over-cap Raw Base even when ranking carries a row for it', () => {
+    const overCap: RawTrackedEntry = { ...rawBase('Dualstring Bow'), itemLevelMin: 82 };
+    const ranking = rankingOf({ ordering: [classRow(2), rawRow(overCap, 3)] });
+    expect(pickUpPurposes({ ranking, tracked: [overCap], recipeId: RECIPE, craftingItemLevel: 79 })).toEqual([]);
   });
 });
 

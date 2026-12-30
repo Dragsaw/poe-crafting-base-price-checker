@@ -5,7 +5,7 @@ import { pickUpPurposes } from './pick-up.ts';
 import type { PickUpEntry } from './pick-up.ts';
 import type { CraftingItemLevel } from '../crafting-item-level.ts';
 import { BOWS_POOLS, chase, FILLER, GREATER, permute, poolsFile, priced, published, rankCrafted, SUFFIX_STAT, TARGET, tierOf } from '../rank/test-support.ts';
-import { B, BOW_CLASS_FLOOR, BOW_RAW_FLOOR, checkRolls, classRow, purposesOf, rawBase, rawRow, RECIPE, unranked, white } from './test-support.ts';
+import { B, BOW_CLASS_FLOOR, BOW_RAW_FLOOR, checkRolls, classRow, purposesOf, rankingOf, rawBase, rawRow, RECIPE, unranked, white } from './test-support.ts';
 
 const atFloor = (itemLevelMin: number, status: TrackedEntry['status'] = 'active'): RawTrackedEntry => ({
   ...rawBase(B.baseTypeId, status),
@@ -70,6 +70,13 @@ describe('pickUpPurposes: Story 6.4, one base tracked at two floors', () => {
   it('AC 4: a pruned higher Raw Base leaves the lower one unbounded', () => {
     const ranking = { ordering: [classRow(2), rawRow(B, 3)] };
     expect(purposesOf(ranking, [B, atFloor(HIGH_FLOOR, 'pruned')])).toEqual(purposesOf(ranking, [B]));
+  });
+
+  it('an over-cap higher Raw Base leaves the lower one unbounded', () => {
+    const ranking = rankingOf({ ordering: [classRow(2), rawRow(B, 3)] });
+    expect(pickUpPurposes({ ranking, tracked: [B, atFloor(82)], recipeId: RECIPE, craftingItemLevel: 79 })).toEqual(
+      pickUpPurposes({ ranking, tracked: [B], recipeId: RECIPE, craftingItemLevel: 79 }),
+    );
   });
 
   it('three floors: each range ends one below the next floor up, each at its own Raw Base floor', () => {

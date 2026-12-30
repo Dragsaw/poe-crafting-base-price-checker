@@ -10,14 +10,16 @@ import {
 } from '@poe/contracts';
 import { expect, it } from 'vitest';
 
+import { CRAFTING_ITEM_LEVELS } from '../crafting-item-level.ts';
+import { pickUpPurposes, type PickUpEntry } from '../pick-up/pick-up.ts';
 import { rank } from '../rank.ts';
-import { counts } from './counts.ts';
+import { counts, structuralCounting } from './counts.ts';
 
 const THRESHOLD = 0.25;
 const LEVEL = 82;
 const NOW = '2026-09-26T12:00:00Z';
 
-it('rank and counts agree on the frozen data (AD-39, INV-13)', async () => {
+async function loadFrozen() {
   // A non-literal specifier: the files sit outside this package's `rootDir`.
   const here = (import.meta as { readonly dirname: string }).dirname;
   const load = async (name: string): Promise<unknown> =>
@@ -29,20 +31,25 @@ it('rank and counts agree on the frozen data (AD-39, INV-13)', async () => {
   if (!tracked.ok || !weights.ok || !dataset.ok || !recipes.ok) {
     throw new Error('a committed data file was refused');
   }
-  const activeLeague = dataset.value.league;
+  return { tracked: tracked.value, weights: weights.value, dataset: dataset.value, recipes: recipes.value };
+}
+
+it('rank and counts agree on the frozen data (AD-39, INV-13)', async () => {
+  const { tracked, weights, dataset, recipes } = await loadFrozen();
+  const activeLeague = dataset.league;
   const ranking = rank({
-    tracked: tracked.value.entries,
-    dataset: dataset.value.entries,
+    tracked: tracked.entries,
+    dataset: dataset.entries,
     activeLeague,
     threshold: THRESHOLD,
     now: NOW,
     craftingItemLevel: LEVEL,
-    weights: weights.value,
-    recipes: recipes.value.recipes,
-    currencyRates: dataset.value.currencyRates,
+    weights,
+    recipes: recipes.recipes,
+    currencyRates: dataset.currencyRates,
   });
-  const entries = new Map(tracked.value.entries.map((entry) => [canonicalKey(entry), entry]));
-  const published = new Map(dataset.value.entries.map((entry) => [entry.entryKey, entry]));
+  const entries = new Map(tracked.entries.map((entry) => [canonicalKey(entry), entry]));
+  const published = new Map(dataset.entries.map((entry) => [entry.entryKey, entry]));
   const reasonOf = (entryKey: string): string => {
     const entry = entries.get(entryKey);
     if (entry === undefined) {
@@ -62,4 +69,42 @@ it('rank and counts agree on the frozen data (AD-39, INV-13)', async () => {
   expect(rawKeys.map((key) => reasonOf(key))).toEqual(rawKeys.map(() => 'counts'));
   expect(belowKeys.map((key) => reasonOf(key))).toEqual(belowKeys.map(() => 'under-threshold'));
   expect(summandKeys.map((key) => reasonOf(key))).toEqual(summandKeys.map(() => 'counts'));
+});
+
+it('pickUpPurposes and structuralCounting agree on the frozen data (E02-REQ-14, INV-13)', async () => {
+  const { tracked, weights, dataset, recipes } = await loadFrozen();
+  const activeLeague = dataset.league;
+  const recipeId = recipes.recipes[0]?.id;
+  const rawEntries = new Map(
+    tracked.entries.filter((entry) => entry.kind === 'raw').map((entry) => [canonicalKey(entry), entry]),
+  );
+
+  const emittedByLevel = new Map<number, number>();
+  for (const craftingItemLevel of CRAFTING_ITEM_LEVELS) {
+    const ranking = rank({
+      tracked: tracked.entries,
+      dataset: dataset.entries,
+      activeLeague,
+      threshold: THRESHOLD,
+      now: NOW,
+      craftingItemLevel,
+      weights,
+      recipes: recipes.recipes,
+      currencyRates: dataset.currencyRates,
+    });
+    const rawPurposes = pickUpPurposes({ ranking, tracked: tracked.entries, recipeId, craftingItemLevel }).filter(
+      (entry) => entry.rarity === 'normal' || entry.unidentifiedTierMin !== undefined,
+    );
+    emittedByLevel.set(craftingItemLevel, rawPurposes.length);
+    const isStructurallyCounted = (purpose: PickUpEntry): boolean => {
+      const entry = rawEntries.get(JSON.stringify(['raw', purpose.baseTypeId, purpose.itemLevelMin]));
+      if (entry === undefined) {
+        throw new Error(`no tracked raw entry for ${purpose.baseTypeId}@${String(purpose.itemLevelMin)}`);
+      }
+      return structuralCounting(entry, { craftingItemLevel }).counts;
+    };
+    expect(rawPurposes.map((purpose) => isStructurallyCounted(purpose))).toEqual(rawPurposes.map(() => true));
+  }
+  expect(emittedByLevel.get(79)).toBe(0);
+  expect(emittedByLevel.get(82)).toBeGreaterThan(0);
 });
