@@ -2,7 +2,7 @@
 type: initiative
 title: "Rare jewels price intelligence"
 parent: none
-okrs: [OKR-1, OKR-2, OKR-3, OKR-4]
+okrs: [OKR-1, OKR-2, OKR-3]
 sources:
   - docs/initiative-rare-jewels/prd-rare-jewels/prd-rare-jewels.md
   - docs/initiative-rare-jewels/forge-rare-jewels/forge-rare-jewels.md
@@ -11,6 +11,7 @@ companions:
   - docs/initiative-rare-jewels/prd-rare-jewels/prd-rare-jewels.md
   - docs/initiative-rare-jewels/arch-spine-rare-jewels/arch-spine-rare-jewels.md
   - docs/domain/game-mechanics.md
+  - docs/initiative-rare-jewels/seed/README.md
   - fixtures/trade-rare-jewel-exact3-search.json
   - fixtures/trade-rare-jewel-exact3-fetch.json
 risk: medium
@@ -20,75 +21,95 @@ risk: medium
 
 ## Description
 
-Curated market intelligence for uncorrupted rare `Ruby`, `Emerald` and `Sapphire` jewels in Path of Exile 2, coexisting beside the frozen patch 1.0 crafting-base snapshot in one repository and one static web app. The [PRD](prd-rare-jewels/prd-rare-jewels.md) owns what the player gets. The [architecture spine](arch-spine-rare-jewels/arch-spine-rare-jewels.md) owns how (`AD-44` to `AD-52`). Game and `trade2` query facts are cited by `GM-n` from [game-mechanics.md](../domain/game-mechanics.md). This file holds only the contract that downstream epics and stories build against.
+Prices for curated rare `Ruby`, `Emerald` and `Sapphire` jewels in Path of Exile 2, as a second mode of the existing web page. The [PRD](prd-rare-jewels/prd-rare-jewels.md) owns what the player gets. The [architecture spine](arch-spine-rare-jewels/arch-spine-rare-jewels.md) owns how (`AD-44` to `AD-52`). Game facts are cited by `GM-n` from [game-mechanics.md](../domain/game-mechanics.md). This file holds only the contract that epics and stories build against. It cites its owners by id.
 
 ## Outcome
 
-The player identifies high-value exact-3-mod rare jewels, 1- and 2-mod synergy anchors, and inferred 4-mod `2P+2S` jackpots in seconds from offline-curated synced prices, without crafting EV and without disturbing the frozen crafting-base snapshot or `packages/advisor` (OKR-1 to OKR-4).
+The player finds valuable three-modifier jewels, the modifiers that carry value, and inferred four-modifier jackpots before a session. The frozen crafting-base snapshot and the Augment Advisor stay as they are (OKR-1 to OKR-3, INV-13, INV-15).
 
 ## OKRs
 
-The bands, baselines and measurement rules live in the PRD's *OKRs* table.
+The bands and the measurement rules live in the PRD's *OKRs* section. OKR-4 is retired, and INV-13 and INV-15 state its rule.
 
 | ID | Measure | Owning children | Measured by |
 | --- | --- | --- | --- |
-| OKR-1 | Full-pass refresh time (1,800–3,600 triples) | E01, E02, E03 | Published sync timestamps and Pi journal |
-| OKR-2 | Curated signal yield (`priced` share) | E02, E03 | Published rare-jewel dataset counts |
+| OKR-1 | Full-pass time for the 2,982 active triples | E01, E02, E03 | Published price times |
+| OKR-2 | Curated signal yield | E02, E03 | Published price states |
 | OKR-3 | Pre-session lookup time | E04, E05 | Owner's timed check, first week of E05 use |
-| OKR-4 | Zero coexistence regression | E01, E03, E05 | Automated `pnpm check` and snapshot-immutability tests |
 
 ## Capabilities
 
 | ID | Capability | Owning children | OKRs moved |
 | --- | --- | --- | --- |
-| CAP-1 | High-utilization governed pacing & profile routing | E01 | OKR-1, OKR-4 |
-| CAP-2 | Curated archetype schema & offline Jev curation | E02 | OKR-1, OKR-2 |
-| CAP-3 | Exact-3-mod live sync | E03 | OKR-1, OKR-2, OKR-4 |
-| CAP-4 | 3-Mod Leaderboard & Mod-Synergy core | E04 | OKR-3 |
-| CAP-5 | 4-Mod Jackpot Inference core | E04 | OKR-3 |
-| CAP-6 | Lazy-loaded Rare Jewels web mode | E05 | OKR-3, OKR-4 |
+| CAP-1 | Faster safe pace and one-switch host | E01 | OKR-1 |
+| CAP-2 | Curated list | E02 | OKR-1, OKR-2 |
+| CAP-3 | Live prices for exact triples | E03 | OKR-1, OKR-2 |
+| CAP-4 | Leaderboard and synergy | E04, E05 | OKR-3 |
+| CAP-5 | Jackpot inference | E04, E05 | OKR-3 |
+| CAP-6 | Rare Jewels mode | E05 | OKR-3 |
 
 ## Invariants
 
-Every child is bound by the PRD's INV-1 to INV-17. Their full EARS text lives in the PRD's *Invariants* section.
+The PRD's *Invariants* section binds every child. Each line gives the handle and the decision that carries it. The PRD holds the text.
 
-- **INV-1 to INV-4, INV-17 — Scope and offline curation:** The workload shall accept only curated `Ruby`, `Emerald` and `Sapphire` 3-mod triples and confine Jev calls offline (`AD-52`).
-- **INV-5 to INV-8 — Query and rate-limit safety:** Sync shall run exact-3-mod queries (`GM-68`, `GM-69`), normalise to Divine (`AD-20`), pace dynamically (`AD-8`) and keep four-state prices (`AD-9`).
-- **INV-9 to INV-12 — Valuation honesty:** Core shall compute views purely (`AD-4`), mark 4-mod jackpots inferred, omit EV (`GM-66`) and isolate the active league (`AD-19`).
-- **INV-13 to INV-16 — Coexistence:** The initiative shall preserve the frozen crafting-base snapshot, share `data/sync.lock`, leave `packages/advisor` untouched and lazy-load Rare Jewels in `web`.
+- **INV-1 — Three jewel types only:** Every child shall keep PRD INV-1 (AD-47).
+- **INV-2 — Legal triples only:** Every child shall keep PRD INV-2 (AD-46, AD-47).
+- **INV-3 — One price per triple:** Every child shall keep PRD INV-3 (AD-47).
+- **INV-4 — Curated workload only:** Every child shall keep PRD INV-4 (AD-47).
+- **INV-5 — Exactly three modifiers:** Every child shall keep PRD INV-5 (AD-48).
+- **INV-6 — Every currency, shown in Divine:** Every child shall keep PRD INV-6 (AD-48).
+- **INV-7 — Trade limits hold across a switch:** Every child shall keep PRD INV-7 (AD-45, AD-46).
+- **INV-8 — A missing price is never zero:** Every child shall keep PRD INV-8 (AD-48, AD-49).
+- **INV-9 — Derived on read:** Every child shall keep PRD INV-9 (AD-49).
+- **INV-10 — Inferred is visible:** Every child shall keep PRD INV-10 (AD-49, AD-51).
+- **INV-11 — No crafting value:** Every child shall keep PRD INV-11 (AD-49).
+- **INV-12 — Active league only:** Every child shall keep PRD INV-12 (AD-49).
+- **INV-13 — Frozen crafting-base snapshot:** Every child shall keep PRD INV-13 (AD-44, AD-46).
+- **INV-14 — One sync at a time:** Every child shall keep PRD INV-14 (AD-46).
+- **INV-15 — Crafting Bases and Advisor untouched:** Every child shall keep PRD INV-15 (AD-44, AD-50, AD-51).
+- **INV-16 — No cost to Crafting Bases:** Every child shall keep PRD INV-16 (AD-51).
+- **INV-17 — Offline AI only:** Every child shall keep PRD INV-17 (AD-52).
+- **INV-18 — Never colour alone:** Every child shall keep PRD INV-18 (AD-51).
+- **INV-19 — Pruned is out:** Every child shall keep PRD INV-19 (AD-47, AD-49).
+- **INV-20 — Tracked constituents only:** Every child shall keep PRD INV-20 (AD-49).
+- **INV-21 — Links open the active league:** Every child shall keep PRD INV-21 (AD-51).
+- **INV-22 — Frozen prices carry their label:** Every child shall keep PRD INV-22 (price checker AD-19).
 
 ## Done when
 
-- Shared ~88% spread pacer and `POE_SYNC_PROFILE` plumbing pass `pnpm check` with zero steady-state `429` regressions (E01, CM-1).
-- Offline `pnpm jewels:curate` (TypeSafe `jev-1.16.0` + deterministic truth table) produces 1,800–3,600 deduplicated valid triples with committed `archetypeTags` and zero runtime AI imports (E02, `AD-52`).
-- The Pi completes a full `rare-jewels` pass within OKR-1's Passable band while root `data/*.json` stays byte-for-byte unchanged (E03, OKR-1, OKR-4).
-- Pure `core` derivations (including $J(Q)$, $B(Q)$ and $\text{lift}(m)$) and the lazy-loaded `?mode=rare-jewels` web mode deliver all three views within OKR-3's Passable band (E04, E05).
-- `pnpm check` passes across all workspace packages including untouched Crafting Bases and `packages/advisor` (OKR-4).
+- Both sync profiles run on the host under one lock, and a trade pause holds across a switch (E01).
+- The curated list matches the [approved seed](seed/README.md) and passes the legality check (E02, `AD-47`).
+- The operator completes one full live rare-jewels pass within the Passable band of OKR-1, and no crafting-base data file changes (E03).
+- The player completes UJ-11 to UJ-13 on the published site within the Passable band of OKR-3 (E04, E05).
+- `pnpm check` passes with the Crafting Bases and Advisor suites unchanged, except where INV-22 applies.
 
 ## Boundaries
 
-- Non-goal: `Diamond` and `Time-Lost_*` jewels.
-- Non-goal: top-down market scanning of 1–2+ divine listings.
-- Non-goal: runtime AI calls or API keys in `core`, `web`, `advisor` or Pi sync (`AD-52`).
-- Non-goal: Regal or Exalt EV calculation or jewel spawn-weight estimation (`GM-66`).
-- Non-goal: direct 4-mod live trade queries, Pick-up Filter generation or `packages/advisor` changes.
-- Touch point: `packages/sync/src/trade/ledger.ts` (`spreadBeforeNext` ~88% tuning) and `ops/pi/tick.sh` (`OWNED` expansion); owner: E01 (`AD-45`, `AD-46`).
-- Touch point: `tools/prune-pages.mjs` allowlist and `packages/web` top-level header mode switch (`?mode=rare-jewels`); owner: E05 (`AD-50`, `AD-51`).
+- Non-goal: every item under *Never* in the PRD's *Scope and non-goals*.
+- Non-goal: a second run of the curation tool to make the first list (`AD-52`).
+- Touch point: the shared pacer and the publish tick of the sync host. Owner: E01 (`AD-45`, `AD-46`).
+- Touch point: the shared chunk runner, made general for two profiles. Owner: E03 (`AD-46`).
+- Touch point: the published file list and the mode switch above the page. Owner: E05 (`AD-50`, `AD-51`).
+- Touch point: the label on frozen Crafting Bases prices. Owner: E05 (price checker `AD-19`).
 
 ## References
 
-- prd — docs/initiative-rare-jewels/prd-rare-jewels/prd-rare-jewels.md
+- prd — docs/initiative-rare-jewels/prd-rare-jewels/prd-rare-jewels.md, *Invariants*, *Price and view rules*, *Epic map*
 - forge — docs/initiative-rare-jewels/forge-rare-jewels/forge-rare-jewels.md
-- architecture — docs/initiative-rare-jewels/arch-spine-rare-jewels/arch-spine-rare-jewels.md (AD-44 to AD-52)
-- architecture — docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md (AD-1 to AD-31, revision 61)
-- prd — docs/prds/prd-poe-crafting-base-price-checker-2026-09-12/prd.md (§2.2, §6, revision 50)
-- domain — docs/domain/game-mechanics.md (GM-15, GM-16, GM-35, GM-40, GM-65 to GM-69)
-- fixture — fixtures/trade-rare-jewel-exact3-search.json, fixtures/trade-rare-jewel-exact3-fetch.json
-- design — docs/ux-designs/ux-poe-crafting-base-price-checker-2026-09-13/DESIGN.md
+- architecture — docs/initiative-rare-jewels/arch-spine-rare-jewels/arch-spine-rare-jewels.md, `AD-44` to `AD-52`
+- architecture — docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md, `AD-1` to `AD-31`
+- seed — docs/initiative-rare-jewels/seed/README.md
+- ux — docs/ux-designs/ux-poe-crafting-base-price-checker-2026-09-13/EXPERIENCE.md, *Rare Jewels mode*
+- design — docs/ux-designs/ux-poe-crafting-base-price-checker-2026-09-13/DESIGN.md, *Rare Jewels mode*
+- domain — docs/domain/game-mechanics.md, GM-15, GM-16, GM-65 to GM-70
+- fixture — fixtures/trade-rare-jewel-exact3-search.json
+- fixture — fixtures/trade-rare-jewel-exact3-fetch.json
 - ops — ops/pi/README.md
 
 ## Notes
 
-- Decision: 2026-12-30, live `trade2` verification spike confirmed `pseudo.pseudo_number_of_affix_mods: { min: 3, max: 3 }` and unbounded `value: {}` natively restrict uncorrupted rare jewel searches to exact 3-mod listings (`GM-68`, `GM-69`).
-- Decision: 2026-12-30, owner settled offline TypeSafe `jev-1.16.0` curation (`pnpm jewels:curate`, `AD-52`), 4-mod pure-core scoring ($J(Q)$, $B(Q)$, $\text{lift}(m)$ in `AD-49`), `?mode=rare-jewels` routing (`OQ-51`), Mod-Synergy default sort (`OQ-50`), and price-only v1 (`OQ-52`).
-- Open question: OQ-49 (operational check on Pi to confirm live authenticated 1.0 `POESESSID` 6h search bucket via `pnpm sync:auth-status` / Pi journal).
+- Decision: 2026-12-30, the owner approved the seed with 2,982 active triples and 25 archetypes.
+- Decision: 2026-12-31, the OKR table cites the PRD bands and does not copy them, because `AGENTS.md` gives each fact one owner.
+- Decision: 2026-12-31, build commands take `docs/initiative-rare-jewels` as an explicit argument, because the active initiative setting names another folder.
+- Assumption: the PRD's PA-1 to PA-8 are defaults that the owner did not decide.
+- Open question: OQ-49, the search allowance with the session cookie in patch 1.0. The operator answers it in the first live pass.
