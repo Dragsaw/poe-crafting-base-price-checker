@@ -17644,8 +17644,8 @@
       "prefix": {
         "kind": "banded",
         "statId": "explicit.stat_2974417149",
-        "valueMin": 39,
-        "valueMax": 45,
+        "valueMin": 42,
+        "valueMax": 48,
         "acceptedTier": "T1"
       },
       "suffix": {
@@ -17665,8 +17665,8 @@
       "prefix": {
         "kind": "banded",
         "statId": "explicit.stat_2974417149",
-        "valueMin": 39,
-        "valueMax": 45,
+        "valueMin": 42,
+        "valueMax": 48,
         "acceptedTier": "T1"
       },
       "suffix": {
@@ -17686,8 +17686,8 @@
       "prefix": {
         "kind": "banded",
         "statId": "explicit.stat_2974417149",
-        "valueMin": 39,
-        "valueMax": 45,
+        "valueMin": 42,
+        "valueMax": 48,
         "acceptedTier": "T1"
       },
       "suffix": {
@@ -17707,8 +17707,8 @@
       "prefix": {
         "kind": "banded",
         "statId": "explicit.stat_2974417149",
-        "valueMin": 39,
-        "valueMax": 45,
+        "valueMin": 42,
+        "valueMax": 48,
         "acceptedTier": "T1"
       },
       "suffix": {
