@@ -1,14 +1,15 @@
 ---
 title: PoE2 Crafting Base Price Checker — Experience
 status: final
-revision: 44
+revision: 45
 created: 2026-09-13
-updated: 2026-11-30
+updated: 2026-12-31
 sources:
   - docs/prds/prd-poe-crafting-base-price-checker-2026-09-12/prd.md
   - docs/briefs/brief-poe-crafting-base-price-checker-2026-09-12/brief.md
   - docs/briefs/brief-poe-crafting-base-price-checker-2026-09-12/addendum.md
   - docs/domain/game-mechanics.md
+  - docs/initiative-rare-jewels/prd-rare-jewels/prd-rare-jewels.md
 peer-contract: DESIGN.md — the look and the token source. This document
   references its tokens by name and never restates their values.
 ---
@@ -17,8 +18,9 @@ peer-contract: DESIGN.md — the look and the token source. This document
 
 ## Foundation
 
-The product is one read-only page for one player. It has no second route, no
-internal navigation, no account and no write path from the browser. The page
+The product is one read-only page for one player. It has two modes, Crafting Bases
+and Rare Jewels (*Rare Jewels mode*) `[ASSUMPTION]`. Crafting Bases has no internal
+navigation. The page has no account and no write path from the browser. The page
 fetches the artifact set that AD-24 names and ranks against it locally. Then it
 sits still on a second monitor, beside a dark game, for the length of a play
 session.
@@ -93,7 +95,8 @@ the commit that made each decision, not in this document.
 
 ## Information Architecture
 
-One surface. Everything below is a region of it, in fixed vertical order.
+Crafting Bases is one surface. Everything below is a region of it, in fixed vertical order.
+*Rare Jewels mode* holds the regions of the other mode.
 
 | Region | Reached from | Purpose |
 |---|---|---|
@@ -1452,13 +1455,118 @@ the folder, so it cannot tell. The game refuses the filter with its own error (G
 explanation. The fix is step 2: correct the name and
 download again.
 
+## Rare Jewels mode
+
+`[ASSUMPTION]` This whole section is provisional. The owner did not confirm it. It
+gives the stories of the Rare Jewels initiative one place to cite. The Rare Jewels
+[PRD](../../initiative-rare-jewels/prd-rare-jewels/prd-rare-jewels.md) owns the
+rules, and AD-51 owns the router and the loading. Everything outside this section
+describes Crafting Bases, and holds here only where this section cites it.
+
+### The mode switch
+
+One slim bar sits above the header bar, in the page flow. It scrolls away, and the
+header bar stays the only pinned region. The bar holds two segments, `Crafting Bases`
+and `Rare Jewels`. The active segment is the mode on screen. The bar shows in every
+state of both modes, failure screens included, so a failure in one mode never blocks the other.
+
+### Regions
+
+| Region | Holds |
+|---|---|
+| Mode header | The active league, the sync age, and the filters: Jewel Type, Archetype, modifiers and `Items worth ≥` |
+| View tabs | `Leaderboard` · `Synergy` · `Jackpots` |
+| Statement line | One plain sentence when a state below calls for it |
+| List | The rows of the active view, 20 at first, then the `show-more` control |
+| No-price group | Leaderboard only: the triples without a price, closed at first |
+| Footer | The mark legend and the asking-price sentence |
+
+A row opens in place on a click, as in Interaction 2. Trust marks, reasons and ages
+follow Epistemics, *Price trust*. Money follows Domain Vocabulary, *Money*.
+
+| View | Columns of a row | An open row shows |
+|---|---|---|
+| Leaderboard | rank · Jewel Type · three modifiers with their slot split · Archetypes · price and mark · ↗ | nothing more, so the row does not open |
+| Synergy, single modifiers and pairs in two lists | rank · modifiers · median · highest · hit rate · qualifying count of priced count | for a pair, the three best third modifiers with their prices |
+| Jackpots | rank · Jewel Type · four modifiers · Jackpot Score · coherence · `inferred k/4` | the four triples with price or state and ↗, and the lift of each modifier |
+
+The hit rate stands directly beside the median, never behind a hover (PRD PA-5).
+
+### Strings
+
+| Place | String |
+|---|---|
+| Mode switch | `Crafting Bases` · `Rare Jewels` |
+| Frozen label, in the league row of Crafting Bases (state 51) | `Frozen prices · <snapshot league> · <date>`, in place of the league |
+| Jewel Type filter | `All` · `Ruby` · `Emerald` · `Sapphire` |
+| Archetype filter | `Archetype` · `any` when none is chosen, else the names |
+| Modifier filter | `Modifiers` · `any` when none is chosen, else the names |
+| Threshold | `Items worth ≥` · `N.NN div` |
+| Synergy order | `Median price` · `Times it qualifies` |
+| Synergy figures | `median N.NN div` · `best N.NN div` · `N of M qualify (P%)` |
+| Jackpot row | `score N.NN div` · `coherence 0.NN` · `inferred 4/4` or `inferred 3/4` |
+| Jackpot statement | `Inferred from the prices of three-modifier jewels. No jewel with all four was priced.` |
+| Scarce rows control | `Show sets with one unlisted triple` |
+| Lift, on an open row | `lift N.NN` · below 1: `lift 0.NN · worth less with this modifier` · on a `3/4` row: `no lift: one triple has no listing` |
+| No-price group | `+ N without a price` |
+| Statement, state 52 | `No rare-jewel prices are published yet.` |
+| Statement, state 53 | `No triple has a price from <league> yet.` |
+| Statement, state 54 | `N of M triples have a price from <league> so far.` |
+| Statement, state 55 | `Nothing matches these filters at N.NN div.` |
+| Chunk failure, state 57 | `This mode did not load. Reload the page.` · action `Reload` |
+
+A slot split prints as `2 prefixes, 1 suffix` or `1 prefix, 2 suffixes`.
+
+### States
+
+The numbers continue *State Patterns*.
+
+| # | State | Where | Treatment |
+|---|---|---|---|
+| 51 | Frozen snapshot, other league active | Crafting Bases | The frozen label takes the place of the league. Prices, order and links stay those of the snapshot. Age marks still apply, so old prices read `rough` (AD-19) |
+| 52 | No rare-jewels data published | Rare Jewels | The tracked list or the prices are absent. The statement shows, and no list |
+| 53 | League reset | Rare Jewels | No active triple has a price in the active league. The statement shows, and the no-price group holds every triple |
+| 54 | First pass not finished | Rare Jewels | The rows that exist rank as usual. The statement gives the count |
+| 55 | Filters match nothing | Any view | The statement shows. The filters stay as they are |
+| 56 | A file refused or not received | Rare Jewels | The failure screen of states 26 and 28, under the mode switch, with its retry |
+| 57 | The mode's code did not load | Rare Jewels | The chunk-failure string and its action |
+| 58 | Figure with no input | Synergy | The cell holds `—` beside the words `no price yet` or `none qualify` |
+| 59 | Low lift | Jackpots, open row | The words of the lift string, in `{colors.trust-rough}` |
+| 60 | Scarce row | Jackpots | It follows the full rows. The fourth triple prints `no listings`, never a figure |
+
+### Interactions
+
+The numbers continue *Interaction Primitives*.
+
+11. **Switch the mode.** A click on the inactive segment changes the page and its
+    address. It adds no step to the browser's Back.
+12. **Filter.** Each change applies at once to the active view. Archetypes match any,
+    and modifiers match all.
+13. **Change the view or the order.** Tabs and the synergy order are reading state. They
+    start at `Leaderboard` and `Median price`.
+14. **Show scarce rows.** Off at first, on each load.
+
+**What survives a reload:** the mode, through the address, and this mode's own Payout
+Threshold. Every other control starts over. The two modes never share a threshold.
+
+### Flows
+
+- **UJ-11, UJ-12, UJ-13:** pick a Jewel Type, open the tab, read the first rows, open one
+  row or its ↗. **Failure path:** state 54 or 55 says why the list is short.
+- **UJ-16:** after a league change, the mode shows state 53, then state 54, and Crafting
+  Bases shows state 51. **Failure path:** the league setting is still old, and the league
+  in the header is the signal.
+
 ## Coverage Self-Check
 
 - **Flow coverage: complete.** All seven PRD journeys (UJ-1 to UJ-7) have a Key Flow
   with numbered steps, a climax beat and a failure path. UJ-5's
   partial support and UJ-6's honest-empty landing are stated as such. The
   protagonist is "the player" by override.
-- **State coverage: 52 numbered rows, 50 live.** States 1–50 plus 12a and 15a.
+- **Rare Jewels coverage: provisional.** States 51–60, interactions 11–14 and the
+  journeys UJ-11 to UJ-13 and UJ-16 live in *Rare Jewels mode*. UJ-14 and UJ-15 have no
+  screen.
+- **State coverage of Crafting Bases: 52 numbered rows, 50 live.** States 1–50 plus 12a and 15a.
   States 19 and 36 are retired. States 42 and 43 cover one published recipe
   and none. States 44–47 cover the filter modal. State 48 covers a switch of the
   Crafting Item Level, state 49 a not-counted line, and state 50 a unit with no
