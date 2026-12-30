@@ -1,9 +1,9 @@
 ---
 title: PoE2 Crafting Base Price Checker
 status: final
-revision: 49
+revision: 50
 created: 2026-09-12
-updated: 2026-12-17
+updated: 2026-12-30
 sources:
   - docs/briefs/brief-poe-crafting-base-price-checker-2026-09-12/brief.md
   - docs/briefs/brief-poe-crafting-base-price-checker-2026-09-12/addendum.md
@@ -57,7 +57,7 @@ The ranking is not "most expensive base," and everything else in the system exis
 
 - **Anyone who is not the author.** The author publishes the tool openly but does not advertise it. Friends with the link and passers-by are welcome and explicitly not courted — no growth goal, no monetisation, no advertising.
 - **Players wanting advice on an item already in hand.** The augment decision is excluded by design (§6).
-- **Rare-item crafters.** Magic bases only (GM-10).
+- **Rare-item crafters.** This PRD stays scoped to normal and magic bases (GM-10). Rare `Ruby`, `Emerald` and `Sapphire` jewels are owned by the separate [Rare Jewels PRD](../../initiative-rare-jewels/prd-rare-jewels/prd-rare-jewels.md).
 - **Anyone needing their own settings.** No account, no per-user persistence, no sharing (AD-15). The tool may assume one player's thresholds, one player's playstyle, and one player's judgement about when to trust the tool. That freedom is load-bearing.
 
 ### 2.3 Key User Journeys
@@ -662,7 +662,7 @@ These are engineering and workflow requirements. The cited owner states each one
 - **Producing modifier weight data.** The scraper is a separate project; this app consumes a file and is indifferent to its producer (AD-11). The file is a release dependency, not an optional input (§7.3).
 - **Advising whether to augment an item already in hand.** Excluded by design; the strongest v2 candidate if the pickup list proves its value.
 - **Combinations in the Pick-up Filter.** PoE2's filter syntax cannot express modifier Combinations, so the filter carries only which bases to pick up and for what (FR-35). The web view stays the place to read what to chase. The view generates the filter, and the filter does not replace the view.
-- **Rare items.** Magic only (GM-10).
+- **Rare items.** This PRD covers normal and magic bases only (GM-10); rare `Ruby`, `Emerald` and `Sapphire` jewels live in the separate [Rare Jewels PRD](../../initiative-rare-jewels/prd-rare-jewels/prd-rare-jewels.md).
 - **Accounts, sharing, per-user preferences, anything multi-user.** Any requirement that appears to need a backend is escalated, not implemented (AD-15).
 - **Visual design beyond an off-the-shelf framework.** Appearance is explicitly not a priority *(PRD-owned)*.
 - **Price history features.** Git carries the history; no v1 feature reads it (AD-19). UJ-5's "no listings all league" judgement is the player's own recollection plus the current Price State.
