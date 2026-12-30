@@ -53,6 +53,17 @@ The workload includes one summed-`statId` entry, an Amulets rarity T1 prefix and
 suffix. Its search carries the one summed filter, and its fetch leg is the capture that
 GM-33 (`docs/domain/game-mechanics.md`) rests on.
 
+`trade-rare-jewel-exact3-search.json` and `trade-rare-jewel-exact3-fetch.json` are
+unauthenticated live captures recorded on 2026-12-30 in `Conquerors of Wraeclast` for an
+uncorrupted rare `Sapphire` (`category: "jewel"`, `rarity: "rare"`, `corrupted: "false"`)
+matching three unbounded explicit modifiers (`explicit.stat_2482852589`,
+`explicit.stat_2974417149`, `explicit.stat_3556824919` with `value: {}`) plus
+`pseudo.pseudo_number_of_affix_mods` `{ min: 3, max: 3 }`. Personal identifiers were
+stripped with `stripPersonalIdentifiers` from `packages/sync/src/fixtures-record.ts`.
+They are named outside the `trade-(search|fetch)-<digest>.json` pattern so crafting-base
+re-recordings do not remove them, and they ground GM-68 and GM-69
+(`docs/domain/game-mechanics.md`).
+
 `poe2scout-currencies.json` is the `pnpm currencies:refresh` response for the league
 Forbidden Rites (slug `forbiddenrites`), captured 2026-10-11. No command records it.
 To re-capture it by hand, GET

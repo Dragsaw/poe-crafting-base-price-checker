@@ -6,9 +6,9 @@ altitude: feature
 paradigm: 'functional core / imperative shell with ports-and-adapters at the edges'
 scope: 'Whole system: trade-API sync, price estimation, valuation and ranking, published dataset, web view, and the weights-file contract.'
 status: final
-revision: 60
+revision: 61
 created: '2026-09-12'
-updated: '2026-12-17'
+updated: '2026-12-30'
 binds: []
 sources:
   - docs/stories/archive/spec-tracked-hybrid-mods/SPEC.md
@@ -24,6 +24,7 @@ sources:
   - docs/domain/game-mechanics.md
   - .memlog.md
   - docs/initiative-augment-advisor/arch-spine-2026-12-06/arch-spine-augment-advisor.md
+  - docs/initiative-rare-jewels/arch-spine-rare-jewels/arch-spine-rare-jewels.md
 companions:
   - WEIGHTS-FILE-SCHEMA.md
   - AGENT-WORKFLOW.md
@@ -106,7 +107,10 @@ its own spine (AD-32 to AD-43) governs its inside.
 
   The edges in the paradigm diagram are the complete set. `dependency-cruiser` fails CI
   on a violation, and review does not carry that job. Shared code moves **down** into
-  `contracts` or `core`; no component imports shared code sideways.
+  `contracts` or `core`; no component imports shared code sideways. The Rare Jewels
+  initiative's `rare-jewels/` submodules inside `contracts`, `core`, `sync` and `web`
+  obey this exact graph, and no runtime package may import offline curation tooling
+  (`AD-44`, `AD-52`).
 
 ### AD-3 — One channel, one writer, one schema
 
@@ -139,6 +143,12 @@ its own spine (AD-32 to AD-43) governs its inside.
   | `data/dataset.json` | `sync` only | `web`, `advisor` |
   | `data/sync-report.json` | `sync` only | `web` |
   | `data/sync-progress.json` | `sync` only | `sync` only — internal |
+
+  The Rare Jewels initiative adds an isolated mirror under `data/rare-jewels/` (`tracked.json`
+  written offline by the operator or `pnpm jewels:curate` under `AD-52`; `dataset.json`,
+  `sync-report.json` and `sync-progress.json` written by `sync` under `POE_SYNC_PROFILE=rare-jewels`
+  per `AD-44`, `AD-46`, `AD-47`), sharing `config.json`, `currencies.json`, `weights.json`
+  and `catalogue/*.json` read-only and leaving root crafting-base files untouched while active.
 
   **`sync` makes no git write of any kind** — it does not add, commit, push, pull, or tag. It
   writes the files it owns to the working tree, by explicit path, and exits. Those files are
@@ -478,9 +488,10 @@ its own spine (AD-32 to AD-43) governs its inside.
 
   **Spread pacing, under the session.** The session paces every request with the **even
   spread**: before a request on a policy it waits the larger of the batch pacer's delay (a
-  restriction, or a full bucket's remaining window) and each bucket's remaining capacity
-  spread evenly over that bucket's period, so no bucket fills in normal use (formula: `spreadBeforeNext` in
-  `packages/sync/src/trade/ledger.ts`). One pacing state — the ledger and the lane memo — lives
+  restriction, or a full bucket's remaining window) and each bucket's spread delay (`AD-45`
+  amends `spreadBeforeNext` in `packages/sync/src/trade/ledger.ts` from a 50% equilibrium to
+  a ~88% target utilization with a 12% deceleration cushion, preserving dynamic
+  `X-Rate-Limit-*` header adaptation and zero hardcoded limits). One pacing state — the ledger and the lane memo — lives
   for the whole process, and every State reading, other traffic on the IP included, replaces
   its values. Each chunk gets a fresh governor seeded with that state; **invalid-request
   counts stay per chunk**, because a shared count would refuse a policy for the rest of the
@@ -789,7 +800,10 @@ its own spine (AD-32 to AD-43) governs its inside.
   | Catalogue refresh (AD-25) | explicit command, patch cadence, never on the chunk path | four requests |
 
   **`data/currencies.json` is not a source.** AD-20 makes it a hand-maintained committed
-  file, read and never fetched against. A fifth source is an amendment to this AD, not an implementation detail.
+  file, read and never fetched against. Under `POE_SYNC_PROFILE=rare-jewels`,
+  `data/rare-jewels/tracked.json` replaces `data/tracked.json` as the mutually exclusive
+  tracked-list source under the same single lock (`AD-46`, `AD-47`), never run concurrently
+  with `data/tracked.json`. A fifth concurrent source is an amendment to this AD, not an implementation detail.
   `sync-report.json` must report requests consumed **per source a chunk spends** — the
   tracked list, league validation and the session probe (`session-probe`) — so budget drift
   is observable per cause. **The
@@ -1548,9 +1562,12 @@ its own spine (AD-32 to AD-43) governs its inside.
   never fetches `sync-progress.json` (internal to `sync`), `catalogue/items.json`,
   `catalogue/filters.json` or `catalogue/static.json` (only `sync` needs them), or
   `data/currencies.json` (a sync-side workload declaration, whose absence is what makes
-  AD-7's cap a `sync`-side check). **An eighth artifact requires an amendment to this AD.** The Augment advisor
+  AD-7's cap a `sync`-side check). **An eighth root artifact requires an amendment to this AD.** The Augment advisor
   (`advisor`) fetches six of the seven from the same Pages copy and never `sync-report.json`;
-  its fetch rule is its own spine's AD-36, and it adds no artifact to this set.
+  its fetch rule is its own spine's AD-36, and it adds no artifact to this set. The
+  lazy-loaded Rare Jewels web mode publishes three isolated `rare-jewels/` artifacts beside
+  this set (`AD-50`) and fetches them only when Rare Jewels mode is selected (`AD-51`),
+  adding zero requests to Crafting Bases or `advisor`.
 
   **`catalogue/stats.json` is what lets `web` render a `statId` as its display text
   without a runtime call to pathofexile.com.** The denomination is **not** catalogue text:
@@ -1794,7 +1811,9 @@ its own spine (AD-32 to AD-43) governs its inside.
 ## Retired AD map
 
 Ids are never reused. AD-32 to AD-43 belong to the Augment advisor's spine
-(`docs/initiative-augment-advisor/arch-spine-2026-12-06/`); this spine allocates its next AD from AD-44.
+(`docs/initiative-augment-advisor/arch-spine-2026-12-06/`), and AD-44 to AD-52 belong to
+the Rare Jewels spine (`docs/initiative-rare-jewels/arch-spine-rare-jewels/`); this spine
+allocates its next AD from AD-53.
 A citation of a retired id resolves here: AD-2 → AD-1; AD-6 → AD-9;
 AD-14 → AD-19; AD-18 → AD-17; AD-21, AD-22 → AD-3; AD-23 → AD-12; AD-26 → AD-7; AD-28, AD-29 → AD-11.
 

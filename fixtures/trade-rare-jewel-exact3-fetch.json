@@ -1,0 +1,1272 @@
+{
+  "result": [
+    {
+      "id": "188e9b6013156727a842a25120c7cee546be122ca2edf399ff796bfa7ec38d56",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2026-12-30T13:18:34Z",
+        "stash": {
+          "name": "5",
+          "x": 3,
+          "y": 11
+        },
+        "price": {
+          "type": "~b/o",
+          "amount": 5,
+          "currency": "chaos"
+        },
+        "fee": 8448,
+        "account": {
+          "name": "[redacted]",
+          "online": null
+        }
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL1NhcHBoaXJlSmV3ZWwiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/976a8c1642/SapphireJewel.png",
+        "league": "Conquerors of Wraeclast",
+        "id": "188e9b6013156727a842a25120c7cee546be122ca2edf399ff796bfa7ec38d56",
+        "name": "Cataclysm Ornament",
+        "typeLine": "Sapphire",
+        "baseType": "Sapphire",
+        "rarity": "Rare",
+        "ilvl": 80,
+        "identified": true,
+        "note": "~b/o 5 chaos",
+        "properties": [
+          {
+            "name": "[Jewel]",
+            "values": [],
+            "displayMode": 0,
+            "type": 109
+          }
+        ],
+        "explicitMods": [
+          {
+            "description": "12% increased [Spell] Damage",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_2974417149",
+            "mods": [
+              {
+                "name": "Mystic",
+                "tier": "P1",
+                "magnitudes": [
+                  {
+                    "min": "8",
+                    "max": "12"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "description": "15% increased maximum [EnergyShield|Energy Shield]",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_2482852589",
+            "mods": [
+              {
+                "name": "Shimmering",
+                "tier": "P1",
+                "magnitudes": [
+                  {
+                    "min": "12",
+                    "max": "18"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "description": "16% increased [CriticalDamageBonus|Critical Damage Bonus]",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_3556824919",
+            "mods": [
+              {
+                "name": "of Potency",
+                "tier": "S1",
+                "magnitudes": [
+                  {
+                    "min": "12",
+                    "max": "18"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+        "frameType": 2,
+        "frameTypeId": "Rare",
+        "extended": {
+          "hashes": {
+            "explicit": [
+              [
+                "explicit.stat_2974417149",
+                [
+                  1
+                ]
+              ],
+              [
+                "explicit.stat_2482852589",
+                [
+                  0
+                ]
+              ],
+              [
+                "explicit.stat_3556824919",
+                [
+                  2
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "a73a98f00db96b6e96f6ab8753e1492a0af666758eb86c26d249dcc3ec2ad871",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2026-12-30T10:45:11Z",
+        "stash": {
+          "name": "6",
+          "x": 8,
+          "y": 4
+        },
+        "price": {
+          "type": "~b/o",
+          "amount": 8,
+          "currency": "chaos"
+        },
+        "fee": 8496,
+        "account": {
+          "name": "[redacted]",
+          "online": null,
+          "lastCharacterName": "[redacted]",
+          "language": "en_US",
+          "realm": "poe2"
+        },
+        "whisper": "[redacted]"
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL1NhcHBoaXJlSmV3ZWwiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/976a8c1642/SapphireJewel.png",
+        "league": "Conquerors of Wraeclast",
+        "id": "a73a98f00db96b6e96f6ab8753e1492a0af666758eb86c26d249dcc3ec2ad871",
+        "name": "Fulgent Stone",
+        "typeLine": "Sapphire",
+        "baseType": "Sapphire",
+        "rarity": "Rare",
+        "ilvl": 81,
+        "identified": true,
+        "note": "~b/o 8 chaos",
+        "properties": [
+          {
+            "name": "[Jewel]",
+            "values": [],
+            "displayMode": 0,
+            "type": 109
+          }
+        ],
+        "explicitMods": [
+          {
+            "description": "10% increased [Spell] Damage",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_2974417149",
+            "mods": [
+              {
+                "name": "Mystic",
+                "tier": "P1",
+                "magnitudes": [
+                  {
+                    "min": "8",
+                    "max": "12"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "description": "14% increased maximum [EnergyShield|Energy Shield]",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_2482852589",
+            "mods": [
+              {
+                "name": "Shimmering",
+                "tier": "P1",
+                "magnitudes": [
+                  {
+                    "min": "12",
+                    "max": "18"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "description": "18% increased [CriticalDamageBonus|Critical Damage Bonus]",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_3556824919",
+            "mods": [
+              {
+                "name": "of Potency",
+                "tier": "S1",
+                "magnitudes": [
+                  {
+                    "min": "12",
+                    "max": "18"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+        "frameType": 2,
+        "frameTypeId": "Rare",
+        "extended": {
+          "hashes": {
+            "explicit": [
+              [
+                "explicit.stat_2974417149",
+                [
+                  2
+                ]
+              ],
+              [
+                "explicit.stat_2482852589",
+                [
+                  1
+                ]
+              ],
+              [
+                "explicit.stat_3556824919",
+                [
+                  0
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "c8396388b5a60f8a18f34e44519870ad9724194d44a98b15f3126e150e035ac6",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2026-12-30T13:30:59Z",
+        "stash": {
+          "name": "A&R",
+          "x": 3,
+          "y": 10
+        },
+        "price": {
+          "type": "~b/o",
+          "amount": 10,
+          "currency": "chaos"
+        },
+        "fee": 8448,
+        "account": {
+          "name": "[redacted]",
+          "online": null
+        }
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL1NhcHBoaXJlSmV3ZWwiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/976a8c1642/SapphireJewel.png",
+        "league": "Conquerors of Wraeclast",
+        "id": "c8396388b5a60f8a18f34e44519870ad9724194d44a98b15f3126e150e035ac6",
+        "name": "Bramble Vessel",
+        "typeLine": "Sapphire",
+        "baseType": "Sapphire",
+        "rarity": "Rare",
+        "ilvl": 80,
+        "identified": true,
+        "note": "~b/o 10 chaos",
+        "properties": [
+          {
+            "name": "[Jewel]",
+            "values": [],
+            "displayMode": 0,
+            "type": 109
+          }
+        ],
+        "explicitMods": [
+          {
+            "description": "12% increased [Spell] Damage",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_2974417149",
+            "mods": [
+              {
+                "name": "Mystic",
+                "tier": "P1",
+                "magnitudes": [
+                  {
+                    "min": "8",
+                    "max": "12"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "description": "13% increased maximum [EnergyShield|Energy Shield]",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_2482852589",
+            "mods": [
+              {
+                "name": "Shimmering",
+                "tier": "P1",
+                "magnitudes": [
+                  {
+                    "min": "12",
+                    "max": "18"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "description": "13% increased [CriticalDamageBonus|Critical Damage Bonus]",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_3556824919",
+            "mods": [
+              {
+                "name": "of Potency",
+                "tier": "S1",
+                "magnitudes": [
+                  {
+                    "min": "12",
+                    "max": "18"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+        "frameType": 2,
+        "frameTypeId": "Rare",
+        "extended": {
+          "hashes": {
+            "explicit": [
+              [
+                "explicit.stat_2974417149",
+                [
+                  1
+                ]
+              ],
+              [
+                "explicit.stat_2482852589",
+                [
+                  2
+                ]
+              ],
+              [
+                "explicit.stat_3556824919",
+                [
+                  0
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "c9fbfad09a5d63ccd2fbc90ae9601e3013f0358f7ef6e1621211e75ee1c76285",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2026-12-27T08:01:53Z",
+        "stash": {
+          "name": "e",
+          "x": 11,
+          "y": 2
+        },
+        "price": {
+          "type": "~b/o",
+          "amount": 1,
+          "currency": "divine"
+        },
+        "fee": 8064,
+        "account": {
+          "name": "[redacted]",
+          "online": null
+        }
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL1NhcHBoaXJlSmV3ZWwiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/976a8c1642/SapphireJewel.png",
+        "league": "Conquerors of Wraeclast",
+        "id": "c9fbfad09a5d63ccd2fbc90ae9601e3013f0358f7ef6e1621211e75ee1c76285",
+        "name": "Dragon Shard",
+        "typeLine": "Sapphire",
+        "baseType": "Sapphire",
+        "rarity": "Rare",
+        "ilvl": 75,
+        "identified": true,
+        "note": "~b/o 1 divine",
+        "properties": [
+          {
+            "name": "[Jewel]",
+            "values": [],
+            "displayMode": 0,
+            "type": 109
+          }
+        ],
+        "explicitMods": [
+          {
+            "description": "10% increased [Spell] Damage",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_2974417149",
+            "mods": [
+              {
+                "name": "Mystic",
+                "tier": "P1",
+                "magnitudes": [
+                  {
+                    "min": "8",
+                    "max": "12"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "description": "16% increased maximum [EnergyShield|Energy Shield]",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_2482852589",
+            "mods": [
+              {
+                "name": "Shimmering",
+                "tier": "P1",
+                "magnitudes": [
+                  {
+                    "min": "12",
+                    "max": "18"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "description": "15% increased [CriticalDamageBonus|Critical Damage Bonus]",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_3556824919",
+            "mods": [
+              {
+                "name": "of Potency",
+                "tier": "S1",
+                "magnitudes": [
+                  {
+                    "min": "12",
+                    "max": "18"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+        "frameType": 2,
+        "frameTypeId": "Rare",
+        "extended": {
+          "hashes": {
+            "explicit": [
+              [
+                "explicit.stat_2974417149",
+                [
+                  2
+                ]
+              ],
+              [
+                "explicit.stat_2482852589",
+                [
+                  1
+                ]
+              ],
+              [
+                "explicit.stat_3556824919",
+                [
+                  0
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "83b3670a1ecc0d72a90de80f9ac78d521d85e6679bd939f4cbca10d6bdcfd60b",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2026-12-30T00:01:17Z",
+        "stash": {
+          "name": "1d",
+          "x": 1,
+          "y": 11
+        },
+        "price": {
+          "type": "~b/o",
+          "amount": 1,
+          "currency": "divine"
+        },
+        "fee": 8496,
+        "account": {
+          "name": "[redacted]",
+          "online": null
+        }
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL1NhcHBoaXJlSmV3ZWwiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/976a8c1642/SapphireJewel.png",
+        "league": "Conquerors of Wraeclast",
+        "id": "83b3670a1ecc0d72a90de80f9ac78d521d85e6679bd939f4cbca10d6bdcfd60b",
+        "name": "Fulgent Spark",
+        "typeLine": "Sapphire",
+        "baseType": "Sapphire",
+        "rarity": "Rare",
+        "ilvl": 81,
+        "identified": true,
+        "note": "~b/o 1 divine",
+        "properties": [
+          {
+            "name": "[Jewel]",
+            "values": [],
+            "displayMode": 0,
+            "type": 109
+          }
+        ],
+        "explicitMods": [
+          {
+            "description": "11% increased [Spell] Damage",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_2974417149",
+            "mods": [
+              {
+                "name": "Mystic",
+                "tier": "P1",
+                "magnitudes": [
+                  {
+                    "min": "8",
+                    "max": "12"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "description": "13% increased maximum [EnergyShield|Energy Shield]",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_2482852589",
+            "mods": [
+              {
+                "name": "Shimmering",
+                "tier": "P1",
+                "magnitudes": [
+                  {
+                    "min": "12",
+                    "max": "18"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "description": "15% increased [CriticalDamageBonus|Critical Damage Bonus]",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_3556824919",
+            "mods": [
+              {
+                "name": "of Potency",
+                "tier": "S1",
+                "magnitudes": [
+                  {
+                    "min": "12",
+                    "max": "18"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+        "frameType": 2,
+        "frameTypeId": "Rare",
+        "extended": {
+          "hashes": {
+            "explicit": [
+              [
+                "explicit.stat_2974417149",
+                [
+                  2
+                ]
+              ],
+              [
+                "explicit.stat_2482852589",
+                [
+                  0
+                ]
+              ],
+              [
+                "explicit.stat_3556824919",
+                [
+                  1
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "bf8538a0de3af8346b4c3c8a5d9f3cd92b8438d06657e332159539c48fc2d7ec",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2026-12-26T00:59:50Z",
+        "stash": {
+          "name": "$$$",
+          "x": 1,
+          "y": 3
+        },
+        "price": {
+          "type": "~b/o",
+          "amount": 1,
+          "currency": "divine"
+        },
+        "fee": 8496,
+        "account": {
+          "name": "[redacted]",
+          "online": null
+        }
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL1NhcHBoaXJlSmV3ZWwiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/976a8c1642/SapphireJewel.png",
+        "league": "Conquerors of Wraeclast",
+        "id": "bf8538a0de3af8346b4c3c8a5d9f3cd92b8438d06657e332159539c48fc2d7ec",
+        "name": "Viper Bliss",
+        "typeLine": "Sapphire",
+        "baseType": "Sapphire",
+        "rarity": "Rare",
+        "ilvl": 81,
+        "identified": true,
+        "note": "~b/o 1 divine",
+        "properties": [
+          {
+            "name": "[Jewel]",
+            "values": [],
+            "displayMode": 0,
+            "type": 109
+          }
+        ],
+        "explicitMods": [
+          {
+            "description": "8% increased [Spell] Damage",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_2974417149",
+            "mods": [
+              {
+                "name": "Mystic",
+                "tier": "P1",
+                "magnitudes": [
+                  {
+                    "min": "8",
+                    "max": "12"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "description": "15% increased maximum [EnergyShield|Energy Shield]",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_2482852589",
+            "mods": [
+              {
+                "name": "Shimmering",
+                "tier": "P1",
+                "magnitudes": [
+                  {
+                    "min": "12",
+                    "max": "18"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "description": "13% increased [CriticalDamageBonus|Critical Damage Bonus]",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_3556824919",
+            "mods": [
+              {
+                "name": "of Potency",
+                "tier": "S1",
+                "magnitudes": [
+                  {
+                    "min": "12",
+                    "max": "18"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+        "frameType": 2,
+        "frameTypeId": "Rare",
+        "extended": {
+          "hashes": {
+            "explicit": [
+              [
+                "explicit.stat_2974417149",
+                [
+                  2
+                ]
+              ],
+              [
+                "explicit.stat_2482852589",
+                [
+                  1
+                ]
+              ],
+              [
+                "explicit.stat_3556824919",
+                [
+                  0
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "5136ca67e3760d8b0d62a202123f384677549e14bd38658fd60c3f3d21e3e5a9",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2026-12-28T16:16:19Z",
+        "stash": {
+          "name": "10",
+          "x": 0,
+          "y": 8
+        },
+        "price": {
+          "type": "~b/o",
+          "amount": 1,
+          "currency": "divine"
+        },
+        "fee": 8208,
+        "account": {
+          "name": "[redacted]",
+          "online": null
+        }
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL1NhcHBoaXJlSmV3ZWwiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/976a8c1642/SapphireJewel.png",
+        "league": "Conquerors of Wraeclast",
+        "id": "5136ca67e3760d8b0d62a202123f384677549e14bd38658fd60c3f3d21e3e5a9",
+        "name": "Kraken Joy",
+        "typeLine": "Sapphire",
+        "baseType": "Sapphire",
+        "rarity": "Rare",
+        "ilvl": 79,
+        "identified": true,
+        "note": "~b/o 1 divine",
+        "properties": [
+          {
+            "name": "[Jewel]",
+            "values": [],
+            "displayMode": 0,
+            "type": 109
+          }
+        ],
+        "explicitMods": [
+          {
+            "description": "12% increased [Spell] Damage",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_2974417149",
+            "mods": [
+              {
+                "name": "Mystic",
+                "tier": "P1",
+                "magnitudes": [
+                  {
+                    "min": "8",
+                    "max": "12"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "description": "12% increased maximum [EnergyShield|Energy Shield]",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_2482852589",
+            "mods": [
+              {
+                "name": "Shimmering",
+                "tier": "P1",
+                "magnitudes": [
+                  {
+                    "min": "12",
+                    "max": "18"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "description": "13% increased [CriticalDamageBonus|Critical Damage Bonus]",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_3556824919",
+            "mods": [
+              {
+                "name": "of Potency",
+                "tier": "S1",
+                "magnitudes": [
+                  {
+                    "min": "12",
+                    "max": "18"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+        "frameType": 2,
+        "frameTypeId": "Rare",
+        "extended": {
+          "hashes": {
+            "explicit": [
+              [
+                "explicit.stat_2974417149",
+                [
+                  0
+                ]
+              ],
+              [
+                "explicit.stat_2482852589",
+                [
+                  2
+                ]
+              ],
+              [
+                "explicit.stat_3556824919",
+                [
+                  1
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "eb73d3425180aded0dd610df5a49667bcb72071644d3ba38d7ddbb2610f211de",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2026-12-22T19:00:23Z",
+        "stash": {
+          "name": "6",
+          "x": 2,
+          "y": 3
+        },
+        "price": {
+          "type": "~b/o",
+          "amount": 1,
+          "currency": "divine"
+        },
+        "fee": 8496,
+        "account": {
+          "name": "[redacted]",
+          "online": null
+        }
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL1NhcHBoaXJlSmV3ZWwiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/976a8c1642/SapphireJewel.png",
+        "league": "Conquerors of Wraeclast",
+        "id": "eb73d3425180aded0dd610df5a49667bcb72071644d3ba38d7ddbb2610f211de",
+        "name": "Damnation Wisdom",
+        "typeLine": "Sapphire",
+        "baseType": "Sapphire",
+        "rarity": "Rare",
+        "ilvl": 81,
+        "identified": true,
+        "note": "~b/o 1 divine",
+        "properties": [
+          {
+            "name": "[Jewel]",
+            "values": [],
+            "displayMode": 0,
+            "type": 109
+          }
+        ],
+        "explicitMods": [
+          {
+            "description": "9% increased [Spell] Damage",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_2974417149",
+            "mods": [
+              {
+                "name": "Mystic",
+                "tier": "P1",
+                "magnitudes": [
+                  {
+                    "min": "8",
+                    "max": "12"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "description": "13% increased maximum [EnergyShield|Energy Shield]",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_2482852589",
+            "mods": [
+              {
+                "name": "Shimmering",
+                "tier": "P1",
+                "magnitudes": [
+                  {
+                    "min": "12",
+                    "max": "18"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "description": "14% increased [CriticalDamageBonus|Critical Damage Bonus]",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_3556824919",
+            "mods": [
+              {
+                "name": "of Potency",
+                "tier": "S1",
+                "magnitudes": [
+                  {
+                    "min": "12",
+                    "max": "18"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+        "frameType": 2,
+        "frameTypeId": "Rare",
+        "extended": {
+          "hashes": {
+            "explicit": [
+              [
+                "explicit.stat_2974417149",
+                [
+                  2
+                ]
+              ],
+              [
+                "explicit.stat_2482852589",
+                [
+                  1
+                ]
+              ],
+              [
+                "explicit.stat_3556824919",
+                [
+                  0
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "82b853755f376c954f58ceb0b6bbf352e35ac92ff382892f6b1ecbd62841b965",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2026-12-29T01:17:19Z",
+        "stash": {
+          "name": "4",
+          "x": 7,
+          "y": 0
+        },
+        "price": {
+          "type": "~b/o",
+          "amount": 1,
+          "currency": "divine"
+        },
+        "fee": 8736,
+        "account": {
+          "name": "[redacted]",
+          "online": null
+        }
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL1NhcHBoaXJlSmV3ZWwiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/976a8c1642/SapphireJewel.png",
+        "league": "Conquerors of Wraeclast",
+        "id": "82b853755f376c954f58ceb0b6bbf352e35ac92ff382892f6b1ecbd62841b965",
+        "name": "Soul Wisdom",
+        "typeLine": "Sapphire",
+        "baseType": "Sapphire",
+        "rarity": "Rare",
+        "ilvl": 82,
+        "identified": true,
+        "note": "~b/o 1 divine",
+        "properties": [
+          {
+            "name": "[Jewel]",
+            "values": [],
+            "displayMode": 0,
+            "type": 109
+          }
+        ],
+        "explicitMods": [
+          {
+            "description": "8% increased [Spell] Damage",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_2974417149",
+            "mods": [
+              {
+                "name": "Mystic",
+                "tier": "P1",
+                "magnitudes": [
+                  {
+                    "min": "8",
+                    "max": "12"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "description": "14% increased maximum [EnergyShield|Energy Shield]",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_2482852589",
+            "mods": [
+              {
+                "name": "Shimmering",
+                "tier": "P1",
+                "magnitudes": [
+                  {
+                    "min": "12",
+                    "max": "18"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "description": "18% increased [CriticalDamageBonus|Critical Damage Bonus]",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_3556824919",
+            "mods": [
+              {
+                "name": "of Potency",
+                "tier": "S1",
+                "magnitudes": [
+                  {
+                    "min": "12",
+                    "max": "18"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+        "frameType": 2,
+        "frameTypeId": "Rare",
+        "extended": {
+          "hashes": {
+            "explicit": [
+              [
+                "explicit.stat_2974417149",
+                [
+                  2
+                ]
+              ],
+              [
+                "explicit.stat_2482852589",
+                [
+                  1
+                ]
+              ],
+              [
+                "explicit.stat_3556824919",
+                [
+                  0
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "87e1b569b517ca28733f7b6b8c2bea87d8d6894d266582884e230618eb1ef3f3",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2026-12-28T14:01:36Z",
+        "stash": {
+          "name": "2",
+          "x": 0,
+          "y": 3
+        },
+        "price": {
+          "type": "~b/o",
+          "amount": 1,
+          "currency": "divine"
+        },
+        "fee": 8208,
+        "account": {
+          "name": "[redacted]",
+          "online": null,
+          "lastCharacterName": "[redacted]",
+          "language": "en_US",
+          "realm": "poe2"
+        },
+        "whisper": "[redacted]"
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL1NhcHBoaXJlSmV3ZWwiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/976a8c1642/SapphireJewel.png",
+        "league": "Conquerors of Wraeclast",
+        "id": "87e1b569b517ca28733f7b6b8c2bea87d8d6894d266582884e230618eb1ef3f3",
+        "name": "Loath Ruin",
+        "typeLine": "Sapphire",
+        "baseType": "Sapphire",
+        "rarity": "Rare",
+        "ilvl": 79,
+        "identified": true,
+        "note": "~b/o 1 divine",
+        "properties": [
+          {
+            "name": "[Jewel]",
+            "values": [],
+            "displayMode": 0,
+            "type": 109
+          }
+        ],
+        "explicitMods": [
+          {
+            "description": "10% increased [Spell] Damage",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_2974417149",
+            "mods": [
+              {
+                "name": "Mystic",
+                "tier": "P1",
+                "magnitudes": [
+                  {
+                    "min": "8",
+                    "max": "12"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "description": "13% increased maximum [EnergyShield|Energy Shield]",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_2482852589",
+            "mods": [
+              {
+                "name": "Shimmering",
+                "tier": "P1",
+                "magnitudes": [
+                  {
+                    "min": "12",
+                    "max": "18"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "description": "12% increased [CriticalDamageBonus|Critical Damage Bonus]",
+            "domain": "explicit",
+            "hash": "stat.explicit.stat_3556824919",
+            "mods": [
+              {
+                "name": "of Potency",
+                "tier": "S1",
+                "magnitudes": [
+                  {
+                    "min": "12",
+                    "max": "18"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+        "frameType": 2,
+        "frameTypeId": "Rare",
+        "extended": {
+          "hashes": {
+            "explicit": [
+              [
+                "explicit.stat_2974417149",
+                [
+                  1
+                ]
+              ],
+              [
+                "explicit.stat_2482852589",
+                [
+                  0
+                ]
+              ],
+              [
+                "explicit.stat_3556824919",
+                [
+                  2
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

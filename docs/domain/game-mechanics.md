@@ -3,7 +3,7 @@ title: PoE2 game mechanics — reference
 type: domain-reference
 status: living
 created: 2026-11-30
-updated: 2026-12-17
+updated: 2026-12-30
 ---
 
 # PoE2 game mechanics
@@ -78,6 +78,7 @@ search or the Pick-up Filter.**
 | GM-55 | In patch 1.0, "+# to Level of all Spell Skills", its per-element variants (Chaos, Cold, Fire, Lightning, Physical) and "+# to Level of all Minion Skills" are prefixes on Wands, Staves, Foci and Sceptres. In patch 0.5 they were suffixes. | measured (poe2db via the weights producer, `data/weights.json` `gamePatch` 1.0.0, and its `release/mod-diff-0.5.5.4.2-to-1.0.0.md`) | 2026-12-13 |
 | GM-56 | In patch 1.0, Wands, Staves and Foci roll "#% more Spell Damage", alone and in the hybrid with "+# to maximum Mana", in place of "#% increased Spell Damage". The per-element "#% increased <element> Damage" prefixes of these classes are gone. | measured (poe2db via the weights producer, `data/weights.json` `gamePatch` 1.0.0, and its `release/mod-diff-0.5.5.4.2-to-1.0.0.md`) | 2026-12-13 |
 | GM-57 | In patch 1.0, weapons roll "#% increased Critical Hit Chance" in place of "+#% to Critical Hit Chance", in the same mod group. Gloves no longer roll "#% increased Critical Damage Bonus" and roll "#% increased Critical Hit Chance" instead. | measured (poe2db via the weights producer, `data/weights.json` `gamePatch` 1.0.0, and its `release/mod-diff-0.5.5.4.2-to-1.0.0.md`) | 2026-12-13 |
+| GM-66 | In patch 1.0, `Ruby`, `Emerald` and `Sapphire` jewels carry one tier (`T1`) and one stat line per modifier, at item level 75, with absent spawn weights in poe2db. Some modifiers share a mutual-exclusion mod group (GM-15), such as `DamageForm` on `Ruby` and `Sapphire`, `SpecificWeaponDamage` on `Ruby` and `Emerald`, and `FlaskChargeGenerationPercent` on `Emerald`. | measured (`data/weights.json`, `gamePatch` 1.0.0) | 2026-12-30 |
 
 ## Base types and item classes
 
@@ -91,6 +92,7 @@ search or the Pick-up Filter.**
 | GM-58 | In patch 1.0, poe2db lists no Shields_str, Shields_str_dex or Shields_str_int class. Crest_Shields replaces them and has no modifier table. The trade site still offers the category `armour.shield` and the earlier shield base types, such as Golden Targe. | measured (poe2db via the weights producer; `data/catalogue/*.json` from trade2) | 2026-12-13 |
 | GM-59 | Traps are an item class in patch 1.0, with the trade category `weapon.trap`. Their pool has three prefixes (flat cold, fire and lightning damage) and five suffixes (Dexterity, Intelligence, +# to Level of all Trap Skills, trap cooldown recovery, trap limit). | measured (poe2db via the weights producer; `data/catalogue/filters.json` from trade2) | 2026-12-13 |
 | GM-63 | poe2db lists the base types of an item class, each with its required level, on the class page (for example `poe2db.tw/us/Daggers#DaggersItem`). The trade site's item list has no base level. Two bases that poe2db lists in patch 1.0 are not trade base types: Temporal Blade (One_Hand_Swords, level 76) and Primordial Blade (Two_Hand_Swords, level 90). | measured (poe2db class pages; live trade2 `/data/items` and `data/catalogue/*.json`) | 2026-12-13 |
+| GM-67 | A rare `Ruby`, `Emerald` or `Sapphire` jewel holds at most four explicit modifiers — at most two prefixes and two suffixes — so an exact three-modifier rare jewel holds either two prefixes and one suffix (`2P+1S`) or one prefix and two suffixes (`1P+2S`). | owner; corroborated on trade2 where `pseudo.pseudo_number_of_empty_affix_mods` `{ min: 1 }` matches `pseudo.pseudo_number_of_affix_mods` `{ min: 3, max: 3 }` identically on rare Sapphire jewels (GM-69) | 2026-12-30 |
 
 ## Item filter
 
@@ -136,6 +138,8 @@ search or the Pick-up Filter.**
 | GM-40 | A trade search identifier expires after about six months without use. Opening a linked search uses it. An expired search shows the trade site's *"search is no longer valid"* page. | GGG staff, forum thread 3524729, for PoE1; owner for PoE2 | 2026-11-30 |
 | GM-60 | The trade stat catalogue can give one modifier text a separate stat id per item class. In patch 1.0, "#% increased Critical Hit Chance" is `explicit.stat_2375316951` on weapons and `explicit.stat_587431675` on armour and jewellery. "#% more Spell Damage" is `explicit.stat_586295982` on Wands, `explicit.stat_2886964002` on Staves and `explicit.stat_3217704906` on Foci. | measured (live trade2 search counts in Conquerors of Wraeclast on non-unique items, by the weights producer, its `release/README.md` decision 6) | 2026-12-13 |
 | GM-61 | A trade stat can carry fewer numbers than the modifier rolls. `explicit.stat_2910761524` ("#% chance for Spell Skills to fire # additional Projectiles") has one `#`; the modifier rolls two numbers, and the first is the one trade filters. `explicit.stat_1434716233` ("Warcries Empower # additional Attacks") rolls 1 and shows no number on trade. | measured (by the weights producer, its `release/README.md` decision 7) | 2026-12-13 |
+| GM-68 | In a `trade2` search, an explicit stat filter accepts an unbounded roll with either `"value": {}` or an omitted `value` key (with `"disabled": false`); both forms return HTTP 200 and the identical listing set. | measured (live trade2 search on `Sapphire` in `Conquerors of Wraeclast`, `fixtures/trade-rare-jewel-exact3-search.json`) | 2026-12-30 |
+| GM-69 | On uncorrupted rare jewels (`category: "jewel"`, `rarity: "rare"`, `misc_filters.filters.corrupted: { option: "false" }`) with three explicit stat filters, `pseudo.pseudo_number_of_affix_mods` with `{ min: 3, max: 3 }` returns HTTP 200 and restricts results exclusively to three-modifier rare jewels (49 of 2,835 unconstrained matches on `Sapphire`; all 10 fetched listings carry `explicitMods.length === 3`, `extended.hashes.explicit.length === 3`, and zero desecrated, fractured, crafted or implicit modifiers). `pseudo.pseudo_number_of_affix_mods` `{ max: 3 }` and `pseudo.pseudo_number_of_empty_affix_mods` `{ min: 1 }` return the identical 49 listing ids, whereas `{ min: 4, max: 4 }` returns 2,734 matches and 52 unconstrained listings fall outside 3 or 4 counted affix modifiers. | measured (live trade2 search and fetch on `Sapphire` in `Conquerors of Wraeclast`, `fixtures/trade-rare-jewel-exact3-search.json` and `fixtures/trade-rare-jewel-exact3-fetch.json`) | 2026-12-30 |
 
 ## Leagues and patches
 
