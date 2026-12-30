@@ -1,0 +1,70 @@
+# E05 build order: story 5.1 depends only on 2.1; 5.2 adds Leaderboard & Mod-Synergy UI; 5.3 adds 4-Mod Jackpot UI and runs full coexistence browser QA.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Allowlist rare-jewels Pages artifacts, URL mode switch and lazy shell"
+description = "Extend tools/prune-pages.mjs with optional rare-jewels/{tracked,dataset,sync-report}.json, add the ?mode=rare-jewels header switch in App.tsx, and lazy-load RareJewelsApp and its artifact loader only on mode activation."
+verify = "Vitest over prune-pages, prune-allowlist and App plus agent-browser checks confirm zero rare-jewels fetches or bundles on Crafting Bases load, bookmarkable ?mode=rare-jewels routing, and passing pnpm check."
+covers = ["E05-REQ-01", "E05-REQ-02", "E05-REQ-03", "E05-REQ-04"]
+okrs = ["OKR-4"]
+invariants = ["INV-15", "INV-16"]
+context = [
+  "docs/initiative-rare-jewels/arch-spine-rare-jewels/arch-spine-rare-jewels.md",
+  "docs/ux-designs/ux-poe-crafting-base-price-checker-2026-09-13/DESIGN.md",
+  "tools/prune-pages.mjs",
+  "test/prune-pages.test.ts",
+  "packages/web/src/load/artifacts.ts",
+  "packages/web/src/load/load-artifacts.ts",
+  "packages/web/src/load/prune-allowlist.test.ts",
+  "packages/web/src/App.tsx",
+  "packages/web/src/frame/HeaderBar.tsx",
+  "packages/web/src/theme/tokens.ts",
+  "test/directory-structure.test.ts",
+]
+after = ["2.1"]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Build 3-Mod Price Leaderboard and Mod-Synergy Summary views"
+description = "Implement LeaderboardView and ModSynergyView inside packages/web/src/rare-jewels/ with Jewel Type, Archetype tag, modifier and persisted Divine threshold filters, AD-10 trust marks, AD-24 trade links, non-priced status group, and median/count sort toggle."
+verify = "Vitest component tests and agent-browser checks verify filtering, threshold persistence, AD-24 trade links, median/count synergy toggle, DESIGN.md theme alignment and passing pnpm check."
+covers = ["E05-REQ-05", "E05-REQ-06", "E05-REQ-07"]
+okrs = ["OKR-3"]
+invariants = ["INV-8", "INV-12", "INV-15"]
+context = [
+  "docs/initiative-rare-jewels/arch-spine-rare-jewels/arch-spine-rare-jewels.md",
+  "docs/initiative-rare-jewels/prd-rare-jewels/prd-rare-jewels.md",
+  "docs/ux-designs/ux-poe-crafting-base-price-checker-2026-09-13/DESIGN.md",
+  "packages/web/src/theme/tokens.ts",
+  "test/directory-structure.test.ts",
+]
+after = [1, "4.1"]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Build 4-Mod Jackpot Inference view and end-to-end coexistence QA"
+description = "Implement JackpotView inside packages/web/src/rare-jewels/ showing inferred badges, k/4 coverage, J(Q), B(Q), 3/4 scarce toggle and constituent drill-down with per-mod lift and trade links, and verify end-to-end Crafting Bases coexistence."
+verify = "Vitest tests and agent-browser QA verify 4/4 default and 3/4 toggle, explicit inferred labelling, constituent drill-down links, zero Crafting Bases rare-jewels traffic, and passing pnpm check across all packages including advisor."
+covers = ["E05-REQ-08", "E05-REQ-09"]
+okrs = ["OKR-3", "OKR-4"]
+invariants = ["INV-8", "INV-10", "INV-12", "INV-15", "INV-16"]
+context = [
+  "docs/initiative-rare-jewels/arch-spine-rare-jewels/arch-spine-rare-jewels.md",
+  "docs/initiative-rare-jewels/prd-rare-jewels/prd-rare-jewels.md",
+  "docs/ux-designs/ux-poe-crafting-base-price-checker-2026-09-13/DESIGN.md",
+  "packages/web/src/App.tsx",
+  "test/directory-structure.test.ts",
+]
+after = [2, "4.2"]
+hitl = false
+risk = "medium"
+refine = true
