@@ -1,9 +1,9 @@
 ---
 title: PoE2 Crafting Base Price Checker
 status: final
-revision: 50
+revision: 51
 created: 2026-09-12
-updated: 2026-12-30
+updated: 2026-12-31
 sources:
   - docs/briefs/brief-poe-crafting-base-price-checker-2026-09-12/brief.md
   - docs/briefs/brief-poe-crafting-base-price-checker-2026-09-12/addendum.md
@@ -548,6 +548,7 @@ The ranking treats a Price Observation from any league but the active one as abs
 - An observation from another league is valued as `not-yet-synced` because of the league mismatch (AD-19, FR-9).
 - A league change is a config edit plus a natural re-sync: the ranking is honestly empty until data arrives, and refills without anyone rewriting or purging the Dataset (AD-19).
 - League filtering happens once, at ranking time; `sync` does not filter the Dataset on write, so the site is not blanked while a re-sync runs (AD-19).
+- `[ASSUMPTION]` One exception holds while the crafting-base data is a frozen snapshot for Rare Jewels ([Rare Jewels PRD](../../initiative-rare-jewels/prd-rare-jewels/prd-rare-jewels.md), INV-22, PA-4). After a league change, the ranking still shows the snapshot's prices. The page labels them with their own league and snapshot date, and never presents them as prices of the active league. The owner did not decide this default. Without a frozen snapshot, the rule above holds unchanged.
 
 #### FR-32: Validate the configured league against the live leagues endpoint
 
