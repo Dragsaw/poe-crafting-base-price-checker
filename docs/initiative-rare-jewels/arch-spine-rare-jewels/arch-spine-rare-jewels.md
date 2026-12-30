@@ -131,6 +131,7 @@ flowchart LR
     web[web/src/rare-jewels]
   end
   curate --> contracts
+  curate --> core
   core --> contracts
   sync --> contracts
   sync --> core
@@ -259,6 +260,7 @@ One probabilistic model is in use: TypeSafe Jev, in the offline curation tool (A
   - **Other files:** `dataset`, `sync-report` and `sync-progress` use the existing envelopes with this key. `CrossFileCheckSchema` has one new value for each rare-jewels legality check.
   - **Check command:** `pnpm rare-jewels:check` runs the legality check offline. It exits `1` on a violation. It lists unvalidated entries and does not fail on them.
   - **Legality:** a triple must obey GM-15 and GM-16 as the Weights File states them, with each stat in the pool of its slot.
+    One pure function in `packages/core/src/rare-jewels/` holds the check, as in AD-17. The check command, the curation tool and the run start of AD-46 call it.
 - **Why:** the producer of the Weights File can lag behind the game. GM-70 is the present case: 48 active triples are unvalidated, and none is a violation.
 
 ### AD-48 — Search body and price for a triple
