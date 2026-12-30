@@ -3,7 +3,8 @@ import type { RawTrackedEntry, TrackedEntry } from '@poe/contracts';
 
 import { isJewelCategory } from '../craft-cost.ts';
 import { classKeyOf } from '../crafted-classes.ts';
-import { type CraftingItemLevel, withinCraftingItemLevel } from '../crafting-item-level.ts';
+import { structuralCounting } from '../counts/counts.ts';
+import type { CraftingItemLevel } from '../crafting-item-level.ts';
 import { isUnderRecipe } from '../rank-order.ts';
 import type { Ranking } from '../rank.ts';
 
@@ -137,7 +138,9 @@ export function pickUpPurposes(input: PickUpInput): readonly PickUpEntry[] {
   const byClass = classValuesOf(ranking, recipeId);
   const rawValues = rawValuesOf(ranking);
   // The highest kept floor then owns every drop above it, so a capped-out Raw Base leaves no gap (FR-36).
-  const raws = withinCraftingItemLevel(tracked, craftingItemLevel).filter((entry): entry is RawTrackedEntry => entry.kind === 'raw' && entry.status !== 'pruned');
+  const raws = tracked.filter(
+    (entry): entry is RawTrackedEntry => entry.kind === 'raw' && structuralCounting(entry, { craftingItemLevel }).counts,
+  );
   const maxByKey = itemLevelMaxByKey(raws);
   const keyed: KeyedEntry[] = [];
 
