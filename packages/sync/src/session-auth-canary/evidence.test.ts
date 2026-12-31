@@ -15,13 +15,13 @@ import { CANARY, CONTACT, LEAGUE, LEAGUES_BODY, capturing, leaksIn, runBatch, ru
 
 const ENV = { [USER_AGENT_ENV_VAR]: CONTACT, [SESSION_COOKIE_ENV_VAR]: CANARY };
 
-/** A Cloudflare-shaped 403 that quotes the cookie in its body, across the snippet cut, and in its headers. */
-function echoing(cookie: string) {
+/** A 403 from Cloudflare, a challenge or not, that quotes the cookie in its body, across the snippet cut, and in its headers. */
+function echoing(cookie: string, isChallenge: boolean) {
   return {
     status: 403,
     headers: {
       server: 'cloudflare',
-      'cf-mitigated': 'challenge',
+      ...(isChallenge && { 'cf-mitigated': 'challenge' }),
       'cf-ray': `ray-${CANARY}`,
       'content-type': `text/html; note=${Buffer.from(cookie).toString('base64')}`,
       'set-cookie': cookie,
@@ -53,8 +53,8 @@ describe('E5: the evidence of an outcome line never carries the cookie', () => {
     'x-rate-limit-account-state': '1:300:0',
   };
 
-  /** `probe`: the probe gets the echo. `fetch`: the probe is live, the cookie fetch gets the echo. */
-  function echoingHttp(target: 'probe' | 'fetch'): HttpPort {
+  /** The echo answers the first search with a challenge, or the cookie fetch after a live login. */
+  function echoingHttp(target: 'probe' | 'fetch' | 'challenged-fetch'): HttpPort {
     let isProbed = false;
     const fake = createFakeHttpPort({
       [`GET ${TRADE_LEAGUES_URL}`]: { status: 200, headers: {}, body: LEAGUES_BODY },
@@ -70,9 +70,9 @@ describe('E5: the evidence of an outcome line never carries the cookie', () => {
         const isProbe = request.method === 'POST' && !isProbed;
         isProbed = true;
         if (isProbe) {
-          return Promise.resolve(target === 'probe' ? echoing(cookie) : { status: 200, headers: LIVE_HEADERS, body: SEARCHED });
+          return Promise.resolve(target === 'probe' ? echoing(cookie, true) : { status: 200, headers: LIVE_HEADERS, body: SEARCHED });
         }
-        return request.method === 'GET' ? Promise.resolve(echoing(cookie)) : fake.send(request);
+        return request.method === 'GET' ? Promise.resolve(echoing(cookie, target !== 'fetch')) : fake.send(request);
       },
     };
   }
@@ -93,7 +93,7 @@ describe('E5: the evidence of an outcome line never carries the cookie', () => {
     expect(code).toBe(0);
     const expired = lines.find((line) => line.startsWith(`${command}: unauthenticated (expired)`));
     expect(expired).toEqual(withEvidence(`${command}: unauthenticated (expired)`));
-    expect(expired).toContain('leg=fetch status=403 policy=- rules=- cf-ray=ray-[redacted] server=cloudflare cf-mitigated=challenge');
+    expect(expired).toContain('leg=fetch status=403 policy=- rules=- cf-ray=ray-[redacted] server=cloudflare cf-mitigated=-');
     expect(expired).toContain('body="<!DOCTYPE html> pad');
     const status = await statusOf(captured);
     expect(status).toMatchObject({ command, outcome: 'expired' });
@@ -102,16 +102,18 @@ describe('E5: the evidence of an outcome line never carries the cookie', () => {
   });
 
   it.each([
-    ['pnpm sync:batch', runBatch],
-    ['pnpm sync', runSession],
-  ] as const)('%s: a cookie-echoing probe 403 leaves no trace in the line or the status file', async (command, run) => {
+    ['pnpm sync:batch', 'probe', 'probe', runBatch],
+    ['pnpm sync', 'probe', 'probe', runSession],
+    ['pnpm sync:batch', 'fetch', 'challenged-fetch', runBatch],
+    ['pnpm sync', 'fetch', 'challenged-fetch', runSession],
+  ] as const)('%s: a cookie-echoing challenge on the %s leaves no trace in the line or a file', async (_command, leg, target, run) => {
     const captured = capturing();
 
-    const { code, lines } = await run(captured, echoingHttp('probe'), ENV);
+    const { code, lines } = await run(captured, echoingHttp(target), ENV);
 
     expect(code).toBe(0);
-    expect(lines).toContainEqual(withEvidence(`${command}: unauthenticated (probe-rejected)`));
-    expect(await statusOf(captured)).toMatchObject({ command, outcome: 'probe-rejected' });
+    const noted = lines.find((line) => line.startsWith(`sync: the login check is still open: leg=${leg} status=403`));
+    expect(noted).toContain('cf-ray=ray-[redacted]');
     expect(leaksIn(await scanned(captured, lines))).toEqual([]);
   });
 

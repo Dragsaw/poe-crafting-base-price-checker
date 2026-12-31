@@ -26,7 +26,7 @@ describe('runChunk: the session-cookie hold-off (AD-30)', () => {
   const NOW_PLUS_24H = '2026-09-27T12:00:00.000Z';
 
   /** A recording stand-in for the holder's two narrow ports. */
-  function fakeAuth(pending?: 'write' | 'clear') {
+  function fakeAuth(pending?: 'write' | 'mark' | 'clear') {
     const calls: string[] = [];
     let action = pending;
     const auth: NonNullable<ChunkPorts['auth']> = {
@@ -106,6 +106,14 @@ describe('runChunk: the session-cookie hold-off (AD-30)', () => {
     expect(pending()).toBeUndefined();
   });
 
+  it('a pending mark sets authHoldOffUntil = now, so it holds nothing off', async () => {
+    const { auth, calls } = fakeAuth('mark');
+    const { fs, ports } = harness([A], progressWith({}), { auth });
+    await run(ports, scriptedStep().step);
+    expect(await progressOf(fs)).toMatchObject({ authHoldOffUntil: NOW });
+    expect(calls).toContain('applied mark');
+  });
+
   it('a pending clear removes the field', async () => {
     const { auth, pending } = fakeAuth('clear');
     const { fs, ports } = harness([A], progressWith({ authHoldOffUntil: HOLD_OFF }), { auth });
@@ -123,7 +131,7 @@ describe('runChunk: the session-cookie hold-off (AD-30)', () => {
     expect(await progressOf(fs)).toEqual({ schemaVersion: SYNC_PROGRESS_SCHEMA_VERSION, completed: [key(A)], authHoldOffUntil: HOLD_OFF });
   });
 
-  it('a session-expired step yield: yielded with the signal, the entry stamped, no notBefore, the hold-off written', async () => {
+  it('a session-expired step yield: yielded with the signal, the entry stamped, the pause and the hold-off written', async () => {
     const { auth } = fakeAuth('write');
     const { fs, ports } = harness([A, B], progressWith({}), { auth });
     const stamped: DatasetEntry = {
@@ -131,13 +139,13 @@ describe('runChunk: the session-cookie hold-off (AD-30)', () => {
       price: { state: 'not-yet-synced', reason: 'never-synced' },
       lastAttemptedAt: NOW,
     };
-    const { visited, step } = scriptedStep(() => ({ kind: 'yielded', entry: stamped, sessionExpired: true }));
+    const { visited, step } = scriptedStep(() => ({ kind: 'yielded', entry: stamped, sessionExpired: true, retryAfterMs: 60_000 }));
 
     const outcome = await run(ports, step);
 
     expect(outcome).toMatchObject({ kind: 'yielded', sessionExpired: true, completed: [] });
     expect(visited).toEqual([key(A)]);
-    expect(await progressOf(fs)).toEqual({ schemaVersion: SYNC_PROGRESS_SCHEMA_VERSION, completed: [], authHoldOffUntil: NOW_PLUS_24H });
+    expect(await progressOf(fs)).toEqual({ schemaVersion: SYNC_PROGRESS_SCHEMA_VERSION, completed: [], notBefore: new Date(Date.parse(NOW) + 60_000).toISOString(), authHoldOffUntil: NOW_PLUS_24H });
     const dataset = DatasetFileSchema.parse(JSON.parse((await fs.readTextFile(DATASET_PATH)) ?? ''));
     expect(dataset.entries.find((entry) => entry.entryKey === key(A))?.lastAttemptedAt).toBe(NOW);
   });

@@ -23,10 +23,6 @@ export function preWait(pacing: PacingState, now: string, hasGate: boolean): Pac
   return longest;
 }
 
-export function preWaitMs(pacing: PacingState, now: string, hasGate: boolean): number {
-  return preWait(pacing, now, hasGate).delayMs;
-}
-
 /** The tightest even interval over an entry's lanes; an unread policy is the cold interval. */
 export function sessionEvenIntervalMs(pacing: PacingState, hasGate: boolean): number {
   return Math.max(

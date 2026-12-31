@@ -48,7 +48,7 @@ function recordStep<Entry extends CuratedEntry>(state: RunState<Entry>, result: 
   }
 }
 
-/** A downgrade writes no `notBefore` and tells the session. */
+/** AD-30's failed login tells the session too. */
 function yieldedEnding<Entry extends CuratedEntry>(state: RunState<Entry>, result: YieldedStep): ChunkEnding {
   if (result.retryAfterMs !== undefined) {
     notePause(state, notBeforeAfter429(state.ports.clock.now(), result.retryAfterMs));

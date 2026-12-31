@@ -9,9 +9,9 @@ type Leg =
   | { readonly kind: 'answered'; readonly result: Extract<TradeResult, { kind: 'response' }> }
   | {
       readonly kind: 'yield';
-      /** Set only on a `429` yield: the delay the client's yield carried. */
+      /** Set on a `429` and on a lost login: the delay the client's yield carried. */
       readonly retryAfterMs?: number;
-      /** AD-30's downgrade: read as a request with no answer. */
+      /** AD-30's lost login: read as a request with no answer. */
       readonly sessionExpired?: true;
     }
   | { readonly kind: 'malformed'; readonly status: number };
@@ -44,8 +44,8 @@ export async function sendLeg(send: () => Promise<TradeResult>): Promise<Leg> {
   }
   if (result.kind === 'yield') {
     if (result.reason === 'session-expired') {
-      // The downgrading answer is discarded: AD-9's request with no answer.
-      return { kind: 'yield', sessionExpired: true };
+      // The answer is discarded: AD-9's request with no answer.
+      return { kind: 'yield', sessionExpired: true, retryAfterMs: result.retryAfterMs };
     }
     const retryAfterMs = penaltyRetryAfterMs(result);
     return retryAfterMs === undefined ? { kind: 'yield' } : { kind: 'yield', retryAfterMs };

@@ -1,19 +1,23 @@
 import type { HttpResponse } from '@poe/contracts';
 
 import type { TradeGovernorAuth, TradeRequest, TradeYieldResult } from '../client.ts';
+import { LOST_LOGIN_PAUSE_MS } from '../auth-settle.ts';
 import { SEARCH_LANE } from '../endpoints.ts';
 import { invalidRequestsFor, isSuccess } from '../invalid-requests.ts';
 import { rateLimitPolicyOf, ruleNameCount } from '../rate-limit-headers.ts';
 import { describeEvidence, legOf } from './auth-evidence.ts';
-import { fold } from './governor-context.ts';
+import { fold, logRedacted } from './governor-context.ts';
 import type { FoldedResponse, GovernorContext, IssuedExchange } from './governor-context.ts';
-import { resetPacingState } from './pacing-state.ts';
+import { laneDecision, resetPacingState } from './pacing-state.ts';
 import { headersFor, laneOf } from './request-shape.ts';
+import { TOO_MANY_REQUESTS } from './yield-penalty.ts';
 
 type AuthHolder = TradeGovernorAuth['holder'];
 
 const UNAUTHORIZED = 401;
 const FORBIDDEN = 403;
+/** Cloudflare sets it on an answer of its own, so the trade API never saw the cookie. */
+const CHALLENGE_HEADER = 'cf-mitigated';
 
 /** The one liveness test (AD-30, GM-71): an answer to a live cookie names more than one rule. */
 function isElevated(response: HttpResponse): boolean {
@@ -24,13 +28,14 @@ function isRefused({ status }: HttpResponse): boolean {
   return status === UNAUTHORIZED || status === FORBIDDEN;
 }
 
-// A Cloudflare 403 counts too. Another policy than the settling answer's is held to 401 and 403
-// only: its rule count proves nothing. A 429, a 5xx and another 4xx are no downgrade.
+// Another policy than the settling answer's is held to 401 and 403 only: its rule count proves
+// nothing, and nor does an answer that names no rule. A 429, a 5xx and another 4xx are no downgrade.
 function isDowngrade(holder: AuthHolder, response: HttpResponse): boolean {
   return (
     isRefused(response) ||
     (isSuccess(response.status) &&
       rateLimitPolicyOf(response.headers) === holder.livePolicy &&
+      ruleNameCount(response.headers) > 0 &&
       !isElevated(response))
   );
 }
@@ -74,6 +79,7 @@ function sessionExpiredYield(
   context: GovernorContext,
   issued: IssuedExchange,
   { parsed, policy }: FoldedResponse,
+  retryAfterMs: number,
 ): TradeYieldResult {
   return {
     kind: 'yield',
@@ -82,9 +88,34 @@ function sessionExpiredYield(
     waitedMs: issued.waitedMs,
     skips: parsed.skips,
     invalidRequests: invalidRequestsFor(context.invalidRequests, policy),
-    retryAfterMs: 0,
+    retryAfterMs,
     reason: 'session-expired',
   };
+}
+
+// The authenticated readings go. An answer with the logged-out rules keeps its own: on the search
+// lane it names the count, so the pause is its pace. Without it the count is unknown.
+function loseLogin(context: GovernorContext, issued: IssuedExchange, folded: FoldedResponse): TradeYieldResult {
+  resetPacingState(context.pacing);
+  if (!isElevated(issued.response)) {
+    fold(context, issued.lane, undefined, issued.response);
+  }
+  const { delayMs } = laneDecision(context.pacing, SEARCH_LANE, context.clock.now(), true);
+  return sessionExpiredYield(context, issued, folded, delayMs > 0 ? delayMs : LOST_LOGIN_PAUSE_MS);
+}
+
+function isChallenge({ status, headers }: HttpResponse): boolean {
+  return status === FORBIDDEN && Object.keys(headers).some((name) => name.toLowerCase() === CHALLENGE_HEADER);
+}
+
+/** Evidence without a verdict: the state is unsettled. */
+function noteOpenLogin(context: GovernorContext, evidence: string): void {
+  logRedacted(context, `sync: the login check is still open: ${evidence}`);
+}
+
+/** A settling search with no answer. Only the error's class: its message may quote the request. */
+export function noteUnansweredLogin(context: GovernorContext, error: unknown): void {
+  noteOpenLogin(context, `leg=probe error=${error instanceof Error ? error.name : typeof error}`);
 }
 
 // The verdict on a settling search. A 2xx is also the entry's answer, so only a refusal yields.
@@ -97,33 +128,23 @@ function settleSession(
   folded: FoldedResponse,
 ): TradeYieldResult | undefined {
   const { response } = issued;
+  const evidence = evidenceOf(holder, 'probe', response);
   if (isRefused(response)) {
-    holder.settle('probe-rejected', evidenceOf(holder, 'probe', response));
-    return sessionExpiredYield(context, issued, folded);
+    context.isCookieDropped = true;
+    holder.settle('probe-rejected', evidence);
+    return loseLogin(context, issued, folded);
   }
   if (isSuccess(response.status) && ruleNameCount(response.headers) > 0) {
     holder.rememberLivePolicy(rateLimitPolicyOf(response.headers));
-    holder.settle(isElevated(response) ? 'authenticated' : 'not-elevated', evidenceOf(holder, 'probe', response));
+    holder.settle(isElevated(response) ? 'authenticated' : 'not-elevated', evidence);
+  } else if (response.status !== TOO_MANY_REQUESTS) {
+    // A 429 has its own line.
+    noteOpenLogin(context, evidence);
   }
   return undefined;
 }
 
-// Drop the cookie, settle the holder `expired`, yield. The authenticated readings go, and the
-// downgrading answer's own reading stays: it is the count the next logged-out search is paced on.
-function expireSession(
-  context: GovernorContext,
-  auth: TradeGovernorAuth,
-  issued: IssuedExchange,
-  folded: FoldedResponse,
-): TradeYieldResult {
-  context.isCookieDropped = true;
-  resetPacingState(context.pacing);
-  fold(context, issued.lane, undefined, issued.response);
-  auth.holder.expire(evidenceOf(auth.holder, legOf(issued.lane), issued.response));
-  return sessionExpiredYield(context, issued, folded);
-}
-
-/** The yield of an answer that ends the session's login, after the holder has settled on it. */
+/** The yield of an answer that ends the session's login, or of the first challenge in a row (AD-30). */
 export function sessionYield(
   context: GovernorContext,
   issued: IssuedExchange,
@@ -133,8 +154,17 @@ export function sessionYield(
   if (auth === undefined || !issued.isWithCookie) {
     return undefined;
   }
+  if (isChallenge(issued.response) && auth.holder.isFirstChallenge()) {
+    noteOpenLogin(context, evidenceOf(auth.holder, issued.isSettling ? 'probe' : legOf(issued.lane), issued.response));
+    return sessionExpiredYield(context, issued, folded, LOST_LOGIN_PAUSE_MS);
+  }
   if (issued.isSettling) {
     return settleSession(context, auth, issued, folded);
   }
-  return isDowngrade(auth.holder, issued.response) ? expireSession(context, auth, issued, folded) : undefined;
+  if (!isDowngrade(auth.holder, issued.response)) {
+    return undefined;
+  }
+  context.isCookieDropped = true;
+  auth.holder.expire(evidenceOf(auth.holder, legOf(issued.lane), issued.response));
+  return loseLogin(context, issued, folded);
 }

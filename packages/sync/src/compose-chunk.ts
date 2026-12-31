@@ -156,7 +156,6 @@ function composeProfileChunk<Entry extends CuratedEntry>(
     requests,
     load: createChunkLoad(options, governor.clients, profile),
     catalogue: () => loadCatalogueIds(fs),
-    latchedRetryAfterMs: () => governor.latchedRetryAfterMs(),
     // The runner sees two narrow ports, never the holder: the run-start
     // hold-off settle and the pending hold-off action.
     ...(auth !== undefined && {
