@@ -284,25 +284,32 @@ Status: built
 - **Verification:** the mode's 62 tests, the bundle test, typecheck and eslint pass. The implementation subagent reports that it broke each guard of the plan once, and that a test failed each time. The main agent did the same for the eight guards that this review added. The pre-push hook runs `pnpm check`.
 - **Residual risks:** `best` and the median can rest on a rough price without a mark. All rows shown at once make a filter change take up to about 0.6 s and a slider step up to about 0.3 s. Both are in `deferred-work.md`. A rank of four digits is 2px wider than its column, inside a gap of 14px.
 
-## Readability follow-up (after PR #324)
+## Readability follow-up (PR #330)
 
-The points C1 to C4 are defaults of the coordinator. The owner did not confirm them. They
-settle the first of the residual risks above, and the hit-rate column now holds its longest text.
+The points C1 to C4 and the median rule are defaults of the coordinator. The owner did not
+confirm them. They settle the first of the residual risks above, and the hit-rate column now
+holds its longest text.
 
 - **C1:** `modifierTexts` in `mode-filters.ts` changes the names once, where the mode reads the catalogue.
-  `modifier-texts.data.test.ts` proves on the live files that all 106 tracked modifiers get different names.
-  Deviation: an `of` after the value goes too, for three modifiers.
-- **C2:** the modifier list has the field `Find`. The count is on both filter buttons, because they share one component.
-- **C3:** state 61. It promises no row in the Leaderboard, because four choices empty both views.
+  `modifier-texts.data.test.ts` proves on the live files that all 106 tracked modifiers get different
+  names, and that only the leading value goes.
+- **C2:** the modifier list has the field `Find`. The count and `clear choices` are on both filters, because they share one component.
+- **C3:** state 61 at three choices, state 62 from four on.
 - **C4:** `maxTrust` and `isMedianRough` in `synergy.ts` (AD-49), and one mark slot beside each figure.
 
-**Guard breaks.** Each was made once, and the tests of its area ran. 34 of 34 fail a test. The last
-one of C4 failed none at first, and now has a test.
+**Review of PR #330.** The independent review found 15 points. In the code: three names with `of`
+keep their value, the search reads the trade texts, a rough middle price marks the median, and state
+62 is new. The other points are tests, words and documents. One stays in `deferred-work.md`, for the PM.
+
+**Guard breaks.** Each was made once, and the tests of its area ran. 63 of 63 fail a
+test. Five failed none in a first run, and their tests were added or corrected. The 13 breaks that the
+review found are among them.
 
 | Area | Breaks |
 |---|---|
-| C1 | no strip of `to`, of `of`, of a bare `#`; strip of a middle `#`; no space needed after `to`; no capital; raw catalogue in the mode |
-| C2 | any word is enough; case of the query, of the name; words not split; field on the archetypes; query kept over a panel change; empty words always, never, without a query; count at 0; no count at 1 |
-| C3 | bound 2, bound 4; shown in the Leaderboard; before state 53; after state 55 |
-| C4 in `core` | median rough with any rough price, or with no price; best takes the trust of another price; at a tie: rough wins, no rule for a current price, last key wins |
-| C4 on the page | no mark on best; median always marked, marked by the trust of best, with the words of best; words open to the right |
+| C1 | no strip of `to`, of a bare `#`; strip of `of`, of a middle `#`, of `to` before a second value; no space needed after `to`; no capital; raw catalogue in the mode; `faster` cut too |
+| C2, search | any word is enough; case of the query, of the name; words not split; printed names only; trade texts only; a lone value counts as a word; field on the archetypes; query kept over a panel change; query emptied by a choice, by a new Jewel Type; list in the order of the ids; other label |
+| C2, list | empty words always, never, without a query; count at 0; no count at 1; `clear choices` always, never |
+| C3 | state 61 from 2 on, only from 4 on, in the Leaderboard, before state 53, after state 55; state 62 from 3 on, from 5 on, at 4 only, in Synergy only, before state 53 |
+| C4 in `core` | median rough with any rough price, only when all are, by the lower or the upper middle price alone, only when both are, or with no price; a rough price wins at a tie; best takes the trust of another price; no rule for a current price at a tie, last key wins; best of 0 without trust; median of a single never rough |
+| C4 on the page | no mark on best; median always marked, marked by the trust of best, with the words of best; words open to the right; the sign for pending; marks on pairs only, on the first row only (both figures) |

@@ -30,7 +30,7 @@ export interface Triple {
 /** `p1` is a prefix and `s1` a suffix: the letter gives the slot. */
 export const statId = (name: string): string => `explicit.stat_${name}`;
 
-const tradeTextOf = (name: string): string => `#% increased ${name}`;
+const tradeTextOf = (name: string): string => `#% to increased ${name}`;
 
 /** What the mode prints for `statId(name)`. A name that starts with `x` after its slot has no text. */
 export const textOf = (name: string): string => `Increased ${name}`;

@@ -1492,13 +1492,16 @@ follow Epistemics, *Price trust*. Money follows Domain Vocabulary, *Money*.
 The hit rate stands directly beside the median, never behind a hover (PRD PA-5).
 
 In Synergy, the mark of a price stands beside `best`, with the reasons of that price on
-hover. The median takes ◐ only when every price behind it is rough. One current price
-removes it. A row with no mark can still hold rough prices, and an open pair shows them.
+hover. The median takes ◐ when the price in the middle is rough. With two middle prices,
+one rough price is enough. Thus a figure with no mark rests on a current price. Other
+prices of the row can still be rough. An open pair shows its three highest prices with
+their marks.
 
 **Modifier names.** This mode prints the trade text of a modifier without its leading `#%`
-or `#`, without a `to` or an `of` after it, and with a capital first letter. `#% increased
-Armour` prints as `Increased Armour`. A `#` in the middle stays: `Minions deal #% increased
-Damage`. No two tracked modifiers may print the same name.
+or `#`, without a `to` after it, and with a capital first letter. `#% increased Armour`
+prints as `Increased Armour`. A `#` in the middle stays: `Minions deal #% increased Damage`.
+Before an `of`, or before `to` and a second value, the text stays complete: `#% of Damage
+taken Recouped as Life`. Without its value it would speak of all damage. No two tracked modifiers may print the same name.
 
 ### Strings
 
@@ -1511,10 +1514,11 @@ Damage`. No two tracked modifiers may print the same name.
 | Archetype filter | `Archetype` · `any` when none is chosen, else `Archetype (N)` and the names |
 | Modifier filter | `Modifiers` · `any` when none is chosen, else `Modifiers (N)` and the names |
 | Search in the modifier list | `Find` · with no result: `No modifier has these words.` |
+| Clear a filter, in its open list | `clear choices` |
 | Threshold | `Items worth ≥` · `N.NN div` |
 | Synergy order | `Median price` · `Times it qualifies` |
 | Synergy figures | `median N.NN div` · `best N.NN div` · `N of M qualify (P%)` |
-| Hover words of a marked median | `rough` · `every price behind it is rough` |
+| Hover words of a marked median | `rough` · `rests on an unreliable price` |
 | Jackpot row | `score N.NN div` · `coherence 0.NN` · `inferred 4/4` or `inferred 3/4` |
 | Jackpot statement | `Inferred from the prices of three-modifier jewels. No jewel with all four was priced.` |
 | Scarce rows control | `Show sets with one unlisted triple` |
@@ -1525,6 +1529,7 @@ Damage`. No two tracked modifiers may print the same name.
 | Statement, state 54 | `N of M triples have a price from <league> so far.` |
 | Statement, state 55 | `Nothing matches these filters at N.NN div.` |
 | Statement, state 61 | `Synergy compares one or two modifiers. For three, see the Leaderboard.` |
+| Statement, state 62 | `The Leaderboard and Synergy hold jewels with three modifiers. None can have all of these.` |
 | Mode failure, state 57 | `Rare Jewels cannot be shown. Reload the page, or use Crafting Bases.` · action `Reload` |
 
 A slot split prints as `2 prefixes, 1 suffix` or `1 prefix, 2 suffixes`.
@@ -1545,7 +1550,8 @@ The numbers continue *State Patterns*.
 | 58 | Figure with no input | Synergy | The cell holds `—` beside the words `no price yet` or `none qualify` |
 | 59 | Low lift | Jackpots, open row | The words of the lift string, in `{colors.trust-rough}` |
 | 60 | Scarce row | Jackpots | It follows the full rows. The fourth triple prints `no listings`, never a figure |
-| 61 | More than two modifiers chosen | Synergy | The statement shows in place of state 55, and no list. State 53 goes before it. The choices stay as they are |
+| 61 | Three modifiers chosen | Synergy | The statement shows in place of state 55, and no list. State 53 goes before it. The choices stay as they are |
+| 62 | More than three modifiers chosen | Leaderboard and Synergy | As state 61, with its own statement. Jackpots hold sets of four, so this state is not for them |
 
 ### Interactions
 
@@ -1555,9 +1561,12 @@ The numbers continue *Interaction Primitives*.
     address. It adds no step to the browser's Back.
 12. **Filter.** Each change applies at once to the active view. Archetypes match any,
     and modifiers match all. The Payout Threshold works as in Interaction 1, but its range is
-    `0` to `2` Divine. The modifier list has one text field above it. It keeps the names that
-    hold each typed word, in any order and in any case. It hides names and changes no choice.
-    It is empty again each time the list opens.
+    `0` to `2` Divine. The modifier list has one text field above it. It looks in
+    the printed names and in the trade texts, and it keeps each modifier that holds all the
+    typed words or parts of words, in any order and in any case. It ignores a typed word with
+    no letter, such as `12%`. It hides names and changes no choice. It is empty again each
+    time the list opens. `clear choices` stands beside the field while the filter has a
+    choice. It also removes the choices that the search hides.
 13. **Change the view or the order.** Tabs and the synergy order are reading state. They
     start at `Leaderboard` and `Median price`.
 14. **Show scarce rows.** Off at first, on each load.
@@ -1579,7 +1588,7 @@ Threshold. Every other control starts over. The two modes never share a threshol
   with numbered steps, a climax beat and a failure path. UJ-5's
   partial support and UJ-6's labelled old prices are stated as such. The
   protagonist is "the player" by override.
-- **Rare Jewels coverage: provisional.** States 51–60, interactions 11–14 and the
+- **Rare Jewels coverage: provisional.** States 51–62, interactions 11–14 and the
   journeys UJ-11 to UJ-13 and UJ-16 live in *Rare Jewels mode*. UJ-14 and UJ-15 have no
   screen.
 - **State coverage of Crafting Bases: 52 numbered rows, 50 live.** States 1–50 plus 12a and 15a.

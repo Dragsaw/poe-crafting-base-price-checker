@@ -88,8 +88,9 @@ async function wordsOf(cell: string): Promise<string | undefined> {
 
 describe('the marks beside best and the median (AD-49)', () => {
   it.each([
-    { name: 'a rough best above a current price', first: THIN, second: {}, cells: ['best'] },
-    { name: 'a rough price under a current best', first: {}, second: THIN, cells: [] },
+    { name: 'a rough best above a current price', first: THIN, second: {}, cells: ['median', 'best'] },
+    { name: 'a rough price under a current best', first: {}, second: THIN, cells: ['median'] },
+    { name: 'only current prices', first: {}, second: {}, cells: [] },
     { name: 'only rough prices', first: THIN, second: { days: 5 }, cells: ['median', 'best'] },
   ])('marks $cells for $name, and keeps both slots', async ({ first, second, cells }) => {
     await openSynergy([published(triple(['p1', 'p2', 's1']), pricedAt(9, first)), published(triple(['p1', 'p2', 's2']), pricedAt(4, second))]);
@@ -98,14 +99,30 @@ describe('the marks beside best and the median (AD-49)', () => {
     expect(row.querySelectorAll('[data-mark-slot]')).toHaveLength(2);
   });
 
+  it('marks best alone when the price in the middle is current', async () => {
+    const prices = [pricedAt(9, THIN), pricedAt(5), pricedAt(4, THIN)];
+    await openSynergy(prices.map((price, index) => published(triple(['p1', 'p2', `s${String(index)}`]), price)));
+    expect(marked(rowOf('pairs', 'p1', 'p2'))).toEqual(['best']);
+  });
+
+  it('marks every row of both lists with ◐ when every price is rough', async () => {
+    await openSynergy([published(triple(['p1', 'p2', 's1']), pricedAt(9, THIN)), published(triple(['p1', 'p2', 's2']), pricedAt(4, THIN))]);
+    const rows = [...rowsOf('singles'), ...rowsOf('pairs')];
+    expect(rows).toHaveLength(9);
+    for (const row of rows) {
+      expect(marked(row)).toEqual(['median', 'best']);
+      expect(row.querySelectorAll('[data-row-mark="rough"]')).toHaveLength(2);
+    }
+  });
+
   it('gives best the reason of its price', async () => {
     await openSynergy([published(triple(['p1', 'p2', 's1']), pricedAt(9, THIN)), published(triple(['p1', 'p2', 's2']), pricedAt(4, { days: 5 }))]);
     expect(await wordsOf('best')).toBe('rough · only 1 listing');
   });
 
-  it('says that every price behind a marked median is rough', async () => {
+  it('says what a marked median rests on', async () => {
     await openSynergy([published(triple(['p1', 'p2', 's1']), pricedAt(9, THIN))]);
-    expect(await wordsOf('median')).toBe('rough · every price behind it is rough');
+    expect(await wordsOf('median')).toBe('rough · rests on an unreliable price');
     // Above the mark: to its right the words would cover the hit rate.
     expect(document.querySelector('[data-mark-tooltip]')?.parentElement?.style.top).toBe('-6px');
   });

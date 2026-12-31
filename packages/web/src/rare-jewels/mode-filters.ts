@@ -11,6 +11,8 @@ export const RARE_JEWELS_THRESHOLD: ThresholdSlot = { key: 'poe-cbpc.rareJewels.
 interface PickerOption {
   readonly id: string;
   readonly text: string;
+  /** The words of the game and the trade site, for the search alone. */
+  readonly tradeText?: string;
   /** The text is a raw id. */
   readonly isVerbatim?: boolean;
 }
@@ -31,13 +33,13 @@ export function archetypeGroups({ archetypes }: Tracked, jewelType: RareJewelTyp
     : [{ options: optionsOf(jewelType) }];
 }
 
-/** Trade text without its leading value; the `of` goes with it, because "Of Damage taken" is no phrase. */
+/** Trade text without its leading value. Before `of` or a second value, the rest alone would say something else. */
 function modifierText(tradeText: string): string {
-  const text = tradeText.replace(/^#%?\s+(?:(?:to|of)\s+)?/, '');
+  const text = tradeText.replace(/^#%?\s+(?!of\s|to\s+#)(?:to\s+)?/, '');
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-/** The catalogue in the words of this mode (EXPERIENCE.md, *Rare Jewels mode*, *Strings*). */
+/** The catalogue in the words of this mode (EXPERIENCE.md, *Rare Jewels mode*, *Modifier names*). */
 export function modifierTexts(tradeTexts: StatTexts): StatTexts {
   return new Map([...tradeTexts].map(([statId, text]) => [statId, modifierText(text)]));
 }
@@ -47,18 +49,22 @@ export function statText(statId: string, stats: StatTexts): string {
   return stats.get(statId) ?? statId;
 }
 
-export function modifierGroups({ entries }: Tracked, jewelType: RareJewelType | undefined, stats: StatTexts): readonly PickerGroup[] {
+export function modifierGroups({ entries }: Tracked, jewelType: RareJewelType | undefined, stats: StatTexts, tradeTexts?: StatTexts): readonly PickerGroup[] {
   const statIds = new Set(
     entries.filter((entry) => entry.status === 'active' && (jewelType === undefined || entry.jewelType === jewelType)).flatMap((entry) => entry.statIds),
   );
-  const options = [...statIds].map((id) => ({ id, text: statText(id, stats), isVerbatim: !stats.has(id) }));
+  const options = [...statIds].map((id) => ({ id, text: statText(id, stats), tradeText: tradeTexts?.get(id), isVerbatim: !stats.has(id) }));
   return [{ options: options.toSorted((a, b) => a.text.localeCompare(b.text) || a.id.localeCompare(b.id)) }];
 }
 
-/** Keeps the options that hold each typed word, in any order. */
+/** Keeps the options that hold each typed word, in any order. A word without a letter is a value, which no option has. */
 export function searched(groups: readonly PickerGroup[], query: string): readonly PickerGroup[] {
-  const words = query.toLowerCase().split(/\s+/);
-  return groups.map((group) => ({ ...group, options: group.options.filter(({ text }) => words.every((word) => text.toLowerCase().includes(word))) }));
+  const words = query.toLowerCase().split(/\s+/).filter((word) => /\p{L}/u.test(word));
+  const isFound = ({ text, tradeText = '' }: PickerOption): boolean => {
+    const searchable = `${text} ${tradeText}`.toLowerCase();
+    return words.every((word) => searchable.includes(word));
+  };
+  return groups.map((group) => ({ ...group, options: group.options.filter((option) => isFound(option)) }));
 }
 
 function toggled(values: readonly string[], value: string): readonly string[] {
