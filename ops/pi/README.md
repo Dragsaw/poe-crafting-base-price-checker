@@ -55,8 +55,8 @@ What the session log tells you. Its `waiting until` times are in UTC (`Z`):
 | `waiting until … (spreading requests …)` | The normal pace. A long wait also names the limit that causes it. | Nothing |
 | `waiting until … (a failed login)` | Pricing stops, for 6 hours at most | *Look at the login first* (*Rotate POESESSID*) |
 | `the login check is still open` | An answer did not show if the cookie works | Nothing: sync tries again by itself, after a pause if there is one. If the line comes back for a day, ask the agent, and give it these lines. |
-| `waiting until … (a 429)` | The trade site refused a request, because there were too many. Sync waits. | Nothing |
-| `waiting until … (no answer)` | The network or the trade site is down. Sync tries again by itself, with longer waits, 6 hours at most. | Look if the network and the trade site work |
+| `waiting until … (a 429)` | The trade site refused a request, because there were too many. Sync waits as long as the answer says, 36 seconds at least. If it names no time, sync waits 1 hour, then 2, 4 and 6 hours. | Nothing |
+| `waiting until … (no answer)` | The network or the trade site is down. Sync tries again by itself: after 36 seconds when an error answer names the search limits, and otherwise with longer waits, 6 hours at most. | Look if the network and the trade site work |
 | `waiting until … (a trade penalty)`, `a previous chunk set a pause until …` | A pause from before a restart. An older line has the reason. | Nothing |
 | `waiting until … (a rejected request …)` | The trade site refused a search as wrong | Ask the agent, and give it these lines |
 | `waiting for an input file … (nothing due)` | All prices are fresh | Nothing |
@@ -521,7 +521,7 @@ Use the first row that fits:
 |---|---|---|
 | `: authenticated` | The cookie works, also when `hold-off:` shows a time that is `past` | Nothing. To replace it anyway, do *Set the cookie*. |
 | `the login check is still open` | Cloudflare stopped a request. The cookie can be good. | Nothing. Sync pauses for 6 hours, and then tries the cookie again. |
-| `unauthenticated` and `cf-mitigated=challenge` | Cloudflare stopped two requests in 24 hours (AD-30). The cookie can be good. | Nothing. After a pause, sync works at half the pace until the hold-off ends. Then it tries the cookie again. |
+| `unauthenticated` and `cf-mitigated=challenge` | Cloudflare stopped requests again, most often two in 24 hours (AD-30). The cookie can be good. | Nothing. After a pause, sync works at half the pace until the hold-off ends. Then it tries the cookie again. |
 | `unauthenticated`, anything else | The cookie does not work | *Use a new cookie at once* |
 | No line | Sync did not use a cookie yet | *Set the cookie* |
 
@@ -630,13 +630,13 @@ It prints five lines, or exits with status 1 and names the allowed values when `
 unknown:
 
 - `cookie:` whether `.env` holds a `POESESSID`, and whether its shape is `valid` or `malformed`.
-- `hold-off:` `none`, or `until <time> (written <time>), active` or `past`. It reads the progress
+- `hold-off:` `none`, `until <time> (written <time>), active`, or `until <time>, past`. It reads the progress
   files of both profiles and shows the later hold-off, so a switch does not end one. For each progress
   file that it cannot read, the line shows `unreadable <path>` (*Broken progress file* in
   *4. Recovery*). `written` is derived as `until` minus 24 h: the time of the progress
-  write that set the hold-off, not the exact time of the failure. While the hold-off is active, sync sends no probe (AD-30), also
-  with a rotated cookie (*Use a new cookie at once*). After a Cloudflare challenge that is no verdict on the cookie (AD-30), the line shows a hold-off
-  that is `past`. `until` is then the time of the challenge, and `written` is 24 hours too early.
+  write that set the hold-off, not the exact time of the failure. While the hold-off is active, sync sends no
+  probe (AD-30), also with a rotated cookie (*Use a new cookie at once*). A time that is `past` holds nothing
+  off. It can also be the time of a Cloudflare challenge that is no verdict on the cookie (AD-30).
 - `last outcome:` the last outcome that a probe or a cookie response settled, with its time and
   command, or `none recorded`. It comes from `.sync-auth-status.json` in the repository root. Git
   ignores that file. The states `absent`, `malformed`, `held-off` and `not-probed` are not
