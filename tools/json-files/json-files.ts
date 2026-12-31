@@ -100,6 +100,15 @@ async function renameWithRetry(from: string, to: string, ports: RenamePorts, att
   }
 }
 
+/** `force` ignores an absent file only: a parent that is a file still throws on Linux, and would hide the first error. */
+function removeQuietly(path: string): void {
+  try {
+    rmSync(path, { force: true });
+  } catch {
+    // The caller reports the failed write.
+  }
+}
+
 /** A sibling temporary file renamed into place: a failed write never leaves a truncated target. */
 export async function writeAtomically(path: string, text: string, ports: RenamePorts = REAL_PORTS): Promise<Result<undefined>> {
   const temporaryPath = `${path}.tmp`;
@@ -107,7 +116,7 @@ export async function writeAtomically(path: string, text: string, ports: RenameP
     mkdirSync(nodePath.dirname(path), { recursive: true });
     writeFileSync(temporaryPath, text);
   } catch (error) {
-    rmSync(temporaryPath, { force: true });
+    removeQuietly(temporaryPath);
     return { ok: false, error: `cannot write ${path}: ${String(error)}` };
   }
   return renameWithRetry(temporaryPath, path, ports);
