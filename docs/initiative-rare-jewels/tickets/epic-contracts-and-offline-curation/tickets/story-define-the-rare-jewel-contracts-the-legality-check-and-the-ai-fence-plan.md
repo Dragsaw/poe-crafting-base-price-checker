@@ -159,6 +159,12 @@ deferred: []
 - found by the builder, outside the lenses:
   - `[medium]` `[patch]` The barrel export put the rare-jewel schemas into the Crafting Bases bundle, against INV-16 — `"sideEffects": false` on `@poe/contracts`. No module of the package has a top-level effect. The bundle fell from 645,376 to 636,176 bytes and holds no rare-jewel schema.
 
+### 2026-12-31 — Independent review of PR #299
+- `[medium]` `[patch]` F1: a re-export by another tool, and a computed path, passed the import fence — the rule is now `no-package-to-tools` and covers `^tools/`, and the scan also forbids `jewels-curate`. One test case for each route.
+- `[medium]` `[patch]` F2: nothing guarded the INV-16 result of `sideEffects: false` — story 5.1 has a requirement and a verification row for the built script.
+- `[low]` `[reject]` F3: `checkUniqueKeys` exists twice — a shared helper would edit the crafting-base file checks for about ten lines.
+- `[low]` `[patch]` F4: the version comment said that an older build refuses every newer report — corrected.
+
 ## Design Notes
 
 ```ts

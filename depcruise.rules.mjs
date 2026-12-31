@@ -79,12 +79,12 @@ export const rules = [
     to: { path: '^packages/advisor/' },
   },
   {
-    name: 'no-package-to-jewels-curate',
+    name: 'no-package-to-tools',
     severity: 'error',
     comment:
-      'Forbidden edge into `tools/jewels-curate/`. AI runs only in the offline curation tool, and no runtime package imports it (AD-1, AD-52).',
+      'Forbidden edge into `tools/`. AI runs only in `tools/jewels-curate/`, and any other tool could re-export it to a runtime package (AD-1, AD-52).',
     from: { path: '^packages/' },
-    to: { path: '^tools/jewels-curate/' },
+    to: { path: '^tools/' },
   },
   {
     name: 'no-advisor-to-sync-or-web',

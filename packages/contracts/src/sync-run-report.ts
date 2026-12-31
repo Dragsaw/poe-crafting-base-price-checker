@@ -48,7 +48,7 @@ export const RequestsBySourceSchema = z
   .describe('Requests the chunk consumed per chunk source, so budget drift is attributable (AD-12, FR-14).');
 
 
-/** 1.2.0 adds `session-probe`, 1.3.0 the `co-rollable-combination` check, 1.4.0 `currency-rate-fallback`, 1.5.0 `unrated-listing-currency`, 1.6.0 the three `rare-jewel-*` checks; an older build refuses a newer report. */
+/** 1.2.0 adds `session-probe`, 1.3.0 the `co-rollable-combination` check, 1.4.0 `currency-rate-fallback`, 1.5.0 `unrated-listing-currency`, 1.6.0 the three `rare-jewel-*` checks. Only the major is compared, so an older build refuses only a report that holds a key or value it does not know. */
 export const SYNC_REPORT_SCHEMA_VERSION = '1.6.0';
 
 export const SyncRunFiguresSchema = z
