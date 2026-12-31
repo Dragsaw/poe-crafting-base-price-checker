@@ -5,14 +5,14 @@ import type { DatasetEntry, FakeFiles, HttpRequest, HttpResponse, TrackedEntry }
 import { rank } from '@poe/core';
 import { expect, it } from 'vitest';
 
-import { CURRENCIES_PATH } from './pricing/load-currencies.ts';
-import { listings, ok, rate } from './pricing/price-entry.test-support.ts';
-import type { SyncProfileName } from './rare-jewels/profile-selection.ts';
-import { CRAFTING_PATHS, environmentFor, RARE_PATHS } from './rare-jewels/test-support.ts';
-import { A, B, C, keyOf, pricedEntry, RARE_SEEDS, rareDatasetText, rareTrackedText, searchedKeys } from './rare-jewels/triples.test-support.ts';
-import { syncCommand } from './sync-batch.ts';
-import { dependenciesFor, ENTRY, LEAGUE, LEAGUES_BODY } from './sync-batch/test-support.ts';
-import { filesOf } from './test-support/faulty-disk.ts';
+import { CURRENCIES_PATH } from '../pricing/load-currencies.ts';
+import { listings, ok, rate } from '../pricing/price-entry.test-support.ts';
+import type { SyncProfileName } from '../rare-jewels/profile-selection.ts';
+import { CRAFTING_PATHS, environmentFor, RARE_PATHS } from '../rare-jewels/test-support.ts';
+import { A, B, C, keyOf, pricedEntry, RARE_SEEDS, rareDatasetText, rareTrackedText, searchedKeys } from '../rare-jewels/triples.test-support.ts';
+import { syncCommand } from '../sync-batch.ts';
+import { dependenciesFor, ENTRY, LEAGUE, LEAGUES_BODY } from './test-support.ts';
+import { filesOf } from '../test-support/faulty-disk.ts';
 
 const OLD_LEAGUE = 'Standard';
 const BEFORE = '2026-09-25T00:00:00.000Z';

@@ -57,7 +57,7 @@ export const DatasetEntrySchema = z
       .literal(true)
       .optional()
       .describe(
-        'The stored search had 0 results, and `price` is still a price of another league that Crafting Bases shows (AD-9).',
+        'The stored search had 0 results, and `price` is a kept price of another league (AD-9).',
       ),
   })
   .describe('One tracked entry’s published state. No search field enters a ranking term in `core` (AD-9).');
