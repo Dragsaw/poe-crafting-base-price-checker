@@ -5,7 +5,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { withEvidence } from '../test-support/outcome-line.ts';
 
 import { PROGRESS_PATH } from '../chunk/run-chunk.ts';
-import { backoffMs, COLD_EVEN_INTERVAL_MS, syncSessionCommand } from '../sync.ts';
+import { syncSessionCommand } from '../sync.ts';
+import { LOST_LOGIN_PAUSE_MS } from '../trade/auth-settle.ts';
 import type * as TradeClientModule from '../trade/client.ts';
 import { tradeFetchUrl, tradeSearchUrl } from '../trade/endpoints.ts';
 import { SESSION_COOKIE_ENV_VAR } from '../trade/session-auth.ts';
@@ -199,7 +200,7 @@ describe('pnpm sync: the session with injected ports', () => {
       expect(progress['notBefore']).toBe('2026-09-26T12:01:00.000Z');
     });
 
-    it('CAP-3: the second chunk’s fetch gets a 403: one expired line, the hold-off written, backoff(1), and no later Cookie or probe', async () => {
+    it('CAP-3: the second chunk’s fetch gets a 403: one expired line, the hold-off written, a pause of 6 h, and no later Cookie or probe', async () => {
       const RESULTS = ['r1'];
       const SEARCH = JSON.stringify({ id: 'S1', complexity: 1, result: RESULTS, total: 1 });
       const FETCHED = JSON.stringify({ result: [{ listing: { price: { amount: 2, currency: 'divine' } } }] });
@@ -245,8 +246,7 @@ describe('pnpm sync: the session with injected ports', () => {
       // Written by chunk 2, carried forward by chunk 3.
       expect(progress['authHoldOffUntil']).toBe(new Date(Date.parse(yielded?.at ?? '') + 24 * 3_600_000).toISOString());
       expect(progress).not.toHaveProperty('notBefore');
-      // The downgrade reset the pacing to cold, so backoff(1) is the cold even interval.
-      expect(announced(out, 'the session cookie expired')).toEqual([backoffMs(COLD_EVEN_INTERVAL_MS, 1)]);
+      expect(announced(out, 'a failed login')).toEqual([LOST_LOGIN_PAUSE_MS]);
       const report = await reportOf(fs);
       expect(report?.figures.requestsBySource['session-probe']).toBe(1);
     });

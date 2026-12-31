@@ -11,7 +11,7 @@ import {
   isGateDue,
   isLockFree,
   LOCAL_POLL_MS,
-  preWaitMs,
+  preWait,
   runWait,
   sessionEvenIntervalMs,
   syncSessionCommand,
@@ -59,8 +59,8 @@ describe('the gate-due pre-wait', () => {
     );
     pacing.lanePolicies.set(DATA_LANE, DATA_POLICY);
 
-    expect(preWaitMs(pacing, NOW, true)).toBe(Math.ceil(100_000 / (TARGET_SHARE * 10)));
-    expect(preWaitMs(pacing, NOW, false)).toBe(0);
+    expect(preWait(pacing, NOW, true).delayMs).toBe(Math.ceil(100_000 / (TARGET_SHARE * 10)));
+    expect(preWait(pacing, NOW, false).delayMs).toBe(0);
     // A cold lane counts as the measured 36 s for the backoff.
     expect(sessionEvenIntervalMs(pacing, false)).toBe(COLD_EVEN_INTERVAL_MS);
     pacing.lanePolicies.set(SEARCH_LANE, DATA_POLICY);

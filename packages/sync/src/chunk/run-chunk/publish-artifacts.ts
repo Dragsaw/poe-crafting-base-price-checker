@@ -10,17 +10,17 @@ import { writeArtifact } from '../../write-artifact.ts';
 import { buildDatasetFile } from '../publish-dataset.ts';
 import type { ChunkPublication } from '../run-chunk.ts';
 import type { CuratedEntry } from '../sync-profile.ts';
-import { hasLiveTime, isPauseWritten, isStillMine, laterInstant, pauseTimes } from './pause-store.ts';
+import { hasLiveTime, isHoldOffSet, isPauseWritten, isStillMine, laterInstant, pauseTimes } from './pause-store.ts';
 import type { PauseTimes } from './pause-store.ts';
 import type { RunState } from './run-state.ts';
 
-/** A pending `write` sets the field, `clear` removes it, none carries the latest known one. */
+/** A pending `write` or `mark` sets the field, `clear` removes it, none carries the latest known one. */
 function nextHoldOff<Entry extends CuratedEntry>(state: RunState<Entry>): string | undefined {
   const action = state.ports.auth?.pendingHoldOff();
   if (action === 'clear') {
     return undefined;
   }
-  return action === 'write' && state.holdOffUntil !== undefined
+  return isHoldOffSet(action) && state.holdOffUntil !== undefined
     ? state.holdOffUntil
     : laterInstant(state.progress?.authHoldOffUntil, state.unsaved.times.authHoldOffUntil);
 }
@@ -93,7 +93,7 @@ export async function publish<Entry extends CuratedEntry>(
 ): Promise<void> {
   state.isPublishAttempted = true;
   const times = timesToSave(state);
-  const isPauseSet = state.until !== undefined || state.ports.auth?.pendingHoldOff() === 'write';
+  const isPauseSet = state.until !== undefined || isHoldOffSet(state.ports.auth?.pendingHoldOff());
   const early = JSON.stringify(progressFileOf(state, times));
   const isEarlySaved = isPauseSet && (await isPauseSaved(state, times));
   try {

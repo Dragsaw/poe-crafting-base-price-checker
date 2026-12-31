@@ -6,7 +6,7 @@ import { isLockHeld } from '../lock.ts';
 import type { ChunkSetup } from '../run-chunk.ts';
 import type { CuratedEntry } from '../sync-profile.ts';
 import { failureRecords } from './failure-records.ts';
-import { failureNotBefore } from './not-before.ts';
+import { notBeforeAfterAbort } from './not-before.ts';
 import { laterInstant, notePause } from './pause-store.ts';
 import { publish, saveUnsavedPause } from './publish-artifacts.ts';
 import { abandonRun, newRecords } from './run-state.ts';
@@ -33,12 +33,11 @@ function failingEntry(error: unknown): DatasetEntry | undefined {
     : undefined;
 }
 
-/** A rejected request, or a probe 429 latched before the throw, pauses the runs after this one. */
+/** A rejected request pauses the runs after this one. */
 function noteFailurePause<Entry extends CuratedEntry>(state: RunState<Entry>, error: unknown): void {
   // The gate's non-429 4xx is a rejected request too, and would be refused again on the next tick.
   const isRejected = error instanceof MalformedRequestError || error instanceof LeagueRequestRejectedError;
-  const latchedMs = isRejected ? undefined : state.ports.latchedRetryAfterMs?.();
-  const until = failureNotBefore(state.ports.clock.now(), isRejected, latchedMs);
+  const until = isRejected ? notBeforeAfterAbort(state.ports.clock.now()) : undefined;
   notePause(state, laterInstant(state.until, until));
 }
 

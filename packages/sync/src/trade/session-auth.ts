@@ -6,12 +6,9 @@ import { Buffer } from 'node:buffer';
 import { inspect } from 'node:util';
 
 import { AUTH_HOLD_OFF_MS } from './auth-settle.ts';
-import type { SessionAuthReason, SettleListener } from './auth-settle.ts';
+import type { HoldOffAction, SessionAuthReason, SettleListener } from './auth-settle.ts';
 
 export const SESSION_COOKIE_ENV_VAR = 'POESESSID';
-
-/** What the next progress write does with `authHoldOffUntil`; none carries it forward. */
-export type HoldOffAction = 'write' | 'clear';
 
 /** The action each settle records; a reason absent here records none. */
 const HOLD_OFF_ACTIONS: Partial<Record<SessionAuthReason | 'authenticated', HoldOffAction>> = {
@@ -93,11 +90,13 @@ export class SessionAuth {
   readonly #value: string | undefined;
   /** The value and its encoded forms, longest first; empty when no value is kept. */
   readonly #forms: readonly string[];
-  /** Changed by `settle` only from `unsettled`, and by `expire` only from `authenticated`. */
+  /** `settle` leaves `unsettled`, `expire` leaves `authenticated`, and a first challenge goes back to `unsettled`. */
   #state: SessionAuthState;
   readonly #onSettle: SettleListener | undefined;
   /** The settling answer's `policy(X-Rate-Limit-Policy)`, kept for the whole process. */
   #livePolicy: string | undefined;
+  /** The last login attempt failed, here or in an earlier process, and none was live since. */
+  #hasFailedBefore = false;
   /** The hold-off action no progress write has applied yet. */
   #pendingHoldOff: HoldOffAction | undefined;
 
@@ -119,6 +118,7 @@ export class SessionAuth {
     evidence: string | undefined,
   ): void {
     this.#state = state;
+    this.#hasFailedBefore &&= outcome !== 'authenticated';
     const action = HOLD_OFF_ACTIONS[outcome];
     if (action !== undefined) {
       this.#pendingHoldOff = action;
@@ -155,6 +155,17 @@ export class SessionAuth {
     this.#livePolicy = policy;
   }
 
+  /** `true` once in a row, until a live login: the next search settles again. Records the challenge on disk. */
+  isFirstChallenge(): boolean {
+    if (this.#hasFailedBefore) {
+      return false;
+    }
+    this.#hasFailedBefore = true;
+    this.#state = { kind: 'unsettled' };
+    this.#pendingHoldOff = 'mark';
+    return true;
+  }
+
   /** Settles by a reason row. A no-op unless `unsettled`, so no line prints twice. */
   settle(outcome: SessionAuthReason | 'authenticated', evidence?: string): void {
     if (this.#state.kind !== 'unsettled') {
@@ -176,14 +187,21 @@ export class SessionAuth {
     return true;
   }
 
-  /** The run-start hold-off check. Records no action: the field carries forward. */
+  /**
+   * The run-start hold-off check. Records no action: the field carries forward. A hold-off that
+   * ended less than one interval ago is a failed login with no live one since.
+   */
   settleHeldOffIfDue(holdOffUntil: string | undefined, now: string): void {
     if (holdOffUntil === undefined || !this.canProbe) {
       return;
     }
     const until = Date.parse(holdOffUntil);
     const nowMs = Date.parse(now);
-    if (Number.isNaN(until) || Number.isNaN(nowMs) || nowMs >= until) {
+    if (Number.isNaN(until) || Number.isNaN(nowMs)) {
+      return;
+    }
+    if (nowMs >= until) {
+      this.#hasFailedBefore ||= nowMs - until < AUTH_HOLD_OFF_MS;
       return;
     }
     const written = new Date(until - AUTH_HOLD_OFF_MS).toISOString();

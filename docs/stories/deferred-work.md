@@ -310,8 +310,8 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   summary: Decide if the Crafting Bases ranking must read an old `no-listings` of another league as `league-mismatch`.
   evidence: `resolvedPrice` in `packages/core/src/price-trust.ts` checks the league of a `priced` observation only, so after a
     league change an old empty search still reads as empty in the new league. Rare Jewels has its own check (story 4.1).
-    AD-9 repairs such an entry only when its next search is answered and the fetch fails, so two entries with the same
-    history can show different reasons.
+    AD-9 repairs such an entry only when its next search is answered, so two entries with the same history can show
+    different reasons.
   retry_when: never — needs a human
 
 ## Deferred from: rare jewels story 3.2 (2026-12-31)
@@ -426,15 +426,6 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   summary: Share one `getOrAdd` helper between `synergy.ts` and `jackpots.ts` in `packages/core/src/rare-jewels/`.
   evidence: Each file has a private copy, because story 4.2 forbids a change to the code of story 4.1.
 
-- source_spec: `docs/initiative-rare-jewels/tickets/epic-pure-valuation-core/tickets/story-infer-four-modifier-jackpots-from-triple-prices-result.md`
-  summary: Stop `packages/sync` from publishing `no-listings` for a rare-jewel triple whose last search found jewels.
-  evidence: Two causes need no league change. First, the fetch gives no readable listing, and `priceOf` in
-    `packages/sync/src/pricing/price-entry.ts` returns `no-listings`. Second, a triple is `no-listings`, a later search in the
-    same league finds jewels, and the fetch fails: the old state stays under fresh search fields. Each can make a false scarce
-    row in `inferFourModJackpots`, and `core` cannot detect it. The `league-mismatch` repair of AD-9 does
-    not cover them. A separate PR after PR #314 changes this behaviour, and AD-9 must agree with it.
-  retry_when: never — needs a human
-
 - source_spec: `docs/initiative-rare-jewels/tickets/epic-pure-valuation-core/tickets/story-hide-near-zero-and-mixed-jackpots-and-give-mirror-a-rate-result.md`
   summary: Warn in `pnpm currencies:refresh` when a rate makes a very large jump from the rate in the file.
   evidence: `planRates` in `tools/currencies-refresh/plan.ts` accepts each price above 0 from poe2scout, for every currency. A wrong
@@ -469,46 +460,34 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
 ## Deferred from: the empty search of another league (2026-12-31)
 
 - source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
-  summary: [NOTE FOR UX] Choose words for `league-mismatch` that are also true when no price of the last league exists.
+  summary: [NOTE FOR UX] Choose words for `league-mismatch` and `never-synced` that are also true for an entry that was searched without a price.
   evidence: AD-9 gives this reason to an entry whose last league had an empty search. `packages/web/src/list/row/trust-words.ts`
     then prints "price from last league", and no such price exists. The words "not checked in this league yet" are true in both
-    cases. `EXPERIENCE.md` (*Price trust*) owns the text.
+    cases. AD-9 also gives `never-synced` to an entry whose search found items but gave no price. The page then prints
+    "not checked yet", which is not exact, and "no price read yet" is true in both cases. The state table of
+    `EXPERIENCE.md` also says that such an entry has no age, "because no request was ever issued".
+    `EXPERIENCE.md` (*Price trust*) owns the text. A `league-mismatch` also stays while the searches of the active league
+    find only unreadable listings, so "not checked in this league yet" is then not exact either. The link rule of
+    `EXPERIENCE.md` says that a never-synced entry has no search id, and such an entry now has one.
   retry_when: never — needs a human
 
 - source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
-  summary: [NOTE FOR PM] Match FR-9 and `docs/epics.md` to the exception of AD-9 for an empty search of another league.
+  summary: [OWNER DECISION] Decide if the in-game advisor may count an old price.
+  evidence: `sellIndexOf` in `packages/advisor/src/domain/sell-index.ts` calls `priceCounting`, which checks the league and the
+    threshold and not the age, and the advisor shows no age. A price stays when a fetch fails or gives no readable listing
+    (AD-9), so it can count for weeks. The page marks such a price as rough from 72 h.
+  retry_when: never — needs a human
+
+- source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
+  summary: [NOTE FOR PM] Match FR-9 and `docs/epics.md` to the no-listings exception of AD-9.
   evidence: FR-9 in `prd.md` defines the reason as "its observation is from another league", and such an entry has no observation.
+    FR-9 also says "the entry was never synced", and AD-9 gives that reason to an entry whose search found items without a price.
+    More places say that a never-synced entry was never attempted: the FR-12 consequence on aged or current rows and the FR-17
+    consequence on the order in `prd.md`, and the two `never-synced` criteria in `docs/epics.md` (*never attempted*, line two).
     `docs/epics.md` (the 4xx criterion that cites AD-9) says that a 4xx keeps the price state, without the exception.
   retry_when: never — needs a human
 
 ## Deferred from: the login check at a session start (2026-12-31)
-
-- source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
-  summary: Remove the unused probe `429` latch from `packages/sync`, only after PR #314 is merged.
-  evidence: Since spine revision 67 nothing sets `latched` in `packages/sync/src/trade/client/governor-context.ts`. Remove only
-    the latch input: that field, `latchedRetryAfterMs` in `trade/client.ts`, `compose-chunk.ts` and `chunk/run-chunk.ts`, and
-    its reads in `chunk/run-chunk/chunk-ending.ts` and `failure-path.ts`. In PR #314 the functions with these reads also save
-    the pause. Keep their `notePause` calls.
-  retry_when: never — needs a human
-
-- source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
-  summary: Pause sync after a refused or ended login, so that no logged-out search goes out on an unknown count.
-  evidence: Findings 2 and 3 of the review of PR #322. After a `401` or `403` without rate-limit headers, a refused fetch, or a
-    restart in the 24 h hold-off, the next logged-out search can get a `429` when 299 or more searches are used
-    (`packages/sync/src/sync/session-start.test.ts`). The second PR after #322 owns this: a `notBefore` with its own reason.
-  retry_when: never — needs a human
-
-- source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
-  summary: Do not hold off the cookie for 24 h after one Cloudflare challenge on the first search.
-  evidence: Finding 4a of the review of PR #322. `settleSession` in `packages/sync/src/trade/client/session-cookie.ts` takes a `403`
-    with `cf-mitigated` as a refusal, also with a valid cookie. The second PR after #322 owns this.
-  retry_when: never — needs a human
-
-- source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
-  summary: Log login evidence when the first search settles nothing.
-  evidence: Finding 6 of the review of PR #322. After a `5xx` or a `400` on the first search the log says only `not-probed`, at the
-    end of the process. The second PR after #322 owns this.
-  retry_when: never — needs a human
 
 - source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
   summary: Decide if sync must price logged out when the cookie itself causes a `400` or a `5xx` again and again.
@@ -518,17 +497,54 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   retry_when: never — needs a human
 
 - source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
-  summary: Correct the comments and documents that still describe the logged-out baseline search.
-  evidence: Finding 8 of the review of PR #322: comments in `packages/sync/src/sync-batch.ts`, `sync.ts`, `sync/session-state.ts` and
-    `chunk/run-chunk.ts`, which PR #314 also changes; `preWaitMs` in `sync/session-pacing.ts`, which only a test uses; OQ-26,
-    which says that the rule names were measured once; and `ops/pi/README.md`, where the recovery step names only `expired`.
+  summary: Update the login parts of the sync host runbook `ops/pi/README.md`.
+  evidence: The recovery step names only `expired`, but `probe-rejected` and `not-elevated` write the same 24 h hold-off, and each
+    failed login now also writes a pause of up to 6 h. Old status lines can still show `baseline=` or `probe-failed`. After a
+    first Cloudflare challenge, `describeHoldOff` in `packages/sync/src/auth-status/auth-status.ts` shows a past hold-off with
+    a `written` time that is 24 h too early.
   retry_when: never — needs a human
 
 - source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
   summary: [NOTE FOR PM] Decide if FR-20 still holds, and if the page must count the first search of a process.
   evidence: Finding 8 of the review of PR #322. FR-20 says that a dead cookie leaves the outcome of a run unchanged, but a
-    `sync:batch` with a refused first search now ends with 0 entries completed. `packages/web/src/frame/panel-columns.ts` hides
+    failed login now stops all pricing for up to 6 h, and a `sync:batch` then ends with 0 entries completed. `packages/web/src/frame/panel-columns.ts` hides
     `session-probe`, which is now a real pricing search.
+  retry_when: never — needs a human
+
+- source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
+  summary: Decide if a login answered as `not-elevated` near the logged-out limit must also survive a restart.
+  evidence: The first search with a dead cookie can get a 2xx with one rule at 299 of 300 used. The process then waits on that
+    count, but `settleSession` in `packages/sync/src/trade/client/session-cookie.ts` writes no `notBefore`. A restart in the 24 h
+    hold-off loses the count, and its first logged-out search can get a `429`. Each `sync:batch` run is such a new process.
+  retry_when: never — needs a human
+
+- source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
+  summary: Decide if one Cloudflare challenge soon after a real 24 h hold-off must also be forgiven.
+  evidence: A first challenge is recorded as a hold-off that ends at once, so `settleHeldOffIfDue` in
+    `packages/sync/src/trade/session-auth.ts` cannot tell it from a hold-off after a refusal. In the 24 h after such a hold-off
+    ends, one challenge counts as the second failure, also with a new cookie, and starts the next 24 h.
+  retry_when: never — needs a human
+
+- source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
+  summary: [HIGH] Do not repeat a request each second after a `429` without rate-limit headers.
+  evidence: Finding 10 of the review of PR #325, older than that PR. `declaredYieldFloorMs` in
+    `packages/sync/src/trade/client/yield-penalty.ts` gives 1 s, and the wait after a `429` does not grow. A simulated `pnpm sync`
+    session with no rate-limit reading (a new process, or after a failed login) sent one search each second without end. The
+    invalid-request limit does not stop it, because it counts per chunk. After one normal answer the pause was 1 h.
+
+- source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
+  summary: Do not pause 6 h again each time a dead cookie is refused directly after its hold-off.
+  evidence: Finding 2 of the review of PR #325. A dead cookie that nobody renews is tried again after each 24 h hold-off, and
+    `loseLogin` in `packages/sync/src/trade/client/session-cookie.ts` then stops all pricing for 6 h, about each 26 h. The count is
+    not unknown there, because sync was logged out before. The progress file must first tell a hold-off from a challenge record.
+  retry_when: never — needs a human
+
+- source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
+  summary: Let a live login also end the challenge record in the progress file of the other profile.
+  evidence: Finding 3 of the review of PR #325. `nextHoldOff` in `packages/sync/src/chunk/run-chunk/publish-artifacts.ts` clears
+    only the own file, but `loadPenaltyMemory` in `pause-deferral.ts` reads the latest time of both. After a profile switch, one
+    challenge can count as the second one and hold off a valid cookie for 24 h. A change to the other file makes the tick stop with
+    status 3, so the better way is to ignore a past time that is older than the last live login.
   retry_when: never — needs a human
 
 ## Deferred from: rare jewels story 5.4 (2026-12-31)
