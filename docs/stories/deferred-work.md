@@ -306,3 +306,8 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   evidence: The tick commits these files under the rare-jewels profile. The only live-data test of that directory is
     `packages/sync/src/rare-jewels/tracked.data.test.ts`, so a file that a power cut truncated passes the deploy gate.
     The files do not exist until the first rare-jewels sync, so the check must accept their absence.
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-pacer-and-sync-profiles/tickets/story-publish-only-the-active-profile-from-the-sync-host-result.md`
+  summary: Test the *Rebase conflict* block of the sync host runbook as extracted from `ops/pi/README.md`.
+  evidence: The block resets hard over unpublished sync data, and it ran only by hand under Git Bash. The case "the
+    runbook recovery publishes" in `test/pi-tick.test.ts` still runs the older file copy, which the runbook no longer has.

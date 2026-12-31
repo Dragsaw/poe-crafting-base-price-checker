@@ -96,7 +96,7 @@ deferred: []
 - `pnpm check` prints only a summary in the CI log, so `test.yml` has one more step that names each tick test.
 - The planned recovery for an omitted switch tick is not enough when the service already wrote files under the new profile: the tick of the old profile then exits `3` too. The runbook has one more step for that case.
 - No acceptance edit in `sprint-status.yaml`: its `1-4-` key belongs to an older crafting-base story.
-- The `.env.example` line of `POE_SYNC_PROFILE` is already in the ledger, from story 1.2. The review added two ledger entries: other files that the path filter misses, and a live-data check of the rare-jewels output.
+- The `.env.example` line of `POE_SYNC_PROFILE` is already in the ledger, from story 1.2. The review added three ledger entries: other files that the path filter misses, a live-data check of the rare-jewels output, and a permanent test of the *Rebase conflict* block.
 - Guard check (review brief, rule 4), with the Linux cases run under Git Bash without their skip: each of these changes made at least one test fail. An unknown value falls back to crafting bases. The profile is read after `clear_leftovers`. A read failure is ignored. The drift guard is off. The staging condition is always true, or tests existence only. One list has a wrong path. No new file is one that a person maintains.
 - `tools/**/*.json` in the path filter is a request of the coordinator, from the E02 retrospective.
 
@@ -105,7 +105,7 @@ deferred: []
 ## Review Triage Log
 
 ### 2026-12-31 — Review pass
-- verdicts: 28 findings — high 0, medium 15, low 8, false 5, maybe-false 0
+- verdicts: 28 findings — high 0, medium 15, low 9, false 4, maybe-false 0
 - findings:
   - `[medium]` `[patch]` blind: the rebase recovery drops unpublished files of the other profile — the block now keeps the changed sync files of both profiles.
   - `[medium]` `[patch]` blind: a pasted `out=data` loses jewel data — same entry; the block has no directory to choose.
@@ -115,7 +115,7 @@ deferred: []
   - `[medium]` `[patch]` blind: no gate reads the rare-jewels dataset — the claim is limited to `data/dataset.json`, and the missing check is in the ledger.
   - `[low]` `[patch]` blind: a variable in the unit environment would win for the service only — the runbook says to set it only in `.env`.
   - `[low]` `[patch]` blind: the read failure hides its cause — `2>/dev/null` removed.
-  - `[false]` `[reject]` blind: the self-replacement test cannot fail — it fails if git writes the file in place, which is the question it answers for the first deployment.
+  - `[low]` `[reject]` blind: the self-replacement test passes whatever the structure of `tick.sh` — true. It is kept, because it shows that git replaces the file, which is the question for the first deployment.
   - `[medium]` `[patch]` blind: no test goes through a switch or the hand commit — three cases added.
   - `[medium]` `[patch]` blind: the CI step is green when each tick test is skipped — the step now fails on a skip.
   - `[low]` `[reject]` blind: a story note is out of date, and the first-run checklist has no profile item — the note is the instruction that this change carries out, and story 3.3 owns the first run.
@@ -166,9 +166,9 @@ Status: built
 - `ops/pi/README.md` -- owned files, switch, five status lines, recoveries for both profiles
 - `.github/workflows/test.yml` -- `ops/**` and `tools/**/*.json` in the filter, a step that names the tick tests and refuses a skip
 - `test/pi-tick/` -- profile cases, path map, CI filter; `test/pi-tick-sandbox.ts` -- nested seed files
-- `docs/` -- story corrections, two ledger entries
+- `docs/` -- story corrections, three ledger entries
 
-**Review:** 28 findings of six lenses. The triage log holds each finding with its reason. Patched at medium: the rebase recovery, the restore of an untracked file, the statuses of a switch, the claim about the deploy check, the switch tests, the skip guard and the filter test. The rest of the patches are low. Deferred to the ledger: other files that the path filter misses, and a live-data check of the rare-jewels output.
+**Review:** 28 findings of six lenses. The triage log holds each finding with its reason. Patched at medium: the rebase recovery, the restore of an untracked file, the statuses of a switch, the claim about the deploy check, the switch tests, the skip guard and the filter test. The rest of the patches are low. Deferred to the ledger: other files that the path filter misses, a live-data check of the rare-jewels output, and a permanent test of the *Rebase conflict* block.
 
 **Follow-up review:** recommended, for the new *Rebase conflict* block of the runbook. It ran in the sandbox under Git Bash in four cases, and never on a Raspberry Pi.
 
