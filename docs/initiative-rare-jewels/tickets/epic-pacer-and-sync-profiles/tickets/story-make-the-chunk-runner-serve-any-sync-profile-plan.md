@@ -4,7 +4,7 @@ type: refactor
 ticket: '3'
 created: '2026-12-31'
 status: built
-baseline_revision: '2d03fe9988b1b44df57b8c6ec4a5f788460573fa'
+baseline_revision: '355ba3e7ab4d6c3c4d7a990ca3db81b9f002ef08'
 route: full
 route_source: auto
 risk: high
@@ -78,7 +78,7 @@ All paths below are in `packages/sync/src/` unless they start with `packages/`.
 - `compose-chunk.ts` -- `composeChunk` takes the descriptor; the load hook calls its step factory in place of `createPricingStep` and passes it to `checkPinnedCap` and `runChunk`. `wrapStep` follows the entry type.
 - `sync/session-inputs.ts` -- `INPUT_PATHS` stays exported, same order, as the default. `inputSignature` and `pendingNotBefore` take the descriptor.
 - `sync/session-wait.ts` -- optional field on `WaitPorts`; both `inputSignature` calls use it.
-- `sync/session-state.ts` -- `isRefusal` is private and used by `isBackoff` and `waitAfterError`. Export it with a descriptor argument; `nextWait` and `nextState` take the descriptor as an optional last argument.
+- `sync/session-state.ts` -- `isRefusal` is private and used by `isBackoff` and `waitAfterError`. Export it with a descriptor argument; `nextWait` and `nextState` read it from the optional `profile` of `ChunkContext`.
 - `auth-status/auth-status.ts` -- optional field on `AuthStatusDependencies`; reads its progress path.
 - `index.ts` -- export the descriptor type and the default.
 - `packages/core/src/chunk-order.ts` -- generic over `Pick<TrackedEntry, 'status'>`, with a second argument for key and order. `core` cannot import from `sync` (`no-core-to-sync`), so that argument is a structural type which the descriptor satisfies.
@@ -105,12 +105,13 @@ All paths below are in `packages/sync/src/` unless they start with `packages/`.
 ## Implementation Notes
 
 - Overloads carry the default on `runChunk`, `composeChunk`, `chunkOrder` and `buildDatasetFile`. A call with another entry type and no descriptor does not compile.
-- `ChunkContext` holds the descriptor for `nextWait` and `nextState`, not a last argument as the Code Map says. Both read one context, so they cannot disagree, and the four-parameter lint limit holds.
+- `ChunkContext` holds the descriptor for `nextWait` and `nextState`. Both read one context, so they cannot disagree, and the four-parameter lint limit holds.
 - `league/league-gate.ts` is an addition to the Code Map: its gate accepts `GateContext<unknown>`, a type change only.
-- The new tests are two files and a support file, because of the 300-line lint limit.
+- The new tests are three files and a support file, because of the 300-line lint limit.
 - The story's list of touched files was corrected in this change: three files added, three removed that need no edit.
 - One note went to the entry of story 1.2: `sync.ts`, `sync-batch.ts` and the `auth-status` command still use the default.
 - One note went to the entry of story 3.2: the run-start context holds entries only, so its parser must attach the archetypes that `rareJewelLegality` needs. A throwaway descriptor on the types of story 2.1 compiled with no runner change.
+- `baseline_revision` is the base after the rebase onto story 2.1. The work started from 2d03fe9.
 - No acceptance edit in `sprint-status.yaml`: its `1-3-` key belongs to an older crafting-base story.
 
 ## Plan Change Log
@@ -153,6 +154,16 @@ All paths below are in `packages/sync/src/` unless they start with `packages/`.
   - `[false]` `[reject]` control-flow: B4, the abort path knows only the errors of `price-entry.ts` — story 3.1 shares that file, so the rare-jewels step throws the same classes.
   - `[low]` `[reject]` control-flow: B5, a duplicate-key message says "dataset.json" — the error prefix gives the correct path, and `contracts` is outside this story.
 - lenses with zero findings: deferred-ledger-audit, must-discharge-audit, ocr-delegate. `impeccable-design-review` did not run, because no web file changed.
+
+### 2026-12-31 — Independent review of PR 301 (bmad-code-review, depth high)
+- verdict: merge. 4,000 random offline scenarios gave identical traces on base and head.
+- findings: 6, all confirmed and patched. For F1 to F4, only the new test of `crafting-bases.test.ts` fails on the mutant.
+  - `[medium]` `[patch]` F1: no test pinned the crafting-base tie-break on the runner path — added.
+  - `[medium]` `[patch]` F2: no test pinned the shared input paths — added, with seven literal paths.
+  - `[medium]` `[patch]` F3: no test said that a pinned excess is a refusal — added, for both descriptors.
+  - `[low]` `[patch]` F4: no test pinned catalogue records before weights records — added.
+  - `[medium]` `[patch]` F5: the note to story 3.2 omitted the refusal list and the mapping of a violation — corrected, and the edit of `session-state.ts` removed there.
+  - `[low]` `[patch]` F6: this plan had an old baseline and an old line on `nextWait` — corrected.
 
 ## Design Notes
 
@@ -202,13 +213,13 @@ Status: built
 - `packages/sync/src/chunk/publish-dataset.ts`, `pinned-cap.ts`, `compose-chunk.ts`, `league/league-gate.ts` -- general entry type, descriptor paths and step
 - `packages/sync/src/sync/session-inputs.ts`, `session-state.ts`, `session-wait.ts`, `auth-status/auth-status.ts` -- descriptor paths and refusals
 - `packages/sync/src/index.ts` -- exports
-- `packages/sync/src/chunk/sync-profile.test.ts`, `chunk/sync-profile/session.test.ts`, `chunk/sync-profile/test-support.ts` -- new tests
+- `packages/sync/src/chunk/sync-profile.test.ts`, `chunk/sync-profile/session.test.ts`, `chunk/sync-profile/crafting-bases.test.ts`, `chunk/sync-profile/test-support.ts` -- new tests
 
 **Review:** eight lenses, 32 findings. One lens is the independent comparison of the old and new control flow that the story asks for. It found no observable difference on the default path. Patched entries: 2 medium and 7 low. Deferred: none. The Review Triage Log gives the reason for each rejected finding.
 
 **Follow-up review:** not recommended by this run. Two medium entries were patched, a missing test and the place of one optional field, and no unverified risk remains from them.
 
-**Verification:** `sync` and `core` pass, `pnpm check` 8 of 8, `pnpm sync:dry` equal byte for byte before and after, and no existing test or test-support file in the diff.
+**Verification:** `sync` and `core` pass, `pnpm check` 8 of 8, `pnpm sync:dry` equal byte for byte to `master` at 355ba3e, and no existing test or test-support file in the diff.
 
 **Agent browser checks:** none apply. The page imports neither `sync` nor `chunkOrder`.
 
