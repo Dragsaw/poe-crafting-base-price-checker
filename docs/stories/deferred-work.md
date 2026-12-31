@@ -456,19 +456,6 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     not cover them. A separate PR after PR #314 changes this behaviour, and AD-9 must agree with it.
   retry_when: never — needs a human
 
-- source_spec: `docs/initiative-rare-jewels/tickets/epic-pure-valuation-core/tickets/story-infer-four-modifier-jackpots-from-triple-prices-result.md`
-  summary: For the epic 4 retrospective: stop the timed case of the rare-jewels budget from failing at random in the pre-push hook.
-  evidence: The hook runs `packages/core/src/rare-jewels/budget.data.test.ts` beside other steps. One run on a computer at full CPU
-    took 266 ms against 250 ms. CI times the case alone. The review of PR #316 proposes `RANK_BUDGET_TIMING=off` in the hook,
-    and a limit relative to a reference task in the same process. `AGENT-WORKFLOW.md` keeps the timed cases in the hook.
-  retry_when: never — needs a human
-
-- source_spec: `docs/initiative-rare-jewels/tickets/epic-pure-valuation-core/tickets/story-infer-four-modifier-jackpots-from-triple-prices-result.md`
-  summary: For the epic 4 retrospective: [NOTE FOR ARCHITECT] Name the rare-jewels budget in the list of timed cases in `AGENT-WORKFLOW.md`.
-  evidence: The paragraph *The gate runs in four places* lists the cases that `RANK_BUDGET_TIMING=off` skips. It names the rank gate
-    and the tap budget of the advisor, and not `packages/core/src/rare-jewels/budget.data.test.ts`.
-  retry_when: never — needs a human
-
 - source_spec: `docs/initiative-rare-jewels/tickets/epic-pure-valuation-core/tickets/story-hide-near-zero-and-mixed-jackpots-and-give-mirror-a-rate-result.md`
   summary: Warn in `pnpm currencies:refresh` when a rate makes a very large jump from the rate in the file.
   evidence: `planRates` in `tools/currencies-refresh/plan.ts` accepts each price above 0 from poe2scout, for every currency. A wrong
