@@ -185,4 +185,13 @@ describe('createRareJewelPricingStep: no price', () => {
     expect(error).toMatchObject({ entryKey: KEY, requestKind: 'search', status: 400 });
     expect((error as MalformedRequestError).entry).toStrictEqual({ ...PUBLISHED, lastAttemptedAt: NOW });
   });
+
+  it('E03-REQ-03: a failed fetch after a league change claims no empty search in the new league', async () => {
+    const before: DatasetEntry = { ...PUBLISHED, price: { state: 'no-listings' } };
+    const { run } = setup({ results: ids(1), fetch: status(503), dataset: [before] });
+
+    const { entry } = await run();
+
+    expect(entry).toStrictEqual(storedEntry({ state: 'not-yet-synced', reason: 'league-mismatch' }));
+  });
 });

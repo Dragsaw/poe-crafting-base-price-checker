@@ -54,6 +54,6 @@ export const DatasetEntrySchema = z
       'The league the stored search was issued in. AD-24 renders the outbound link only where this equals the active league.',
     ),
   })
-  .describe('One tracked entry’s published state. `core` never reads the search fields (AD-9).');
+  .describe('One tracked entry’s published state. In `core`, only the Rare Jewels code reads the search fields (AD-9).');
 
 export type DatasetEntry = z.infer<typeof DatasetEntrySchema>;

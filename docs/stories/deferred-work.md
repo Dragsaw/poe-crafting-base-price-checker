@@ -323,21 +323,6 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
 ## Deferred from: rare jewels story 4.1 (2026-12-31)
 
 - source_spec: `docs/initiative-rare-jewels/tickets/epic-pure-valuation-core/tickets/story-rank-priced-triples-and-summarise-modifier-synergy-result.md`
-  summary: [NOTE FOR ARCHITECT] Amend AD-9 of the price checker spine and the description in `packages/contracts/src/dataset.ts`, which say that `core` never reads `lastSearchId` or `lastSearchLeague`.
-  evidence: AD-49 needs `lastSearchLeague` in `core`, to tell an empty search of the active league from an old one, and the
-    rare-jewels rows carry both fields for the link rule of AD-51 (`packages/core/src/rare-jewels/priced-triples.ts`).
-  retry_when: never — needs a human
-
-- source_spec: `docs/initiative-rare-jewels/tickets/epic-pure-valuation-core/tickets/story-rank-priced-triples-and-summarise-modifier-synergy-result.md`
-  summary: [NOTE FOR ARCHITECT] Stop a failed fetch after a league change from leaving an old `no-listings` under the new `lastSearchLeague`.
-  evidence: `runSearch` in `packages/sync/src/pricing/price-entry.ts` stamps `lastSearchLeague` when the search is answered.
-    When the fetch then fails, the entry keeps the old `no-listings` with the new league. `core` then reads an empty search in
-    the active league that never happened, and story 4.2 can make a scarce row from it. The next successful search of the
-    entry repairs it. A fix can write
-    `not-yet-synced` with `league-mismatch`, but AD-9 says that a failed fetch keeps the price state, so AD-9 must change first.
-  retry_when: never — needs a human
-
-- source_spec: `docs/initiative-rare-jewels/tickets/epic-pure-valuation-core/tickets/story-rank-priced-triples-and-summarise-modifier-synergy-result.md`
   summary: Decide if the Crafting Bases ranking must read an old `no-listings` of another league as `league-mismatch`.
   evidence: `resolvedPrice` in `packages/core/src/price-trust.ts` checks the league of a `priced` observation only, so after a
     league change an old empty search still reads as empty in the new league. Rare Jewels has its own check (story 4.1).
