@@ -209,7 +209,7 @@ describe('the commands store the limits when a chunk ends (E01-REQ-10)', () => {
     expect(await session.fs.readTextFile(AUTH_STATUS_PATH)).toBe(STORED_TEXT);
   });
 
-  it('a cookie downgrade keeps the limits of the chunk before it, beside the new outcome', async () => {
+  it('a cookie downgrade stores the limits its own answer named, beside the new outcome', async () => {
     let cookieRequests = 0;
     const { deps, fs, auth } = sessionFor({
       env: { ...environmentFor(undefined), [SESSION_COOKIE_ENV_VAR]: CANARY },
@@ -231,10 +231,9 @@ describe('the commands store the limits when a chunk ends (E01-REQ-10)', () => {
     await syncSessionCommand(deps);
 
     expect(auth).toHaveLength(2);
-    // The probe is the last search answer of the first chunk, sent after the wait for its bucket.
     expect(await statusFile(fs)).toMatchObject({
       outcome: 'expired',
-      searchLimits: { at: expect.stringMatching(/^2026-09-26T12:00:0/) as unknown, rules: [IP_RULE, ACCOUNT_RULE] },
+      searchLimits: { at: expect.stringMatching(/^2026-09-26T12:00:0/) as unknown, rules: [IP_RULE] },
     });
   });
 

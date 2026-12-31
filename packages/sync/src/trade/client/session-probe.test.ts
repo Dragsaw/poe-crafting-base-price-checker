@@ -1,5 +1,4 @@
 import { createFakeClockPort, createFakeHttpPort } from '@poe/contracts';
-import type { HttpResponse } from '@poe/contracts';
 import { describe, expect, it } from 'vitest';
 
 import { withEvidence } from '../../test-support/outcome-line.ts';
@@ -7,7 +6,6 @@ import { withEvidence } from '../../test-support/outcome-line.ts';
 import { createSessionAuth, SESSION_COOKIE_ENV_VAR } from '../session-auth.ts';
 import { createTradeGovernor } from '../client.ts';
 import {
-  BASELINE_BODY,
   BODY,
   CONTACT,
   createProbeHarness,
@@ -30,14 +28,6 @@ const CLEAR_SEARCH_HEADERS = {
   'x-rate-limit-rules': 'Ip',
   'x-rate-limit-ip': '5:10:60',
   'x-rate-limit-ip-state': '1:10:0',
-};
-const SATURATED_SEARCH_HEADERS = {
-  'x-rate-limit-policy': SEARCH_POLICY,
-  'x-rate-limit-rules': 'Ip,Client',
-  'x-rate-limit-ip': '5:10:60',
-  'x-rate-limit-ip-state': '5:10:0',
-  'x-rate-limit-client': '30:300:1800',
-  'x-rate-limit-client-state': '30:300:0',
 };
 
 describe('the session probe (AD-30)', () => {
@@ -62,77 +52,70 @@ describe('the session probe (AD-30)', () => {
       options,
     );
 
-  it('live: the baseline goes without the cookie, the probe repeats it with the cookie, later pricing requests carry it, the league request never does', async () => {
+  it('live: the first search carries the cookie and is the answer, later pricing requests carry it, the league request never does', async () => {
     const h = probeHarness();
 
     await h.leagues();
-    const baseline = await h.search();
+    const first = await h.search();
     await h.fetch();
     await h.search();
     await h.leagues();
 
     expect(h.sent.map(({ port, method, url, cookie }) => ({ port, method, url, cookie }))).toEqual([
       { port: 'http', method: 'GET', url: DATA_URL, cookie: undefined },
-      { port: 'http', method: 'POST', url: SEARCH_URL, cookie: undefined },
       { port: 'probe', method: 'POST', url: SEARCH_URL, cookie: COOKIE },
       { port: 'http', method: 'GET', url: FETCH_URL, cookie: COOKIE },
       { port: 'http', method: 'POST', url: SEARCH_URL, cookie: COOKIE },
       { port: 'http', method: 'GET', url: DATA_URL, cookie: undefined },
     ]);
-    // The probe repeats the baseline's method, path and body.
     expect(probesOf(h.sent)[0]?.body).toBe(BODY);
     expect(h.lines).toEqual([withEvidence('authenticated')]);
     expect(h.holder.state).toEqual({ kind: 'authenticated' });
-    // The baseline's answer is the result, never the probe's.
-    expect(baseline.kind === 'response' && baseline.response.body).toBe(BASELINE_BODY);
-    expect(h.governor.latchedRetryAfterMs()).toBeUndefined();
+    expect(first.kind === 'response' && first.response.body).toBe(PROBE_BODY);
   });
 
-  it('the probe goes through the pacing wait, and its State reading folds into the ledger', async () => {
+  it('the settling search folds its State reading into the ledger', async () => {
     const h = probeHarness({
-      baseline: response(200, SATURATED_SEARCH_HEADERS, BASELINE_BODY),
       probe: response(200, { ...CLEAR_SEARCH_HEADERS, 'x-rate-limit-ip-state': '2:10:0' }, PROBE_BODY),
     });
 
     await h.search();
 
-    // The saturated baseline reading made the probe wait before it was sent.
-    expect(h.waits).toHaveLength(1);
-    expect(h.waits[0]).toBeGreaterThan(0);
     const ip = h.governor.pacing.ledger[SEARCH_POLICY]?.rules.find((rule) => rule.name === 'Ip');
     expect(ip?.state[0]?.hits).toBe(2);
-    // Fewer rule names than the baseline: not live.
     expect(h.lines).toEqual([withEvidence('unauthenticated (not-elevated)')]);
   });
 
   it.each([
-    ['the same rule count', CLEAR_SEARCH_HEADERS],
+    ['one rule', CLEAR_SEARCH_HEADERS],
     ['no rules header at all', {}],
-  ])('not elevated (%s): one line, and no later request carries the cookie', async (_label, headers) => {
+  ])('not elevated (%s): one line, the answer is used, and no later request carries the cookie', async (_label, headers) => {
     const h = probeHarness({ probe: response(200, headers, PROBE_BODY) });
 
-    await h.search();
+    const first = await h.search();
     await h.fetch();
     await h.search();
 
+    expect(first.kind === 'response' && first.response.body).toBe(PROBE_BODY);
     expect(h.lines).toEqual([withEvidence('unauthenticated (not-elevated)')]);
     expect(probesOf(h.sent)).toHaveLength(1);
-    expect(httpOf(h.sent).map((entry) => entry.cookie)).toEqual([undefined, undefined, undefined]);
+    expect(httpOf(h.sent).map((entry) => entry.cookie)).toEqual([undefined, undefined]);
   });
 
-  it.each([400, 401, 403, 404])(
-    'rejected (%i): probe-rejected, no invalid-request count, and pricing continues without the cookie',
+  it.each([401, 403])(
+    'rejected (%i): probe-rejected, a session-expired yield, no invalid-request count, and pricing continues without the cookie',
     async (status) => {
       const h = probeHarness({ probe: response(status, CLEAR_SEARCH_HEADERS, 'nope') });
 
-      const baseline = await h.search();
-      const fetched = await h.fetch();
+      const first = await h.search();
       const again = await h.search();
 
+      expect(first).toMatchObject({ kind: 'yield', reason: 'session-expired', retryAfterMs: 0, invalidRequests: 0 });
       expect(h.lines).toEqual([withEvidence('unauthenticated (probe-rejected)')]);
-      expect(baseline.invalidRequests).toBe(0);
-      // Threshold 1 is not reached: the requests after the probe still go out.
-      expect(fetched.kind).toBe('response');
+      expect(h.holder.pendingHoldOff()).toBe('write');
+      // Its reading stays, so the next search is paced on the count it named.
+      expect(Object.keys(h.governor.pacing.ledger)).toEqual([SEARCH_POLICY]);
+      // Threshold 1 is not reached: the request after it still goes out.
       expect(again.kind).toBe('response');
       expect(again.invalidRequests).toBe(0);
       expect(httpOf(h.sent).every((entry) => entry.cookie === undefined)).toBe(true);
@@ -140,105 +123,66 @@ describe('the session probe (AD-30)', () => {
   );
 
   it.each([
-    ['a 503', (): Promise<HttpResponse> => Promise.resolve(response(503, {}, 'busy'))],
-    ['a throw', (): Promise<HttpResponse> => Promise.reject(new TypeError('fetch failed'))],
-    ['a timeout', (): Promise<HttpResponse> => Promise.reject(new DOMException('timed out', 'TimeoutError'))],
-  ])('failed (%s): probe-failed, the error is not passed on, and the entry continues to its fetch', async (_label, probe) => {
-    const h = probeHarness({ probe });
+    ['a 429', response(429, { 'retry-after': '60' }), 'yield'],
+    ['a 503', response(503, {}), 'response'],
+    ['a 400', response(400, {}, 'bad'), 'response'],
+  ])('%s settles nothing, and a new governor over the same holder sends the cookie again', async (_label, answer, kind) => {
+    const h = probeHarness({ probe: answer });
 
-    const baseline = await h.search();
-    const fetched = await h.fetch();
+    const first = await h.search();
 
-    expect(baseline.kind === 'response' && baseline.response.body).toBe(BASELINE_BODY);
-    expect(fetched.kind).toBe('response');
-    expect(h.lines).toEqual([withEvidence('unauthenticated (probe-failed)')]);
-    expect(h.sent.at(-1)).toMatchObject({ port: 'http', method: 'GET', cookie: undefined });
-    expect(h.governor.latchedRetryAfterMs()).toBeUndefined();
-  });
-
-  it('penalty (429): settles nothing, latches the delay, and the next send yields it with nothing sent', async () => {
-    const h = probeHarness({ probe: response(429, { ...CLEAR_SEARCH_HEADERS, 'retry-after': '120' }) });
-
-    const baseline = await h.search();
-    expect(baseline.kind).toBe('response');
-    expect(baseline.invalidRequests).toBe(0);
-    expect(h.lines).toEqual([]);
+    expect(first.kind).toBe(kind);
+    expect(first.kind === 'response' && first.response.status).toBe(kind === 'response' && answer.status);
     expect(h.holder.state).toEqual({ kind: 'unsettled' });
-    expect(h.governor.latchedRetryAfterMs()).toBe(120_000);
-    // The 429 is an ordinary 429: it gets the operator line.
-    expect(h.logs).toHaveLength(1);
-
-    const sentBefore = h.sent.length;
-    const fetched = await h.fetch();
-    expect(fetched).toMatchObject({ kind: 'yield', retryAfterMs: 120_000, reason: 'retry-after-header' });
-    expect(fetched.kind === 'yield' && fetched.response).toBeUndefined();
-    expect(h.sent).toHaveLength(sentBefore);
-  });
-
-  it('penalty (429): a new governor over the same holder starts with no latch and probes again', async () => {
-    const first = probeHarness({ probe: response(429, { 'retry-after': '5' }) });
-    await first.search();
-    expect(first.governor.latchedRetryAfterMs()).toBe(5000);
+    expect(h.lines).toEqual([]);
+    expect(h.sent.map(({ port }) => port)).toEqual(['probe']);
 
     const probe = createFakeHttpPort({ [`POST ${SEARCH_URL}`]: response(200, LIVE_SEARCH_HEADERS, PROBE_BODY) });
-    const http = createFakeHttpPort({ [`POST ${SEARCH_URL}`]: response(200, CLEAR_SEARCH_HEADERS, BASELINE_BODY) });
     const next = createTradeGovernor({
-      http: { pricing: http },
+      http: { pricing: createFakeHttpPort({}) },
       clock: createFakeClockPort(NOW),
       wait: recordingWait().wait,
       userAgent: CONTACT,
-      auth: { holder: first.holder, probe },
+      auth: { holder: h.holder, probe },
     });
-    expect(next.latchedRetryAfterMs()).toBeUndefined();
     await next.clients.pricing.send({ method: 'POST', url: SEARCH_URL, body: BODY, cookieEligible: true });
 
     expect(probe.requests).toHaveLength(1);
-    expect(first.lines).toEqual([withEvidence('authenticated')]);
+    expect(h.lines).toEqual([withEvidence('authenticated')]);
   });
 
-  it.each([
-    ['a 429', response(429, { 'retry-after': '60' })],
-    ['a 503', response(503, {})],
-  ])('no 2xx search (%s): no probe, and the holder stays unsettled', async (_label, baseline) => {
-    const h = probeHarness({ baseline });
+  it('a throw settles nothing, and reaches the caller without the cookie', async () => {
+    const h = probeHarness({ probe: () => Promise.reject(new TypeError(`fetch failed (${COOKIE})`)) });
 
-    await h.search();
+    await expect(h.search()).rejects.toThrow('fetch failed (POESESSID=[redacted])');
 
-    expect(probesOf(h.sent)).toEqual([]);
     expect(h.holder.state).toEqual({ kind: 'unsettled' });
     expect(h.lines).toEqual([]);
   });
 
-  it('no 2xx search (a throw): no probe, and the holder stays unsettled', async () => {
-    const h = probeHarness();
-    const throwing = createTradeGovernor({
-      http: {
-        pricing: { send: () => Promise.reject(new TypeError('fetch failed')) },
-      },
-      clock: createFakeClockPort(NOW),
-      wait: recordingWait().wait,
-      userAgent: CONTACT,
-      auth: { holder: h.holder, probe: { send: () => Promise.reject(new Error('the probe must not be sent')) } },
-    });
+  it('a 4xx other than 401, 403 and 429 counts as an invalid request, for the caller to abort on', async () => {
+    const h = probeHarness({ probe: response(400, CLEAR_SEARCH_HEADERS, 'bad') });
 
-    await expect(
-      throwing.clients.pricing.send({ method: 'POST', url: SEARCH_URL, body: BODY, cookieEligible: true }),
-    ).rejects.toThrow('fetch failed');
-    expect(h.holder.state).toEqual({ kind: 'unsettled' });
+    const first = await h.search();
+
+    expect(first.invalidRequests).toBe(1);
   });
 
-  it('baseline 4xx: no probe, and the 4xx is returned for the caller to abort on', async () => {
-    const h = probeHarness({ baseline: response(400, CLEAR_SEARCH_HEADERS, 'bad') });
+  it('a wait above two minutes prints its cause and bucket before it starts', async () => {
+    const full = { ...CLEAR_SEARCH_HEADERS, 'x-rate-limit-ip': '300:21600:3600', 'x-rate-limit-ip-state': '300:21600:0' };
+    const h = probeHarness({ probe: response(200, full, PROBE_BODY) });
 
-    const baseline = await h.search();
+    await h.search();
+    expect(h.logs).toEqual([]);
+    await h.search();
 
-    expect(baseline.kind === 'response' && baseline.response.status).toBe(400);
-    expect(baseline.invalidRequests).toBe(1);
-    expect(probesOf(h.sent)).toEqual([]);
-    expect(h.holder.state).toEqual({ kind: 'unsettled' });
+    expect(h.waits).toEqual([21_600_000]);
+    expect(h.logs).toEqual([
+      `sync: waiting until 2026-09-20T18:00:00.000Z on lane search (window: Ip 300 per 21600 s, policy ${SEARCH_POLICY})`,
+    ]);
   });
 
-  it('an unmarked 2xx request is never a baseline', async () => {
+  it('an unmarked request never carries the cookie and settles nothing', async () => {
     const h = probeHarness();
 
     await h.leagues();
@@ -246,6 +190,25 @@ describe('the session probe (AD-30)', () => {
 
     expect(probesOf(h.sent)).toEqual([]);
     expect(h.holder.state).toEqual({ kind: 'unsettled' });
+  });
+
+  it('a rule name that echoes the cookie is scrubbed from the wait line', async () => {
+    const echo = COOKIE_VALUE.toLowerCase();
+    const h = probeHarness({
+      value: echo,
+      probe: response(200, {
+        'x-rate-limit-policy': SEARCH_POLICY,
+        'x-rate-limit-rules': echo,
+        [`x-rate-limit-${echo}`]: '300:21600:3600',
+        [`x-rate-limit-${echo}-state`]: '300:21600:0',
+      }),
+    });
+
+    await h.search();
+    await h.search();
+
+    expect(h.logs).toHaveLength(1);
+    expect(h.logs[0]).toContain('window: [redacted] 300 per 21600 s');
   });
 
   it('a settled holder never probes again', async () => {
@@ -272,13 +235,12 @@ describe('the session probe (AD-30)', () => {
     expect(h.sent.every((entry) => entry.cookie === undefined)).toBe(true);
   });
 
-  it('a live probe records the clear action and keeps the baseline rule count and policy', async () => {
+  it('a live probe records the clear action and keeps its policy', async () => {
     const h = probeHarness();
 
     await h.search();
 
-    expect(h.holder.baselineRuleCount).toBe(1);
-    expect(h.holder.baselinePolicy).toBe(SEARCH_POLICY);
+    expect(h.holder.livePolicy).toBe(SEARCH_POLICY);
     expect(h.holder.pendingHoldOff()).toBe('clear');
   });
 });

@@ -436,3 +436,11 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   evidence: The paragraph *The gate runs in four places* lists the cases that `RANK_BUDGET_TIMING=off` skips. It names the rank gate
     and the tap budget of the advisor, and not `packages/core/src/rare-jewels/budget.data.test.ts`.
   retry_when: never — needs a human
+
+## Deferred from: the login check at a session start (2026-12-31)
+
+- source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
+  summary: Remove the unused probe `429` latch from `packages/sync`.
+  evidence: Since spine revision 67 nothing sets `latched` in `packages/sync/src/trade/client/governor-context.ts`. The field,
+    `latchedRetryAfterMs` in `trade/client.ts`, `compose-chunk.ts` and `chunk/run-chunk.ts`, and its readers in
+    `chunk/run-chunk/chunk-ending.ts` and `failure-path.ts` have no effect. The change left them because PR #314 edits the same files.

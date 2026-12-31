@@ -478,20 +478,17 @@ journalctl -u poe-sync --since '-2 days' | grep -E 'pnpm sync(:batch)?: (un)?aut
 ```
 
 An outcome line that a response settled ends with evidence, for example
-`pnpm sync: unauthenticated (expired): leg=fetch status=403 policy=- rules=- baseline=… cf-ray=… server=cloudflare cf-mitigated=challenge content-type=text/html body="<!DOCTYPE…"`.
+`pnpm sync: unauthenticated (expired): leg=fetch status=403 policy=- rules=- cf-ray=… server=cloudflare cf-mitigated=challenge content-type=text/html body="<!DOCTYPE…"`.
 A missing value prints `-`, and each header value is cut to 160 characters. The fields are:
 
 | Field | Meaning |
 |---|---|
-| `leg` | The request that settled the outcome: `probe`, `search` or `fetch`. |
+| `leg` | The request that settled the outcome: `probe` (the first search of the process, which carries the cookie), `search` or `fetch`. |
 | `status` | The HTTP status of the answer. |
 | `policy`, `rules` | The `X-Rate-Limit-Policy` and the rule names of `X-Rate-Limit-Rules` of the answer. |
-| `baseline` | The rule names of the first answered search, which went without the cookie. |
 | `cf-ray`, `server`, `cf-mitigated`, `content-type` | The same response headers. `cf-ray` identifies the request at Cloudflare. |
 | `body` | The first 160 characters of a body that is not JSON, with the cookie redacted. |
 | `error-code` | Only for a JSON body: the numeric `error.code` of the trade API. Nothing else of a JSON body is shown. |
-| `error` | Only on a probe that threw: the error class. |
-| `cause` | Only on a probe that threw, when the error or its cause has a system code such as `ECONNRESET`. |
 
 How to read a downgrade:
 
@@ -499,7 +496,7 @@ How to read a downgrade:
   answered, not the trade API.
 - `status=401` or `403` with an `error-code` and no `cf-mitigated`: the trade API refused the cookie.
   Rotate it (*Rotate POESESSID*).
-- `status=200` with no more names in `rules` than in `baseline`, under the baseline's policy: the trade API
+- `status=200` with one name or none in `rules`: the trade API
   answered the cookie request as an unauthenticated one (AD-30).
 - `unauthenticated (held-off): until X, written Y`: a failure earlier than this run. `Y` is
   derived (see `hold-off:` above). The next line, `hold-off reason: <recorded line> (recorded <time>)`,

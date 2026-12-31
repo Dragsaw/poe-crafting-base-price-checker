@@ -6,7 +6,7 @@ import { withEvidence } from '../../test-support/outcome-line.ts';
 import { createSessionAuth, SESSION_COOKIE_ENV_VAR } from '../session-auth.ts';
 import { createTradeGovernor, penaltyRetryAfterMs } from '../client.ts';
 import {
-  BASELINE_BODY,
+  PLAIN_BODY,
   BODY,
   CONTACT,
   createProbeHarness,
@@ -56,9 +56,9 @@ describe('the session probe (AD-30)', () => {
     const NOT_LIVE_HEADERS = CLEAR_SEARCH_HEADERS;
 
     it.each([
-      ['a 401', response(401, CLEAR_SEARCH_HEADERS, 'nope')],
-      ['a 403', response(403, { 'content-type': 'text/html', 'cf-mitigated': 'challenge' }, 'blocked')],
-      ['a 2xx under the baseline policy that is not live', response(200, NOT_LIVE_HEADERS, '{"result":[]}')],
+      ['a 401', response(401, CLEAR_SEARCH_HEADERS, 'nope'), ['Ip']],
+      ['a 403', response(403, { 'content-type': 'text/html', 'cf-mitigated': 'challenge' }, 'blocked'), []],
+      ['a 2xx under the live policy that is not live', response(200, NOT_LIVE_HEADERS, '{"result":[]}'), ['Ip']],
       [
         'a not-live 2xx whose policy differs only in case and spaces',
         response(
@@ -66,15 +66,16 @@ describe('the session probe (AD-30)', () => {
           { ...NOT_LIVE_HEADERS, 'x-rate-limit-policy': ` ${SEARCH_POLICY.toUpperCase()} ` },
           '{"result":[]}',
         ),
+        ['Ip'],
       ],
     ])(
-      '%s on a cookie fetch: one expired line, cold pacing in place, a session-expired yield with no response, no invalid count, no later cookie',
-      async (_label, downgrading) => {
+      '%s on a cookie fetch: one expired line, only the answer’s own reading kept, a session-expired yield with no response, no invalid count, no later cookie',
+      async (_label, downgrading, keptRules) => {
         const h = probeHarness({
           cookieAnswer: (request) =>
             request.method === 'GET'
               ? downgrading
-              : response(200, LIVE_SEARCH_HEADERS, BASELINE_BODY),
+              : response(200, LIVE_SEARCH_HEADERS, PLAIN_BODY),
         });
         const pacing = h.governor.pacing;
         const lanePolicies = pacing.lanePolicies;
@@ -92,11 +93,12 @@ describe('the session probe (AD-30)', () => {
         expect(h.lines).toEqual([withEvidence('authenticated'), withEvidence('unauthenticated (expired)')]);
         expect(h.holder.state).toEqual({ kind: 'unauthenticated', reason: 'expired' });
         expect(h.holder.pendingHoldOff()).toBe('write');
-        // Cold, in place: the same object and the same lane memo.
+        // Reset in place, the same object and lane memo: no authenticated reading is left.
         expect(h.governor.pacing).toBe(pacing);
         expect(pacing.lanePolicies).toBe(lanePolicies);
-        expect(pacing.ledger).toEqual({});
-        expect(lanePolicies.size).toBe(0);
+        const kept = Object.values(pacing.ledger).flatMap(({ rules }) => rules.map((rule) => rule.name));
+        expect(kept).toEqual(keptRules);
+        expect(lanePolicies.size).toBe(keptRules.length);
         // The 403 or 401 was not counted: threshold 1 is not reached.
         const again = await h.search();
         expect(again.kind).toBe('response');
@@ -104,7 +106,7 @@ describe('the session probe (AD-30)', () => {
         await h.fetch();
 
         const cookies = httpOf(h.sent).map((entry) => entry.cookie);
-        expect(cookies).toEqual([undefined, COOKIE, undefined, undefined]);
+        expect(cookies).toEqual([COOKIE, undefined, undefined]);
         expect(probesOf(h.sent)).toHaveLength(1);
         expect(h.lines).toHaveLength(2);
       },
@@ -133,8 +135,8 @@ describe('the session probe (AD-30)', () => {
     });
 
     it.each([
-      ['fewer rule names than the baseline', { 'x-rate-limit-policy': FETCH_POLICY }],
-      ['as many rule names as the baseline', { ...CLEAR_SEARCH_HEADERS, 'x-rate-limit-policy': FETCH_POLICY }],
+      ['no rule name', { 'x-rate-limit-policy': FETCH_POLICY }],
+      ['one rule name', { ...CLEAR_SEARCH_HEADERS, 'x-rate-limit-policy': FETCH_POLICY }],
       ['no policy header', {}],
     ])(
       'a cookie fetch 2xx under another policy, %s: not tested, no downgrade, and the answer is used',
@@ -143,7 +145,7 @@ describe('the session probe (AD-30)', () => {
           cookieAnswer: (request) =>
             request.method === 'GET'
               ? response(200, headers, '{"result":[]}')
-              : response(200, LIVE_SEARCH_HEADERS, BASELINE_BODY),
+              : response(200, LIVE_SEARCH_HEADERS, PLAIN_BODY),
         });
 
         await h.search();
@@ -164,7 +166,7 @@ describe('the session probe (AD-30)', () => {
             return response(200, { 'x-rate-limit-policy': FETCH_POLICY }, '{"result":[]}');
           }
           searches += 1;
-          return response(200, searches === 1 ? LIVE_SEARCH_HEADERS : NOT_LIVE_HEADERS, BASELINE_BODY);
+          return response(200, searches === 1 ? LIVE_SEARCH_HEADERS : NOT_LIVE_HEADERS, PLAIN_BODY);
         },
       });
 
@@ -184,7 +186,7 @@ describe('the session probe (AD-30)', () => {
     ])('%s on a cookie request stays ordinary: no downgrade', async (_label, answer, kind) => {
       const h = probeHarness({
         cookieAnswer: (request) =>
-          request.method === 'GET' ? answer : response(200, LIVE_SEARCH_HEADERS, BASELINE_BODY),
+          request.method === 'GET' ? answer : response(200, LIVE_SEARCH_HEADERS, PLAIN_BODY),
       });
 
       await h.search();
@@ -199,14 +201,14 @@ describe('the session probe (AD-30)', () => {
     it('a later governor over the expired holder sends no cookie and no probe', async () => {
       const h = probeHarness({
         cookieAnswer: (request) =>
-          request.method === 'GET' ? response(401, {}) : response(200, LIVE_SEARCH_HEADERS, BASELINE_BODY),
+          request.method === 'GET' ? response(401, {}) : response(200, LIVE_SEARCH_HEADERS, PLAIN_BODY),
       });
       await h.search();
       await h.fetch();
 
       const probe = createFakeHttpPort({});
       const http = createFakeHttpPort({
-        [`POST ${SEARCH_URL}`]: response(200, CLEAR_SEARCH_HEADERS, BASELINE_BODY),
+        [`POST ${SEARCH_URL}`]: response(200, CLEAR_SEARCH_HEADERS, PLAIN_BODY),
         [`GET ${FETCH_URL}`]: response(200, {}, '{"result":[]}'),
       });
       const next = createTradeGovernor({

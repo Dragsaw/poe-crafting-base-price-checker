@@ -45,7 +45,7 @@ describe('E5: the evidence of an outcome line never carries the cookie', () => {
     'x-rate-limit-ip': '30:300:60',
     'x-rate-limit-ip-state': '1:300:0',
   };
-  /** One rule more than the baseline: a live probe; names illustrative. */
+  /** A second rule: a live cookie; names illustrative. */
   const LIVE_HEADERS = {
     ...SEARCH_HEADERS,
     'x-rate-limit-rules': 'Ip,Account',
@@ -93,7 +93,7 @@ describe('E5: the evidence of an outcome line never carries the cookie', () => {
     expect(code).toBe(0);
     const expired = lines.find((line) => line.startsWith(`${command}: unauthenticated (expired)`));
     expect(expired).toEqual(withEvidence(`${command}: unauthenticated (expired)`));
-    expect(expired).toContain('leg=fetch status=403 policy=- rules=- baseline=Ip cf-ray=ray-[redacted] server=cloudflare cf-mitigated=challenge');
+    expect(expired).toContain('leg=fetch status=403 policy=- rules=- cf-ray=ray-[redacted] server=cloudflare cf-mitigated=challenge');
     expect(expired).toContain('body="<!DOCTYPE html> pad');
     const status = await statusOf(captured);
     expect(status).toMatchObject({ command, outcome: 'expired' });

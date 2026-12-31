@@ -1,40 +1,36 @@
 import type { HttpResponse } from '@poe/contracts';
 
 import type { TradeGovernorAuth, TradeRequest, TradeYieldResult } from '../client.ts';
-import { invalidRequestsFor, isInvalidRequest, isSuccess } from '../invalid-requests.ts';
-import { rateLimitPolicyOf, ruleNameCount, ruleNames } from '../rate-limit-headers.ts';
-import { describeEvidence, describeThrow, legOf } from './auth-evidence.ts';
-import { describe429 } from './describe-429.ts';
-import { fold, paceLane, readingFor } from './governor-context.ts';
+import { invalidRequestsFor, isSuccess } from '../invalid-requests.ts';
+import { rateLimitPolicyOf, ruleNameCount } from '../rate-limit-headers.ts';
+import { describeEvidence, legOf } from './auth-evidence.ts';
+import { fold } from './governor-context.ts';
 import type { FoldedResponse, GovernorContext, IssuedExchange } from './governor-context.ts';
 import { resetPacingState } from './pacing-state.ts';
 import { headersFor } from './request-shape.ts';
-import { penaltyOf, TOO_MANY_REQUESTS } from './yield-penalty.ts';
 
 type AuthHolder = TradeGovernorAuth['holder'];
 
 const UNAUTHORIZED = 401;
 const FORBIDDEN = 403;
 
-/** The baseline a probe repeats: its request, its lane and the answer it got. */
-interface ProbeBaseline {
-  readonly request: TradeRequest;
-  readonly lane: string;
-  readonly response: HttpResponse;
+/** The one liveness test (AD-30, GM-71): an answer to a live cookie names more than one rule. */
+function isElevated(response: HttpResponse): boolean {
+  return ruleNameCount(response.headers) > 1;
 }
 
-// A downgrade: a cookie request answered 401 or 403 (a Cloudflare 403 too), or a 2xx under
-// the baseline's policy whose rule-name count is not above the baseline's. 429, 5xx, other 4xx: no.
-export function isDowngrade(holder: AuthHolder, response: HttpResponse): boolean {
-  if (response.status === UNAUTHORIZED || response.status === FORBIDDEN) {
-    return true;
-  }
-  const baseline = holder.baselineRuleCount;
+function isRefused({ status }: HttpResponse): boolean {
+  return status === UNAUTHORIZED || status === FORBIDDEN;
+}
+
+// A Cloudflare 403 counts too. Another policy than the settling answer's is held to 401 and 403
+// only: its rule count proves nothing. A 429, a 5xx and another 4xx are no downgrade.
+function isDowngrade(holder: AuthHolder, response: HttpResponse): boolean {
   return (
-    isSuccess(response.status) &&
-    baseline !== undefined &&
-    rateLimitPolicyOf(response.headers) === holder.baselinePolicy &&
-    ruleNameCount(response.headers) <= baseline
+    isRefused(response) ||
+    (isSuccess(response.status) &&
+      rateLimitPolicyOf(response.headers) === holder.livePolicy &&
+      !isElevated(response))
   );
 }
 
@@ -43,17 +39,16 @@ function evidenceOf(
   holder: AuthHolder,
   leg: string,
   response: HttpResponse,
-  baselineRules: readonly string[] | undefined,
 ): string {
   const scrubbed: HttpResponse = {
     status: response.status,
     headers: holder.redact({ ...response.headers }),
     body: holder.redact(response.body),
   };
-  return describeEvidence(leg, scrubbed, baselineRules);
+  return describeEvidence(leg, scrubbed);
 }
 
-/** The standing headers, plus the cookie on a marked request once `authenticated` (AD-30). */
+/** The standing headers, plus the cookie on a marked request that carries it (AD-30). */
 export function outboundHeaders(
   context: GovernorContext,
   request: TradeRequest,
@@ -63,32 +58,23 @@ export function outboundHeaders(
   return hasCookie && context.auth !== undefined ? context.auth.holder.withCookie(headers) : headers;
 }
 
+// The first answered pricing request settles the state, so it carries the cookie (AD-30). It is
+// always a search: a fetch needs a search answer.
+export function isSettlingSearch(context: GovernorContext, request: TradeRequest): boolean {
+  return request.cookieEligible === true && context.auth?.holder.canProbe === true;
+}
+
 export function shouldCarryCookie(context: GovernorContext, request: TradeRequest): boolean {
   return (
     !context.isCookieDropped && request.cookieEligible === true && context.auth?.holder.isAuthenticated === true
   );
 }
 
-/** The first `2xx` marked request, sent without the cookie, is the baseline: probe once. */
-export function shouldProbe(
-  auth: TradeGovernorAuth | undefined,
-  request: TradeRequest,
-  response: HttpResponse,
-): auth is TradeGovernorAuth {
-  return auth !== undefined && request.cookieEligible === true && auth.holder.canProbe && isSuccess(response.status);
-}
-
-// Drop the cookie, reset pacing to cold in place, settle the holder `expired`, yield.
-// The downgrading answer is neither counted nor returned.
-export function expireSession(
+function sessionExpiredYield(
   context: GovernorContext,
-  auth: TradeGovernorAuth,
   issued: IssuedExchange,
   { parsed, policy }: FoldedResponse,
 ): TradeYieldResult {
-  context.isCookieDropped = true;
-  resetPacingState(context.pacing);
-  auth.holder.expire(evidenceOf(auth.holder, legOf(issued.lane), issued.response, auth.holder.baselineRuleNames));
   return {
     kind: 'yield',
     lane: issued.lane,
@@ -101,54 +87,53 @@ export function expireSession(
   };
 }
 
-/** The holder's verdict on the probe's answer, once it is neither a throw nor a `429`. */
-function settleProbeStatus(holder: AuthHolder, baseline: HttpResponse, response: HttpResponse): void {
-  const { status } = response;
-  const baselineNames = ruleNames(baseline.headers);
-  const evidence = evidenceOf(holder, 'probe', response, baselineNames);
-  if (isSuccess(status)) {
-    // Kept by the holder: every later cookie answer under the baseline's policy is tested against
-    // it.
-    const baselineCount = ruleNameCount(baseline.headers);
-    holder.rememberBaseline(baselineCount, rateLimitPolicyOf(baseline.headers), baselineNames);
-    holder.settle(ruleNameCount(response.headers) > baselineCount ? 'authenticated' : 'not-elevated', evidence);
-  } else if (isInvalidRequest(status)) {
-    // Every 401 and 403 included, a Cloudflare 403 too (AD-30).
-    holder.settle('probe-rejected', evidence);
-  } else {
-    // A 5xx, or any other answer that is neither 2xx nor 4xx.
-    holder.settle('probe-failed', evidence);
+// The verdict on a settling search. A 2xx is also the entry's answer, so only a refusal yields.
+// A 429, a 5xx and another 4xx prove nothing: the next search carries the cookie again.
+function settleSession(
+  context: GovernorContext,
+  { holder }: TradeGovernorAuth,
+  issued: IssuedExchange,
+  folded: FoldedResponse,
+): TradeYieldResult | undefined {
+  const { response } = issued;
+  if (isRefused(response)) {
+    holder.settle('probe-rejected', evidenceOf(holder, 'probe', response));
+    return sessionExpiredYield(context, issued, folded);
   }
+  if (isSuccess(response.status)) {
+    holder.rememberLivePolicy(rateLimitPolicyOf(response.headers));
+    holder.settle(isElevated(response) ? 'authenticated' : 'not-elevated', evidenceOf(holder, 'probe', response));
+  }
+  return undefined;
 }
 
-// The one session probe: the baseline's request, once, with the cookie. It never
-// counts toward the invalid-request count, and its answer and error are never returned.
-export async function probe(context: GovernorContext, auth: TradeGovernorAuth, baseline: ProbeBaseline): Promise<void> {
-  const { request, lane } = baseline;
-  const knownPolicy = context.pacing.lanePolicies.get(lane);
-  const waitedMs = await paceLane(context, lane);
-  const pacedOn = readingFor(context.pacing, knownPolicy);
+// Drop the cookie, settle the holder `expired`, yield. The authenticated readings go, and the
+// downgrading answer's own reading stays: it is the count the next logged-out search is paced on.
+function expireSession(
+  context: GovernorContext,
+  auth: TradeGovernorAuth,
+  issued: IssuedExchange,
+  folded: FoldedResponse,
+): TradeYieldResult {
+  context.isCookieDropped = true;
+  resetPacingState(context.pacing);
+  fold(context, issued.lane, undefined, issued.response);
+  auth.holder.expire(evidenceOf(auth.holder, legOf(issued.lane), issued.response));
+  return sessionExpiredYield(context, issued, folded);
+}
 
-  let response: HttpResponse;
-  try {
-    response = await auth.probe.send({
-      method: request.method,
-      url: request.url,
-      headers: auth.holder.withCookie(headersFor(request, context.userAgent)),
-      body: request.body,
-    });
-  } catch (error) {
-    // The error may quote the request, so only its class name is kept. Pricing goes on unauthenticated.
-    auth.holder.settle('probe-failed', describeThrow('probe', error));
-    return;
+/** The yield of an answer that ends the session's login, after the holder has settled on it. */
+export function sessionYield(
+  context: GovernorContext,
+  issued: IssuedExchange,
+  folded: FoldedResponse,
+): TradeYieldResult | undefined {
+  const { auth } = context;
+  if (auth === undefined || !issued.isWithCookie) {
+    return undefined;
   }
-
-  const { parsed, respondedAt, policy } = fold(context, lane, knownPolicy, response);
-  if (response.status === TOO_MANY_REQUESTS) {
-    // Settles nothing. The next `send` yields with this penalty.
-    context.log?.(describe429({ at: respondedAt, lane, policy, waitedMs }, response.headers, pacedOn));
-    context.latched = penaltyOf(context.pacing.ledger, response, parsed, policy);
-    return;
+  if (issued.isSettling) {
+    return settleSession(context, auth, issued, folded);
   }
-  settleProbeStatus(auth.holder, baseline.response, response);
+  return isDowngrade(auth.holder, issued.response) ? expireSession(context, auth, issued, folded) : undefined;
 }

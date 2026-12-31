@@ -175,7 +175,7 @@ describe('the probe API', () => {
     expect(headers).toEqual({ 'user-agent': 'x' });
   });
 
-  it.each(['not-elevated', 'probe-rejected', 'probe-failed', 'not-probed'] as const)(
+  it.each(['not-elevated', 'probe-rejected', 'not-probed'] as const)(
     'settle %s: one unauthenticated line, never the value',
     (reason) => {
       const { holder, lines } = withLines(CANARY);
@@ -203,7 +203,6 @@ describe('the downgrade and the hold-off', () => {
     ['authenticated', 'clear'],
     ['not-elevated', 'write'],
     ['probe-rejected', 'write'],
-    ['probe-failed', undefined],
     ['not-probed', undefined],
     ['held-off', undefined],
   ] as const)('a %s settle records %s', (outcome, action) => {
@@ -262,13 +261,11 @@ describe('the downgrade and the hold-off', () => {
     expect(holder.pendingHoldOff()).toBe('write');
   });
 
-  it('keeps the baseline rule count and policy for the process', () => {
+  it('keeps the live policy for the process', () => {
     const holder = withCookie(CANARY);
-    expect(holder.baselineRuleCount).toBeUndefined();
-    expect(holder.baselinePolicy).toBeUndefined();
-    holder.rememberBaseline(2, 'search-policy');
-    expect(holder.baselineRuleCount).toBe(2);
-    expect(holder.baselinePolicy).toBe('search-policy');
+    expect(holder.livePolicy).toBeUndefined();
+    holder.rememberLivePolicy('search-policy');
+    expect(holder.livePolicy).toBe('search-policy');
   });
 
   it('settleHeldOffIfDue: a due hold-off settles held-off with one line and no action', () => {
@@ -300,7 +297,7 @@ describe('the downgrade and the hold-off', () => {
 
   it('the holder JSON still shows the state only', () => {
     const holder = withCookie(CANARY);
-    holder.rememberBaseline(1, 'search-policy');
+    holder.rememberLivePolicy('search-policy');
     holder.settle('authenticated');
     expect(JSON.stringify(holder)).toBe('{"state":{"kind":"authenticated"}}');
   });
