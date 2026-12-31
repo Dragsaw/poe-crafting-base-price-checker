@@ -3,7 +3,7 @@ title: 'Keep a trade pause when a write fails'
 type: bugfix
 ticket: ''
 created: '2026-12-31'
-status: in-review
+status: built
 baseline_revision: '31b5c66488f178fa626939dbae845c04e56cb0de'
 route: full
 route_source: auto
@@ -12,7 +12,7 @@ review: thorough
 review_source: auto
 lenses_ran: [blind-hunter, edge-case-hunter, verification-gap, intent-alignment, deferred-ledger-audit, must-discharge-audit, ocr-delegate]
 review_loop_iteration: 0
-followup_review_recommended: false
+followup_review_recommended: true
 context:
   - packages/sync/src/chunk/run-chunk/publish-artifacts.ts
   - packages/sync/src/chunk/run-chunk/pause-deferral.ts
@@ -103,6 +103,36 @@ Paths are in `packages/sync/src/`.
 
 ## Implementation Notes
 
+**Guards broken once** (review rule 4). Each line of production code was removed or changed alone, and then restored. The number is the count of failed tests.
+
+| Guard | Failed |
+|---|---|
+| The pause is saved before the dataset | 35 |
+| Completions wait for the dataset | 34 |
+| Retry after a failed dataset write | 1 (test added in the review) |
+| The pause file takes the pause after a failed last progress write | 4 |
+| Last try after the report | 3 |
+| Equal content is not written twice | 1 |
+| A good pause file is not written again | 1 (test added in the review) |
+| Pause file read; memory read | 16; 16 |
+| The hold-off of the pause file is carried | 4 |
+| Damaged pause file with no file time is refused | 1 |
+| A failed delete is only logged | 1 |
+| Takeover clears the memory | 1 |
+| The failure path keeps the known pause | 1 |
+| The memory takes both times before the pause file write | 2 |
+| Merge with the old pause file | 1 |
+| Cut record: set; cleared; required; live memory required | 4; 1; 1; 1 |
+| A cut file of another process or after a restart counts for 6 h and 24 h | 7 |
+| Completions kept before the order | 1 |
+| Unreadable progress file kept: deferred run; failed run | 4; 1 |
+| A deferred save keeps the hold-off in progress; in the pause file | 1; 1 |
+| Lock check, and lock read fault, in a deferred run | 1; 1 |
+
+No new file is one that a person maintains.
+
+**Comparison with the base:** random offline scenarios with no write failure, both profiles, batch and session, one to four processes in sequence, with `429`, 400, 403, 500 and network faults. They compare the final files, requests, waits, output and exit codes. 4,000 scenarios before the review patches and 4,000 other ones after them: no difference, and no write order outside *Design Notes*. A control mutation of the completion rule gave differences.
+
 ## Plan Change Log
 
 ## Review Triage Log
@@ -189,3 +219,21 @@ A cut after 1: the pause holds, and this chunk's entries are priced again later,
 - `pnpm check` -- expected: exit 0
 
 No agent browser list: no file of `packages/web/`, `packages/core/`, `packages/contracts/` or `data/` changes.
+
+## Auto Run Result
+
+Status: built
+
+- **Change:** a chunk saves a trade pause or a cookie hold-off before the dataset, and its completions after it. The pause file `data/sync.pause.lock` takes what the progress file does not take. A session also keeps the times in memory.
+- **Files:** `pause-store.ts` (new: pause file, memory, merge), `publish-artifacts.ts` (write order), `pause-deferral.ts` (reads the file and the memory, saves again), `failure-path.ts`, `chunk-ending.ts`, `step-loop.ts`, `run-state.ts`, `run-chunk.ts`, `compose-chunk.ts`, `sync.ts`, `sync-batch.ts` (pass the state), the tests beside them, AD-8 of the spine, `.gitignore` (comment) and `deferred-work.md`.
+- **Review:** 34 findings. The patched, deferred and rejected ones, with the reasons, are in the *Review Triage Log*.
+- **Follow-up review recommendation:** true. Patched entries: high 0, medium 7, low 5. The unverified risk is a combination of two faults on a real disk, because all faults were injected in a fake one.
+- **Verification:** the sync tests, the comparison, `pnpm sync:dry` for both profiles (same bytes as the base), `pnpm test:data` and `pnpm check` pass.
+
+**Residual risks:**
+- A cut between the dataset and the last progress write repeats the entries of that chunk, as before.
+- A restart loses the pause when neither file took it, or when the process dies between a failed progress write and the write of the pause file.
+- A full disk can damage the progress file, and sync then refuses it until a person restores it. The copy in git does not hold the pause.
+- After a restart, a damaged pause file holds sync up to 6 h and the cookie up to 24 h. The same holds in a session when the pause in memory ended before the disk took a write.
+- A run that loses its lock after a `429` does not keep the pause, as before.
+- After a failed write, the wait line of a session can say "a rejected request". The time is correct.

@@ -70,9 +70,17 @@ describe('a failed write', () => {
     expect(await processOn(await filesOf(fs)).chunk().done).toMatchObject({ kind: 'deferred', notBefore: PAUSED_UNTIL });
   });
 
+  it('a progress file that the first write emptied is repaired after the dataset fails too', async () => {
+    const { fs, chunk } = processOn(STARTED, { isFailing: (write) => write === 1 || write === 3, leaves: 'empty' });
+    await expect(chunk(completeThenYield).done).rejects.toThrow(`disk full: ${DATASET_PATH}`);
+    expect(await progressOf(fs)).toEqual({ schemaVersion: '1.2.0', completed: [key(C)], notBefore: PAUSED_UNTIL });
+  });
+
   it('P5: progress always fails, the pause file holds the pause and the dataset holds A', async () => {
-    const { fs, chunk } = processOn(STARTED, failingOn(PROGRESS_PATH));
+    const { fs, tried, chunk } = processOn(STARTED, failingOn(PROGRESS_PATH));
     await expect(chunk(completeThenYield).done).rejects.toThrow(`disk full: ${PROGRESS_PATH}`);
+    // A second write could damage the one good copy.
+    expect(tried.filter((path) => path === PAUSE_PATH)).toHaveLength(1);
     expect(await pricedInDataset(fs)).toContain(key(A));
     expect(await pauseFileOf(fs)).toEqual({ schemaVersion: '1.2.0', completed: [], notBefore: PAUSED_UNTIL });
     const next = processOn(await filesOf(fs));
