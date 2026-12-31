@@ -304,5 +304,5 @@ This run repeats the checks that the fixes can change, at both sizes. The full l
 | `coherence < 0.01`, `score < 0.01 div` | Pass. Both fit their columns |
 | Synergy | Pass. Lines of 32px |
 | Crafting Bases | Pass. Text, links and filter window are identical to the page before the initiative |
-| Speed | 0.6 s to show all 1,398 rows, as before |
+| Speed | 0.6 s to show all 1,398 rows. The time before these fixes was not measured |
 | Console | No message and no error |
