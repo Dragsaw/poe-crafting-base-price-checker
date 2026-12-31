@@ -118,3 +118,4 @@ Verify: `pnpm exec vitest run --project core`, `pnpm test:budget`, then `pnpm ch
 - Risk check: high risk, because a wrong formula or a wrong scarce row misleads a purchase. The builder adds one independent code review.
 - Names from story 2.1: `rareJewelStatSlots(archetypes)` in `@poe/contracts` gives the slot lookup. `rareJewelPairLegality` in `packages/core/src/rare-jewels/legality.ts` checks GM-15 and GM-16 for one pair. Keep a set when a pair is `legal` or `unknown`. `poolOf(weights, 'jewel', jewelType)` gives its pools.
 - No browser check applies. No page imports the function before story 5.3.
+- Names from story 4.1: activeTriples, trustOfTriple, searchFieldsOf, isOfChosenType, hasChosenArchetype and hasChosenModifiers in packages/core/src/rare-jewels/priced-triples.ts give the input, the price state and the filters. Its no-listings state already needs lastSearchLeague equal to the active league, so it is the proof of scarcity.
