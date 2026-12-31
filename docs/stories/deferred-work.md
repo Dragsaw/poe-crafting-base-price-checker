@@ -632,3 +632,9 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   evidence: Finding 6 of the review of PR #331. `opening-row.tsx` repeats the open bar, the panel box and the toggle helper of
     `packages/web/src/list/`. The link of a triple line stands 16px further right than that of an expansion line, whose grid has a
     padding at the right. No figure is wrong.
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-label-the-frozen-crafting-bases-prices-after-a-league-change-result.md`
+  summary: Fix the clock of `packages/web/src/App/frozen-prices.test.tsx`, which can fail once a day.
+  evidence: Seen in the pre-push check of PR #331 on 2026-12-31. The test `keeps the label and the old prices beside a new price of
+    a pruned entry` renders two pages with the real clock and compares their HTML. The sync age of the fixture went from
+    `Synced 95d ago` to `Synced 96d ago` between the two. Alone, the file passed three times out of three. The page is right.
