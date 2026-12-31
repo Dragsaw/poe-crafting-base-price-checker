@@ -1,5 +1,5 @@
 import { Buffer } from 'node:buffer';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import nodePath from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   abortableSleep,
   createNodeFilesystemPort,
+  replaceTextFile,
   REQUEST_TIMEOUT_MS,
   serialiseJsonArtifact,
   sleep,
@@ -154,5 +155,81 @@ describe('abortableSleep', () => {
 
   it('waits the whole delay when nothing aborts it', async () => {
     await expect(abortableSleep(1, new AbortController().signal)).resolves.toBeUndefined();
+  });
+});
+
+/** `failures` renames fail with `code` first. */
+async function replaceAfter(failures: number, code: string) {
+  const root = await temporaryDirectory();
+  const target = nodePath.join(root, 'x.json');
+  await replaceTextFile(target, 'old');
+  const waits: number[] = [];
+  let left = failures;
+  const done = replaceTextFile(target, 'new', {
+    rename: (from, to) => {
+      left -= 1;
+      return left < 0 ? rename(from, to) : Promise.reject(Object.assign(new Error(`${code}: rename`), { code }));
+    },
+    wait: (ms) => {
+      waits.push(ms);
+      return Promise.resolve();
+    },
+  });
+  const [result] = await Promise.allSettled([done]);
+  return { result, waits, files: await readdir(root), contents: await readFile(target, 'utf8') };
+}
+
+describe('replaceTextFile', () => {
+  it('replaces the file and leaves no temporary one, also over a leftover', async () => {
+    const root = await temporaryDirectory();
+    const filesystem = createNodeFilesystemPort(root);
+    await filesystem.replaceTextFile('data/x.json', 'old');
+    await writeFile(nodePath.join(root, 'data', 'x.json.tmp'), 'a longer part of a cut write', { encoding: 'utf8' });
+
+    await filesystem.replaceTextFile('data/x.json', 'new');
+
+    expect(await readFile(nodePath.join(root, 'data', 'x.json'), 'utf8')).toBe('new');
+    await expect(filesystem.exists('data/x.json.tmp')).resolves.toBe(false);
+  });
+
+  it.each(['EPERM', 'EACCES', 'EBUSY'])('waits for a program that has the file open: %s', async (code) => {
+    const { result, waits, contents } = await replaceAfter(2, code);
+    expect(result.status).toBe('fulfilled');
+    expect(waits).toEqual([100, 400]);
+    expect(contents).toBe('new');
+  });
+
+  it.each([
+    ['EPERM', [100, 400, 1500]],
+    ['EIO', []],
+  ])('a rename that keeps failing throws, and leaves the old file alone: %s', async (code, expected) => {
+    const { result, waits, files, contents } = await replaceAfter(Infinity, code);
+    expect(result).toMatchObject({ status: 'rejected', reason: { code } });
+    expect(waits).toEqual(expected);
+    expect(files).toEqual(['x.json']);
+    expect(contents).toBe('old');
+  });
+
+  it('a write that fails leaves no temporary file and no new lock', async () => {
+    const root = await temporaryDirectory();
+    await writeFile(nodePath.join(root, 'x.json.tmp'), 'part', { encoding: 'utf8' });
+    const filesystem = createNodeFilesystemPort(root);
+    // A value that Node refuses to write stands in for a full disk.
+    const unwritable = 1 as unknown as string;
+    await expect(filesystem.replaceTextFile('x.json', unwritable)).rejects.toThrow('must be of type string');
+    await expect(filesystem.createExclusive('sync.lock', unwritable)).rejects.toThrow('must be of type string');
+    expect(await readdir(root)).toEqual([]);
+  });
+
+  it('a write that fails leaves the old file whole', async () => {
+    const root = await temporaryDirectory();
+    const filesystem = createNodeFilesystemPort(root);
+    await filesystem.replaceTextFile('data/x.json', 'old');
+    // A directory at the temporary path makes the write fail.
+    await mkdir(nodePath.join(root, 'data', 'x.json.tmp'));
+
+    await expect(filesystem.replaceTextFile('data/x.json', 'new')).rejects.toThrow('x.json.tmp');
+
+    expect(await readFile(nodePath.join(root, 'data', 'x.json'), 'utf8')).toBe('old');
   });
 });

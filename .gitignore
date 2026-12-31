@@ -41,7 +41,8 @@ coverage/
 tools/jewels-curate/.checkpoint.json*
 
 # --- Operator tools ---------------------------------------------------------
-# `writeAtomically` keeps its temporary file when it cannot replace the target.
+# `writeAtomically` keeps its temporary file when it cannot replace the target. A sync that is cut
+# off leaves one too, and the drift check of the publish tick must not see it.
 data/**/*.tmp
 
 # --- Logs -------------------------------------------------------------------

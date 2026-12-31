@@ -6,52 +6,66 @@ import {
 } from '@poe/contracts';
 import type { DatasetEntry, SyncProgressFile } from '@poe/contracts';
 
-import { AUTH_HOLD_OFF_MS } from '../../trade/auth-settle.ts';
 import { writeArtifact } from '../../write-artifact.ts';
 import { buildDatasetFile } from '../publish-dataset.ts';
 import type { ChunkPublication } from '../run-chunk.ts';
 import type { CuratedEntry } from '../sync-profile.ts';
+import { hasLiveTime, isPauseWritten, isStillMine, laterInstant, pauseTimes } from './pause-store.ts';
+import type { PauseTimes } from './pause-store.ts';
 import type { RunState } from './run-state.ts';
 
-/** `write` sets the field from this write's `now`, `clear` removes it, none keeps the old. */
-function nextHoldOff<Entry extends CuratedEntry>(
-  state: RunState<Entry>,
-  holdOff: 'write' | 'clear' | undefined,
-): string | undefined {
-  if (holdOff === 'write') {
-    return new Date(Date.parse(state.ports.clock.now()) + AUTH_HOLD_OFF_MS).toISOString();
+/** A pending `write` sets the field, `clear` removes it, none carries the latest known one. */
+function nextHoldOff<Entry extends CuratedEntry>(state: RunState<Entry>): string | undefined {
+  const action = state.ports.auth?.pendingHoldOff();
+  if (action === 'clear') {
+    return undefined;
   }
-  return holdOff === 'clear' ? undefined : state.progress?.authHoldOffUntil;
+  return action === 'write' && state.holdOffUntil !== undefined
+    ? state.holdOffUntil
+    : laterInstant(state.progress?.authHoldOffUntil, state.unsaved.times.authHoldOffUntil);
 }
 
-function progressFileOf<Entry extends CuratedEntry>(
-  state: RunState<Entry>,
-  until: string | undefined,
-  authHoldOffUntil: string | undefined,
-): SyncProgressFile {
-  return {
-    schemaVersion: SYNC_PROGRESS_SCHEMA_VERSION,
-    completed: [...new Set([...(state.order?.completed ?? []), ...state.rotationCompleted])].toSorted(
-      compareCanonicalKeys,
-    ),
-    ...(until !== undefined && { notBefore: until }),
-    ...(authHoldOffUntil !== undefined && { authHoldOffUntil }),
-  };
+function timesToSave<Entry extends CuratedEntry>(state: RunState<Entry>): PauseTimes {
+  return pauseTimes(state.until, nextHoldOff(state));
 }
 
-/** Dataset first, so progress never records an unpublished completion; `until` is `notBefore`. */
-export async function publish<Entry extends CuratedEntry>(
+/** Until the dataset is written, a new pass has not begun on disk and no completion counts. */
+function completedNow<Entry extends CuratedEntry>(state: RunState<Entry>): readonly string[] {
+  return state.isDatasetWritten
+    ? [...new Set([...(state.order?.completed ?? []), ...state.rotationCompleted])].toSorted(compareCanonicalKeys)
+    : (state.progress?.completed ?? []);
+}
+
+function progressFileOf<Entry extends CuratedEntry>(state: RunState<Entry>, times: PauseTimes): SyncProgressFile {
+  return { schemaVersion: SYNC_PROGRESS_SCHEMA_VERSION, completed: [...completedNow(state)], ...times };
+}
+
+/** After a progress write that carries both times. */
+function settlePause<Entry extends CuratedEntry>(state: RunState<Entry>): void {
+  const action = state.ports.auth?.pendingHoldOff();
+  if (action !== undefined) {
+    state.ports.auth?.holdOffApplied(action);
+  }
+  state.unsaved.times = {};
+}
+
+/** `true` when the progress file took the pause. After a fault it stays in memory. */
+async function isPauseSaved<Entry extends CuratedEntry>(state: RunState<Entry>, times: PauseTimes): Promise<boolean> {
+  const isWritten = await isPauseWritten(state, state.profile.paths.progress, progressFileOf(state, times));
+  if (isWritten) {
+    settlePause(state);
+  }
+  return isWritten;
+}
+
+async function writeDataset<Entry extends CuratedEntry>(
   state: RunState<Entry>,
   publication: ChunkPublication,
   published: readonly DatasetEntry[],
-  until: string | undefined,
 ): Promise<void> {
-  const { fs, clock, auth } = state.ports;
-  const { paths } = state.profile;
-  state.isPublishAttempted = true;
   await writeArtifact(
-    fs,
-    paths.dataset,
+    state.ports.fs,
+    state.profile.paths.dataset,
     DatasetFileSchema,
     buildDatasetFile(
       {
@@ -63,19 +77,45 @@ export async function publish<Entry extends CuratedEntry>(
         // label stands (AD-19).
         league: state.isGatePassed ? publication.league : (state.dataset?.league ?? publication.league),
         currencyRates: publication.currencyRates,
-        now: clock.now(),
+        now: state.ports.clock.now(),
       },
       state.profile,
     ),
   );
-  const holdOff = auth?.pendingHoldOff();
-  await writeArtifact(
-    fs,
-    paths.progress,
-    SyncProgressFileSchema,
-    progressFileOf(state, until, nextHoldOff(state, holdOff)),
-  );
-  if (holdOff !== undefined) {
-    auth?.holdOffApplied(holdOff);
+  state.isDatasetWritten = true;
+}
+
+/** The pause, then the dataset, then the completions, so a cut can lose neither (AD-8). */
+export async function publish<Entry extends CuratedEntry>(
+  state: RunState<Entry>,
+  publication: ChunkPublication,
+  published: readonly DatasetEntry[],
+): Promise<void> {
+  state.isPublishAttempted = true;
+  const times = timesToSave(state);
+  const isPauseSet = state.until !== undefined || state.ports.auth?.pendingHoldOff() === 'write';
+  const early = JSON.stringify(progressFileOf(state, times));
+  const isEarlySaved = isPauseSet && (await isPauseSaved(state, times));
+  try {
+    await writeDataset(state, publication, published);
+  } catch (error) {
+    if (isPauseSet && !isEarlySaved) {
+      await isPauseSaved(state, times);
+    }
+    throw error;
+  }
+  const progress = progressFileOf(state, times);
+  if (isEarlySaved && JSON.stringify(progress) === early) {
+    return;
+  }
+  await writeArtifact(state.ports.fs, state.profile.paths.progress, SyncProgressFileSchema, progress);
+  settlePause(state);
+}
+
+/** The last try of a failed run, for a pause that is only in memory. */
+export async function saveUnsavedPause<Entry extends CuratedEntry>(state: RunState<Entry>): Promise<void> {
+  const isSaveDue = state.isProgressReadable && hasLiveTime(state.unsaved.times, state.ports.clock.now());
+  if (isSaveDue && (await isStillMine(state))) {
+    await isPauseSaved(state, timesToSave(state));
   }
 }
