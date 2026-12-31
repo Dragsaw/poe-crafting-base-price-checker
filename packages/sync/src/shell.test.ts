@@ -1,5 +1,5 @@
 import { Buffer } from 'node:buffer';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import nodePath from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -154,5 +154,31 @@ describe('abortableSleep', () => {
 
   it('waits the whole delay when nothing aborts it', async () => {
     await expect(abortableSleep(1, new AbortController().signal)).resolves.toBeUndefined();
+  });
+});
+
+describe('replaceTextFile', () => {
+  it('replaces the file and leaves no temporary one, also over a leftover', async () => {
+    const root = await temporaryDirectory();
+    const filesystem = createNodeFilesystemPort(root);
+    await filesystem.replaceTextFile('data/x.json', 'old');
+    await writeFile(nodePath.join(root, 'data', 'x.json.tmp'), 'a longer part of a cut write', { encoding: 'utf8' });
+
+    await filesystem.replaceTextFile('data/x.json', 'new');
+
+    expect(await readFile(nodePath.join(root, 'data', 'x.json'), 'utf8')).toBe('new');
+    await expect(filesystem.exists('data/x.json.tmp')).resolves.toBe(false);
+  });
+
+  it('a write that fails leaves the old file whole', async () => {
+    const root = await temporaryDirectory();
+    const filesystem = createNodeFilesystemPort(root);
+    await filesystem.replaceTextFile('data/x.json', 'old');
+    // A directory at the temporary path makes the write fail.
+    await mkdir(nodePath.join(root, 'data', 'x.json.tmp'));
+
+    await expect(filesystem.replaceTextFile('data/x.json', 'new')).rejects.toThrow('x.json.tmp');
+
+    expect(await readFile(nodePath.join(root, 'data', 'x.json'), 'utf8')).toBe('old');
   });
 });

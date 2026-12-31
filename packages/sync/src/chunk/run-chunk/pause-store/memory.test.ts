@@ -1,40 +1,17 @@
 import type { FakeFilesystemPort } from '@poe/contracts';
 import { describe, expect, it } from 'vitest';
 
+import { LeagueMismatchError } from '../../../league/league-gate.ts';
 import { NO_FAULT } from '../../../test-support/faulty-disk.ts';
-import type { DiskFault } from '../../../test-support/faulty-disk.ts';
-import { rejectionOf } from '../../../test-support/rejection-of.ts';
 import { LOCK_PATH, serialiseLock } from '../../lock.ts';
-import { PROGRESS_PATH } from '../../run-chunk.ts';
-import { createUnsavedPause, PAUSE_PATH } from '../pause-store.ts';
+import { DATASET_PATH, PROGRESS_PATH, REPORT_PATH } from '../../run-chunk.ts';
+import { createUnsavedPause } from '../pause-store.ts';
 import type { PauseTimes } from '../pause-store.ts';
 import { C, key, NOW, progressOf, run, scriptedStep } from '../test-support.ts';
-import {
-  completeThenYield,
-  HELD_OFF_UNTIL,
-  holder,
-  pauseFileOf,
-  PAUSED_UNTIL,
-  pauseText,
-  plusHours,
-  processOn,
-  STARTED,
-} from './test-support.ts';
+import { completeThenYield, endOf, HELD_OFF_UNTIL, holder, PAUSED_UNTIL, plusHours, processOn, STARTED } from './test-support.ts';
 
 const BROKEN = '{broken';
-const progressText = (times: PauseTimes): string =>
-  JSON.stringify({ schemaVersion: '1.2.0', completed: [key(C)], ...times });
-
-/** A disk that takes no write, and leaves an empty file for each, until `free` is called. */
-function fullDisk(): { readonly fault: DiskFault; readonly free: () => void } {
-  let isFull = true;
-  return {
-    fault: { isFailing: () => isFull, leaves: 'empty' },
-    free: () => {
-      isFull = false;
-    },
-  };
-}
+const OTHER_LOCK = { contents: serialiseLock({ pid: 7, startedAt: NOW }) };
 
 function remembering(times: PauseTimes) {
   const unsavedPause = createUnsavedPause();
@@ -42,104 +19,60 @@ function remembering(times: PauseTimes) {
   return unsavedPause;
 }
 
-describe('a full disk that empties the files', () => {
-  it('a hold-off that only the old progress file held is saved by a later chunk', async () => {
-    const { fault, free } = fullDisk();
-    const files = { ...STARTED, [PROGRESS_PATH]: { contents: progressText({ authHoldOffUntil: HELD_OFF_UNTIL }) } };
-    const { fs, chunk } = processOn(files, fault, { unsavedPause: createUnsavedPause() });
-    await rejectionOf(chunk(completeThenYield).done);
-    free();
-    const next = await chunk().done;
-    expect(next.kind).toBe('deferred');
-    expect(await pauseFileOf(fs)).toMatchObject({ notBefore: PAUSED_UNTIL, authHoldOffUntil: HELD_OFF_UNTIL });
-  });
-
-  it('a hold-off that only the old pause file held is saved by a later chunk', async () => {
-    const { fault, free } = fullDisk();
-    const files = { ...STARTED, [PAUSE_PATH]: { contents: pauseText({ authHoldOffUntil: HELD_OFF_UNTIL }) } };
-    const { fs, chunk } = processOn(files, fault, { unsavedPause: remembering({ notBefore: PAUSED_UNTIL }) });
-    await chunk().done;
-    free();
-    await chunk().done;
-    expect(await pauseFileOf(fs)).toMatchObject({ notBefore: PAUSED_UNTIL, authHoldOffUntil: HELD_OFF_UNTIL });
-  });
+it.each([
+  ['before the order', { catalogue: () => Promise.reject(new Error('EIO: catalogue')) }],
+  ['on a league mismatch', { gate: () => Promise.reject(new LeagueMismatchError('Gone', ['Standard'])) }],
+])('a failure %s saves a remembered hold-off and keeps the completions', async (_label, overrides) => {
+  const unsavedPause = remembering({ authHoldOffUntil: HELD_OFF_UNTIL });
+  const { fs, tried, chunk } = processOn(STARTED, NO_FAULT, { unsavedPause, ...overrides });
+  await endOf(chunk().done);
+  expect(tried).toEqual([REPORT_PATH, PROGRESS_PATH]);
+  expect(await progressOf(fs)).toEqual({ schemaVersion: '1.2.0', completed: [key(C)], authHoldOffUntil: HELD_OFF_UNTIL });
+  expect(unsavedPause.times).toEqual({});
 });
 
-/** A session chunk on a full disk: it leaves an empty pause file, and the pause in memory. */
-async function afterFullDisk() {
-  const { fault, free } = fullDisk();
-  const unsavedPause = createUnsavedPause();
-  const built = processOn(STARTED, fault, { unsavedPause });
-  await rejectionOf(built.chunk(completeThenYield).done);
-  expect(await built.fs.readTextFile(PAUSE_PATH)).toBe('');
-  free();
-  return { ...built, unsavedPause };
-}
-
-describe('a cut-off pause file', () => {
-  it('of this process counts for the exact pause in memory, and the next save replaces it', async () => {
-    const { fs, chunk, unsavedPause } = await afterFullDisk();
-    expect(await chunk().done).toMatchObject({ kind: 'deferred', notBefore: PAUSED_UNTIL });
-    expect(await pauseFileOf(fs)).toEqual({ schemaVersion: '1.2.0', completed: [], notBefore: PAUSED_UNTIL });
-    expect(unsavedPause).toEqual(createUnsavedPause());
-  });
-
-  it('of this process is deleted when progress takes the pause', async () => {
-    const { fs, chunk } = await afterFullDisk();
-    fs.setFile(PROGRESS_PATH, { contents: progressText({}) });
-    await chunk().done;
-    expect(await fs.readTextFile(PROGRESS_PATH)).not.toContain('authHoldOffUntil');
-    expect(await progressOf(fs)).toMatchObject({ completed: [key(C)], notBefore: PAUSED_UNTIL });
-    expect(await fs.exists(PAUSE_PATH)).toBe(false);
-  });
-
-  it('counts for 6 h and 24 h after a restart', async () => {
-    const { fs } = await afterFullDisk();
-    const next = processOn({ ...STARTED, [PAUSE_PATH]: { contents: '', modifiedAt: (await fs.lastModifiedAt(PAUSE_PATH)) ?? '' } });
-    expect(await next.chunk().done).toMatchObject({ kind: 'deferred', notBefore: plusHours(6) });
-  });
-
-  it.each([
-    { label: 'of another process, beside a live memory', times: { notBefore: PAUSED_UNTIL }, isPauseFileCut: false },
-    { label: 'of this process, once the memory is past', times: { notBefore: NOW }, isPauseFileCut: true },
-  ])('$label counts for 6 h and 24 h', async ({ times, isPauseFileCut }) => {
-    const files = { ...STARTED, [PAUSE_PATH]: { contents: '', modifiedAt: NOW } };
-    const { chunk } = processOn(files, NO_FAULT, { unsavedPause: { times, isPauseFileCut } });
-    expect(await chunk().done).toMatchObject({ kind: 'deferred', notBefore: plusHours(6) });
-  });
-});
-
-it('a new hold-off does not shorten a later one that only the old pause file held', async () => {
-  const unsavedPause = createUnsavedPause();
-  const files = { ...STARTED, [PAUSE_PATH]: { contents: pauseText({ authHoldOffUntil: plusHours(30) }) } };
-  const { chunk } = processOn(files, fullDisk().fault, { auth: holder('write').auth, unsavedPause });
-  await rejectionOf(chunk().done);
-  expect(unsavedPause.times).toEqual({ authHoldOffUntil: plusHours(30) });
-});
-
-it('a failure before the order saves a remembered hold-off and keeps the completions', async () => {
-  const { fs, chunk } = processOn(STARTED, NO_FAULT, {
-    unsavedPause: remembering({ authHoldOffUntil: HELD_OFF_UNTIL }),
+it('a failure before the order saves no time that is past', async () => {
+  const { tried, chunk } = processOn(STARTED, NO_FAULT, {
+    unsavedPause: remembering({ authHoldOffUntil: plusHours(-1) }),
     catalogue: () => Promise.reject(new Error('EIO: catalogue')),
   });
   await expect(chunk().done).rejects.toThrow('EIO: catalogue');
-  expect(await progressOf(fs)).toEqual({ schemaVersion: '1.2.0', completed: [key(C)], authHoldOffUntil: HELD_OFF_UNTIL });
+  expect(tried).toEqual([REPORT_PATH]);
 });
 
 it.each([
   { path: 'a deferred run', times: { notBefore: PAUSED_UNTIL } },
   { path: 'a failed run', times: { authHoldOffUntil: HELD_OFF_UNTIL } },
-])('$path keeps an unreadable progress file, and the pause file takes the memory', async ({ times }) => {
+])('$path keeps an unreadable progress file and the memory', async ({ times }) => {
   const unsavedPause = remembering(times);
   const { fs, chunk } = processOn({ ...STARTED, [PROGRESS_PATH]: { contents: BROKEN } }, NO_FAULT, { unsavedPause });
-  // The outcome is `deferred` for the pause, and a throw for the hold-off.
-  await Promise.allSettled([chunk().done]);
+  await endOf(chunk().done);
   expect(await fs.readTextFile(PROGRESS_PATH)).toBe(BROKEN);
-  expect(await pauseFileOf(fs)).toEqual({ schemaVersion: '1.2.0', completed: [], ...times });
-  expect(unsavedPause.times).toEqual({});
+  expect(unsavedPause.times).toEqual(times);
 });
 
-/** A run that finds `onLockRead` at its first read of the lock. */
+it('a run that loses its lock during the report leaves the progress of the new owner', async () => {
+  const unsavedPause = createUnsavedPause();
+  const built = processOn(STARTED, { isFailing: (write) => write <= 3 }, { unsavedPause });
+  const owned = JSON.stringify({ schemaVersion: '1.2.0', completed: [] });
+  const fs: FakeFilesystemPort = {
+    ...built.fs,
+    async replaceTextFile(path, contents) {
+      await built.fs.replaceTextFile(path, contents);
+      if (path !== REPORT_PATH) {
+        return;
+      }
+      built.fs.setFile(LOCK_PATH, OTHER_LOCK);
+      built.fs.setFile(PROGRESS_PATH, { contents: owned });
+    },
+  };
+  await expect(run({ ...built.ports, fs }, scriptedStep(completeThenYield).step)).rejects.toThrow(DATASET_PATH);
+  expect(await fs.readTextFile(PROGRESS_PATH)).toBe(owned);
+  expect(built.tried.at(-1)).toBe(REPORT_PATH);
+  expect(unsavedPause.times).toEqual({ notBefore: PAUSED_UNTIL });
+});
+
+/** A deferred run that finds `onLockRead` at its first read of the lock. */
 async function deferredWith(onLockRead: (fs: FakeFilesystemPort) => void) {
   const unsavedPause = remembering({ notBefore: PAUSED_UNTIL });
   const built = processOn(STARTED, NO_FAULT, { unsavedPause });
@@ -159,23 +92,24 @@ async function deferredWith(onLockRead: (fs: FakeFilesystemPort) => void) {
 }
 
 describe('a deferred run with a remembered pause', () => {
-  it.each([
-    { held: PROGRESS_PATH, contents: progressText({ authHoldOffUntil: HELD_OFF_UNTIL }) },
-    { held: PAUSE_PATH, contents: pauseText({ authHoldOffUntil: HELD_OFF_UNTIL }) },
-  ])('keeps the hold-off that $held holds', async ({ held, contents }) => {
-    const unsavedPause = remembering({ notBefore: PAUSED_UNTIL });
-    const { fs, chunk } = processOn({ ...STARTED, [held]: { contents } }, NO_FAULT, { unsavedPause });
+  it('keeps the hold-off that progress holds, and applies the pending action', async () => {
+    const { auth, pending } = holder('write');
+    const contents = JSON.stringify({ schemaVersion: '1.2.0', completed: [key(C)], authHoldOffUntil: plusHours(30) });
+    const { fs, chunk } = processOn({ ...STARTED, [PROGRESS_PATH]: { contents } }, NO_FAULT, {
+      auth,
+      unsavedPause: remembering({ notBefore: PAUSED_UNTIL, authHoldOffUntil: HELD_OFF_UNTIL }),
+    });
     const outcome = await chunk().done;
     expect(outcome.kind).toBe('deferred');
     expect(await progressOf(fs)).toEqual({
-      schemaVersion: '1.2.0', completed: [key(C)], notBefore: PAUSED_UNTIL, authHoldOffUntil: HELD_OFF_UNTIL,
+      schemaVersion: '1.2.0', completed: [key(C)], notBefore: PAUSED_UNTIL, authHoldOffUntil: plusHours(30),
     });
-    expect(await fs.exists(PAUSE_PATH)).toBe(false);
+    expect(pending()).toBeUndefined();
   });
 
   it('writes nothing when its lock was taken over', async () => {
     const { outcome, tried } = await deferredWith((fs) => {
-      fs.setFile(LOCK_PATH, { contents: serialiseLock({ pid: 7, startedAt: NOW }) });
+      fs.setFile(LOCK_PATH, OTHER_LOCK);
     });
     expect(outcome.kind).toBe('deferred');
     expect(tried).toEqual([]);

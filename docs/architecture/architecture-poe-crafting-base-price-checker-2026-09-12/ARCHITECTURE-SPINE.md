@@ -6,7 +6,7 @@ altitude: feature
 paradigm: 'functional core / imperative shell with ports-and-adapters at the edges'
 scope: 'Whole system: trade-API sync, price estimation, valuation and ranking, published dataset, web view, and the weights-file contract.'
 status: final
-revision: 63
+revision: 64
 created: '2026-09-12'
 updated: '2026-12-31'
 binds: []
@@ -353,8 +353,9 @@ its own spine (AD-32 to AD-43) governs its inside.
   and the session waits, polling the lock file locally, until it is free or stale by AD-7's threshold.
   **A run inside a trade penalty is the same outcome:** `sync-progress.json` also carries
   AD-8's `notBefore` instant, and a run that takes the lock before that instant releases it,
-  sends nothing and exits 0, writing nothing except a `stale-lock-broken` record if it broke
-  a lock to get there (`packages/sync/src/chunk/run-chunk/pause-deferral.ts`).
+  sends nothing and exits 0. It writes nothing except a `stale-lock-broken` record if it broke
+  a lock to get there, and a pause that its session holds only in memory (AD-8)
+  (`packages/sync/src/chunk/run-chunk/pause-deferral.ts`).
   The batch command makes no assumption about what invokes it, how often, or where it runs.
 
   **The session waits on local state only, and never on a guessed cadence.** One pacing state
@@ -374,7 +375,8 @@ its own spine (AD-32 to AD-43) governs its inside.
   it (formula: `backoffMs` in `packages/sync/src/sync/session-state.ts`). A throw never stops the session; the first
   SIGINT or SIGTERM ends a wait at once, or lets the running entry finish, and exits 0.
   The league gate runs on the session's first chunk, on every new pass, and whenever the
-  configured league changes. The report's requests-per-source figure covers the session's
+  configured league changes. A check that got no answer stays due until one passes, also when a
+  later write of that chunk fails. The report's requests-per-source figure covers the session's
   current pass, and its not-reached figure is then the entries left in that pass.
 
   **The lock is recoverable, and a crash may not wedge the product.** The lock file carries
@@ -483,11 +485,12 @@ its own spine (AD-32 to AD-43) governs its inside.
   `packages/sync/src/trade/invalid-requests.ts`), never a `data/config.json` field
   (AD-19). The session honours the same `notBefore` by waiting until it (AD-7). **The pause is saved
   before the dataset, and the completions of the chunk after it**, so no single failed write loses the
-  pause or records an unpublished completion. A pause or a cookie hold-off (AD-30) that
-  `sync-progress.json` does not take goes to the git-ignored `data/sync.pause.lock`, which each
-  profile reads and the next good progress write replaces. When nothing can be written, a session keeps
-  both times in memory. An unreadable pause file counts as the longest pause and hold-off from its
-  file time.
+  pause or records an unpublished completion. Until the dataset is written, `sync-progress.json`
+  keeps its earlier completions, so a new pass starts on disk only with its dataset. Each write of an
+  artifact (AD-3) goes to a temporary file that is flushed and then replaces it, so a failed or cut
+  write leaves the old one whole. A pause or a cookie hold-off (AD-30) that no write took stays in the memory of the
+  session, which tries again in each deferred run and when it stops. A process that ends before
+  such a write succeeds loses it.
 
   **Spread pacing, under the session.** The session paces every request with the **even
   spread**: before a request on a policy it waits the larger of the batch pacer's delay (a
@@ -1773,7 +1776,9 @@ its own spine (AD-32 to AD-43) governs its inside.
   (AD-9's request with no answer).
 
   **A failed cookie is held off across processes.** `sync-progress.json` records when a retry
-  is due, never the value; until then sync sends no probe (AD-7).
+  is due, never the value; until then sync sends no probe (AD-7). AD-8 owns how that time is saved.
+  An operator ends a hold-off with sync stopped: removing `authHoldOffUntil` from the progress file
+  of each profile (AD-46) is enough.
 
   **The console carries the auth state; the report does not.** `SyncRunReport` has no auth
   field. The only traces are the report's `session-probe` request count (AD-12) and

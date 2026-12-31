@@ -22,12 +22,7 @@ context:
   - packages/sync/src/compose-chunk.ts
   - packages/sync/src/sync.ts
 warnings: [oversized]
-deferred:
-  - summary: >-
-      The dry run, the runbook and the list of sync outputs do not name the pause file.
-    evidence: |-
-      Recorded in docs/stories/deferred-work.md, "Name the pause file in the pause times of the sync host runbook".
-    severity: low
+deferred: []
 ---
 
 <intent-contract>
@@ -36,20 +31,21 @@ deferred:
 
 **Problem:** `publish` writes the dataset before the progress file. When the dataset write fails, the `notBefore` of a `429` is lost, for both profiles. The next request then goes out after 36 s instead of 3,600 s. A failed progress write loses it too.
 
-**Approach:** Save the pause before the dataset. When the progress file does not take it, save it in a second, git-ignored file, and keep it in memory.
+**Approach:** Save the pause before the dataset. Replace each artifact through a temporary file, so that a failed write leaves the old one whole. Keep a pause that no write took in the memory of the session.
 
 ## Boundaries & Constraints
 
 **Always:**
-- After a `429`, a rejected request or a cookie hold-off, no request (and no cookie probe) goes out before the recorded time, whichever single write fails. This also holds after a restart, when the disk accepted any later write of the chunk.
+- After a `429`, a rejected request or a cookie hold-off, no request (and no cookie probe) goes out before the recorded time, whichever single write fails. This also holds after a restart, when any later write of the progress file succeeded.
 - When nothing can be written, the running `pnpm sync` session keeps the pause in memory.
+- A new pass begins on disk only with its dataset. A session therefore makes the league check on every new pass.
 - Progress never names a completion that the dataset on disk does not hold, after a failure or a power cut between any two writes.
 - Priced results that reach the dataset today still reach it. A failed pause write never stops the dataset write.
 - The error that a run throws today, its exit code and its report record stay the same.
 - With no write failure: the same final files, requests, waits and output lines. The one difference is the order of the writes when a pause is set.
 - A pause that is only in memory never outlives a successful save, so a hand edit of the progress file counts as today.
 
-**Never:** Edit `ops/pi/`, `packages/core/`, `packages/contracts/`, `data/`, `.env*`. Run a live sync or send a request. Make every artifact write atomic. Change what a run does when its lock was taken over. Write the progress file of the other profile.
+**Never:** Edit `ops/pi/`, `packages/core/`, `data/`, `.env*`. Run a live sync or send a request. Read a leftover temporary file as progress. Replace a progress file that cannot be read. Change what a run does when its lock was taken over. Write the progress file of the other profile.
 
 ## I/O & Edge-Case Matrix
 
@@ -59,14 +55,14 @@ deferred:
 | P2 | `429` after completions, batch | A completed, B yields | Writes: progress (pause, without A), dataset, progress (pause, with A), report | No error expected |
 | P3 | No pause | Any run without a pause | Writes: dataset, progress, report, as before | No error expected |
 | P4 | Dataset write fails | As P2 | Progress holds the pause and not A. The next run is `deferred`, in a new process too | The dataset error is thrown, and the report is written |
-| P5 | Progress write always fails | As P2 | The dataset holds A. The pause file holds the pause. A new process is `deferred` | The progress error is thrown |
-| P6 | First progress write fails, the next succeeds | As P2 | Progress holds the pause and A. The pause file is gone | Run ends as without a failure, and a log line names the fault |
-| P7 | Progress and pause file fail, the report succeeds later | Writes start to work after the dataset | The pause is saved after the later write | As P5 |
-| P8 | Nothing can be written | Every write fails after the lock | A session sends nothing before the pause ends. If a later chunk can write, it saves the pause | Error printed, then `deferred` |
-| P9 | Hold-off write fails | Probe rejected, progress write fails | A new process with the cookie sends no probe before the hold-off ends | As P5 |
-| P10 | Next good run after P9 | Pause file holds a live hold-off | Progress carries the hold-off, then the pause file is deleted | No error expected |
-| P11 | Pause file cut off by a full disk | Empty or invalid pause file | It counts as a pause until its file time plus 6 h, and as a hold-off until its file time plus 24 h | No refusal |
-| P12 | Second progress write fails and damages the file | As P2 | The pause is saved in the pause file | The progress error is thrown |
+| P5 | *Limit:* progress write always fails, then a restart | As P2 | The dataset holds A. The session sends nothing before the pause ends. A new process does not know the pause | The progress error is thrown |
+| P6 | First progress write fails, the next succeeds | As P2 | Progress holds the pause and A | Run ends as without a failure, and a log line names the fault |
+| P7 | Progress fails twice, a later write works | As P2 | The pause is saved after the report | The progress error is thrown |
+| P8 | Nothing can be written | Every write fails after the lock | A session sends nothing before the pause ends. A later chunk, or the stop of the session, saves the pause if the disk takes it | Error printed, then `deferred` |
+| P9 | Hold-off write fails once | Probe rejected, progress write fails | The next progress write holds it. A new process with the cookie sends no probe before the hold-off ends | As P6 |
+| P10 | Hold-off removed by hand | Sync stopped, `authHoldOffUntil` removed from both progress files, sync started | The next run with the cookie can probe | No error expected |
+| P11 | A cut inside a write | A `.tmp` file, whole or cut off, is left | The old file counts. The next write replaces the leftover. Git ignores it | No refusal |
+| P12 | New pass, `429` on the league check, dataset or report write fails | Session, each profile | With no dataset, progress keeps the completions of the old pass. After the pause the league check comes first | The write error is printed |
 
 </intent-contract>
 
@@ -74,68 +70,80 @@ deferred:
 
 Paths are in `packages/sync/src/`.
 
-- `chunk/run-chunk/publish-artifacts.ts` -- `publish`: the write order. `nextHoldOff`, `progressFileOf` give the content.
-- `chunk/run-chunk/pause-deferral.ts` -- `loadPenaltyMemory(fs, ownPath)` (also used by `auth-status/auth-status.ts`, which then shows the pause file at no cost), `deferIfPaused`.
-- `chunk/run-chunk/failure-path.ts` -- `failRun`, `publishOnFailure`; `isPublishAttempted` stops a second publish.
-- `chunk/run-chunk/chunk-ending.ts`, `step-loop.ts` -- the two places that set `until`.
-- `chunk/run-chunk/run-state.ts` -- `RunState`, `RunContext`. `chunk/run-chunk.ts` -- `ChunkPorts`, `runUnderLock`.
-- `compose-chunk.ts`, `sync.ts` -- a session makes one chunk for each entry, so its memory must be an object that `sync.ts` owns, like `pacing`.
-- `chunk/lock.ts` -- `STALE_LOCK_AFTER_MS` (6 h, the cap of every `notBefore`), the rule that a file time stands in for unreadable content. `trade/auth-settle.ts` -- `AUTH_HOLD_OFF_MS`.
-- `shell.ts` -- read only. `writeTextFile` truncates first, so a failed write can leave an empty file.
-- `rare-jewels/profile-selection.ts` -- read only. Do not add the pause file to `otherProgressPaths`: that changes the input signature of the session.
-- Tests to follow: `chunk/run-chunk/test-support.ts` (`harness`, `run`, `scriptedStep`), `chunk/run-chunk/penalty-memory.test.ts`, `sync/test-support.ts` (`sessionFor`), `sync-batch/test-support.ts`. Tests that pin the write order of a `429` change: `sync-batch/yields-and-deferrals.test.ts` and others that fail.
+- `chunk/run-chunk/publish-artifacts.ts` -- `publish` (the write order), `saveUnsavedPause` (the last try of a failed run).
+- `chunk/run-chunk/pause-store.ts` -- the memory object, the times in it, and the caught progress write.
+- `chunk/run-chunk/pause-deferral.ts` -- `loadPenaltyMemory` (also used by `auth-status/auth-status.ts`), `deferIfPaused`, `saveFromMemory`.
+- `chunk/run-chunk/pause-on-stop.ts` -- the save when a session stops, under the lock.
+- `chunk/run-chunk/failure-path.ts`, `chunk-ending.ts`, `step-loop.ts` -- the places that note a pause.
+- `compose-chunk.ts`, `sync.ts` -- a session makes one chunk for each entry, so `sync.ts` owns the memory object.
+- `write-artifact.ts`, `shell.ts`, `packages/contracts/src/ports/filesystem.ts` -- `replaceTextFile`: temporary file, flush, rename.
 
 ## Tasks & Acceptance
 
 **Execution:**
-- [x] `chunk/run-chunk/pause-store.ts` -- new: the pause file, its read rule (P11), the save with fallback, and the memory object
-- [x] `chunk/run-chunk/publish-artifacts.ts` -- the new write order
-- [x] `chunk/run-chunk/pause-deferral.ts` -- read the pause file and the memory; a deferred run saves a pause that is only in memory
-- [x] `chunk/run-chunk/failure-path.ts` -- a last try to save after the report
-- [x] `chunk/run-chunk.ts`, `chunk/run-chunk/run-state.ts`, `compose-chunk.ts`, `sync.ts` -- pass the memory object
-- [x] `chunk/run-chunk/pause-store.test.ts`, `sync/unsaved-pause.test.ts` -- each matrix row; every single write failure and every cut between two writes, in a loop over the write index; for both profiles at the session level
-- [x] `ARCHITECTURE-SPINE.md` (AD-8) -- one or two sentences: the pause is saved before the dataset, and the second file
-- [x] `docs/stories/deferred-work.md` -- remove the entry; add one for the pause times in the runbook of `ops/pi/README.md`, which does not know the pause file
+- [x] `packages/contracts/src/ports/filesystem.ts`, `shell.ts`, `write-artifact.ts` -- replace a file through a temporary file
+- [x] `chunk/run-chunk/` -- the write order, the memory, the retries, and the save at the stop
+- [x] Tests -- each matrix row; every single write failure and every cut between two writes, in a loop over the write index; for both profiles at the session level
+- [x] AD-7, AD-8, AD-30 and AD-46 of the two spines
+- [x] `docs/stories/deferred-work.md` -- remove the entry
 
 **Acceptance Criteria:**
-- P1–P12: each row shall hold at the level of `runChunk`, and P4, P5, P8 and P9 also for `syncCommand` or `syncSessionCommand`.
+- P1–P12: each row shall hold at the level of `runChunk`, and P4, P5, P8, P9, P10 and P12 also for `syncCommand` or `syncSessionCommand`.
 - WHEN no write fails, base and head shall give the same final files, requests, waits and output over at least 500 random offline scenarios.
 
 ## Implementation Notes
 
-**Guards broken once** (review rule 4). Each line of production code was removed or changed alone, and then restored. The number is the count of failed tests.
+**Guards broken once** (review rule 4). Each guard was changed alone and then restored. The number is the count of failed tests.
 
 | Guard | Failed |
 |---|---|
-| The pause is saved before the dataset | 35 |
-| Completions wait for the dataset | 34 |
-| Retry after a failed dataset write | 1 (test added in the review) |
-| The pause file takes the pause after a failed last progress write | 4 |
-| Last try after the report | 3 |
-| Equal content is not written twice | 1 |
-| A good pause file is not written again | 1 (test added in the review) |
-| Pause file read; memory read | 16; 16 |
-| The hold-off of the pause file is carried | 4 |
-| Damaged pause file with no file time is refused | 1 |
-| A failed delete is only logged | 1 |
-| Takeover clears the memory | 1 |
+| The early save keeps the completions of the old pass (F1) | 4 |
+| The pause is saved before the dataset | 59 |
+| Completions wait for the dataset | 41 |
+| Retry after a failed dataset write; not when already saved; not without a pause | 2; 1; 3 |
+| Equal content is not written twice | 11 |
+| A saved pause applies the hold-off action; clears the memory | 8; 8 |
+| Last try: only for a live time; only with readable progress; only under the lock (F5) | 31; 1; 1 |
+| Last try after a failure; after a league mismatch | 3; 1 |
 | The failure path keeps the known pause | 1 |
-| The memory takes both times before the pause file write | 2 |
-| Merge with the old pause file | 1 |
-| Cut record: set; cleared; required; live memory required | 4; 1; 1; 1 |
-| A cut file of another process or after a restart counts for 6 h and 24 h | 7 |
-| Completions kept before the order | 1 |
-| Unreadable progress file kept: deferred run; failed run | 4; 1 |
-| A deferred save keeps the hold-off in progress; in the pause file | 1; 1 |
-| Lock check, and lock read fault, in a deferred run | 1; 1 |
+| The first hold-off instant stays (F7); a past one is not used again | 1; 1 |
+| A fault of the lock read is caught | 1 |
+| A takeover clears the memory | 1 |
+| The memory is read | 10 |
+| Deferred save: readable progress; lock; later times stay; action applied | 1; 2; 1; 2 |
+| A league check that yields notes a hold-off | 1 |
+| A league check without an answer stays due: set; read; cleared | 2; 2; 4 |
+| Save at the stop (F6); only for a live time; not when another run holds the lock; lock released | 2; 1; 2; 2 |
+| The replace goes through a temporary file; each artifact uses it | 2; 49 |
 
 No new file is one that a person maintains.
 
-**Comparison with the base:** random offline scenarios with no write failure, both profiles, batch and session, one to four processes in sequence, with `429`, 400, 403, 500 and network faults. They compare the final files, requests, waits, output and exit codes. 4,000 scenarios before the review patches and 4,000 other ones after them: no difference, and no write order outside *Design Notes*. A control mutation of the completion rule gave differences.
+**Comparison without a write failure:** 3,000 random offline scenarios against the base, both profiles, batch and session, one to four processes in sequence, with `429`, 400, 403, 500 and network faults. No difference in the final files, requests, waits, output and exit codes, and no write order outside *Design Notes*.
+
+**Random write failures:** 9,000 scenarios: 3,000 with one failed write anywhere, 3,000 with one failed write soon after a `429`, and 3,000 where the process ends after the pause was saved. No request inside a pause, no completion that the dataset lacks, and no pass without its league check. In 3,000 further ones the process could end at any write after a `429`. There 11 restarts sent too early, each after a cut at the first progress write, which is limit P5. Without the early save that number was 31 in 1,000. Without the rule for completions, about 300 in 1,000 named one that the dataset lacks.
+
+**Repeated after the dataset and the report got the same replacement:** 1,400 scenarios without a write failure and 4,500 with one, on new seeds. The results are the same: no difference, and no violation.
+
+**Found by these runs, and older than this change:** a new pass whose league check got a `429`, followed by a failed report write, began without a league check. A failed write hides the yield from the session. The session now keeps the check due until one passes.
+
+**Tick:** `git check-ignore` matches the `.tmp` names of all three files of both profiles to `data/**/*.tmp`. The drift check of `ops/pi/tick.sh` reads `git status`, which leaves ignored files out, and the tick stages only its own paths. This was read, not run.
 
 ## Plan Change Log
 
+- 2026-12-31, after an independent review of the pull request: the second file for a pause (`data/sync.pause.lock`) is removed. The coordinator set this default. A full or read-only disk refuses both files, and a cut second file needed invented times of 6 h and 24 h. The price is limit P5.
+- 2026-12-31, on request of the coordinator after the review of PR #312: the dataset uses the same replacement. It has the same writer as the report, so the report uses it too.
+
 ## Review Triage Log
+
+### 2026-12-31 — Independent review of the pull request
+- F1 `[patch]` The early save also started the new pass on disk, so a failed dataset write skipped the league check — it now keeps the earlier completions (P12).
+- F2, F4 `[removed]` The stand-in times of a cut pause file, and its missing operator steps — the file is gone.
+- F3 `[patch]` Guards without a test — each remaining guard has one, and the tests check when requests resume.
+- F5 `[patch]` The last save of a failed run did not check the lock — it does now.
+- F6 `[patch]` A session that stopped lost a pause that was only in memory — it saves it under the lock.
+- F7 `[patch]` The hold-off instant moved while its write failed — the first live one stays.
+
+The findings of the first pass below are about the version with the pause file.
 
 ### 2026-12-31 — Review pass
 - verdicts: 34 findings — high 0, medium 9, low 16, false 9, maybe-false 0
@@ -185,30 +193,18 @@ No new file is one that a person maintains.
 
 **Write order with a pause** (`until` is set, or the pending hold-off action is `write`):
 
-1. Progress with the pause and `completed` = `order.completed`, so without the completions of this chunk.
+1. Progress with the pause and the `completed` list that was on disk before the run.
 2. Dataset.
-3. Progress with the completions of this chunk. Skipped when step 1 succeeded and wrote the same content, which is always so when the chunk completed no rotation entry.
+3. Progress with the completions of this chunk, or with the empty list of a new pass. Skipped when step 1 succeeded and wrote the same content.
 4. Report.
 
-A cut after 1: the pause holds, and this chunk's entries are priced again later, as after a cut before the dataset today. A cut after 2: the dataset has the prices, and progress lacks their completions, so the entries repeat, as today. No cut can make progress skip an entry.
+A cut after 1: the pause holds, and this chunk's entries are priced again later. A cut after 2: the dataset has the prices, and progress lacks their completions, so the entries repeat. No cut can make progress skip an entry or start a pass without its dataset.
 
-**Pause file:** `data/sync.pause.lock`, shared by both profiles like the lock. `*.lock` is git-ignored, so the publish tick does not see it. It has the format of a progress file with an empty `completed`. It is written only after a failed progress write. A run reads it with the progress files. A pause in it counts like the pause of the other profile. A hold-off in it is carried into the next progress write of the active profile. After a successful last progress write the run deletes the file if it was there or was tried. A failed delete is only logged, because the progress already holds both times.
+**Tries to save:** step 1, after a failed dataset write if step 1 failed, step 3, after the report on the failure path, each deferred chunk of the session, and the stop of the session. Each try after the report first checks the lock.
 
-**Unreadable pause file:** it exists only because a pause was being saved, so it counts as the longest pause from its file time, and it never refuses a run. With no file time, or when the read itself throws, treat it as a fault like an unreadable progress file.
+**Temporary file:** `<path>.tmp` beside the target, flushed and then renamed. Nothing reads it, and the next write replaces a leftover one. `writeArtifact` uses it for progress, dataset and report. A failed write leaves the old file whole, so no file needs a repair, and the pause of step 1 stays.
 
-**Memory:** an object with the unsaved times. Set as soon as the run knows the pause (a step `429`, a gate `429`, an abort, a latched probe `429`, a pending hold-off `write`), cleared by the next successful save. Keep the known `until` on `RunState` too: today a throw between the `429` and `publish`, for example a failed read of the lock, reaches `failRun` without it, and `publishOnFailure` then has only the latched probe. It must use the known time. A run that finds its lock taken over clears the memory, so that such a run behaves as today. `runChunk` reads it like one more progress file, so `nextWait` needs no change: the next chunk is `deferred` and sends nothing. In a deferred run, save the pause again: into the progress file when it was readable, else into the pause file.
-
-**Merge:** the pause file can already hold a live hold-off or pause. A save into it keeps the later value of each field.
-
-**One hold-off instant:** compute it once for each `publish`, so that steps 1 and 3 can be equal. Call `holdOffApplied` after the last progress write that carries it. When step 3 fails after step 1 succeeded, the file can be damaged: save both times in the pause file.
-
-**Lock:** a deferred run checks `isLockHeld` before it saves, as `writePauseReport` does.
-
-**More tests:** a throw between the `429` and `publish` (a lock read that fails once, and twice); a write that fails and leaves the file empty or cut off, for each artifact, after which the next start sends nothing before the pause ends; a pause file that already holds a later time.
-
-**Tries to save:** at step 1, after the dataset write (also when it failed), after a failed step 3, and after the report on the failure path.
-
-**The hold-off action** stays pending until a progress write takes it (`holdOffApplied`), as today. The pause file does not apply it.
+**Memory:** set as soon as the run knows the pause, and cleared by the next progress write that holds it. A run whose lock was taken over clears it, so that such a run behaves as before. A hold-off counts as applied with the first progress write that holds it. The memory therefore never brings back a hold-off that a person removed with sync stopped.
 
 ## Verification
 
@@ -218,22 +214,21 @@ A cut after 1: the pause holds, and this chunk's entries are priced again later,
 - `pnpm sync:dry` before and after -- expected: the same stdout
 - `pnpm check` -- expected: exit 0
 
-No agent browser list: no file of `packages/web/`, `packages/core/`, `packages/contracts/` or `data/` changes.
+No agent browser list: no file of `packages/web/`, `packages/core/` or `data/` changes. `packages/contracts/` gains one method of the filesystem port, which `web` does not use.
 
 ## Auto Run Result
 
 Status: built
 
-- **Change:** a chunk saves a trade pause or a cookie hold-off before the dataset, and its completions after it. The pause file `data/sync.pause.lock` takes what the progress file does not take. A session also keeps the times in memory.
-- **Files:** `pause-store.ts` (new: pause file, memory, merge), `publish-artifacts.ts` (write order), `pause-deferral.ts` (reads the file and the memory, saves again), `failure-path.ts`, `chunk-ending.ts`, `step-loop.ts`, `run-state.ts`, `run-chunk.ts`, `compose-chunk.ts`, `sync.ts`, `sync-batch.ts` (pass the state), the tests beside them, AD-8 of the spine, `.gitignore` (comment) and `deferred-work.md`.
-- **Review:** 34 findings. The patched, deferred and rejected ones, with the reasons, are in the *Review Triage Log*.
-- **Follow-up review recommendation:** true. Patched entries: high 0, medium 7, low 5. The unverified risk is a combination of two faults on a real disk, because all faults were injected in a fake one.
-- **Verification:** the sync tests, the comparison, `pnpm sync:dry` for both profiles (same bytes as the base), `pnpm test:data` and `pnpm check` pass.
+- **Change:** a chunk saves a trade pause or a cookie hold-off before the dataset, and its completions after it. Progress, dataset and report are each replaced through a flushed temporary file. A session keeps in memory what no write took, and saves it later or at its stop.
+- **Review:** the first pass and the independent review are in the *Review Triage Log*.
+- **Follow-up review recommendation:** true, because the design changed after the independent review.
+- **Verification:** see *Implementation Notes*.
 
 **Residual risks:**
+- A progress path that keeps failing, followed by a restart, loses the pause (P5). So does a process that ends before the first progress write with the pause.
 - A cut between the dataset and the last progress write repeats the entries of that chunk, as before.
-- A restart loses the pause when neither file took it, or when the process dies between a failed progress write and the write of the pause file.
-- A full disk can damage the progress file, and sync then refuses it until a person restores it. The copy in git does not hold the pause.
-- After a restart, a damaged pause file holds sync up to 6 h and the cookie up to 24 h. The same holds in a session when the pause in memory ended before the disk took a write.
 - A run that loses its lock after a `429` does not keep the pause, as before.
-- After a failed write, the wait line of a session can say "a rejected request". The time is correct.
+- The folder is not flushed after the rename. After a power cut the old file can come back whole, and a pause saved just before the cut is then lost.
+- The rename and the flush were tested with a real temporary folder on Windows and with a fake disk, not on the Pi and not with a power cut.
+- After a failed report write in the first chunk of a pass, the request counts of the report can include the pass before, as before.

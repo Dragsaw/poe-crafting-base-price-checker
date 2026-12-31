@@ -35,6 +35,7 @@ export async function gateYieldOutcome<Entry extends CuratedEntry>(
   if (!(await isLockHeld(fs, state.mine))) {
     return dispossessedOutcome(state);
   }
+  state.unsaved.isLeagueCheckDue = true;
   state.log('sync: the league check got no answer; the chunk yields with no entry attempted');
   await publish(state, ready.publication, []);
   await writeReport(state, newRecords(state), clock.now());

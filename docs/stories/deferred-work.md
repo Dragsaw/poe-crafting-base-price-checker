@@ -352,17 +352,6 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     `packages/sync/src/chunk/catalogue-check.ts`. A change of AD-7 or AD-9 in one file leaves the other profile on the
     old rule.
 
-## Deferred from: the pause that survives a failed write (2026-12-31)
-
-- source_spec: `docs/stories/plan-pause-survives-failed-write.md`
-  summary: Name the pause file in the pause times of the sync host runbook.
-  evidence: *Check the pause times* in `ops/pi/README.md` reads only the two `sync-progress.json` files. After a failed
-    progress write, `data/sync.pause.lock` can hold a later `notBefore` or `authHoldOffUntil`. A cut-off one pauses
-    for 6 h and holds the cookie off for 24 h from its file time (`packages/sync/src/chunk/run-chunk/pause-store.ts`).
-    The `hold-off:` line of `pnpm sync:auth-status` also reads this file, and the runbook names only the progress files.
-    `pnpm sync:dry` prints only the `notBefore` of the progress file, and the list of sync outputs in
-    `AGENT-WORKFLOW.md` (AD-3) does not name the file either.
-
 ## Deferred from: rare jewels epic E01 retrospective (2026-12-31)
 
 - source_spec: `docs/initiative-rare-jewels/tickets/epic-pacer-and-sync-profiles/epic-pacer-and-sync-profiles-retrospective.md`

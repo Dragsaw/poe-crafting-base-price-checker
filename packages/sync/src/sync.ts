@@ -8,6 +8,7 @@ import { searchLimitsOf } from './auth-status/search-limits.ts';
 import { createSettleRecorder } from './auth-status/status-file.ts';
 import type { SettleRecorder } from './auth-status/status-file.ts';
 import type { ChunkOutcome } from './chunk/run-chunk.ts';
+import { savePauseOnStop } from './chunk/run-chunk/pause-on-stop.ts';
 import { createUnsavedPause } from './chunk/run-chunk/pause-store.ts';
 import type { UnsavedPause } from './chunk/run-chunk/pause-store.ts';
 import { selectRunnableProfile } from './compose-chunk.ts';
@@ -276,6 +277,13 @@ export async function syncSessionCommand(dependencies: SyncSessionDependencies):
     }
     /* eslint-enable no-await-in-loop -- end of the sequential block above */
   } finally {
+    await savePauseOnStop({
+      ...ports,
+      auth,
+      progressPath: profile.files.paths.progress,
+      unsaved: runtime.unsavedPause,
+      log: ports.log ?? stderr,
+    });
     // Runs on a throw too, so the process never ends unsettled without its
     // line. A holder still unsettled had no 2xx pricing search to probe on,
     // or only probe 429s.

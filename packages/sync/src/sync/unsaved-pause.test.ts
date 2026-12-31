@@ -1,8 +1,8 @@
+import { SyncProgressFileSchema } from '@poe/contracts';
 import type { FakeFiles, HttpPort, HttpResponse } from '@poe/contracts';
 import { describe, expect, it } from 'vitest';
 
 import { LOCK_PATH } from '../chunk/lock.ts';
-import { PAUSE_PATH } from '../chunk/run-chunk/pause-store.ts';
 import { SYNC_PROFILE_PATHS } from '../rare-jewels/profile-selection.ts';
 import type { SyncProfileName } from '../rare-jewels/profile-selection.ts';
 import { DIRECTIONS, environmentFor } from '../rare-jewels/test-support.ts';
@@ -50,6 +50,14 @@ function sessionWith(name: SyncProfileName, fault: DiskFault) {
   return { ...built, ...disk, sentAfter, finish };
 }
 
+/** The first request after the pause goes out in its first minute: not early, and not hours late. */
+function expectResumed({ until, early }: { readonly until: string; readonly early: readonly string[] }, sentAfter: readonly string[]): void {
+  expect(early).toEqual([]);
+  const delayMs = Date.parse(sentAfter[0] ?? '') - Date.parse(until);
+  expect(delayMs).toBeGreaterThanOrEqual(0);
+  expect(delayMs).toBeLessThan(60_000);
+}
+
 /** Progress, the dataset, the report, then the writes of the later chunks. */
 const WRITES = [1, 2, 3, 4, 5];
 const FAULTS = DIRECTIONS.flatMap(([name]) =>
@@ -59,26 +67,40 @@ const FAULTS = DIRECTIONS.flatMap(([name]) =>
 describe('a pnpm sync session and a 429 of one hour', () => {
   it.each(FAULTS)('$name: write $failing fails and leaves the $leaves file', async ({ name, leaves, failing }) => {
     const session = sessionWith(name, { isFailing: (write) => write === failing, leaves });
-    const { early } = await session.finish();
+    const end = await session.finish();
     expect(session.failed).toHaveLength(1);
-    expect(early).toEqual([]);
+    expectResumed(end, session.sentAfter);
+  });
+
+  it.each(DIRECTIONS)('%s: leftover temporary files do not count, and the next session replaces them', async (name) => {
+    const session = sessionWith(name, NO_FAULT);
+    const { progress, dataset, report } = SYNC_PROFILE_PATHS[name];
+    const leftovers = [progress, dataset, report].map((path) => `${path}.tmp`);
+    const pause = JSON.stringify({ schemaVersion: '1.2.0', completed: [], notBefore: plusHours(NOW, 5) });
+    for (const path of leftovers) {
+      session.fs.setFile(path, { contents: path.startsWith(progress) ? pause : pause.slice(0, 20) });
+    }
+    const end = await session.finish();
+    expect(session.http.requests[0]).toBeDefined();
+    expect(session.err).toEqual([]);
+    expect(session.fs.paths().filter((path) => path.endsWith('.tmp'))).toEqual([]);
+    expectResumed(end, session.sentAfter);
   });
 
   it.each(DIRECTIONS)('%s: nothing can be written (P8)', async (name) => {
     const session = sessionWith(name, { isFailing: () => true });
-    const { until, early } = await session.finish();
+    const end = await session.finish();
     expect(session.err[0]).toContain('disk full');
-    expect(lines(session.out)).toContain(`pnpm sync: deferred until ${until}, 0 completed`);
-    expect(session.sentAfter.length).toBeGreaterThan(0);
-    expect(early).toEqual([]);
+    expect(lines(session.out)).toContain(`pnpm sync: deferred until ${end.until}, 0 completed`);
+    expectResumed(end, session.sentAfter);
   });
 
   it.each(DIRECTIONS)('%s: the next chunk that can write saves the pause (P8)', async (name) => {
     const session = sessionWith(name, { isFailing: () => session.err.length === 0 });
-    const { until, early } = await session.finish();
+    const end = await session.finish();
     const { progress } = SYNC_PROFILE_PATHS[name];
-    expect(session.states.some((files) => files[progress]?.contents.includes(until))).toBe(true);
-    expect(early).toEqual([]);
+    expect(session.states.some((files) => files[progress]?.contents.includes(end.until))).toBe(true);
+    expectResumed(end, session.sentAfter);
   });
 });
 
@@ -104,19 +126,28 @@ function batchOn(name: SyncProfileName, files: FakeFiles, { fault = NO_FAULT, co
   };
 }
 
+/** The hand edit of the runbook, in the progress file of each profile. */
+function withoutHoldOff(files: FakeFiles): FakeFiles {
+  const edited = Object.values(SYNC_PROFILE_PATHS).flatMap(({ progress }) => {
+    const file = files[progress];
+    if (file === undefined) {
+      return [];
+    }
+    const parsed = SyncProgressFileSchema.parse(JSON.parse(file.contents));
+    return [[progress, { contents: JSON.stringify({ ...parsed, authHoldOffUntil: undefined }) }] as const];
+  });
+  return { ...files, ...Object.fromEntries(edited) };
+}
+
 const failingOn = (failing: string): DiskFault => ({ isFailing: (_write, path) => path === failing });
 
 describe.each(DIRECTIONS)('pnpm sync:batch of %s, then a new process', (own, other) => {
   const { dataset, progress } = SYNC_PROFILE_PATHS[own];
 
-  it.each([
-    { label: 'P4: the dataset write', path: dataset, isInPauseFile: false },
-    { label: 'P5: each progress write', path: progress, isInPauseFile: true },
-  ])('$label fails: a new run of each profile is deferred', async ({ path, isInPauseFile }) => {
-    const first = batchOn(own, {}, { fault: failingOn(path), search: THROTTLED });
+  it('P4: the dataset write fails: a new run of each profile is deferred', async () => {
+    const first = batchOn(own, {}, { fault: failingOn(dataset), search: THROTTLED });
     expect(await first.run()).toBe(1);
-    expect(first.err).toEqual([expect.stringContaining(`disk full: ${path}`)]);
-    expect(await first.fs.exists(PAUSE_PATH)).toBe(isInPauseFile);
+    expect(first.err).toEqual([expect.stringContaining(`disk full: ${dataset}`)]);
 
     const files = await filesOf(first.fs);
     const next = [batchOn(own, files), batchOn(other, files)];
@@ -126,18 +157,21 @@ describe.each(DIRECTIONS)('pnpm sync:batch of %s, then a new process', (own, oth
     expect(next.flatMap((batch) => batch.http.requests)).toEqual([]);
   });
 
-  it('P9, P10: a hold-off that progress did not take stops the next probe, then moves to progress', async () => {
-    const first = batchOn(own, {}, { fault: failingOn(progress), cookie: COOKIE });
+  it('P9: a dataset write that fails keeps the hold-off, and a person ends it in the progress file alone', async () => {
+    const first = batchOn(own, {}, { fault: failingOn(dataset), cookie: COOKIE });
     expect(await first.run()).toBe(1);
     // The fake answers the probe like the baseline, so the cookie is not elevated.
     expect(first.probes()).toBe(1);
-    expect(await first.fs.exists(PAUSE_PATH)).toBe(true);
 
-    const next = batchOn(own, await filesOf(first.fs), { cookie: COOKIE });
-    expect(await next.run()).toBe(0);
-    expect(next.auth.map(({ line }) => line)).toEqual([expect.stringContaining('held-off')]);
-    expect(next.probes()).toBe(0);
-    expect(await next.fs.readTextFile(progress)).toContain(plusHours(NOW, 24));
-    expect(await next.fs.exists(PAUSE_PATH)).toBe(false);
+    const files = await filesOf(first.fs);
+    expect(files[progress]?.contents).toContain(plusHours(NOW, 24));
+    const held = batchOn(own, files, { cookie: COOKIE });
+    expect(await held.run()).toBe(0);
+    expect(held.auth.map(({ line }) => line)).toEqual([expect.stringContaining('held-off')]);
+    expect(held.probes()).toBe(0);
+
+    const cleared = batchOn(own, withoutHoldOff(await filesOf(held.fs)), { cookie: COOKIE });
+    expect(await cleared.run()).toBe(0);
+    expect(cleared.probes()).toBe(1);
   });
 });

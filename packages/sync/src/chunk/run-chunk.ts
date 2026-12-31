@@ -45,7 +45,7 @@ export type StepResult =
 export type ChunkStep<Entry = TrackedEntry> = (entry: Entry) => Promise<StepResult>;
 
 /** The runner's two narrow ports onto the process auth holder, never the cookie (AD-30). */
-interface ChunkAuth {
+export interface ChunkAuth {
   /** Called once after the lock and `notBefore` check: a due hold-off settles `held-off`. */
   settleHeldOffIfDue(holdOffUntil: string | undefined, now: string): void;
   /** The hold-off action the next progress write applies, or `undefined` to carry the field. */
@@ -211,15 +211,13 @@ async function runNormalPath<Entry extends CuratedEntry>(
     return gateYieldOutcome(state, ready, gated);
   }
   state.isGatePassed = true;
+  state.unsaved.isLeagueCheckDue = false;
   return finishChunk(state, ready, await runSteps(state, ready, plan));
 }
 
 async function runUnderLock<Entry extends CuratedEntry>(context: RunContext<Entry>): Promise<ChunkOutcome> {
   const { ports, profile } = context;
-  const memory = await loadPenaltyMemory(ports.fs, profile.paths.progress, {
-    unsaved: context.unsaved,
-    now: ports.clock.now(),
-  });
+  const memory = await loadPenaltyMemory(ports.fs, profile.paths.progress, context.unsaved.times);
   const paused = await deferIfPaused(context, memory);
   if (paused !== undefined) {
     return paused;
@@ -235,7 +233,6 @@ async function runUnderLock<Entry extends CuratedEntry>(context: RunContext<Entr
     ...context,
     progress: memory.progress,
     isProgressReadable: memory.isProgressReadable,
-    pauseFile: memory.pauseFile,
     previousReport,
   });
   try {

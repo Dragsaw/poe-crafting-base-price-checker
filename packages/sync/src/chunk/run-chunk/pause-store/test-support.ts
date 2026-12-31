@@ -6,7 +6,6 @@ import type { DiskFault } from '../../../test-support/faulty-disk.ts';
 import { LOCK_PATH } from '../../lock.ts';
 import { DATASET_PATH, PROGRESS_PATH } from '../../run-chunk.ts';
 import type { ChunkPorts, StepResult } from '../../run-chunk.ts';
-import { PAUSE_PATH } from '../pause-store.ts';
 import { A, B, C, datasetText, harness, key, noListingsEntry, NOW, run, scriptedStep } from '../test-support.ts';
 
 const HOUR_MS = 3_600_000;
@@ -19,9 +18,6 @@ export const STARTED: FakeFiles = {
   [DATASET_PATH]: { contents: datasetText([{ key: key(C), at: '2026-09-26T11:00:00.000Z' }]) },
   [PROGRESS_PATH]: { contents: JSON.stringify({ schemaVersion: '1.2.0', completed: [key(C)] }) },
 };
-
-export const pauseText = (fields: Record<string, string>): string =>
-  JSON.stringify({ schemaVersion: '1.2.0', completed: [], ...fields });
 
 /** A completes and B answers 429, as in the rows P2 and P4 to P8. */
 export const completeThenYield = (entry: TrackedEntry): StepResult =>
@@ -99,10 +95,6 @@ export async function canProbeAfterRestart(files: FakeFiles): Promise<boolean> {
 }
 
 const textOf = async (fs: FakeFilesystemPort, path: string): Promise<string> => (await fs.readTextFile(path)) ?? '';
-
-export async function pauseFileOf(fs: FakeFilesystemPort): Promise<unknown> {
-  return SyncProgressFileSchema.parse(JSON.parse(await textOf(fs, PAUSE_PATH)));
-}
 
 export async function pricedInDataset(fs: FakeFilesystemPort): Promise<string[]> {
   const dataset = DatasetFileSchema.parse(JSON.parse(await textOf(fs, DATASET_PATH)));

@@ -7,7 +7,6 @@ import { describe, expect, it } from 'vitest';
 
 import { authStatusCommand } from './auth-status.ts';
 import { PROGRESS_PATH } from '../chunk/run-chunk/data-paths.ts';
-import { PAUSE_PATH } from '../chunk/run-chunk/pause-store.ts';
 import { CANARY, leaksIn } from '../session-auth-canary/test-support.ts';
 import { SESSION_COOKIE_ENV_VAR } from '../trade/session-auth.ts';
 import { AUTH_STATUS_PATH, createSettleRecorder, recordSettle } from './status-file.ts';
@@ -89,12 +88,6 @@ describe('pnpm sync:auth-status (E6)', () => {
     expect(leaksIn(lines.join('\n'))).toEqual([]);
   });
 
-  it('shows a live hold-off that only the pause file holds', async () => {
-    const { lines } = await statusLines({ [PROGRESS_PATH]: progressWith(), [PAUSE_PATH]: progressWith(UNTIL) }, {});
-
-    expect(lines[1]).toBe(`pnpm sync:auth-status: hold-off: until ${UNTIL} (written ${WRITTEN}), active`);
-  });
-
   it('an unreadable progress file is named, an unreadable status file is absent, exit 0', async () => {
     const { code, lines } = await statusLines({ [PROGRESS_PATH]: '{not json', [AUTH_STATUS_PATH]: '[]' }, {});
 
@@ -113,7 +106,7 @@ describe('pnpm sync:auth-status (E6)', () => {
     expect(lines[2]).toBe(`pnpm sync:auth-status: last outcome: ${WRITTEN} pnpm sync: expired [redacted]`);
   });
 
-  it('a filesystem that throws names both progress files and the pause file', async () => {
+  it('a filesystem that throws names both progress files', async () => {
     const throwing: FilesystemPort = {
       ...createFakeFilesystemPort(),
       readTextFile: () => Promise.reject(new Error('EACCES')),
@@ -131,7 +124,7 @@ describe('pnpm sync:auth-status (E6)', () => {
 
     expect(code).toBe(0);
     expect(lines.slice(1, 3)).toEqual([
-      `pnpm sync:auth-status: hold-off: unreadable ${PROGRESS_PATH}; unreadable data/rare-jewels/sync-progress.json; unreadable ${PAUSE_PATH}`,
+      `pnpm sync:auth-status: hold-off: unreadable ${PROGRESS_PATH}; unreadable data/rare-jewels/sync-progress.json`,
       'pnpm sync:auth-status: last outcome: none recorded',
     ]);
   });

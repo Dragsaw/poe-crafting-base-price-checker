@@ -7,7 +7,7 @@ import { filesOf, NO_FAULT, REMAINS } from '../../../test-support/faulty-disk.ts
 import type { Remains } from '../../../test-support/faulty-disk.ts';
 import { rejectionOf } from '../../../test-support/rejection-of.ts';
 import { LOCK_PATH, serialiseLock } from '../../lock.ts';
-import { DATASET_PATH, REPORT_PATH } from '../../run-chunk.ts';
+import { DATASET_PATH, PROGRESS_PATH, REPORT_PATH } from '../../run-chunk.ts';
 import type { StepResult } from '../../run-chunk.ts';
 import { createUnsavedPause } from '../pause-store.ts';
 import {
@@ -43,7 +43,7 @@ const ENDINGS = [
   },
 ];
 
-/** The files after each change of a run in which one write fails, less a cut that is a second fault. */
+/** The files at each cut of a run in which one write fails, from the first save of the pause on. */
 async function filesAfter(
   script: (entry: TrackedEntry) => StepResult,
   failing: number,
@@ -54,8 +54,11 @@ async function filesAfter(
   const { fs, states, failed, chunk } = processOn(STARTED, { isFailing: (write) => write === failing, leaves }, { auth });
   await endOf(chunk(script).done);
   expect(failed).toHaveLength(1);
-  // The first write left the old file: a cut before the next one loses the pause, as a crash does.
-  return [...(failing === 1 && leaves === 'old' ? states.slice(1) : states), await filesOf(fs)];
+  // A cut before that save loses the pause, as a crash at the 429 does.
+  const saved = states.findIndex((files) => /notBefore|authHoldOffUntil/.test(files[PROGRESS_PATH]?.contents ?? ''));
+  // Each replace has two states: the temporary file, then the new one.
+  expect(saved).toBe(failing === 1 ? 4 : 1);
+  return [...states.slice(saved), await filesOf(fs)];
 }
 
 const CASES = ENDINGS.flatMap((ending) =>

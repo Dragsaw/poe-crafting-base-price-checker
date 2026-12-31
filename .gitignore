@@ -32,7 +32,6 @@ coverage/
 # AD-7: the exclusive on-disk lock is per-run, machine-local state. Everything
 # else sync owns -- dataset.json, sync-report.json, sync-progress.json,
 # catalogue/*.json -- IS committed (AD-14, AD-21) and must never be ignored.
-# `data/sync.pause.lock` is no lock but a saved trade pause (AD-8): do not delete it.
 *.lock
 # The last session-auth outcome, read by `pnpm sync:auth-status`; local to each host.
 .sync-auth-status.json

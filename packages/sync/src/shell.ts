@@ -2,7 +2,7 @@
 // so the request timeout is written once. `createFetchHttpPort` runs only against loopback, in
 // `shell-fetch.test.ts`, which pins the rejections `isTransportFailure` depends on (AD-8).
 
-import { mkdir, open, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdir, open, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import nodePath from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 
@@ -71,6 +71,14 @@ export async function writeTextFile(path: string, contents: string): Promise<voi
   await writeFile(path, contents, { encoding: 'utf8' });
 }
 
+/** Synced before the rename: after a power cut the path holds the old text or the new one, never a part. */
+async function replaceTextFile(path: string, contents: string): Promise<void> {
+  const temporary = `${path}.tmp`;
+  await mkdir(nodePath.dirname(path), { recursive: true });
+  await writeFile(temporary, contents, { encoding: 'utf8', flush: true });
+  await rename(temporary, path);
+}
+
 function hasErrorCode(error: unknown, code: string): boolean {
   return error instanceof Error && 'code' in error && error.code === code;
 }
@@ -114,6 +122,9 @@ export function createNodeFilesystemPort(root: string): FilesystemPort {
     },
     writeTextFile(path, contents) {
       return writeTextFile(at(path), contents);
+    },
+    replaceTextFile(path, contents) {
+      return replaceTextFile(at(path), contents);
     },
     createExclusive(path, contents) {
       return didCreateExclusive(at(path), contents);

@@ -11,8 +11,7 @@ import type { ChunkOrder } from '@poe/core';
 import type { RequestsBySource } from '../../request-counter.ts';
 import type { ChunkPorts, ChunkSetup, ChunkStarvation } from '../run-chunk.ts';
 import type { CuratedEntry, SyncProfile } from '../sync-profile.ts';
-import { forgetUnsaved } from './pause-store.ts';
-import type { PauseFile, UnsavedPause } from './pause-store.ts';
+import type { UnsavedPause } from './pause-store.ts';
 
 /** Both fields or neither (AD-27); set by the run-start checks. */
 export interface CoverageFigures {
@@ -32,7 +31,6 @@ export interface RunState<Entry extends CuratedEntry> {
   readonly progress: SyncProgressFile | undefined;
   /** `false` when the own progress file is there but refused: it is not replaced. */
   readonly isProgressReadable: boolean;
-  readonly pauseFile: PauseFile | undefined;
   readonly unsaved: UnsavedPause;
   readonly previousReport: SyncReportFile | undefined;
   dataset: DatasetFile | undefined;
@@ -72,7 +70,7 @@ export type RunContext<Entry extends CuratedEntry> = Pick<
 >;
 
 export type RunStateInput<Entry extends CuratedEntry> = RunContext<Entry> &
-  Pick<RunState<Entry>, 'progress' | 'isProgressReadable' | 'pauseFile' | 'previousReport'>;
+  Pick<RunState<Entry>, 'progress' | 'isProgressReadable' | 'previousReport'>;
 
 /** A failure before the weights read is no re-read: the previous report's coverage pair stays. */
 export function carriedCoverage(previous: SyncReportFile | undefined): CoverageFigures {
@@ -83,7 +81,7 @@ export function carriedCoverage(previous: SyncReportFile | undefined): CoverageF
 
 /** The lock was taken over: the run writes nothing more, and its unsaved pause goes with it. */
 export function abandonRun<Entry extends CuratedEntry>(state: RunState<Entry>): void {
-  forgetUnsaved(state.unsaved);
+  state.unsaved.times = {};
   state.log('sync: the lock was taken over during this chunk; writing nothing');
 }
 

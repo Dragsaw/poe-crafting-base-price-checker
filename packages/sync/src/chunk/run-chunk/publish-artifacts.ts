@@ -10,15 +10,7 @@ import { writeArtifact } from '../../write-artifact.ts';
 import { buildDatasetFile } from '../publish-dataset.ts';
 import type { ChunkPublication } from '../run-chunk.ts';
 import type { CuratedEntry } from '../sync-profile.ts';
-import {
-  dropSavedPause,
-  forgetUnsaved,
-  hasLiveTime,
-  isProgressWritten,
-  laterInstant,
-  pauseTimes,
-  saveInPauseFile,
-} from './pause-store.ts';
+import { hasLiveTime, isPauseWritten, isStillMine, laterInstant, pauseTimes } from './pause-store.ts';
 import type { PauseTimes } from './pause-store.ts';
 import type { RunState } from './run-state.ts';
 
@@ -30,50 +22,40 @@ function nextHoldOff<Entry extends CuratedEntry>(state: RunState<Entry>): string
   }
   return action === 'write' && state.holdOffUntil !== undefined
     ? state.holdOffUntil
-    : laterInstant(
-        laterInstant(state.progress?.authHoldOffUntil, state.pauseFile?.times.authHoldOffUntil),
-        state.unsaved.times.authHoldOffUntil,
-      );
+    : laterInstant(state.progress?.authHoldOffUntil, state.unsaved.times.authHoldOffUntil);
 }
 
 function timesToSave<Entry extends CuratedEntry>(state: RunState<Entry>): PauseTimes {
   return pauseTimes(state.until, nextHoldOff(state));
 }
 
-/** Names the completions of this chunk only once the dataset holds them. */
+/** Until the dataset is written, a new pass has not begun on disk and no completion counts. */
+function completedNow<Entry extends CuratedEntry>(state: RunState<Entry>): readonly string[] {
+  return state.isDatasetWritten
+    ? [...new Set([...(state.order?.completed ?? []), ...state.rotationCompleted])].toSorted(compareCanonicalKeys)
+    : (state.progress?.completed ?? []);
+}
+
 function progressFileOf<Entry extends CuratedEntry>(state: RunState<Entry>, times: PauseTimes): SyncProgressFile {
-  const before = state.order?.completed ?? state.progress?.completed ?? [];
-  return {
-    schemaVersion: SYNC_PROGRESS_SCHEMA_VERSION,
-    completed: [...new Set([...before, ...(state.isDatasetWritten ? state.rotationCompleted : [])])].toSorted(
-      compareCanonicalKeys,
-    ),
-    ...times,
-  };
+  return { schemaVersion: SYNC_PROGRESS_SCHEMA_VERSION, completed: [...completedNow(state)], ...times };
 }
 
-/** `true` when the progress file took the pause. Never throws: the pause file is the fallback. */
-async function isPauseInProgress<Entry extends CuratedEntry>(
-  state: RunState<Entry>,
-  times: PauseTimes,
-): Promise<boolean> {
-  if (await isProgressWritten(state, state.profile.paths.progress, progressFileOf(state, times))) {
-    forgetUnsaved(state.unsaved);
-    return true;
-  }
-  await saveInPauseFile(state, times);
-  return false;
-}
-
-/** After the last progress write of the run. */
-async function settlePause<Entry extends CuratedEntry>(
-  state: RunState<Entry>,
-  action: 'write' | 'clear' | undefined,
-): Promise<void> {
+/** After a progress write that carries both times. */
+function settlePause<Entry extends CuratedEntry>(state: RunState<Entry>): void {
+  const action = state.ports.auth?.pendingHoldOff();
   if (action !== undefined) {
     state.ports.auth?.holdOffApplied(action);
   }
-  await dropSavedPause(state);
+  state.unsaved.times = {};
+}
+
+/** `true` when the progress file took the pause. After a fault it stays in memory. */
+async function isPauseSaved<Entry extends CuratedEntry>(state: RunState<Entry>, times: PauseTimes): Promise<boolean> {
+  const isWritten = await isPauseWritten(state, state.profile.paths.progress, progressFileOf(state, times));
+  if (isWritten) {
+    settlePause(state);
+  }
+  return isWritten;
 }
 
 async function writeDataset<Entry extends CuratedEntry>(
@@ -103,20 +85,6 @@ async function writeDataset<Entry extends CuratedEntry>(
   state.isDatasetWritten = true;
 }
 
-async function writeFinalProgress<Entry extends CuratedEntry>(
-  state: RunState<Entry>,
-  times: PauseTimes,
-): Promise<void> {
-  const progress = progressFileOf(state, times);
-  try {
-    await writeArtifact(state.ports.fs, state.profile.paths.progress, SyncProgressFileSchema, progress);
-  } catch (error) {
-    // The failed write can have damaged the file that held the times.
-    await saveInPauseFile(state, times);
-    throw error;
-  }
-}
-
 /** The pause, then the dataset, then the completions, so a cut can lose neither (AD-8). */
 export async function publish<Entry extends CuratedEntry>(
   state: RunState<Entry>,
@@ -124,35 +92,30 @@ export async function publish<Entry extends CuratedEntry>(
   published: readonly DatasetEntry[],
 ): Promise<void> {
   state.isPublishAttempted = true;
-  const action = state.ports.auth?.pendingHoldOff();
   const times = timesToSave(state);
-  const isPauseSet = state.until !== undefined || action === 'write';
+  const isPauseSet = state.until !== undefined || state.ports.auth?.pendingHoldOff() === 'write';
   const early = JSON.stringify(progressFileOf(state, times));
-  const isEarlySaved = isPauseSet && (await isPauseInProgress(state, times));
+  const isEarlySaved = isPauseSet && (await isPauseSaved(state, times));
   try {
     await writeDataset(state, publication, published);
   } catch (error) {
-    if (isEarlySaved || (isPauseSet && (await isPauseInProgress(state, times)))) {
-      await settlePause(state, action);
+    if (isPauseSet && !isEarlySaved) {
+      await isPauseSaved(state, times);
     }
     throw error;
   }
-  if (!isEarlySaved || JSON.stringify(progressFileOf(state, times)) !== early) {
-    await writeFinalProgress(state, times);
+  const progress = progressFileOf(state, times);
+  if (isEarlySaved && JSON.stringify(progress) === early) {
+    return;
   }
-  await settlePause(state, action);
+  await writeArtifact(state.ports.fs, state.profile.paths.progress, SyncProgressFileSchema, progress);
+  settlePause(state);
 }
 
 /** The last try of a failed run, for a pause that is only in memory. */
 export async function saveUnsavedPause<Entry extends CuratedEntry>(state: RunState<Entry>): Promise<void> {
-  if (!hasLiveTime(state.unsaved.times, state.ports.clock.now())) {
-    return;
-  }
-  const action = state.ports.auth?.pendingHoldOff();
-  const times = timesToSave(state);
-  if (!state.isProgressReadable) {
-    await saveInPauseFile(state, times);
-  } else if (await isPauseInProgress(state, times)) {
-    await settlePause(state, action);
+  const isSaveDue = state.isProgressReadable && hasLiveTime(state.unsaved.times, state.ports.clock.now());
+  if (isSaveDue && (await isStillMine(state))) {
+    await isPauseSaved(state, timesToSave(state));
   }
 }

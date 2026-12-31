@@ -7,6 +7,9 @@ export interface FilesystemPort {
   /** UTF-8 no BOM, LF, trailing newline (Consistency Conventions, *Encoding*): diffs show data. */
   writeTextFile(path: string, contents: string): Promise<void>;
 
+  /** As `writeTextFile`, but a fault or a cut leaves the old file whole, and at most a `<path>.tmp` beside it. */
+  replaceTextFile(path: string, contents: string): Promise<void>;
+
   /** Creates the path only if absent, atomically: one concurrent caller gets `true` (AD-7 lock). */
   createExclusive(path: string, contents: string): Promise<boolean>;
 
