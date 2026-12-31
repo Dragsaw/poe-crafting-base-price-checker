@@ -71,6 +71,7 @@ export interface EntryPricing<Entry> {
 const CRAFTING_BASES_PRICING: EntryPricing<TrackedEntry> = { keyOf: canonicalKey, buildBody: buildSearchBody };
 
 const NEVER_SYNCED: PriceState = { state: 'not-yet-synced', reason: 'never-synced' };
+const LEAGUE_MISMATCH: PriceState = { state: 'not-yet-synced', reason: 'league-mismatch' };
 
 interface Priced {
   readonly price: PriceState;
@@ -187,6 +188,11 @@ function unresolvableStep(
   };
 }
 
+/** The state that a failed fetch leaves: an empty search of another league proves nothing in this one (AD-9). */
+function stateAfterSearch({ price, lastSearchLeague }: DatasetEntry, league: LeagueId): PriceState {
+  return lastSearchLeague !== league && price.state === 'no-listings' ? LEAGUE_MISMATCH : price;
+}
+
 async function runSearch(
   context: StepContext,
   entryKey: string,
@@ -209,7 +215,12 @@ async function runSearch(
     throw new UnexpectedTradeResponseError(entryKey, 'search', 'no top-level `id` and `result`', stamped);
   }
   // An answered search sets the search fields, whatever the answer holds (AD-16).
-  const entry: DatasetEntry = { ...stamped, lastSearchId: answer.id, lastSearchLeague: league };
+  const entry: DatasetEntry = {
+    ...stamped,
+    price: stateAfterSearch(stamped, league),
+    lastSearchId: answer.id,
+    lastSearchLeague: league,
+  };
   return { kind: 'searched', answer, entry, remaining: search.result.remaining };
 }
 
@@ -224,7 +235,7 @@ async function runFetch(
     context.client.send({ method: 'GET', url: tradeFetchUrl(ids, answer.id), lane: FETCH_LANE, cookieEligible: true }),
   );
   // The unit is the request (AD-9): a fetch that yields or answers 4xx keeps
-  // the answered search's fields, and the price state stays as published.
+  // the answered search's fields and its `stateAfterSearch`.
   if (fetched.kind === 'yield') {
     return yieldedWith(fetched, searched);
   }

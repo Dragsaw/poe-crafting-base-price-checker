@@ -307,25 +307,11 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
 ## Deferred from: rare jewels story 4.1 (2026-12-31)
 
 - source_spec: `docs/initiative-rare-jewels/tickets/epic-pure-valuation-core/tickets/story-rank-priced-triples-and-summarise-modifier-synergy-result.md`
-  summary: [NOTE FOR ARCHITECT] Amend AD-9 of the price checker spine and the description in `packages/contracts/src/dataset.ts`, which say that `core` never reads `lastSearchId` or `lastSearchLeague`.
-  evidence: AD-49 needs `lastSearchLeague` in `core`, to tell an empty search of the active league from an old one, and the
-    rare-jewels rows carry both fields for the link rule of AD-51 (`packages/core/src/rare-jewels/priced-triples.ts`).
-  retry_when: never — needs a human
-
-- source_spec: `docs/initiative-rare-jewels/tickets/epic-pure-valuation-core/tickets/story-rank-priced-triples-and-summarise-modifier-synergy-result.md`
-  summary: [NOTE FOR ARCHITECT] Stop a failed fetch after a league change from leaving an old `no-listings` under the new `lastSearchLeague`.
-  evidence: `runSearch` in `packages/sync/src/pricing/price-entry.ts` stamps `lastSearchLeague` when the search is answered.
-    When the fetch then fails, the entry keeps the old `no-listings` with the new league. `core` then reads an empty search in
-    the active league that never happened, and story 4.2 can make a scarce row from it. The next successful search of the
-    entry repairs it. A fix can write
-    `not-yet-synced` with `league-mismatch`, but AD-9 says that a failed fetch keeps the price state, so AD-9 must change first.
-  retry_when: never — needs a human
-
-- source_spec: `docs/initiative-rare-jewels/tickets/epic-pure-valuation-core/tickets/story-rank-priced-triples-and-summarise-modifier-synergy-result.md`
   summary: Decide if the Crafting Bases ranking must read an old `no-listings` of another league as `league-mismatch`.
   evidence: `resolvedPrice` in `packages/core/src/price-trust.ts` checks the league of a `priced` observation only, so after a
     league change an old empty search still reads as empty in the new league. Rare Jewels has its own check (story 4.1).
-    The frozen snapshot of AD-19 hides the case, because Crafting Bases then ranks in the league of its snapshot.
+    AD-9 repairs such an entry only when its next search is answered and the fetch fails, so two entries with the same
+    history can show different reasons.
   retry_when: never — needs a human
 
 ## Deferred from: rare jewels story 3.2 (2026-12-31)
@@ -445,7 +431,7 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   evidence: Two causes need no league change. First, the fetch gives no readable listing, and `priceOf` in
     `packages/sync/src/pricing/price-entry.ts` returns `no-listings`. Second, a triple is `no-listings`, a later search in the
     same league finds jewels, and the fetch fails: the old state stays under fresh search fields. Each can make a false scarce
-    row in `inferFourModJackpots`, and `core` cannot detect it. The `league-mismatch` repair in the entry of story 4.1 does
+    row in `inferFourModJackpots`, and `core` cannot detect it. The `league-mismatch` repair of AD-9 does
     not cover them. A separate PR after PR #314 changes this behaviour, and AD-9 must agree with it.
   retry_when: never — needs a human
 
@@ -479,6 +465,21 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   summary: Give the temporary file of `replaceTextFile` a name for each process, and clean up old ones.
   evidence: `packages/sync/src/shell.ts` uses `<path>.tmp`. When a run loses its lock during its writes, two processes can write the
     same file for a moment. A leftover one that sync may not write makes each later write of that file fail.
+
+## Deferred from: the empty search of another league (2026-12-31)
+
+- source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
+  summary: [NOTE FOR UX] Choose words for `league-mismatch` that are also true when no price of the last league exists.
+  evidence: AD-9 gives this reason to an entry whose last league had an empty search. `packages/web/src/list/row/trust-words.ts`
+    then prints "price from last league", and no such price exists. The words "not checked in this league yet" are true in both
+    cases. `EXPERIENCE.md` (*Price trust*) owns the text.
+  retry_when: never — needs a human
+
+- source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
+  summary: [NOTE FOR PM] Match FR-9 and `docs/epics.md` to the exception of AD-9 for an empty search of another league.
+  evidence: FR-9 in `prd.md` defines the reason as "its observation is from another league", and such an entry has no observation.
+    `docs/epics.md` (the 4xx criterion that cites AD-9) says that a 4xx keeps the price state, without the exception.
+  retry_when: never — needs a human
 
 ## Deferred from: the login check at a session start (2026-12-31)
 

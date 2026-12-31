@@ -509,6 +509,7 @@ The price checker documents hold these changes since spine revision 64 and PRD r
 | Rare-jewels files and their writers | AD-3 | E01, E02, E03 |
 | The runner serves two profiles | AD-7, AD-12 | E01, E03 |
 | Spread rule | AD-8 | E01 |
+| `core` reads the search fields for Rare Jewels, and a failed fetch drops an empty search of another league | AD-9 | E03, E04 |
 | Crafting Bases shows the previous league under a label until the first price of the active league | AD-19, PRD FR-31 | E05 |
 | The crafting-bases profile leaves out the `mirror` rate | AD-20, PRD FR-23 | E04, story 4.3 |
 | Three more published files | AD-24 | E05 |
