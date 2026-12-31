@@ -13,6 +13,7 @@ import { PageProvider } from '../theme/PageProvider';
 import { NO_PRICES_PUBLISHED, RareJewels } from './RareJewels';
 
 const server = await sharedServer();
+const NO_PRICE_YET = `No triple has a price from ${TEST_LEAGUE} yet.`;
 const ABSENT: ArtifactAnswer = { kind: 'status', status: 404 };
 const experience = Object.values(
   import.meta.glob<string>('../../../../docs/ux-designs/ux-poe-crafting-base-price-checker-2026-09-13/EXPERIENCE.md', {
@@ -43,18 +44,20 @@ const finishedAgo = (minutes: number): ArtifactAnswer => ({
 });
 
 describe('the ready mode', () => {
-  it('shows the league and the sync age, with no tab, no statement and no control', async () => {
+  it('shows the league and the sync age, the two views, the filters and state 53', async () => {
     open({ rare: { 'rare-jewels/sync-report.json': finishedAgo(40) } });
     await settleTo('ready');
-    expect(header()).toEqual([TEST_LEAGUE, 'Synced 40m ago', undefined]);
-    expect(find('[data-frame] :is(button, input, [role="tab"], [role="tablist"])')).toBeUndefined();
+    expect(header()).toEqual([TEST_LEAGUE, 'Synced 40m ago', NO_PRICE_YET]);
+    expect(find('[data-view-options]')?.textContent).toBe('LeaderboardSynergy');
+    expect(find('[data-controls-row]')?.textContent).toContain('AllRubyEmeraldSapphire');
+    expect(find('[data-footer-legend]')).toBeDefined();
     expect(isSwitchAboveFrame()).toBe(true);
   });
 
   it('opens with no sync report, and does not need the weights file', async () => {
     open({ rare: { 'rare-jewels/sync-report.json': ABSENT }, root: { weights: { kind: 'status', status: 500 } } });
     await settleTo('ready');
-    expect(header()).toEqual([TEST_LEAGUE, NOT_SYNCED_YET, undefined]);
+    expect(header()).toEqual([TEST_LEAGUE, NOT_SYNCED_YET, NO_PRICE_YET]);
   });
 });
 

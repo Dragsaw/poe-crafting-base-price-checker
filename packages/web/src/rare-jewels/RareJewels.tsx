@@ -9,7 +9,8 @@ import { PendingFrame } from '../mode/PendingFrame';
 import { ShowMore } from '../shared/ShowMore';
 import { StatementLine } from '../shared/StatementLine';
 import { colors, typeStyle } from '../theme/tokens';
-import { RARE_JEWEL_ARTIFACT_ORDER, RARE_JEWEL_ARTIFACTS } from './rare-jewel-artifacts';
+import { ModeViews } from './ModeViews';
+import { RARE_JEWEL_ARTIFACT_ORDER, RARE_JEWEL_ARTIFACTS, type RareJewelSet } from './rare-jewel-artifacts';
 
 /** EXPERIENCE.md, *Rare Jewels mode*, *Strings*: state 52. */
 export const NO_PRICES_PUBLISHED = 'No rare-jewel prices are published yet.';
@@ -54,18 +55,23 @@ export function RareJewels(): JSX.Element {
   }
 }
 
-function ReadyFrame({ set, now }: { readonly set: Extract<Outcome, { readonly kind: 'ready' }>['set']; readonly now: number }): JSX.Element {
+function ReadyFrame({ set, now }: { readonly set: RareJewelSet; readonly now: number }): JSX.Element {
   const age = (
     <span data-sync-age="" style={{ ...typeStyle('label'), color: colors['text-secondary'], marginLeft: 'auto' }}>
       {syncAgeFace(set.syncReport, now).text}
     </span>
   );
+  const { tracked, dataset } = set;
   return (
     <Frame state="ready">
-      <HeaderBar league={set.config.league} controls={{ sync: age }} />
-      {set.tracked === undefined || set.dataset === undefined ? (
-        <StatementLine kind="not-published">{NO_PRICES_PUBLISHED}</StatementLine>
-      ) : undefined}
+      {tracked === undefined || dataset === undefined ? (
+        <>
+          <HeaderBar league={set.config.league} controls={{ sync: age }} />
+          <StatementLine kind="not-published">{NO_PRICES_PUBLISHED}</StatementLine>
+        </>
+      ) : (
+        <ModeViews set={{ ...set, tracked, dataset }} now={now} age={age} />
+      )}
     </Frame>
   );
 }
