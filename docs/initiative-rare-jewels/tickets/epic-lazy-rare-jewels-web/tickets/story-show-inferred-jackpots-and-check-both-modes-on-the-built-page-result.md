@@ -3,13 +3,13 @@ title: 'Show inferred jackpots and check both modes on the built page'
 type: feature
 ticket: '3'
 created: '2026-12-31'
-status: in-progress
+status: in-review
 baseline_revision: '0cddb2d43feb9ec494a407cd9a188e813bdec62f'
 route: full
 route_source: auto
 risk: medium
-review: ''
-review_source: ''
+review: 'thorough'
+review_source: 'auto'
 lenses_ran: []
 review_loop_iteration: 0
 followup_review_recommended: false
