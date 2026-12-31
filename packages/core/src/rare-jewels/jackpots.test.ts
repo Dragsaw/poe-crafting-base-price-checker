@@ -87,11 +87,18 @@ describe('inferFourModJackpots: price states', () => {
     ['unresolvable', [2, 2, 2, { state: 'unresolvable' }]],
     ['a price of another league', [2, 2, 2, priced(2, OLD_LEAGUE)]],
     ['two empty searches', [2, EMPTY, 2, EMPTY]],
-    ['a price at the published minimum in a full set', [PUBLISHED_MINIMUM_DIVINE, 5, 5, 5]],
-    ['a price at the published minimum in a scarce set', [PUBLISHED_MINIMUM_DIVINE, 5, 5, EMPTY]],
   ];
   it.each(withoutRow)('gives no row, scarce rows on or off: %s', (_name, states) => {
     expect(bothWays(setOf('abxy', states))).toEqual([[], []]);
+  });
+
+  it.each([0, 1, 2, 3])('gives no row for a price at the published minimum at index %i, scarce rows on or off (E04-REQ-10)', (index) => {
+    const full: readonly State[] = [5, 5, 5, 5].with(index, PUBLISHED_MINIMUM_DIVINE);
+    expect(bothWays(setOf('abxy', full))).toEqual([[], []]);
+    const others = [0, 1, 2, 3].filter((at) => at !== index);
+    for (const empty of others) {
+      expect(bothWays(setOf('abxy', full.with(empty, EMPTY)))).toEqual([[], []]);
+    }
   });
 
   it('gives a row for a price just above the published minimum (E04-REQ-10)', () => {

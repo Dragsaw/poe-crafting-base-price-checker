@@ -108,5 +108,7 @@ Verify: `pnpm exec vitest run --project core --project sync`, the tests of `tool
 - Known limit: one listing in a currency with no rate beside a rated listing halves the price of the triple. That price is above the minimum, so the set still shows.
 - Known limit: a real price that rounds to 0.0001 Divine is hidden too. The published data does not tell the two apart.
 - The rate takes effect at the next search of each triple. Prices from before it stay as they are until then.
-- Live effect to check after the first tick: the tick commit holds a `mirror` entry in `data/currencies.json`.
+- Live effect to check after the second tick after the merge: `data/currencies.json` holds a `mirror` entry. The first tick refreshes the rates before it pulls this code, so it adds none.
+- Before the owner edits the profile line for rare jewels, `data/currencies.json` on the host must hold that entry. Story 3.3 has the step.
+- Revert: a revert of the code must also remove the `mirror` entry from `data/currencies.json`, with syncing paused on the host. Without the filter, crafting bases would count Mirror listings at their real value.
 - No browser check applies. No page imports the function before story 5.3.

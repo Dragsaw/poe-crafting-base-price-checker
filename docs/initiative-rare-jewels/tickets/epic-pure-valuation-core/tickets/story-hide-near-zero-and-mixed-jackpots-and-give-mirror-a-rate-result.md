@@ -27,7 +27,14 @@ context:
   - tools/currencies-refresh/plan.ts
   - ops/pi/README.md
 warnings: [oversized]
-deferred: []
+deferred:
+  - summary: >-
+      A wrong currency price above 0 from poe2scout enters data/currencies.json with no warning.
+    evidence: |-
+      Each currency has this gap. Mirror has the most risk, because its market is thin. See the ledger.
+    location: >-
+      tools/currencies-refresh/plan.ts
+    severity: medium
 ---
 
 <intent-contract>
@@ -131,6 +138,8 @@ The Vite build of `packages/web` is byte-identical before and after the change, 
 
 ## Plan Change Log
 
+- 2026-12-31: the line of the intent contract that calls PA-9 an open default no longer holds. The owner decided it during the build (OQ-54).
+
 ## Review Triage Log
 
 ### 2026-12-31 — Review pass
@@ -158,6 +167,16 @@ The Vite build of `packages/web` is byte-identical before and after the change, 
   - `[false]` `[reject]` Intent: the plan records no result of the budget test and `pnpm check` — the review was in progress
   - `[false]` `[reject]` Intent: no test joins the refresh to a sync run — the file schema joins them, and both sides are tested against it
 - The edge-case, ledger and OCR reviews reported no finding.
+
+### 2026-12-31 — Extra review of PR #321
+- verdicts: 6 findings — high 0, medium 1, low 5, false 0, maybe-false 0
+- findings:
+  - `[low]` `[patch]` 1: the rate comes with the second tick, not the first — corrected here, in the story and in the PR text. Story 3.3 has a new check before the switch
+  - `[low]` `[patch]` 2: the tests of both jackpot rules check one position — they now run for each of the four, in full and scarce sets
+  - `[medium]` `[defer]` 3: a wrong Mirror price above 0 enters with no warning — in the ledger, by decision of the coordinator
+  - `[low]` `[patch]` 4: a revert can change crafting-base prices — a revert note is in the story, here and in the PR text
+  - `[low]` `[patch]` 5: two code descriptions are not exact — corrected. The page shows neither text
+  - `[low]` `[patch]` 6: this file contradicts itself — corrected
 
 ## Design Notes
 
@@ -194,10 +213,12 @@ Status: built
   - `tools/currencies-refresh/plan.ts`: the new entry and its warning
   - Tests beside each of these, and the new `packages/sync/src/rare-jewels/mirror-rate.test.ts`
   - The two PRDs, the rare-jewels spine, the initiative, the epic, the story, two memlogs and `docs/stories/deferred-work.md`: the owner answers
-- **Review:** 5 entries patched (1 medium, 4 low), none deferred. The triage log holds each rejected finding with its reason.
+- **Review:** 6 findings patched (1 medium, 5 low), none deferred. The extra review of the PR gave 5 more patches and 1 ledger entry. The triage log holds each rejected finding with its reason.
 - **Follow-up review:** not recommended by the rule of the workflow. The coordinator runs a separate review.
 - **Verification:** `core` rare-jewels 114 passed. The complete `sync` project passed 1181 before the review patches. After them, its rate tests passed again. The refresh, ledger and primitives tests passed 102. `pnpm test:budget` passed with its limit unchanged, with samples of 144 to 160 ms for the rare-jewels case. Type check and ESLint are clean. The JavaScript of the web build is byte-identical to the baseline. `pnpm check` runs in the pre-push hook.
 - **Guards broken once after the review:** the tags of priced triples only (the new scarce test failed), and a constant of 0.001 (three tests of `normalise.test.ts` failed).
 - **Residual risks:**
-  - The rate exists only after the first tick on the host. Check that the tick commit holds a `mirror` entry.
+  - The rate exists only from the second tick after the merge, because a tick refreshes the rates before it pulls. Before the profile line is edited, check that `data/currencies.json` holds a `mirror` entry.
+  - Revert: a revert of the code must also remove the `mirror` entry from `data/currencies.json`, with syncing paused on the host. Without the filter, crafting bases would count Mirror listings at their real value.
+  - A wrong price above 0 enters with no warning. The ledger holds it.
   - A real price that rounds to 0.0001 Divine is hidden too, and one listing with no rate beside a rated one still halves a price. The story accepts both.

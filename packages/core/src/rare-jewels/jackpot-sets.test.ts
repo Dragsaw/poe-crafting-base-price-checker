@@ -87,6 +87,9 @@ const tagged = (letters: string, tags: readonly string[][]): PublishedTriple[] =
 const countAt = (threshold: number, triples: readonly PublishedTriple[], isOn = false): number =>
   inferFourModJackpots(jackpotInput(triples, { filter: { threshold } }), isOn).length;
 
+/** `A` on each triple, and `B` on the one at `index`. */
+const oddTagAt = (index: number): string[][] => [['A'], ['A'], ['A'], ['A']].with(index, ['B']);
+
 /** The `archetypeTags` of the rows that show for the chosen archetypes. */
 const tagsShown = (triples: readonly PublishedTriple[], ...archetypeTags: string[]): (readonly string[])[] =>
   inferFourModJackpots(jackpotInput(triples, { filter: { archetypeTags } })).map((row) => row.archetypeTags);
@@ -106,16 +109,17 @@ describe('inferFourModJackpots: tags and filters', () => {
     expect(tagsShown(sharesC, 'B', 'C')).toEqual([['C']]);
   });
 
-  it('shows a mixed set only while no archetype is chosen (E04-REQ-11)', () => {
-    const mixed = tagged('abxy', [['A'], ['A'], ['A'], ['B']]);
+  it.each([0, 1, 2, 3])('shows a set that is mixed by the triple at index %i only while no archetype is chosen (E04-REQ-11)', (index) => {
+    const mixed = tagged('abxy', oddTagAt(index));
     expect(tagsShown(mixed)).toEqual([[]]);
     expect(inferFourModJackpots(jackpotInput(mixed))[0]).not.toHaveProperty('archetypeTagSource');
     expect([tagsShown(mixed, 'A'), tagsShown(mixed, 'B'), tagsShown(mixed, 'A', 'B')]).toEqual([[], [], []]);
   });
 
-  it('reads the tags of the missing triple of a scarce row too (E04-REQ-11)', () => {
-    const tags = [['A'], ['A'], ['A'], ['B']];
-    const scarce = setOf('abxy', [2, 2, 2, EMPTY]).map(([entry, published], index): PublishedTriple => [{ ...entry, archetypeTags: tags[index] ?? [] }, published]);
+  it.each([0, 1, 2, 3])('reads the tags of the missing triple of a scarce row too, at index %i (E04-REQ-11)', (index) => {
+    const tags = oddTagAt(index);
+    const states: readonly State[] = EVEN.map((price, at) => (at === index ? EMPTY : price));
+    const scarce = setOf('abxy', states).map(([entry, published], at): PublishedTriple => [{ ...entry, archetypeTags: tags[at] ?? [] }, published]);
     const shown = (...archetypeTags: string[]) => inferFourModJackpots(jackpotInput(scarce, { filter: { archetypeTags } }), true);
     expect(shown()).toMatchObject([{ coverage: 3, archetypeTags: [] }]);
     expect([shown('A'), shown('B')]).toEqual([[], []]);

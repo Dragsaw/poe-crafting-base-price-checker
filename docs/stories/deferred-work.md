@@ -468,3 +468,11 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   evidence: The paragraph *The gate runs in four places* lists the cases that `RANK_BUDGET_TIMING=off` skips. It names the rank gate
     and the tap budget of the advisor, and not `packages/core/src/rare-jewels/budget.data.test.ts`.
   retry_when: never — needs a human
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-pure-valuation-core/tickets/story-hide-near-zero-and-mixed-jackpots-and-give-mirror-a-rate-result.md`
+  summary: Warn in `pnpm currencies:refresh` when a rate makes a very large jump from the rate in the file.
+  evidence: `planRates` in `tools/currencies-refresh/plan.ts` accepts each price above 0 from poe2scout, for every currency. A wrong
+    price stays in the listing prices until a later refresh and a new search. Mirror has the most risk, because its market is
+    thin: the capture has a quantity of 39, against 1,116,285 for Divine. The review of PR #321 got 0.00133 and 5,330,000 Divine
+    accepted after 5370, with no warning. The coordinator accepted the gap for story 4.3.
+  retry_when: never — needs a human
