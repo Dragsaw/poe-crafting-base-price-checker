@@ -32,7 +32,10 @@ export interface ArtifactDescriptor<S extends EnvelopeSchema = EnvelopeSchema, C
   readonly expected: string;
 }
 
-function artifact<S extends EnvelopeSchema, C extends ArtifactClass>(
+/** The files one page mode fetches, by key. */
+export type DescriptorSet = Readonly<Record<string, ArtifactDescriptor>>;
+
+export function artifact<S extends EnvelopeSchema, C extends ArtifactClass>(
   path: string,
   artifactClass: C,
   schema: S,
@@ -70,12 +73,16 @@ type OutputOf<S> = S extends { readonly _zod: { readonly output: infer O } } ? O
 /** What `parseEnvelope` yields for artifact `K`. */
 export type Parsed<K extends ArtifactKey> = OutputOf<(typeof ARTIFACTS)[K]['schema']>;
 
-type RequiredKey = {
-  [K in ArtifactKey]: (typeof ARTIFACTS)[K]['class'] extends 'required' ? K : never;
-}[ArtifactKey];
-export type TolerableKey = Exclude<ArtifactKey, RequiredKey>;
+/** The keys of set `D` whose absence refuses the render. */
+type RequiredKeyOf<D extends DescriptorSet> = {
+  [K in keyof D & string]: D[K]['class'] extends 'required' ? K : never;
+}[keyof D & string];
+export type TolerableKeyOf<D extends DescriptorSet> = Exclude<keyof D & string, RequiredKeyOf<D>>;
 
 /** One consistent set. A tolerable artifact that was absent is `undefined`, never a stand-in. */
-export type ArtifactSet = { readonly [K in RequiredKey]: Parsed<K> } & {
-  readonly [K in TolerableKey]: Parsed<K> | undefined;
+export type LoadedSet<D extends DescriptorSet> = { readonly [K in RequiredKeyOf<D>]: OutputOf<D[K]['schema']> } & {
+  readonly [K in TolerableKeyOf<D>]: OutputOf<D[K]['schema']> | undefined;
 };
+
+export type TolerableKey = TolerableKeyOf<typeof ARTIFACTS>;
+export type ArtifactSet = LoadedSet<typeof ARTIFACTS>;

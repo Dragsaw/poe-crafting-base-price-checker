@@ -10,6 +10,7 @@ import {
   footerLegend,
   glyphs,
   headerControls,
+  modeSwitch,
   rankedRowGrid,
   rounded,
   spacing,
@@ -67,8 +68,8 @@ const byName = (a: string, b: string): number => a.localeCompare(b);
 const RETIRED = /^(surround|paper|ink|rule|edge|sepia|ochre|rust)(-|$)/;
 
 describe('the DESIGN.md transcription', () => {
-  it('reads DESIGN.md revision 30', () => {
-    expect(design).toMatch(/^revision: 30$/m);
+  it('reads DESIGN.md revision 31', () => {
+    expect(design).toMatch(/^revision: 31$/m);
   });
 
   it('transcribes every colour exactly, and nothing else', () => {
@@ -199,6 +200,12 @@ describe('the header controls', () => {
     const button = component('sync-button');
     expect(button['padding']).toBe(`${String(headerControls.syncPadY)}px ${String(headerControls.syncPadX)}px`);
     expect(button['openSign']).toContain(`${String(headerControls.openSignGap)}px after the label`);
+  });
+});
+
+describe('the mode switch', () => {
+  it('transcribes the height of the bar', () => {
+    expect(component('mode-switch')['height']).toBe(`${String(modeSwitch.height)}px`);
   });
 });
 

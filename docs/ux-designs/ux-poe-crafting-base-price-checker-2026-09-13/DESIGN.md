@@ -6,9 +6,9 @@ description: >-
   The game's rarity colours say what each row is, bronze marks what the player
   can operate, and every other colour appears only when a price needs attention.
 status: final
-revision: 30
+revision: 31
 created: 2026-09-13
-updated: 2026-11-30
+updated: 2026-12-31
 sources:
   - docs/prds/prd-poe-crafting-base-price-checker-2026-09-12/prd.md
   - docs/briefs/brief-poe-crafting-base-price-checker-2026-09-12/brief.md
@@ -35,6 +35,7 @@ colors:
   rarity-magic: '#8888FF'      # crafted Item Class names; mod text in an expansion
   rarity-magic-dim: '#8C8CCF'  # mod text in a ranked row's chase cells
   rarity-normal: '#C8C8C8'     # Raw Base names
+  rarity-rare: '#FFFF77'       # the Jewel Type on a Rare Jewels row
   # --- interactive: the one accent ---
   accent: '#BFA77A'            # controls, open-row bar, show-more text, the open sign
   accent-soft: 'rgba(191,167,122,.14)'  # the active segment's fill; rgba so one value serves ground and surface
@@ -394,6 +395,13 @@ components:
   list-statement:
     placement: 'one line between {components.header-bar} (or an open {components.sync-report-panel}) and {components.column-header}'
     typography: '{typography.label} in {colors.text-secondary}'
+  mode-switch:
+    placement: 'its own bar above {components.header-bar}, in the page flow, never sticky'
+    height: '32px'
+    width: 'the page frame: its width, minimum width and gutters'
+    background: '{colors.ground}'
+    borderBottom: '1px solid {colors.line}'
+    segments: 'the frame and segments of {components.level-toggle}'
   failure-screen:
     replaces: 'the whole page: no header bar controls, no list'
     background: '{colors.ground}'
@@ -909,9 +917,8 @@ states 26 and 28, owns the causes and the copy.
 `[ASSUMPTION]` This section is provisional. The owner did not confirm it.
 EXPERIENCE.md, *Rare Jewels mode*, owns the words, states and controls.
 
-The mode uses the tokens above. It adds one colour and one component. Both are written
-here in prose only, because `tokens.test.ts` compares the frontmatter with the code. The
-story that adds them to the code also adds them to the frontmatter, with the revision.
+The mode uses the tokens above. It adds one colour and one component. Both are in
+the frontmatter, as `{colors.rarity-rare}` and `{components.mode-switch}`.
 
 **One more identity colour.** `rarity-rare`, `#FFFF77`, is the game's colour for a rare
 item. It prints the Jewel Type on a row, and nothing else. It measures 16.39 on ground,

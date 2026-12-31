@@ -1,0 +1,147 @@
+---
+title: 'Publish the rare-jewels files and open the mode from the page address'
+type: feature
+ticket: '1'
+created: '2026-12-31'
+status: in-review
+baseline_revision: '31b5c66488f178fa626939dbae845c04e56cb0de'
+route: full
+route_source: auto
+risk: high
+review: thorough
+review_source: auto
+lenses_ran: [blind-hunter, edge-case-hunter, verification-gap, intent-alignment, deferred-ledger-audit, impeccable-design-review, ocr-delegate, isolation-and-failure-paths]
+review_loop_iteration: 0
+followup_review_recommended: false
+context:
+  - docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-publish-the-rare-jewels-files-and-open-the-mode-from-the-page-address.md
+  - tools/prune-pages.mjs
+  - test/prune-pages.test.ts
+  - packages/web/src/main.tsx
+  - packages/web/src/App.tsx
+  - packages/web/src/load/artifacts.ts
+  - packages/web/src/load/load-artifacts.ts
+  - packages/web/src/load/prune-allowlist.test.ts
+  - packages/web/src/shared/SegmentedGroup.tsx
+  - packages/web/src/theme/tokens.ts
+  - packages/web/src/theme/tokens.test.ts
+  - packages/web/src/list/row/trust-words.test.ts
+  - packages/web/src/test-support/artifact-server.ts
+  - packages/web/src/test-support/dom.tsx
+warnings: [oversized]
+deferred: []
+---
+
+<intent-contract>
+
+## Intent
+
+**Traces:** E05-REQ-01, E05-REQ-02, E05-REQ-03, E05-REQ-04, E05-REQ-07, E05-REQ-11, OKR-3, INV-15, INV-16, INV-18
+
+**Problem:** The published page has one mode. The build deletes every rare-jewels file, and no address opens Rare Jewels.
+
+**Approach:** Put a small router above the present `App`. It reads `?mode`, shows a switch bar, and loads Rare Jewels code and data only in that mode. The build keeps the three files that the mode reads. This story builds the frame and its states 52, 56 and 57, and no view.
+
+## Boundaries & Constraints
+
+**Always:** INV-15 (Crafting Bases and Advisor untouched), INV-16 (no cost to Crafting Bases), INV-18 (never colour alone). `ARTIFACTS` keeps its seven entries. Crafting Bases keeps its DOM, words and requests. PA-1 to PA-8 are open defaults. The *Rare Jewels mode* sections of the UX documents stay marked provisional.
+
+**Never:** Change `App.tsx` or its tests, `frame/HeaderBar.tsx`, `packages/web/vite.config.ts`, `packages/advisor`, `packages/core`, `packages/contracts`, `packages/sync`, `data/`, `.env*`, `ops/pi/` or `docs/stories/sprint-status.yaml`. No router dependency. No filter, list row, tab, tab registry or derived figure: stories 5.2 and 5.3 own them, with states 53 to 55 and 58 to 60. Story 5.4 owns state 51. Commit no fixture under `data/`.
+
+## I/O & Edge-Case Matrix
+
+| ID | Scenario | Input / State | Expected Output / Behavior | Error Handling |
+|----|----------|--------------|---------------------------|----------------|
+| E05-REQ-01 | Kept files | Build output with the four rare-jewels files | Three stay, `sync-progress.json` is gone | No error expected |
+| E05-REQ-01 | No rare file | Build output without them | The build passes | No error expected |
+| E05-REQ-01 | One source | `ALLOWLIST` against both descriptor sets, deduplicated by path | Equal: seven plus three, the three not required | Test failure |
+| E05-REQ-02, INV-16 | Plain address | Render at `/`, lazy module mocked with a load counter | Counter 0. No request path holds `rare-jewels` | No error expected |
+| E05-REQ-02, INV-16 | Built script | The entry chunk and each chunk it imports statically | No `rare-jewel-3mod`. Some lazy chunk holds it | Test failure |
+| E05-REQ-03 | Address | `/`, `?mode=rare-jewels`, `?mode=x`, `?mode=` | Crafting, Rare, Crafting, Crafting | No error expected |
+| E05-REQ-03 | Switch | A click on each inactive segment | Address changes, `history.length` stays, other parameters and the hash stay, no reload | No error expected |
+| E05-REQ-03 | History move | A `popstate` to an address of the other mode | The page follows the address | No error expected |
+| E05-REQ-04 | Requests | `?mode=rare-jewels` | Exactly the three rare files, `config.json`, `catalogue/stats.json`, `weights.json` | No error expected |
+| E05-REQ-04 | Optional files | `404` for the rare `sync-report.json` and `weights.json` | The mode opens, `Not synced yet` in place of the age | No error expected |
+| E05-REQ-11 | Pending | Pending lazy import; pending file | Bare pending frame: no button, no tab, no footer, no text of state 52 or 56 | No error expected |
+| E05-REQ-11 | Complete | Full dataset | Header with league and `Synced <age>`, no tab | No error expected |
+| E05-REQ-11 | No data | `404` for the list; for the dataset; for both | Header plus state 52 | Not a failure screen |
+| E05-REQ-11 | Failed file | `500` dataset; wrong schema; `404` for `config.json` | State 56 with its retry. A retry after a good answer opens the mode | Retry |
+| E05-REQ-11 | Failed code | Lazy import rejects; a render error inside the mode | State 57 with `Reload`, switch still usable, Crafting Bases opens from it | Reload |
+| E05-REQ-11, INV-15 | Independent modes | Refused root `dataset.json` at `?mode=rare-jewels`, and refused rare `dataset.json` at `/` | The open mode works | No error expected |
+| E05-REQ-07, INV-18 | Active segment | The two segments | The active one is a `span` with `aria-current` at weight 600, the other a button | No error expected |
+| E05-REQ-07 | Tokens and revisions | `rarity-rare` in both places | Equal. `DESIGN.md` 31, `EXPERIENCE.md` 45, both pins follow | Test failure |
+
+</intent-contract>
+
+## Code Map
+
+Paths are in `packages/web/src/` unless they start with another root folder.
+
+- `main.tsx` -- renders `<App />` in `StrictMode` and `PageProvider`. Render the router instead.
+- `App.tsx` -- read only. It calls `loadArtifacts({ signal })` and uses `LoadOutcome`, `ArtifactSet`. Keep those names and shapes.
+- `load/load-artifacts.ts` -- `fetchOne`, `classify`, `loadArtifacts` read `ARTIFACTS` and `ARTIFACT_ORDER` directly. Make them take a descriptor set and its order. `loadArtifacts` stays as the seven-file wrapper. `load/artifacts.ts` has the private `artifact()` builder, `OutputOf`, and the key types to make generic.
+- `frame/Frame.tsx`, `frame/HeaderBar.tsx` -- reuse as they are. The sync slot (`controls.sync`) is 137px wide.
+- `frame/RowSlots.tsx` -- renders `ColumnHeader`, which holds the unit control of Crafting Bases. The bare pending frame needs the rows without it.
+- `frame/sync-button-face.ts` -- holds the `Synced <age>` and `Not synced yet` words. Extract the healthy branch as one function that both callers use. Rare Jewels prints it as text, not as a button.
+- `frame/FailureScreen.tsx` -- reuse. Its `refused` variant has no retry and must not change; compose `ShowMore name="retry"` with `TRY_AGAIN` below it in the mode.
+- `list/ListStatement.tsx` -- the look of a statement line. Extract its paragraph to `shared/StatementLine.tsx` with the same DOM, and use that for states 52 and 57.
+- `shared/SegmentedGroup.tsx` -- the switch control. `look="header"` fits a 32px bar.
+- `@poe/contracts` exports `RareJewelTrackedFileSchema` and `RARE_JEWELS_TRACKED_SCHEMA_VERSION`. The dataset and the report use `DatasetFileSchema` and `SyncReportFileSchema` with the versions of `load/artifacts.ts`.
+- `test-support/artifact-server.ts` -- loopback URLs pass the MSW guard unhandled. A "no request" assertion needs a recording handler for each forbidden path, or it passes for nothing.
+- `packages/web/src/theme/tokens.ts` `colors` -- compared with the `DESIGN.md` frontmatter. `theme.ts` turns each colour into a CSS variable.
+- `docs/ux-designs/ux-poe-crafting-base-price-checker-2026-09-13/` -- `DESIGN.md`, *Rare Jewels mode* (the switch look) and `EXPERIENCE.md`, *Rare Jewels mode* (strings, states 52, 56, 57). Read those two sections.
+- `packages/advisor/src/shell/local-data/artifacts.test.ts` reads `ALLOWLIST` with `arrayContaining`. It must stay green, unchanged.
+- `test/directory-structure.test.ts` -- at most 25 files in a directory. `jscpd`, `knip` and the type-aware lint run in `pnpm check`.
+
+## Tasks & Acceptance
+
+**Execution:**
+- [ ] `packages/web/src/mode/`, `packages/web/src/main.tsx`, `packages/web/src/rare-jewels/` -- tracer first: router, `lazy(() => import(...))` and the rare-jewels descriptor set, then `pnpm build` and a search of the entry script -- isolation is the main risk
+- [ ] `packages/web/src/load/artifacts.ts`, `packages/web/src/load/load-artifacts.ts` -- make the loader generic over a descriptor set
+- [ ] `packages/web/src/rare-jewels/` -- descriptors, the mode component with pending, 52, 56 and ready frames
+- [ ] `packages/web/src/mode/` -- address read and write, switch bar, pending frame, error boundary with state 57
+- [ ] `packages/web/src/frame/RowSlots.tsx`, `packages/web/src/frame/sync-button-face.ts`, `packages/web/src/shared/StatementLine.tsx`, `packages/web/src/list/ListStatement.tsx` -- the three small reuse changes, with no DOM change in Crafting Bases
+- [ ] `tools/prune-pages.mjs`, `test/prune-pages.test.ts`, `packages/web/src/load/prune-allowlist.test.ts` -- three optional files, the deletion of the progress file, the union check
+- [ ] `test/crafting-bases-bundle.test.ts` -- run the Vite build of `packages/web/vite.config.ts` in memory (`write: false`) and check the built-script row of the matrix -- INV-16 then holds in the gate
+- [ ] `packages/web/src/theme/tokens.ts`, `theme/tokens.test.ts`, `list/row/trust-words.test.ts`, `DESIGN.md`, `EXPERIENCE.md` -- `rarity-rare` after `rarity-normal`; a `mode-switch` component in the `DESIGN.md` frontmatter with its 32px height pinned in the tests; both revisions and dates. In the `DESIGN.md` section, only correct the two sentences that say both entries exist in prose only. Change no other prose
+- [ ] Web tests beside the new files -- each matrix row
+
+**Acceptance Criteria:**
+- E05-REQ-03: The switch bar shall stand above the header bar, outside `[data-header-bar]` and outside the frame, in every state of both modes, failure screens included.
+- E05-REQ-03: The switch bar shall not stick, so the header bar stays the only pinned region.
+- E05-REQ-02: The router shall reach `rare-jewels/` only through a dynamic import, and no other module outside that folder shall import it, except a test.
+- INV-15: Every existing web test shall pass unchanged, except the revision pins, the token checks and the allowlist test.
+
+## Implementation Notes
+
+- Two corrections of the story. First, its note says to reuse `RowSlots` for the pending frame, but `RowSlots` paints the unit control and column labels of Crafting Bases. The requirement *Bare frame* wins, so the pending frame uses the rows only. Second, `DESIGN.md` says that `rarity-rare` and the mode switch exist in prose only until the story that adds them. That text is false after this story, so its two sentences change too.
+- `docs/stories/sprint-status.yaml` stays as it is. Its `5-1-` key belongs to a crafting-base story, so the story acceptance step does not apply.
+
+## Plan Change Log
+
+## Review Triage Log
+
+## Design Notes
+
+- An absent rare-jewels list or dataset is a `ready` outcome with `undefined`, so its descriptors are `tolerable`. The mode turns that into state 52. `config.json` and `catalogue/stats.json` stay `required`.
+- The boundary catches every error of the mode, not only a failed import, so a defect in Rare Jewels cannot remove the switch. It wraps Rare Jewels only.
+- The switch bar takes the frame's width, minimum width and gutters, so its line meets the header's line.
+
+## Verification
+
+**Commands:**
+- `pnpm exec vitest run --project web` -- expected: all pass
+- `pnpm exec vitest run --project root prune-pages crafting-bases-bundle directory-structure` -- expected: all pass
+- `pnpm build`, then a text search of the entry script and its static imports -- expected: no `rare-jewel-3mod`
+- `pnpm check` -- expected: every step passes
+
+**Agent browser checks:** On a copy of the built and pruned `dist` outside the repository, served with a true `404` for a missing file, 1080px wide, by the main agent.
+1. `plain-address` -- `/` opens Crafting Bases. No request path holds `rare-jewels` and the lazy chunk is not loaded. Below the switch bar the page looks as before the change.
+2. `switch` -- a click on each segment changes the address and the page, with no reload and no history step.
+3. `pinned` -- after a scroll in Crafting Bases, the header bar is at the top and the switch bar is out of view.
+4. `list-only` -- list without dataset: state 52 with the league and `Not synced yet`.
+5. `complete` and `partial` -- fixture datasets: header with league and age, no tab, no error.
+6. `file-failed` -- a refused dataset: state 56. After the file is corrected, the retry opens the mode. Crafting Bases still opens.
+7. `code-failed` -- the lazy chunk is deleted: state 57 under the switch. Crafting Bases still opens.
+8. `pending` -- a delayed file: the bare frame, with no control.
+9. `independent` -- a refused root `dataset.json`: Rare Jewels still opens.

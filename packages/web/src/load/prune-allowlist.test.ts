@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 
+import { RARE_JEWEL_ARTIFACT_ORDER, RARE_JEWEL_ARTIFACTS } from '../rare-jewels/rare-jewel-artifacts';
 import { ARTIFACT_ORDER, ARTIFACTS } from './artifacts';
 
 interface AllowlistEntry {
@@ -13,11 +14,23 @@ const SCRIPT = `${(import.meta as ImportMeta & { readonly dirname: string }).dir
 
 const { ALLOWLIST: allowlist } = (await import(/* @vite-ignore */ SCRIPT)) as { ALLOWLIST: readonly AllowlistEntry[] };
 
-/** What `pnpm build` keeps of `data/` is exactly what the page fetches (AD-24). */
-it('prunes the Pages copy to exactly ARTIFACTS: the same seven paths in AD-24 order, the same required set', () => {
-  expect(allowlist.map((entry) => entry.path)).toEqual(ARTIFACT_ORDER.map((key) => ARTIFACTS[key].path));
-  expect(allowlist.map((entry) => entry.required)).toEqual(
-    ARTIFACT_ORDER.map((key) => ARTIFACTS[key].class === 'required'),
-  );
-  expect(Object.keys(ARTIFACTS)).toHaveLength(allowlist.length);
+/** What `pnpm build` keeps of `data/` is exactly what the two modes fetch (AD-24, AD-50). */
+it('prunes the Pages copy to exactly the union of both descriptor sets, each path once', () => {
+  const descriptors = [
+    ...ARTIFACT_ORDER.map((key) => ARTIFACTS[key]),
+    ...RARE_JEWEL_ARTIFACT_ORDER.map((key) => RARE_JEWEL_ARTIFACTS[key]),
+  ];
+  const union = new Map(descriptors.map(({ path, class: artifactClass }) => [path, { path, required: artifactClass === 'required' }]));
+  expect(allowlist).toEqual(union.values().toArray());
+  expect(allowlist).toHaveLength(10);
+});
+
+it('orders every key of each descriptor set, and keeps ARTIFACTS at seven', () => {
+  expect(Object.keys(ARTIFACTS)).toHaveLength(7);
+  expect(new Set(ARTIFACT_ORDER)).toEqual(new Set(Object.keys(ARTIFACTS)));
+  expect(new Set(RARE_JEWEL_ARTIFACT_ORDER)).toEqual(new Set(Object.keys(RARE_JEWEL_ARTIFACTS)));
+});
+
+it('takes no rare-jewels file as required: an absent one is no failure', () => {
+  expect(allowlist.filter(({ path }) => path.startsWith('rare-jewels/')).map(({ required }) => required)).toEqual([false, false, false]);
 });
