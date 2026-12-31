@@ -23,7 +23,8 @@ export function CutText({
   readonly style?: CSSProperties;
   readonly children: ReactNode;
 }): JSX.Element {
-  const target = useRef<HTMLDivElement>(null);  const [isOpen, setOpen] = useState(false);
+  const target = useRef<HTMLDivElement>(null);
+  const [isOpen, setOpen] = useState(false);
   return (
     <>
       <div

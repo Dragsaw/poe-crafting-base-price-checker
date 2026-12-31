@@ -2,12 +2,9 @@ import type { RareJewelLeaderboard, RareJewelRow, RareJewelUnpriced } from '@poe
 import { useState, type JSX } from 'react';
 
 import type { StatTexts } from '../list/combination-text';
-import { TradeLinkCell } from '../list/expansion/ExpansionLine';
+import { TradeLinkCell, TrustCell } from '../list/expansion/ExpansionLine';
 import { MarkSlot } from '../list/row/MarkSlot';
-import { lineTrustParts } from '../list/row/trust-words';
-import { TrustWords } from '../list/row/TrustWords';
 import { tradeSearchHref } from '../list/trade-link';
-import { VerdictMark } from '../marks/marks';
 import { formatDivine } from '../shared/money';
 import { ShowMore } from '../shared/ShowMore';
 import { JOINER } from '../shared/text';
@@ -15,10 +12,10 @@ import { COLUMN_HEADER_HEIGHT, colors, layout, px, spacing, typeStyle } from '..
 import { BoundedList } from './BoundedList';
 import { CutText } from './CutText';
 import { LEADERBOARD_LABELS, withoutPriceCopy } from './mode-copy';
-import { modifierNames, ModifiersCell, RankCell, rowStyle, SplitCell, TABULAR, TypeCell } from './row-cells';
+import { modifierNames, ModifiersCell, RankCell, rowStyle, SplitCell, TABULAR, TYPE_COLUMN, TypeCell } from './row-cells';
 
-const PRICED_COLUMNS = `${spacing['col-rank']} 72px minmax(0, 1fr) 66px 150px ${spacing['col-ev']} 24px`;
-const UNPRICED_COLUMNS = `72px minmax(0, 1fr) 66px ${spacing['expansion-trust-cell']} 24px`;
+const PRICED_COLUMNS = `${spacing['col-rank']} ${TYPE_COLUMN} minmax(0, 1fr) 66px 150px ${spacing['col-ev']} 24px`;
+const UNPRICED_COLUMNS = `${TYPE_COLUMN} minmax(0, 1fr) 66px ${spacing['expansion-trust-cell']} 24px`;
 
 /** What each row reads beside its triple. */
 export interface RowContext {
@@ -45,7 +42,7 @@ function PriceCell({ row }: { readonly row: RareJewelRow }): JSX.Element {
       <span data-price="" style={{ ...typeStyle('row-figure'), ...TABULAR, color: colors.text }}>
         {formatDivine(row.observation.priceDivine)}
       </span>
-      <MarkSlot trust={row.trust} />
+      <MarkSlot trust={row.trust} opens="above" />
     </div>
   );
 }
@@ -102,22 +99,12 @@ function ColumnLabels(): JSX.Element {
 
 function UnpricedRow({ row, isLast, context }: { readonly row: RareJewelUnpriced; readonly isLast: boolean; readonly context: RowContext }): JSX.Element {
   const { entry } = row;
-  const parts = lineTrustParts(row.trust);
   return (
     <div data-unpriced-row={row.entryKey} style={rowStyle(UNPRICED_COLUMNS, isLast)}>
       <TypeCell jewelType={entry.jewelType} />
       <ModifiersCell statIds={entry.statIds} stats={context.stats} />
       <SplitCell split={entry.split} />
-      <div data-cell="trust" style={{ ...typeStyle('trust'), color: colors['text-secondary'] }}>
-        {parts === undefined ? undefined : (
-          <>
-            <span data-line-mark={parts.verdict} style={{ display: 'inline-flex', verticalAlign: '-0.125em', marginRight: '6px' }}>
-              <VerdictMark verdict={parts.verdict} />
-            </span>
-            <TrustWords parts={parts} isTagged />
-          </>
-        )}
-      </div>
+      <TrustCell trust={row.trust} isBelowThreshold={false} />
       <TripleLink row={row} context={context} />
     </div>
   );

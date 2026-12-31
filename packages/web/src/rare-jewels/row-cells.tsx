@@ -11,6 +11,9 @@ import { statText } from './mode-filters';
 
 const ROW_TONES = { tier: colors['rarity-magic-dim'], joiner: colors['text-tertiary'] } as const;
 
+/** Wide enough for the label `Jewel Type`. */
+export const TYPE_COLUMN = '80px';
+
 export const TABULAR: CSSProperties = { fontVariantNumeric: 'tabular-nums' };
 
 /** One row of any list of the mode, on the grid that `columns` gives. */

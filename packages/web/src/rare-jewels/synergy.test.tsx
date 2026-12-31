@@ -75,7 +75,7 @@ describe('an open pair', () => {
   it('shows its three best third modifiers with price, mark, word and reason, and closes on a second click', async () => {
     await openSynergy(triples);
     clickOn(rowOf('pairs', 'p1', 'p2'));
-    const lines = all('[data-completions] [data-expansion-line]');
+    const lines = all('[data-completions] [data-completion-line]');
     expect(lines.map((line) => ['combination', 'price', 'trust'].map((cell) => cellOf(line, cell)))).toEqual([
       [textOf('s2'), '9.00', 'rough · only 1 listing'],
       [textOf('s4'), '6.00', ''],

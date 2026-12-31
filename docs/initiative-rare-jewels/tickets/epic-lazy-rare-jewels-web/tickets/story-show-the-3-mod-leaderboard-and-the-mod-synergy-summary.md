@@ -74,7 +74,7 @@ The frame of story 5.1 gets its first two views and its filters.
 - Touched files: `packages/web/src/rare-jewels/`, `threshold/PayoutThreshold.tsx` and `threshold/threshold-storage.ts` for an optional upper end, `list/row/trust-words.test.ts` for the revision, and their tests.
 - Touched document: `EXPERIENCE.md`, only as *Change of EXPERIENCE.md* states.
 - A shared component from `shared/`, `list/` or `threshold/` is imported as it is. If one needs a new parameter, add an optional one and list the file in the story record.
-- Must not change: `App.tsx`, the Crafting Bases threshold, its range of 0 to 3 Divine and its storage key, `packages/core`, `packages/advisor`.
+- Must not change: `App.tsx`, the Crafting Bases threshold, its range of 0 to 3 Divine and its storage key, `packages/core`, `packages/advisor`. One exception: `packages/core/package.json` gets `"sideEffects": false`. Without it, the bundler puts the rare-jewels code of `core` in the entry script of Crafting Bases, and `crafting-bases-bundle.test.ts` fails.
 - The page computes no median, rate, order or filter of its own.
 - Non-goal: the Jackpots view. Story 5.3 adds it.
 

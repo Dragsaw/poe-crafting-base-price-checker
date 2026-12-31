@@ -98,7 +98,7 @@ Paths are in `packages/web/src/` unless they start with another root folder.
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `rare-jewels/`, `test/pages-build/crafting-bases-bundle.test.ts` -- tracer: call `rankRareJewels` in the mode, print plain rows, run the bundle test -- isolation is the first risk
+- [x] `rare-jewels/`, `test/pages-build/crafting-bases-bundle.test.ts` -- tracer: call `rankRareJewels` in the mode, print plain rows, run the bundle test -- isolation is the first risk
 - [x] `threshold/threshold-storage.ts`, `threshold/PayoutThreshold.tsx` and their tests -- optional upper end and storage key, defaults as today
 - [x] `list/FooterLegend.tsx`, `list/expansion/ExpansionLine.tsx` -- optional items; export of `TradeLinkCell`
 - [x] `rare-jewels/` -- filter state, pickers, tabs, statement, Leaderboard, no-price group, Synergy, footer items
@@ -114,13 +114,17 @@ Paths are in `packages/web/src/` unless they start with another root folder.
 
 ## Implementation Notes
 
-**Open: the tracer task is not done.** `crafting-bases-bundle.test.ts` fails. `packages/core/package.json` has no `"sideEffects": false`, and `packages/contracts/package.json` has it. Thus the bundler puts `core/src/rare-jewels/` in the entry script as soon as the mode uses it. A scratch build that marked `core` as free of side effects moved the code to the lazy chunk. The plan forbids a change to `packages/core` and to `vite.config.ts`, so the fix needs a decision.
+**Exception to the Never line: `packages/core/package.json` gets `"sideEffects": false`.** The coordinator approved this one line, and nothing else in `core`. Without it, `crafting-bases-bundle.test.ts` fails, because the bundler keeps `core/src/rare-jewels/` in the entry script. With it, the test passes. The checks:
 
-**Shared files that got an optional parameter:** `threshold/threshold-storage.ts` (`max`, and a slot of key and upper end), `threshold/PayoutThreshold.tsx` (`max`), `list/FooterLegend.tsx` (`items`). `list/expansion/ExpansionLine.tsx` exports `TradeLinkCell`.
+- *Load effects.* All 35 non-test modules of `core` were parsed. None has a bare import, a top-level statement with an effect, a registration or a prototype change. Six top-level initialisers call something (`Math.max`, `new Set`, three `new WeakMap`, `memoByPool()`), and each only creates a value of its own module. The only package that `core` imports is `@poe/contracts`, which has the flag already.
+- *Entry script.* The flag alone, on the baseline, changes one thing: the unused constant `INITIAL_SCHEMA_VERSION` becomes its literal (640,095 to 640,094 bytes minified). The whole story takes the entry script from 640,095 to 640,464 bytes. The rest of that difference is the optional parameters below. The lazy chunk grows from 5,386 to 25,504 bytes.
+- *Other bundled consumer.* `packages/advisor` bundles before and after. Its only difference is the same constant.
+
+**Shared files that got an optional parameter:** `threshold/threshold-storage.ts` (`max`, and a slot of key and upper end), `threshold/PayoutThreshold.tsx` (`max`), `list/FooterLegend.tsx` (`items`), `list/row/MarkSlot.tsx` (`opens`). `list/expansion/ExpansionLine.tsx` exports `TradeLinkCell`, `PriceCell` and `TrustCell`.
 
 **Guards:** each guard of *Verification* was broken once and gave a failing test. The pruned exclusion of the group was tested through a fixture that turned active, because `core` owns it.
 
-**Not measured in a browser:** the 200px picker buttons, the column widths, and the third modifier in `ExpansionLine`, which does not wrap. The longest catalogue text of the list has 84 characters.
+**Found in the first browser pass and fixed:** the hover words of a Leaderboard mark covered its price, so they open above the row. A long third modifier ran 53px out of its line at the 1000px minimum, because `ExpansionLine` does not wrap and keeps room for odds and a link. The completions got their own line, which wraps. The label `Jewel Type` touched `Modifiers`, so the column is 80px.
 
 ## Plan Change Log
 
