@@ -491,8 +491,8 @@ its own spine (AD-32 to AD-43) governs its inside.
   its values. Each chunk gets a fresh governor seeded with that state; **invalid-request
   counts stay per chunk**, because a shared count would refuse a policy for the rest of the
   session after one `4xx`. The batch command keeps the batch pacer and a cold ledger. **AD-30's
-  downgrade is the one event that discards the pacing state:** it resets to cold in place and
-  re-learns from the next response.
+  downgrade is the one event that discards the pacing state:** it resets in place to the reading
+  of the downgrading answer, or to cold when that answer has none.
 
   The adapter sends the `User-Agent` string configured in `POE_SYNC_USER_AGENT` verbatim. By
   default that string names the tool and a contact address, as GGG asks of third-party tools.

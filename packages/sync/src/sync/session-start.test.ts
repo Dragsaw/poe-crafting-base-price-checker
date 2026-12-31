@@ -141,6 +141,20 @@ describe('a session start with a dead cookie (AD-30)', () => {
   });
 });
 
+describe('a refusal without rate-limit headers (AD-30, not covered)', () => {
+  it.each([
+    [290, 'plain 200'],
+    [299, 'plain 429'],
+    [390, 'plain 429'],
+  ])('%i used: the next search does not know the count, and gets %s', async (used, answer) => {
+    const { seen } = await start(used, 'refused-without-limits');
+
+    expect(statuses(seen).slice(0, 2)).toEqual(['cookie 401', answer]);
+    // The cold backoff, not a gap from the count.
+    expect(gapsS(seen)[0]).toBe(36);
+  });
+});
+
 describe('the wait lines', () => {
   it('a wait above two minutes names its cause and bucket', async () => {
     const { out } = await start(290, 'dead');
