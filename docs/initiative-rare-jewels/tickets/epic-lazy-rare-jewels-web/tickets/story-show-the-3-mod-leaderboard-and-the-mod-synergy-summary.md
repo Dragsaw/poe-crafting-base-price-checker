@@ -18,6 +18,7 @@ context:
   - packages/web/src/list/row/trust-words.ts
   - packages/web/src/threshold/threshold-storage.ts
   - packages/web/src/threshold/PayoutThreshold.tsx
+  - packages/web/src/list/row/trust-words.test.ts
 after: [1, "4.1"]
 refined: true
 hitl: false
@@ -51,6 +52,9 @@ The frame of story 5.1 gets its first two views and its filters.
 - **E05-REQ-06 — Absent figure:** IF a figure is absent, THEN the cell shall show state 58.
 - **E05-REQ-12 — Filters:** Each filter change shall apply at once to the open view.
 - **E05-REQ-12 — Own threshold:** The mode shall store its Payout Threshold under its own storage key.
+- **E05-REQ-12 — Threshold range:** The threshold control of the mode shall accept 0 to 2 Divine, on the slider and in the typed figure.
+- **E05-REQ-12 — Stored threshold:** IF the stored threshold of the mode is above 2 Divine or not a number, THEN the mode shall use its default.
+- **E05-REQ-12 — UX text:** `EXPERIENCE.md` shall hold the text of *Change of EXPERIENCE.md* below.
 - **E05-REQ-12 — Row limit:** Each list shall show its first 20 rows and the `show-more` control.
 - **E05-REQ-12 — State 53:** IF no active triple has a price in the active league, THEN the mode shall show state 53.
 - **E05-REQ-12 — State 54:** IF some triples have a price and others are not yet searched, THEN the mode shall show state 54.
@@ -67,11 +71,22 @@ The frame of story 5.1 gets its first two views and its filters.
   - `INV-18` (Never colour alone)
   - `INV-19` (Pruned is out)
   - `INV-21` (Links open the active league)
-- Touched files: `packages/web/src/rare-jewels/` only.
+- Touched files: `packages/web/src/rare-jewels/`, `threshold/PayoutThreshold.tsx` and `threshold/threshold-storage.ts` for an optional upper end, `list/row/trust-words.test.ts` for the revision, and their tests.
+- Touched document: `EXPERIENCE.md`, only as *Change of EXPERIENCE.md* states.
 - A shared component from `shared/`, `list/` or `threshold/` is imported as it is. If one needs a new parameter, add an optional one and list the file in the story record.
-- Must not change: `App.tsx`, the Crafting Bases threshold and its storage key, `packages/core`, `packages/advisor`.
+- Must not change: `App.tsx`, the Crafting Bases threshold, its range of 0 to 3 Divine and its storage key, `packages/core`, `packages/advisor`.
 - The page computes no median, rate, order or filter of its own.
 - Non-goal: the Jackpots view. Story 5.3 adds it.
+
+## Change of EXPERIENCE.md
+
+Make this change in *Rare Jewels mode*. Set the next revision, and change the pin in `trust-words.test.ts` in the same commit. Interaction 1 does not change.
+
+In *Interactions*, add this text at the end of item 12:
+
+```text
+The Payout Threshold works as in Interaction 1, but its range is `0` to `2` Divine.
+```
 
 ## Verification
 
@@ -85,6 +100,9 @@ The frame of story 5.1 gets its first two views and its filters.
 | E05-REQ-06 | An anchor with no price, and one with none that qualifies | The two texts of state 58 | Vitest, `web` project |
 | E05-REQ-12 | Two archetypes and two modifiers | Any archetype, both modifiers, in both views | Vitest, `web` project |
 | E05-REQ-12, INV-15 | A new threshold, then a reload, then Crafting Bases | The mode keeps its value. The Crafting Bases value is unchanged | Vitest, `web` project |
+| E05-REQ-12 | The slider at its upper end, then a typed `2.5` and a blur | `2.00` in both cases, and the views use 2 Divine | Vitest, `web` project |
+| E05-REQ-12 | A stored value of `2`, then of `2.5` | 2.00, then the default | Vitest, `web` project |
+| E05-REQ-12, INV-15 | The Crafting Bases control, with a stored `3` | It shows 3.00, and its slider still ends at 3 | Vitest, `web` project |
 | E05-REQ-12 | A complete pass in which some triples have no listing and one is `unresolvable` | No statement | Vitest, `web` project |
 | E05-REQ-12 | A narrow filter that matches only triples without a price, during and after the first pass | Never state 53 | Vitest, `web` project |
 | E05-REQ-12 | A stat with no catalogue text | The stat id, and no crash | Vitest, `web` project |
@@ -110,8 +128,10 @@ Verify: `pnpm exec vitest run --project web rare-jewels`, the browser check, the
 - Assumption: PA-5. The default order and the support bound are working defaults that the owner can change.
 - Assumption: PA-6. The filter meaning and the limit of 20 rows are working defaults that the owner can change.
 - Assumption: the UX section *Rare Jewels mode* is provisional. The owner can change its words and layout.
-- Assumption: the threshold control keeps the range and the default of Crafting Bases, because no document states another.
-- Open question: the present control stops at 3 Divine. Is that range wide enough for rare jewels? The owner can answer after the first live pass.
+- Decision: 2026-12-31, the owner decided that the threshold control of this mode ends at 2 Divine. The Crafting Bases control does not change.
+- Assumption: the threshold control keeps the default and the steps of Crafting Bases, because no document states others.
+- `threshold-storage.ts` fixes the upper end in `THRESHOLD_MAX`, `clampThreshold` and `readStoredThreshold`. Each needs an optional upper end, with 3 as the default.
+- Stories 5.2 and 5.4 both set the next revision of `EXPERIENCE.md`. The one that merges second takes the revision after it.
 - If state 54 and state 55 both hold, state 55 shows, because the player caused it.
 - `FooterLegend` holds fixed crafting-base items. An optional parameter for the items lets this mode reuse it.
 - The browser check runs on a copy of the built page with sample files, as the notes of story 5.3 describe. It never edits `data/`.
