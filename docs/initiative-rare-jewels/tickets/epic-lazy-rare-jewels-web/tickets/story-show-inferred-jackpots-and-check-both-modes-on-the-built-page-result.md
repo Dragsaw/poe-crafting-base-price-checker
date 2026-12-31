@@ -12,7 +12,7 @@ review: 'thorough'
 review_source: 'auto'
 lenses_ran: [blind-hunter, edge-case-hunter, verification-gap, intent-alignment, deferred-ledger-audit, impeccable-design-review, ocr-delegate]
 review_loop_iteration: 0
-followup_review_recommended: true
+followup_review_recommended: false
 context:
   - docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-show-inferred-jackpots-and-check-both-modes-on-the-built-page.md
   - docs/ux-designs/ux-poe-crafting-base-price-checker-2026-09-13/EXPERIENCE.md
@@ -29,9 +29,9 @@ deferred:
   - summary: >-
       UX confirms the choices of the Jackpots view that the owner did not make.
     evidence: |-
-      The entry [NOTE FOR UX] of story 5.3 in docs/stories/deferred-work.md lists nine points: the strings of states 63 and 64,
+      The entry [NOTE FOR UX] of story 5.3 in docs/stories/deferred-work.md lists ten points: the strings of states 63 and 64,
       the place of the scarce string, the scarce rows after all full rows, no column labels, no headings in an open row,
-      state 55 when only the scarce control hides the sets, `1 of 4 prices are`, the gap in DESIGN.md, and the word `worth` in the lift warning.
+      state 55 when only the scarce control hides the sets, `1 of 4 prices are`, two gaps in DESIGN.md, and the word `score`.
     location: >-
       packages/web/src/rare-jewels/Jackpots.tsx
     severity: low
@@ -123,8 +123,8 @@ deferred:
 - **State 62** now ends with `For four, see Jackpots.`, on request of the coordinator. Its sentence and that of state 61 are true with this view present.
 - **Correction to the story:** the scarce string stands under the figures, not beside `inferred 3/4`. Beside it, a column wide enough for the string cut the names of 1,047 of 1,398 rows at 1080px, and of 1,392 at the 1000px minimum. Under the figures it is 82 and 369. `EXPERIENCE.md` says so.
 - **Files outside the task list:** `Picker.tsx` shares its checkbox as `CheckOption`. `rare-jewels.test.tsx` now expects three tabs. `mode-states.test.tsx` leaves the view control out of the text in which it forbids the word `jackpot`.
-- **The word `worth`:** the lift warning of the story breaks the rule of *Voice and Tone* that keeps `worth` for the threshold. `pnpm check` found it after the review. The string stays as the story gives it. The rule and its test in `App.test.tsx` now name this one exception, and the UX note asks for a confirmation. The page did not change.
-- **Shared line of an open row:** a name that wraps has 4px above and below. A line of one row keeps its height, so Synergy changes only where a third modifier wraps.
+- **The word `worth`:** the lift warning of the story broke the rule of *Voice and Tone* that keeps `worth` for the threshold. The review of PR #331 replaced the words, so the rule has no exception.
+- **Shared line of an open row:** the name cell has 4px above and below, so only a name that wraps makes its line higher. No name in Synergy wraps.
 - **AGENTS.md tool rule:** most code edits used scripts, not Serena.
 - **Counts for the owner** (invented prices, see *Agent browser checks*): 855 full rows at 0.25 Divine. 579 of them (68%) have a lift below 0.5, and 443 (52%) carry the rough mark, with 15% of the prices old or thin.
 
@@ -198,19 +198,19 @@ deferred:
 
 ## Design Notes
 
-**Closed row.** Grid of `rowStyle`: 32 · 80 · 1fr · 134 (score, then the mark slot) · 104 (coherence) · 80 (inferred). Modifiers in two lines with `CutText`, prefixes before suffixes. The row opens on a click, as a Synergy pair does. While the scarce control is on, the last column is 236px on every row, so figures still align. There a scarce row prints `inferred 3/4 · score leaves out the unlisted triple · can be much too high`, wrapped to two lines and never clamped. Colour `text-secondary`, no badge.
+**Closed row.** Grid of `rowStyle`: 32 · 80 · 1fr · figures. The figures are 134 (score, then the mark slot) · 116 (coherence) · 80 (inferred), all from `FIGURE_WIDTHS`. Modifiers in two lines with `CutText`, prefixes before suffixes. The row opens on a click, as a Synergy pair does. A scarce row prints its warning on a second line under the figures, in one line and never clamped. Colour `text-secondary`, no badge.
 
 **Mark.** Take the constituents with `price.state === 'priced'`. If none has a verdict other than `current`, no mark. Else the worst verdict, with the reason `N of <coverage> prices are old or thin`, N being the count of rough ones. It opens above.
 
-**Open row.** Four triple lines: three modifiers · price · trust · ↗, on `minmax(0, 1fr) 90px 270px 24px`; names wrap. Then, after a small gap, four lift lines on the same grid: modifier name · lift text from the price column to the end. So the lift stands beside its own modifier name, never beside a triple. On a scarce row one line `no lift: one triple has no listing` replaces them. The warning words and their lift are in `trust-rough`. The test is `lift < 0.5` on the value of `core`. Ratios print with two decimals, and `< 0.01` below that, as each figure of the page does.
+**Open row.** Four triple lines: three modifiers · price · trust · ↗, on `minmax(0, 1fr) 90px 270px 24px`; names wrap. Then, after a small gap, four lift lines on the same grid: modifier name · lift text from the price column to the end. So the lift stands beside its own modifier name, never beside a triple. On a scarce row one line `no lift: one triple has no listing` replaces them. The lift compares the typical price (geometric mean) of the three triples with the modifier to the price of the one without it. The warning words and their lift are in `trust-rough`. The test is `lift < 0.5` on the value of `core`. Ratios print with two decimals, and `< 0.01` below that, as each figure of the page does.
 
 **Scarce control.** A native checkbox with its label, in the look of a picker option, at the right end of the view bar, where Synergy has its order. Its state lives in `ModeViews`, so it survives a change of view, not a reload.
 
-**Statement lines.** The jackpot statement shows above the rows while there are rows, with `data-list-statement="inferred"`. State 63 shows from three chosen modifiers on, also with no row, with `data-list-statement="chosen-modifiers"`: `Shows the sets that hold all N chosen modifiers. A set has four.` With five, that explains the empty list.
+**Statement lines.** The jackpot statement shows above the rows while there are rows, with `data-list-statement="inferred"`. State 64 shows from three chosen modifiers on, also with no row, with `data-list-statement="chosen-modifiers"`: `Shows the sets that hold all N chosen modifiers. A set has two prefixes and two suffixes.` With five, or with three prefixes, that explains the empty list.
 
-**State 62.** Only in Jackpots, when `counts.notYetSearched > 0` and `inferFourModJackpots` finds no row with the same scarce choice, no filter and a threshold of 0. It shows in place of 55: `N of M triples have a price from <league> so far. No set has four usable prices yet.` "Usable" covers a price of almost 0, which `core` hides. Example: 300 of 2,982 triples priced gives a set a chance of about 1 in 10,000, so 3,628 sets give no row at first. Compute the second call only when the first gives no row. The order is 53, 61, 62, 55, 54.
+**State 63.** Only in Jackpots, when `counts.notYetSearched > 0` and `inferFourModJackpots` finds no row with the same scarce choice, no filter and a threshold of 0. It shows in place of 55: `N of M triples have a price from <league> so far. No set has four usable prices yet.` "Usable" covers a price of almost 0, which `core` hides. Example: 300 of 2,982 triples priced gives a set a chance of about 1 in 10,000, so 3,628 sets give no row at first. Compute the second call only when the first gives no row. The order is 53, 62, 61, 63, 55, 54.
 
-**Not in the story, defaults of this build:** states 62 and 63, asked for by the coordinator. The owner did not confirm them.
+**Not in the story, defaults of this build:** states 63 and 64, asked for by the coordinator. The owner did not confirm them.
 
 ## Verification
 
@@ -220,19 +220,19 @@ deferred:
 - `pnpm typecheck`, and `pnpm exec eslint` on the changed files -- expected: no error
 - `pnpm check` -- by the main agent through the pre-push hook only, because the computer is busy. An implementing subagent runs only the narrow commands above, and never a server, a browser or `.env`.
 
-**Guards to break once, each with a failing test (record the test name):** the lift compared after rounding · `<=` for `<` at 0.5 · the warning on the first modifier only, and on the last only · the worst mark from the first triple only · the worst mark from the `pending` triple · scarce on by default · `N of 4` on a `3/4` row · a link with no `lastSearchId` · a link with another league · the scarce string on the open row only · lift lines in reverse order · state 62 without the first-pass test, and without its no-filter call · state 63 from two modifiers, and from four · statement without rows.
+**Guards to break once, each with a failing test (record the test name):** the lift compared after rounding · `<=` for `<` at 0.5 · the warning on the first modifier only, and on the last only · the worst mark from the first triple only · the worst mark from the `pending` triple · scarce on by default · `N of 4` on a `3/4` row · a link with no `lastSearchId` · a link with another league · the scarce string on the open row only · lift lines in reverse order · state 63 without the first-pass test, and without its no-filter call · state 64 from two modifiers, and from four · statement without rows.
 
 **Agent browser checks:** by the main agent, on a copy of the built and pruned `dist` outside the repository, with the real tracked list and seeded invented prices, at 1080 by 900 and 600 by 900 px. The server sends each file whole. Never follow a trade link.
 1. `uj-11` -- pick a Jewel Type and an Archetype, read the first rows, check the address of a link.
 2. `uj-12` -- pick two modifiers in Synergy, open the pair, change the order.
 3. `uj-13` -- open Jackpots, read the first rows, open a row with a low lift, turn on scarce rows, open one.
-4. `jackpot-states` -- states 55, 62 and 63, the mixed set, the limit of 20 rows.
+4. `jackpot-states` -- states 55 and 62 to 64, the mixed set, the limit of 20 rows.
 5. `mode-switch` -- both ways, address and no console error.
 6. `isolation` -- `/` requests no `rare-jewels` path, and the entry script holds no `rare-jewel-3mod` and no `rare-jewel-4mod`.
 7. `crafting-bases` -- list, Pick-up Filter and Settings Line, with the frozen label, without it, and after the first new price.
 8. `glance` -- no cut warning, no overlap, readable at both sizes.
 
-### Agent browser checks (after review)
+### Agent browser checks (before the review of PR #331)
 
 Sessions `poe-e8eb84d0f179` (1080 by 900) and `poe-e8eb84d0f179-b` (600 by 900), 2026-12-31, 14:18 to 14:22 local time. The code is HEAD `2bd5c5a8b2f557831f87a2cc7e7e30a241d2e70f`, clean tree. The later merge of master brought only `ops/pi/` and `test/pi-tick/`. The built and pruned page ran from copies outside the repository, with the real tracked list (2,982 active triples) and seeded invented prices (2,581 priced, 15% old or thin). The server sent each file whole. No trade link was followed.
 
@@ -264,8 +264,45 @@ To repeat: `make_data.py`, `server.mjs`, `final.sh`, `state55.sh` and `filter.sh
 Status: built
 
 - **Built:** the Jackpots view with its open rows, its scarce control and states 63 and 64. The state 62 text points to it.
-- **Files:** `Jackpots.tsx` and `opening-row.tsx` are new in `packages/web/src/rare-jewels/`. `row-cells.tsx`, `Synergy.tsx`, `Leaderboard.tsx` and `Picker.tsx` share parts. `ModeViews.tsx` has the tab and `mode-copy.ts` the strings. `EXPERIENCE.md` is at revision 50. `deferred-work.md` has two new entries.
+- **Files:** `Jackpots.tsx` and `opening-row.tsx` are new in `packages/web/src/rare-jewels/`. `row-cells.tsx`, `Synergy.tsx`, `Leaderboard.tsx` and `Picker.tsx` share parts. `ModeViews.tsx` has the tab and `mode-copy.ts` the strings. `EXPERIENCE.md` is at revision 51. `deferred-work.md` has three new entries.
 - **Review:** no high finding. Patched rows: 5 medium and 12 low. Deferred: 5 rows, all in the UX note. The triage log has the reason for each rejection.
-- **Follow-up review:** recommended, because two medium entries were patched. The risk is that no second reader saw the new line height of the open rows, which Synergy shares.
+- **Follow-up review:** done as the review of PR #331. It found the new line height sound.
 - **Verification:** 194 tests of the mode and the trust words, 12 of the bundle and the directory rule, typecheck and eslint pass. Each guard was broken once, and a test failed each time. The browser record is above. The pre-push hook runs `pnpm check`.
-- **Residual risks:** the shares of warned and marked rows come from invented prices. States 62 to 64, PA-10 and PA-11 are defaults that the owner did not confirm.
+- **Residual risks:** the shares of warned and marked rows come from invented prices. States 62 to 64, the words of *Review of PR #331*, PA-10 and PA-11 are defaults that the owner did not confirm.
+
+## Review of PR #331
+
+The independent review found no wrong number, order, mark or link. Its six findings and what this branch does with them:
+
+| Finding | Action |
+| --- | --- |
+| 1. 19 guard breaks pass all tests | Fixed. Each break was repeated alone, and each one now fails a test. Eight breaks of the new code do too |
+| 2. A triple line has another modifier order than its row | Fixed. The line prints the modifiers of the row without the one left out |
+| 3. `coherence < 0.01` is wider than its column | Fixed. The column is 116px, 16px stay free, and `FIGURE_WIDTHS` is the only source. Cut names go from 82 to 103 of 1,398 rows at 1080px, and from 369 to 467 at the 1000px minimum. Hover shows them in full |
+| 4. State 62 can point to a view that can have no row | State 64 now says `A set has two prefixes and two suffixes.` |
+| 5. Documents | Corrected here, in `EXPERIENCE.md` (revision 51), its memlog and `deferred-work.md`. The contract above stays as written |
+| 6. Repeated code of `list/`, the ↗ 16px further right, comments | The comments that only said what the code does are gone. The rest is in `deferred-work.md` |
+| A4. The 4px on the name cell only | Done |
+| C. Words | Defaults of the coordinator, not confirmed by the owner: the count of scarce sets, the hover words of `lift` and `coherence`, and the low-lift words |
+
+**The low-lift words.** The coordinator proposed `costs less than half with this modifier`. That is not true for each lift below 0.5. With 10 without the modifier and 9, 1 and 1 with it, the lift is 0.21, and one triple with it costs 9. The arithmetic mean can also be above half: 14, 1 and 1 give a lift of 0.24. The page says `typical price less than half with this modifier`, and the hover words of `lift` say that typical means the geometric mean. With that meaning the sentence is exactly true.
+
+**No way without a mouse:** the page has none for any tooltip (Accessibility Floor), so the hover words have none.
+
+### Agent browser checks (after review)
+
+Sessions `poe-e8eb84d0f179` (1080 by 900) and `poe-e8eb84d0f179-b` (600 by 900), 2026-12-31, 15:27 local time. The code is HEAD `92150a465b7ce4b17ed4fa94d13c29806ad908aa`, clean tree. Same test data and server as before. One copy also has a set with a price far below the others. No trade link was followed. The screenshots are in `C:/Users/ilyal/AppData/Roaming/orca/chat-scratch/8fe8308b1ad3f9b52bd916a510a47007/rj53/shots-2/`, as `<name>-1080.png` and `<name>-600.png`: `1-list`, `2-open`, `3-coherence-hover`, `4-lift-hover`, `5-scarce-on`, `6-scarce-row`, `7-state64`, `8-synergy`, `9-tiny`. The main agent looked at each one.
+
+This run repeats the checks that the fixes can change, at both sizes. The full list ran before the review, and the reviewer repeated it.
+
+| Check | Result, the same at both sizes |
+| --- | --- |
+| Open row | Pass. Each triple line has the order of the row. Lines of 41px where a name wraps, else 32px. The longest warning fits |
+| Hover words | Pass. They open above the figure, 340px wide, inside the window. A first run at 600px squeezed them to 70px, and that is fixed |
+| Scarce control on | Pass. `543 sets with one unlisted triple follow the 855 full sets.` No figure and no warning is cut |
+| State 64 | Pass. Two prefixes, one suffix and a third prefix give state 55 and the new sentence |
+| `coherence < 0.01`, `score < 0.01 div` | Pass. Both fit their columns |
+| Synergy | Pass. Lines of 32px |
+| Crafting Bases | Pass. Text, links and filter window are identical to the page before the initiative |
+| Speed | 0.6 s to show all 1,398 rows, as before |
+| Console | No message and no error |
