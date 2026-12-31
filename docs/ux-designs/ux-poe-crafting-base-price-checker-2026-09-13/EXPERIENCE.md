@@ -1531,7 +1531,7 @@ taken Recouped as Life`. Without its value it would speak of all damage. No two 
 | Statement, state 54 | `N of M triples have a price from <league> so far.` |
 | Statement, state 55 | `Nothing matches these filters at N.NN div.` |
 | Statement, state 61 | `Synergy compares one or two modifiers. For three, see the Leaderboard.` |
-| Statement, state 62 | `The Leaderboard and Synergy hold jewels with three modifiers. For four, see Jackpots.` |
+| Statement, state 62 | With four: `The Leaderboard and Synergy hold jewels with three modifiers. For four, see Jackpots.` · with more: `The Leaderboard and Synergy hold jewels with three modifiers. None can have all of these.` |
 | Statement, state 63 | `N of M triples have a price from <league> so far. No set has four usable prices yet.` |
 | Statement, state 64 | `Shows the sets that hold all N chosen modifiers. A set has four.` |
 | Mode failure, state 57 | `Rare Jewels cannot be shown. Reload the page, or use Crafting Bases.` · action `Reload` |

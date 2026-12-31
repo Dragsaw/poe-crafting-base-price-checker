@@ -98,8 +98,8 @@ interface ViewState {
   readonly threshold: number;
   /** Synergy with more modifiers chosen than a pair holds. */
   readonly isPastPairs: boolean;
-  /** More modifiers chosen than a triple holds, in a view of triples. */
-  readonly isPastTriples: boolean;
+  /** How many modifiers are chosen past what a triple holds, in a view of triples. */
+  readonly pastTriples: number;
   /** Jackpots during the first pass, when no set makes a row even without a filter. */
   readonly isWithoutSets: boolean;
 }
@@ -109,8 +109,9 @@ export function modeStatement(counts: RareJewelCounts, league: string, view: Vie
   if (counts.priced === 0) {
     return { kind: 'league-reset', text: `No triple has a price from ${league} yet.` };
   }
-  if (view.isPastTriples) {
-    return { kind: 'past-triples', text: 'The Leaderboard and Synergy hold jewels with three modifiers. For four, see Jackpots.' };
+  if (view.pastTriples > 0) {
+    const rest = view.pastTriples === 1 ? 'For four, see Jackpots.' : 'None can have all of these.';
+    return { kind: 'past-triples', text: `The Leaderboard and Synergy hold jewels with three modifiers. ${rest}` };
   }
   if (view.isPastPairs) {
     return { kind: 'past-pairs', text: 'Synergy compares one or two modifiers. For three, see the Leaderboard.' };

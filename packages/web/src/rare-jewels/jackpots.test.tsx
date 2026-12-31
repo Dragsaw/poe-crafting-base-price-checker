@@ -171,6 +171,15 @@ describe('state 63', () => {
     expect(statement()).toBe(NO_MATCH);
   });
 
+  it('gives way to state 55 when the Jewel Type hides a complete set', async () => {
+    const emerald = { jewelType: 'Emerald' } as const;
+    await openJackpots([...pricedSet([1, 1, 1, 1], { over: [emerald, emerald, emerald, emerald] }), UNSEARCHED]);
+    expect(jackpotRows().map((row) => cellOf(row, 'type'))).toEqual(['Emerald']);
+    choose('jewel-type', 'Ruby');
+    expect(jackpotRows()).toEqual([]);
+    expect(statement()).toBe(NO_MATCH);
+  });
+
   it('gives way to state 55 when the threshold hides a complete set', async () => {
     await openJackpots([...pricedSet([0.1, 0.1, 0.1, 0.1]), UNSEARCHED]);
     expect(statement()).toBe(NO_MATCH);
@@ -208,7 +217,7 @@ describe('state 64', () => {
 describe('the words', () => {
   it('are those of EXPERIENCE.md', () => {
     const counts = { active: 8, priced: 7, notYetSearched: 1, noListings: 0, unresolvable: 0 };
-    const view = { hasRow: false, threshold: 0.25, isPastPairs: false, isPastTriples: false, isWithoutSets: true };
+    const view = { hasRow: false, threshold: 0.25, isPastPairs: false, pastTriples: 0, isWithoutSets: true };
     const words = [
       JACKPOT_STATEMENT,
       SCARCE_CONTROL,

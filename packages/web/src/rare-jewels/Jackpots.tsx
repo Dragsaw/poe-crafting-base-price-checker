@@ -14,7 +14,7 @@ type Context = Pick<RowContext, 'stats' | 'activeLeague'>;
 
 const FIGURE_COLUMNS = '134px 104px 80px';
 /** The figures of a row: the three columns and their two gaps. */
-const FIGURES_WIDTH = '346px';
+const FIGURES_WIDTH = `calc(134px + 104px + 80px + 2 * ${spacing['col-gap']})`;
 const COLUMNS = `${spacing['col-rank']} ${TYPE_COLUMN} minmax(0, 1fr) ${FIGURES_WIDTH}`;
 
 const LINE_COLUMNS = `minmax(0, 1fr) ${expansionLineWidths.price} ${spacing['expansion-trust-cell']} ${expansionLineWidths.link}`;

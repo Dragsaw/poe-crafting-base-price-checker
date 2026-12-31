@@ -226,7 +226,7 @@ export function ModeViews({ set, now, age }: { readonly set: ReadySet; readonly 
     hasRow,
     threshold: filter.threshold,
     isPastPairs: view === 'synergy' && filter.statIds.length > 2,
-    isPastTriples: view !== 'jackpots' && filter.statIds.length > 3,
+    pastTriples: view === 'jackpots' ? 0 : filter.statIds.length - 3,
     isWithoutSets,
   });
   return (

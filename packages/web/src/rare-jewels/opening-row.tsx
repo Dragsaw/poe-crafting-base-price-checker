@@ -7,9 +7,9 @@ import { CombinationText } from '../list/expansion/CombinationText';
 import { MarkPartsSlot } from '../list/row/MarkSlot';
 import type { TrustParts } from '../list/row/trust-words';
 import { colors, spacing, typeStyle } from '../theme/tokens';
-import { rowStyle, statParts, TABULAR } from './row-cells';
+import { ROW_TONES, rowStyle, statParts, TABULAR } from './row-cells';
 
-/** Room above and below a name that wraps; a line of one row keeps its height. */
+/** Room above and below a name that wraps. The page sizes by `border-box`, so a line of one row stays at the minimum. */
 const LINE_PAD = '4px';
 
 export const FIGURE: CSSProperties = { ...typeStyle('line-text'), ...TABULAR, whiteSpace: 'nowrap' };
@@ -65,13 +65,13 @@ export function PanelLine({ name, columns, statIds, stats, children }: {
         gridTemplateColumns: columns,
         columnGap: spacing['col-gap'],
         alignItems: 'center',
-        minHeight: `calc(${spacing['line-height-expansion']} - 2 * ${LINE_PAD})`,
+        minHeight: spacing['line-height-expansion'],
         padding: `${LINE_PAD} 0`,
         borderTop: `1px solid ${colors.line}`,
       }}
     >
       <div data-cell="combination" style={{ ...typeStyle('line-text'), color: colors['rarity-magic'] }}>
-        <CombinationText parts={statParts(statIds, stats)} />
+        <CombinationText parts={statParts(statIds, stats)} tones={ROW_TONES} />
       </div>
       {children}
     </div>

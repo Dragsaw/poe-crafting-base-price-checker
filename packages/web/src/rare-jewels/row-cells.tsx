@@ -14,7 +14,7 @@ import { CutText } from './CutText';
 import { SPLIT_WORDS } from './mode-copy';
 import { statText } from './mode-filters';
 
-const ROW_TONES = { tier: colors['text-secondary'], joiner: colors['text-tertiary'] } as const;
+export const ROW_TONES = { tier: colors['text-secondary'], joiner: colors['text-tertiary'] } as const;
 
 /** DESIGN.md `chase-cell.cutHover`. */
 const CUT_TONES = { tier: colors['text-secondary'], joiner: colors['text-secondary'] } as const;
