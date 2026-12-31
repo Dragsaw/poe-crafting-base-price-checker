@@ -31,6 +31,17 @@ export function archetypeGroups({ archetypes }: Tracked, jewelType: RareJewelTyp
     : [{ options: optionsOf(jewelType) }];
 }
 
+/** Trade text without its leading value; the `of` goes with it, because "Of Damage taken" is no phrase. */
+function modifierText(tradeText: string): string {
+  const text = tradeText.replace(/^#%?\s+(?:(?:to|of)\s+)?/, '');
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** The catalogue in the words of this mode (EXPERIENCE.md, *Rare Jewels mode*, *Strings*). */
+export function modifierTexts(tradeTexts: StatTexts): StatTexts {
+  return new Map([...tradeTexts].map(([statId, text]) => [statId, modifierText(text)]));
+}
+
 /** A stat with no catalogue text prints its id. */
 export function statText(statId: string, stats: StatTexts): string {
   return stats.get(statId) ?? statId;
@@ -42,6 +53,12 @@ export function modifierGroups({ entries }: Tracked, jewelType: RareJewelType | 
   );
   const options = [...statIds].map((id) => ({ id, text: statText(id, stats), isVerbatim: !stats.has(id) }));
   return [{ options: options.toSorted((a, b) => a.text.localeCompare(b.text) || a.id.localeCompare(b.id)) }];
+}
+
+/** Keeps the options that hold each typed word, in any order. */
+export function searched(groups: readonly PickerGroup[], query: string): readonly PickerGroup[] {
+  const words = query.toLowerCase().split(/\s+/);
+  return groups.map((group) => ({ ...group, options: group.options.filter(({ text }) => words.every((word) => text.toLowerCase().includes(word))) }));
 }
 
 function toggled(values: readonly string[], value: string): readonly string[] {

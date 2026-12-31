@@ -1,7 +1,7 @@
 ---
 title: PoE2 Crafting Base Price Checker — Experience
 status: final
-revision: 47
+revision: 49
 created: 2026-09-13
 updated: 2026-12-31
 sources:
@@ -1493,6 +1493,15 @@ follow Epistemics, *Price trust*. Money follows Domain Vocabulary, *Money*.
 
 The hit rate stands directly beside the median, never behind a hover (PRD PA-5).
 
+In Synergy, the mark of a price stands beside `best`, with the reasons of that price on
+hover. The median takes ◐ only when every price behind it is rough. One current price
+removes it. A row with no mark can still hold rough prices, and an open pair shows them.
+
+**Modifier names.** This mode prints the trade text of a modifier without its leading `#%`
+or `#`, without a `to` or an `of` after it, and with a capital first letter. `#% increased
+Armour` prints as `Increased Armour`. A `#` in the middle stays: `Minions deal #% increased
+Damage`. No two tracked modifiers may print the same name.
+
 ### Strings
 
 | Place | String |
@@ -1500,11 +1509,13 @@ The hit rate stands directly beside the median, never behind a hover (PRD PA-5).
 | Mode switch | `Crafting Bases` · `Rare Jewels` · accessibility label, not on screen: `Mode` |
 | Frozen label, in the league row of Crafting Bases (state 51) | `Frozen prices · <snapshot league> · <date>`, in place of the league |
 | Jewel Type filter | `All` · `Ruby` · `Emerald` · `Sapphire` |
-| Archetype filter | `Archetype` · `any` when none is chosen, else the names |
-| Modifier filter | `Modifiers` · `any` when none is chosen, else the names |
+| Archetype filter | `Archetype` · `any` when none is chosen, else `Archetype (N)` and the names |
+| Modifier filter | `Modifiers` · `any` when none is chosen, else `Modifiers (N)` and the names |
+| Search in the modifier list | `Find` · with no result: `No modifier has these words.` |
 | Threshold | `Items worth ≥` · `N.NN div` |
 | Synergy order | `Median price` · `Times it qualifies` |
 | Synergy figures | `median N.NN div` · `best N.NN div` · `N of M qualify (P%)` |
+| Hover words of a marked median | `rough` · `every price behind it is rough` |
 | Jackpot row | `score N.NN div` · `coherence 0.NN` · `inferred 4/4` or `inferred 3/4` |
 | Jackpot statement | `Inferred from the prices of three-modifier jewels. No jewel with all four was priced.` |
 | Scarce rows control | `Show sets with one unlisted triple` |
@@ -1514,6 +1525,7 @@ The hit rate stands directly beside the median, never behind a hover (PRD PA-5).
 | Statement, state 53 | `No triple has a price from <league> yet.` |
 | Statement, state 54 | `N of M triples have a price from <league> so far.` |
 | Statement, state 55 | `Nothing matches these filters at N.NN div.` |
+| Statement, state 61 | `Synergy compares one or two modifiers. For three, see the Leaderboard.` |
 | Mode failure, state 57 | `Rare Jewels cannot be shown. Reload the page, or use Crafting Bases.` · action `Reload` |
 
 A slot split prints as `2 prefixes, 1 suffix` or `1 prefix, 2 suffixes`.
@@ -1534,6 +1546,7 @@ The numbers continue *State Patterns*.
 | 58 | Figure with no input | Synergy | The cell holds `—` beside the words `no price yet` or `none qualify` |
 | 59 | Low lift | Jackpots, open row | The words of the lift string, in `{colors.trust-rough}` |
 | 60 | Scarce row | Jackpots | It follows the full rows. The fourth triple prints `no listings`, never a figure |
+| 61 | More than two modifiers chosen | Synergy | The statement shows in place of state 55, and no list. State 53 goes before it. The choices stay as they are |
 
 ### Interactions
 
@@ -1543,7 +1556,9 @@ The numbers continue *Interaction Primitives*.
     address. It adds no step to the browser's Back.
 12. **Filter.** Each change applies at once to the active view. Archetypes match any,
     and modifiers match all. The Payout Threshold works as in Interaction 1, but its range is
-    `0` to `2` Divine.
+    `0` to `2` Divine. The modifier list has one text field above it. It keeps the names that
+    hold each typed word, in any order and in any case. It hides names and changes no choice.
+    It is empty again each time the list opens.
 13. **Change the view or the order.** Tabs and the synergy order are reading state. They
     start at `Leaderboard` and `Median price`.
 14. **Show scarce rows.** Off at first, on each load.

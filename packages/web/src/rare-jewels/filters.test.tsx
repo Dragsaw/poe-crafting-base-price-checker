@@ -55,7 +55,7 @@ describe('the filters (E05-REQ-12, PA-6)', () => {
     choose('view', 'synergy');
     const pair = [textOf('p1'), textOf('p2')].join(' · ');
     expect(all('[data-anchor-row]').map((row) => [cellOf(row, 'modifiers'), cellOf(row, 'hit-rate')])).toEqual([[pair, '2 of 2 qualify (100%)']]);
-    expect([button('archetype'), button('modifiers')]).toEqual(['ArchetypeName of sword · Name of mace', `Modifiers${pair}`]);
+    expect([button('archetype'), button('modifiers')]).toEqual(['Archetype (2)Name of sword · Name of mace', `Modifiers (2)${pair}`]);
     choose('view', 'leaderboard');
     expect(prices()).toEqual(['9.00', '8.00']);
   });
@@ -102,7 +102,7 @@ describe('the filters (E05-REQ-12, PA-6)', () => {
     pick('archetype', 'sword');
     pick('modifiers', statId('p1'), statId('p2'));
     choose('jewel-type', 'Emerald');
-    expect([button('archetype'), button('modifiers')]).toEqual(['Archetypeany', `Modifiers${textOf('p1')}`]);
+    expect([button('archetype'), button('modifiers')]).toEqual(['Archetypeany', `Modifiers (1)${textOf('p1')}`]);
     expect(prices()).toEqual(['1.50']);
   });
 
@@ -111,7 +111,7 @@ describe('the filters (E05-REQ-12, PA-6)', () => {
     pick('archetype', 'sword');
     for (const type of ['Ruby', 'All']) {
       choose('jewel-type', type);
-      expect(button('archetype')).toBe('ArchetypeName of sword');
+      expect(button('archetype')).toBe('Archetype (1)Name of sword');
       expect(prices()).toEqual(['9.00', '6.00']);
     }
   });
@@ -127,7 +127,7 @@ describe('the filters (E05-REQ-12, PA-6)', () => {
     await openMode([published(triple(['px1', 'p2', 's1']), pricedAt(1))]);
     pick('modifiers', statId('px1'));
     expect(texts('[data-picker-panel] label')).toContain(statId('px1'));
-    expect(button('modifiers')).toBe(`Modifiers${statId('px1')}`);
+    expect(button('modifiers')).toBe(`Modifiers (1)${statId('px1')}`);
   });
 
   it('goes back to every type with All', async () => {
@@ -170,6 +170,42 @@ describe('the filters (E05-REQ-12, PA-6)', () => {
     expect(input().value).toBe('1.00');
     choose('view', 'synergy');
     expect(find('[data-order-options] [aria-current]')?.textContent).toBe('Median price');
+  });
+});
+
+const options = (): string[] => texts('[data-picker-panel] label:has([data-option])');
+const search = (text: string): void => {
+  typeInto(find('[data-picker-search]') as HTMLInputElement, text);
+};
+
+describe('the search of the modifier picker', () => {
+  it('keeps the modifiers that hold each typed word, in any order and case', async () => {
+    await openMode(TRIPLES);
+    pick('modifiers');
+    const every = options();
+    search(' P1  incr');
+    expect(options()).toEqual([textOf('p1')]);
+    search('p1 p2');
+    expect(options()).toEqual([]);
+    expect(find('[data-picker-empty]')?.textContent).toBe('No modifier has these words.');
+    search('');
+    expect(options()).toEqual(every);
+    expect(find('[data-picker-empty]')).toBeUndefined();
+  });
+
+  it('changes no choice when it hides one, and starts over when the panel opens again', async () => {
+    await openMode(TRIPLES);
+    pick('modifiers', statId('p1'), statId('p2'));
+    const chosen = [prices(), button('modifiers')];
+    search('s1');
+    expect(options()).toEqual([textOf('s1')]);
+    expect([prices(), button('modifiers')]).toEqual(chosen);
+    pick('archetype');
+    expect(find('[data-picker-search]')).toBeUndefined();
+    expect(options()).toHaveLength(4);
+    pick('modifiers');
+    expect((find('[data-picker-search]') as HTMLInputElement).value).toBe('');
+    expect(options().length).toBeGreaterThan(1);
   });
 });
 

@@ -30,8 +30,10 @@ export interface Triple {
 /** `p1` is a prefix and `s1` a suffix: the letter gives the slot. */
 export const statId = (name: string): string => `explicit.stat_${name}`;
 
-/** The catalogue text of `statId(name)`. A name that starts with `x` after its slot has none. */
-export const textOf = (name: string): string => `#% increased ${name}`;
+const tradeTextOf = (name: string): string => `#% increased ${name}`;
+
+/** What the mode prints for `statId(name)`. A name that starts with `x` after its slot has no text. */
+export const textOf = (name: string): string => `Increased ${name}`;
 
 export function triple(names: readonly [string, string, string], over: Partial<RareJewelTrackedEntry> = {}): RareJewelTrackedEntry {
   const [a = '', b = '', c = ''] = names.map((name) => statId(name)).toSorted(compareByCodeUnit);
@@ -94,7 +96,7 @@ function catalogue({ entries }: RareJewelTrackedFile): ArtifactAnswer {
   const names = [...new Set(entries.flatMap(({ statIds }) => statIds))].map((id) => id.slice(statId('').length)).filter((name) => name[1] !== 'x');
   return {
     kind: 'json',
-    body: { schemaVersion: '1.0.0', result: [{ id: 'explicit', label: 'Explicit', entries: names.map((name) => ({ id: statId(name), text: textOf(name) })) }] },
+    body: { schemaVersion: '1.0.0', result: [{ id: 'explicit', label: 'Explicit', entries: names.map((name) => ({ id: statId(name), text: tradeTextOf(name) })) }] },
   };
 }
 

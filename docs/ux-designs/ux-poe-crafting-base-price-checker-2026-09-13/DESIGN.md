@@ -6,7 +6,7 @@ description: >-
   The game's rarity colours say what each row is, bronze marks what the player
   can operate, and every other colour appears only when a price needs attention.
 status: final
-revision: 32
+revision: 33
 created: 2026-09-13
 updated: 2026-12-31
 sources:
@@ -935,6 +935,13 @@ sticky, so `{spacing.header-height}` and the header's width budget do not change
 **Rows.** They keep `{spacing.row-height}`, the mark slot and the open-row bar. Modifiers
 print in `{colors.rarity-magic-dim}`, as mod text does elsewhere. The word `inferred` and
 the count `k/4` print as plain text in `{colors.text-secondary}`, with no badge or chip.
+In Synergy, the median and the highest price each keep a `{spacing.mark-slot}` after the
+figure, so the figures end at one x. The hover words of these marks open above them, because
+to the right they cover the next column.
+
+**The picker's text field.** It takes the figure box of `{components.threshold-control}`, at
+280px and left-aligned, on `{colors.surface-raised}`, because the list sits on
+`{colors.surface}`. Its label stands before it, so it has no placeholder.
 
 ## Do's and Don'ts
 
