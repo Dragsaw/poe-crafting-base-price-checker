@@ -48,7 +48,8 @@ The last view shows jackpots: sets of four modifiers whose value comes from thei
 - **E05-REQ-08 — Trust:** Each priced triple in an open row shall show its trust mark, with the words that Crafting Bases uses.
 - **E05-REQ-08 — Links:** Each triple shall show a trade link only under the link rule of `AD-51`.
 - **E05-REQ-09 — Built page:** The final check shall run on the output of `pnpm build`, not on the dev server.
-- **E05-REQ-09 — Both modes:** The final check shall cover UJ-11 to UJ-13, the mode switch, and Crafting Bases with the frozen label, without it, and after the first price of a new league.
+- **E05-REQ-09 — Both modes:** The final check shall cover UJ-11 to UJ-13 and the mode switch.
+- **E05-REQ-09 — Frozen prices:** The final check shall cover Crafting Bases with the frozen label, without it, and after the first new price.
 
 ## Invariants & Boundaries
 

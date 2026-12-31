@@ -44,12 +44,13 @@ The Augment Advisor gets no exception. After a league change it gives a No-Verdi
 - **E05-REQ-10 — Prices stay:** WHILE the exception is in force, Crafting Bases shall keep the prices, order and links of the snapshot.
 - **E05-REQ-10 — Label:** WHILE the exception is in force, the league row shall show the frozen label of `EXPERIENCE.md`.
 - **E05-REQ-10 — Label parts:** The frozen label shall state the snapshot league and the snapshot date of price checker AD-19.
-- **E05-REQ-10 — First price:** WHEN the loaded dataset holds one price of the active league for an entry that is not pruned, Crafting Bases shall use only the active league and show no frozen label.
+- **E05-REQ-10 — First price:** WHEN the loaded dataset holds a price of the active league, Crafting Bases shall use only that league and show no frozen label.
+- **E05-REQ-10 — Pruned entry:** A price of a pruned entry shall not end the exception.
 - **E05-REQ-10 — Not a price:** A `no-listings` result in the active league shall not end the exception.
 - **E05-REQ-10 — No view setting:** The Payout Threshold, the Craft Recipe and the Crafting Item Level shall not change whether the exception is in force.
 - **E05-REQ-10 — Old price only:** After the end, an entry with only an old price shall be `not-yet-synced` with the reason `league-mismatch`, as FR-31 states.
 - **E05-REQ-10 — One league:** The list, Craft Cost, trade links and Pick-up Filter shall use one league, derived once from each loaded set of files.
-- **E05-REQ-10 — Next league change:** IF the newest price is from a league that is neither active nor the snapshot's, THEN Crafting Bases shall show no old price and no frozen label.
+- **E05-REQ-10 — Next league change:** IF the newest price is from neither the active nor the snapshot league, THEN Crafting Bases shall show no price and no frozen label.
 - **E05-REQ-10 — No price at all:** IF the dataset holds no price, THEN Crafting Bases shall show no frozen label.
 - **E05-REQ-10 — Same league:** WHILE the snapshot league is active, Crafting Bases shall show no frozen label.
 - **E05-REQ-10 — Age marks:** The trust marks shall still use the real age of each price.
