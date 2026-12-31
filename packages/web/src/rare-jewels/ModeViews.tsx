@@ -36,12 +36,12 @@ export type ReadySet = RareJewelSet & {
   readonly dataset: NonNullable<RareJewelSet['dataset']>;
 };
 
-/** One picker panel at a time; an open one comes into view, as the sync report does (Interaction 5). */
+/** One picker panel at a time; an open one comes into view, as the sync report does (Interaction 5). The page keeps its sideways position. */
 function useOpenPicker(): readonly [PickerName | undefined, (name: PickerName) => void] {
   const [open, setOpen] = useState<PickerName>();
   const toggle = (name: PickerName): void => {
     if (open !== name && globalThis.scrollY > 0) {
-      globalThis.scrollTo(0, 0);
+      globalThis.scrollTo(globalThis.scrollX, 0);
     }
     setOpen(open === name ? undefined : name);
   };

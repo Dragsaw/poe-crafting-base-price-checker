@@ -120,9 +120,10 @@ describe('the filters (E05-REQ-12, PA-6)', () => {
     await openMode(TRIPLES);
     const scrollTo = vi.spyOn(globalThis, 'scrollTo').mockImplementation(() => {});
     vi.spyOn(globalThis, 'scrollY', 'get').mockReturnValue(600);
+    vi.spyOn(globalThis, 'scrollX', 'get').mockReturnValue(400);
     pick('archetype', 'sword', 'mace');
     expect(scrollTo).toHaveBeenCalledTimes(1);
-    expect(scrollTo).toHaveBeenCalledWith(0, 0);
+    expect(scrollTo).toHaveBeenCalledWith(400, 0);
     const names = find('[data-picker-button="archetype"] [data-cut]');
     Object.defineProperty(names, 'scrollHeight', { value: 30 });
     hover(names);
