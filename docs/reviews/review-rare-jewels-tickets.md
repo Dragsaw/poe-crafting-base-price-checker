@@ -19,9 +19,9 @@ All findings were applied. The tables merge a finding that several reviewers mad
 | 1.4 | Its proof is a Linux result that does not exist at acceptance | A | Local Linux run, or review state until the job is green |
 | 2.1 | One version pin had no exact file name | V | Named |
 | 2.2 | The dry run needs `pools.json`, which story 2.3 created | A | The inputs moved to story 2.2 as E02-REQ-14 |
-| 2.2 | The verify command did not run `hand-listed-coverage` | V | Second Vitest project added |
+| 2.2 | The test command did not run `hand-listed-coverage` | V | Second Vitest project added |
 | 2.3 | A `root` test would read live `data/` | A, V | One-time evidence |
-| 3.1 | A listing in an unrated currency counts as 0 Divine by price checker AD-20 | A, E | The row is corrected |
+| 3.1 | A listing in an unrated currency counts as 0 Divine by price checker AD-20 | A, E | The row now says so |
 | 3.2 | The report has no field for an unvalidated entry | A, V | The run logs it |
 | 3.2 | The profile on stdout breaks a consumer that parses one JSON document | V, E | It goes to stderr |
 | 5.2 | A keyboard check contradicts the Accessibility Floor | A | Removed |

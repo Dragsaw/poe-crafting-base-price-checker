@@ -29,7 +29,7 @@ risk: medium
 
 A triple needs the price of jewels that hold exactly its three modifiers. A jewel with a fourth modifier has another price and must stay out.
 
-This story builds the search body of `AD-48` and a pricing step for one triple. The step uses the existing pricing code: one search, at most one fetch, and the mean of the two cheapest listings in Divine. An entry without a price gets the same four states as a crafting base.
+This story builds the search body of `AD-48` and a pricing step for one triple. The step uses the existing pricing code: one search, at most one fetch, and the mean of the two cheapest listings in Divine. An entry without a price has the same four states as a crafting base.
 
 The step is complete and tested here. Story 3.2 connects it to the sync commands.
 

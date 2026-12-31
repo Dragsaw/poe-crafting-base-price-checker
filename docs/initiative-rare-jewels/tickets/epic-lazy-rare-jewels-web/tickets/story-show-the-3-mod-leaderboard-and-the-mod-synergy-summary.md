@@ -83,7 +83,7 @@ The frame of story 5.1 gets its first two views and its filters.
 | E05-REQ-06 | An anchor with no price, and one with none that qualifies | The two texts of state 58 | Vitest, `web` project |
 | E05-REQ-12 | Two archetypes and two modifiers | Any archetype, both modifiers, in both views | Vitest, `web` project |
 | E05-REQ-12, INV-15 | A new threshold, then a reload, then Crafting Bases | The mode keeps its value. The Crafting Bases value is unchanged | Vitest, `web` project |
-| E05-REQ-12 | A complete pass in which some triples have no listing | No statement | Vitest, `web` project |
+| E05-REQ-12 | A complete pass in which some triples have no listing and one is `unresolvable` | No statement | Vitest, `web` project |
 | E05-REQ-12 | A narrow filter that matches only triples without a price, during and after the first pass | Never state 53 | Vitest, `web` project |
 | E05-REQ-12 | A stat with no catalogue text | The fallback text, and no crash | Vitest, `web` project |
 | E05-REQ-06 | One modifier on two jewel types, with the type filter on `All` | Two rows, each with its Jewel Type | Vitest, `web` project |

@@ -78,6 +78,7 @@ The PRD's *Price and view rules* own the formulas and filters. `AD-49` settles t
 | E04-REQ-02, INV-8 | Entries in each price state, and one that no run searched | Each in its group, with no price field | Vitest, `core` |
 | E04-REQ-02, INV-12 | A price of another league | `league-mismatch`, not in the rows, not in an anchor | Vitest, `core` |
 | E04-REQ-02, INV-12 | `no-listings` from another league | `league-mismatch`, counted as not yet searched | Vitest, `core` |
+| E04-REQ-02 | An `unresolvable` triple, a `no-listings` triple of the active league and a priced triple | The count of not yet searched triples is 0 | Vitest, `core` |
 | E04-REQ-02 | A filter that matches only triples without a price | An empty list, the filtered group, and unfiltered counts | Vitest, `core` |
 | E04-REQ-03 | One modifier on two jewel types, with no type filter | Two anchors, one for each type | Vitest, `core` |
 | E04-REQ-01, INV-19 | A pruned entry with a price in the dataset | Absent from rows, groups, counts and anchors | Vitest, `core` |
@@ -102,5 +103,5 @@ Verify: `pnpm exec vitest run --project core`, then `pnpm check`.
 
 - Assumption: PA-5. The support bound of 2 and the median order are working defaults that the owner can change. One constant and one default hold them.
 - Assumption: PA-6. The filter meaning is a working default that the owner can change.
-- Assumption: a triple is *not yet searched* when it has no result from the active league. Story 5.2 needs that count for state 54.
+- Assumption: a triple is *not yet searched* when its state is `not-yet-synced` or `league-mismatch`. An `unresolvable` triple does not count, because no pass can search it. Story 5.2 needs that count for state 54.
 - No browser check applies. No page imports the new functions before story 5.2. The type change of `entryTrust` accepts every present caller.

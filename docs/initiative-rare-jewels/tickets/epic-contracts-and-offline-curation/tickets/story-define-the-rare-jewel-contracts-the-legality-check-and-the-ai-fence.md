@@ -33,7 +33,7 @@ Curation, sync, valuation and the page all read one list of jewel triples. This 
 
 **Format.** A file load refuses a list that contradicts itself, such as a duplicate triple or a tag of another jewel type.
 
-**Legality.** One pure function compares a list with the Weights File. It separates a violation from an entry that the Weights File cannot confirm.
+**Legality.** One pure function compares a list with the Weights File. It separates a violation from an entry that the Weights File does not list.
 
 **Fence.** AI runs only in `tools/jewels-curate/` (`AD-52`). The build fails when a runtime package imports from there, or names the AI service or its key.
 

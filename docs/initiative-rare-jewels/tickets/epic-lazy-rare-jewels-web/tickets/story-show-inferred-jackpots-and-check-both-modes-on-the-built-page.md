@@ -45,6 +45,7 @@ The last view shows jackpots: sets of four modifiers whose value comes from thei
 - **E05-REQ-08 — Low lift:** IF a lift is below 1, THEN the row shall show the warning words of `EXPERIENCE.md`.
 - **E05-REQ-08 — Scarce rows:** The view shall show scarce rows only after the player turns them on.
 - **E05-REQ-08 — Scarce text:** A scarce row shall show `no listings` for its fourth triple and state that no lift exists.
+- **E05-REQ-08 — Trust:** Each priced triple in an open row shall show its trust mark, with the words that Crafting Bases uses.
 - **E05-REQ-08 — Links:** Each triple shall show a trade link only under the link rule of `AD-51`.
 - **E05-REQ-09 — Built page:** The final check shall run on the output of `pnpm build`, not on the dev server.
 - **E05-REQ-09 — Both modes:** The final check shall cover UJ-11 to UJ-13, the mode switch, and Crafting Bases with and without the frozen label.
@@ -71,6 +72,7 @@ The last view shows jackpots: sets of four modifiers whose value comes from thei
 | --- | --- | --- | --- |
 | E05-REQ-08, INV-10 | Full rows | `inferred 4/4` on each row, and the statement above the list | Vitest, `web` project |
 | E05-REQ-08 | An open row with the prices 10, 1, 1, 1 | `lift 0.10` with the warning words, and `lift 2.15` three times without them | Vitest, `web` project |
+| E05-REQ-08, INV-18 | An open row with one old price | The trust mark and words at that triple only | Vitest, `web` project |
 | E05-REQ-08, INV-18 | The warning | Words, not only a colour | Vitest, `web` project |
 | E05-REQ-08, INV-8 | The scarce control off, on, and after a reload | No scarce row, then rows with `inferred 3/4` after the full rows, then off again | Vitest, `web` project |
 | E05-REQ-08, INV-8 | An open scarce row | `no listings` for the fourth triple, and the sentence that no lift exists | Vitest, `web` project |
