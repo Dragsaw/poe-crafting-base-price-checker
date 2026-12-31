@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// Trims the Pages copy of `data/` to the AD-24 artifacts; the bundle's own output stays.
-// A missing required artifact fails the build; the three optional ones may be absent.
+// Trims the Pages copy of `data/` to the AD-24 and AD-50 artifacts; the bundle's own output stays.
+// A missing required artifact fails the build; an optional one may be absent.
 
 import { existsSync, readdirSync, rmdirSync, rmSync, statSync } from 'node:fs';
 import nodePath from 'node:path';
 
-/** Mirrors `ARTIFACTS` in `packages/web/src/load/artifacts.ts`; a test pins both. */
+/** The files of both descriptor sets, `ARTIFACTS` and `RARE_JEWEL_ARTIFACTS` in `packages/web/src`; a test pins them. */
 export const ALLOWLIST = [
   { path: 'dataset.json', required: true },
   { path: 'sync-report.json', required: false },
@@ -14,6 +14,9 @@ export const ALLOWLIST = [
   { path: 'tracked.json', required: true },
   { path: 'config.json', required: true },
   { path: 'catalogue/stats.json', required: true },
+  { path: 'rare-jewels/tracked.json', required: false },
+  { path: 'rare-jewels/dataset.json', required: false },
+  { path: 'rare-jewels/sync-report.json', required: false },
 ];
 
 /** Every file under `directory`, as a `/`-separated path relative to `directory`. */

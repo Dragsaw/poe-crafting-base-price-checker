@@ -4,7 +4,7 @@ import type { CSSProperties } from 'react';
 
 // --- colour ---------------------------------------------------------------
 
-/** `{colors.*}`: neutrals, the rarity pair, one accent and three attention colours. */
+/** `{colors.*}`: neutrals, the rarity colours, one accent and three attention colours. */
 export const colors = {
   ground: '#1A1A1D',
   surface: '#222226',
@@ -17,6 +17,7 @@ export const colors = {
   'rarity-magic': '#8888FF',
   'rarity-magic-dim': '#8C8CCF',
   'rarity-normal': '#C8C8C8',
+  'rarity-rare': '#FFFF77',
   accent: '#BFA77A',
   'accent-soft': 'rgba(191,167,122,.14)',
   'trust-rough': '#E0913A',
@@ -100,6 +101,9 @@ export function px(value: number): string {
 
 /** The px values DESIGN.md `footer-legend` writes inline. */
 export const footerLegend = { marginTop: 28, paddingTop: 14, gap: 22 } as const;
+
+/** DESIGN.md `mode-switch`: the bar's height in px, its line included. */
+export const modeSwitch = { height: 40 } as const;
 
 /** The px values DESIGN.md `failure-screen` writes inline. */
 export const failureScreen = { paddingTop: 24, bodyMaxWidth: 640 } as const;

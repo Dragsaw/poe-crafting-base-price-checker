@@ -20,7 +20,7 @@ risk: high
 
 ## Description
 
-Delivers PRD E01 (CAP-1). The sync uses most of the trade site's allowance, and the one sync host can run either workload. The epic makes the existing chunk runner general, adds the profile setting, and limits the publish tick to the active profile. It adds no rare-jewels pricing.
+Delivers PRD E01 (CAP-1). The sync uses a fixed share of the trade site's allowance, and the one sync host can run either workload. The epic makes the existing chunk runner general, adds the profile setting, and limits the publish tick to the active profile. It adds no rare-jewels pricing.
 
 ## Outcome
 
@@ -88,6 +88,7 @@ The PRD holds the text. `AD-45` and `AD-46` carry them here.
 
 ## Notes
 
+- Decision: 2026-12-31, the owner lowered the target share of the trade pace from 88% to 65%. `AD-45` holds the reason and the rates.
 - Decision: 2026-12-31, story 1.3 comes before story 1.2, because the profile setting has no effect without a general runner.
 - Decision: 2026-12-31, the former story 1.2 is now stories 1.2 and 1.4. The two parts share no file, and only the tick needs a Linux result.
 - Decision: 2026-12-31, this epic closes on tests. The first run on the host belongs to story 3.3.

@@ -23,7 +23,7 @@ import { recordObservation } from '../trade/ledger.ts';
 import { parseRateLimitHeaders } from '../trade/rate-limit-headers.ts';
 import { announced, ENTRY, inputs, LEAGUE, LEAGUES_BODY, NOW, SECOND, sessionFor } from './test-support.ts';
 
-const TARGET_SHARE = 0.88;
+const TARGET_SHARE = 0.65;
 
 function headers(policy: string, rule: string, state: string): Record<string, string> {
   return {
@@ -197,13 +197,13 @@ describe('pnpm sync: the session with injected ports', () => {
             await fake.send(request);
             return {
               status: 200,
-              headers: state(searches * 2),
+              headers: state(searches * 2 - 1),
               body: JSON.stringify({ id: 'S0', complexity: 1, result: ['a'], total: 1 }),
             };
           }
           if (request.url === tradeFetchUrl(['a'], 'S0')) {
             await fake.send({ ...request, url: TRADE_LEAGUES_URL });
-            return { status: 200, headers: state(searches + 2), body: listing };
+            return { status: 200, headers: state(searches * 2), body: listing };
           }
           return fake.send(request);
         },
@@ -213,7 +213,7 @@ describe('pnpm sync: the session with injected ports', () => {
     expect(await syncSessionCommand(deps)).toBe(0);
 
     expect(sleeps).toEqual([Math.ceil(10_000 / (TARGET_SHARE * 5))]);
-    expect(waits).toEqual([10_000 / (5 - 4)]);
+    expect(waits).toEqual([10_000 / (5 - 3)]);
   });
 
   it('a new pass pre-waits DATA_LANE before the gate runs again', async () => {

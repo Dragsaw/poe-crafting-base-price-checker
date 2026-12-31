@@ -54,7 +54,7 @@ The page gets a second mode. This story builds its frame, so that stories 5.2 an
 - **E05-REQ-03 — Switch:** WHEN the player selects the other mode, the page shall change the address with `history.replaceState` and no reload.
 - **E05-REQ-03 — Place of the switch:** The switch bar shall stand above the header bar, outside `[data-header-bar]`, in every state of both modes.
 - **E05-REQ-04 — Own data:** Rare Jewels shall load only the files that `AD-51` lists, and never the root `tracked.json` or `dataset.json`.
-- **E05-REQ-04 — Optional report:** IF `sync-report.json` or `weights.json` is absent, THEN Rare Jewels shall still open.
+- **E05-REQ-04 — Optional report:** IF `sync-report.json` is absent, THEN Rare Jewels shall still open.
 - **E05-REQ-04 — No sync age:** IF `sync-report.json` is absent, THEN the header shall show the not-synced text of Crafting Bases.
 - **E05-REQ-11 — Loading:** WHILE the code or a file loads, the mode shall show an empty pending frame under the switch bar.
 - **E05-REQ-11 — Bare frame:** The pending frame shall hold no control and no footer of Crafting Bases.
@@ -93,7 +93,7 @@ The page gets a second mode. This story builds its frame, so that stories 5.2 an
 | E05-REQ-03 | `/`, `?mode=rare-jewels`, `?mode=x`, `?mode=` | Crafting Bases, Rare Jewels, Crafting Bases, Crafting Bases | Vitest, `web` project |
 | E05-REQ-03 | A click on each segment | The address changes, `history.length` stays, and other parameters stay | Vitest, `web` project |
 | E05-REQ-04 | The requests at `?mode=rare-jewels` | Only the files of `AD-51` | Vitest with MSW, `web` project |
-| E05-REQ-04 | `404` for `sync-report.json` and `weights.json` | The mode opens, with `Not synced yet` in place of the age | Vitest, `web` project |
+| E05-REQ-04 | `404` for `sync-report.json` | The mode opens, with `Not synced yet` in place of the age | Vitest, `web` project |
 | E05-REQ-11 | A pending lazy import, and a pending file | The bare pending frame. No text of state 52 or 56 | Vitest, `web` project |
 | E05-REQ-11 | A complete dataset, with no view registered | The header with its league and age, and no tab | Vitest, `web` project |
 | E05-REQ-11 | `404` for the list, and for the dataset | State 52, not a failure screen | Vitest, `web` project |
