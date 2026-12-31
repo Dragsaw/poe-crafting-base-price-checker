@@ -74,12 +74,12 @@ function isBackoff(result: ChunkResult, context: ChunkContext): boolean {
   return result.kind === 'outcome' ? result.outcome.kind === 'yielded' && (!context.freshReading || isSessionExpired(result)) : !isRefusal(result.error, context.profile);
 }
 
-/** AD-30's downgrade resets pacing in place, so only the outcome tells it apart. */
+/** AD-30's lost login resets pacing in place, so only the outcome tells it apart. */
 export function isSessionExpired(result: ChunkResult): boolean {
   return result.kind === 'outcome' && result.outcome.kind === 'yielded' && result.outcome.sessionExpired === true;
 }
 
-/** `1` after a State reading or a downgrade (pacing is cold again), else one more than the last. */
+/** `1` after a State reading or a lost login, else one more than the last. */
 function backoffCountFor(state: SessionState, context: ChunkContext, result: ChunkResult): number {
   return context.freshReading || isSessionExpired(result) ? 1 : state.backoffCount + 1;
 }
@@ -149,12 +149,12 @@ function waitAfterYield(
   context: ChunkContext,
   backoffUntil: () => string,
 ): SessionWait {
+  if (outcome.sessionExpired === true) {
+    // The backoff serves a pause that could not be saved.
+    return { kind: 'until', until: context.notBefore ?? backoffUntil(), reason: 'a failed login', orInputChange: false };
+  }
   if (context.notBefore !== undefined) {
     return { kind: 'until', until: context.notBefore, reason: 'a 429', orInputChange: false };
-  }
-  if (outcome.sessionExpired === true) {
-    // The downgrade wrote no `notBefore` and reset the pacing: backoff(1).
-    return { kind: 'until', until: backoffUntil(), reason: 'the session cookie expired', orInputChange: false };
   }
   if (context.freshReading) {
     // A 5xx or a timeout that still carried headers: the spread paces the retry.

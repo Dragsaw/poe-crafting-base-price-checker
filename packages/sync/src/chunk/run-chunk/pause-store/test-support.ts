@@ -3,6 +3,7 @@ import type { FakeFiles, FakeFilesystemPort, TrackedEntry } from '@poe/contracts
 
 import { faultyDisk, NO_FAULT } from '../../../test-support/faulty-disk.ts';
 import type { DiskFault } from '../../../test-support/faulty-disk.ts';
+import type { HoldOffAction } from '../../../trade/auth-settle.ts';
 import { LOCK_PATH } from '../../lock.ts';
 import { DATASET_PATH, PROGRESS_PATH } from '../../run-chunk.ts';
 import type { ChunkPorts, StepResult } from '../../run-chunk.ts';
@@ -32,10 +33,10 @@ interface Holder {
   readonly auth: NonNullable<ChunkPorts['auth']>;
   /** Each hold-off that a run start handed over. */
   readonly heldOff: (string | undefined)[];
-  readonly pending: () => 'write' | 'clear' | undefined;
+  readonly pending: () => HoldOffAction | undefined;
 }
 
-export function holder(pending?: 'write' | 'clear'): Holder {
+export function holder(pending?: HoldOffAction): Holder {
   let action = pending;
   const heldOff: (string | undefined)[] = [];
   const auth: NonNullable<ChunkPorts['auth']> = {

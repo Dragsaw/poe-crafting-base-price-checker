@@ -20,6 +20,7 @@ import type { RunContext, RunState } from './run-chunk/run-state.ts';
 import { runSteps } from './run-chunk/step-loop.ts';
 import { CRAFTING_BASES_PROFILE } from './sync-profile.ts';
 import type { CuratedEntry, SyncProfile } from './sync-profile.ts';
+import type { HoldOffAction } from '../trade/auth-settle.ts';
 
 export { DATASET_PATH, PROGRESS_PATH, REPORT_PATH, TRACKED_PATH } from './run-chunk/data-paths.ts';
 
@@ -32,13 +33,15 @@ export type StepResult =
       readonly entry?: DatasetEntry;
       /** Report records the step raised for this entry (a `jewel`-arm miss, an unrated listing currency). */
       readonly records?: readonly SyncRunRecord[];
+      /** Set when the fetch was answered and none of its listings was readable: the chunk logs it. */
+      readonly hasNoReadableListing?: true;
     }
   | {
       readonly kind: 'yielded';
       readonly entry?: DatasetEntry;
-      /** Set only on a `429`: the delay the chunk writes into `notBefore`. */
+      /** Set on a `429` and on a lost login (AD-30): the delay the chunk writes into `notBefore`. */
       readonly retryAfterMs?: number;
-      /** Set only on AD-30's `session-expired` downgrade: no `notBefore`, `backoff(1)`. */
+      /** Set only on AD-30's `session-expired` yield: it names the wait. */
       readonly sessionExpired?: true;
     };
 
@@ -49,9 +52,9 @@ export interface ChunkAuth {
   /** Called once after the lock and `notBefore` check: a due hold-off settles `held-off`. */
   settleHeldOffIfDue(holdOffUntil: string | undefined, now: string): void;
   /** The hold-off action the next progress write applies, or `undefined` to carry the field. */
-  pendingHoldOff(): 'write' | 'clear' | undefined;
+  pendingHoldOff(): HoldOffAction | undefined;
   /** The progress write applied `action`; the holder stops keeping it. */
-  holdOffApplied(action: 'write' | 'clear'): void;
+  holdOffApplied(action: HoldOffAction): void;
 }
 
 /** What the run-start gate sees. Later stories add to it. */
@@ -112,8 +115,6 @@ export interface ChunkPorts<Entry = TrackedEntry> {
   readonly load: (context: ChunkLoadContext<Entry>) => Promise<ChunkSetup<Entry>>;
   /** The committed catalogue's id sets, after `load`; a refusal aborts with a `run-failure`. */
   readonly catalogue: () => Promise<DataFileResult<CatalogueIds>>;
-  /** The retry delay of a latched probe `429`, read after the step loop: a `429` yield. */
-  readonly latchedRetryAfterMs?: () => number | undefined;
   /** The live shells' auth holder ports; omitted, nothing settles `held-off`. */
   readonly auth?: ChunkAuth;
   /** One line of operator output. Defaults to stderr. */
@@ -172,11 +173,11 @@ export type ChunkOutcome =
   | (ChunkOutcomeBase & { readonly kind: 'bounded'; readonly bound: ChunkBound })
   | (ChunkOutcomeBase & {
       readonly kind: 'yielded';
-      /** `true` only on AD-30's `session-expired` yield, which reset pacing. */
+      /** `true` only on AD-30's `session-expired` yield, a first challenge included. */
       readonly sessionExpired?: true;
     })
   | (ChunkOutcomeBase & { readonly kind: 'busy' })
-  /** A prior 429 or malformed-request abort left a `notBefore` ahead: nothing sent (AD-8). */
+  /** A prior 429, rejected request or failed login left a `notBefore` ahead: nothing sent (AD-8). */
   | (ChunkOutcomeBase & { readonly kind: 'deferred'; readonly notBefore: string })
   | (ChunkOutcomeBase & { readonly kind: 'dispossessed' });
 

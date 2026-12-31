@@ -2,6 +2,7 @@ import { SyncProgressFileSchema } from '@poe/contracts';
 import type { FilesystemPort, SyncLock, SyncProgressFile } from '@poe/contracts';
 
 import { AUTH_HOLD_OFF_MS } from '../../trade/auth-settle.ts';
+import type { HoldOffAction } from '../../trade/auth-settle.ts';
 import { writeArtifact } from '../../write-artifact.ts';
 import { isLockHeld } from '../lock.ts';
 import type { CuratedEntry } from '../sync-profile.ts';
@@ -82,17 +83,32 @@ export async function isStillMine({ ports, log, mine }: LogContext & { readonly 
   }
 }
 
+/** `write` and `mark` set `authHoldOffUntil`; `clear` removes it. */
+export function isHoldOffSet(action: HoldOffAction | undefined): action is 'write' | 'mark' {
+  return action === 'write' || action === 'mark';
+}
+
+/** The first instant stays: a disk that keeps failing must not move the time. */
+function holdOffInstant(action: 'write' | 'mark', remembered: string | undefined, now: string): string {
+  if (action === 'mark') {
+    return remembered ?? now;
+  }
+  // A remembered time that is past is the mark of a first challenge, and this is the second one.
+  return remembered !== undefined && isLive(remembered, now)
+    ? remembered
+    : new Date(Date.parse(now) + AUTH_HOLD_OFF_MS).toISOString();
+}
+
 /** Called before each step that can throw, so neither the failure path nor a session loses the pause. */
 export function notePause<Entry extends CuratedEntry>(state: RunState<Entry>, until?: string): void {
   const { ports, unsaved } = state;
   const now = ports.clock.now();
-  const remembered = unsaved.times.authHoldOffUntil;
+  const action = ports.auth?.pendingHoldOff();
+  // A live login ends a mark that no file holds yet.
+  const remembered = action === 'clear' ? undefined : unsaved.times.authHoldOffUntil;
   state.until = until ?? state.until;
-  if (ports.auth?.pendingHoldOff() === 'write') {
-    // The first instant stays: a disk that keeps failing must not move the hold-off.
-    state.holdOffUntil ??= isLive(remembered, now)
-      ? remembered
-      : new Date(Date.parse(now) + AUTH_HOLD_OFF_MS).toISOString();
+  if (isHoldOffSet(action)) {
+    state.holdOffUntil ??= holdOffInstant(action, remembered, now);
   }
   unsaved.times = pauseTimes(state.until ?? unsaved.times.notBefore, state.holdOffUntil ?? remembered);
 }

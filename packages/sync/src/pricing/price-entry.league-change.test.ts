@@ -1,19 +1,23 @@
 import type { DatasetEntry, HttpResponse, PriceState } from '@poe/contracts';
 import { describe, expect, it } from 'vitest';
 
+import { JSON_NULL } from '../test-support/json-null.ts';
 import { MalformedRequestError, UnexpectedTradeResponseError } from './price-entry.ts';
 import { ids, LEAGUE, NOW, ok, PREVIOUS, rate, SEARCH_ID, setup, status } from './price-entry.test-support.ts';
 import type { Setup } from './price-entry.test-support.ts';
 
 const EMPTY: PriceState = { state: 'no-listings' };
 const MISMATCH: PriceState = { state: 'not-yet-synced', reason: 'league-mismatch' };
+const NEVER_SYNCED: PriceState = { state: 'not-yet-synced', reason: 'never-synced' };
+const NO_RATE: PriceState = { state: 'not-yet-synced', reason: 'no-exchange-rate' };
+const UNRESOLVABLE: PriceState = { state: 'unresolvable' };
 
-const observedIn = (league: string): PriceState => ({
+const observedIn = (league: string, priceDivine = 2): PriceState => ({
   state: 'priced',
   observation: {
     league,
     observedAt: '2026-09-20T00:00:00.000Z',
-    priceDivine: 2,
+    priceDivine,
     sampleSize: 4,
     exchangeObservation: rate('divine', 1, league),
   },
@@ -44,12 +48,15 @@ describe.each(FETCH_FAILURES)('createPricingStep: %s on the fetch', (_label, fai
   const unknownLeague: DatasetEntry = { entryKey: PREVIOUS.entryKey, price: EMPTY, lastSearchId: 'old' };
 
   it.each([
-    ['an empty search of another league', PREVIOUS],
-    ['an empty search of no known league', unknownLeague],
-  ])('turns %s into league-mismatch', async (_case, before) => {
+    ['an empty search of another league', PREVIOUS, MISMATCH],
+    ['an empty search of no known league', unknownLeague, MISMATCH],
+    ['an empty search of this league', { ...unknownLeague, lastSearchLeague: LEAGUE }, NEVER_SYNCED],
+    ['an unresolvable state', { ...PREVIOUS, price: UNRESOLVABLE }, NEVER_SYNCED],
+    ['an unresolvable state of this league', { ...PREVIOUS, price: UNRESOLVABLE, lastSearchLeague: LEAGUE }, NEVER_SYNCED],
+  ])('replaces %s', async (_case, before, price) => {
     expect(await entryAfter({ results: ids(1), ...failure, dataset: [before] })).toStrictEqual({
       ...before,
-      price: MISMATCH,
+      price,
       lastAttemptedAt: NOW,
       lastSearchId: SEARCH_ID,
       lastSearchLeague: LEAGUE,
@@ -57,12 +64,11 @@ describe.each(FETCH_FAILURES)('createPricingStep: %s on the fetch', (_label, fai
   });
 
   it.each([
-    ['an empty search of this league', EMPTY, LEAGUE],
     ['a price of this league', observedIn(LEAGUE), LEAGUE],
     ['a price that names another league', observedIn('Standard'), 'Standard'],
     ['an earlier league-mismatch', MISMATCH, 'Standard'],
-    ['an unresolvable state', { state: 'unresolvable' }, 'Standard'],
-    ['a missing exchange rate', { state: 'not-yet-synced', reason: 'no-exchange-rate' }, 'Standard'],
+    ['a missing exchange rate', NO_RATE, 'Standard'],
+    ['a missing exchange rate of this league', NO_RATE, LEAGUE],
     ['a price with no known search league', observedIn('Standard'), undefined],
   ] as const)('keeps %s', async (_case, price, lastSearchLeague) => {
     const before: DatasetEntry = { ...unknownLeague, price, ...(lastSearchLeague !== undefined && { lastSearchLeague }) };
@@ -72,6 +78,25 @@ describe.each(FETCH_FAILURES)('createPricingStep: %s on the fetch', (_label, fai
       lastSearchId: SEARCH_ID,
       lastSearchLeague: LEAGUE,
     });
+  });
+});
+
+it.each<readonly [string, PriceState, string, PriceState]>([
+  ['keeps a price of this league with its date', observedIn(LEAGUE), LEAGUE, observedIn(LEAGUE)],
+  ['keeps a price of another league with its date', observedIn('Standard'), 'Standard', observedIn('Standard')],
+  ['keeps a league-mismatch', MISMATCH, 'Standard', MISMATCH],
+  ['replaces an empty search of this league', EMPTY, LEAGUE, NEVER_SYNCED],
+  ['replaces an empty search of another league', EMPTY, 'Standard', MISMATCH],
+  ['replaces an unresolvable state', UNRESOLVABLE, LEAGUE, NEVER_SYNCED],
+  ['replaces a missing exchange rate', NO_RATE, LEAGUE, NEVER_SYNCED],
+])('a search that finds items with no readable listing %s', async (_case, price, lastSearchLeague, expected) => {
+  const before: DatasetEntry = { entryKey: PREVIOUS.entryKey, price, lastSearchId: 'old', lastSearchLeague };
+  const unreadable = ok({ result: [JSON_NULL, { id: 'id1', listing: { price: { amount: 0, currency: 'divine' } } }] });
+  const other: DatasetEntry = { entryKey: 'another entry', price: observedIn(LEAGUE, 99), lastSearchLeague: LEAGUE };
+  expect(await setup({ results: ids(2), fetch: unreadable, dataset: [other, before] }).run()).toMatchObject({
+    kind: 'completed',
+    hasNoReadableListing: true,
+    entry: { price: expected, lastAttemptedAt: NOW, lastSearchId: SEARCH_ID, lastSearchLeague: LEAGUE },
   });
 });
 
