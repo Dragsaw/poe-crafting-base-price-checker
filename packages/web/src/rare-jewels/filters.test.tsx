@@ -6,7 +6,7 @@ import { click, closePage, find, selectMode } from '../mode/test-support';
 import { settleTo } from '../test-support/dom';
 import { hover } from '../test-support/hover';
 import { blur, typeInto } from '../test-support/threshold-input';
-import { RARE_JEWELS_THRESHOLD } from './mode-filters';
+import { modifierGroups, RARE_JEWELS_THRESHOLD, searched } from './mode-filters';
 import { all, cellOf, choose, openMode, pick, pricedAt, published, statId, textOf, texts, triple, type Triple } from './test-support';
 
 const KEY = 'poe-cbpc.rareJewels.payoutThreshold';
@@ -55,7 +55,7 @@ describe('the filters (E05-REQ-12, PA-6)', () => {
     choose('view', 'synergy');
     const pair = [textOf('p1'), textOf('p2')].join(' · ');
     expect(all('[data-anchor-row]').map((row) => [cellOf(row, 'modifiers'), cellOf(row, 'hit-rate')])).toEqual([[pair, '2 of 2 qualify (100%)']]);
-    expect([button('archetype'), button('modifiers')]).toEqual(['ArchetypeName of sword · Name of mace', `Modifiers${pair}`]);
+    expect([button('archetype'), button('modifiers')]).toEqual(['Archetype (2)Name of sword · Name of mace', `Modifiers (2)${pair}`]);
     choose('view', 'leaderboard');
     expect(prices()).toEqual(['9.00', '8.00']);
   });
@@ -63,14 +63,14 @@ describe('the filters (E05-REQ-12, PA-6)', () => {
   it.each([
     { name: 'archetype', id: 'sword', cleared: 'Archetypeany', other: 'modifiers', kept: statId('p1') },
     { name: 'modifiers', id: statId('p2'), cleared: 'Modifiersany', other: 'archetype', kept: 'sword' },
-  ] as const)('clears a choice of the $name picker with any, and no other choice', async ({ name, id, cleared, other, kept }) => {
+  ] as const)('clears a choice of the $name picker with one click, and no other choice', async ({ name, id, cleared, other, kept }) => {
     await openMode(TRIPLES);
     pick(other, kept);
     const before = prices().length;
     const otherText = button(other);
     pick(name, id);
     expect(prices().length).toBeLessThan(before);
-    click('[data-show-more="any"]');
+    click('[data-show-more="clear"]');
     expect(prices()).toHaveLength(before);
     expect(button(name)).toBe(cleared);
     expect(button(other)).toBe(otherText);
@@ -102,7 +102,7 @@ describe('the filters (E05-REQ-12, PA-6)', () => {
     pick('archetype', 'sword');
     pick('modifiers', statId('p1'), statId('p2'));
     choose('jewel-type', 'Emerald');
-    expect([button('archetype'), button('modifiers')]).toEqual(['Archetypeany', `Modifiers${textOf('p1')}`]);
+    expect([button('archetype'), button('modifiers')]).toEqual(['Archetypeany', `Modifiers (1)${textOf('p1')}`]);
     expect(prices()).toEqual(['1.50']);
   });
 
@@ -111,15 +111,19 @@ describe('the filters (E05-REQ-12, PA-6)', () => {
     pick('archetype', 'sword');
     for (const type of ['Ruby', 'All']) {
       choose('jewel-type', type);
-      expect(button('archetype')).toBe('ArchetypeName of sword');
+      expect(button('archetype')).toBe('Archetype (1)Name of sword');
       expect(prices()).toEqual(['9.00', '6.00']);
     }
   });
 
-  it('clears two choices of one picker with any', async () => {
+  it('clears two choices of one picker, one of them hidden by the search', async () => {
     await openMode(TRIPLES);
+    pick('modifiers');
+    expect(find('[data-show-more="clear"]')).toBeUndefined();
     pick('modifiers', statId('p1'), statId('p2'));
-    click('[data-show-more="any"]');
+    typeInto(find('[data-picker-search]') as HTMLInputElement, 'p1');
+    expect(find('[data-show-more="clear"]')?.textContent).toBe('clear choices');
+    click('[data-show-more="clear"]');
     expect(button('modifiers')).toBe('Modifiersany');
   });
 
@@ -127,7 +131,7 @@ describe('the filters (E05-REQ-12, PA-6)', () => {
     await openMode([published(triple(['px1', 'p2', 's1']), pricedAt(1))]);
     pick('modifiers', statId('px1'));
     expect(texts('[data-picker-panel] label')).toContain(statId('px1'));
-    expect(button('modifiers')).toBe(`Modifiers${statId('px1')}`);
+    expect(button('modifiers')).toBe(`Modifiers (1)${statId('px1')}`);
   });
 
   it('goes back to every type with All', async () => {
@@ -170,6 +174,83 @@ describe('the filters (E05-REQ-12, PA-6)', () => {
     expect(input().value).toBe('1.00');
     choose('view', 'synergy');
     expect(find('[data-order-options] [aria-current]')?.textContent).toBe('Median price');
+  });
+});
+
+const options = (): string[] => texts('[data-picker-panel] label:has([data-option])');
+const search = (text: string): void => {
+  typeInto(find('[data-picker-search]') as HTMLInputElement, text);
+};
+
+describe('the search of the modifier picker', () => {
+  it('keeps the modifiers that hold each typed word, in any order and case', async () => {
+    await openMode(TRIPLES);
+    pick('modifiers');
+    const every = options();
+    search(' P1  incr');
+    expect(options()).toEqual([textOf('p1')]);
+    search('p1 p2');
+    expect(options()).toEqual([]);
+    expect(find('[data-picker-empty]')?.textContent).toBe('No modifier has these words.');
+    search('');
+    expect(options()).toEqual(every);
+    expect(find('[data-picker-empty]')).toBeUndefined();
+  });
+
+  it.each(['#% to increased p1', '12% to increased p1', '+ p1 (10-15)%'])('finds the words of the game and the trade site: %s', async (text) => {
+    await openMode(TRIPLES);
+    pick('modifiers');
+    search(text);
+    expect(options()).toEqual([textOf('p1')]);
+    expect(find('[data-picker-empty]')).toBeUndefined();
+  });
+
+  it('finds a word that only the trade text has, and takes a lone value for no word', () => {
+    const entry = triple(['p1', 'p2', 's1']);
+    const groups = modifierGroups({ archetypes: [], entries: [entry] }, undefined, new Map([[statId('p1'), 'Maximum Life']]), new Map([[statId('p1'), '#% to Maximum Life']]));
+    expect(searched(groups, 'to maximum life').flatMap((group) => group.options.map(({ text }) => text))).toEqual(['Maximum Life']);
+    expect(searched(groups, statId('p2')).flatMap((group) => group.options.map(({ id }) => id))).toEqual([statId('p2')]);
+    expect(searched(groups, '12% #').flatMap((group) => group.options)).toHaveLength(3);
+  });
+
+  it('keeps the typed words through a choice and a change of the Jewel Type', async () => {
+    await openMode(TRIPLES);
+    pick('modifiers');
+    expect(find('label:has([data-picker-search])')?.textContent).toBe('Find');
+    search('p1');
+    pick('modifiers', statId('p1'));
+    choose('jewel-type', 'Emerald');
+    expect((find('[data-picker-search]') as HTMLInputElement).value).toBe('p1');
+    expect(options()).toEqual([textOf('p1')]);
+  });
+
+  it('lists the modifiers by the printed name, not by the id', async () => {
+    await openMode([published(triple(['p1', 'px2', 's1']), pricedAt(1))]);
+    pick('modifiers');
+    expect(options()).toEqual([statId('px2'), textOf('p1'), textOf('s1')]);
+  });
+
+  it('says nothing about words under a Jewel Type without an archetype', async () => {
+    await openMode(TRIPLES);
+    choose('jewel-type', 'Sapphire');
+    pick('archetype');
+    expect(options()).toEqual([]);
+    expect(find('[data-picker-empty]')).toBeUndefined();
+  });
+
+  it('changes no choice when it hides one, and starts over when the panel opens again', async () => {
+    await openMode(TRIPLES);
+    pick('modifiers', statId('p1'), statId('p2'));
+    const chosen = [prices(), button('modifiers')];
+    search('s1');
+    expect(options()).toEqual([textOf('s1')]);
+    expect([prices(), button('modifiers')]).toEqual(chosen);
+    pick('archetype');
+    expect(find('[data-picker-search]')).toBeUndefined();
+    expect(options()).toHaveLength(4);
+    pick('modifiers');
+    expect((find('[data-picker-search]') as HTMLInputElement).value).toBe('');
+    expect(options().length).toBeGreaterThan(1);
   });
 });
 

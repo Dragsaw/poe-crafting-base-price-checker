@@ -1,5 +1,5 @@
 import { PUBLISHED_MINIMUM_DIVINE } from '@poe/contracts';
-import type { RareJewelTrackedEntry, WeightsFile } from '@poe/contracts';
+import type { DatasetEntry, RareJewelTrackedEntry, WeightsFile } from '@poe/contracts';
 import { describe, expect, it } from 'vitest';
 
 import { line, pools, tier, weightsOf } from '../cross-file/test-support.ts';
@@ -14,6 +14,7 @@ import type { PricedEntry } from './test-support.ts';
 
 const ABC = triple('abc');
 const ABD = triple('abd');
+const ABE = triple('abe');
 
 const singleKey = (letter: string, jewelType = 'Ruby'): string => JSON.stringify([jewelType, stat(letter)]);
 const pairKey = (left: string, right: string): string => JSON.stringify(['Ruby', stat(left), stat(right)]);
@@ -52,6 +53,8 @@ describe('summariseModSynergy: figures', () => {
       hitRate: 0.05,
       medianDivine: 10,
       maxDivine: 12,
+      maxTrust: { verdict: 'current', reasons: [] },
+      isMedianRough: false,
     });
     expect(anchorIn(singles, B)).toMatchObject({ pricedCount: 40, qualifyingCount: 30, hitRate: 0.75, medianDivine: 5, maxDivine: 5 });
     expect(singles.slice(0, 2).map(({ anchorKey }) => anchorKey)).toEqual([A, B]);
@@ -78,6 +81,7 @@ describe('summariseModSynergy: figures', () => {
       statIds: [stat('a'), stat('b')],
       pricedCount: 0,
       qualifyingCount: 0,
+      isMedianRough: false,
       topCompletions: [],
     });
   });
@@ -91,6 +95,7 @@ describe('summariseModSynergy: figures', () => {
       pricedCount: 1,
       qualifyingCount: 0,
       hitRate: 0,
+      isMedianRough: false,
     });
   });
 
@@ -174,6 +179,61 @@ describe('summariseModSynergy: anchors', () => {
 
   it('refuses a clock that is not an instant', () => {
     expect(() => summariseModSynergy({ ...pricedInput([[ABC, 1]]), now: 'today' })).toThrow(RangeError);
+  });
+});
+
+const thinAt = (entry: RareJewelTrackedEntry, priceDivine: number, sampleSize = 1): DatasetEntry =>
+  publishedAs(entry, { state: 'priced', observation: { ...observation(priceDivine), sampleSize } });
+const soundAt = (entry: RareJewelTrackedEntry, priceDivine: number): DatasetEntry => publishedAs(entry, priced(priceDivine));
+const pairOf = (dataset: readonly DatasetEntry[], threshold = 0): RareJewelSynergyAnchor =>
+  anchorIn(summariseModSynergy(inputOf([ABC, ABD, ABE], dataset, { threshold })).pairs, pairKey('a', 'b'));
+
+describe('summariseModSynergy: the trust of best and the median', () => {
+  it('gives best the trust of its own price, whatever the other prices are', () => {
+    expect(pairOf([thinAt(ABC, 9), soundAt(ABD, 5)])).toMatchObject({ maxDivine: 9, maxTrust: { verdict: 'rough', reasons: [{ kind: 'thin', listings: 1 }] } });
+    expect(pairOf([soundAt(ABC, 9), thinAt(ABD, 5)])).toMatchObject({ maxDivine: 9, maxTrust: { verdict: 'current' } });
+    expect(pairOf([thinAt(ABC, 0)])).toMatchObject({ maxDivine: 0, maxTrust: { verdict: 'rough' }, isMedianRough: true });
+  });
+
+  it('calls the median of an odd count rough by the one price in the middle', () => {
+    expect(pairOf([soundAt(ABC, 9), thinAt(ABD, 5), soundAt(ABE, 1)]).isMedianRough).toBe(true);
+    expect(pairOf([thinAt(ABC, 9), soundAt(ABD, 5), thinAt(ABE, 1)]).isMedianRough).toBe(false);
+  });
+
+  it('calls the median of an even count rough by either of its two middle prices', () => {
+    expect(pairOf([thinAt(ABC, 9), soundAt(ABD, 5)]).isMedianRough).toBe(true);
+    expect(pairOf([soundAt(ABC, 9), thinAt(ABD, 5)]).isMedianRough).toBe(true);
+    expect(pairOf([soundAt(ABC, 9), soundAt(ABD, 5)]).isMedianRough).toBe(false);
+  });
+
+  it('looks for the middle among the qualifying prices only', () => {
+    const dataset = [soundAt(ABC, 9), thinAt(ABD, 5), soundAt(ABE, 1)];
+    expect(pairOf(dataset, 6).isMedianRough).toBe(false);
+    expect(pairOf(dataset, 2).isMedianRough).toBe(true);
+  });
+
+  it('lets a current price speak for a middle price that several triples share, in any order', () => {
+    const dataset = [thinAt(ABC, 5), soundAt(ABD, 5), thinAt(ABE, 5)];
+    for (const seed of [1, 2, 3]) {
+      expect(pairOf(permute(dataset, seed)).isMedianRough).toBe(false);
+    }
+  });
+
+  it('gives a single modifier the same two figures as a pair', () => {
+    const { singles } = summariseModSynergy(inputOf([ABC], [thinAt(ABC, 9)]));
+    expect(singles).toHaveLength(3);
+    for (const single of singles) {
+      expect(single).toMatchObject({ isMedianRough: true, maxTrust: { verdict: 'rough' } });
+    }
+  });
+
+  it('lets a current price speak for best among equal prices, and else the first entry key', () => {
+    for (const dataset of [[thinAt(ABC, 9), soundAt(ABD, 9)], [soundAt(ABC, 9), thinAt(ABD, 9)]]) {
+      expect(pairOf(dataset).maxTrust?.verdict).toBe('current');
+    }
+    const entries = [ABD, ABC];
+    const { pairs } = summariseModSynergy(inputOf(entries, [thinAt(ABC, 9, 1), thinAt(ABD, 9, 2)]));
+    expect(anchorIn(pairs, pairKey('a', 'b')).maxTrust?.reasons).toEqual([{ kind: 'thin', listings: 1 }]);
   });
 });
 

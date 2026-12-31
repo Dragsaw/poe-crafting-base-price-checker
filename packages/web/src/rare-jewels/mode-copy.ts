@@ -13,6 +13,9 @@ import { glyphs } from '../theme/tokens';
 export const ANY = 'any';
 export const ARCHETYPE = 'Archetype';
 export const MODIFIERS = 'Modifiers';
+export const CLEAR_CHOICES = 'clear choices';
+export const FIND = 'Find';
+export const NO_MODIFIER_FOUND = 'No modifier has these words.';
 export const JEWEL_TYPE = 'Jewel Type';
 export const ALL_TYPES = 'All';
 
@@ -50,6 +53,9 @@ function figure(word: string, value: number | undefined, anchor: RareJewelSynerg
 
 export const medianText = (anchor: RareJewelSynergyAnchor): string => figure('median', anchor.medianDivine, anchor);
 
+/** The hover words of the mark beside a median. */
+export const ROUGH_MEDIAN_REASON = 'rests on an unreliable price';
+
 export const bestText = (anchor: RareJewelSynergyAnchor): string => figure('best', anchor.maxDivine, anchor);
 
 /** Never 100% while one triple fails, however many pass. */
@@ -63,14 +69,29 @@ export function hitRateText(anchor: RareJewelSynergyAnchor): string {
 }
 
 export interface ModeStatement {
-  readonly kind: 'league-reset' | 'no-match' | 'first-pass';
+  readonly kind: 'league-reset' | 'past-pairs' | 'past-triples' | 'no-match' | 'first-pass';
   readonly text: string;
 }
 
-/** States 53, 55 and 54, in that order. `counts` ignores the filters, so a narrow filter never gives state 53. */
-export function modeStatement(counts: RareJewelCounts, league: string, view: { readonly hasRow: boolean; readonly threshold: number }): ModeStatement | undefined {
+interface ViewState {
+  readonly hasRow: boolean;
+  readonly threshold: number;
+  /** Synergy with more modifiers chosen than a pair holds. */
+  readonly isPastPairs: boolean;
+  /** More modifiers chosen than a triple holds. */
+  readonly isPastTriples: boolean;
+}
+
+/** States 53, 62, 61, 55 and 54, in that order. `counts` ignores the filters, so a narrow filter never gives state 53. */
+export function modeStatement(counts: RareJewelCounts, league: string, view: ViewState): ModeStatement | undefined {
   if (counts.priced === 0) {
     return { kind: 'league-reset', text: `No triple has a price from ${league} yet.` };
+  }
+  if (view.isPastTriples) {
+    return { kind: 'past-triples', text: 'The Leaderboard and Synergy hold jewels with three modifiers. None can have all of these.' };
+  }
+  if (view.isPastPairs) {
+    return { kind: 'past-pairs', text: 'Synergy compares one or two modifiers. For three, see the Leaderboard.' };
   }
   if (!view.hasRow) {
     return { kind: 'no-match', text: `Nothing matches these filters at ${formatThreshold(view.threshold)} ${DIV_UNIT}.` };

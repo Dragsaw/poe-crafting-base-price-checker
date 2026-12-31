@@ -4,7 +4,7 @@ import type { JSX } from 'react';
 
 import { VerdictMark } from '../../marks/marks';
 import { spacing, typeStyle } from '../../theme/tokens';
-import { markTooltipParts } from './trust-words';
+import { markTooltipParts, type TrustParts } from './trust-words';
 import { TrustWords } from './TrustWords';
 
 /** Opens to the right of the mark, its top 6px above the mark's (DESIGN.md `mark-tooltip`); `above` is for a mark with no room there. */
@@ -15,7 +15,11 @@ const MARK_TOOLTIP = {
 
 /** Always reserved, so every figure ends at one x; a current price renders no element (DESIGN.md `trust-mark`). */
 export function MarkSlot({ trust, opens = 'right' }: { readonly trust: PriceTrust; readonly opens?: keyof typeof MARK_TOOLTIP }): JSX.Element {
-  const parts = markTooltipParts(trust);
+  return <MarkPartsSlot parts={markTooltipParts(trust)} opens={opens} />;
+}
+
+/** The slot of a figure that rests on several prices, so it brings its own words. */
+export function MarkPartsSlot({ parts, opens }: { readonly parts: TrustParts | undefined; readonly opens: keyof typeof MARK_TOOLTIP }): JSX.Element {
   return (
     <span
       data-mark-slot=""

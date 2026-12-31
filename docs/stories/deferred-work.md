@@ -536,32 +536,29 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
 
 - source_spec: `docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-show-the-3-mod-leaderboard-and-the-mod-synergy-summary-result.md`
   summary: [NOTE FOR UX] Write the open words and controls of the Leaderboard and Synergy views in `EXPERIENCE.md`.
-  evidence: *Rare Jewels mode* does not state ten points that `packages/web/src/rare-jewels/` had to choose. (1) The headings
+  evidence: *Rare Jewels mode* does not state eight points that `packages/web/src/rare-jewels/` had to choose. (1) The headings
     `Single modifiers` and `Pairs`. (2) The column labels of the Leaderboard, and the
     accessibility labels `View` and `Order`. (3) The picker: a header button opens one panel
-    under the header, with `any` and checkboxes. (4) A new Jewel Type drops the choices that the type does not have. (5) The
+    under the header, with checkboxes. Only its search field, its count and `clear choices` are written. (4) A new Jewel Type drops the choices that the type does not have. (5) The
     view table puts the highest price before the hit rate, but the sentence below it and PA-5 put the hit rate directly
-    beside the median. The page follows the sentence. (6) The hover words of a Leaderboard mark open above it, not to its right
-    as `mark-tooltip.anchor` says, because there they cover the price. (7) A picker button is 200px wide and cuts the chosen
-    names, against *What may be cut*. The full names show on hover. The Archetypes cell of a Leaderboard row does the same. (8) State 55 shows in the Leaderboard when only triples
-    without a price match, and the no-price group stands below it. (9) A single has one modifier and a pair has two, so three
-    chosen modifiers always empty Synergy, and four empty both views. The picker does not say so, and its list of about 100
-    modifiers has no search. (10) A change of view closes open pairs, the no-price group and grown lists.
+    beside the median. The page follows the sentence. (6) A picker button is 200px wide and cuts the chosen
+    names, against *What may be cut*. The full names show on hover. The Archetypes cell of a Leaderboard row does the same. (7) State 55 shows in the Leaderboard when only triples
+    without a price match, and the no-price group stands below it. (8) A change of view closes open pairs, the no-price group and grown lists.
+  retry_when: never — needs a human
+
+- source_spec: `docs/initiative-rare-jewels/prd-rare-jewels/prd-rare-jewels.md`
+  summary: [NOTE FOR PM] Decide if the PRD must state when a Synergy figure counts as rough.
+  evidence: Finding 11 of the review of PR #330. `best` has the trust of its own price, and the median is rough when a middle
+    price is rough. AD-49 and `EXPERIENCE.md` both state this rule in full. It changes what the player can rely on, and the PRD
+    has the same kind of rule for Jackpots (PA-10). The rule is a default of the coordinator, not a decision of the owner.
   retry_when: never — needs a human
 
 - source_spec: `docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-show-the-3-mod-leaderboard-and-the-mod-synergy-summary-result.md`
-  summary: Show in Synergy when `best` or the median rests on a rough price.
-  evidence: `summariseModSynergy` returns no trust for the two figures, so the row has no mark. `best` is the maximum, so it
-    picks a lonely price that is too high. In the review of PR #324, with invented prices of which 49% were rough, `best` was
-    rough for 14 of the top 20 single modifiers and 9 of the top 20 pairs. Only an open pair shows the reason. The rule belongs
-    in `core` (AD-49), not in the page.
-
-- source_spec: `docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-show-the-3-mod-leaderboard-and-the-mod-synergy-summary-result.md`
-  summary: Settle five small points of the Rare Jewels views from the review of PR #324.
+  summary: Settle four small points of the Rare Jewels views from the review of PR #324.
   evidence: (1) [NOTE FOR UX] A triple with no listings in the last league reads `price from last league`, but it never had a
     price. The words come from Crafting Bases. (2) `NoPriceGroup` in `Leaderboard.tsx` closes when a filter empties it for a
-    moment. (3) The longest hit rate, `143 of 143 qualify (100%)`, is 173px wide in a column of 170px. It touches nothing.
-    (4) A slider step with all 1,479 rows shown takes 81 to 306 ms. `useDeferredValue` for the lists could help. (5)
+    moment. (3)
+    A slider step with all 1,479 rows shown takes 81 to 306 ms. `useDeferredValue` for the lists could help. (4)
     `BoundedList` repeats the row limit of `RankedList`, and `withoutPriceCopy` repeats `groupCopy` in `list/format.ts`.
 
 ## Deferred from: the extra review of PR #329 (2026-12-31)

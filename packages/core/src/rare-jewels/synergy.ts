@@ -26,6 +26,10 @@ export interface RareJewelSynergyAnchor {
   readonly medianDivine?: number;
   /** Absent when no triple qualifies. */
   readonly maxDivine?: number;
+  /** The trust of the price that `maxDivine` shows; absent with it (AD-49). */
+  readonly maxTrust?: PriceTrust;
+  /** True when a middle price of the median is rough (AD-49). */
+  readonly isMedianRough: boolean;
 }
 
 /** A third modifier for a pair. It shows one observed price, so it carries that price's trust (AD-10). */
@@ -48,6 +52,7 @@ export interface RareJewelSynergy {
 interface Qualifying {
   readonly triple: ActiveTriple;
   readonly priceDivine: number;
+  readonly trust: PriceTrust;
 }
 
 interface Tally {
@@ -74,41 +79,61 @@ function getOrAdd<K, V>(map: Map<K, V>, key: K, create: () => V): V {
   return created;
 }
 
-function add(tally: Tally, triple: ActiveTriple, threshold: number): void {
-  if (triple.price.state !== 'priced') {
+/** The figures of a triple with a price, read once for all its tallies. */
+function pricedOf(triple: ActiveTriple, input: RareJewelInput): Qualifying | undefined {
+  return triple.price.state === 'priced'
+    ? { triple, priceDivine: triple.price.observation.priceDivine, trust: trustOfTriple(triple, input) }
+    : undefined;
+}
+
+function add(tally: Tally, priced: Qualifying | undefined, threshold: number): void {
+  if (priced === undefined) {
     return;
   }
-  const { priceDivine } = triple.price.observation;
   tally.pricedCount += 1;
-  if (priceDivine >= threshold) {
-    tally.qualifying.push({ triple, priceDivine });
+  if (priced.priceDivine >= threshold) {
+    tally.qualifying.push(priced);
   }
 }
 
 /** The tracked file refuses unsorted `statIds` (AD-47), so each pair keeps the order of its anchor key. */
-function addTriple(triple: ActiveTriple, threshold: number, tallies: Tallies): void {
+function addTriple(triple: ActiveTriple, input: RareJewelInput, tallies: Tallies): void {
+  const { threshold } = input.filter;
+  const priced = pricedOf(triple, input);
   const { jewelType, statIds } = triple.entry;
   const ofType = getOrAdd(tallies, jewelType, () => new Map<string, SingleTally>());
   for (const [index, statId] of statIds.entries()) {
     const single = getOrAdd(ofType, statId, () => ({ jewelType, statIds: [statId], pricedCount: 0, qualifying: [], pairs: new Map<string, Tally>() }));
-    add(single, triple, threshold);
+    add(single, priced, threshold);
     const partners = statIds.slice(index + 1);
     for (const partner of partners) {
-      add(getOrAdd(single.pairs, partner, () => ({ jewelType, statIds: [statId, partner], pricedCount: 0, qualifying: [] })), triple, threshold);
+      add(getOrAdd(single.pairs, partner, () => ({ jewelType, statIds: [statId, partner], pricedCount: 0, qualifying: [] })), priced, threshold);
     }
   }
 }
 
-function medianOf(ascending: readonly number[]): number | undefined {
+/** The two prices that the median rests on: one and the same for an odd count, none for an empty list. */
+function middleOf(ascending: readonly number[]): readonly [lower: number, upper: number] | undefined {
   const upper = ascending[Math.floor(ascending.length / 2)];
   const lower = ascending[Math.ceil(ascending.length / 2) - 1];
-  return upper === undefined || lower === undefined ? undefined : (lower + upper) / 2;
+  return upper === undefined || lower === undefined ? undefined : [lower, upper];
+}
+
+const isCurrent = ({ trust }: Qualifying): boolean => trust.verdict === 'current';
+
+/** Of equal prices, a current one speaks for the figure; else the first entry key does. */
+function trustOfPrice(qualifying: readonly Qualifying[], price: number): PriceTrust | undefined {
+  const [first] = qualifying
+    .filter(({ priceDivine }) => priceDivine === price)
+    .toSorted((left, right) => Number(isCurrent(right)) - Number(isCurrent(left)) || compareByCodeUnit(left.triple.entryKey, right.triple.entryKey));
+  return first?.trust;
 }
 
 function anchorOf({ jewelType, statIds, pricedCount, qualifying }: Tally): RareJewelSynergyAnchor {
   const prices = qualifying.map(({ priceDivine }) => priceDivine).toSorted((a, b) => a - b);
-  const medianDivine = medianOf(prices);
+  const middle = middleOf(prices);
   const maxDivine = prices.at(-1);
+  const maxTrust = maxDivine === undefined ? undefined : trustOfPrice(qualifying, maxDivine);
   return {
     anchorKey: JSON.stringify([jewelType, ...statIds]),
     jewelType,
@@ -116,19 +141,20 @@ function anchorOf({ jewelType, statIds, pricedCount, qualifying }: Tally): RareJ
     pricedCount,
     qualifyingCount: qualifying.length,
     ...(pricedCount > 0 && { hitRate: qualifying.length / pricedCount }),
-    ...(medianDivine !== undefined && { medianDivine }),
+    ...(middle !== undefined && { medianDivine: (middle[0] + middle[1]) / 2 }),
     ...(maxDivine !== undefined && { maxDivine }),
+    ...(maxTrust !== undefined && { maxTrust }),
+    isMedianRough: middle?.some((price) => trustOfPrice(qualifying, price)?.verdict !== 'current') ?? false,
   };
 }
 
-function topCompletionsOf({ statIds, qualifying }: Tally, input: RareJewelInput): RareJewelCompletion[] {
+function topCompletionsOf({ statIds, qualifying }: Tally): RareJewelCompletion[] {
   return qualifying
-    .flatMap(({ triple, priceDivine }) =>
-      triple.entry.statIds.filter((statId) => !statIds.includes(statId)).map((statId) => ({ statId, priceDivine, triple })),
+    .flatMap(({ triple, priceDivine, trust }) =>
+      triple.entry.statIds.filter((statId) => !statIds.includes(statId)).map((statId) => ({ statId, priceDivine, trust, entryKey: triple.entryKey })),
     )
     .toSorted((left, right) => right.priceDivine - left.priceDivine || compareByCodeUnit(left.statId, right.statId))
-    .slice(0, MAX_COMPLETIONS)
-    .map(({ statId, priceDivine, triple }) => ({ statId, entryKey: triple.entryKey, priceDivine, trust: trustOfTriple(triple, input) }));
+    .slice(0, MAX_COMPLETIONS);
 }
 
 /** Descending, an absent median last; a median of 0 is a figure. */
@@ -154,7 +180,7 @@ export function summariseModSynergy(input: RareJewelInput, order: RareJewelSyner
   const tallies: Tallies = new Map();
   for (const triple of activeTriples(input).values()) {
     if (isOfChosenType(triple.entry.jewelType, filter) && hasChosenArchetype(triple.entry.archetypeTags, filter)) {
-      addTriple(triple, filter.threshold, tallies);
+      addTriple(triple, input, tallies);
     }
   }
   const singles = tallies.values().flatMap((ofType) => ofType.values()).toArray();
@@ -165,7 +191,7 @@ export function summariseModSynergy(input: RareJewelInput, order: RareJewelSyner
     singles: singles.filter((tally) => isChosen(tally)).map((tally) => anchorOf(tally)).toSorted(compare),
     pairs: pairs
       .filter((tally) => isChosen(tally))
-      .map((tally) => ({ ...anchorOf(tally), topCompletions: topCompletionsOf(tally, input) }))
+      .map((tally) => ({ ...anchorOf(tally), topCompletions: topCompletionsOf(tally) }))
       .toSorted(compare),
   };
 }
