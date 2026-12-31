@@ -36,6 +36,14 @@ coverage/
 # The last session-auth outcome, read by `pnpm sync:auth-status`; local to each host.
 .sync-auth-status.json
 
+# --- Jewel curation ---------------------------------------------------------
+# AD-52: the finished answers of `pnpm jewels:curate`, and the temporary file of a save.
+tools/jewels-curate/.checkpoint.json*
+
+# --- Operator tools ---------------------------------------------------------
+# `writeAtomically` keeps its temporary file when it cannot replace the target.
+data/**/*.tmp
+
 # --- Logs -------------------------------------------------------------------
 # AD-21 / Logging: sync emits structured records into sync-report.json, not
 # free-text console output. Any stray log file is incidental.

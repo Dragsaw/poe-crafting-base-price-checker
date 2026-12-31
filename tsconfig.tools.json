@@ -20,6 +20,8 @@
     "tools/dts-specifiers/*.ts",
     "tools/entry-guard/*.ts",
     "tools/eslint-rules/*.ts",
+    "tools/jewels-curate/*.ts",
+    "tools/json-files/*.ts",
     "tools/lint-on-edit/*.ts",
     "tools/prune-pages.mjs",
     ".claude/skills/tracked-json/scripts/*.ts",
