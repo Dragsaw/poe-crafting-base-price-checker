@@ -3,9 +3,11 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import nodePath from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { DatasetFileSchema, SyncReportFileSchema } from '@poe/contracts';
+import { DatasetFileSchema, rareJewelCanonicalKey, RareJewelTrackedFileSchema, SyncReportFileSchema } from '@poe/contracts';
 import type { DatasetEntry, DatasetFile, SyncReportFile } from '@poe/contracts';
 import { describe, expect, it } from 'vitest';
+
+import { SYNC_PROFILE_ENV_VAR } from './rare-jewels/profile-selection.ts';
 
 /** The dry-run script over the live data/ (pnpm test:data); dry-run.test.ts has the write guard. */
 const SCRIPT = fileURLToPath(new URL('dry-run.ts', import.meta.url));
@@ -17,11 +19,13 @@ interface Run {
   readonly stderr: string;
 }
 
-/** Spawns the script the way `pnpm sync:dry` does, with both streams piped. */
-function runScript(arguments_: readonly string[] = []): Promise<Run> {
+/** Spawns the script the way `pnpm sync:dry` does, with both streams piped and only the given profile set. */
+function runScript(arguments_: readonly string[] = [], profile?: string): Promise<Run> {
+  // A child gets no variable whose value is `undefined`, so an inherited profile is removed.
+  const environment = { ...process.env, [SYNC_PROFILE_ENV_VAR]: profile };
   return new Promise((resolve) => {
     // The live report outgrows the 1 MiB default buffer, and an overrun kills the child.
-    const child = execFile(process.execPath, [SCRIPT, ...arguments_], { encoding: 'utf8', maxBuffer: Infinity }, (_error, stdout, stderr) => {
+    const child = execFile(process.execPath, [SCRIPT, ...arguments_], { encoding: 'utf8', maxBuffer: Infinity, env: environment }, (_error, stdout, stderr) => {
       resolve({ code: child.exitCode, stdout, stderr });
     });
   });
@@ -60,7 +64,7 @@ describe('pnpm sync:dry over the live data/', () => {
     expect(first.code, first.stderr).toBe(0);
     expect(second.code, second.stderr).toBe(0);
     expect(second.stdout).toBe(first.stdout);
-    expect(first.stderr).toBe('');
+    expect(first.stderr).toBe('pnpm sync:dry: profile crafting-bases\n');
 
     const report = JSON.parse(first.stdout) as Record<string, unknown>;
     // The optional keys depend on the real data: `unrecorded` on an entry the
@@ -103,6 +107,22 @@ describe('pnpm sync:dry over the live data/', () => {
     const { league } = JSON.parse(readFileSync(nodePath.join(DATA_DIR, 'config.json'), 'utf8')) as { league: string };
     expect(printed.records.some((record) => record.kind === 'league-mismatch' && record.configuredLeague === league)).toBe(false);
 
+    expect(snapshot(DATA_DIR)).toEqual(before);
+  });
+
+  it('rare-jewels: exits 0, names the profile, prints one JSON document and writes nothing (E03-REQ-09)', { timeout: 30_000 }, async () => {
+    const before = snapshot(DATA_DIR);
+
+    const run = await runScript([], 'rare-jewels');
+
+    expect(run.code, run.stderr).toBe(0);
+    expect(run.stderr).toMatch(/^pnpm sync:dry: profile rare-jewels\n/);
+    const report = JSON.parse(run.stdout) as Record<string, unknown>;
+    expect(report['outcome']).toBe('completed');
+    // The keys of its own list: the crafting bases also complete under this schema.
+    const list = RareJewelTrackedFileSchema.parse(JSON.parse(readFileSync(nodePath.join(DATA_DIR, 'rare-jewels/tracked.json'), 'utf8')));
+    const { entries } = DatasetFileSchema.parse(report['dataset']);
+    expect(new Set(entries.map(({ entryKey }) => entryKey))).toEqual(new Set(list.entries.map((entry) => rareJewelCanonicalKey(entry))));
     expect(snapshot(DATA_DIR)).toEqual(before);
   });
 

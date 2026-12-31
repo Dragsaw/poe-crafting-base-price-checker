@@ -1,4 +1,5 @@
 import { SYNC_PROGRESS_SCHEMA_VERSION } from '@poe/contracts';
+import type { FakeFilesystemPort, FilesystemPort } from '@poe/contracts';
 
 import type { SyncProfile } from '../chunk/sync-profile.ts';
 import { GEMS, gemProfile } from '../chunk/sync-profile/test-support.ts';
@@ -22,7 +23,7 @@ export const DIRECTIONS: readonly (readonly [SyncProfileName, SyncProfileName])[
   ['rare-jewels', 'crafting-bases'],
 ];
 
-/** Stands in for the descriptor of story 3.2: its files, and one real pricing search per entry. */
+/** A small stand-in with the files of the rare jewels, and one real pricing search per entry. */
 export function rareProfile(overrides: Partial<SyncProfile<Gem>> = {}): SyncProfile<Gem> {
   return gemProfile({
     paths: RARE_PATHS,
@@ -72,4 +73,27 @@ export function batchUnder(name: SyncProfileName, setup: Setup = {}) {
     },
   };
   return { ...built, deps: dependencies, logs };
+}
+
+/** Records each call that changes the filesystem, the lock's exclusive create included. */
+export function recordingChanges(fs: FakeFilesystemPort): { readonly fs: FilesystemPort; readonly changes: string[] } {
+  const changes: string[] = [];
+  return {
+    changes,
+    fs: {
+      ...fs,
+      writeTextFile: (path, contents) => {
+        changes.push(path);
+        return fs.writeTextFile(path, contents);
+      },
+      createExclusive: (path, contents) => {
+        changes.push(path);
+        return fs.createExclusive(path, contents);
+      },
+      deleteFile: (path) => {
+        changes.push(path);
+        return fs.deleteFile(path);
+      },
+    },
+  };
 }

@@ -21,9 +21,12 @@ export interface RareJewelSearchBody {
   readonly sort: { readonly price: 'asc' };
 }
 
+/** Exported for the run-start check, so that the check and the body cannot name two stats (AD-46). */
+export const EXACT_COUNT_STAT_ID = 'pseudo.pseudo_number_of_affix_mods';
+
 /** Keeps a jewel with a fourth modifier out of the price (INV-5); measured on `Sapphire` only (GM-69, A-9). */
 const EXACTLY_THREE_MODIFIERS: StatFilter = {
-  id: 'pseudo.pseudo_number_of_affix_mods',
+  id: EXACT_COUNT_STAT_ID,
   value: { min: 3, max: 3 },
   disabled: false,
 };

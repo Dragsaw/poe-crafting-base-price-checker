@@ -3,13 +3,13 @@ title: 'Run the rare-jewels profile through the sync commands'
 type: feature
 ticket: '2'
 created: '2026-12-31'
-status: ready-for-dev
+status: in-review
 baseline_revision: 'bf82cf129b39eaedb8eef9d67b2a75117a754e8b'
 route: full
 route_source: auto
 risk: high
-review: ''
-review_source: ''
+review: thorough
+review_source: auto
 lenses_ran: []
 review_loop_iteration: 0
 followup_review_recommended: false
@@ -100,19 +100,19 @@ Paths are in `packages/sync/src/` unless they start with `packages/` or `docs/`.
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `rare-jewels/search-body.ts` -- export the id of the exact-count stat, and use it in the body -- the check and the body cannot drift
-- [ ] `rare-jewels/run-start.ts` -- new: the work item type, the catalogue check, the legality check, the log line, the typed error -- AD-46 checks 1 and 2
-- [ ] `rare-jewels/profile.ts` -- new: `RARE_JEWELS_PROFILE`, the parser and the order -- the descriptor
-- [ ] `compose-chunk.ts` -- register `bindProfile(RARE_JEWELS_PROFILE)` as `rare-jewels` -- both live commands
-- [ ] `rare-jewels/*.test.ts` -- one file for the checks, one for the run and its end states, one for the session after a refusal -- matrix rows; the 300-line lint limit
-- [ ] `rare-jewels/profile-selection.test.ts`, `rare-jewels/test-support.ts` -- the unregistered case uses a registry without the name; the registered case expects both names -- the interim refusal is gone
-- [ ] `rare-jewels/captured-fixtures.ts`, `pricing/fixture-port.ts` and test -- serve the two capture files under the digest names of their real requests -- E03-REQ-09
-- [ ] `dry-run.ts`, its tests and `dry-run.data.test.ts` -- take the profile; read it from the process environment; print it on stderr -- E03-REQ-09
-- [ ] `fixtures-record.ts` and a test -- export `removeStalePricingFixtures(directory, writtenPaths)` with a required directory -- E03-REQ-07
-- [ ] `rare-jewels/published.data.test.ts` -- new: parse each published file that exists -- E03-REQ-12
-- [ ] `rare-jewels/tracked.data.test.ts` -- the legality message names the procedure "A new Weights File" in AGENT-WORKFLOW.md -- finding of the epic 2 retrospective. Never write the name of the curation tool under `packages/`: a fence refuses it
-- [ ] `index.ts` -- export the descriptor and the new error
-- [ ] `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/AGENT-WORKFLOW.md`, `fixtures/README.md` -- one short addition each: `POE_SYNC_PROFILE=rare-jewels pnpm sync:dry`, the stderr line, and the two capture files that it reads
+- [x] `rare-jewels/search-body.ts` -- export the id of the exact-count stat, and use it in the body -- the check and the body cannot drift
+- [x] `rare-jewels/run-start.ts` -- new: the work item type, the catalogue check, the legality check, the log line, the typed error -- AD-46 checks 1 and 2
+- [x] `rare-jewels/profile.ts` -- new: `RARE_JEWELS_PROFILE`, the parser and the order -- the descriptor
+- [x] `compose-chunk.ts` -- register `bindProfile(RARE_JEWELS_PROFILE)` as `rare-jewels` -- both live commands
+- [x] `rare-jewels/*.test.ts` -- one file for the checks, one for the run and its end states, one for the session after a refusal -- matrix rows; the 300-line lint limit
+- [x] `rare-jewels/profile-selection.test.ts`, `rare-jewels/test-support.ts` -- the unregistered case uses a registry without the name; the registered case expects both names -- the interim refusal is gone
+- [x] `rare-jewels/captured-fixtures.ts`, `pricing/fixture-port.ts` and test -- serve the two capture files under the digest names of their real requests -- E03-REQ-09
+- [x] `dry-run.ts`, its tests and `dry-run.data.test.ts` -- take the profile; read it from the process environment; print it on stderr -- E03-REQ-09
+- [x] `fixtures-record.ts` and a test -- export `removeStalePricingFixtures(directory, writtenPaths)` with a required directory -- E03-REQ-07
+- [x] `rare-jewels/published.data.test.ts` -- new: parse each published file that exists -- E03-REQ-12
+- [x] `rare-jewels/tracked.data.test.ts` -- the legality message names the procedure "A new Weights File" in AGENT-WORKFLOW.md -- finding of the epic 2 retrospective. Never write the name of the curation tool under `packages/`: a fence refuses it
+- [x] `index.ts` -- export the descriptor and the new error
+- [x] `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/AGENT-WORKFLOW.md`, `fixtures/README.md` -- one short addition each: `POE_SYNC_PROFILE=rare-jewels pnpm sync:dry`, the stderr line, and the two capture files that it reads
 
 **Acceptance Criteria:**
 - E03-REQ-04: WHEN `POE_SYNC_PROFILE` is `rare-jewels`, `sync` and `sync:batch` shall run the rare-jewels descriptor.
@@ -124,6 +124,25 @@ Paths are in `packages/sync/src/` unless they start with `packages/` or `docs/`.
 
 - The coordinator of this run asked for `packages/sync/src/chunk/sync-profile.ts` in the context list of the story. The story file and its `tickets.toml` entry got that one line. It overrides the rule that a build never writes to a ticket file.
 - No acceptance edit in `sprint-status.yaml`: its `3-2-` key belongs to an older crafting-base story.
+
+### Choices of the build
+
+The build kept the intent. It made these choices where the plan was open:
+
+- The published files of E03-REQ-12 are the dataset, the report and the progress. `tracked.data.test.ts` parses the list.
+- The count in the log line leaves out an entry that the catalogue check marks `unresolvable`, because the line says that the triples are priced.
+- When `fixtures/` has one of the two capture files and not the other, the read fails and names the absent file. This also stops the dry run of the crafting bases.
+- The tests of the captures are in `rare-jewels/captured-fixtures.test.ts`, not in `pricing/fixture-port.test.ts`.
+
+### Review during the build
+
+One independent review of the write paths and the refusals ran during the build. It found no defect above low severity.
+
+- **Fixed (tests):** the exit code of each end state, the record kind of each refusal, a missing entry stat beside a refusal, a stale lock, the error text and the root files in the session test.
+- **Kept:** a run that breaks a stale lock also writes and deletes `data/sync.break.lock`. This is the shared, ignored lock of both profiles.
+- **Kept:** an empty list with no count stat in the catalogue is refused, as AD-46 says.
+- **Kept:** an invalid Weights File gives one `run-failure` record and drops the `unresolvable` records of that run, as for crafting bases.
+- **Kept:** the half-captured `fixtures/` case of the Plan Change Log.
 
 ## Plan Change Log
 
