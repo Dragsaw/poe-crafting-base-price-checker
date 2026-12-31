@@ -100,6 +100,10 @@ export {
   UnknownClassBaseTypeError,
 } from './pricing/search-body';
 export type { ItemTypes, SearchBody } from './pricing/search-body';
+/** The search body and the pricing step of a rare-jewel triple (AD-48). */
+export { createRareJewelPricingStep } from './rare-jewels/pricing-step';
+export { buildRareJewelSearchBody } from './rare-jewels/search-body';
+export type { RareJewelSearchBody } from './rare-jewels/search-body';
 export { currentRates, meanOfFirstTwo, outputRates, roundDivine, toDivine } from './pricing/normalise';
 export { CURRENCIES_PATH, loadCurrencies } from './pricing/load-currencies';
 export { CATALOGUE_ITEMS_PATH, loadItemTypes } from './pricing/load-item-types';

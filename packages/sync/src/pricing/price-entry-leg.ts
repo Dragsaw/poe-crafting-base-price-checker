@@ -56,3 +56,61 @@ export async function sendLeg(send: () => Promise<TradeResult>): Promise<Leg> {
   }
   return status < 200 || status >= 300 ? { kind: 'malformed', status } : { kind: 'answered', result };
 }
+
+export interface SearchAnswer {
+  readonly id: string;
+  readonly result: readonly string[];
+}
+
+export interface Listing {
+  readonly amount: number;
+  readonly currency: string;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function parseJson(body: string): unknown {
+  try {
+    return JSON.parse(body);
+  } catch {
+    return undefined;
+  }
+}
+
+export function parseSearchAnswer(body: string): SearchAnswer | undefined {
+  const data = parseJson(body);
+  if (!isRecord(data)) {
+    return undefined;
+  }
+  const { id, result } = data;
+  if (typeof id !== 'string' || id === '' || !Array.isArray(result)) {
+    return undefined;
+  }
+  return result.every((item): item is string => typeof item === 'string') ? { id, result } : undefined;
+}
+
+/** A `null` result or a listing with no readable price is not counted in `sampleSize`. */
+function listingOf(item: unknown): Listing | undefined {
+  if (!isRecord(item) || !isRecord(item['listing'])) {
+    return undefined;
+  }
+  const price = item['listing']['price'];
+  if (!isRecord(price)) {
+    return undefined;
+  }
+  const { amount, currency } = price;
+  const isReadable =
+    typeof amount === 'number' && typeof currency === 'string' && currency !== '' && Number.isFinite(amount) && amount > 0;
+  return isReadable ? { amount, currency } : undefined;
+}
+
+export function parseListings(body: string): Listing[] | undefined {
+  const data = parseJson(body);
+  if (!isRecord(data) || !Array.isArray(data['result'])) {
+    return undefined;
+  }
+  const items: unknown[] = data['result'];
+  return items.flatMap((item) => listingOf(item) ?? []);
+}
