@@ -1,7 +1,7 @@
 ---
 title: "Rare jewels — architecture spine"
 template: arch-spine
-version: 1.0.0
+version: 1.1.0
 status: final
 created: "2026-12-30"
 updated: "2026-12-31"
@@ -14,7 +14,7 @@ sources:
   - docs/initiative-rare-jewels/forge-rare-jewels/forge-rare-jewels.md
   - docs/initiative-rare-jewels/seed/README.md
   - docs/initiative-rare-jewels/seed/jev-curation-report.md
-  - docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md (AD-1, AD-3, AD-4, AD-7, AD-8, AD-9, AD-10, AD-12, AD-13, AD-15, AD-16, AD-17, AD-19, AD-20, AD-24, AD-25, AD-30, revision 62)
+  - docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md (AD-1, AD-3, AD-4, AD-7, AD-8, AD-9, AD-10, AD-12, AD-13, AD-15, AD-16, AD-17, AD-19, AD-20, AD-24, AD-25, AD-30, revision 63)
   - docs/initiative-augment-advisor/arch-spine-2026-12-06/arch-spine-augment-advisor.md (AD-32 to AD-43 id allocation)
   - docs/domain/game-mechanics.md (GM-15, GM-16, GM-35, GM-39, GM-40, GM-65, GM-66, GM-67, GM-68, GM-69, GM-70)
   - fixtures/trade-rare-jewel-exact3-search.json
@@ -81,7 +81,7 @@ sources:
 | AD-13, AD-15 | No network in tests, no backend | Inherited |
 | AD-16, AD-20 | Two cheapest, Divine unit | Inherited (AD-48) |
 | AD-17 | Cross-file checks and price trust | Same `partial-pool` rule and trust bounds (AD-46, AD-49) |
-| AD-19 | League identity | Inherited. It also holds the frozen-snapshot exception for INV-22 |
+| AD-19 | League identity | Inherited. It also holds the frozen-snapshot exception for INV-22, and its end |
 | AD-24 | Published artifacts and trade link | Three more artifacts (AD-50) and the same link rule (AD-51) |
 | AD-25, AD-30 | Trade catalogue, session cookie | Shared, unchanged |
 
@@ -296,7 +296,7 @@ One probabilistic model is in use: TypeSafe Jev, in the offline curation tool (A
     }
     ```
 
-  - The price follows AD-16 and AD-20: one search, at most one fetch, listings sorted in Divine (GM-35), mean of the two cheapest.
+  - The price follows AD-16 and AD-20: one search, at most one fetch, listings sorted in Divine (GM-35), mean of the two cheapest. The missing-rate rule of AD-20 holds here too, by owner decision of 2026-12-31.
   - A price state follows AD-9. Roll values are not stored (OQ-52).
   - **Fixtures:** `fixtures/trade-rare-jewel-exact3-search.json` and `-fetch.json` are live captures of one active `Sapphire` triple. Their names stay outside the digest pattern, so `fixtures:record` does not delete them.
   - **Dry run:** the rare-jewels dry run maps the search request of that triple, and the fetch that follows it, to those two files. Every other request stays `unrecorded`. The test asserts that this triple is `priced`.
@@ -498,7 +498,7 @@ erDiagram
 
 ## Cross-initiative changes to the price checker
 
-The price checker documents hold these changes since spine revision 62 and PRD revision 51.
+The price checker documents hold these changes since spine revision 63 and PRD revision 52.
 
 | Change | Where | Code to follow |
 | --- | --- | --- |
@@ -506,7 +506,7 @@ The price checker documents hold these changes since spine revision 62 and PRD r
 | Rare-jewels files and their writers | AD-3 | E01, E02, E03 |
 | The runner serves two profiles | AD-7, AD-12 | E01, E03 |
 | Spread rule | AD-8 | E01 |
-| Frozen snapshot keeps its own league and label | AD-19, PRD FR-31 | E05 |
+| Frozen snapshot keeps its own league and label until the first price of the active league | AD-19, PRD FR-31 | E05 |
 | Three more published files | AD-24 | E05 |
 | Id allocation from AD-53 | *Retired AD map* | none |
 
