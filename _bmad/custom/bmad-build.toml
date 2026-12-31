@@ -1,7 +1,7 @@
 [workflow]
 
 persistent_facts = [
-  "Before you triage, reject or fix any review finding, read the Review brief section of {project-root}/docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/AGENT-WORKFLOW.md and apply it. It covers the Accessibility Floor ruling and the rule that a reviewer does not edit an owner document.",
+  "Before the review step of a build, and before you triage, reject or fix any review finding, read the Review brief section of {project-root}/docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/AGENT-WORKFLOW.md and apply it.",
   "file:{project-root}/_bmad/custom/prompts/agent-browser-checks.md",
   "file:{project-root}/_bmad/custom/prompts/story-acceptance.md",
   "Each deferred entry you append either has no `retry_when` or uses one of the three sweep forms. A `Story <n.n>` form names a story already in sprint-status.yaml. Never tie an entry to a future planning event (epic 4 retro L2).",
@@ -64,6 +64,7 @@ Read `{project-root}/_bmad/custom/prompts/deferred-ledger-audit.md` and follow i
 [[workflow.quick_lenses]]
 id = "must-discharge-audit"
 name = "Must-Discharge Auditor"
+when = "The plan is under docs/stories/. An initiative ticket has no epic context."
 instruction = """
 Launch a context-free subagent with this prompt:
 
@@ -73,6 +74,7 @@ Read `{project-root}/_bmad/custom/prompts/must-discharge-audit.md` and follow it
 [[workflow.thorough_lenses]]
 id = "must-discharge-audit"
 name = "Must-Discharge Auditor"
+when = "The plan is under docs/stories/. An initiative ticket has no epic context."
 instruction = """
 Launch a context-free subagent with this prompt:
 

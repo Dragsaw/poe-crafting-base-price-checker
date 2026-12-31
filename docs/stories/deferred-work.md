@@ -283,3 +283,12 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   evidence: The project settings deny agent access to `.env.*`. The values are crafting-bases (the default when unset
     or blank) and rare-jewels, and any other value exits 1 (`packages/sync/src/rare-jewels/profile-selection.ts`).
   retry_when: never — needs a human
+
+## Deferred from: rare jewels epic E02 retrospective (2026-12-31)
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-contracts-and-offline-curation/tickets/story-build-the-offline-curation-tool-and-the-list-check-result.md`
+  summary: Add TYPESAFE_API_KEY to .env.example, with a note that only a live `pnpm jewels:curate` reads it.
+  evidence: The project settings deny agent access to `.env.*`. The triage log of story 2.2 and the body of PR #302 name
+    the gap, but no ledger entry recorded it. The run exits 1 and names the key when it is absent
+    (`tools/jewels-curate/jewels-curate.ts`).
+  retry_when: never — needs a human
