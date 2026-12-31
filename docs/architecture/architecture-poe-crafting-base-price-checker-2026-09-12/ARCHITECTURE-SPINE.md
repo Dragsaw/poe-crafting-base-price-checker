@@ -366,8 +366,8 @@ its own spine (AD-32 to AD-43) governs its inside.
   or a gate `4xx` (a malformed request's wait also ends on an input change); until an input
   file under `data/` changes after a refusal or a league mismatch, with no time bound;
   for the lock after a busy or dispossessed chunk; and until an input change, at most row 3's
-  24h interval, when nothing is due. AD-30's failed login also waits until its `notBefore`, and the
-  wait line names it. **A request that got no answer backs off**: a yield that
+  24h interval, when nothing is due. AD-30's failed login also waits until its `notBefore`. The
+  wait line of the chunk that saw it names it, and a later process says only that a pause is set. **A request that got no answer backs off**: a yield that
   wrote no `notBefore` and brought no State reading waits a backoff, and a throw that is none
   of the above and wrote no `notBefore` waits for an input change or the backoff, whichever
   ends first. The backoff starts at the tightest known bucket's even interval, doubles per
@@ -477,7 +477,7 @@ its own spine (AD-32 to AD-43) governs its inside.
   toward an Invalid Requests Threshold past which a client is restricted from further
   access. A chunk that ends on a refused request therefore persists a **`notBefore`**
   instant in `sync-progress.json`, and AD-7 turns a run started before it into a no-op. A
-  429 sets it to now plus the retry delay; AD-30's failed login sets it to now plus its pause;
+  429 sets it to now plus the retry delay; AD-30's failed login or first challenge sets it to now plus its pause;
   AD-9's malformed-request abort sets it to now plus AD-7's staleness threshold, because a request `sync` built wrong
   will be refused again on the next tick. All are capped at that threshold, so a malformed
   header cannot wedge syncing (formula: `penaltyOf` in `packages/sync/src/trade/client/yield-penalty.ts`). The
@@ -1753,11 +1753,11 @@ its own spine (AD-32 to AD-43) governs its inside.
 - **Prevents:**
   - the account credential leaking through a second call site, an error, a report record or
     a fixture.
-  - two builders deciding liveness, or classifying a `5xx` or a Cloudflare `403` on the
-    first search, differently.
+  - two builders deciding liveness, or classifying a `5xx` or a Cloudflare `403`
+    differently.
   - a start with a cookie that is not held off sending a logged-out search before the login.
   - a logged-out search in the pause after a failed login, also after a restart.
-  - one Cloudflare challenge holding off a valid cookie.
+  - one Cloudflare challenge after a live login holding off a valid cookie.
   - a per-chunk governor turning on again a cookie that the process dropped.
   - a dead cookie spending a counted `4xx` on every scheduled run.
 - **Rule:** **By default, sync sends no credential.** The opt-in is a `POESESSID` value in the
@@ -1779,8 +1779,8 @@ its own spine (AD-32 to AD-43) governs its inside.
   other than `401` and `403` settle nothing and keep their usual meaning, and the next pricing
   search carries the cookie again. Until the state settles, a fetch goes without the cookie.
 
-  **A settled state only downgrades.** The same test applies to every later cookie response
-  under the policy of the settling answer. A cookie response under another policy is held to
+  **A settled state only downgrades, except by a first challenge (below).** The same test applies
+  to every later cookie response under the policy of the settling answer that names a rule. A cookie response under another policy is held to
   the `401`/`403` rule only.
 
   **Every `401` or `403` on a cookie request means a dead cookie**, a Cloudflare `403`
@@ -1795,20 +1795,24 @@ its own spine (AD-32 to AD-43) governs its inside.
   sync then counts. When the failed answer is a search answer with the logged-out rules, it names
   the count, and the pause is AD-45's spread delay for it.
 
-  **The first Cloudflare challenge in a row settles nothing.** A challenge is a `403` with a
-  `cf-mitigated` header on the settling search; the trade API did not see the cookie. The chunk
-  yields with the longer pause above, sends no logged-out search, and the next settling search carries the
-  cookie again. The second in a row is a refusal. *In a row* holds across processes: a first
+  **The first Cloudflare challenge in a row is no verdict on the cookie.** A challenge is a `403`
+  with a `cf-mitigated` header on any cookie request; the trade API did not see the cookie. The
+  chunk yields with the longer pause above and sends no logged-out search. The state is then
+  unsettled, also after a live login, so the next search carries the cookie and settles it again.
+  The second in a row is a refusal. *In a row* holds across processes: a first
   challenge sets `authHoldOffUntil` to the instant of the write, which holds nothing off, and a
   hold-off that ended less than one hold-off interval ago is a failed attempt. A live login
-  clears it.
+  clears it, in this process and in the progress file of the active profile.
 
-  **A settling search that settles nothing is logged** with its evidence, without a verdict.
+  **An answer that leaves the state unsettled is logged** with its evidence, without a verdict. A
+  `429` has its own line.
 
   **A failed cookie is held off across processes.** `sync-progress.json` records when a retry
   is due, never the value; until then sync sends no probe (AD-7). AD-8 owns how that time is saved.
-  An operator ends a hold-off with sync stopped: removing `authHoldOffUntil` from the progress file
-  of each profile (AD-46) is enough. The file of the inactive profile is frozen on the sync host, so
+  An operator ends a hold-off with sync stopped, in the progress file of each profile (AD-46), and
+  removes two fields: `authHoldOffUntil`, also when it is past, because it can record a challenge,
+  and the `notBefore` that the failed login set. With `notBefore` alone removed, sync sends
+  logged-out searches on an unknown count. `ops/pi/README.md` owns the steps. The file of the inactive profile is frozen on the sync host, so
   the operator commits that edit before the next publish tick.
 
   **A paced wait above two minutes is printed before it starts**, with its cause and its bucket.

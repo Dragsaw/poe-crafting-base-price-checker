@@ -18,12 +18,12 @@ const LIVE_HEADERS = {
   'x-rate-limit-account': '10:10:60',
   'x-rate-limit-account-state': '1:10:0',
 };
-const CLOUDFLARE_HEADERS = {
+const EDGE_HEADERS = {
   server: 'cloudflare',
   'cf-ray': '8f1e2d3c4b5a6978-FRA',
-  'cf-mitigated': 'challenge',
   'content-type': 'text/html',
 };
+const CLOUDFLARE_HEADERS = { ...EDGE_HEADERS, 'cf-mitigated': 'challenge' };
 const COOKIE_VALUE = 'evidence-value-Z4pQ9mWx2LkT7vRb3NcJ8hYd5GfS1aE6';
 const NO_HINTS = 'cf-ray=- server=- cf-mitigated=- content-type=-';
 
@@ -94,12 +94,12 @@ describe('session-auth evidence on each outcome line', () => {
     ]);
   });
 
-  it('E1, E5: a Cloudflare 403 on the cookie fetch; a cookie the body echoes across the cut is redacted first', async () => {
+  it('E1, E5: a 403 on the cookie fetch; a cookie the body echoes across the cut is redacted first', async () => {
     const body = `${'x'.repeat(150)}${COOKIE_VALUE} <html>`;
     const h = probeHarness({
       cookieAnswer: (request) =>
         request.method === 'GET'
-          ? response(403, { ...CLOUDFLARE_HEADERS, 'set-cookie': `POESESSID=${COOKIE_VALUE}` }, body)
+          ? response(403, { ...EDGE_HEADERS, 'set-cookie': `POESESSID=${COOKIE_VALUE}` }, body)
           : response(200, LIVE_HEADERS, '{}'),
     });
 
@@ -109,7 +109,7 @@ describe('session-auth evidence on each outcome line', () => {
     expect(h.lines).toHaveLength(2);
     expect(h.lines[1]).toBe(
       'unauthenticated (expired): leg=fetch status=403 policy=- rules=- ' +
-        'cf-ray=8f1e2d3c4b5a6978-FRA server=cloudflare cf-mitigated=challenge content-type=text/html ' +
+        'cf-ray=8f1e2d3c4b5a6978-FRA server=cloudflare cf-mitigated=- content-type=text/html ' +
         `body="${'x'.repeat(150)}[redacted]"`,
     );
     expect(h.lines.join('\n')).not.toContain(COOKIE_VALUE.slice(10, 18));

@@ -509,7 +509,7 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   summary: Decide if a login answered as `not-elevated` near the logged-out limit must also survive a restart.
   evidence: The first search with a dead cookie can get a 2xx with one rule at 299 of 300 used. The process then waits on that
     count, but `settleSession` in `packages/sync/src/trade/client/session-cookie.ts` writes no `notBefore`. A restart in the 24 h
-    hold-off loses the count, and its first logged-out search can get a `429`.
+    hold-off loses the count, and its first logged-out search can get a `429`. Each `sync:batch` run is such a new process.
   retry_when: never — needs a human
 
 - source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
@@ -517,4 +517,26 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   evidence: A first challenge is recorded as a hold-off that ends at once, so `settleHeldOffIfDue` in
     `packages/sync/src/trade/session-auth.ts` cannot tell it from a hold-off after a refusal. In the 24 h after such a hold-off
     ends, one challenge counts as the second failure, also with a new cookie, and starts the next 24 h.
+  retry_when: never — needs a human
+
+- source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
+  summary: [HIGH] Do not repeat a request each second after a `429` without rate-limit headers.
+  evidence: Finding 10 of the review of PR #325, older than that PR. `declaredYieldFloorMs` in
+    `packages/sync/src/trade/client/yield-penalty.ts` gives 1 s, and the wait after a `429` does not grow. A simulated `pnpm sync`
+    session with no rate-limit reading (a new process, or after a failed login) sent one search each second without end. The
+    invalid-request limit does not stop it, because it counts per chunk. After one normal answer the pause was 1 h.
+
+- source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
+  summary: Do not pause 6 h again each time a dead cookie is refused directly after its hold-off.
+  evidence: Finding 2 of the review of PR #325. A dead cookie that nobody renews is tried again after each 24 h hold-off, and
+    `loseLogin` in `packages/sync/src/trade/client/session-cookie.ts` then stops all pricing for 6 h, about each 26 h. The count is
+    not unknown there, because sync was logged out before. The progress file must first tell a hold-off from a challenge record.
+  retry_when: never — needs a human
+
+- source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
+  summary: Let a live login also end the challenge record in the progress file of the other profile.
+  evidence: Finding 3 of the review of PR #325. `nextHoldOff` in `packages/sync/src/chunk/run-chunk/publish-artifacts.ts` clears
+    only the own file, but `loadPenaltyMemory` in `pause-deferral.ts` reads the latest time of both. After a profile switch, one
+    challenge can count as the second one and hold off a valid cookie for 24 h. A change to the other file makes the tick stop with
+    status 3, so the better way is to ignore a past time that is older than the last live login.
   retry_when: never — needs a human

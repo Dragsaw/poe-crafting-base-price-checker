@@ -90,7 +90,7 @@ export class SessionAuth {
   readonly #value: string | undefined;
   /** The value and its encoded forms, longest first; empty when no value is kept. */
   readonly #forms: readonly string[];
-  /** Changed by `settle` only from `unsettled`, and by `expire` only from `authenticated`. */
+  /** `settle` leaves `unsettled`, `expire` leaves `authenticated`, and a first challenge goes back to `unsettled`. */
   #state: SessionAuthState;
   readonly #onSettle: SettleListener | undefined;
   /** The settling answer's `policy(X-Rate-Limit-Policy)`, kept for the whole process. */
@@ -118,6 +118,7 @@ export class SessionAuth {
     evidence: string | undefined,
   ): void {
     this.#state = state;
+    this.#hasFailedBefore &&= outcome !== 'authenticated';
     const action = HOLD_OFF_ACTIONS[outcome];
     if (action !== undefined) {
       this.#pendingHoldOff = action;
@@ -154,12 +155,13 @@ export class SessionAuth {
     this.#livePolicy = policy;
   }
 
-  /** `true` once in a row: the next challenge is a refusal. Records the challenge on disk. */
+  /** `true` once in a row, until a live login: the next search settles again. Records the challenge on disk. */
   isFirstChallenge(): boolean {
     if (this.#hasFailedBefore) {
       return false;
     }
     this.#hasFailedBefore = true;
+    this.#state = { kind: 'unsettled' };
     this.#pendingHoldOff = 'mark';
     return true;
   }

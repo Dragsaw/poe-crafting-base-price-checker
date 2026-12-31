@@ -60,7 +60,7 @@ describe('the session probe (AD-30)', () => {
     it.each([
       ['a 401', response(401, CLEAR_SEARCH_HEADERS, 'nope'), ['Ip']],
       ['a 401 with the logged-in rules', response(401, LIVE_SEARCH_HEADERS, 'nope'), []],
-      ['a 403', response(403, { 'content-type': 'text/html', 'cf-mitigated': 'challenge' }, 'blocked'), []],
+      ['a 403', response(403, { 'content-type': 'text/html' }, 'blocked'), []],
       ['a 2xx under the live policy that is not live', response(200, NOT_LIVE_HEADERS, '{"result":[]}'), ['Ip']],
       [
         'a not-live 2xx whose policy differs only in case and spaces',

@@ -171,11 +171,11 @@ export type ChunkOutcome =
   | (ChunkOutcomeBase & { readonly kind: 'bounded'; readonly bound: ChunkBound })
   | (ChunkOutcomeBase & {
       readonly kind: 'yielded';
-      /** `true` only on AD-30's `session-expired` yield. */
+      /** `true` only on AD-30's `session-expired` yield, a first challenge included. */
       readonly sessionExpired?: true;
     })
   | (ChunkOutcomeBase & { readonly kind: 'busy' })
-  /** A prior 429 or malformed-request abort left a `notBefore` ahead: nothing sent (AD-8). */
+  /** A prior 429, rejected request or failed login left a `notBefore` ahead: nothing sent (AD-8). */
   | (ChunkOutcomeBase & { readonly kind: 'deferred'; readonly notBefore: string })
   | (ChunkOutcomeBase & { readonly kind: 'dispossessed' });
 

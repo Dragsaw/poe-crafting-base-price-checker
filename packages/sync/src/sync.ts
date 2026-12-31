@@ -286,7 +286,7 @@ export async function syncSessionCommand(dependencies: SyncSessionDependencies):
       log: ports.log ?? stderr,
     });
     // Runs on a throw too, so the process never ends unsettled without its
-    // line. A holder still unsettled had no answered pricing search.
+    // line. A holder still unsettled had no answer that settles it (AD-30).
     auth.settle('not-probed');
     await recorder.flushed();
   }

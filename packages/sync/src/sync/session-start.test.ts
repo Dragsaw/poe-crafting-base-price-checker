@@ -12,7 +12,9 @@ const COOKIE_ENV = { [USER_AGENT_ENV_VAR]: CONTACT, [SESSION_COOKIE_ENV_VAR]: 'c
 const TRACKED: readonly TrackedEntry[] = [ENTRY, SECOND, { ...ENTRY, itemLevelMin: 84 }];
 
 /** How the server treats the cookie; `dead` answers it as a logged-out request. */
-type Cookie = 'live' | 'dead' | 'refused' | 'refused-without-limits' | 'challenged' | 'challenged-once';
+type Cookie = 'live' | 'dead' | 'refused' | 'refused-without-limits' | 'challenged' | 'challenged-once' | 'challenged-later';
+
+const LOGS_IN: ReadonlySet<Cookie> = new Set(['live', 'challenged-once', 'challenged-later']);
 
 interface Seen {
   readonly atMs: number;
@@ -26,7 +28,7 @@ function addressServer(used: number, cookie: Cookie, nowMs: () => number) {
   const counted = Array.from({ length: used }, (_, index) => startMs - (index * PERIOD_MS) / used);
   const seen: Seen[] = [];
   const isChallenged = (hasCookie: boolean): boolean =>
-    hasCookie && (cookie === 'challenged' || (cookie === 'challenged-once' && seen.length === 0));
+    hasCookie && (cookie === 'challenged' || (cookie === 'challenged-once' && seen.length === 0) || (cookie === 'challenged-later' && seen.length === 1));
   const statusOf = (hasCookie: boolean, isFull: boolean): number => {
     if (hasCookie && cookie.startsWith('refused')) {
       return 401;
@@ -39,7 +41,7 @@ function addressServer(used: number, cookie: Cookie, nowMs: () => number) {
       seen.push({ atMs: nowMs() - startMs, hasCookie, status: 403 });
       return { status: 403, headers: { 'cf-mitigated': 'challenge' }, body: '' };
     }
-    const isLive = hasCookie && (cookie === 'live' || cookie === 'challenged-once');
+    const isLive = hasCookie && LOGS_IN.has(cookie);
     const limit = isLive ? 600 : 300;
     counted.push(nowMs());
     const hits = counted.filter((at) => at > nowMs() - PERIOD_MS).length;
@@ -176,6 +178,14 @@ describe('a lost login whose answer names no count (AD-30)', () => {
     expect(statuses(seen)).toEqual(['cookie 403', 'cookie 200', 'cookie 200']);
     expect(gapsS(seen)[0]).toBe(21_600);
     expect(auth.map(({ line }) => line)).toEqual([expect.stringContaining('pnpm sync: authenticated')]);
+  });
+
+  it('one challenge on a later search costs one pause too, and the cookie then logs in again', async () => {
+    const { seen, fs } = await start(200, 'challenged-later');
+
+    expect(statuses(seen)).toEqual(['cookie 200', 'cookie 403', 'cookie 200']);
+    expect(gapsS(seen)[1]).toBe(21_600);
+    expect(await fs.readTextFile(PROGRESS_PATH)).not.toContain('authHoldOffUntil');
   });
 
   it('a second challenge in a row is a refusal: no logged-out search before a second pause', async () => {

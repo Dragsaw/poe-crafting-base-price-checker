@@ -28,13 +28,14 @@ function isRefused({ status }: HttpResponse): boolean {
   return status === UNAUTHORIZED || status === FORBIDDEN;
 }
 
-// A Cloudflare 403 counts too. Another policy than the settling answer's is held to 401 and 403
-// only: its rule count proves nothing. A 429, a 5xx and another 4xx are no downgrade.
+// Another policy than the settling answer's is held to 401 and 403 only: its rule count proves
+// nothing, and nor does an answer that names no rule. A 429, a 5xx and another 4xx are no downgrade.
 function isDowngrade(holder: AuthHolder, response: HttpResponse): boolean {
   return (
     isRefused(response) ||
     (isSuccess(response.status) &&
       rateLimitPolicyOf(response.headers) === holder.livePolicy &&
+      ruleNameCount(response.headers) > 0 &&
       !isElevated(response))
   );
 }
@@ -107,7 +108,7 @@ function isChallenge({ status, headers }: HttpResponse): boolean {
   return status === FORBIDDEN && Object.keys(headers).some((name) => name.toLowerCase() === CHALLENGE_HEADER);
 }
 
-/** Evidence without a verdict: the state stays unsettled. */
+/** Evidence without a verdict: the state is unsettled. */
 function noteOpenLogin(context: GovernorContext, evidence: string): void {
   logRedacted(context, `sync: the login check is still open: ${evidence}`);
 }
@@ -119,7 +120,7 @@ export function noteUnansweredLogin(context: GovernorContext, error: unknown): v
 
 // The verdict on a settling search. A 2xx is also the entry's answer, so only a refusal yields.
 // A 2xx that names no rule, a 429, a 5xx and another 4xx prove nothing: the next search carries
-// the cookie again. So does the first challenge in a row, after a pause.
+// the cookie again.
 function settleSession(
   context: GovernorContext,
   { holder }: TradeGovernorAuth,
@@ -128,10 +129,6 @@ function settleSession(
 ): TradeYieldResult | undefined {
   const { response } = issued;
   const evidence = evidenceOf(holder, 'probe', response);
-  if (isChallenge(response) && holder.isFirstChallenge()) {
-    noteOpenLogin(context, evidence);
-    return sessionExpiredYield(context, issued, folded, LOST_LOGIN_PAUSE_MS);
-  }
   if (isRefused(response)) {
     context.isCookieDropped = true;
     holder.settle('probe-rejected', evidence);
@@ -147,7 +144,7 @@ function settleSession(
   return undefined;
 }
 
-/** The yield of an answer that ends the session's login, after the holder has settled on it. */
+/** The yield of an answer that ends the session's login, or of the first challenge in a row (AD-30). */
 export function sessionYield(
   context: GovernorContext,
   issued: IssuedExchange,
@@ -156,6 +153,10 @@ export function sessionYield(
   const { auth } = context;
   if (auth === undefined || !issued.isWithCookie) {
     return undefined;
+  }
+  if (isChallenge(issued.response) && auth.holder.isFirstChallenge()) {
+    noteOpenLogin(context, evidenceOf(auth.holder, issued.isSettling ? 'probe' : legOf(issued.lane), issued.response));
+    return sessionExpiredYield(context, issued, folded, LOST_LOGIN_PAUSE_MS);
   }
   if (issued.isSettling) {
     return settleSession(context, auth, issued, folded);

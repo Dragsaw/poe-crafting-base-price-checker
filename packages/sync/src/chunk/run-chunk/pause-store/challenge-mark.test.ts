@@ -53,6 +53,28 @@ it('a second challenge replaces a remembered mark with a full hold-off', async (
   expect(await progressOf(fs)).toMatchObject({ authHoldOffUntil: HELD_OFF_UNTIL });
 });
 
+it('a deferred run that saves the pause drops the old mark of progress when a live login ended it', async () => {
+  const { auth, pending } = holder('clear');
+  const unsavedPause = createUnsavedPause();
+  unsavedPause.times = { notBefore: PAUSED_UNTIL };
+  const contents = JSON.stringify({ schemaVersion: '1.2.0', completed: [], authHoldOffUntil: plusHours(-7) });
+  const { fs, chunk } = processOn({ ...STARTED, [PROGRESS_PATH]: { contents } }, NO_FAULT, { auth, unsavedPause });
+
+  expect(await chunk().done).toMatchObject({ kind: 'deferred' });
+
+  expect(await progressOf(fs)).toEqual({ schemaVersion: '1.2.0', completed: [], notBefore: PAUSED_UNTIL });
+  expect(pending()).toBeUndefined();
+});
+
+it('a deferred run that saves only a pause keeps a pending hold-off for a later write', async () => {
+  const { auth, pending } = holder('write');
+  const unsavedPause = createUnsavedPause();
+  unsavedPause.times = { notBefore: PAUSED_UNTIL };
+  await processOn(STARTED, NO_FAULT, { auth, unsavedPause }).chunk().done;
+  expect(unsavedPause.times).toEqual({});
+  expect(pending()).toBe('write');
+});
+
 it('a live login ends a remembered mark, also when no write succeeds', async () => {
   const unsavedPause = remembering(plusHours(-7));
   const { chunk } = processOn(STARTED, failingFirst(9), { auth: holder('clear').auth, unsavedPause });
