@@ -322,14 +322,16 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
 ## Deferred from: rare jewels story 3.2 (2026-12-31)
 
 - source_spec: `docs/initiative-rare-jewels/tickets/epic-exact3-trade-sync/tickets/story-run-the-rare-jewels-profile-through-the-sync-commands-result.md`
-  summary: Keep the pause of a 429 when the dataset write fails. Do this before rare jewels story 3.3.
-  evidence: `publish` in `packages/sync/src/chunk/run-chunk/publish-artifacts.ts` writes the dataset before the progress
-    file, so a failed dataset write loses `notBefore`, for both profiles. The code is older than PR #309. The review of
-    that PR reproduced it: with a `retry-after` of 3,600 s and one failed dataset write, the next request came after 36 s.
-    Progress must still never record a completion that the dataset does not hold.
-
-- source_spec: `docs/initiative-rare-jewels/tickets/epic-exact3-trade-sync/tickets/story-run-the-rare-jewels-profile-through-the-sync-commands-result.md`
   summary: Share the marking and recovery rules of the catalogue check between the two sync profiles.
   evidence: `checkEntryStats` in `packages/sync/src/rare-jewels/run-start.ts` repeats rules of `checkCatalogue` in
     `packages/sync/src/chunk/catalogue-check.ts`. A change of AD-7 or AD-9 in one file leaves the other profile on the
     old rule.
+
+## Deferred from: the pause that survives a failed write (2026-12-31)
+
+- source_spec: `docs/stories/plan-pause-survives-failed-write.md`
+  summary: Name the pause file in the pause times of the sync host runbook.
+  evidence: *Check the pause times* in `ops/pi/README.md` reads only the two `sync-progress.json` files. After a failed
+    progress write, `data/sync.pause.lock` can hold a later `notBefore` or `authHoldOffUntil`. A cut-off one pauses
+    for 6 h and holds the cookie off for 24 h from its file time (`packages/sync/src/chunk/run-chunk/pause-store.ts`).
+    The `hold-off:` line of `pnpm sync:auth-status` also reads this file, and the runbook names only the progress files.

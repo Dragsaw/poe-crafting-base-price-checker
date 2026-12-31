@@ -11,6 +11,7 @@ import type { ChunkOrder } from '@poe/core';
 import type { RequestsBySource } from '../../request-counter.ts';
 import type { ChunkPorts, ChunkSetup, ChunkStarvation } from '../run-chunk.ts';
 import type { CuratedEntry, SyncProfile } from '../sync-profile.ts';
+import type { PauseFile, UnsavedPause } from './pause-store.ts';
 
 /** Both fields or neither (AD-27); set by the run-start checks. */
 export interface CoverageFigures {
@@ -28,6 +29,10 @@ export interface RunState<Entry extends CuratedEntry> {
   readonly requestsAtStart: RequestsBySource;
   readonly records: readonly SyncRunRecord[];
   readonly progress: SyncProgressFile | undefined;
+  /** `false` when the own progress file is there but refused: it is not replaced. */
+  readonly isProgressReadable: boolean;
+  readonly pauseFile: PauseFile | undefined;
+  readonly unsaved: UnsavedPause;
   readonly previousReport: SyncReportFile | undefined;
   dataset: DatasetFile | undefined;
   setup: ChunkSetup<Entry> | undefined;
@@ -37,6 +42,11 @@ export interface RunState<Entry extends CuratedEntry> {
   current: Entry | undefined;
   attempted: number;
   isPublishAttempted: boolean;
+  isDatasetWritten: boolean;
+  /** The `notBefore` of this chunk, from the moment it is known. */
+  until: string | undefined;
+  /** The one instant that each write of a pending hold-off uses. */
+  holdOffUntil: string | undefined;
   /** Set once the league gate passed (or there is none): only then is the league confirmed. */
   isGatePassed: boolean;
   isReportAttempted: boolean;
@@ -57,11 +67,11 @@ export interface RunState<Entry extends CuratedEntry> {
 /** What `runChunk` knows once it holds the lock, before any load. */
 export type RunContext<Entry extends CuratedEntry> = Pick<
   RunState<Entry>,
-  'profile' | 'ports' | 'log' | 'mine' | 'requestsAtStart' | 'records'
+  'profile' | 'ports' | 'log' | 'mine' | 'requestsAtStart' | 'records' | 'unsaved'
 >;
 
 export type RunStateInput<Entry extends CuratedEntry> = RunContext<Entry> &
-  Pick<RunState<Entry>, 'progress' | 'previousReport'>;
+  Pick<RunState<Entry>, 'progress' | 'isProgressReadable' | 'pauseFile' | 'previousReport'>;
 
 /** A failure before the weights read is no re-read: the previous report's coverage pair stays. */
 export function carriedCoverage(previous: SyncReportFile | undefined): CoverageFigures {
@@ -70,7 +80,9 @@ export function carriedCoverage(previous: SyncReportFile | undefined): CoverageF
     : { coverage: previous.figures.coverage, rankableClassCount: previous.figures.rankableClassCount };
 }
 
-export function logLockTakenOver<Entry extends CuratedEntry>(state: RunState<Entry>): void {
+/** The lock was taken over: the run writes nothing more, and its unsaved pause goes with it. */
+export function abandonRun<Entry extends CuratedEntry>(state: RunState<Entry>): void {
+  state.unsaved.times = {};
   state.log('sync: the lock was taken over during this chunk; writing nothing');
 }
 
@@ -86,6 +98,9 @@ export function createRunState<Entry extends CuratedEntry>(input: RunStateInput<
     current: undefined,
     attempted: 0,
     isPublishAttempted: false,
+    isDatasetWritten: false,
+    until: undefined,
+    holdOffUntil: undefined,
     isGatePassed: false,
     isReportAttempted: false,
     completed: [],

@@ -481,7 +481,11 @@ its own spine (AD-32 to AD-43) governs its inside.
   header cannot wedge syncing (formula: `penaltyOf` in `packages/sync/src/trade/client/yield-penalty.ts`). The
   in-process threshold is a `sync`-side constant (`INVALID_REQUEST_THRESHOLD` in
   `packages/sync/src/trade/invalid-requests.ts`), never a `data/config.json` field
-  (AD-19). The session honours the same `notBefore` by waiting until it (AD-7).
+  (AD-19). The session honours the same `notBefore` by waiting until it (AD-7). **The pause is saved
+  before the dataset, and the completions of the chunk after it**, so no single failed write loses the
+  pause or records an unpublished completion. A pause or a cookie hold-off (AD-30) that
+  `sync-progress.json` does not take goes to the git-ignored `data/sync.pause.lock`, which each
+  profile reads and the next good progress write replaces.
 
   **Spread pacing, under the session.** The session paces every request with the **even
   spread**: before a request on a policy it waits the larger of the batch pacer's delay (a

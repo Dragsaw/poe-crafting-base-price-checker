@@ -12,6 +12,8 @@ import { failRun } from './run-chunk/failure-path.ts';
 import { loadEnvelope } from './run-chunk/load-envelope.ts';
 import { deferIfPaused, loadPenaltyMemory, logFaults } from './run-chunk/pause-deferral.ts';
 import type { PenaltyMemory } from './run-chunk/pause-deferral.ts';
+import { createUnsavedPause } from './run-chunk/pause-store.ts';
+import type { UnsavedPause } from './run-chunk/pause-store.ts';
 import { checkRunStart, loadRunInputs, planOrder, runLeagueGate } from './run-chunk/run-start.ts';
 import { createRunState } from './run-chunk/run-state.ts';
 import type { RunContext, RunState } from './run-chunk/run-state.ts';
@@ -118,6 +120,8 @@ export interface ChunkPorts<Entry = TrackedEntry> {
   readonly log?: (line: string) => void;
   /** Set only by the `pnpm sync` session (`../sync.ts`), one chunk per entry (AD-7). */
   readonly session?: ChunkSession;
+  /** Set only by the session: the pause that an earlier chunk could not save (AD-8). */
+  readonly unsavedPause?: UnsavedPause;
 }
 
 /** What the session tells each of its chunks. Every field is optional. */
@@ -212,7 +216,7 @@ async function runNormalPath<Entry extends CuratedEntry>(
 
 async function runUnderLock<Entry extends CuratedEntry>(context: RunContext<Entry>): Promise<ChunkOutcome> {
   const { ports, profile } = context;
-  const memory = await loadPenaltyMemory(ports.fs, profile.paths.progress);
+  const memory = await loadPenaltyMemory(ports.fs, profile.paths.progress, context.unsaved.times);
   const paused = await deferIfPaused(context, memory);
   if (paused !== undefined) {
     return paused;
@@ -224,7 +228,13 @@ async function runUnderLock<Entry extends CuratedEntry>(context: RunContext<Entr
   const previousReport = await loadEnvelope(ports.fs, profile.paths.report, (data) =>
     parseEnvelope(SyncReportFileSchema, data),
   );
-  const state = createRunState({ ...context, progress: memory.progress, previousReport });
+  const state = createRunState({
+    ...context,
+    progress: memory.progress,
+    isProgressReadable: memory.isProgressReadable,
+    pauseFile: memory.pauseFile,
+    previousReport,
+  });
   try {
     return await runNormalPath(state, memory.faults);
   } catch (error) {
@@ -249,6 +259,7 @@ async function runProfileChunk<Entry extends CuratedEntry>(
     mine,
     requestsAtStart: ports.requests.snapshot(),
     records: acquisition.broken === undefined ? [] : [acquisition.broken],
+    unsaved: ports.unsavedPause ?? createUnsavedPause(),
   };
   try {
     return await runUnderLock(context);

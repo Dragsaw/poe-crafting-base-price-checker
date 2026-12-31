@@ -1,0 +1,146 @@
+import { parseEnvelope, SYNC_PROGRESS_SCHEMA_VERSION, SyncProgressFileSchema } from '@poe/contracts';
+import type { ClockPort, FilesystemPort } from '@poe/contracts';
+
+import { DataFileError } from '../../load-data-file.ts';
+import { AUTH_HOLD_OFF_MS } from '../../trade/auth-settle.ts';
+import { writeArtifact } from '../../write-artifact.ts';
+import { STALE_LOCK_AFTER_MS } from '../lock.ts';
+import type { CuratedEntry } from '../sync-profile.ts';
+import { loadEnvelope } from './load-envelope.ts';
+import type { RunState } from './run-state.ts';
+
+/** Takes a pause that the progress file did not take (AD-8). `*.lock` is git-ignored. */
+export const PAUSE_PATH = 'data/sync.pause.lock';
+
+export interface PauseTimes {
+  readonly notBefore?: string;
+  readonly authHoldOffUntil?: string;
+}
+
+/** The times that no file holds yet. A session owns one object for all its chunks. */
+export interface UnsavedPause {
+  times: PauseTimes;
+}
+
+export function createUnsavedPause(): UnsavedPause {
+  return { times: {} };
+}
+
+/** The pause file as this run found it, and what the run did to it since. */
+export interface PauseFile {
+  readonly times: PauseTimes;
+  /** It was there, or a write was tried, which can leave a part of a file. */
+  isPresent: boolean;
+  /** It holds the pause of this run. */
+  isCurrent: boolean;
+}
+
+interface PauseSaveContext {
+  readonly ports: { readonly fs: FilesystemPort; readonly clock: ClockPort };
+  readonly log: (line: string) => void;
+  readonly unsaved: UnsavedPause;
+  /** `undefined` when it could not be read: it is then not replaced and not deleted. */
+  readonly pauseFile: PauseFile | undefined;
+}
+
+export function laterInstant(first: string | undefined, second: string | undefined): string | undefined {
+  if (first === undefined || second === undefined) {
+    return first ?? second;
+  }
+  return Date.parse(second) > Date.parse(first) ? second : first;
+}
+
+export function pauseTimes(notBefore: string | undefined, authHoldOffUntil: string | undefined): PauseTimes {
+  return {
+    ...(notBefore !== undefined && { notBefore }),
+    ...(authHoldOffUntil !== undefined && { authHoldOffUntil }),
+  };
+}
+
+export function laterTimes(first: PauseTimes, second: PauseTimes): PauseTimes {
+  return pauseTimes(
+    laterInstant(first.notBefore, second.notBefore),
+    laterInstant(first.authHoldOffUntil, second.authHoldOffUntil),
+  );
+}
+
+export function hasLiveTime(times: PauseTimes, now: string): boolean {
+  return [times.notBefore, times.authHoldOffUntil].some(
+    (until) => until !== undefined && Date.parse(until) > Date.parse(now),
+  );
+}
+
+function after(instant: string, ms: number): string {
+  return new Date(Date.parse(instant) + ms).toISOString();
+}
+
+/** A cut-off file was written to save a pause, so it counts as the longest one from its file time. */
+async function timesOfUnreadable(fs: FilesystemPort, error: DataFileError): Promise<PauseTimes> {
+  const modifiedAt = await fs.lastModifiedAt(PAUSE_PATH);
+  if (modifiedAt === undefined) {
+    throw error;
+  }
+  return pauseTimes(after(modifiedAt, STALE_LOCK_AFTER_MS), after(modifiedAt, AUTH_HOLD_OFF_MS));
+}
+
+export async function loadPauseFile(fs: FilesystemPort): Promise<PauseFile> {
+  try {
+    const file = await loadEnvelope(fs, PAUSE_PATH, (data) => parseEnvelope(SyncProgressFileSchema, data));
+    return {
+      times: file === undefined ? {} : pauseTimes(file.notBefore, file.authHoldOffUntil),
+      isPresent: file !== undefined,
+      isCurrent: false,
+    };
+  } catch (error) {
+    if (error instanceof DataFileError) {
+      return { times: await timesOfUnreadable(fs, error), isPresent: true, isCurrent: false };
+    }
+    throw error;
+  }
+}
+
+/** Never throws: after a fault the times stay in memory. */
+export async function saveInPauseFile(context: PauseSaveContext, times: PauseTimes): Promise<void> {
+  const { ports, log, unsaved, pauseFile } = context;
+  if (pauseFile === undefined || pauseFile.isCurrent || !hasLiveTime(times, ports.clock.now())) {
+    return;
+  }
+  pauseFile.isPresent = true;
+  try {
+    await writeArtifact(ports.fs, PAUSE_PATH, SyncProgressFileSchema, {
+      schemaVersion: SYNC_PROGRESS_SCHEMA_VERSION,
+      completed: [],
+      ...laterTimes(pauseFile.times, times),
+    });
+    pauseFile.isCurrent = true;
+    unsaved.times = {};
+  } catch (error) {
+    log(`sync: saving the pause in ${PAUSE_PATH} failed: ${String(error)}`);
+  }
+}
+
+/** After a progress write that carries both times. A file that stays only repeats them. */
+export async function dropSavedPause({ ports, log, unsaved, pauseFile }: PauseSaveContext): Promise<void> {
+  unsaved.times = {};
+  if (pauseFile?.isPresent !== true) {
+    return;
+  }
+  try {
+    await ports.fs.deleteFile(PAUSE_PATH);
+  } catch (error) {
+    log(`sync: deleting ${PAUSE_PATH} failed: ${String(error)}`);
+  }
+}
+
+/** Called before each step that can throw, so neither the failure path nor a session loses the pause. */
+export function notePause<Entry extends CuratedEntry>(state: RunState<Entry>, until?: string): void {
+  const { ports, unsaved } = state;
+  state.until = until ?? state.until;
+  if (ports.auth?.pendingHoldOff() === 'write') {
+    state.holdOffUntil ??= after(ports.clock.now(), AUTH_HOLD_OFF_MS);
+  }
+  unsaved.times = pauseTimes(
+    state.until ?? unsaved.times.notBefore,
+    state.holdOffUntil ?? unsaved.times.authHoldOffUntil,
+  );
+}

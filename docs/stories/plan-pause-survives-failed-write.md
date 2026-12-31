@@ -3,14 +3,14 @@ title: 'Keep a trade pause when a write fails'
 type: bugfix
 ticket: ''
 created: '2026-12-31'
-status: in-progress
+status: in-review
 baseline_revision: '31b5c66488f178fa626939dbae845c04e56cb0de'
 route: full
 route_source: auto
 risk: high
-review: ''
-review_source: ''
-lenses_ran: []
+review: thorough
+review_source: auto
+lenses_ran: [blind-hunter, edge-case-hunter, verification-gap, intent-alignment, deferred-ledger-audit, must-discharge-audit, ocr-delegate]
 review_loop_iteration: 0
 followup_review_recommended: false
 context:
@@ -83,14 +83,14 @@ Paths are in `packages/sync/src/`.
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `chunk/run-chunk/pause-store.ts` -- new: the pause file, its read rule (P11), the save with fallback, and the memory object
-- [ ] `chunk/run-chunk/publish-artifacts.ts` -- the new write order
-- [ ] `chunk/run-chunk/pause-deferral.ts` -- read the pause file and the memory; a deferred run saves a pause that is only in memory
-- [ ] `chunk/run-chunk/failure-path.ts` -- a last try to save after the report
-- [ ] `chunk/run-chunk.ts`, `chunk/run-chunk/run-state.ts`, `compose-chunk.ts`, `sync.ts` -- pass the memory object
-- [ ] `chunk/run-chunk/pause-store.test.ts`, `sync/unsaved-pause.test.ts` -- each matrix row; every single write failure and every cut between two writes, in a loop over the write index; for both profiles at the session level
-- [ ] `ARCHITECTURE-SPINE.md` (AD-8) -- one or two sentences: the pause is saved before the dataset, and the second file
-- [ ] `docs/stories/deferred-work.md` -- remove the entry; add one for the pause times in the runbook of `ops/pi/README.md`, which does not know the pause file
+- [x] `chunk/run-chunk/pause-store.ts` -- new: the pause file, its read rule (P11), the save with fallback, and the memory object
+- [x] `chunk/run-chunk/publish-artifacts.ts` -- the new write order
+- [x] `chunk/run-chunk/pause-deferral.ts` -- read the pause file and the memory; a deferred run saves a pause that is only in memory
+- [x] `chunk/run-chunk/failure-path.ts` -- a last try to save after the report
+- [x] `chunk/run-chunk.ts`, `chunk/run-chunk/run-state.ts`, `compose-chunk.ts`, `sync.ts` -- pass the memory object
+- [x] `chunk/run-chunk/pause-store.test.ts`, `sync/unsaved-pause.test.ts` -- each matrix row; every single write failure and every cut between two writes, in a loop over the write index; for both profiles at the session level
+- [x] `ARCHITECTURE-SPINE.md` (AD-8) -- one or two sentences: the pause is saved before the dataset, and the second file
+- [x] `docs/stories/deferred-work.md` -- remove the entry; add one for the pause times in the runbook of `ops/pi/README.md`, which does not know the pause file
 
 **Acceptance Criteria:**
 - P1–P12: each row shall hold at the level of `runChunk`, and P4, P5, P8 and P9 also for `syncCommand` or `syncSessionCommand`.

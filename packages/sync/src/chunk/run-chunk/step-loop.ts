@@ -4,21 +4,17 @@ import type { ChunkOrder } from '@poe/core';
 import type { ChunkBound, ChunkSetup, StepResult } from '../run-chunk.ts';
 import type { CuratedEntry } from '../sync-profile.ts';
 import { notBeforeAfter429 } from './not-before.ts';
+import { notePause } from './pause-store.ts';
 import type { RunState } from './run-state.ts';
 
 type CompletedStep = Extract<StepResult, { kind: 'completed' }>;
 type YieldedStep = Extract<StepResult, { kind: 'yielded' }>;
 
-type ChunkEnding =
+/** How the step loop ended. */
+export type ChunkEnding =
   | { readonly kind: 'completed' }
   | { readonly kind: 'yielded'; readonly sessionExpired?: true }
   | { readonly kind: 'bounded'; readonly bound: ChunkBound };
-
-/** How the step loop ended, and the `notBefore` it writes: set only by a step's 429. */
-export interface ChunkStop {
-  readonly ending: ChunkEnding;
-  readonly until: string | undefined;
-}
 
 /** Where the loop stands in row 1 (cut by `pinnedToKeep`) and in the rotation. */
 interface Cursor {
@@ -53,14 +49,11 @@ function recordStep<Entry extends CuratedEntry>(state: RunState<Entry>, result: 
 }
 
 /** A downgrade writes no `notBefore` and tells the session. */
-function yieldedStop<Entry extends CuratedEntry>(state: RunState<Entry>, result: YieldedStep): ChunkStop {
-  return {
-    ending: result.sessionExpired === true ? { kind: 'yielded', sessionExpired: true } : { kind: 'yielded' },
-    until:
-      result.retryAfterMs === undefined
-        ? undefined
-        : notBeforeAfter429(state.ports.clock.now(), result.retryAfterMs),
-  };
+function yieldedEnding<Entry extends CuratedEntry>(state: RunState<Entry>, result: YieldedStep): ChunkEnding {
+  if (result.retryAfterMs !== undefined) {
+    notePause(state, notBeforeAfter429(state.ports.clock.now(), result.retryAfterMs));
+  }
+  return result.sessionExpired === true ? { kind: 'yielded', sessionExpired: true } : { kind: 'yielded' };
 }
 
 function notePinnedStep<Entry extends CuratedEntry>(
@@ -104,12 +97,12 @@ export async function runSteps<Entry extends CuratedEntry>(
   state: RunState<Entry>,
   ready: ChunkSetup<Entry>,
   plan: ChunkOrder<Entry>,
-): Promise<ChunkStop> {
+): Promise<ChunkEnding> {
   const cursor: Cursor = { pinnedLimit: plan.pinned.length, rotationVisited: 0 };
   for (;;) {
     const next = nextEntry(state, plan, cursor);
     if (next === undefined) {
-      return { ending: { kind: 'completed' }, until: undefined };
+      return { kind: 'completed' };
     }
     state.current = next.entry;
     state.attempted += 1;
@@ -118,7 +111,7 @@ export async function runSteps<Entry extends CuratedEntry>(
     state.current = undefined;
     recordStep(state, result);
     if (result.kind === 'yielded') {
-      return yieldedStop(state, result);
+      return yieldedEnding(state, result);
     }
     const key = state.profile.keyOf(next.entry);
     state.completed.push(key);
@@ -130,7 +123,7 @@ export async function runSteps<Entry extends CuratedEntry>(
     }
     const bound = boundAfter(state, plan, cursor, result);
     if (bound !== undefined) {
-      return { ending: { kind: 'bounded', bound }, until: undefined };
+      return { kind: 'bounded', bound };
     }
   }
 }

@@ -106,7 +106,7 @@ describe('pnpm sync:auth-status (E6)', () => {
     expect(lines[2]).toBe(`pnpm sync:auth-status: last outcome: ${WRITTEN} pnpm sync: expired [redacted]`);
   });
 
-  it('a filesystem that throws names both progress files', async () => {
+  it('a filesystem that throws names both progress files and the pause file', async () => {
     const throwing: FilesystemPort = {
       ...createFakeFilesystemPort(),
       readTextFile: () => Promise.reject(new Error('EACCES')),
@@ -124,7 +124,7 @@ describe('pnpm sync:auth-status (E6)', () => {
 
     expect(code).toBe(0);
     expect(lines.slice(1, 3)).toEqual([
-      `pnpm sync:auth-status: hold-off: unreadable ${PROGRESS_PATH}; unreadable data/rare-jewels/sync-progress.json`,
+      `pnpm sync:auth-status: hold-off: unreadable ${PROGRESS_PATH}; unreadable data/rare-jewels/sync-progress.json; unreadable data/sync.pause.lock`,
       'pnpm sync:auth-status: last outcome: none recorded',
     ]);
   });
