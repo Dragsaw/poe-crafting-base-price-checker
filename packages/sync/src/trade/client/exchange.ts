@@ -1,4 +1,4 @@
-import type { HttpPort } from '@poe/contracts';
+import type { HttpPort, HttpResponse } from '@poe/contracts';
 
 import type { TradeRequest, TradeResult, TradeYieldResult } from '../client.ts';
 import { countInvalidRequest, invalidRequestsFor, isInvalidRequest, isThresholdReached } from '../invalid-requests.ts';
@@ -9,6 +9,7 @@ import { remainingAllowance } from './remaining-allowance.ts';
 import { laneOf } from './request-shape.ts';
 import {
   isSettlingSearch,
+  noteUnansweredLogin,
   outboundHeaders,
   sessionYield,
   shouldCarryCookie,
@@ -16,12 +17,9 @@ import {
 import { penaltyOf, TOO_MANY_REQUESTS } from './yield-penalty.ts';
 import type { YieldPenalty } from './yield-penalty.ts';
 
-// Nothing is sent on a latched probe `429` or a reached threshold. The threshold is checked before
-// the wait, because waiting does not clear it and passing it revokes access.
+// Nothing is sent on a reached threshold. It is checked before the wait, because waiting does not
+// clear it and passing it revokes access.
 function refusalOf(context: GovernorContext, policy: string | undefined): YieldPenalty | undefined {
-  if (context.latched !== undefined) {
-    return context.latched;
-  }
   return isThresholdReached(context.invalidRequests, policy, context.invalidRequestThreshold)
     ? { retryAfterMs: 0, reason: 'invalid-request-threshold' }
     : undefined;
@@ -90,12 +88,20 @@ export async function runExchange(context: GovernorContext, http: HttpPort, requ
   const isWithCookie = isSettling || shouldCarryCookie(context, request);
   // Its own counted port: the report's `session-probe` figure is the one trace (AD-12).
   const port = isSettling && context.auth !== undefined ? context.auth.probe : http;
-  const response = await port.send({
-    method: request.method,
-    url: request.url,
-    headers: outboundHeaders(context, request, isWithCookie),
-    body: request.body,
-  });
+  let response: HttpResponse;
+  try {
+    response = await port.send({
+      method: request.method,
+      url: request.url,
+      headers: outboundHeaders(context, request, isWithCookie),
+      body: request.body,
+    });
+  } catch (error) {
+    if (isSettling) {
+      noteUnansweredLogin(context, error);
+    }
+    throw error;
+  }
 
   return settleAnswer(context, { lane, knownPolicy, waitedMs, pacedOn, isWithCookie, isSettling, response });
 }

@@ -74,8 +74,7 @@ export async function syncCommand(dependencies: SyncCommandDependencies): Promis
     stderr(`pnpm sync:batch: ${redacted instanceof Error ? redacted.message : String(redacted)}`);
     return 1;
   } finally {
-    // The process ends after this one chunk: a holder still unsettled had no
-    // 2xx pricing search to probe on, or only a probe 429.
+    // The process ends after this one chunk: no answer settled the holder.
     auth.settle('not-probed');
     await recorder.flushed();
   }

@@ -6,7 +6,7 @@ altitude: feature
 paradigm: 'functional core / imperative shell with ports-and-adapters at the edges'
 scope: 'Whole system: trade-API sync, price estimation, valuation and ranking, published dataset, web view, and the weights-file contract.'
 status: final
-revision: 67
+revision: 70
 created: '2026-09-12'
 updated: '2026-12-31'
 binds: []
@@ -366,8 +366,8 @@ its own spine (AD-32 to AD-43) governs its inside.
   or a gate `4xx` (a malformed request's wait also ends on an input change); until an input
   file under `data/` changes after a refusal or a league mismatch, with no time bound;
   for the lock after a busy or dispossessed chunk; and until an input change, at most row 3's
-  24h interval, when nothing is due. After AD-30's expired-cookie yield, which writes no
-  `notBefore`, the session waits `backoff(1)`. **A request that got no answer backs off**: a yield that
+  24h interval, when nothing is due. AD-30's failed login also waits until its `notBefore`. The
+  wait line of the chunk that saw it names it, and a later process says only that a pause is set. **A request that got no answer backs off**: a yield that
   wrote no `notBefore` and brought no State reading waits a backoff, and a throw that is none
   of the above and wrote no `notBefore` waits for an input change or the backoff, whichever
   ends first. The backoff starts at the tightest known bucket's even interval, doubles per
@@ -477,9 +477,9 @@ its own spine (AD-32 to AD-43) governs its inside.
   toward an Invalid Requests Threshold past which a client is restricted from further
   access. A chunk that ends on a refused request therefore persists a **`notBefore`**
   instant in `sync-progress.json`, and AD-7 turns a run started before it into a no-op. A
-  429 sets it to now plus the retry delay; AD-9's malformed-request abort sets it to now plus
-  AD-7's staleness threshold, because a request `sync` built wrong
-  will be refused again on the next tick. Both are capped at that threshold, so a malformed
+  429 sets it to now plus the retry delay; AD-30's failed login or first challenge sets it to now plus its pause;
+  AD-9's malformed-request abort sets it to now plus AD-7's staleness threshold, because a request `sync` built wrong
+  will be refused again on the next tick. All are capped at that threshold, so a malformed
   header cannot wedge syncing (formula: `penaltyOf` in `packages/sync/src/trade/client/yield-penalty.ts`). The
   in-process threshold is a `sync`-side constant (`INVALID_REQUEST_THRESHOLD` in
   `packages/sync/src/trade/invalid-requests.ts`), never a `data/config.json` field
@@ -488,7 +488,7 @@ its own spine (AD-32 to AD-43) governs its inside.
   pause or records an unpublished completion. Until the dataset is written, `sync-progress.json`
   keeps its earlier completions, so a new pass starts on disk only with its dataset. Each write of the
   dataset, progress and report goes to a temporary file that is flushed and then replaces the old
-  one, so a failed or cut write leaves the old one whole. A pause or a cookie hold-off (AD-30) that no write took stays in the memory of the
+  one, so a failed or cut write leaves the old one whole. A pause, a cookie hold-off or the mark of a first challenge (AD-30) that no write took stays in the memory of the
   session, which tries again in each deferred run and when it stops. A process that ends before
   such a write succeeds loses it, and so does a run whose lock was taken over.
 
@@ -500,8 +500,8 @@ its own spine (AD-32 to AD-43) governs its inside.
   its values. Each chunk gets a fresh governor seeded with that state; **invalid-request
   counts stay per chunk**, because a shared count would refuse a policy for the rest of the
   session after one `4xx`. The batch command keeps the batch pacer and a cold ledger. **AD-30's
-  downgrade is the one event that discards the pacing state:** it resets in place to the reading
-  of the downgrading answer, or to cold when that answer has none.
+  refused or ended login is the one event that discards the pacing state:** it resets in place to
+  the reading of that answer when the answer has the logged-out rules, and to cold otherwise.
 
   The adapter sends the `User-Agent` string configured in `POE_SYNC_USER_AGENT` verbatim. By
   default that string names the tool and a contact address, as GGG asks of third-party tools.
@@ -561,7 +561,7 @@ its own spine (AD-32 to AD-43) governs its inside.
   **Timestamps.** The schema declares `lastAttemptedAt` on every entry in all four states,
   and the field is **present wherever `sync` issued a request**. Offline work — the
   catalogue check above all — never stamps it. `observedAt` exists only where there is an
-  observation. A **never-synced** entry carries neither, and **no component may give it a
+  observation. An entry that was **never attempted** carries neither, and **no component may give it a
   placeholder**: `web` renders it as *never attempted*, and AD-7's rotation treats the
   absence as infinitely old. `web` reports age from `observedAt` where one exists and
   from `lastAttemptedAt` otherwise, labelled as what the reported age is.
@@ -576,10 +576,15 @@ its own spine (AD-32 to AD-43) governs its inside.
   that follows it returns, because the answered identifier is a valid link to the market the
   player wants to open. `lastSearchId` may therefore be older than
   `lastAttemptedAt`, which is harmless because AD-24 tests the identifier's league and not
-  its age. **A fetch that fails keeps the entry's price state, with one exception:** a stored
-  `no-listings` whose `lastSearchLeague` is absent or is not the league of the answered search
-  becomes `not-yet-synced` with the reason `league-mismatch`. The entry would otherwise claim an
-  empty search in a league where none happened. **A 4xx other than 429 is not a market fact and
+  its age. **Only a search with 0 results gives `no-listings`.** A search that finds items disproves an
+  empty one, so **a fetch that fails keeps the entry's price state, with one exception:** a stored
+  `no-listings` becomes `not-yet-synced`. The reason is `league-mismatch` when its
+  `lastSearchLeague` is absent or is not the league of the answered search, and `never-synced`
+  when it is that league. **A fetch that gives no readable listing leaves the same state**, so an
+  old price stays with its old `observedAt`, and `sync` logs the entry, because nothing else would
+  show that the trade site changed its answer. Found items also disprove `unresolvable`, which
+  becomes `never-synced` in both cases. A `no-exchange-rate` state becomes `never-synced` only when
+  no listing was readable. **A 4xx other than 429 is not a market fact and
   is not a price state:** it means
   the request `sync` built is malformed — the `valueless` wire shape of OQ-12 is the live
   candidate — and the same defect will fail every entry. **One exception belongs to AD-30:** a
@@ -589,7 +594,8 @@ its own spine (AD-32 to AD-43) governs its inside.
   persists AD-8's `notBefore` and **aborts the
   run non-zero** (Consistency Conventions, *Error shape*) rather than spending the rest of
   the chunk on requests it knows are broken. **In `core`, only the
-  Rare Jewels code reads the two fields** (AD-49, AD-51), and neither enters a ranking term.
+  Rare Jewels code reads the two fields of a published entry** (AD-49, AD-51), and neither enters a
+  ranking term. The league test of an empty search is one `core` function, which `sync` calls too.
 
 ### AD-10 — Provenance and freshness ride on every derived value and propagate upward
 
@@ -1077,8 +1083,8 @@ its own spine (AD-32 to AD-43) governs its inside.
   such listings in its fetch, or whose only readable listing is one, prices at the 0.0001
   floor, and an entry with one beside rated listings prices at half its cheapest rated
   listing, until the player adds that currency's rate. Third, fewer than 10 results is
-  valid and records the true count; zero readable listings is
-  `no-listings`. Fourth, **the priced population is deliberately wider than the weighted
+  valid and records the true count; a fetch with zero readable listings gives no
+  observation, and AD-9 gives the state. Fourth, **the priced population is deliberately wider than the weighted
   one** — a band containing one tier still admits the neighbouring tier's tail, which
   neither the search nor the curator can exclude (AD-11). *[ASSUMPTION]* What keeps that
   mismatch cheap is this AD's own ascending sort, which sees the excluded tail last, plus
@@ -1455,7 +1461,7 @@ its own spine (AD-32 to AD-43) governs its inside.
   each stamped with its league, alongside the current `CurrencyRate` set (AD-20). **`sync` does not filter `dataset.json` on write** — league filtering
   happens once, in `core`, so a league change neither rewrites the dataset nor blanks the
   site while a re-sync runs. One write is an exception: AD-9 replaces an empty search of another
-  league after a failed fetch. That result can still be right for the league that Crafting Bases
+  league when a new search finds items. That result can still be right for the league that Crafting Bases
   shows, and its loss is accepted. Historical prices are recovered from the git log of the operator's
   data commits — so history is as fine as the publish cadence, not the chunk cadence (AD-3) —
   and **no component may depend on in-file history or on git history**. No v1 feature reads
@@ -1753,10 +1759,11 @@ its own spine (AD-32 to AD-43) governs its inside.
 - **Prevents:**
   - the account credential leaking through a second call site, an error, a report record or
     a fixture.
-  - two builders deciding liveness, or classifying a `5xx` or a Cloudflare `403` on the
-    first search, differently.
-  - a restart that is not held off sending a logged-out search while the address count is above
-    the logged-out limit.
+  - two builders deciding liveness, or classifying a `5xx` or a Cloudflare `403`
+    differently.
+  - a start with a cookie that is not held off sending a logged-out search before the login.
+  - a logged-out search in the pause after a failed login, also after a restart.
+  - one Cloudflare challenge after a live login holding off a valid cookie.
   - a per-chunk governor turning on again a cookie that the process dropped.
   - a dead cookie spending a counted `4xx` on every scheduled run.
 - **Rule:** **By default, sync sends no credential.** The opt-in is a `POESESSID` value in the
@@ -1778,21 +1785,40 @@ its own spine (AD-32 to AD-43) governs its inside.
   other than `401` and `403` settle nothing and keep their usual meaning, and the next pricing
   search carries the cookie again. Until the state settles, a fetch goes without the cookie.
 
-  **A settled state only downgrades.** The same test applies to every later cookie response
-  under the policy of the settling answer. A cookie response under another policy is held to
+  **A settled state only downgrades, except by a first challenge (below).** The same test applies
+  to every later cookie response under the policy of the settling answer that names a rule. A cookie response under another policy is held to
   the `401`/`403` rule only.
 
   **Every `401` or `403` on a cookie request means a dead cookie**, a Cloudflare `403`
-  included. It drops the cookie for the rest of the process, ends the chunk as a yield with no
-  `notBefore`, and the batch command exits 0. A later 2xx that fails the test does the same,
-  and that response is discarded (AD-9's request with no answer). A downgrade also removes the
-  authenticated readings from the pacing state (AD-8). The rate-limit reading of the refusing
-  or downgrading answer stays, so the next logged-out search is paced on the count it named.
+  included, except a first challenge (below). It drops the cookie for the rest of the process,
+  removes the authenticated readings from the pacing state (AD-8) and ends the chunk as a yield.
+  The batch command exits 0. A later 2xx that fails the test does the same, and that response is
+  discarded (AD-9's request with no answer).
+
+  **A failed login pauses sync.** That yield sets AD-8's `notBefore`, so the pause also covers a
+  restart and the batch command. The pause is AD-7's staleness threshold, as for a malformed
+  request. That is not shorter than the longest search window of GM-71, so no earlier search of
+  sync then counts. When the failed answer is a search answer with the logged-out rules, it names
+  the count, and the pause is AD-45's spread delay for it.
+
+  **The first Cloudflare challenge in a row is no verdict on the cookie.** A challenge is a `403`
+  with a `cf-mitigated` header on any cookie request; the trade API did not see the cookie. The
+  chunk yields with the longer pause above and sends no logged-out search. The state is then
+  unsettled, also after a live login, so the next search carries the cookie and settles it again.
+  The second in a row is a refusal. *In a row* holds across processes: a first
+  challenge sets `authHoldOffUntil` to the instant of the write, which holds nothing off, and a
+  hold-off that ended less than one hold-off interval ago is a failed attempt. A live login
+  clears it, in this process and in the progress file of the active profile.
+
+  **An answer that leaves the state unsettled is logged** with its evidence, without a verdict. A
+  `429` has its own line.
 
   **A failed cookie is held off across processes.** `sync-progress.json` records when a retry
   is due, never the value; until then sync sends no probe (AD-7). AD-8 owns how that time is saved.
-  An operator ends a hold-off with sync stopped: removing `authHoldOffUntil` from the progress file
-  of each profile (AD-46) is enough. The file of the inactive profile is frozen on the sync host, so
+  An operator ends a hold-off with sync stopped, in the progress file of each profile (AD-46), and
+  removes two fields: `authHoldOffUntil`, also when it is past, because it can record a challenge,
+  and the `notBefore` that the failed login set. With `notBefore` alone removed, sync sends
+  logged-out searches on an unknown count. `ops/pi/README.md` owns the steps. The file of the inactive profile is frozen on the sync host, so
   the operator commits that edit before the next publish tick.
 
   **A paced wait above two minutes is printed before it starts**, with its cause and its bucket.
@@ -2139,7 +2165,7 @@ poe-crafting-base-price-checker/
   that edge: `sync`'s builder**, by live verification recorded as a fixture (AD-13).
   *Blocking for correctness, not for building.*
 - **OQ-26 — do AD-30's two premises hold beyond one sample?** The first premise is that a live
-  `POESESSID` adds a rule name to `X-Rate-Limit-Rules`, measured once (research [30]). The
+  `POESESSID` adds a rule name to `X-Rate-Limit-Rules`, measured twice (GM-71). The
   second is that a dead cookie gets `401` or `403` on trade2, which is assumed. A capture of
   the no-cookie response carried `set-cookie: POESESSID`, so a dead cookie may get a 200 with
   fewer rules instead. AD-30 catches both, because every cookie search is held to the

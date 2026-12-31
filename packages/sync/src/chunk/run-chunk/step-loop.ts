@@ -48,7 +48,7 @@ function recordStep<Entry extends CuratedEntry>(state: RunState<Entry>, result: 
   }
 }
 
-/** A downgrade writes no `notBefore` and tells the session. */
+/** AD-30's failed login tells the session too. */
 function yieldedEnding<Entry extends CuratedEntry>(state: RunState<Entry>, result: YieldedStep): ChunkEnding {
   if (result.retryAfterMs !== undefined) {
     notePause(state, notBeforeAfter429(state.ports.clock.now(), result.retryAfterMs));
@@ -93,10 +93,11 @@ function boundAfter<Entry extends CuratedEntry>(
   return hasNext && maxEntries !== undefined && state.attempted >= maxEntries ? 'entries' : undefined;
 }
 
-export async function runSteps<Entry extends CuratedEntry>(
+async function visitEntries<Entry extends CuratedEntry>(
   state: RunState<Entry>,
   ready: ChunkSetup<Entry>,
   plan: ChunkOrder<Entry>,
+  unreadable: string[],
 ): Promise<ChunkEnding> {
   const cursor: Cursor = { pinnedLimit: plan.pinned.length, rotationVisited: 0 };
   for (;;) {
@@ -115,6 +116,9 @@ export async function runSteps<Entry extends CuratedEntry>(
     }
     const key = state.profile.keyOf(next.entry);
     state.completed.push(key);
+    if (result.hasNoReadableListing === true) {
+      unreadable.push(key);
+    }
     if (next.isInPinned) {
       notePinnedStep(state, plan, cursor, result);
     } else {
@@ -124,6 +128,22 @@ export async function runSteps<Entry extends CuratedEntry>(
     const bound = boundAfter(state, plan, cursor, result);
     if (bound !== undefined) {
       return { kind: 'bounded', bound };
+    }
+  }
+}
+
+export async function runSteps<Entry extends CuratedEntry>(
+  state: RunState<Entry>,
+  ready: ChunkSetup<Entry>,
+  plan: ChunkOrder<Entry>,
+): Promise<ChunkEnding> {
+  const unreadable: string[] = [];
+  try {
+    return await visitEntries(state, ready, plan, unreadable);
+  } finally {
+    // Old prices stay in this case (AD-9), so only the log shows that the trade site changed its answer.
+    if (unreadable.length > 0) {
+      state.log(`sync: the fetch was answered with no readable listing (${String(unreadable.length)}): ${unreadable.join(', ')}`);
     }
   }
 }

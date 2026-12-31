@@ -9,7 +9,6 @@ import type { RateLimitHeaders } from '../rate-limit-headers.ts';
 import { describePace, LONG_WAIT_MS } from './describe-pace.ts';
 import { laneDecision } from './pacing-state.ts';
 import type { PacingState } from './pacing-state.ts';
-import type { YieldPenalty } from './yield-penalty.ts';
 
 // Bounds a map whose key space is the caller's; least recently used goes first.
 const MAX_REMEMBERED_LANES = 64;
@@ -26,8 +25,6 @@ export interface GovernorContext {
   readonly pacing: PacingState;
   /** Per governor: a count shared across chunks would refuse a policy for the whole session. */
   invalidRequests: InvalidRequestCounts;
-  /** A probe `429`'s penalty: once set, every later `send` yields it. */
-  latched: YieldPenalty | undefined;
   /** Set before the holder hears of a downgrade, so the cookie is dropped first. */
   isCookieDropped: boolean;
 }

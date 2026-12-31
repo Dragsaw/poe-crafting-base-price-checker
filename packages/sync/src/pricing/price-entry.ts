@@ -12,6 +12,7 @@ import type {
   TrackedEntry,
   UnratedListingCurrencyRecord,
 } from '@poe/contracts';
+import { emptySearchInLeague } from '@poe/core';
 
 import { markUnresolvable } from '../chunk/catalogue-check.ts';
 import type { ChunkStep, StepResult } from '../chunk/run-chunk.ts';
@@ -71,23 +72,28 @@ export interface EntryPricing<Entry> {
 const CRAFTING_BASES_PRICING: EntryPricing<TrackedEntry> = { keyOf: canonicalKey, buildBody: buildSearchBody };
 
 const NEVER_SYNCED: PriceState = { state: 'not-yet-synced', reason: 'never-synced' };
-const LEAGUE_MISMATCH: PriceState = { state: 'not-yet-synced', reason: 'league-mismatch' };
 
 interface Priced {
   readonly price: PriceState;
-  readonly records: readonly UnratedListingCurrencyRecord[];
+  /** What the step reports beside the entry. */
+  readonly report: Pick<Extract<StepResult, { kind: 'completed' }>, 'records' | 'hasNoReadableListing'>;
+}
+
+/** No listing had a currency, so a missing rate is not why the entry has no price (AD-9). */
+function stateWithNoReadableListing(searched: PriceState): PriceState {
+  return searched.state === 'not-yet-synced' && searched.reason === 'no-exchange-rate' ? NEVER_SYNCED : searched;
 }
 
 /** A listing whose currency has no current rate counts as 0 divine and is reported (AD-20). */
-function priceOf(listings: readonly Listing[], context: StepContext, observedAt: string): Priced {
+function priceOf(listings: readonly Listing[], context: StepContext, observedAt: string, searched: PriceState): Priced {
   const { rates, league, countedAsZeroInChunk } = context;
   if (listings.length === 0) {
-    return { price: { state: 'no-listings' }, records: [] };
+    return { price: stateWithNoReadableListing(searched), report: { hasNoReadableListing: true } };
   }
   const divine = rates.get(DIVINE_CURRENCY_ID);
   // No current divine rate means every rate is another league's (AD-19): pricing at 0 would wipe the board.
   if (divine === undefined) {
-    return { price: { state: 'not-yet-synced', reason: 'no-exchange-rate' }, records: [] };
+    return { price: { state: 'not-yet-synced', reason: 'no-exchange-rate' }, report: {} };
   }
   const normalised: { readonly value: number; readonly rate: CurrencyRate | undefined }[] = [];
   const unrated = new Set<string>();
@@ -122,7 +128,7 @@ function priceOf(listings: readonly Listing[], context: StepContext, observedAt:
         exchangeObservation: outputRate(exchange),
       },
     },
-    records,
+    report: records.length > 0 ? { records } : {},
   };
 }
 
@@ -188,9 +194,10 @@ function unresolvableStep(
   };
 }
 
-/** The state that a failed fetch leaves: an empty search of another league proves nothing in this one (AD-9). */
-function stateAfterSearch({ price, lastSearchLeague }: DatasetEntry, league: LeagueId): PriceState {
-  return lastSearchLeague !== league && price.state === 'no-listings' ? LEAGUE_MISMATCH : price;
+/** The state until a fetch gives a price: found items disprove `no-listings` and `unresolvable` (AD-9). */
+function stateAfterSearch(entry: DatasetEntry, league: LeagueId): PriceState {
+  const price = emptySearchInLeague(entry, league);
+  return price.state === 'no-listings' || price.state === 'unresolvable' ? NEVER_SYNCED : price;
 }
 
 async function runSearch(
@@ -283,11 +290,11 @@ async function priceEntry<Entry>(
     return fetch;
   }
   const { listings, remaining: fetchRemaining } = fetch;
-  const { price, records } = priceOf(listings, context, attemptedAt);
+  const { price, report } = priceOf(listings, context, attemptedAt, searched.price);
   return {
     kind: 'completed',
     entry: { ...searched, price },
-    ...(records.length > 0 && { records }),
+    ...report,
     ...(searchRemaining !== undefined && { searchRemaining }),
     ...(fetchRemaining !== undefined && { fetchRemaining }),
   };

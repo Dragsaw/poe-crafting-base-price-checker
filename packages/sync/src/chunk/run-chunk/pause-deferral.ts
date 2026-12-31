@@ -14,7 +14,7 @@ import type { ChunkOutcome } from '../run-chunk.ts';
 import { buildSyncReport } from '../sync-report.ts';
 import type { CuratedEntry } from '../sync-profile.ts';
 import { loadEnvelope } from './load-envelope.ts';
-import { hasLiveTime, isPauseWritten, isStillMine, laterTimes } from './pause-store.ts';
+import { hasLiveTime, isHoldOffSet, isPauseWritten, isStillMine, laterTimes, pauseTimes } from './pause-store.ts';
 import type { PauseTimes } from './pause-store.ts';
 import { carriedCoverage } from './run-state.ts';
 import type { RunContext } from './run-state.ts';
@@ -137,9 +137,22 @@ export type PauseSaver = Pick<RunContext<CuratedEntry>, 'log' | 'mine' | 'unsave
   readonly progressPath: string;
 };
 
+/** A pending `clear` leaves out the hold-off that progress still holds: a live login ended it (AD-30). */
+function timesFromMemory({ ports, unsaved }: PauseSaver, { progress }: PenaltyMemory): PauseTimes {
+  const times = laterTimes(progress ?? {}, unsaved.times);
+  return ports.auth?.pendingHoldOff() === 'clear' ? pauseTimes(times.notBefore, undefined) : times;
+}
+
+function settleSavedHoldOff({ ports: { auth }, unsaved }: PauseSaver): void {
+  const action = auth?.pendingHoldOff();
+  if (action === 'clear' || (isHoldOffSet(action) && unsaved.times.authHoldOffUntil !== undefined)) {
+    auth?.holdOffApplied(action);
+  }
+}
+
 /** Saves what an earlier chunk of this process could not. After a fault it stays in memory. */
 export async function saveFromMemory(saver: PauseSaver, memory: PenaltyMemory): Promise<void> {
-  const { ports, unsaved, progressPath } = saver;
+  const { unsaved, progressPath } = saver;
   // A refused progress file is not replaced: only a person can repair it.
   if (!memory.isProgressReadable || !(await isStillMine(saver))) {
     return;
@@ -147,14 +160,12 @@ export async function saveFromMemory(saver: PauseSaver, memory: PenaltyMemory): 
   const isWritten = await isPauseWritten(saver, progressPath, {
     schemaVersion: SYNC_PROGRESS_SCHEMA_VERSION,
     completed: memory.progress?.completed ?? [],
-    ...laterTimes(memory.progress ?? {}, unsaved.times),
+    ...timesFromMemory(saver, memory),
   });
   if (!isWritten) {
     return;
   }
-  if (unsaved.times.authHoldOffUntil !== undefined && ports.auth?.pendingHoldOff() === 'write') {
-    ports.auth.holdOffApplied('write');
-  }
+  settleSavedHoldOff(saver);
   unsaved.times = {};
 }
 
@@ -174,7 +185,7 @@ export async function deferIfPaused<Entry extends CuratedEntry>(
   const { until: notBefore, path } = latest;
   const source = path === context.profile.paths.progress ? '' : ` in ${path}`;
   context.log(
-    `sync: a previous chunk set a pause until ${notBefore}${source} (a 429 or a rejected request); nothing sent this invocation`,
+    `sync: a previous chunk set a pause until ${notBefore}${source} (a 429, a rejected request or a failed login); nothing sent this invocation`,
   );
   // The pause ends the run before the place that throws a fault.
   logFaults(context.log, faults);
