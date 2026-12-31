@@ -20,6 +20,7 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     - `retry_when` is optional. When present, it is one of the forms the sweep can check: `Story <n.n> is done in
       sprint-status.yaml` (a story that sprint-status.yaml lists), `master has moved past <sha>`, or
       `never — needs a human`. Never tie an entry to a future planning event (epic 4 retro L2).
+      Never name a ticket of `docs/initiative-*/` in the first form: its number can match an older story there.
     - A field may wrap onto lines indented by two or more spaces. A blank line, a heading or a new bullet ends the entry.
     - Do not write an id. The id is `dw-` plus a hash of source_spec and summary, so editing either field
       makes a new entry and a new issue.
@@ -319,6 +320,30 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     Nobody has shown this state on a systemd host. The check needs one.
   retry_when: never — needs a human
 
+## Deferred from: rare jewels story 4.1 (2026-12-31)
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-pure-valuation-core/tickets/story-rank-priced-triples-and-summarise-modifier-synergy-result.md`
+  summary: [NOTE FOR ARCHITECT] Amend AD-9 of the price checker spine and the description in `packages/contracts/src/dataset.ts`, which say that `core` never reads `lastSearchId` or `lastSearchLeague`.
+  evidence: AD-49 needs `lastSearchLeague` in `core`, to tell an empty search of the active league from an old one, and the
+    rare-jewels rows carry both fields for the link rule of AD-51 (`packages/core/src/rare-jewels/priced-triples.ts`).
+  retry_when: never — needs a human
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-pure-valuation-core/tickets/story-rank-priced-triples-and-summarise-modifier-synergy-result.md`
+  summary: [NOTE FOR ARCHITECT] Stop a failed fetch after a league change from leaving an old `no-listings` under the new `lastSearchLeague`.
+  evidence: `runSearch` in `packages/sync/src/pricing/price-entry.ts` stamps `lastSearchLeague` when the search is answered.
+    When the fetch then fails, the entry keeps the old `no-listings` with the new league. `core` then reads an empty search in
+    the active league that never happened, and story 4.2 can make a scarce row from it. The next successful search of the
+    entry repairs it. A fix can write
+    `not-yet-synced` with `league-mismatch`, but AD-9 says that a failed fetch keeps the price state, so AD-9 must change first.
+  retry_when: never — needs a human
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-pure-valuation-core/tickets/story-rank-priced-triples-and-summarise-modifier-synergy-result.md`
+  summary: Decide if the Crafting Bases ranking must read an old `no-listings` of another league as `league-mismatch`.
+  evidence: `resolvedPrice` in `packages/core/src/price-trust.ts` checks the league of a `priced` observation only, so after a
+    league change an old empty search still reads as empty in the new league. Rare Jewels has its own check (story 4.1).
+    The frozen snapshot of AD-19 hides the case, because Crafting Bases then ranks in the league of its snapshot.
+  retry_when: never — needs a human
+
 ## Deferred from: rare jewels story 3.2 (2026-12-31)
 
 - source_spec: `docs/initiative-rare-jewels/tickets/epic-exact3-trade-sync/tickets/story-run-the-rare-jewels-profile-through-the-sync-commands-result.md`
@@ -342,4 +367,21 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   evidence: Story 5.1 put `mode-switch` and `rarity-rare` in the DESIGN.md frontmatter, and its scope allowed no other prose.
     EXPERIENCE.md, *Component coverage*, says that each component has a row in the Component Patterns index, and
     `mode-switch` has none. DESIGN.md, *Colors* and the *Do* table, still say "the rarity pair".
+  retry_when: never — needs a human
+
+## Deferred from: rare jewels epic E01 retrospective (2026-12-31)
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-pacer-and-sync-profiles/epic-pacer-and-sync-profiles-retrospective.md`
+  summary: Decide whether the recovery procedures of the sync host runbook become scripts with tests, and build the approved ones.
+  evidence: The two review rounds of PR #307 gave 17 findings, and 14 of them were in the text or the commands of
+    `ops/pi/README.md`. The section *Procedures as scripts* of the retrospective names the four candidates, their order and
+    what stays text. No test compares the `grep` patterns of *Files of the other profile* with the lines that
+    `packages/sync/src/sync.ts` prints, so a changed log line can make real output look like a wrong write.
+  retry_when: never — needs a human
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-pacer-and-sync-profiles/epic-pacer-and-sync-profiles-retrospective.md`
+  summary: Decide whether the owner gets an alert when the sync host stops publishing, and through which channel.
+  evidence: A tick that exits 2 to 6 shows only in the journal of the Pi. In git, no `pi sync` commit exists between
+    2026-12-29 08:00 and 2026-12-30 14:28 (+01:00), and nothing reported that gap. Its cause is not known. A check outside
+    the Pi, for example a scheduled workflow that reads the age of the last tick commit, also sees a Pi that is off.
   retry_when: never — needs a human
