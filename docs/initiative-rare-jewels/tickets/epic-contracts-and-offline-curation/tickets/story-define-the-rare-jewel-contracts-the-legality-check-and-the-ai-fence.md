@@ -97,7 +97,7 @@ Curation, sync, valuation and the page all read one list of jewel triples. This 
 | E02-REQ-04, INV-17 | The scan over `packages/`, and over a string that holds the host name | Pass, then a failure that names the file | Vitest, `ai-name-fence.test.ts` |
 | INV-15 | The existing suites | Pass without a change, apart from the version pins | `pnpm check` |
 
-Verify: `pnpm exec vitest run --project contracts --project core`, `pnpm exec vitest run --project root boundary`, then `pnpm check`.
+Verify: `pnpm exec vitest run --project contracts --project core`, `pnpm exec vitest run --project root boundary ai-name-fence`, then `pnpm check`.
 
 ## References
 

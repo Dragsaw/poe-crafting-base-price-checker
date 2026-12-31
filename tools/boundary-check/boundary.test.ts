@@ -38,7 +38,7 @@ const NPM_PACKAGE_DIRECTORY = 'node_modules/dependency-cruiser/';
 
 const ADVISOR_SHELL = 'packages/advisor/src/shell/index.ts';
 
-/** One forbidden edge per shipped rule. Keep in step with `depcruise.rules.mjs`. */
+/** At least one forbidden edge per shipped rule. Keep in step with `depcruise.rules.mjs`. */
 const EXPECTED_VIOLATIONS = [
   {
     rule: 'no-advisor-badge-outside-domain',
@@ -67,6 +67,8 @@ const EXPECTED_VIOLATIONS = [
     from: 'packages/sync/src/index.ts',
     to: 'packages/advisor/src/domain/index.ts',
   },
+  { rule: 'no-package-to-tools', from: 'packages/sync/src/index.ts', to: 'tools/jewels-curate/index.ts' },
+  { rule: 'no-package-to-tools', from: 'packages/sync/src/index.ts', to: 'tools/re-export/index.ts' },
   { rule: 'no-screen-or-input-package', from: ADVISOR_SHELL, to: 'screenshot-desktop' },
   { rule: 'no-sync-to-web', from: 'packages/sync/src/index.ts', to: 'packages/web/src/index.ts' },
   { rule: 'no-web-to-sync', from: 'packages/web/src/index.ts', to: 'packages/sync/src/index.ts' },
@@ -98,7 +100,7 @@ it('reports every forbidden edge, by rule name and at error severity', async () 
         from: violation.from,
         to: npmTarget(violation.to),
       }))
-      .toSorted((a, b) => a.rule.localeCompare(b.rule)),
+      .toSorted((a, b) => a.rule.localeCompare(b.rule) || a.to.localeCompare(b.to)),
   ).toEqual(EXPECTED_VIOLATIONS);
 
   // Every rule must be the one that stops `pnpm check`, not a warning.
@@ -106,8 +108,8 @@ it('reports every forbidden edge, by rule name and at error severity', async () 
     expect(violation.rule.severity).toBe('error');
   }
 
-  // One fixture edge per rule, so a rule with no fixture cannot hide here.
-  expect(violations).toHaveLength(rules.length);
+  // Every rule has a fixture edge, so a rule with no fixture cannot hide here.
+  expect(new Set(violations.map((violation) => violation.rule.name))).toEqual(new Set(rules.map((rule) => rule.name)));
 });
 
 it('keeps resolved npm modules in the graph of the real repo-root cruise', async () => {

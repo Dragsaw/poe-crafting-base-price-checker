@@ -48,6 +48,7 @@ The page gets a second mode. This story builds its frame, so that stories 5.2 an
 - **E05-REQ-01 — Never published:** The build shall delete `rare-jewels/sync-progress.json` from the output.
 - **E05-REQ-01 — One source:** `prune-allowlist.test.ts` shall compare `ALLOWLIST` with the union of both descriptor sets.
 - **E05-REQ-02 — No cost:** WHILE Crafting Bases is open, the page shall load no rare-jewels module and no rare-jewels file.
+- **E05-REQ-02 — Built script:** The built Crafting Bases page script shall not contain `rare-jewel-3mod`.
 - **E05-REQ-03 — Address:** WHEN the address holds `?mode=rare-jewels`, the page shall open Rare Jewels.
 - **E05-REQ-03 — Unknown mode:** IF `?mode` is absent or unknown, THEN the page shall open Crafting Bases.
 - **E05-REQ-03 — Switch:** WHEN the player selects the other mode, the page shall change the address with `history.replaceState` and no reload.
@@ -88,6 +89,7 @@ The page gets a second mode. This story builds its frame, so that stories 5.2 an
 | E05-REQ-01 | A build output with no rare-jewels file | The build passes | Vitest, `test/prune-pages.test.ts` |
 | E05-REQ-01 | `ALLOWLIST` against seven plus three descriptors | Equal | Vitest, `prune-allowlist.test.ts` |
 | E05-REQ-02, INV-16 | Render at `/`, with the lazy module mocked | The module does not load. No request has `rare-jewels` in its path | Vitest, `web` project |
+| E05-REQ-02, INV-16 | `pnpm build`, then the script that the built `index.html` names, with each chunk it imports statically | No `rare-jewel-3mod` in the text | A text search of the build output |
 | E05-REQ-03 | `/`, `?mode=rare-jewels`, `?mode=x`, `?mode=` | Crafting Bases, Rare Jewels, Crafting Bases, Crafting Bases | Vitest, `web` project |
 | E05-REQ-03 | A click on each segment | The address changes, `history.length` stays, and other parameters stay | Vitest, `web` project |
 | E05-REQ-04 | The requests at `?mode=rare-jewels` | Only the files of `AD-51` | Vitest with MSW, `web` project |

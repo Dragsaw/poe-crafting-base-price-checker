@@ -48,8 +48,8 @@ export const RequestsBySourceSchema = z
   .describe('Requests the chunk consumed per chunk source, so budget drift is attributable (AD-12, FR-14).');
 
 
-/** 1.2.0 adds `session-probe`, 1.3.0 the `co-rollable-combination` check, 1.4.0 `currency-rate-fallback`, 1.5.0 `unrated-listing-currency`; an older build refuses a newer report. */
-export const SYNC_REPORT_SCHEMA_VERSION = '1.5.0';
+/** 1.2.0 adds `session-probe`, 1.3.0 the `co-rollable-combination` check, 1.4.0 `currency-rate-fallback`, 1.5.0 `unrated-listing-currency`, 1.6.0 the three `rare-jewel-*` checks. Only the major is compared, so an older build refuses only a report that holds a key or value it does not know. */
+export const SYNC_REPORT_SCHEMA_VERSION = '1.6.0';
 
 export const SyncRunFiguresSchema = z
   .strictObject({
@@ -129,7 +129,7 @@ export const UncataloguedWeightsIdRecordSchema = z.strictObject({
   identifierKind: z.enum(['statId', 'categoryId']),
 });
 
-/** The cross-file checks AD-17 defines once in `core`. */
+/** The cross-file checks AD-17 defines once in `core`, then the rare-jewel legality checks (AD-47). */
 export const CrossFileCheckSchema = z.enum([
   'edge-alignment',
   'empty-containment-set',
@@ -138,6 +138,9 @@ export const CrossFileCheckSchema = z.enum([
   'kind-agreement',
   'line-set-completeness',
   'co-rollable-combination',
+  'rare-jewel-mod-group',
+  'rare-jewel-blocked-tag',
+  'rare-jewel-slot-pool',
 ]);
 
 export type CrossFileCheck = z.infer<typeof CrossFileCheckSchema>;

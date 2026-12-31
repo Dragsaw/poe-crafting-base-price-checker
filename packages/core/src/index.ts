@@ -114,6 +114,17 @@ export type {
 export { isUsefulTransmute } from './useful-transmute/useful-transmute.ts';
 export type { UsefulTransmuteInput } from './useful-transmute/useful-transmute.ts';
 
+/** The legality of a jewel triple and of one pair of its modifiers (AD-47). */
+export { rareJewelLegality, rareJewelPairLegality } from './rare-jewels/legality.ts';
+export type {
+  RareJewelCheck,
+  RareJewelLegality,
+  RareJewelModifier,
+  RareJewelPairVerdict,
+  RareJewelUnvalidated,
+  RareJewelViolation,
+} from './rare-jewels/legality.ts';
+
 /** Pool coverage (AD-27). */
 export { poolCoverage } from './coverage.ts';
 export type { PoolCoverage } from './coverage.ts';

@@ -278,6 +278,28 @@ export type {
   WeightsPool,
 } from './weights-file.ts';
 
+/** The rare-jewel tracked list, its key and the slot of each stat (AD-47). */
+export {
+  RARE_JEWELS_TRACKED_SCHEMA_VERSION,
+  RareJewelArchetypeSchema,
+  RareJewelSplitSchema,
+  RareJewelStatusSchema,
+  RareJewelTrackedEntrySchema,
+  RareJewelTrackedFileSchema,
+  RareJewelTypeSchema,
+} from './rare-jewels/tracked-file.ts';
+export type {
+  RareJewelArchetype,
+  RareJewelSplit,
+  RareJewelStatus,
+  RareJewelTrackedEntry,
+  RareJewelTrackedFile,
+  RareJewelType,
+} from './rare-jewels/tracked-file.ts';
+export { rareJewelCanonicalKey } from './rare-jewels/canonical-key.ts';
+export { rareJewelStatSlots } from './rare-jewels/stat-slot.ts';
+export type { RareJewelPools, RareJewelStatSlot, RareJewelStatSlots } from './rare-jewels/stat-slot.ts';
+
 export type { HttpPort, HttpRequest, HttpResponse } from './ports/http.ts';
 export type { FilesystemPort } from './ports/filesystem.ts';
 export type { GitPort } from './ports/git.ts';
