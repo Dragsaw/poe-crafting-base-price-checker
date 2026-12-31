@@ -8,7 +8,6 @@ export type SessionAuthReason =
   | 'held-off'
   | 'not-elevated'
   | 'probe-rejected'
-  | 'probe-failed'
   | 'not-probed'
   | 'expired';
 

@@ -24,10 +24,10 @@ import {
 import { INITIAL_SESSION_STATE, isGateDue, isSessionExpired, nextState, nextWait, plus } from './sync/session-state.ts';
 import type { ChunkContext, ChunkResult, SessionState } from './sync/session-state.ts';
 import { inputSignature, pendingNotBefore } from './sync/session-inputs.ts';
-import { preWaitMs, sessionEvenIntervalMs } from './sync/session-pacing.ts';
+import { preWait, sessionEvenIntervalMs } from './sync/session-pacing.ts';
 import { describeWait, runWait } from './sync/session-wait.ts';
 import type { WaitPorts } from './sync/session-wait.ts';
-import { createPacingState } from './trade/client.ts';
+import { createPacingState, describePace, LONG_WAIT_MS } from './trade/client.ts';
 import type { PacingState } from './trade/client.ts';
 import { createSessionAuth } from './trade/session-auth.ts';
 import type { SessionAuth } from './trade/session-auth.ts';
@@ -137,13 +137,15 @@ interface SessionRuntime {
 
 /** Waits out the spread delay before a chunk, outside the lock. `true` when an abort ended it. */
 async function isAbortedDuringSpreadWait(runtime: SessionRuntime, isWithGate: boolean): Promise<boolean> {
-  const { pacing, waitPorts, stdout } = runtime;
+  const { pacing, waitPorts, auth, stdout } = runtime;
   const { clock, sleep: pause, signal } = waitPorts;
-  const delayMs = preWaitMs(pacing, clock.now(), isWithGate);
+  const decision = preWait(pacing, clock.now(), isWithGate);
+  const { delayMs } = decision;
   if (delayMs <= 0) {
     return false;
   }
-  stdout(`${PREFIX} waiting until ${plus(clock.now(), delayMs)} (spreading requests over the rate-limit buckets)`);
+  const detail = delayMs > LONG_WAIT_MS ? `; ${auth.redact(describePace(decision))}` : '';
+  stdout(`${PREFIX} waiting until ${plus(clock.now(), delayMs)} (spreading requests over the rate-limit buckets${detail})`);
   await pause(delayMs, signal);
   return signal.aborted;
 }
@@ -272,8 +274,7 @@ export async function syncSessionCommand(dependencies: SyncSessionDependencies):
     /* eslint-enable no-await-in-loop -- end of the sequential block above */
   } finally {
     // Runs on a throw too, so the process never ends unsettled without its
-    // line. A holder still unsettled had no 2xx pricing search to probe on,
-    // or only probe 429s.
+    // line. A holder still unsettled had no answered pricing search.
     auth.settle('not-probed');
     await recorder.flushed();
   }
