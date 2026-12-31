@@ -53,7 +53,13 @@ export const DatasetEntrySchema = z
     lastSearchLeague: LeagueIdSchema.optional().describe(
       'The league the stored search was issued in. AD-24 renders the outbound link only where this equals the active league.',
     ),
+    lastSearchEmpty: z
+      .literal(true)
+      .optional()
+      .describe(
+        'The stored search had 0 results, and `price` is a kept price of another league (AD-9).',
+      ),
   })
-  .describe('One tracked entry’s published state. In `core`, only the Rare Jewels code reads the search fields (AD-9).');
+  .describe('One tracked entry’s published state. No search field enters a ranking term in `core` (AD-9).');
 
 export type DatasetEntry = z.infer<typeof DatasetEntrySchema>;

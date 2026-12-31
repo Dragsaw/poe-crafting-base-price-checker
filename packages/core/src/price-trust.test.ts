@@ -3,7 +3,7 @@ import type { DatasetEntry, PriceState, PriceTrust } from '@poe/contracts';
 import { describe, expect, it } from 'vitest';
 
 import { HOUR_MS } from './clock.ts';
-import { craftedTrust, entryTrust, OLD_AFTER_HOURS, THIN_BELOW_LISTINGS, UNRELIABLE_SHARE_MIN } from './price-trust.ts';
+import { craftedTrust, entryTrust, OLD_AFTER_HOURS, resolvedPrice, THIN_BELOW_LISTINGS, UNRELIABLE_SHARE_MIN } from './price-trust.ts';
 import { LEAGUE, observation, OLD_LEAGUE, raw } from './rank/test-support.ts';
 
 const NOW = '2026-10-01T12:00:00.000Z';
@@ -199,5 +199,18 @@ describe('craftedTrust: the ordered rules, first match wins', () => {
       verdict: 'rough',
       reasons: [{ kind: 'unreliable-share', percent: 70 }],
     });
+  });
+});
+
+describe('resolvedPrice: an empty search beside a price of another league (AD-9)', () => {
+  const old = entryOf(pricedAt(hoursBefore(1), 10, OLD_LEAGUE));
+
+  it.each<readonly [string, DatasetEntry, string, PriceState]>([
+    ['no listings in the league of the search', { ...old, lastSearchLeague: LEAGUE, lastSearchEmpty: true }, LEAGUE, { state: 'no-listings' }],
+    ['the price in its own league', { ...old, lastSearchLeague: LEAGUE, lastSearchEmpty: true }, OLD_LEAGUE, old.price],
+    ['a mismatch in a third league', { ...old, lastSearchLeague: LEAGUE, lastSearchEmpty: true }, 'Third Rites', { state: 'not-yet-synced', reason: 'league-mismatch' }],
+    ['a mismatch when the search found items', { ...old, lastSearchLeague: LEAGUE }, LEAGUE, { state: 'not-yet-synced', reason: 'league-mismatch' }],
+  ])('reads as %s', (_case, published, league, expected) => {
+    expect(resolvedPrice(published, league)).toEqual(expected);
   });
 });

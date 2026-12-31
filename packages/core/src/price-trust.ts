@@ -22,15 +22,30 @@ export function assertClock(now: string): void {
   }
 }
 
-/** The state `core` ranks on: a `priced` observation from another league is `league-mismatch` (AD-19). */
+/** The state `core` ranks on: a `priced` observation from another league never counts as a price (AD-9, AD-19). */
 export function resolvedPrice(published: DatasetEntry | undefined, activeLeague: string): PriceState {
   if (published === undefined) {
     return { state: 'not-yet-synced', reason: 'never-synced' };
   }
-  const { price } = published;
-  return price.state === 'priced' && price.observation.league !== activeLeague
-    ? { state: 'not-yet-synced', reason: 'league-mismatch' }
-    : price;
+  const { price, lastSearchEmpty, lastSearchLeague } = published;
+  if (price.state !== 'priced' || price.observation.league === activeLeague) {
+    return price;
+  }
+  return lastSearchEmpty === true && lastSearchLeague === activeLeague
+    ? { state: 'no-listings' }
+    : { state: 'not-yet-synced', reason: 'league-mismatch' };
+}
+
+/** Whether one of the entries has a price of the league; the caller leaves the `pruned` keys out (AD-9, AD-19). */
+export function isAnyPricedInLeague(
+  entryKeys: readonly string[],
+  byKey: ReadonlyMap<string, DatasetEntry>,
+  league: string,
+): boolean {
+  return entryKeys.some((entryKey) => {
+    const price = byKey.get(entryKey)?.price;
+    return price?.state === 'priced' && price.observation.league === league;
+  });
 }
 
 /** An empty search proves nothing about a league that it did not run in (AD-9, AD-49). */

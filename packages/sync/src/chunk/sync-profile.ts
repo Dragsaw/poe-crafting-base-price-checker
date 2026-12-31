@@ -65,6 +65,8 @@ export interface SyncProfile<Entry extends CuratedEntry> extends ProfileFiles {
   readonly createStep: (options: PricingStepOptions) => ChunkStep<Entry>;
   /** Left out before `resolveRates`, so a rate here is not priced with, published or reported (AD-48). */
   readonly unusedCurrencyIds?: readonly string[];
+  /** The view shows the previous league until the active one has a price, so a search keeps those prices (AD-9). */
+  readonly showsPreviousLeague?: true;
   /** Offline, before the order and any request. Refuse in `gate`: a rejection drops the records. */
   readonly checkRunStart: (context: RunStartContext<Entry>) => Promise<RunStartCheck>;
 }
@@ -103,5 +105,6 @@ export const CRAFTING_BASES_PROFILE: SyncProfile<TrackedEntry> = {
   createStep: createPricingStep,
   // The Mirror rate serves the rare jewels only (AD-48, OQ-54).
   unusedCurrencyIds: ['mirror'],
+  showsPreviousLeague: true,
   checkRunStart: checkCraftingBases,
 };

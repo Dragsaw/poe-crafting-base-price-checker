@@ -73,14 +73,19 @@ What the session log tells you. Its `waiting until` times are in UTC (`Z`):
 1. Do not change only `league` in `data/config.json`: `pnpm check` then fails, and the page is not deployed. Ask
    the agent to prepare the change, and give it the log line. The change has the new league name, renewed
    recordings (`fixtures/README.md`), the constant `RECORDED_LEAGUE`, and the tracked list, checked with
-   `pnpm tracked:orphans`. It goes to `master` only when `pnpm check` is green.
+   `pnpm tracked:orphans`. It goes to `master` only when `pnpm check` is green. Before that, the agent builds the
+   Advisor from `master` and installs it on the PC. An Advisor from before PR #334 refuses the new price file and
+   goes on with the prices of the old league.
 2. Directly after the next tick, do *Tick now* once (*3. Operate*). A tick refreshes the currency rates before
-   it pulls, so only the second tick has the rates of the new league. Until then, sync replaces each old price
-   that it reaches with "no Divine rate for its currency". The entry "Keep the old prices until a real new price
-   replaces them" in `docs/stories/deferred-work.md` (review of PR #327) is about this.
+   it pulls, so only the second tick has the rates of the new league, and no new price can arrive without them.
+   Until the first new price, Crafting Bases shows the old prices with the label `Frozen prices`. Rare Jewels
+   does not show old prices.
 3. If the second tick warns that `pnpm currencies:refresh failed` (*Last ticks*), there are no new rates. The line
    `poe2scout lists no league named …` means that the source does not list the league yet. Run the *Pause syncing*
    block, and do *Tick by hand* once a day. When the warning no longer comes, use *Resume syncing*.
+4. Do not revert PR #334 yourself. Ask the agent: it pauses syncing, does *Tick by hand*, and removes
+   `lastSearchEmpty` from each entry of `data/dataset.json` in the commit of the revert. Without this, sync stops
+   and the page is not deployed. Then it does *Tick by hand* again and resumes syncing.
 
 ## Placeholders
 
