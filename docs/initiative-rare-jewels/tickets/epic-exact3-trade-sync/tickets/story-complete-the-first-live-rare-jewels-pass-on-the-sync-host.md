@@ -70,6 +70,19 @@ An unattended build stops at this story. No other story waits for it.
 
 Verify: the record holds a value for each row above.
 
+### Checks by hand, in this order
+
+A step that names a row above adds only its time or its extra check.
+
+1. Before the switch (owner): story 1.4 is on the host, and one tick under the old profile exits 0.
+2. After the switch (owner): do the row *The host after the switch*. No old pause is active.
+3. First requests (owner): the first league check and the first search succeed. Then read the limits for the row *OQ-49*.
+4. As soon as one `Ruby` and one `Emerald` price is published: do the `INV-5` row. Do not wait for the full pass. If a listing does not have exactly three modifiers, the owner switches back.
+5. First published report (agent): read the `unrated-listing-currency` records, and compare some prices with the trade page. A listing in a currency with no rate counts as 0 (AD-20).
+6. First tick (agent): its commit holds only the three rare-jewels output files and `data/currencies.json`, and the page deploys.
+7. After 24 hours (owner): do the row *The journal of 24 hours*. Also check how long the journal is kept, and the CPU and memory use of the host.
+8. After the pass (owner): switch back once. Then the agent does the row *`git log` of the four root files*.
+
 ## References
 
 - parent — docs/initiative-rare-jewels/tickets/epic-exact3-trade-sync/epic-exact3-trade-sync.md, Requirements
@@ -80,7 +93,8 @@ Verify: the record holds a value for each row above.
 
 ## Notes
 
-- Before the switch: `pnpm test:data` must check `data/rare-jewels/dataset.json`, its report and its progress file. Until then, a file that a power cut truncated passes the deploy gate. The entry is in `docs/stories/deferred-work.md` (rare jewels story 1.4). Do not start the live pass before it lands.
+- Before the switch: the change for the lost pause of a `429` must be on the host. The entry is in `docs/stories/deferred-work.md` (rare jewels story 3.2).
+- `pnpm test:data` checks the three published files (`packages/sync/src/rare-jewels/published.data.test.ts`).
 - Decision: 2026-12-31, the story is `hitl: true`, because an agent has no access to the host or its secrets. It is the only such story.
 - Assumption: PA-1. The bands of OKR-1 and OKR-2 are proposals. If the owner changes them, only the reading of this record changes.
 - Open question: OQ-49, the search allowance with the session cookie. This story closes it.

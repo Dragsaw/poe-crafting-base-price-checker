@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs';
-
 import { createFakeClockPort, createFakeHttpPort, DatasetEntrySchema, rareJewelCanonicalKey } from '@poe/contracts';
 import type { CurrencyRate, DatasetEntry, HttpResponse, RareJewelTrackedEntry } from '@poe/contracts';
 import { describe, expect, it } from 'vitest';
@@ -9,10 +7,12 @@ import { ids, listings, ok, rate, status } from '../pricing/price-entry.test-sup
 import { rejectionOf } from '../test-support/rejection-of.ts';
 import { createTradeClient } from '../trade/client.ts';
 import { tradeFetchUrl, tradeSearchUrl } from '../trade/endpoints.ts';
+import { CAPTURED_LEAGUE, CAPTURED_TRIPLE } from './captured-fixtures.ts';
+import { capturedObservation, readCapture } from './captured-price.test-support.ts';
 import { createRareJewelPricingStep } from './pricing-step.ts';
 import { buildRareJewelSearchBody } from './search-body.ts';
 
-const LEAGUE = 'Conquerors of Wraeclast';
+const LEAGUE = CAPTURED_LEAGUE;
 const NOW = '2026-12-31T12:00:00.000Z';
 const SEARCH_ID = 'Ab3dE';
 const SEARCH_URL = tradeSearchUrl(LEAGUE);
@@ -20,9 +20,8 @@ const SEARCH_URL = tradeSearchUrl(LEAGUE);
 /** The triple of the two captures. */
 const TRIPLE: RareJewelTrackedEntry = {
   kind: 'rare-jewel-3mod',
-  jewelType: 'Sapphire',
+  ...CAPTURED_TRIPLE,
   split: '2P+1S',
-  statIds: ['explicit.stat_2482852589', 'explicit.stat_2974417149', 'explicit.stat_3556824919'],
   archetypeTags: ['caster'],
   status: 'active',
 };
@@ -77,11 +76,6 @@ function setup({ results, searchId = SEARCH_ID, search, fetch, rates = RATES, da
   return { http, run: () => step(TRIPLE) };
 }
 
-function capture(leg: 'search' | 'fetch'): unknown {
-  const url = new URL(`../../../../fixtures/trade-rare-jewel-exact3-${leg}.json`, import.meta.url);
-  return JSON.parse(readFileSync(url, 'utf8'));
-}
-
 /** The whole stored entry, so a stored roll value or any other extra key fails the comparison. */
 function storedEntry(price: DatasetEntry['price'], searchId = SEARCH_ID): DatasetEntry {
   return { entryKey: KEY, price, lastAttemptedAt: NOW, lastSearchId: searchId, lastSearchLeague: LEAGUE };
@@ -89,17 +83,24 @@ function storedEntry(price: DatasetEntry['price'], searchId = SEARCH_ID): Datase
 
 describe('createRareJewelPricingStep: the price', () => {
   it('E03-REQ-02, E03-REQ-03: prices the captured triple and stores no roll value', async () => {
-    const answer = capture('search') as { id: string; result: string[] };
-    const { run } = setup({ results: answer.result, searchId: answer.id, search: ok(answer), fetch: ok(capture('fetch')) });
+    const answer = readCapture('search') as { id: string; result: string[] };
+    const { run } = setup({ results: answer.result, searchId: answer.id, search: ok(answer), fetch: ok(readCapture('fetch')) });
+
+    const { priceDivine, sampleSize, currencyId } = capturedObservation(RATES);
 
     const { entry } = await run();
 
-    // 5 and 8 chaos at 0.05.
     expect(entry).toStrictEqual(
       storedEntry(
         {
           state: 'priced',
-          observation: { league: LEAGUE, observedAt: NOW, priceDivine: 0.325, sampleSize: 10, exchangeObservation: CHAOS },
+          observation: {
+            league: LEAGUE,
+            observedAt: NOW,
+            priceDivine: expect.closeTo(priceDivine, 6) as number,
+            sampleSize,
+            exchangeObservation: RATES.find((candidate) => candidate.currencyId === currencyId) ?? DIVINE,
+          },
         },
         answer.id,
       ),

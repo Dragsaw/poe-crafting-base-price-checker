@@ -8,7 +8,6 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
 import {
-  canonicalKey,
   createFakeClockPort,
   createFakeFilesystemPort,
   createFakeGitPort,
@@ -21,15 +20,16 @@ import {
 import type {
   DatasetEntry,
   DatasetFile,
+  FakeFilesystemPort,
   FilesystemPort,
   SyncProgressFile,
   SyncReportFile,
   SyncRunRecord,
-  TrackedEntry,
 } from '@poe/contracts';
 
-import { DATASET_PATH, PROGRESS_PATH, REPORT_PATH, TRACKED_PATH } from './chunk/run-chunk.ts';
 import type { ChunkOutcomeKind, ChunkStarvation } from './chunk/run-chunk.ts';
+import { CRAFTING_BASES_PROFILE } from './chunk/sync-profile.ts';
+import type { CuratedEntry, ProfileFiles, SyncProfile } from './chunk/sync-profile.ts';
 import { CATALOGUE_FILTERS_PATH, CATALOGUE_STATS_PATH } from './catalogue/catalogue-ids.ts';
 import { WEIGHTS_PATH } from './catalogue/weights-ids.ts';
 import { composeChunk } from './compose-chunk.ts';
@@ -44,6 +44,10 @@ import { CURRENCIES_PATH } from './pricing/load-currencies.ts';
 import { searchFixtureName } from './pricing/fixture-names.ts';
 import { CATALOGUE_ITEMS_PATH } from './pricing/load-item-types.ts';
 import { UnknownClassBaseTypeError } from './pricing/search-body.ts';
+import { rareJewelSearchFixtureName, readCapturedFixtures } from './rare-jewels/captured-fixtures.ts';
+import { parseSyncProfileName, SYNC_PROFILE_PATHS } from './rare-jewels/profile-selection.ts';
+import type { SyncProfileName } from './rare-jewels/profile-selection.ts';
+import { RARE_JEWELS_PROFILE } from './rare-jewels/profile.ts';
 
 /** Fixed fallback clock when no `lastAttemptedAt` and no `--at` (AGENT-WORKFLOW.md). */
 export const DRY_RUN_INSTANT = '2026-01-01T00:00:00.000Z';
@@ -93,6 +97,8 @@ export interface DryRunSnapshot {
 export interface DryRunOptions {
   /** Overrides the default clock (the latest `lastAttemptedAt`, or `DRY_RUN_INSTANT`). */
   readonly at?: string;
+  /** The workload the snapshot belongs to. Defaults to the crafting bases. */
+  readonly profile?: SyncProfileName;
 }
 
 function valueOf<T>(loaded: DataFileResult<T>): T {
@@ -117,14 +123,14 @@ function latestAttemptedAt(entries: readonly DatasetEntry[]): string | undefined
 }
 
 /** The progress snapshot's `notBefore`, if any; invalid text is a typed refusal naming the file. */
-function readProgressNotBefore(text: string | undefined): string | undefined {
+function readProgressNotBefore(path: string, text: string | undefined): string | undefined {
   if (text === undefined) {
     return undefined;
   }
   try {
     return SyncProgressFileSchema.parse(JSON.parse(text)).notBefore;
   } catch (error) {
-    throw new Error(`${PROGRESS_PATH}: invalid: ${String(error)}`, { cause: error });
+    throw new Error(`${path}: invalid: ${String(error)}`, { cause: error });
   }
 }
 
@@ -139,12 +145,18 @@ async function readWritten<T>(
   return text === undefined ? null : schema.parse(JSON.parse(text));
 }
 
-// Whether `entry`'s search has a recorded fixture. An unbuildable body counts as recorded,
+/** A descriptor and the name of the fixture that answers an entry's search. */
+interface DryRunWorkload<Entry extends CuratedEntry> {
+  readonly profile: SyncProfile<Entry>;
+  readonly searchFixtureOf: (entry: Entry, context: StepContext) => string;
+}
+
+// Whether an entry's search has a recorded fixture. An unbuildable body counts as recorded,
 // so the pricing step handles it as a live run does, with no request.
-function hasRecordedSearch(fixtures: PricingFixtures, entry: TrackedEntry, context: StepContext): boolean {
+function hasRecordedSearch(fixtures: PricingFixtures, searchFixture: () => string): boolean {
   let name: string;
   try {
-    name = searchFixtureName(entry, context.league, context.itemTypes);
+    name = searchFixture();
   } catch (error) {
     if (error instanceof UnknownClassBaseTypeError) {
       return true;
@@ -154,23 +166,32 @@ function hasRecordedSearch(fixtures: PricingFixtures, entry: TrackedEntry, conte
   return fixtures.has(name);
 }
 
-export async function dryRun(snapshot: DryRunSnapshot, options: DryRunOptions = {}): Promise<DryRunReport> {
+function seedFilesystem({ paths }: ProfileFiles, snapshot: DryRunSnapshot): FakeFilesystemPort {
   const files: [string, string | undefined][] = [
-    [TRACKED_PATH, snapshot.tracked],
-    [DATASET_PATH, snapshot.dataset],
+    [paths.tracked, snapshot.tracked],
+    [paths.dataset, snapshot.dataset],
     [CONFIG_PATH, snapshot.config],
     [CURRENCIES_PATH, snapshot.currencies],
     [CATALOGUE_ITEMS_PATH, snapshot.items],
     [CATALOGUE_STATS_PATH, snapshot.stats],
     [CATALOGUE_FILTERS_PATH, snapshot.filters],
     [WEIGHTS_PATH, snapshot.weights],
-    [REPORT_PATH, snapshot.report],
+    [paths.report, snapshot.report],
   ];
-  const fs = createFakeFilesystemPort(
+  return createFakeFilesystemPort(
     Object.fromEntries(
       files.flatMap(([path, contents]) => (contents === undefined ? [] : [[path, { contents }]])),
     ),
   );
+}
+
+async function dryRunWorkload<Entry extends CuratedEntry>(
+  snapshot: DryRunSnapshot,
+  options: DryRunOptions,
+  { profile, searchFixtureOf }: DryRunWorkload<Entry>,
+): Promise<DryRunReport> {
+  const { paths } = profile;
+  const fs = seedFilesystem(profile, snapshot);
 
   // The snapshot's dataset is parsed here for the clock only; the chunk loads
   // its own copy under the lock.
@@ -178,35 +199,38 @@ export async function dryRun(snapshot: DryRunSnapshot, options: DryRunOptions = 
     snapshot.dataset === undefined
       ? []
       : valueOf(
-          await loadDataFile(fs, DATASET_PATH, (data) => parseEnvelope(DatasetFileSchema, data)),
+          await loadDataFile(fs, paths.dataset, (data) => parseEnvelope(DatasetFileSchema, data)),
         ).entries;
 
   const clock = createFakeClockPort(options.at ?? latestAttemptedAt(previous) ?? DRY_RUN_INSTANT);
-  const notBefore = readProgressNotBefore(snapshot.progress);
+  const notBefore = readProgressNotBefore(paths.progress, snapshot.progress);
   const unrecorded: string[] = [];
   // The same composition a live run uses, over the offline fixture port and
   // with no pacing wait (AD-8, AD-12).
-  const outcome = await composeChunk({
-    fs,
-    clock,
-    http: createFixtureHttpPort(snapshot.fixtures),
-    git: createFakeGitPort(),
-    wait: () => Promise.resolve(),
-    userAgent: DRY_RUN_USER_AGENT,
-    pid: DRY_RUN_PID,
-    wrapStep: (step, context) => (entry) => {
-      if (hasRecordedSearch(snapshot.fixtures, entry, context)) {
-        return step(entry);
-      }
-      unrecorded.push(canonicalKey(entry));
-      return Promise.resolve({ kind: 'completed' });
+  const outcome = await composeChunk<Entry>(
+    {
+      fs,
+      clock,
+      http: createFixtureHttpPort(snapshot.fixtures),
+      git: createFakeGitPort(),
+      wait: () => Promise.resolve(),
+      userAgent: DRY_RUN_USER_AGENT,
+      pid: DRY_RUN_PID,
+      wrapStep: (step, context) => (entry) => {
+        if (hasRecordedSearch(snapshot.fixtures, () => searchFixtureOf(entry, context))) {
+          return step(entry);
+        }
+        unrecorded.push(profile.keyOf(entry));
+        return Promise.resolve({ kind: 'completed' });
+      },
     },
-  }).run();
+    profile,
+  ).run();
   // Each artifact was written in its schema's key order, so the parsed value
   // prints as written.
-  const progress = await readWritten(fs, PROGRESS_PATH, SyncProgressFileSchema);
-  const dataset = await readWritten(fs, DATASET_PATH, DatasetFileSchema);
-  const report = await readWritten(fs, REPORT_PATH, SyncReportFileSchema);
+  const progress = await readWritten(fs, paths.progress, SyncProgressFileSchema);
+  const dataset = await readWritten(fs, paths.dataset, DatasetFileSchema);
+  const report = await readWritten(fs, paths.report, SyncReportFileSchema);
   return {
     outcome: outcome.kind,
     completed: outcome.completed,
@@ -219,6 +243,19 @@ export async function dryRun(snapshot: DryRunSnapshot, options: DryRunOptions = 
     ...(outcome.pinnedStarvation !== undefined && { pinnedStarvation: outcome.pinnedStarvation }),
     ...(notBefore !== undefined && { notBefore }),
   };
+}
+
+export function dryRun(snapshot: DryRunSnapshot, options: DryRunOptions = {}): Promise<DryRunReport> {
+  if (options.profile === 'rare-jewels') {
+    return dryRunWorkload(snapshot, options, {
+      profile: RARE_JEWELS_PROFILE,
+      searchFixtureOf: (entry, { league }) => rareJewelSearchFixtureName(entry, league),
+    });
+  }
+  return dryRunWorkload(snapshot, options, {
+    profile: CRAFTING_BASES_PROFILE,
+    searchFixtureOf: (entry, { league, itemTypes }) => searchFixtureName(entry, league, itemTypes),
+  });
 }
 
 /** `packages/sync/src/` → the repository root and its `fixtures/`. */
@@ -238,20 +275,29 @@ async function readSnapshot(path: string, dataDirectory?: string): Promise<strin
   }
 }
 
+async function readFixtures(profile: SyncProfileName): Promise<PricingFixtures> {
+  const recorded = await readPricingFixtures(FIXTURES_DIR);
+  return profile === 'rare-jewels' ? new Map([...recorded, ...(await readCapturedFixtures(FIXTURES_DIR))]) : recorded;
+}
+
 /** Inputs and recorded fixtures, read and never written; `dataDirectory` stands in for `data/`. */
-export async function readRepositorySnapshot(dataDirectory?: string): Promise<DryRunSnapshot> {
+export async function readRepositorySnapshot(
+  dataDirectory?: string,
+  profile: SyncProfileName = 'crafting-bases',
+): Promise<DryRunSnapshot> {
+  const paths = SYNC_PROFILE_PATHS[profile];
   return {
-    tracked: await readSnapshot(TRACKED_PATH, dataDirectory),
-    dataset: await readSnapshot(DATASET_PATH, dataDirectory),
+    tracked: await readSnapshot(paths.tracked, dataDirectory),
+    dataset: await readSnapshot(paths.dataset, dataDirectory),
     config: await readSnapshot(CONFIG_PATH, dataDirectory),
     currencies: await readSnapshot(CURRENCIES_PATH, dataDirectory),
     items: await readSnapshot(CATALOGUE_ITEMS_PATH, dataDirectory),
     stats: await readSnapshot(CATALOGUE_STATS_PATH, dataDirectory),
     filters: await readSnapshot(CATALOGUE_FILTERS_PATH, dataDirectory),
     weights: await readSnapshot(WEIGHTS_PATH, dataDirectory),
-    report: await readSnapshot(REPORT_PATH, dataDirectory),
-    progress: await readSnapshot(PROGRESS_PATH, dataDirectory),
-    fixtures: await readPricingFixtures(FIXTURES_DIR),
+    report: await readSnapshot(paths.report, dataDirectory),
+    progress: await readSnapshot(paths.progress, dataDirectory),
+    fixtures: await readFixtures(profile),
   };
 }
 
@@ -270,7 +316,13 @@ function parseCliOptions(argv: readonly string[]): DryRunOptions {
 
 async function main(): Promise<void> {
   const options = parseCliOptions(process.argv.slice(2));
-  const report = await dryRun(await readRepositorySnapshot(), options);
+  const selected = parseSyncProfileName(process.env);
+  if (!selected.ok) {
+    throw new Error(selected.message);
+  }
+  const { name: profile } = selected;
+  process.stderr.write(`pnpm sync:dry: profile ${profile}\n`);
+  const report = await dryRun(await readRepositorySnapshot(undefined, profile), { ...options, profile });
   process.stdout.write(`${JSON.stringify(report, undefined, 2)}\n`);
 }
 
