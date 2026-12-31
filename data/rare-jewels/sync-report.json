@@ -1,0 +1,18 @@
+{
+  "runStartedAt": "2026-12-31T18:59:22.197Z",
+  "runFinishedAt": "2026-12-31T18:59:24.757Z",
+  "figures": {
+    "requestsBySource": {
+      "tracked-list": 210,
+      "league-validation": 1,
+      "session-probe": 1
+    },
+    "notReachedCount": 2844,
+    "trackedListEditedAt": {
+      "source": "git-author-date",
+      "at": "2026-12-31T03:27:03.000Z"
+    }
+  },
+  "records": [],
+  "schemaVersion": "1.6.0"
+}
