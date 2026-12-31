@@ -12,7 +12,7 @@ review: thorough
 review_source: auto
 lenses_ran: [blind-hunter, edge-case-hunter, verification-gap, intent-alignment, deferred-ledger-audit, impeccable-design-review, ocr-delegate, isolation-and-failure-paths]
 review_loop_iteration: 0
-followup_review_recommended: true
+followup_review_recommended: false
 context:
   - docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-publish-the-rare-jewels-files-and-open-the-mode-from-the-page-address.md
   - tools/prune-pages.mjs
@@ -31,11 +31,11 @@ context:
 warnings: [oversized]
 deferred:
   - summary: >-
-      [NOTE FOR UX] Name the mode switch and the third rarity colour in the parts of EXPERIENCE.md and DESIGN.md that list every component and every rarity colour
+      Five points of the review of PR #313: a boundary around Crafting Bases, the reload on a return to it, the prune of the build output, host paths in the sync report, and one shared load hook
     evidence: |-
-      The scope of story 5.1 allowed no other prose. The entry in docs/stories/deferred-work.md has the places.
+      The entries under "rare jewels story 5.1" in docs/stories/deferred-work.md have the places.
     location: >-
-      EXPERIENCE.md, Component coverage; DESIGN.md, Colors and the Do table
+      docs/stories/deferred-work.md
     severity: low
 ---
 
@@ -67,8 +67,8 @@ deferred:
 | E05-REQ-03 | Address | `/`, `?mode=rare-jewels`, `?mode=x`, `?mode=` | Crafting, Rare, Crafting, Crafting | No error expected |
 | E05-REQ-03 | Switch | A click on each inactive segment | Address changes, `history.length` stays, other parameters and the hash stay, no reload | No error expected |
 | E05-REQ-03 | History move | A `popstate` to an address of the other mode | The page follows the address | No error expected |
-| E05-REQ-04 | Requests | `?mode=rare-jewels` | Exactly the three rare files, `config.json`, `catalogue/stats.json`, `weights.json` | No error expected |
-| E05-REQ-04 | Optional files | `404` for the rare `sync-report.json` and `weights.json` | The mode opens, `Not synced yet` in place of the age | No error expected |
+| E05-REQ-04 | Requests | `?mode=rare-jewels` | Exactly the three rare files, `config.json`, `catalogue/stats.json` | No error expected |
+| E05-REQ-04 | Optional file | `404` for the rare `sync-report.json` | The mode opens, `Not synced yet` in place of the age | No error expected |
 | E05-REQ-11 | Pending | Pending lazy import; pending file | Bare pending frame: no button, no tab, no footer, no text of state 52 or 56 | No error expected |
 | E05-REQ-11 | Complete | Full dataset | Header with league and `Synced <age>`, no tab | No error expected |
 | E05-REQ-11 | No data | `404` for the list; for the dataset; for both | Header plus state 52 | Not a failure screen |
@@ -76,7 +76,7 @@ deferred:
 | E05-REQ-11 | Failed code | Lazy import rejects; a render error inside the mode | State 57 with `Reload`, switch still usable, Crafting Bases opens from it | Reload |
 | E05-REQ-11, INV-15 | Independent modes | Refused root `dataset.json` at `?mode=rare-jewels`, and refused rare `dataset.json` at `/` | The open mode works | No error expected |
 | E05-REQ-07, INV-18 | Active segment | The two segments | The active one is a `span` with `aria-current` at weight 600, the other a button | No error expected |
-| E05-REQ-07 | Tokens and revisions | `rarity-rare` in both places | Equal. `DESIGN.md` 31, `EXPERIENCE.md` 45, both pins follow | Test failure |
+| E05-REQ-07 | Tokens and revisions | `rarity-rare` in both places | Equal. `DESIGN.md` 32, `EXPERIENCE.md` 46, both pins follow | Test failure |
 
 </intent-contract>
 
@@ -140,6 +140,10 @@ Each guard was disabled and then restored. Some ran beside a guard that other te
 | The error boundary | `lazy-mode.test.tsx`, state 57 |
 | The check for an aborted load | `rare-jewels.test.tsx`, StrictMode |
 | The reload action | `lazy-mode.test.tsx` |
+| A dynamic import of the mode in `main.tsx` | `crafting-bases-bundle.test.ts` |
+| A fetch of `rare-jewels/dataset.json` in `main.tsx` | the same |
+| A CSS module of `rare-jewels/` imported by `ModeSwitch.tsx` | the same |
+| Each of the two source-path patterns, changed so that it matches nothing | the same |
 
 This story adds no file that a person maintains as data, so the valid-edit check does not apply.
 
@@ -163,6 +167,15 @@ This story adds no file that a person maintains as data, so the valid-edit check
 | `independent` | Pass. Rare Jewels opens beside a refused root `dataset.json` |
 
 Screenshots: `C:/Users/ilyal/AppData/Roaming/orca/chat-scratch/b5bfdce8d1553c8ff35588e1c4911a7b/rj51-browser/shots-merged/`, from `01-crafting-bases.png` to `09-crafting-bases-refused.png`.
+
+### Changes after the review of PR #313
+
+- `weights.json` left the file set of the mode, because no view reads it. AD-51 and the story text say so now.
+- The switch bar is 40px high, with 4.7px above the control in place of 0.7px. State 57 has one neutral string, and `EXPERIENCE.md` lists the label `Mode`.
+- The UX note left the ledger, because both of its points are done.
+- Browser checks at `baa82bf`, built and pruned page, 1080 by 900 and 600 by 900 px, session `poe-ed3e969292d3-r2`: all pass. Crafting Bases, no prices published, ready with a failing `weights.json`, a failed file, a missing code file, a planted drawing error, and `Reload`.
+- Crafting Bases against the scripts of `625b6ff` with the same data: the same HTML, and the same left edge and size of each element at both widths. It sits 8px lower.
+- Screenshots: `C:/Users/ilyal/AppData/Roaming/orca/chat-scratch/b5bfdce8d1553c8ff35588e1c4911a7b/rj51-browser/shots-round2/`.
 
 ## Plan Change Log
 
@@ -196,6 +209,18 @@ Screenshots: `C:/Users/ilyal/AppData/Roaming/orca/chat-scratch/b5bfdce8d1553c8ff
   - `[low]` `[defer]` `mode-switch` has no row in the Component Patterns index (OCR) — UX owns the prose. Recorded in `deferred-work.md`
   - `[medium]` `[patch]` The bundle fence misses the rare-jewels folders of `core` and `contracts` (isolation) — It now covers each package
 
+### 2026-12-31 — Independent review of PR #313
+- The review read `625b6ff` and says: merge.
+  - `[medium]` `[patch]` F1: the bundle test passes when Crafting Bases loads rare-jewels code or files
+  - `[medium]` `[patch]` F2: a bad `weights.json` closes a mode that does not read it
+  - `[low]` `[defer]` F3: a return to Crafting Bases loads everything again
+  - `[low]` `[defer]` F4: the prune reads the file list from `data/`
+  - `[low]` `[defer]` F5: a sync report can hold a path of the sync host
+  - `[low]` `[patch]` F6, first point: a comment in `artifacts.ts`
+  - `[low]` `[defer]` F6, second point: two copies of the load logic
+  - `[low]` `[patch]` The switch is cramped, and the text of state 57 is not accurate for a drawing error
+  - `[low]` `[defer]` A drawing error in Crafting Bases removes the switch. This replaces the rejection in the first pass
+
 ## Design Notes
 
 - An absent rare-jewels list or dataset is a `ready` outcome with `undefined`, so its descriptors are `tolerable`. The mode turns that into state 52. `config.json` and `catalogue/stats.json` stay `required`.
@@ -227,12 +252,12 @@ Status: built
 
 **Summary.** The page has a Rare Jewels mode with its own address, code, data and failure states. It has no view yet. The build keeps the three files that the mode reads.
 
-**Files.** `packages/web/src/mode/` holds the router, the switch, the pending frame and state 57. `packages/web/src/rare-jewels/` holds the file set and the mode. `packages/web/src/load/` loads any file set. `RowSlots`, `sync-button-face`, `ListStatement` and `StatementLine` share parts with no change on screen. `tools/prune-pages.mjs` holds ten paths. `DESIGN.md` is at revision 31 and `EXPERIENCE.md` at 45.
+**Files.** `packages/web/src/mode/` holds the router, the switch, the pending frame and state 57. `packages/web/src/rare-jewels/` holds the file set and the mode. `packages/web/src/load/` loads any file set. `RowSlots`, `sync-button-face`, `ListStatement` and `StatementLine` share parts with no change on screen. `tools/prune-pages.mjs` holds ten paths. `DESIGN.md` is at revision 32 and `EXPERIENCE.md` at 46.
 
 **Review.** 23 findings: 9 patched (4 medium, 5 low), 2 deferred in one ledger entry, 12 rejected with the reasons in the log.
 
-**Follow-up review: recommended.** The bundle fence and the allowlist check changed after the reviewers read them. No independent reviewer has read the new form.
+**Follow-up review: done.** An independent review read `625b6ff`. The bundle test changed again after it, and no reviewer has read that last form.
 
-**Verification.** The guard table and the browser record are in the Implementation Notes. `pnpm check` passed 8 of 8 steps on the merged head `625b6ff`. The entry script that the built `index.html` names holds no `rare-jewel-3mod` and imports no other chunk.
+**Verification.** The guard table and the browser record are in the Implementation Notes. `pnpm check` passed 8 of 8 steps on `625b6ff`, and the pre-push hook runs it on each later head. The entry script that the built `index.html` names holds no `rare-jewel-3mod` and imports no other chunk.
 
 **Residual risks.** After the first live pass and before story 5.2, the mode shows its header and an empty page. The story asks for this. The *Rare Jewels mode* UX sections are still provisional.
