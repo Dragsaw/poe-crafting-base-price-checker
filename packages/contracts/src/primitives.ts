@@ -27,6 +27,9 @@ export const DivineAmountSchema = z
 
 export type DivineAmount = z.infer<typeof DivineAmountSchema>;
 
+/** The smallest price or rate that `sync` publishes (AD-20). A price at it can mean listings with no rate. */
+export const PUBLISHED_MINIMUM_DIVINE = 0.0001;
+
 /** A game item level. Declared, never inferred or adjusted (AD-5). */
 export const ItemLevelSchema = z
   .int()

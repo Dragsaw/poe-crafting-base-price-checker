@@ -1,3 +1,4 @@
+import { PUBLISHED_MINIMUM_DIVINE } from '@poe/contracts';
 import type { NotYetSyncedReason } from '@poe/contracts';
 import { describe, expect, it } from 'vitest';
 
@@ -86,11 +87,16 @@ describe('inferFourModJackpots: price states', () => {
     ['unresolvable', [2, 2, 2, { state: 'unresolvable' }]],
     ['a price of another league', [2, 2, 2, priced(2, OLD_LEAGUE)]],
     ['two empty searches', [2, EMPTY, 2, EMPTY]],
-    ['a price of 0 in a full set', [2, 0, 2, 2]],
-    ['a price of 0 in a scarce set', [2, 0, 2, EMPTY]],
+    ['a price at the published minimum in a full set', [PUBLISHED_MINIMUM_DIVINE, 5, 5, 5]],
+    ['a price at the published minimum in a scarce set', [PUBLISHED_MINIMUM_DIVINE, 5, 5, EMPTY]],
   ];
   it.each(withoutRow)('gives no row, scarce rows on or off: %s', (_name, states) => {
     expect(bothWays(setOf('abxy', states))).toEqual([[], []]);
+  });
+
+  it('gives a row for a price just above the published minimum (E04-REQ-10)', () => {
+    expect(rowOf([0.0002, 5, 5, 5])).toMatchObject({ coverage: 4, coherenceRatio: 0.00004 });
+    expect(rowOf([0.0002, 5, 5, EMPTY], true)).toMatchObject({ coverage: 3 });
   });
 
   it('gives no row for an empty search of another league, or of no league', () => {

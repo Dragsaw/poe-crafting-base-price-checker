@@ -1,4 +1,4 @@
-import { compareByCodeUnit, rareJewelStatSlots } from '@poe/contracts';
+import { compareByCodeUnit, PUBLISHED_MINIMUM_DIVINE, rareJewelStatSlots } from '@poe/contracts';
 import type { PriceState, PriceTrust, RareJewelStatSlots, RareJewelType, WeightsFile } from '@poe/contracts';
 
 import { poolOf } from '../probability.ts';
@@ -33,8 +33,8 @@ export interface RareJewelJackpot {
   /** Sorted by code unit, as `suffixStatIds` is. */
   readonly prefixStatIds: StatPair;
   readonly suffixStatIds: StatPair;
+  /** The archetypes that all four triples carry; empty on a mixed set (AD-49). */
   readonly archetypeTags: readonly string[];
-  readonly archetypeTagSource: 'intersection' | 'union';
   readonly inferred: true;
   /** The count of priced triples. At 3 the row is scarce. */
   readonly coverage: 3 | 4;
@@ -150,11 +150,11 @@ function jackpotSets(input: RareJewelInput): JackpotSet[] {
   );
 }
 
-/** The positive prices, in constituent order; `undefined` when the states can give no row (INV-8, INV-20). */
+/** The prices in constituent order; `undefined` when a state, or a price at the published minimum, gives no row (AD-49). */
 function pricesOf(triples: OfFour<ActiveTriple>, shouldIncludeScarce: boolean): readonly number[] | undefined {
   const prices: number[] = [];
   for (const { price } of triples) {
-    if (price.state === 'priced' && price.observation.priceDivine > 0) {
+    if (price.state === 'priced' && price.observation.priceDivine > PUBLISHED_MINIMUM_DIVINE) {
       prices.push(price.observation.priceDivine);
     } else if (price.state !== 'no-listings') {
       return undefined;
@@ -187,12 +187,9 @@ function figuresOf(prices: readonly number[], [p1, p2]: StatPair, [s1, s2]: Stat
   };
 }
 
-function tagsOf(triples: OfFour<ActiveTriple>): Pick<RareJewelJackpot, 'archetypeTags' | 'archetypeTagSource'> {
+function sharedTagsOf(triples: OfFour<ActiveTriple>): readonly string[] {
   const [first, ...others] = triples.map(({ entry }) => entry.archetypeTags);
-  const common = (first ?? []).filter((tag) => others.every((tags) => tags.includes(tag)));
-  return common.length > 0
-    ? { archetypeTags: common.toSorted(compareByCodeUnit), archetypeTagSource: 'intersection' }
-    : { archetypeTags: [...new Set(triples.flatMap(({ entry }) => entry.archetypeTags))].toSorted(compareByCodeUnit), archetypeTagSource: 'union' };
+  return (first ?? []).filter((tag) => others.every((tags) => tags.includes(tag))).toSorted(compareByCodeUnit);
 }
 
 /** GM-15 and GM-16 over each pair of a set. A verdict scans the pools, so each pair keeps its own. */
@@ -238,8 +235,8 @@ function rowOf(set: JackpotSet, prices: readonly number[], filter: RareJewelFilt
   if (figures.jackpotScoreDivine < rounded(filter.threshold)) {
     return undefined;
   }
-  const tags = tagsOf(triples);
-  if (!hasChosenArchetype(tags.archetypeTags, filter)) {
+  const archetypeTags = sharedTagsOf(triples);
+  if (!hasChosenArchetype(archetypeTags, filter)) {
     return undefined;
   }
   return {
@@ -247,7 +244,7 @@ function rowOf(set: JackpotSet, prices: readonly number[], filter: RareJewelFilt
     jewelType,
     prefixStatIds: prefixes,
     suffixStatIds: suffixes,
-    ...tags,
+    archetypeTags,
     inferred: true,
     ...figures,
     constituents: constituentsOf(set, factsOf),

@@ -1,4 +1,4 @@
-import { DatasetEntrySchema } from '@poe/contracts';
+import { DatasetEntrySchema, PUBLISHED_MINIMUM_DIVINE } from '@poe/contracts';
 import { describe, expect, it } from 'vitest';
 
 import { JSON_NULL } from '../test-support/json-null.ts';
@@ -90,6 +90,12 @@ describe('createPricingStep: unrated listings at the edges', () => {
       state: 'priced',
       observation: { league: LEAGUE, observedAt: NOW, priceDivine: 0.0001, sampleSize: 1, exchangeObservation: rate('divine', 1) },
     });
+  });
+
+  it('two unrated listings price at the minimum that `core` hides in a jackpot (E04-REQ-10)', async () => {
+    const { run } = setup({ results: ids(2), fetch: ok(listings([[1, 'regal'], [2, 'vaal']])) });
+    const result = await run();
+    expect(result.entry?.price).toMatchObject({ state: 'priced', observation: { priceDivine: PUBLISHED_MINIMUM_DIVINE } });
   });
 
   it('an unrated and a divine listing price at their mean with divine’s rate', async () => {

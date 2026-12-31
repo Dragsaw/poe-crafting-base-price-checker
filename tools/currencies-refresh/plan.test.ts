@@ -60,10 +60,10 @@ describe('secondPrecisionIso', () => {
 });
 
 describe('planRates', () => {
-  it('rewrites every file id from the captured response, divine as exactly 1', () => {
+  it('rewrites every file id from the captured response, divine as exactly 1, and adds mirror', () => {
     const result = planned();
 
-    expect(result.written).toBe(7);
+    expect(result.written).toBe(8);
     expect(result.warnings).toEqual([]);
     expect(rateOf(result, 'divine')?.rate).toBe(1);
     expect(rateOf(result, 'exalted')).toEqual({
@@ -82,13 +82,43 @@ describe('planRates', () => {
       ['greater-orb-of-augmentation', 0.00372],
       ['perfect-orb-of-transmutation', 0.0231],
       ['perfect-orb-of-augmentation', 0.264],
+      ['mirror', 5370],
     ]);
     expect(CurrenciesFileSchema.safeParse(result.file).success).toBe(true);
   });
 
-  it('writes no currency the file does not hold', () => {
-    expect(capturedItems().some((item) => item.ApiId === 'mirror')).toBe(true);
-    expect(rateOf(planned(), 'mirror')).toBeUndefined();
+  it('adds no currency but mirror to those of the file (E04-REQ-12)', () => {
+    const held = existingFile().rates.map((rate) => rate.currencyId);
+    expect(capturedItems().length).toBeGreaterThan(held.length + 1);
+    expect(planned().file.rates.map((rate) => rate.currencyId)).toEqual([...held, 'mirror']);
+  });
+
+  it('adds mirror at its price over divine’s, then refreshes that one entry (E04-REQ-12)', () => {
+    const first = planned();
+    const added = { currencyId: 'mirror', rate: 5370, source: 'measured', league: LEAGUE, asOf: AS_OF };
+    expect(rateOf(first, 'mirror')).toEqual(added);
+
+    const later = '2026-10-11T16:34:56Z';
+    const dearer = capturedItems().map((item) => (item.ApiId === 'mirror' ? { ...item, CurrentPrice: 7_500_276 } : item));
+    const second = planRates(first.file, dearer, LEAGUE, later);
+    const mirrors = second.ok ? second.file.rates.filter((rate) => rate.currencyId === 'mirror') : [];
+    expect(mirrors).toEqual([{ ...added, rate: 10_000, asOf: later }]);
+    expect(second).toMatchObject({ written: 8, warnings: [] });
+  });
+
+  it.each([
+    ['is not in the response', () => capturedItems().filter((item) => item.ApiId !== 'mirror')],
+    ...[NULL_PRICE, 0, -1].map((price) => [
+      `has CurrentPrice ${String(price)}`,
+      () => capturedItems().map((item) => (item.ApiId === 'mirror' ? { ...item, CurrentPrice: price } : item)),
+    ] as const),
+  ] as const)('adds nothing and warns when mirror %s (E04-REQ-12)', (_label, items) => {
+    const result = planned(items());
+
+    expect(rateOf(result, 'mirror')).toBeUndefined();
+    expect(result.warnings).toEqual([expect.stringMatching(/^mirror: .*no entry added$/)]);
+    expect(result.written).toBe(7);
+    expect(rateOf(result, 'exalted')?.asOf).toBe(AS_OF);
   });
 
   it('keeps an entry the response lacks unchanged and warns with its id', () => {
@@ -105,7 +135,7 @@ describe('planRates', () => {
     const result = planned(items);
 
     expect(rateOf(result, 'chaos')).toEqual(existingFile().rates[2]);
-    expect(result.written).toBe(6);
+    expect(result.written).toBe(7);
     expect(result.warnings).toEqual([expect.stringContaining('chaos')]);
   });
 
