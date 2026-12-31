@@ -38,7 +38,7 @@ sources:
 - [Capability map](#capability-map): E01 to E05 against the ADs
 - [Cross-initiative changes to the price checker](#cross-initiative-changes-to-the-price-checker): what the other spine and PRD now say
 - [Explicitly deferred decisions](#explicitly-deferred-decisions): owner and trigger for each
-- [Assumptions](#assumptions): A-1 to A-10
+- [Assumptions](#assumptions): A-1 to A-11
 - [Open questions](#open-questions): OQ-49
 
 ## Context and inherited invariants
@@ -139,7 +139,7 @@ flowchart LR
   web --> core
 ```
 
-**Enforcement.** `depcruise.rules.mjs` forbids an import from `packages/` to `tools/jewels-curate/`. `tools/boundary-check/` holds one forbidden edge for each rule, and the edge for this rule starts in `sync`. A source scan test also fails when a file under `packages/` contains the TypeSafe host or key name.
+**Enforcement.** `depcruise.rules.mjs` forbids an import from `packages/` to any file of `tools/`. `tools/boundary-check/` holds one forbidden edge for each rule, and the edge for this rule starts in `sync`. A source scan test also fails when a file under `packages/` contains the TypeSafe host, the key name or the name `jewels-curate`.
 
 **Telemetry.** No new report field is necessary.
 
@@ -404,13 +404,16 @@ One probabilistic model is in use: TypeSafe Jev, in the offline curation tool (A
   ```
 
 - **Limits:**
-  - `--dry-run` prints the number of candidates and requests, and sends nothing.
-  - One request runs at a time. A run stops at 100 requests or 1,800,000 input tokens (A-10).
+  - `--dry-run` prints the number of candidates and requests, an estimate of the input tokens and the limits of a run. It sends nothing.
+  - One live run is active at a time, and a lock file enforces this. One request runs at a time. A run stops at 100 requests or 1,800,000 input tokens (A-10).
   - A `429` or `5xx` answer receives at most five attempts. The wait follows `Retry-After`, or doubles up to 15 s. Any other error exits `1` at once.
-  - A missing or malformed answer is an error, never a "no".
+  - A missing or malformed answer is an error, never a "no". The run saves the complete answers of that request, then exits `1`.
   - Finished answers go to a checkpoint file that git ignores. Its key holds the model id, a digest of `state` and questions, and the triple. A new run resumes from it.
-- **Quality gate:** the 25 calibration cases of the seed run become a committed test set. A change of model, state or question must first pass it: all 14 positive cases active and all 7 negative cases pruned. The 4 edge cases are listed for the operator and do not gate (A-3).
-- **Output:** the tool writes `data/rare-jewels/tracked.json` in the format of AD-47. It prints the difference to the committed list by key. The operator reviews and commits it.
+- **Quality gate:** the 25 calibration cases of the seed run become a committed test set. A change of model, state or question must first pass it: each positive case active and each negative case pruned. The edge cases are listed for the operator and do not gate (A-3). The seed run gave 14 positive, 7 negative and 4 edge cases. Four more negative cases come from pruned triples of the seed.
+  - **Retirement (A-11):** the operator can retire a case that no longer describes a real build. The case stays in `calibration.ts` with the reason, and it does not gate. The operator can also add a case.
+  - **Minimum (A-11):** at least 10 positive and 5 negative cases gate. Each jewel type keeps at least one positive and two negative cases, so that a prompt that approves every triple of one type fails. A run with fewer exits `1` before it reads the key.
+  - **Failure message:** it names each wrong case and `calibration.ts`.
+- **Output:** the tool writes `data/rare-jewels/tracked.json` in the format of AD-47. Before the write, it prints the difference to the list at `HEAD` by key. When the file on disk has uncommitted changes, it also prints the difference to that file. When the file changes during the run, the tool does not write and exits `1`. The operator reviews and commits the list.
 - **Tests:** an injected HTTP port answers every test. No test calls the API.
 - **Build registration:** `tools/jewels-curate/` joins three hand-written lists: `tsconfig.tools.json`, the `root` project of `vitest.config.ts`, and `TARGETS` in `test/hand-listed-coverage.test.ts`. Its data test lives in `packages/sync/src/rare-jewels/`.
 - **Why:** the method is the one that the owner's approved list came from, so a difference in a later run means a changed input.
@@ -531,6 +534,7 @@ The owner has not decided these. The PRD's PA-n entries hold the player-facing o
 - **A-8 — No `pinned` status.** The present pinned cap allows no pinned entry. See PRD PA-8.
 - **A-9 — GM-69 holds on `Ruby` and `Emerald`.** The evidence covers `Sapphire`.
 - **A-10 — Curation limits.** The caps leave room for one full run of the present pools.
+- **A-11 — Retirement of calibration cases.** The coordinator of the build set this working default: a stated reason retires a case. The builder chose the minimum of 10 positive and 5 negative cases. The coordinator added the minimum of two negative cases for each jewel type.
 
 ## Open questions
 

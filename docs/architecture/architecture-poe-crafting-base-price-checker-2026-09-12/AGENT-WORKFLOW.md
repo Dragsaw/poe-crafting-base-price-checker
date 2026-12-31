@@ -58,6 +58,7 @@ Fixtures are **real captured trade-API responses**. The project commits the fixt
 pnpm fixtures:record      # EXPLICIT, human-invoked, hits the live API
 pnpm catalogue:refresh    # EXPLICIT, human-invoked, hits the live API (AD-25)
 pnpm currencies:refresh   # EXPLICIT, human-invoked, hits poe2scout; rewrites data/currencies.json (AD-20)
+pnpm jewels:curate        # EXPLICIT, human-invoked, sends paid AI requests; rewrites data/rare-jewels/tracked.json (AD-52)
 ```
 
 No such command is part of a test run. An agent does not run any of them unattended. The output of each command is a diff against the committed files. **That diff is the mechanism that makes a change by GGG or poe2scout visible.** A patch that changes the shape of a response appears as a change that a human can review. Such a patch does not appear as a production incident.
@@ -65,6 +66,8 @@ No such command is part of a test run. An agent does not run any of them unatten
 `catalogue:refresh` reads the four trade data endpoints and writes them into `data/catalogue/` (AD-25). Run `catalogue:refresh` when GGG releases a patch. Do not run `catalogue:refresh` on a schedule. A renamed stat id appears as a line in that diff. AD-9 checks the tracked list against the catalogue. That check gives the renamed stat id an `unresolvable` state instead of a silent mismatch.
 
 Run `currencies:refresh` when the rates in `data/currencies.json` look stale, and review its diff before you commit it.
+
+Run `jewels:curate` when the jewel pools change, and review its diff before you commit it. An agent can run `pnpm jewels:curate --dry-run`, which sends nothing and does not read the key.
 
 Fixture hygiene:
 

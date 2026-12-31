@@ -19,6 +19,8 @@ const SOLUTION_TSCONFIG = nodePath.join(REPO_ROOT, 'tsconfig.json');
 /** JS too: a `.mjs` helper in a guarded directory escapes `<directory>/*.ts`, so it is reported. */
 const SOURCE = /\.[cm]?[jt]sx?$/;
 const TEST = /\.test\.[cm]?[jt]sx?$/;
+/** Runs in the `data` project, not in `root`. */
+const DATA_TEST = /\.data\.test\.ts$/;
 
 const abs = (relativePath: string): string => nodePath.join(REPO_ROOT, ...relativePath.split('/'));
 
@@ -73,13 +75,15 @@ const TARGETS: readonly Target[] = [
   directoryTarget('tools/dts-specifiers'),
   directoryTarget('tools/entry-guard'),
   directoryTarget('tools/eslint-rules'),
+  directoryTarget('tools/jewels-curate'),
+  directoryTarget('tools/json-files'),
   directoryTarget('tools/lint-on-edit'),
   // Only `tsconfig.tools.json` lists it: its test lives in `test/`, and no
   // ESLint `files` glob names `.mjs` under `tools/`.
   { path: 'tools/prune-pages.mjs', files: [abs('tools/prune-pages.mjs')], tsInclude: 'tools/prune-pages.mjs' },
 ];
 
-const testFiles = (target: Target): string[] => target.files.filter((path) => TEST.test(path));
+const testFiles = (target: Target): string[] => target.files.filter((path) => TEST.test(path) && !DATA_TEST.test(path));
 
 // The specifier is computed so `tsc` neither pulls `eslint.config.mjs` into `tsconfig.tools.json`'s
 // file list (TS6307) nor rejects the `.ts` extension (TS5097).
@@ -154,24 +158,30 @@ const loadEslintConfig = async (): Promise<readonly Linter.Config[]> =>
 
 type VitestOptions = CliOptions;
 
-/** Module ids that Vitest's own glob collects into the `root` project. */
-async function vitestCollected(options: VitestOptions): Promise<string[]> {
+interface Collected {
+  readonly project: string;
+  readonly moduleId: string;
+}
+
+/** The test files that Vitest's own glob collects into each project. */
+async function vitestCollected(options: VitestOptions): Promise<Collected[]> {
   const vitest = await createVitest({ watch: false, run: true, root: REPO_ROOT, ...options });
   try {
     const specifications = await vitest.globTestSpecifications();
-    return specifications
-      .filter((specification) => specification.project.name === 'root')
-      .map((specification) => specification.moduleId);
+    return specifications.map(({ project, moduleId }) => ({ project: project.name, moduleId }));
   } finally {
     await vitest.close();
   }
 }
 
 /** The committed config's collection, shared by every positive case. */
-const committedVitestCollected = ((): (() => Promise<string[]>) => {
-  let collection: Promise<string[]> | undefined;
+const committedVitestCollected = ((): (() => Promise<Collected[]>) => {
+  let collection: Promise<Collected[]> | undefined;
   return () => (collection ??= vitestCollected({}));
 })();
+
+const idsIn = (project: string, collected: readonly Collected[]): string[] =>
+  collected.filter((one) => one.project === project).map(({ moduleId }) => moduleId);
 
 interface RootProject {
   test: { name: string; include: string[] };
@@ -229,6 +239,12 @@ describe('TARGETS lists every hand-listed tools/ and .claude/ entry', () => {
       'Vitest: vitest.config.ts root project include entries with no TARGETS row',
     ).toEqual([]);
   });
+});
+
+it('the Vitest data project collects every data test outside the packages', async () => {
+  const tests = TARGETS.flatMap(({ files }) => files.filter((path) => DATA_TEST.test(path)));
+  expect(tests.length).toBeGreaterThan(0);
+  expect(uncovered(tests, idsIn('data', await committedVitestCollected()))).toEqual([]);
 });
 
 describe.each(TARGETS.map((target) => [target.path, target] as const))(
@@ -323,7 +339,7 @@ describe.each(TARGETS.map((target) => [target.path, target] as const))(
 
         it(`the root project include ${vitestInclude} collects every test file`, async () => {
           expect(
-            uncovered(tests, await committedVitestCollected()),
+            uncovered(tests, idsIn('root', await committedVitestCollected())),
             `Vitest: the root project (include ${vitestInclude}) does not collect`,
           ).toEqual([]);
         });
@@ -340,7 +356,7 @@ describe.each(TARGETS.map((target) => [target.path, target] as const))(
             projects: [{ test: { ...root?.test, include } }],
           });
           expect(
-            uncovered(tests, collected),
+            uncovered(tests, idsIn('root', collected)),
             `Vitest: with root include ${vitestInclude} dropped, the checker did not report every test file`,
           ).toEqual(tests.map((path) => relativeLabel(path)));
         });
