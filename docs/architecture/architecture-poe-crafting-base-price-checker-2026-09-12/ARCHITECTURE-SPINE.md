@@ -1768,7 +1768,8 @@ its own spine (AD-32 to AD-43) governs its inside.
     differently.
   - a start with a cookie that is not held off sending a logged-out search before the login.
   - a logged-out search in the pause after a failed login, also after a restart.
-  - one Cloudflare challenge after a live login holding off a valid cookie.
+  - one Cloudflare challenge in 24 h holding off a valid cookie, or repeated ones stopping all pricing
+    without an end.
   - a per-chunk governor turning on again a cookie that the process dropped.
   - a dead cookie spending a counted `4xx` on every scheduled run.
 - **Rule:** **By default, sync sends no credential.** The opt-in is a `POESESSID` value in the
@@ -1806,14 +1807,17 @@ its own spine (AD-32 to AD-43) governs its inside.
   sync then counts. When the failed answer is a search answer with the logged-out rules, it names
   the count, and the pause is AD-45's spread delay for it.
 
-  **The first Cloudflare challenge in a row is no verdict on the cookie.** A challenge is a `403`
+  **One Cloudflare challenge in a hold-off interval is no verdict on the cookie.** A challenge is a `403`
   with a `cf-mitigated` header on any cookie request; the trade API did not see the cookie. The
   chunk yields with the longer pause above and sends no logged-out search. The state is then
   unsettled, also after a live login, so the next search carries the cookie and settles it again.
-  The second in a row is a refusal. *In a row* holds across processes: a first
-  challenge sets `authHoldOffUntil` to the instant of the write, which holds nothing off, and a
-  hold-off that ended less than one hold-off interval ago is a failed attempt. A live login
-  clears it, in this process and in the progress file of the active profile.
+  The second in one interval is a refusal, also with a live login between them. So a cookie that
+  logs in and is challenged again and again ends as logged out, and pricing goes on. This holds
+  across processes: a first challenge sets `authHoldOffUntil` to the instant of the write, which
+  holds nothing off. A challenge less than one interval after the end of a hold-off is a refusal
+  too, unless a login was live since. A past `authHoldOffUntil` that is younger than the pause is
+  an ended hold-off, because a run reads the record of a challenge only after its pause. An older
+  one counts as a challenge.
 
   **An answer that leaves the state unsettled is logged** with its evidence, without a verdict. A
   `429` has its own line.

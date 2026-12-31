@@ -91,7 +91,7 @@ export function isHoldOffSet(action: HoldOffAction | undefined): action is 'writ
 /** The first instant stays: a disk that keeps failing must not move the time. */
 function holdOffInstant(action: 'write' | 'mark', remembered: string | undefined, now: string): string {
   if (action === 'mark') {
-    return remembered ?? now;
+    return remembered !== undefined && Date.parse(now) - Date.parse(remembered) < AUTH_HOLD_OFF_MS ? remembered : now;
   }
   // A remembered time that is past is the mark of a first challenge, and this is the second one.
   return remembered !== undefined && isLive(remembered, now)
@@ -104,7 +104,7 @@ export function notePause<Entry extends CuratedEntry>(state: RunState<Entry>, un
   const { ports, unsaved } = state;
   const now = ports.clock.now();
   const action = ports.auth?.pendingHoldOff();
-  // A live login ends a mark that no file holds yet.
+  // A live login ends a time that no file holds yet.
   const remembered = action === 'clear' ? undefined : unsaved.times.authHoldOffUntil;
   state.until = until ?? state.until;
   if (isHoldOffSet(action)) {

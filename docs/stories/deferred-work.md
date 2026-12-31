@@ -520,9 +520,9 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
 
 - source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
   summary: Decide if one Cloudflare challenge soon after a real 24 h hold-off must also be forgiven.
-  evidence: A first challenge is recorded as a hold-off that ends at once, so `settleHeldOffIfDue` in
-    `packages/sync/src/trade/session-auth.ts` cannot tell it from a hold-off after a refusal. In the 24 h after such a hold-off
-    ends, one challenge counts as the second failure, also with a new cookie, and starts the next 24 h.
+  evidence: `isFirstChallenge` in `packages/sync/src/trade/session-auth.ts` forgives it only when a login was live since the hold-off
+    ended. A challenge on the first search after a hold-off starts the next 24 h, also with a new cookie. The first start more than
+    6 h after the end takes the hold-off for a challenge, and then a live login does not help either.
   retry_when: never — needs a human
 
 - source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
@@ -533,11 +533,11 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   retry_when: never — needs a human
 
 - source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
-  summary: Let a live login also end the challenge record in the progress file of the other profile.
-  evidence: Finding 3 of the review of PR #325. `nextHoldOff` in `packages/sync/src/chunk/run-chunk/publish-artifacts.ts` clears
-    only the own file, but `loadPenaltyMemory` in `pause-deferral.ts` reads the latest time of both. After a profile switch, one
-    challenge can count as the second one and hold off a valid cookie for 24 h. A change to the other file makes the tick stop with
-    status 3, so the better way is to ignore a past time that is older than the last live login.
+  summary: Let a live login also end an ended hold-off in the progress file of the other profile.
+  evidence: Finding 3 of the review of PR #325, now smaller: a live login no longer ends a challenge record in any file for 24 h. It
+    still ends an ended hold-off only in the own file (`nextHoldOff` in `packages/sync/src/chunk/run-chunk/publish-artifacts.ts`), but
+    `loadPenaltyMemory` in `pause-deferral.ts` reads the latest time of both. After a profile switch, a process that starts 6 h to 24 h
+    after that end takes it for a challenge, and one challenge then holds off a valid cookie for 24 h.
   retry_when: never — needs a human
 
 - source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`

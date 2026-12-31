@@ -28,7 +28,7 @@ export const SyncProgressSchema = z.strictObject({
     'Penalty memory across processes (AD-8). A run that starts before this instant defers: it sends nothing and exits 0. Written only by a chunk that ends on a 429, a malformed-request abort or a failed login (AD-30); every other ending that writes progress clears it. Absent never defers.',
   ),
   authHoldOffUntil: IsoTimestampSchema.optional().describe(
-    'The session-cookie hold-off across processes (AD-30). While a run starts before this instant, a valid session cookie settles held-off and no probe is sent. Written as now + 24h by a not-elevated, probe-rejected or expired outcome, written as now by a first Cloudflare challenge, which holds nothing off, removed by a live probe, and carried forward by every other progress write. Holds the due time only, never the cookie value.',
+    'The session-cookie hold-off across processes (AD-30). While a run starts before this instant, a valid session cookie settles held-off and no probe is sent. Written as now + 24h by a not-elevated, probe-rejected or expired outcome, written as now by a first Cloudflare challenge, which holds nothing off, removed by a live probe unless it records a challenge of the last 24h, and carried forward by every other progress write. Holds the due time only, never the cookie value.',
   ),
 });
 
