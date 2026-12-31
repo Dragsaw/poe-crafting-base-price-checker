@@ -30,7 +30,7 @@ The ranking is expected value per craft, threshold-truncated at a player-adjusta
 - The Payout Threshold is set directly by the player, the list follows at once, and it is the only view state the PRD promises will survive a reload (FR-6, FR-7). UX persists more, including the Crafting Item Level. `EXPERIENCE.md`, *What survives a reload*, owns that list.
 - Curation is hand-edited, committed JSON files (`data/tracked.json`, `data/config.json`) reviewed periodically by the player — not a UI-driven workflow. The player can tell when the Tracked List last changed, so a list left unattended is visible (FR-18).
 - A background sync process (`sync`) is a separate, unattended package from the web view (`web`). It runs as a long-running session the player starts once, or as a one-Chunk command the player's own scheduler starts again (AD-7). It may use the operator's optional POESESSID session cookie to finish a refresh sooner, and never needs it (FR-20, AD-30). A sync run writes to the player's working tree and commits nothing; what reaches the site is what the player commits and pushes, and the view loads data at runtime without a rebuild (FR-25, FR-33).
-- League resets and PoE2 game patches both invalidate prior data; the product must go honestly empty rather than silently serve stale numbers across a reset (PRD UJ-6, FR-31). FR-31 holds one assumed exception: a frozen crafting-base snapshot stays visible under the label of its own league.
+- League resets and PoE2 game patches both invalidate prior data; the product must never silently serve stale numbers across a reset (PRD UJ-6, FR-31). After a league change, the previous league's prices stay visible under the label of their own league until the first price of the active league arrives.
 
 ## Capabilities and Constraints
 
@@ -62,7 +62,7 @@ Real committed data exists in `data/`: a Weights File from the external producer
 - The Payout Threshold is a dial the player turns, never a constant baked in — the whole system exists to make that one number honest and reorder the list live when it changes.
 - Never render a placeholder (uniform-prior) figure with the same visual weight as a measured one; trust must be legible at a glance, months after the fact.
 - Segregate what cannot be honestly priced (no-listings, unresolvable, partial pools) rather than guessing or hiding it.
-- Fail honestly: an empty ranking at league start is correct; last league's numbers served as current are not.
+- Fail honestly: a short or empty ranking at league start is correct, and so are last league's numbers under their own label; last league's numbers served as current are not.
 - Zero ongoing maintenance burden: no required credential, no server, no account system — a tool that must still run untouched in a year.
 - Domain precision over generic UI polish: correct glossary terms, correct state distinctions, and correct provenance beat visual flourish.
 

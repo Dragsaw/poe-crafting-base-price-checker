@@ -1,7 +1,7 @@
 ---
 title: PoE2 Crafting Base Price Checker
 status: final
-revision: 51
+revision: 53
 created: 2026-09-12
 updated: 2026-12-31
 sources:
@@ -69,7 +69,7 @@ There is a single operator, a single role, no authentication and no multi-device
 - **UJ-3. The drill-down.** The player is unsure why an unfamiliar Item Class ranks third. He expands that row and reads the full tracked Combination list. The list shows which Combinations have a price, at what price, whether each price can be trusted, and which Combinations returned no listings.
 - **UJ-4. The trust check.** The player notices a row that ranks suspiciously high. The row itself says that its price is not current enough to act on, and that its odds are estimated. He discounts that row rather than acting on it.
 - **UJ-5. The curation pass.** The player reviews deliberately after a few weeks, working through the Combinations he tracks against each Item Class. He sees three Combinations that have returned no listings all league, and one Combination flagged unresolvable since the last patch. He opens `data/tracked.json`, tombstones the dead Combinations with a reason, pins one Combination he wants watched closely, and commits. The next sync run reflects the edit.
-- **UJ-6. The league reset.** A new league starts. The player edits the active league in `data/config.json` and commits. The ranking goes honestly empty rather than quietly serving last league's numbers, and the ranking refills in about a day and a half (about 36 hours) when sync uses the optional session cookie. Without it, the refill takes an estimated three days (about 70 hours), inferred from about 50 searches an hour and not measured. The player accepts both paces (FR-20, SM-C1).
+- **UJ-6. The league reset.** A new league starts. The player edits the active league in `data/config.json` and commits. The ranking shows the previous league's prices under a label that names their league, and never as prices of the new league. The first price of the new league ends them (FR-31). The ranking then refills in about a day and a half (about 36 hours) when sync uses the optional session cookie. Without it, the refill takes an estimated three days (about 70 hours), inferred from about 50 searches an hour and not measured. The player accepts both paces (FR-20, SM-C1).
 - **UJ-7. The filter refresh.** After the pre-session read, the Payout Threshold and Craft Recipe stay where he left them. The player saves a fresh Pick-up Filter over last session's and reloads it in the game. For the rest of the session, his Base Filter hides what he never wants. The bases worth picking up show in a treatment that says whether to craft on them, sell them raw or identify them and check the rolls. He reads no list in the middle of a map.
 
 ## 3. Glossary
@@ -420,7 +420,7 @@ Raw listing currency never enters valuation; every price the player sees is a Di
 
 **Consequences (testable):**
 - `sync` normalises each listing to Divine once, at the sync boundary, and records the exchange observation used (AD-20).
-- A listing whose currency has no current rate counts as worth 0 Divine in the price and in the sample size, is never stored unnormalised, and the Sync Report names each such currency with the number of listings counted as 0 (AD-20, FR-25). So an entry with two or more such listings among those fetched prices at about 0 until the currency gets a rate. When divine has no current rate for the active league, an entry with readable listings is written as `not-yet-synced` for lack of an exchange rate instead (FR-9).
+- A listing whose currency has no current rate counts as worth 0 Divine in the price and in the sample size, is never stored unnormalised, and the Sync Report names each such currency with the number of listings counted as 0 (AD-20, FR-25). So an entry with two or more such listings among those fetched prices at about 0 until the currency gets a rate. `[ASSUMPTION]` A Mirror listing counts as 0 for crafting bases, although Rare Jewels has a rate for Mirror (Rare Jewels PRD, PA-9). When divine has no current rate for the active league, an entry with readable listings is written as `not-yet-synced` for lack of an exchange rate instead (FR-9).
 - Currency rates are refreshed before any priced entry in the same Chunk (AD-7, AD-20).
 
 #### FR-24: Fail loudly on an unresolvable stat id or Base Type
@@ -534,21 +534,26 @@ v1 ranks against a real file that satisfies the real contract, produced by the e
 
 ### 4.9 League Lifecycle
 
-**Description.** League resets wipe prices entirely (GM-38), and the tool is least useful at league start, when the knowledge is worth most. The requirement is not to survive a reset gracefully but to fail *honestly*: an empty ranking is correct, and last league's numbers served as current are not. Realises UJ-6.
+**Description.** League resets wipe prices entirely (GM-38), and the tool is least useful at league start, when the knowledge is worth most. The requirement is honesty: last league's numbers under their own label are correct, a short or empty ranking is correct, and last league's numbers served as current are not. Realises UJ-6.
 
 **Functional Requirements:**
 
 #### FR-31: Refuse to value an observation from a different league
 
-The ranking treats a Price Observation from any league but the active one as absent rather than as stale-but-usable (AD-19). Realises UJ-6.
+The ranking shows the prices of one league at a time, and never presents a price of another league as one of the active league (AD-19). Realises UJ-6.
 
 **Consequences (testable):**
 - The player sets the active league in a committed config file, and the edit is the whole act (AD-19).
 - Every Price Observation and every currency rate records the league it was taken in (AD-19, AD-20).
-- An observation from another league is valued as `not-yet-synced` because of the league mismatch (AD-19, FR-9).
-- A league change is a config edit plus a natural re-sync: the ranking is honestly empty until data arrives, and refills without anyone rewriting or purging the Dataset (AD-19).
+- A **new price** is a price found in the active league for an entry that is not pruned. A search with no listings is not a new price. No setting of the view changes what counts as one.
+- After a league change, the ranking shows the prices of the previous league until the first new price arrives. The previous league is the league of the newest price of an entry that is not pruned. Prices of older leagues never show.
+- The page labels these old prices with their league and the date of the newest one.
+- The first new price ends the old prices at once for the list, the Craft Cost, the trade links and the Pick-up Filter. From then on, an observation from another league is valued as `not-yet-synced` because of the league mismatch (AD-19, FR-9).
+- The list is therefore almost empty after the first new price. It refills without anyone rewriting or purging the Dataset (AD-19).
+- The labelled old prices are for Crafting Bases only. The Augment Advisor and Rare Jewels treat an observation from any league but the active one as absent.
+- When no entry that is not pruned has a price from any league, the ranking is honestly empty and carries no label.
 - League filtering happens once, at ranking time; `sync` does not filter the Dataset on write, so the site is not blanked while a re-sync runs (AD-19).
-- `[ASSUMPTION]` One exception holds while the crafting-base data is a frozen snapshot for Rare Jewels ([Rare Jewels PRD](../../initiative-rare-jewels/prd-rare-jewels/prd-rare-jewels.md), INV-22, PA-4). After a league change, the ranking still shows the snapshot's prices. The page labels them with their own league and snapshot date, and never presents them as prices of the active league. The owner did not decide this default. Without a frozen snapshot, the rule above holds unchanged.
+- The rule is the same at every league change, also while the crafting-base prices are frozen for Rare Jewels ([Rare Jewels PRD](../../initiative-rare-jewels/prd-rare-jewels/prd-rare-jewels.md), INV-22).
 
 #### FR-32: Validate the configured league against the live leagues endpoint
 
@@ -557,7 +562,7 @@ The ranking treats a Price Observation from any league but the active one as abs
 **Consequences (testable):**
 - The check runs once per run and costs one request (AD-12).
 - On a mismatch the run aborts, records the failure in the Sync Report and releases its lock, so a mistyped league name is visible on the surface the player already reads rather than wedging the sync (AD-12, AD-7).
-- The player-visible consequence is FR-31's: the tool fails loudly and ranks honestly empty rather than valuing against the wrong league.
+- The player-visible consequence is FR-31's: the tool fails loudly, and no price shows as a price of the wrong league.
 
 ### 4.10 Dataset Delivery
 
@@ -688,7 +693,7 @@ These are engineering and workflow requirements. The cited owner states each one
 - Two Craft Recipes, each with cost computed from synced rates, and a ranking the player reads under one recipe at a time.
 - A defined Weights File **schema**, with its pool-completeness contract enforced in both directions. The **file** itself is an external deliverable, and is not in scope here (§7.3).
 - Divine normalisation at the sync boundary, with exchange observations carried in Provenance.
-- League-scoped observations with an honest empty state across a reset.
+- League-scoped observations, with the previous league's prices labelled across a reset (FR-31).
 - A Pick-up Filter generated from the current ranking, naming bases and their purpose, never Combinations (FR-35 to FR-37).
 
 ### 7.2 Out of Scope for MVP

@@ -73,7 +73,7 @@ The PRD's *Invariants* section binds every child. Each line gives the handle and
 - **INV-19 — Pruned is out:** Every child shall keep PRD INV-19 (AD-47, AD-49).
 - **INV-20 — Tracked constituents only:** Every child shall keep PRD INV-20 (AD-49).
 - **INV-21 — Links open the active league:** Every child shall keep PRD INV-21 (AD-51).
-- **INV-22 — Frozen prices carry their label:** Every child shall keep PRD INV-22 (price checker AD-19).
+- **INV-22 — Frozen prices carry their label:** Every child shall keep PRD INV-22 (price checker FR-31, AD-19).
 
 ## Done when
 
@@ -111,5 +111,8 @@ The PRD's *Invariants* section binds every child. Each line gives the handle and
 - Decision: 2026-12-30, the owner approved the seed with 2,982 active triples and 25 archetypes.
 - Decision: 2026-12-31, the OKR table cites the PRD bands and does not copy them, because `AGENTS.md` gives each fact one owner.
 - Decision: 2026-12-31, build commands take `docs/initiative-rare-jewels` as an explicit argument, because the active initiative setting names another folder.
-- Assumption: the PRD's PA-1 to PA-8 are defaults that the owner did not decide.
+- Decision: 2026-12-31, the owner settled four points: no alert for a stopped sync, the missing-rate rule, the end of the frozen Crafting Bases prices, and the range of the threshold control. The PRD's *Owner decisions* holds them.
+- Decision: 2026-12-31, the owner settled five more points: the drop at the first new price, later league changes (OQ-53), the lift warning, jackpots with a price of almost 0, and the Archetype filter on jackpots. The PRD's *Owner decisions* holds them. Story 4.3 is new for two of them.
+- Assumption: the PRD's *Assumptions* are defaults that the owner did not decide.
 - Open question: OQ-49, the search allowance with the session cookie in patch 1.0. The operator answers it in the first live pass.
+- Open question: OQ-54, whether the Mirror rate also applies to crafting bases. The owner answers it. Story 4.3 builds the PRD's default.

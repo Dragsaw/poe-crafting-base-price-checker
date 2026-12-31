@@ -96,7 +96,7 @@ Ranked by the order of the skill. "Applied" means applied in the pull request of
 | 4 | Story acceptance and the ledger format say that an initiative ticket has no key in `sprint-status.yaml`. Ticket 1.4 matches an older `1-4-` key, and an unattended run could accept the wrong story | The records of stories 1.2, 1.3, 1.4 and 3.1 each work around it by hand | Applied |
 | 5 | Notes in story 3.3 on the live pace, the limits in force, the age of the log and the cookie | Lesson 4 | Applied |
 | 6 | Recovery procedures as scripts | Lesson 1 | Proposed, in the ledger |
-| 7 | An alert when the host stops publishing | Lesson 5 | Owner question, in the ledger |
+| 7 | An alert when the host stops publishing | Lesson 5 | Declined by the owner on 2026-12-31. No alert |
 | 8 | A test that compares the log patterns of the runbook with the lines of `packages/sync/src/sync.ts` | *Files of the other profile*, step 4 | Proposed with script 2. Others change both files now |
 
 ## Tickets of epics 3 to 5
@@ -115,11 +115,11 @@ A script compared each file path in the tickets of E03 to E05 with `master`. The
 
 ## Verdict
 
-Accepted with open items. Every declared criterion holds. The open items are the live pace, which story 3.3 measures, proposals 6 to 8, and the owner questions.
+Accepted with open items. Every declared criterion holds. The open items are the live pace, which story 3.3 measures, proposals 6 and 8, and owner questions 2 to 4.
 
 ## Owner questions
 
-1. Do you want an alert when the host stops publishing? Recommended: yes, before the first switch, from outside the Pi.
+1. Do you want an alert when the host stops publishing? Recommended: yes, before the first switch, from outside the Pi. **Answer, 2026-12-31:** no. The owner gets no alert when the host stops publishing or its trade login fails.
 2. Which of the four procedures become scripts, and must scripts 1 and 2 land before story 3.3? Recommended: all four, and yes.
 3. Was the stop from 2026-12-29 08:00 to 2026-12-30 14:28 planned?
 4. Which search limits does `pnpm sync:auth-status` print on the Pi now? The published pace suggests about 300 in 6 hours (OQ-49).

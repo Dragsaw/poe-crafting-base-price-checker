@@ -146,6 +146,10 @@ export type {
   RareJewelSynergyOrder,
 } from './rare-jewels/synergy.ts';
 
+/** The four-modifier jackpots inferred from triple prices, at read time (AD-49). */
+export { inferFourModJackpots } from './rare-jewels/jackpots.ts';
+export type { RareJewelJackpot, RareJewelJackpotConstituent, RareJewelJackpotLift } from './rare-jewels/jackpots.ts';
+
 /** Pool coverage (AD-27). */
 export { poolCoverage } from './coverage.ts';
 export type { PoolCoverage } from './coverage.ts';
