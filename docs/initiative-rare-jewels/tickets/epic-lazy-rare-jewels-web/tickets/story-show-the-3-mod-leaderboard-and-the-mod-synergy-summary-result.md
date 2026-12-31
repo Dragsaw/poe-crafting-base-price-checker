@@ -296,13 +296,13 @@ settle the first of the residual risks above, and the hit-rate column now holds 
 - **C3:** state 61. It promises no row in the Leaderboard, because four choices empty both views.
 - **C4:** `maxTrust` and `isMedianRough` in `synergy.ts` (AD-49), and one mark slot beside each figure.
 
-**Guard breaks.** Each was made once, and the tests of its area ran. 33 of 33 fail a test. The last
-one failed none at first, and now has a test.
+**Guard breaks.** Each was made once, and the tests of its area ran. 34 of 34 fail a test. The last
+one of C4 failed none at first, and now has a test.
 
 | Area | Breaks |
 |---|---|
 | C1 | no strip of `to`, of `of`, of a bare `#`; strip of a middle `#`; no space needed after `to`; no capital; raw catalogue in the mode |
-| C2 | any word is enough; case of the query, of the name; words not split; field on the archetypes; query kept over a panel change; empty words always, never; count at 0; no count at 1 |
+| C2 | any word is enough; case of the query, of the name; words not split; field on the archetypes; query kept over a panel change; empty words always, never, without a query; count at 0; no count at 1 |
 | C3 | bound 2, bound 4; shown in the Leaderboard; before state 53; after state 55 |
 | C4 in `core` | median rough with any rough price, or with no price; best takes the trust of another price; at a tie: rough wins, no rule for a current price, last key wins |
 | C4 on the page | no mark on best; median always marked, marked by the trust of best, with the words of best; words open to the right |

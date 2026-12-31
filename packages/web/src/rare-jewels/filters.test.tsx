@@ -193,6 +193,14 @@ describe('the search of the modifier picker', () => {
     expect(find('[data-picker-empty]')).toBeUndefined();
   });
 
+  it('says nothing about words under a Jewel Type without an archetype', async () => {
+    await openMode(TRIPLES);
+    choose('jewel-type', 'Sapphire');
+    pick('archetype');
+    expect(options()).toEqual([]);
+    expect(find('[data-picker-empty]')).toBeUndefined();
+  });
+
   it('changes no choice when it hides one, and starts over when the panel opens again', async () => {
     await openMode(TRIPLES);
     pick('modifiers', statId('p1'), statId('p2'));

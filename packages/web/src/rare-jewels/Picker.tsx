@@ -120,6 +120,8 @@ function SearchField({ query, onQuery }: { readonly query: string; readonly onQu
           borderRadius: rounded.control,
           background: colors['surface-raised'],
           color: colors.text,
+          caretColor: colors.text,
+          outline: 'none',
           textAlign: 'left',
         }}
       />
@@ -146,7 +148,7 @@ export function PickerPanel({ picker }: { readonly picker: PickerView }): JSX.El
           {ANY}
         </ShowMore>
       </div>
-      {groups.every(({ options }) => options.length === 0) ? <div data-picker-empty="" style={{ color: colors['text-secondary'] }}>{NO_MODIFIER_FOUND}</div> : undefined}
+      {query !== '' && groups.every(({ options }) => options.length === 0) ? <div data-picker-empty="" style={{ color: colors['text-secondary'] }}>{NO_MODIFIER_FOUND}</div> : undefined}
       <div
         style={{
           display: 'grid',
