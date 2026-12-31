@@ -32,6 +32,8 @@ export type StepResult =
       readonly entry?: DatasetEntry;
       /** Report records the step raised for this entry (a `jewel`-arm miss, an unrated listing currency). */
       readonly records?: readonly SyncRunRecord[];
+      /** Set when the fetch was answered and none of its listings was readable: the chunk logs it. */
+      readonly hasNoReadableListing?: true;
     }
   | {
       readonly kind: 'yielded';

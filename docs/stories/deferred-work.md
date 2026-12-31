@@ -466,13 +466,24 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     cases. AD-9 also gives `never-synced` to an entry whose search found items but gave no price. The page then prints
     "not checked yet", which is not exact, and "no price read yet" is true in both cases. The state table of
     `EXPERIENCE.md` also says that such an entry has no age, "because no request was ever issued".
-    `EXPERIENCE.md` (*Price trust*) owns the text.
+    `EXPERIENCE.md` (*Price trust*) owns the text. A `league-mismatch` also stays while the searches of the active league
+    find only unreadable listings, so "not checked in this league yet" is then not exact either. The link rule of
+    `EXPERIENCE.md` says that a never-synced entry has no search id, and such an entry now has one.
+  retry_when: never — needs a human
+
+- source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
+  summary: [OWNER DECISION] Decide if the in-game advisor may count an old price.
+  evidence: `sellIndexOf` in `packages/advisor/src/domain/sell-index.ts` calls `priceCounting`, which checks the league and the
+    threshold and not the age, and the advisor shows no age. A price stays when a fetch fails or gives no readable listing
+    (AD-9), so it can count for weeks. The page marks such a price as rough from 72 h.
   retry_when: never — needs a human
 
 - source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
   summary: [NOTE FOR PM] Match FR-9 and `docs/epics.md` to the no-listings exception of AD-9.
   evidence: FR-9 in `prd.md` defines the reason as "its observation is from another league", and such an entry has no observation.
     FR-9 also says "the entry was never synced", and AD-9 gives that reason to an entry whose search found items without a price.
+    More places say that a never-synced entry was never attempted: the FR-12 consequence on aged or current rows and the FR-17
+    consequence on the order in `prd.md`, and the two `never-synced` criteria in `docs/epics.md` (*never attempted*, line two).
     `docs/epics.md` (the 4xx criterion that cites AD-9) says that a 4xx keeps the price state, without the exception.
   retry_when: never — needs a human
 

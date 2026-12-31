@@ -581,8 +581,10 @@ its own spine (AD-32 to AD-43) governs its inside.
   `no-listings` becomes `not-yet-synced`. The reason is `league-mismatch` when its
   `lastSearchLeague` is absent or is not the league of the answered search, and `never-synced`
   when it is that league. **A fetch that gives no readable listing leaves the same state**, so an
-  old price stays with its old `observedAt`. An `unresolvable` or `no-exchange-rate` state then
-  becomes `never-synced`, because the completed search disproves it too. **A 4xx other than 429 is not a market fact and
+  old price stays with its old `observedAt`, and `sync` logs the entry, because nothing else would
+  show that the trade site changed its answer. Found items also disprove `unresolvable`, which
+  becomes `never-synced` in both cases. A `no-exchange-rate` state becomes `never-synced` only when
+  no listing was readable. **A 4xx other than 429 is not a market fact and
   is not a price state:** it means
   the request `sync` built is malformed — the `valueless` wire shape of OQ-12 is the live
   candidate — and the same defect will fail every entry. **One exception belongs to AD-30:** a
@@ -592,7 +594,8 @@ its own spine (AD-32 to AD-43) governs its inside.
   persists AD-8's `notBefore` and **aborts the
   run non-zero** (Consistency Conventions, *Error shape*) rather than spending the rest of
   the chunk on requests it knows are broken. **In `core`, only the
-  Rare Jewels code reads the two fields** (AD-49, AD-51), and neither enters a ranking term.
+  Rare Jewels code reads the two fields of a published entry** (AD-49, AD-51), and neither enters a
+  ranking term. The league test of an empty search is one `core` function, which `sync` calls too.
 
 ### AD-10 — Provenance and freshness ride on every derived value and propagate upward
 
@@ -1080,8 +1083,8 @@ its own spine (AD-32 to AD-43) governs its inside.
   such listings in its fetch, or whose only readable listing is one, prices at the 0.0001
   floor, and an entry with one beside rated listings prices at half its cheapest rated
   listing, until the player adds that currency's rate. Third, fewer than 10 results is
-  valid and records the true count; zero readable listings is
-  `no-listings`. Fourth, **the priced population is deliberately wider than the weighted
+  valid and records the true count; a fetch with zero readable listings gives no
+  observation, and AD-9 gives the state. Fourth, **the priced population is deliberately wider than the weighted
   one** — a band containing one tier still admits the neighbouring tier's tail, which
   neither the search nor the curator can exclude (AD-11). *[ASSUMPTION]* What keeps that
   mismatch cheap is this AD's own ascending sort, which sees the excluded tail last, plus

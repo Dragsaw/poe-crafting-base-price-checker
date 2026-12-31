@@ -161,6 +161,7 @@ describe('createPricingStep: a priced entry', () => {
     });
     const result = await run();
     expect(result).toMatchObject({ kind: 'completed', searchRemaining: 3, fetchRemaining: 7 });
+    expect(result).not.toHaveProperty('hasNoReadableListing');
   });
 });
 
@@ -242,6 +243,7 @@ describe('createPricingStep: states by cause', () => {
     });
     expect(await run()).toEqual({
       kind: 'completed',
+      hasNoReadableListing: true,
       entry: {
         entryKey: KEY,
         price: { state: 'not-yet-synced', reason: 'never-synced' },

@@ -135,7 +135,7 @@ describe('rankRareJewels: triples without a price', () => {
       expect(unpriced).not.toHaveProperty('observation');
       expect(unpriced).not.toHaveProperty('priceDivine');
     }
-    expect(result.counts).toEqual({ active: 5, priced: 1, notYetSearched: 2 });
+    expect(result.counts).toEqual({ active: 5, priced: 1, notYetSearched: 1 });
   });
 
   it('orders each group by the entry key', () => {
@@ -149,7 +149,20 @@ describe('rankRareJewels: triples without a price', () => {
     const { rows, notYetSynced, counts } = rankRareJewels(inputOf([ABC], [publishedAs(ABC, priced(50, OLD_LEAGUE))]));
     expect(rows).toEqual([]);
     expect(notYetSynced).toMatchObject([{ reason: 'league-mismatch', trust: { verdict: 'pending', reasons: [{ kind: 'league-mismatch' }] } }]);
-    expect(counts).toEqual({ active: 1, priced: 0, notYetSearched: 1 });
+    expect(counts).toEqual({ active: 1, priced: 0, notYetSearched: 0 });
+  });
+
+  it('counts a triple without a price as not yet searched only until a search in the active league is answered', () => {
+    const unread: PriceState = { state: 'not-yet-synced', reason: 'never-synced' };
+    const dataset = [
+      publishedAs(ABC, unread),
+      publishedAs(ABD, unread, { lastSearchLeague: OLD_LEAGUE }),
+      { entryKey: keyOf(ACD), price: unread },
+      publishedAs(BCD, priced(50, OLD_LEAGUE), { lastSearchLeague: OLD_LEAGUE }),
+    ];
+    const { notYetSynced, counts } = rankRareJewels(inputOf([ABC, ABD, ACD, BCD], dataset));
+    expect(notYetSynced).toHaveLength(4);
+    expect(counts).toEqual({ active: 4, priced: 0, notYetSearched: 3 });
   });
 
   it('reads an empty search of another league, or of no known league, as league-mismatch in group and trust', () => {
@@ -167,6 +180,11 @@ describe('rankRareJewels: triples without a price', () => {
   it('counts no unresolvable, empty or priced triple as not yet searched', () => {
     const { counts } = rankRareJewels(inputOf([PRICED, EMPTY, LOST], EACH_STATE_DATASET));
     expect(counts).toEqual({ active: 3, priced: 1, notYetSearched: 0 });
+  });
+
+  it('counts no unresolvable triple without a search in the active league as not yet searched', () => {
+    const lost: DatasetEntry = { entryKey: keyOf(LOST), price: { state: 'unresolvable' } };
+    expect(rankRareJewels(inputOf([LOST], [lost])).counts.notYetSearched).toBe(0);
   });
 
   it('filters the groups but not the counts', () => {
