@@ -1,7 +1,7 @@
 import { SyncProgressFileSchema } from '@poe/contracts';
 import type { FilesystemPort, SyncLock, SyncProgressFile } from '@poe/contracts';
 
-import { AUTH_HOLD_OFF_MS, challengeRecordOf, isChallengeRecord, isRecent } from '../../trade/auth-settle.ts';
+import { AUTH_HOLD_OFF_MS, challengeRecordOf, isActiveHoldOff, isChallengeRecord, isRecent } from '../../trade/auth-settle.ts';
 import type { HoldOffAction } from '../../trade/auth-settle.ts';
 import { writeArtifact } from '../../write-artifact.ts';
 import { isLockHeld } from '../lock.ts';
@@ -38,11 +38,10 @@ export function pauseTimes(notBefore: string | undefined, authHoldOffUntil: stri
   };
 }
 
-export function laterTimes(first: PauseTimes, second: PauseTimes): PauseTimes {
-  return pauseTimes(
-    laterInstant(first.notBefore, second.notBefore),
-    laterInstant(first.authHoldOffUntil, second.authHoldOffUntil),
-  );
+/** An active hold-off wins over a challenge record that is later than a clock behind (AD-30). */
+export function decidingHoldOff(first: string | undefined, second: string | undefined, now: string): string | undefined {
+  const active = [first, second].filter((time) => time !== undefined && isActiveHoldOff(time, now));
+  return active.length === 1 ? active[0] : laterInstant(first, second);
 }
 
 function isLive(until: string | undefined, now: string): boolean {
@@ -94,7 +93,7 @@ function holdOffInstant(action: 'write' | 'mark', remembered: string | undefined
   if (action === 'mark') {
     return isRecord && isRecent(Date.parse(remembered), Date.parse(now)) ? remembered : challengeRecordOf(now);
   }
-  return remembered !== undefined && !isRecord && isLive(remembered, now)
+  return remembered !== undefined && isActiveHoldOff(remembered, now)
     ? remembered
     : new Date(Date.parse(now) + AUTH_HOLD_OFF_MS).toISOString();
 }

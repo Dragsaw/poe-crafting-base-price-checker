@@ -3,7 +3,7 @@ import { expect, it } from 'vitest';
 import { NO_FAULT } from '../../../test-support/faulty-disk.ts';
 import { challengeRecordOf } from '../../../trade/auth-settle.ts';
 import { DATASET_PATH, PROGRESS_PATH, REPORT_PATH } from '../../run-chunk.ts';
-import { createUnsavedPause } from '../pause-store.ts';
+import { createUnsavedPause, decidingHoldOff } from '../pause-store.ts';
 import { NOW, progressOf } from '../test-support.ts';
 import { endOf, failingFirst, HELD_OFF_UNTIL, holder, PAUSED_UNTIL, plusHours, processOn, STARTED, yieldAtOnce } from './test-support.ts';
 
@@ -99,4 +99,34 @@ it.each([
   const { fs, chunk } = processOn(STARTED, NO_FAULT, { auth: holder(action).auth, unsavedPause: remembering(remembered) });
   await chunk(yieldAtOnce).done;
   expect(await progressOf(fs)).toMatchObject({ authHoldOffUntil: saved });
+});
+
+const AHEAD = challengeRecordOf(plusHours(40));
+
+it.each([
+  ['an active hold-off, and a record later than it', HELD_OFF_UNTIL, AHEAD, HELD_OFF_UNTIL],
+  ['two active hold-offs: the later one', plusHours(3), HELD_OFF_UNTIL, HELD_OFF_UNTIL],
+  ['an ended hold-off, and a later record', plusHours(-7), RECORD, RECORD],
+  ['an ended hold-off, and an older record', plusHours(-1), challengeRecordOf(plusHours(-7)), plusHours(-1)],
+  ['a hold-off that ends now, and a record', NOW, AHEAD, AHEAD],
+  ['only a record', undefined, AHEAD, AHEAD],
+] as const)('what decides: %s', (_label, first, second, expected) => {
+  expect(decidingHoldOff(first, second, NOW)).toBe(expected);
+  expect(decidingHoldOff(second, first, NOW)).toBe(expected);
+});
+
+const aheadOnDisk = {
+  ...STARTED,
+  [PROGRESS_PATH]: { contents: JSON.stringify({ schemaVersion: '1.2.0', completed: [], authHoldOffUntil: AHEAD }) },
+};
+
+it.each([
+  ['a run that yields', yieldAtOnce, undefined],
+  ['a deferred run', undefined, PAUSED_UNTIL],
+] as const)('%s saves a remembered hold-off over a record later than the clock', async (_label, step, notBefore) => {
+  const unsavedPause = createUnsavedPause();
+  unsavedPause.times = { authHoldOffUntil: HELD_OFF_UNTIL, ...(notBefore !== undefined && { notBefore }) };
+  const { fs, chunk } = processOn(aheadOnDisk, NO_FAULT, { unsavedPause });
+  await chunk(step).done;
+  expect(await progressOf(fs)).toMatchObject({ authHoldOffUntil: HELD_OFF_UNTIL });
 });

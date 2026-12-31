@@ -11,25 +11,17 @@ import { syncCommand } from '../sync-batch.ts';
 import { dependenciesFor } from '../sync-batch/test-support.ts';
 import { syncSessionCommand } from '../sync.ts';
 import { filesOf } from '../test-support/faulty-disk.ts';
+import { challengeRecordOf } from '../trade/auth-settle.ts';
 import { SESSION_COOKIE_ENV_VAR } from '../trade/session-auth.ts';
+import { answeredPer6h, answeredPerDay, BOUNDED_LOOP, challengedAt, challengeHours, HOUR_MS, loopOf } from './challenge-loop.test-support.ts';
+import type { IsChallenged, Sent } from './challenge-loop.test-support.ts';
 import { ENTRY, LEAGUE, lines, NOW, SECOND, sessionFor } from './test-support.ts';
 
-const HOUR_MS = 3_600_000;
 const START_MS = Date.parse(NOW);
 const WINDOW_MS = 6 * HOUR_MS;
 
-interface Sent {
-  readonly hour: number;
-  readonly hasCookie: boolean;
-  readonly isSearch: boolean;
-  readonly isChallenged: boolean;
-}
-
-/** `hour` counts from the start, `nth` counts the cookie requests from 1. */
-type IsChallenged = (request: { readonly isSearch: boolean; readonly hour: number; readonly nth: number }) => boolean;
-
 /** A tenth of the real limits (GM-71), so that four days stay quick: 60 searches in 6 h with a login, 30 without. */
-function server(nowMs: () => number, { isChallenged, isRefused = () => false }: Answer) {
+function server(nowMs: () => number, { isChallenged, isRefused = () => false, isCookieDead = false }: Answer) {
   const sent: Sent[] = [];
   const countedAt: number[] = [];
   let cookieRequests = 0;
@@ -59,6 +51,9 @@ function server(nowMs: () => number, { isChallenged, isRefused = () => false }: 
     if (isStopped) {
       return { status: 403, headers: { 'cf-mitigated': 'challenge' }, body: '' };
     }
+    if (hasCookie && isCookieDead) {
+      return { status: 401, headers: {}, body: '' };
+    }
     if (!isSearch || isRefused(hour)) {
       return isRefused(hour) ? { status: 429, headers: {}, body: '' } : { status: 200, headers: {}, body: '{"result":[]}' };
     }
@@ -71,6 +66,8 @@ function server(nowMs: () => number, { isChallenged, isRefused = () => false }: 
 interface Answer {
   readonly isChallenged: IsChallenged;
   readonly isRefused?: (hour: number) => boolean;
+  /** Each cookie request gets the `401` of a login that ended. */
+  readonly isCookieDead?: boolean;
 }
 
 interface World {
@@ -123,27 +120,6 @@ async function simulateWorld({ nameAt, hours, restartHours, answer: rule, seeded
   return { sent, auth, files };
 }
 
-/** Answered searches in each 6 h of four days. */
-function answeredPer6h(sent: readonly Sent[]): number[] {
-  return Array.from({ length: 16 }, (_, index) =>
-    sent.filter(({ hour, isSearch, isChallenged }) => isSearch && !isChallenged && Math.floor(hour / 6) === index).length,
-  );
-}
-
-/** One challenge at the first cookie request at or after each of `hours`. */
-function challengedAt(...hours: readonly number[]): IsChallenged {
-  const due = [...hours];
-  return ({ hour }) => {
-    if (due.length === 0 || hour < (due[0] ?? 0)) {
-      return false;
-    }
-    due.shift();
-    return true;
-  };
-}
-
-const challengeHours = (sent: readonly Sent[]): number[] => sent.filter(({ isChallenged }) => isChallenged).map(({ hour }) => hour);
-
 /** `simulateWorld` for one profile. */
 function simulate(name: SyncProfileName, hours: number, restartHours: number, isChallenged: IsChallenged) {
   return simulateWorld({ nameAt: () => name, hours, restartHours, answer: { isChallenged } });
@@ -167,13 +143,7 @@ describe.each(DIRECTIONS)('%s: Cloudflare challenges over four days (AD-30)', (n
     it.each(LOOPS)('%s is challenged: at most two challenges in 24 h, and pricing goes on', async (_what, isChallenged) => {
       const { sent } = await simulate(name, 96, restartHours, isChallenged);
 
-      const at = challengeHours(sent);
-      expect(at.length).toBeGreaterThanOrEqual(2);
-      expect(at.slice(2).every((hour, index) => hour - (at[index] ?? 0) >= 24)).toBe(true);
-      const answered = answeredPer6h(sent);
-      // Two pauses of 6 h leave half of each day, at the logged-out rate of about 18 in 6 h (AD-45).
-      const perDay = [0, 4, 8, 12].map((from) => answered.slice(from, from + 4).reduce((sum, count) => sum + count, 0));
-      expect(perDay.every((count) => count >= 33)).toBe(true);
+      expect(loopOf(sent)).toEqual(BOUNDED_LOOP);
     });
 
     it('one challenge each 30 h costs one pause each, and the login survives', async () => {
@@ -224,11 +194,12 @@ describe.each(DIRECTIONS)('%s: Cloudflare challenges over four days (AD-30)', (n
 
 const otherOf = (name: SyncProfileName): SyncProfileName => (name === 'crafting-bases' ? 'rare-jewels' : 'crafting-bases');
 const isoAt = (hour: number): string => new Date(START_MS + hour * HOUR_MS).toISOString();
-const heldOffUntil = (name: SyncProfileName, hour: number): FakeFiles => ({
+const progressWith = (name: SyncProfileName, authHoldOffUntil: string): FakeFiles => ({
   [SYNC_PROFILE_PATHS[name].progress]: {
-    contents: JSON.stringify({ schemaVersion: '1.2.0', completed: [], authHoldOffUntil: isoAt(hour) }),
+    contents: JSON.stringify({ schemaVersion: '1.2.0', completed: [], authHoldOffUntil }),
   },
 });
+const heldOffUntil = (name: SyncProfileName, hour: number): FakeFiles => progressWith(name, isoAt(hour));
 const refusals = (auth: readonly string[]): string[] => auth.filter((line) => /probe-rejected|expired|held-off/.test(line));
 
 describe.each(DIRECTIONS)('%s: the kind of a saved time (AD-30)', (name) => {
@@ -248,6 +219,30 @@ describe.each(DIRECTIONS)('%s: the kind of a saved time (AD-30)', (name) => {
     expect(challengeHours(sent)).toHaveLength(1);
     expect(refusals(auth)).toEqual([]);
     expect(sent.every(({ hasCookie }) => hasCookie)).toBe(true);
+  });
+
+  it('a hold-off that ended in the file of the other profile, and each cookie request is challenged: pricing goes on', async () => {
+    const { sent } = await simulateWorld({
+      ...world,
+      hours: 96,
+      seeded: heldOffUntil(other, -1),
+      answer: { isChallenged: () => true },
+    });
+
+    expect(loopOf(sent)).toEqual(BOUNDED_LOOP);
+  });
+
+  it('a dead cookie, and a record in the other file that is 40 h later than the clock: one try in 24 h, and pricing goes on', async () => {
+    const { sent } = await simulateWorld({
+      ...world,
+      hours: 96,
+      seeded: progressWith(other, challengeRecordOf(isoAt(40))),
+      answer: { isChallenged: () => false, isCookieDead: true },
+    });
+
+    const tries = sent.filter(({ hasCookie }) => hasCookie).map(({ hour }) => hour);
+    expect(tries.slice(1).every((hour, index) => hour - (tries[index] ?? 0) >= 24)).toBe(true);
+    expect(answeredPerDay(sent).every((count) => count >= 33)).toBe(true);
   });
 
   // The first process starts in the hold-off, so it stays logged out until the restart at hour 4.

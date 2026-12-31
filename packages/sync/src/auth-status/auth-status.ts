@@ -11,7 +11,7 @@ import type { ProfileFiles } from '../chunk/sync-profile.ts';
 import { isInvokedDirectly } from '../entry/is-invoked-directly.ts';
 import { parseSyncProfileName, SYNC_PROFILE_PATHS } from '../rare-jewels/profile-selection.ts';
 import { createNodeFilesystemPort, systemClock } from '../shell.ts';
-import { AUTH_HOLD_OFF_MS, isChallengeRecord } from '../trade/auth-settle.ts';
+import { AUTH_HOLD_OFF_MS, isActiveHoldOff } from '../trade/auth-settle.ts';
 import { createSessionAuth } from '../trade/session-auth.ts';
 import type { SessionAuthState } from '../trade/session-auth.ts';
 
@@ -39,10 +39,8 @@ function describeCookie(state: SessionAuthState): string {
 function describeHoldOff({ authHoldOffUntil: until, faults }: PenaltyMemory, now: string): string {
   const parts: string[] = [];
   if (until !== undefined) {
-    const untilMs = Date.parse(until);
-    const isActive = !isChallengeRecord(until) && Date.parse(now) < untilMs;
-    const written = new Date(untilMs - AUTH_HOLD_OFF_MS).toISOString();
-    parts.push(isActive ? `until ${until} (written ${written}), active` : `until ${until}, past`);
+    const written = new Date(Date.parse(until) - AUTH_HOLD_OFF_MS).toISOString();
+    parts.push(isActiveHoldOff(until, now) ? `until ${until} (written ${written}), active` : `until ${until}, past`);
   }
   // A sync refuses such a file, so the hold-off in it is unknown, not absent.
   parts.push(...faults.map(({ path }) => `unreadable ${path}`));
@@ -83,7 +81,8 @@ export async function authStatusCommand(dependencies: AuthStatusDependencies): P
   };
   const limits = await readRecordedLimits(fs);
   print(`cookie: ${describeCookie(holder.state)}`);
-  print(`hold-off: ${describeHoldOff(await loadPenaltyMemory(fs, paths.progress), clock.now())}`);
+  const now = clock.now();
+  print(`hold-off: ${describeHoldOff(await loadPenaltyMemory(fs, paths.progress, now), now)}`);
   print(`last outcome: ${await describeLast(fs)}`);
   print(`profile: ${selected.name}`);
   print(`search limits: ${limits === undefined ? 'none recorded' : describeSearchLimits(limits)}`);

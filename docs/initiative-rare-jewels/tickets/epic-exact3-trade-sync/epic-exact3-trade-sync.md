@@ -82,7 +82,7 @@ OKR-1 and OKR-2, as the PRD's *OKRs* section states. Story 3.3 reads both, and C
 - Non-goal: a trade search for four modifiers, and stored roll values (OQ-52).
 - Non-goal: a live trade request in CI or in `pnpm check` (price checker AD-13).
 - Touch point: `packages/sync/src/pricing/price-entry.ts` also prices crafting bases. Story 3.1 owns the change.
-- Touch point: the sync host. Only the owner works on it, in story 3.3.
+- Touch point: the sync host, in story 3.3. The coordinator works on it over `ssh`, and the owner does the steps that `ops/pi/README.md` marks **HUMAN**.
 
 ## References
 

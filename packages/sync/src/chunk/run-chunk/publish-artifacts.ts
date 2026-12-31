@@ -10,11 +10,11 @@ import { writeArtifact } from '../../write-artifact.ts';
 import { buildDatasetFile } from '../publish-dataset.ts';
 import type { ChunkPublication } from '../run-chunk.ts';
 import type { CuratedEntry } from '../sync-profile.ts';
-import { hasLiveTime, isHoldOffSet, isPauseWritten, isStillMine, laterInstant, pauseTimes } from './pause-store.ts';
+import { decidingHoldOff, hasLiveTime, isHoldOffSet, isPauseWritten, isStillMine, pauseTimes } from './pause-store.ts';
 import type { PauseTimes } from './pause-store.ts';
 import type { RunState } from './run-state.ts';
 
-/** A pending `write` or `mark` sets the field, `clear` removes it, none carries the latest known one. */
+/** A pending `write` or `mark` sets the field, `clear` removes it, none carries the known one that decides. */
 function nextHoldOff<Entry extends CuratedEntry>(state: RunState<Entry>): string | undefined {
   const action = state.ports.auth?.pendingHoldOff();
   if (action === 'clear') {
@@ -22,7 +22,7 @@ function nextHoldOff<Entry extends CuratedEntry>(state: RunState<Entry>): string
   }
   return isHoldOffSet(action) && state.holdOffUntil !== undefined
     ? state.holdOffUntil
-    : laterInstant(state.progress?.authHoldOffUntil, state.unsaved.times.authHoldOffUntil);
+    : decidingHoldOff(state.progress?.authHoldOffUntil, state.unsaved.times.authHoldOffUntil, state.ports.clock.now());
 }
 
 function timesToSave<Entry extends CuratedEntry>(state: RunState<Entry>): PauseTimes {

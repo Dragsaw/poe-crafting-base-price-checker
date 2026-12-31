@@ -33,8 +33,8 @@ export async function savePauseOnStop(stop: StopSave): Promise<void> {
       log(`sync: broke the stale lock of pid ${String(broken.pid)} since ${broken.startedAt}`);
     }
     try {
-      const memory = await loadPenaltyMemory(fs, progressPath, unsaved.times);
-      await saveFromMemory({ ports: { fs, auth }, log, mine, unsaved, progressPath }, memory);
+      const memory = await loadPenaltyMemory(fs, progressPath, clock.now(), unsaved.times);
+      await saveFromMemory({ ports: { fs, clock, auth }, log, mine, unsaved, progressPath }, memory);
       if (hasLiveTime(unsaved.times, clock.now())) {
         log('sync: the pause of this session is not saved');
       }

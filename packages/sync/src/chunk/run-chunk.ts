@@ -218,7 +218,7 @@ async function runNormalPath<Entry extends CuratedEntry>(
 
 async function runUnderLock<Entry extends CuratedEntry>(context: RunContext<Entry>): Promise<ChunkOutcome> {
   const { ports, profile } = context;
-  const memory = await loadPenaltyMemory(ports.fs, profile.paths.progress, context.unsaved.times);
+  const memory = await loadPenaltyMemory(ports.fs, profile.paths.progress, ports.clock.now(), context.unsaved.times);
   const paused = await deferIfPaused(context, memory);
   if (paused !== undefined) {
     return paused;

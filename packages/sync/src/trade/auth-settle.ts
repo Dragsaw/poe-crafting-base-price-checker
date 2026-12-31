@@ -37,6 +37,10 @@ export function isChallengeRecord(time: string): boolean {
   return /:\d{2}Z$/.test(time);
 }
 
+export function isActiveHoldOff(time: string, now: string): boolean {
+  return !isChallengeRecord(time) && Date.parse(time) > Date.parse(now);
+}
+
 /** The pause after a failed login whose answer does not name the logged-out search count (AD-30). */
 export const LOST_LOGIN_PAUSE_MS = 6 * 60 * 60 * 1000;
 
