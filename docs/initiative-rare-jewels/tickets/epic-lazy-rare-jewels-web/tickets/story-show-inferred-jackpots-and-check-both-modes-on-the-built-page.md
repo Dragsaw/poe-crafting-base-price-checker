@@ -48,7 +48,8 @@ The last view shows jackpots: sets of four modifiers whose value comes from thei
 - **E05-REQ-08 — Trust:** Each priced triple in an open row shall show its trust mark, with the words that Crafting Bases uses.
 - **E05-REQ-08 — Links:** Each triple shall show a trade link only under the link rule of `AD-51`.
 - **E05-REQ-09 — Built page:** The final check shall run on the output of `pnpm build`, not on the dev server.
-- **E05-REQ-09 — Both modes:** The final check shall cover UJ-11 to UJ-13, the mode switch, and Crafting Bases with and without the frozen label.
+- **E05-REQ-09 — Both modes:** The final check shall cover UJ-11 to UJ-13 and the mode switch.
+- **E05-REQ-09 — Frozen prices:** The final check shall cover Crafting Bases with the frozen label, without it, and after the first new price.
 
 ## Invariants & Boundaries
 
@@ -83,6 +84,7 @@ The last view shows jackpots: sets of four modifiers whose value comes from thei
 | E05-REQ-09, INV-16 | The script that the built `index.html` names, with each chunk it imports statically | No `rare-jewel-3mod` and no `rare-jewel-4mod` in the text | A text search of the build output |
 | E05-REQ-09 | UJ-11, UJ-12, UJ-13 and the mode switch on the built page | Each flow completes with no console error | `agent-browser` on the built output |
 | E05-REQ-09, INV-15 | Crafting Bases on the built page: list, Pick-up Filter, Settings Line, frozen label with another league | The same behaviour as before the initiative, apart from the switch bar and the label | `agent-browser` on the built output |
+| E05-REQ-09, INV-15 | Crafting Bases on the built page, with another league and one price of that league in the copied dataset | No frozen label. Only the new price ranks, and no snapshot price shows in the list or the Pick-up Filter | `agent-browser` on the built output |
 | INV-15 | The Crafting Bases and Advisor suites | Pass | `pnpm check` |
 
 Verify: `pnpm exec vitest run --project web rare-jewels`, `pnpm build`, the browser check on the built output, then `pnpm check`.
@@ -102,5 +104,5 @@ Verify: `pnpm exec vitest run --project web rare-jewels`, `pnpm build`, the brow
 - Assumption: PA-3, PA-6 and PA-7 are working defaults that the owner can change. They set which sets are rows, the filters and the warning bound.
 - Assumption: PA-1. The owner times OKR-3 after this story and story 3.3. That check is an owner step in the epic's *Done when*, and it does not keep this story open.
 - Assumption: the UX section *Rare Jewels mode* is provisional. The owner can change its words and layout.
-- The final check copies `packages/web/dist` to a temporary folder and adds sample files there, with the three rare-jewels files. For the frozen label, it changes the league in the copied `config.json`. It never edits `data/`.
+- The final check copies `packages/web/dist` to a temporary folder and adds sample files there, with the three rare-jewels files. For the frozen label, it changes the league in the copied `config.json`. For the first new price, it also gives one entry of the copied `dataset.json` a price with that league and a newer date, and gives that league to the exchange rates. It never edits `data/`.
 - Serve the copy with `pnpm exec vite preview --config packages/web/vite.config.ts --outDir <absolute path of the copy> --port 4391 --strictPort`. Stop it with `pnpm dev:stop --port 4391`.
