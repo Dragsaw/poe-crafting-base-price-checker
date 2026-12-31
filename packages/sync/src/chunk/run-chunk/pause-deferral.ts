@@ -1,6 +1,7 @@
 import { parseEnvelope, SyncProgressFileSchema, SyncReportFileSchema } from '@poe/contracts';
 import type { FilesystemPort, SyncProgressFile } from '@poe/contracts';
 
+import { DataFileError } from '../../load-data-file.ts';
 import { otherProgressPaths } from '../../rare-jewels/profile-selection.ts';
 import { writeArtifact } from '../../write-artifact.ts';
 import { isLockHeld } from '../lock.ts';
@@ -37,12 +38,21 @@ interface ProgressLoad {
   readonly fault: ProgressFault | undefined;
 }
 
+function messageOf(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+/** A plain error, not a `DataFileError`: a session retries it and does not wait for an edit. */
+function namedError(path: string, error: unknown): unknown {
+  return error instanceof DataFileError ? error : new Error(`${path}: ${messageOf(error)}`, { cause: error });
+}
+
 async function loadProgress(fs: FilesystemPort, path: string): Promise<ProgressLoad> {
   try {
     const progress = await loadEnvelope(fs, path, (data) => parseEnvelope(SyncProgressFileSchema, data));
     return { path, progress, fault: undefined };
   } catch (error) {
-    return { path, progress: undefined, fault: { path, error } };
+    return { path, progress: undefined, fault: { path, error: namedError(path, error) } };
   }
 }
 
@@ -73,7 +83,7 @@ export async function loadPenaltyMemory(fs: FilesystemPort, ownPath: string): Pr
 
 export function logFaults(log: (line: string) => void, faults: PenaltyMemory['faults']): void {
   for (const { error } of faults) {
-    log(`sync: ${error instanceof Error ? error.message : String(error)}`);
+    log(`sync: ${messageOf(error)}`);
   }
 }
 

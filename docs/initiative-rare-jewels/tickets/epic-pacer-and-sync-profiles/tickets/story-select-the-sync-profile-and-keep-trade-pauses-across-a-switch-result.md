@@ -12,7 +12,7 @@ review: thorough
 review_source: auto
 lenses_ran: [blind-hunter, edge-case-hunter, verification-gap, intent-alignment, deferred-ledger-audit, must-discharge-audit, ocr-delegate, pause-and-hold-off]
 review_loop_iteration: 0
-followup_review_recommended: true
+followup_review_recommended: false
 context:
   - docs/initiative-rare-jewels/tickets/epic-pacer-and-sync-profiles/tickets/story-select-the-sync-profile-and-keep-trade-pauses-across-a-switch.md
   - packages/sync/src/sync.ts
@@ -46,7 +46,7 @@ deferred: []
 
 **Always:** INV-7, INV-13, INV-14, INV-15. With `POE_SYNC_PROFILE` unset, `sync` and `sync:batch` keep each output line, exit code, request and data-file byte. The profile never falls back to crafting bases once the setting names another one. No line contains a value of `.env` other than a valid profile name.
 
-**Never:** Change the format of `sync-progress.json`, `dry-run.ts` (story 3.2), `ops/pi/` (story 1.4), `packages/contracts/`, `packages/core/`, `data/`, `docs/stories/sprint-status.yaml` or `tools/`. Do not add the rare-jewels descriptor (story 3.2). Do not run a live sync, and do not read `.env`. Do not change an expectation of an existing test, other than the four in `auth-status.test.ts` that the Code Map names.
+**Never:** Change the format of `sync-progress.json`, `dry-run.ts` (story 3.2), `ops/pi/` (story 1.4), `packages/contracts/`, `packages/core/`, `data/`, `docs/stories/sprint-status.yaml` or `tools/`. Do not add the rare-jewels descriptor (story 3.2). Do not run a live sync, and do not read `.env`. Do not change an expectation of an existing test, other than the four in `auth-status.test.ts` that the Code Map names, and the two of story 1.3 that the story file names.
 
 ## I/O & Edge-Case Matrix
 
@@ -170,6 +170,18 @@ Paths are in `packages/sync/src/` unless they start with `packages/` or `test/`.
   - `[false]` `[reject]` pause: a live other pause beside an invalid own file now defers — the later pause has to win, and the log names the file.
 - lenses with zero findings: must-discharge-audit. `impeccable-design-review` did not run, because no web file changed. `pause-and-hold-off` is the independent review that the story asks for. It found no way to send a request during a known pause, to change the other progress file, or to write a root file under `rare-jewels`.
 
+### 2026-12-31 — Independent review of PR #303
+- verdict: merge, nothing blocking. 2 decisions, 5 patches, 10 rejected. The decisions are working defaults of the coordinator, not owner decisions.
+- findings:
+  - `[medium]` `[patch]` F1: a session does not notice the repair of the other progress file — `inputPathsOf` now holds that file. This replaces the rejection in the first pass. Two expectations of story 1.3 change.
+  - `[low]` `[accept]` F2: an invalid own file beside a live other pause exits 0 — kept, and stated in the story with AD-7 as the reason.
+  - `[medium]` `[patch]` F3: no test proves that `sync.ts` gives the active profile to the wait rules — assertion added.
+  - `[medium]` `[patch]` F4: no test covers the process exit of `sync:auth-status` — spawn test added.
+  - `[low]` `[patch]` F5: a read error does not name the progress file — wrapped in a plain `Error`, so that a session still tries again after a passing error.
+  - `[low]` `[patch]` F6: the refusal of a padded name gives no hint — message and tests extended. The name stays refused.
+  - `[low]` `[patch]` F7: the note for story 1.4 is incomplete and one comment is stale — both corrected.
+- mutation check: each new test failed without its fix. F5 also fails when the wrapper is a `DataFileError`.
+
 ## Design Notes
 
 ```ts
@@ -212,15 +224,16 @@ Status: built
 - `chunk/run-chunk/pause-deferral.ts`, `chunk/run-chunk.ts` -- penalty memory of both files
 - `auth-status/search-limits.ts`, `status-file.ts`, `auth-status.ts` -- stored and printed limits, profile line, unreadable file
 - `sync.ts`, `sync-batch.ts`, `index.ts` -- selection, profile through every call, exports
-- tests: three files and a support file in `rare-jewels/`, `auth-status/search-limits.test.ts`, and four changed expectations in `auth-status/auth-status.test.ts`
+- `sync/session-inputs.ts` -- the session watches the other progress file
+- tests: four files and a support file in `rare-jewels/`, `auth-status/search-limits.test.ts`, `auth-status/script.test.ts`, four changed expectations in `auth-status/auth-status.test.ts` and two in `chunk/sync-profile/`
 - `docs/` -- story corrections, a note for story 1.4, a ledger entry for `.env.example`
 
 **Review:** 41 findings of eight lenses. Patched entries: 3 medium (path check of the registry, second invalid file named, redaction test on `sync`) and 4 low. Deferred: none. The triage log holds each rejected finding with its reason.
 
-**Follow-up review:** recommended. The unverified risk is the path check in `selectRunnableProfile` and the changed fault logging, which no reviewer has read. The coordinator already plans a separate review of the pull request.
+**Follow-up review:** done on PR #303. It read the path check in `selectRunnableProfile` and the fault logging, and found both correct. The triage log holds its findings.
 
 **Verification:** `pnpm check` passes, 8 of 8. The `sync` project passes. `pnpm sync:dry` prints the same bytes as before the change. `sync:auth-status` exits 0 under `rare-jewels` and 1 under `x`. `sync:batch` under `rare-jewels` exits 1 before any request.
 
 **Residual risks:**
-- An invalid progress file of either profile stops the sync of both, as the story asks. A running session notices a repair only when its backoff ends (up to six hours) or after a restart.
+- An invalid progress file of either profile stops the sync of both, as the story asks. A session waits with no time limit for the repair of the other file, and continues at its next poll after it. After the repair of its own progress file, it continues only when its backoff ends (up to six hours) or after a restart.
 - `ops/pi/tick.sh` still owns only the root files until story 1.4.

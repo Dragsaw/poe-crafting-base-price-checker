@@ -25,7 +25,7 @@ export interface AuthStatusDependencies {
   readonly stdout: (line: string) => void;
   /** Defaults to the process stderr. */
   readonly stderr?: (line: string) => void;
-  /** Whose progress file holds the hold-off. Defaults to the files of the selected profile. */
+  /** Decides which progress file counts as the own one. Defaults to the selected profile. */
   readonly profile?: ProfileFiles;
 }
 

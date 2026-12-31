@@ -73,6 +73,10 @@ it('a pnpm sync session under a second descriptor uses only its own files (E01-R
   expect(code).toBe(0);
   // One refusal, then a wait that the root edit does not end and the own edit does.
   expect(err).toEqual([expect.stringContaining(`${RARE_PATHS.tracked}: invalid`)]);
+  // The own tracked file is an input of the active profile, so its refusal is no backoff (AD-46).
+  expect(lines(out)).toContain(
+    'pnpm sync: waiting for an input file under data/ to change (a refused input or a league mismatch)',
+  );
   expect(sleeps.slice(0, 2)).toEqual([LOCAL_POLL_MS, LOCAL_POLL_MS]);
   expect(priced).toEqual(['b', 'c', 'a', 'a']);
   // The 429 wait ends at the `notBefore` of its own progress file.

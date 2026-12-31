@@ -51,13 +51,15 @@ The rare-jewels descriptor does not exist before story 3.2. Until then, a sync u
 - **E01-REQ-04 — Profile without a descriptor:** IF the selected profile has no descriptor, THEN `sync` and `sync:batch` shall exit `1` and name the profile.
 - **E01-REQ-05 — Own files:** The profile path map shall give each profile the four data paths that `AD-44` and `AD-46` state.
 - **E01-REQ-05 — One lock:** The profile path map shall give both profiles `data/sync.lock`.
-- **E01-REQ-05 — Session inputs:** WHILE a session waits, the session shall watch the input files of the active profile.
+- **E01-REQ-05 — Session inputs:** WHILE a session waits, the session shall watch the input files of the active profile and the progress file of the other profile.
 - **E01-REQ-09 — Later pause wins:** WHEN a run starts, the run shall read both progress files and obey the later `notBefore`.
 - **E01-REQ-09 — Later hold-off wins:** WHEN a run starts, the run shall obey the later `authHoldOffUntil` of both files.
 - **E01-REQ-09 — Other file stays:** The run shall never write the progress file of the other profile.
 - **E01-REQ-09 — No copy:** The run shall not copy a pause or hold-off of the other profile into its own progress file.
 - **E01-REQ-09 — Absent file:** IF the progress file of the other profile is absent, THEN the run shall treat it as no pause.
 - **E01-REQ-09 — Unreadable file:** IF the other progress file is invalid, THEN the run shall name the file and send no request.
+- **E01-REQ-09 — Repaired file:** WHEN an invalid progress file of the other profile is repaired, a waiting session shall try again at its next poll.
+- **E01-REQ-09 — Pause before fault:** WHILE one progress file holds a live pause and the other file is invalid, the run shall defer, exit `0` and name the invalid file in a log line.
 - **E01-REQ-10 — Stored limits:** WHEN a chunk ends with a known search policy, the sync shall write its rule names and limits to `.sync-auth-status.json`.
 - **E01-REQ-10 — One writer:** The settle recorder shall queue each write of the status file, so that two writes never overlap.
 - **E01-REQ-10 — Outcome stays:** A write of the limits shall keep the recorded cookie outcome.
@@ -81,6 +83,7 @@ The rare-jewels descriptor does not exist before story 3.2. Until then, a sync u
   - the tests beside these files, for new cases
 - `trade/client.ts` changes only if the pacing ledger of a batch run cannot be read from `compose-chunk.ts`.
 - Four expectations of `auth-status.test.ts` change on purpose. Two line lists get the profile line and the limits line. Two cases with an unreadable progress file now name the file.
+- Two expectations of story 1.3 change on purpose, because a session now watches the other progress file: the input list in `chunk/sync-profile/crafting-bases.test.ts` and the signature in `chunk/sync-profile/session.test.ts`.
 - Must not change: the format of `sync-progress.json`, any other expectation of an existing test, `dry-run.ts` (story 3.2), `ops/pi/` (story 1.4).
 - Secret rule: no code path prints or logs a value of `.env` other than the profile name.
 
@@ -100,10 +103,13 @@ The rare-jewels descriptor does not exist before story 3.2. Until then, a sync u
 | E01-REQ-09 | A past `notBefore` and a live `authHoldOffUntil` only in the other file, then a complete run | The run's own progress file holds neither value | Vitest, `cross-profile-pauses.test.ts` |
 | E01-REQ-09 | Both files hold a pause, with different times | The run waits for the later time | Vitest, `cross-profile-pauses.test.ts` |
 | E01-REQ-09 | The other file is absent, past, or not JSON | A normal run, a normal run, an error that names the file with zero requests | Vitest, `cross-profile-pauses.test.ts` |
+| E01-REQ-09 | The other file is not JSON, a session waits, then the file is repaired | No request before the repair. The session completes a chunk after its next poll | Vitest, `broken-other-progress.test.ts` |
+| E01-REQ-09 | An invalid own file and a live pause in the other file, once in each direction | Outcome `deferred`, exit `0`, no request, no write, a log line that names the own file | Vitest, `cross-profile-pauses.test.ts` |
+| E01-REQ-09 | A read of either progress file fails and the next read passes | The error names the file. The session tries again without an edit | Vitest, `broken-other-progress.test.ts` |
 | E01-REQ-10 | A search response with limit headers, then a cookie outcome, then a second search. Then a limits write while an outcome write is still queued | The status file holds the outcome and the newest limits in both cases | Vitest, `sync` project |
 | E01-REQ-10 | `sync:auth-status` under each profile, with and without stored limits | The profile, the hold-off, and the limits or `none recorded` | Vitest, `search-limits.test.ts` |
 | E01-REQ-10 | `sync:auth-status` with an invalid progress file of either profile | The path of the file, not `none` | Vitest, `search-limits.test.ts` |
-| INV-15 | `POE_SYNC_PROFILE` unset | Each existing sync test passes, apart from the four changed expectations | Vitest, `sync` project |
+| INV-15 | `POE_SYNC_PROFILE` unset | Each existing sync test passes, apart from the six changed expectations | Vitest, `sync` project |
 
 Verify: `pnpm exec vitest run --project sync`, then `POE_SYNC_PROFILE=rare-jewels node packages/sync/src/auth-status/auth-status.ts` (no `.env` load), then `pnpm check`.
 
@@ -130,3 +136,5 @@ Verify: `pnpm exec vitest run --project sync`, then `POE_SYNC_PROFILE=rare-jewel
 - Decision: 2026-12-31, each registered profile carries its own bound compose function. A lookup table of both descriptors does not type-check against `composeChunk`.
 - Decision: 2026-12-31, the compiler cannot find an omission in the direct calls of `composeChunk`, `inputSignature` and `pendingNotBefore`. The session test under a second descriptor covers them.
 - Decision: 2026-12-31, the new module is `rare-jewels/profile-selection.ts`, because `chunk/sync-profile.ts` holds the descriptor. It takes the crafting-base paths from `CRAFTING_BASES_PROFILE.paths` and does not repeat them.
+- Working default of the coordinator, not an owner decision: 2026-12-31, a session watches the progress file of the other profile. It does not watch its own progress file, because each chunk writes that file and the league check would then be due each time. An invalid other file therefore counts as a refused input: the session waits for an edit with no time limit.
+- Working default of the coordinator, not an owner decision: 2026-12-31, an invalid own file beside a live pause in the other file still gives exit `0`. The reason is AD-7: a run inside a trade penalty sends nothing, writes nothing and exits `0`. The first run after the pause throws the fault and writes the report.

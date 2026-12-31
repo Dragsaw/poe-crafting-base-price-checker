@@ -48,7 +48,7 @@ export function parseSyncProfileName(
         ok: false,
         message:
           `${SYNC_PROFILE_ENV_VAR} has an unknown value. ` +
-          `The allowed values are ${Object.keys(SYNC_PROFILE_PATHS).join(' and ')}.`,
+          `The allowed values are ${Object.keys(SYNC_PROFILE_PATHS).join(' and ')}. Use no spaces around the value.`,
       };
 }
 

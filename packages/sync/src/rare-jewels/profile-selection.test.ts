@@ -89,12 +89,14 @@ describe('the profile parser (E01-REQ-04)', () => {
     expect(parseSyncProfileName(environmentFor('rare-jewels'))).toEqual({ ok: true, name: 'rare-jewels' });
   });
 
-  it.each(['Rare-Jewels', 'x', 'toString'])('refuses %j and does not echo it', (value) => {
+  it.each(['Rare-Jewels', 'x', 'toString', ' rare-jewels', 'rare-jewels '])('refuses %j and does not echo it', (value) => {
     const parsed = parseSyncProfileName(environmentFor(value));
 
     expect(parsed).toEqual({
       ok: false,
-      message: 'POE_SYNC_PROFILE has an unknown value. The allowed values are crafting-bases and rare-jewels.',
+      message:
+        'POE_SYNC_PROFILE has an unknown value. The allowed values are crafting-bases and rare-jewels. ' +
+        'Use no spaces around the value.',
     });
   });
 });

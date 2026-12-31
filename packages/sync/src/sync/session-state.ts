@@ -56,7 +56,7 @@ export type SessionWait =
 
 const NO_WAIT: SessionWait = { kind: 'none' };
 
-/** A throw only an input-file edit clears; a refused sync-owned file is no input: backoff. */
+/** A throw only an input-file edit clears; a refused file of the profile's own output is no input: backoff. */
 export function isRefusal(error: unknown, profile: ProfileFiles = CRAFTING_BASES_PROFILE): boolean {
   return (
     (error instanceof DataFileError && inputPathsOf(profile).includes(error.path)) ||

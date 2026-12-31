@@ -9,6 +9,7 @@ import type { ProfileFiles } from '../chunk/sync-profile.ts';
 import { CONFIG_PATH } from '../load-config.ts';
 import { CURRENCIES_PATH } from '../pricing/load-currencies.ts';
 import { CATALOGUE_ITEMS_PATH } from '../pricing/load-item-types.ts';
+import { otherProgressPaths } from '../rare-jewels/profile-selection.ts';
 
 /** The hand-owned inputs every profile reads. */
 const SHARED_INPUT_PATHS: readonly string[] = [
@@ -20,9 +21,12 @@ const SHARED_INPUT_PATHS: readonly string[] = [
   CATALOGUE_FILTERS_PATH,
 ];
 
-/** Hand-owned inputs a chunk reads, never writes: a change ends an input wait, the gate is due. */
+/**
+ * Files a chunk reads, never writes: a change ends an input wait, the gate is due. The progress of
+ * another profile is one (AD-46). The own one is not: each chunk writes it, so the gate would stay due.
+ */
 export function inputPathsOf(profile: ProfileFiles): readonly string[] {
-  return [profile.paths.tracked, ...SHARED_INPUT_PATHS];
+  return [profile.paths.tracked, ...SHARED_INPUT_PATHS, ...otherProgressPaths(profile.paths.progress)];
 }
 
 export const INPUT_PATHS: readonly string[] = inputPathsOf(CRAFTING_BASES_PROFILE);
