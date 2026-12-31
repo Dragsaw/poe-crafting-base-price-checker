@@ -68,11 +68,17 @@ What the session log tells you. Its `waiting until` times are in UTC (`Z`):
 
 **After a league change.** Sync stops until the new league is set:
 
-1. On the PC, set `league` in `data/config.json` to the new name, exactly as the log line lists it. Commit and
-   push.
-2. After the next tick, do *Tick now* once (*3. Operate*). A tick refreshes the currency rates before it pulls,
-   so only the second tick has the rates of the new league. If the source of the rates does not list the league
-   yet, that tick prints a warning, and each later tick tries again.
+1. Do not change only `league` in `data/config.json`: `pnpm check` then fails, and the page is not deployed. Ask
+   the agent to prepare the change, and give it the log line. The change has the new league name, renewed
+   recordings (`fixtures/README.md`), the constant `RECORDED_LEAGUE`, and the tracked list, checked with
+   `pnpm tracked:orphans`. It goes to `master` only when `pnpm check` is green.
+2. Directly after the next tick, do *Tick now* once (*3. Operate*). A tick refreshes the currency rates before
+   it pulls, so only the second tick has the rates of the new league. Until then, sync replaces each old price
+   that it reaches with "no Divine rate for its currency". The entry "Keep the old prices until a real new price
+   replaces them" in `docs/stories/deferred-work.md` (review of PR #327) is about this.
+3. If the second tick warns that `pnpm currencies:refresh failed` (*Last ticks*), there are no new rates. The line
+   `poe2scout lists no league named …` means that the source does not list the league yet. Run the *Pause syncing*
+   block, and do *Tick by hand* once a day. When the warning no longer comes, use *Resume syncing*.
 
 ## Placeholders
 
@@ -522,6 +528,7 @@ Use the first row that fits:
 | `: authenticated` | The cookie works, also when `hold-off:` shows a time that is `past` | Nothing. To replace it anyway, do *Set the cookie*. |
 | `the login check is still open` | Cloudflare stopped a request. The cookie can be good. | Nothing. Sync pauses for 6 hours, and then tries the cookie again. |
 | `unauthenticated` and `cf-mitigated=challenge` | Cloudflare stopped requests again, most often two in 24 hours (AD-30). The cookie can be good. | Nothing. After a pause, sync works at half the pace until the hold-off ends. Then it tries the cookie again. |
+| `(absent)` or `(malformed)`, and `hold-off:` shows `none` or a time that is `past` | There is no cookie in `.env`, or its form is wrong | *Set the cookie* |
 | `unauthenticated`, anything else | The cookie does not work | *Use a new cookie at once* |
 | No line | Sync did not use a cookie yet | *Set the cookie* |
 
