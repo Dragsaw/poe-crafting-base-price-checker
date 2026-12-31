@@ -664,7 +664,7 @@ Measured in Inter in the browser, gaps included:
 - **The league row**: `{components.filter-button}` (65px slot) and the sync
   button's 137px slot take 224px. The league takes the rest: about 791px at the
   target and 728px at `{spacing.content-min}`, against about 111px for
-  `Forbidden Rites` and 387px for the frozen label of `Conquerors of Wraeclast`.
+  `Forbidden Rites` and 380px for the frozen label of `Conquerors of Wraeclast`.
 - **The controls row**: two recipes, `ilvl 79 82`, `Items worth ≥` and a 75px
   slider take 657px to 682px across the Craft Cost forms (`no figure yet` to
   `< 0.01 div / craft`; 670px at `0.25 div / craft`). The build's reserved slot
