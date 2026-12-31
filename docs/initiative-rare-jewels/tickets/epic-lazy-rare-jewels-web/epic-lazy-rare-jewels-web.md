@@ -100,5 +100,5 @@ OKR-3, as the PRD's *OKRs* section states. The owner times it after stories 5.3 
 - Decision: 2026-12-31, the owner decided that the first price of the active league ends the frozen prices (story 5.4), and that the threshold control of this mode ends at 2 Divine (story 5.2).
 - Decision: 2026-12-31, story 5.4 follows story 5.1, because both change `EXPERIENCE.md` and its revision.
 - Decision: 2026-12-31, the owner settled OQ-53 and PA-4 (story 5.4) and the lift warning, PA-7 (story 5.3). Story 5.3 also follows the new story 4.3, so that its filter and rows use the new jackpot rules.
-- Assumption: PA-1, PA-3, PA-5 and PA-6 are working defaults that the owner can change. Each story names those that affect it.
+- Assumption: PA-1, PA-3, PA-5, PA-6, PA-10 and PA-11 are working defaults that the owner can change. Each story names those that affect it.
 - Assumption: the *Rare Jewels mode* sections of `EXPERIENCE.md` and `DESIGN.md` are provisional.

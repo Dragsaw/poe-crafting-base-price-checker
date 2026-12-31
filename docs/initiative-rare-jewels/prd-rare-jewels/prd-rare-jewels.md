@@ -27,7 +27,7 @@ sources:
 - [Epic map](#epic-map): E01 to E05, first epic and least-sure epic
 - [Deferred decisions and risks](#deferred-decisions-and-risks): OQ-49, OQ-54 and R-19 to R-26
 - [Owner decisions](#owner-decisions): what the owner settled
-- [Assumptions](#assumptions): PA-1 to PA-9, defaults that the owner can change
+- [Assumptions](#assumptions): PA-1 to PA-11, defaults that the owner can change
 
 ## Problem and users
 
@@ -262,7 +262,8 @@ The second set holds one dead modifier. Its score falls far below its best tripl
 
 - **Default rows:** all four triples have a price. The highest Jackpot Score comes first.
 - **Scarce rows:** three triples have a price, and the last search in the active league found no listing for the fourth. The player turns these rows on. They follow the default rows.
-- **Score of a scarce row:** the same formulas over the three prices, with the geometric mean of three. No lift exists, because each lift needs all four.
+- **Score of a scarce row:** the same formulas over the three prices, with the geometric mean of three. No lift exists, because each lift needs all four. The row says that the score leaves out the missing triple and can be much too high (PA-11).
+- **Trust mark:** a closed row shows the worst trust mark of its priced triples, so that an old or thin price shows without a click (PA-10).
 - **Never a row:** a set whose fourth triple is pruned, not on the list, not searched yet, or broken by a patch (INV-20).
 - **Hidden:** a default or scarce set that holds a price of almost 0. That is the smallest price that the sync publishes (price checker AD-20). It usually comes from listings in a currency with no rate. A real price that small is hidden too. The other two views still count such a price.
 
@@ -405,5 +406,7 @@ The owner did not decide these. Each is a working default that the owner can cha
 - **PA-6 — Filter meaning and row limit.** One matching Archetype of several chosen is enough, modifiers match all, and each view starts with 20 rows. When a jackpot matches an Archetype is an owner decision. `[ASSUMPTION]`
 - **PA-8 — No pinned triples.** The curated list has active and pruned triples only. The present sync settings allow no pinned entry. `[ASSUMPTION]`
 - **PA-9 — The Mirror rate is for rare jewels only.** The owner asked for it for jackpots. Without this limit, Mirror listings would also raise crafting-base prices (OQ-54). `[ASSUMPTION]`
+- **PA-10 — Worst trust mark on a closed jackpot row.** The coordinator set this default. On a scarce row, the missing triple does not count, because the words of PA-11 name it. `[ASSUMPTION]`
+- **PA-11 — A scarce row warns about its score.** The coordinator set this default. `[ASSUMPTION]`
 
 PA-4 and PA-7 are settled (*Owner decisions*). Their ids are never reused.

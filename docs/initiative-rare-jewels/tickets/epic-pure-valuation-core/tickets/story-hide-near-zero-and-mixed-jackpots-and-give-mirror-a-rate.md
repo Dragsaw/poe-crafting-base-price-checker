@@ -28,7 +28,7 @@ risk: medium
 
 ## Description
 
-The owner changed two jackpot rules after story 4.2 was built, and asked for a Mirror rate. This story is small and changes `inferFourModJackpots` after its pull request (#316) is merged.
+The owner changed two jackpot rules after story 4.2 was built, and asked for a Mirror rate. This story is small. It changes `inferFourModJackpots`, which pull request #316 merged.
 
 **Near-zero price.** `sync` publishes 0.0001 Divine when the cheapest listings are in a currency with no rate. The function now hides a set that holds such a price. Its present test for a price above 0 never fails, because the dataset schema refuses 0.
 
@@ -103,7 +103,7 @@ Verify: `pnpm exec vitest run --project core --project sync`, the tests of `tool
 ## Notes
 
 - Decision: 2026-12-31, the owner hides a jackpot with a price of almost 0, asks for a Mirror rate, and wants a build filter that shows only fully usable jackpots.
-- Decision: 2026-12-31, this story starts after pull request #316 is merged. It does not change that pull request.
+- Decision: 2026-12-31, the three entries of `docs/stories/deferred-work.md` that waited for these owner decisions are closed. This story and story 5.3 hold their work.
 - Assumption: PA-9. The Mirror rate is for rare jewels only. If the owner answers OQ-54 with yes, drop the rule of the crafting-bases profile and its test. Then Mirror listings also raise crafting-base prices.
 - Known limit: one listing in a currency with no rate beside a rated listing halves the price of the triple. That price is above the minimum, so the set still shows.
 - Known limit: a real price that rounds to 0.0001 Divine is hidden too. The published data does not tell the two apart.

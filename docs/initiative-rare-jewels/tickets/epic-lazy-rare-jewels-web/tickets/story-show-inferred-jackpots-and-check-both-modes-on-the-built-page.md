@@ -29,11 +29,11 @@ risk: medium
 
 The last view shows jackpots: sets of four modifiers whose value comes from their four triples.
 
-**Row.** Each row shows the Jackpot Score, the coherence and the text `inferred` with the count of priced triples. No row can look like a real price.
+**Row.** Each row shows the Jackpot Score, the coherence and the text `inferred` with the count of priced triples. No row can look like a real price. A closed row also shows the worst trust mark of its priced triples.
 
 **Open row.** The four triples show their price or state, and a link where one is allowed. The lift of each modifier shows. A lift below 0.5 carries a warning in words.
 
-**Scarce rows.** One control adds the sets with one unlisted triple.
+**Scarce rows.** One control adds the sets with one unlisted triple. Each such row warns that its score can be much too high.
 
 **Final check.** The story ends with a browser check of both modes on the built and pruned page.
 
@@ -43,6 +43,8 @@ The last view shows jackpots: sets of four modifiers whose value comes from thei
 - **E05-REQ-08 — Inferred:** Each row shall show `inferred k/4` as plain text.
 - **E05-REQ-08 — Statement:** The view shall show the jackpot statement of `EXPERIENCE.md` above its rows.
 - **E05-REQ-08 — Open row:** WHEN the player opens a row, it shall show the four triples and the lift of each modifier.
+- **E05-REQ-08 — Worst mark:** A closed row shall show the worst trust mark of its priced triples, with the tooltip of `EXPERIENCE.md` (PA-10).
+- **E05-REQ-08 — Scarce warning:** A closed or open scarce row shall state that the score leaves out the unlisted triple and can be much too high (PA-11).
 - **E05-REQ-08 — Low lift:** IF a lift is below 0.5, THEN the row shall show the warning words of `EXPERIENCE.md`.
 - **E05-REQ-08 — Exact bound:** The view shall compare the lift that `core` returns, before it rounds the lift for display.
 - **E05-REQ-08 — UX text:** `EXPERIENCE.md` shall hold the text of *Change of EXPERIENCE.md* below.
@@ -68,7 +70,7 @@ The last view shows jackpots: sets of four modifiers whose value comes from thei
 - Touched files: `packages/web/src/rare-jewels/`, and `packages/web/src/list/row/trust-words.test.ts` for the revision only.
 - Touched document: `EXPERIENCE.md`, only as *Change of EXPERIENCE.md* states.
 - Must not change: `App.tsx`, the views of story 5.2 except the tab that opens this view, `packages/core`, `packages/advisor`, `data/`.
-- The page computes no score, ratio, lift or order of its own.
+- The page computes no score, ratio, lift or order of its own. It picks the worst mark from the trust results that `core` returns for each triple.
 - A fault of Crafting Bases in the final check stops the story. The builder reports it with the story that caused it.
 
 ## Change of EXPERIENCE.md
@@ -87,6 +89,25 @@ Make these changes in *Rare Jewels mode*. Set the next revision, and change the 
    | 59 | Lift below 0.5 | Jackpots, open row | The words of the lift string, in `{colors.trust-rough}`. A lift from 0.5 up to 1 shows with no words |
    ```
 
+3. In *Regions*, in the table of views, replace the row *Jackpots* with this row:
+
+   ```text
+   | Jackpots | rank · Jewel Type · four modifiers · Jackpot Score and mark · coherence · `inferred k/4` | the four triples with price or state and ↗, and the lift of each modifier |
+   ```
+
+4. In *Strings*, add these two rows after the row *Jackpot row*:
+
+   ```text
+   | Jackpot mark tooltip, when a priced triple is rough | `rough · N of 4 prices are old or thin`, and `N of 3` on a `3/4` row |
+   | Scarce row, beside `inferred 3/4` | `score leaves out the unlisted triple · can be much too high` |
+   ```
+
+5. In *States*, replace the row of state 60 with this row:
+
+   ```text
+   | 60 | Scarce row | Jackpots | It follows the full rows. The closed and the open row show the scarce string. The mark comes from the three priced triples. The fourth triple prints `no listings`, never a figure |
+   ```
+
 ## Verification
 
 | Case / ID | Input / Condition | Expected Observable Output | Check Method |
@@ -97,6 +118,8 @@ Make these changes in *Rare Jewels mode*. Set the next revision, and change the 
 | E05-REQ-08 | An open row with the prices 2, 1, 1, 1 | `lift 0.50` with no warning words | Vitest, `web` project |
 | E05-REQ-08 | An open row with the prices 2.01, 1, 1, 1 | `lift 0.50` with the warning words, because the exact lift is below 0.5 | Vitest, `web` project |
 | E05-REQ-08 | One chosen archetype, and a mixed set | The mixed set shows only with no archetype chosen | Vitest, `web` project |
+| E05-REQ-08, INV-18 | A closed row with one old price and one price on 2 listings, then a row with four current prices | The mark ◐ with `rough · 2 of 4 prices are old or thin`, then no mark | Vitest, `web` project |
+| E05-REQ-08, INV-10 | A closed scarce row, with three current prices, then with one old price | The scarce string both times. No mark, then ◐ with `1 of 3` | Vitest, `web` project |
 | E05-REQ-08, INV-18 | An open row with one old price | The trust mark and words at that triple only | Vitest, `web` project |
 | E05-REQ-08, INV-18 | The warning | Words, not only a colour | Vitest, `web` project |
 | E05-REQ-08, INV-8 | The scarce control off, on, and after a reload | No scarce row, then rows with `inferred 3/4` after the full rows, then off again | Vitest, `web` project |
@@ -128,6 +151,7 @@ Verify: `pnpm exec vitest run --project web rare-jewels`, `pnpm build`, the brow
 - Decision: 2026-12-31, the owner set the warning bound to a lift below 0.5. This settles PA-7.
 - Decision: 2026-12-31, this story also follows story 4.3, which changes the rows and the archetype filter of a jackpot.
 - Stories 5.2, 5.4 and 5.3 each set the next revision of `EXPERIENCE.md`.
+- Assumption: PA-10 and PA-11. The coordinator set the worst mark on a closed row and the warning on a scarce row, after the review of pull request #316. The owner did not decide them.
 - Assumption: PA-3 and PA-6 are working defaults that the owner can change. They set which sets are rows, and the filters.
 - Assumption: PA-1. The owner times OKR-3 after this story and story 3.3. That check is an owner step in the epic's *Done when*, and it does not keep this story open.
 - Assumption: the UX section *Rare Jewels mode* is provisional. The owner can change its words and layout.
