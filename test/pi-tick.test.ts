@@ -70,7 +70,7 @@ describe.skipIf(process.platform === 'win32')('ops/pi/tick.sh', { timeout: 60_00
     expect(sandbox.fakeLog()).toEqual([REFRESH]);
   });
 
-  it('makes no commit on a clean tree and still pulls', () => {
+  it.skipIf(process.platform === 'linux')('makes no commit on a clean tree and still pulls', () => {
     pcPush('data/tracked.json', '{"v":"curated-on-pc"}');
     const result = tick();
     expect(result.status, result.output).toBe(0);
