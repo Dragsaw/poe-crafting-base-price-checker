@@ -128,25 +128,49 @@ Run on 2026-12-31 against the `frozen-prices`, `list-statement` (App), `shown-le
 | The list statement left on `config.league` | not caught, and no visible effect: the statement names a league only in state 23, where both leagues are equal |
 | `>` to `>=` for two prices of the same instant | not tried: AD-19 gives no order for equal instants, and within one league the label is the same |
 
+**Second round**, after the independent review of PR #327. Each break ran alone, and the files were then restored.
+
+| Break | Result |
+|---|---|
+| a: old prices ranked at item level 79 after the first price; the frozen page empty at 79 | caught, caught |
+| b: new-league rates end the old prices | caught |
+| c: date from the rate's `asOf`; choice and date from `lastAttemptedAt`; end, or shown league, from the rate's league | caught, 4 of 4 |
+| d: a first price needs 3 listings | caught |
+| e: the label stays after the first price | caught |
+| f: a tracked entry that is absent from the dataset ends the old prices | caught |
+| g: a wider sync slot, with its pinned sum changed too | caught |
+| The frozen statement: never; always; with the shown league named twice; in place of the ranking's statement; below it | caught, 5 of 5 |
+| 4a: the link stays after a search of the new league gave no price | caught |
+| Again: oldest date, pruned entries, no end, and the ranking, links, header or cost on `config.league`, and local date | caught, 8 of 8 |
+
+The reviewer's own break scripts also ran on this branch. The nine breaks that no test caught before are now caught. Two still pass: `>` to `>=`, and the list statement on `config.league`. Neither has a visible effect. The two breaks of `getUTCDate()` no longer apply, because that code is gone; the local-date break above replaces them.
+
 Empty and absent values: no price, a price of a pruned entry only, and a price of an untracked entry only each give state 23. The story adds no file that a person maintains.
 
 ### Agent browser checks (after review)
 
-- Session `poe-379cd40b3ed7`, 2026-12-31, 12:08 to 12:11 local time, HEAD `ff6733b03e4d9c6c22fdfe486c73d37e57c97042` (with master merged), clean tree. Copies of the built and pruned page, served on loopback. "Before" is the build of `baseline_revision` on the same data files. No trade link was opened.
-- Screenshots: `C:/Users/ilyal/AppData/Roaming/orca/chat-scratch/97c3e0a8983b619674c6cc8570ed40d9/rj54/shots/`, as `before`, `after`, `frozen`, `first`, `second`, each `-1080.png` and `-600.png`, and `after-open`, `frozen-open`, `first-open`, `second-open` with one open row. The builder looked at each one.
+- Session `poe-379cd40b3ed7`, 2026-12-31, 13:15 to 13:20 local time, HEAD `c44a1a2` (with master and story 5.2 merged), clean tree. The commits after it change no page code. Copies of the built and pruned page, served on loopback. "Before" is the build of `baseline_revision` on the same data files. No trade link was opened.
+- Screenshots: `C:/Users/ilyal/AppData/Roaming/orca/chat-scratch/97c3e0a8983b619674c6cc8570ed40d9/rj54/run4/shots/`, as `before`, `after`, `frozen`, `rates`, `first`, `typo`, `long` and `frozen-rare-jewels`, each `-1080.png` and `-600.png`. The builder looked at the top 420 px of each one, except `before`, which equals `after`.
+- The results are the same at 1080x900 and 600x900, except the room for the label: 786 px and 706 px. The page scrolls sideways under 1000 px, as before.
 
-| Check | 1080x900 | 600x900 |
-|---|---|---|
-| `present-data` | pass: league row, 44 rows, order, EV cells, marks, 44 open rows, 1081 links, cost line and 191 filter blocks equal; the two screenshots are equal byte for byte | pass, the same |
-| `league-change` | pass: `Frozen prices · Conquerors of Wraeclast · 31 Dec 2026`, 387 px of text in 786 px of room, not over a control; all else equal to `present-data` | pass, the same; the page scrolls sideways under 1000 px, as before |
-| `first-price` | pass: no label, one priced row, one link, one filter block | pass, the same |
-| `second-change` | pass: `Frozen prices · Third Test League · 31 Dec 2026`, only its one price and link | pass, the same |
-
-The first run of `second-change` had a sample price older than the newest old price of the merged data. The page then showed the league of the newest price, as AD-19 states. The run was repeated with a newer sample price.
+| Check | Result |
+|---|---|
+| Present data | pass: 44 rows, order, EV cells, marks, open rows, 1081 links, cost line and 191 filter blocks equal; the screenshots are equal byte for byte |
+| Another league | pass: `Frozen prices · Conquerors of Wraeclast · 2026-12-31`, 380 px, and `No prices from Third Test League yet. These are the last prices from Conquerors of Wraeclast.` All else equal to the present data |
+| The same, with rates of the new league only | pass: label and statement stay, and the statement of state 35 stands below on its own line. The Craft Cost has no figure and 7 rows keep one (known limit of the story) |
+| First price of the new league | pass: no label, no statement, one priced row, one link, one filter block |
+| Mistyped league | pass: `No prices from Conqerors of Wraeclast yet. …` shows the wrong name |
+| Long names (71 and 65 characters) | pass: label 696 px, not cut. The statement wraps to a second line and is not cut |
+| Rare Jewels on the frozen page | pass: the active league in the header, no label, no frozen statement |
 
 ## Plan Change Log
 
-- Two test files outside the task list changed: `recipe/craft-recipe/crafted-states.test.tsx` (see above) and `recipe/craft-recipe/test-support.tsx`, where a world can now set the active league.
+- Five test files outside the task list changed in the first round: `recipe/craft-recipe/crafted-states.test.tsx`, `list/list-statement.test.ts` and `list/display-rows.test.ts` (see *Implementation Notes*), `recipe/craft-recipe/test-support.tsx`, where a world can now set the active league, and `App/pick-up-filter-support.tsx`, which ranks on the shown league.
+- The independent review of PR #327 added work, on the coordinator's order:
+  - State 51 has a statement above the list (`frozenStatement` in `load/shown-league.ts`). A list statement can now wrap (`shared/StatementLine.tsx`).
+  - The date is `YYYY-MM-DD` in UTC, the form of the sync report. This replaces the story's assumption of day, short month and year. `calendarDate` is gone, and `utcDate` moved to `shared/time.ts`.
+  - More files outside the task list: `App/header-bar.test.tsx`, `frame/header-facts.ts` and its test, `theme/tokens.test.ts`, comments in `list/RankedList.tsx`, `list/list-statement.ts` and `packages/core/src/rank.ts`, `DESIGN.md` (revision 33) and the UX `.memlog.md`. The change in `core` is comments only, although the contract above says never to change `core`; the coordinator allowed it.
+  - `EXPERIENCE.md` is at revision 48, because story 5.2 also took 47.
 
 ## Review Triage Log
 
@@ -188,9 +212,19 @@ The first run of `second-change` had a sample price older than the newest old pr
   - `[false]` `[reject]` Two test files outside the story's list changed — the story asks the builder to name them, and the notes do.
   - Deferred ledger audit, Impeccable design review and OCR delegate: no finding. The must-discharge audit did not run, because an initiative ticket has no epic context.
 
+### 2026-12-31 — Independent review of PR #327
+- Each finding was checked against the code before a change.
+  - 1 and 5 `[medium]` `[patch]` A mistyped league is hidden, and the label is easy to miss: the statement of state 51. The `league-mismatch` record in Problems is deferred.
+  - 2 a to g `[medium]` `[patch]` Test gaps: see the second table of breaks.
+  - 3 `[medium]` `[defer]` Sync can replace old prices one by one: entry for the architect, to do before the next league change.
+  - 4a `[low]` `[patch]` An old price can lose its link: a page test and a sentence in state 51.
+  - 4b `[low]` `[patch]` Two ledger entries for one string: the newer one cites the older one.
+  - 6a, 6b, 6d, 6e `[low]` `[patch]` One date form, true comments, the text on trade links, and the file list above.
+  - 6c `[low]` `[defer]` `docs/epics.md` still describes the empty page: entry for the PM.
+
 ## Design Notes
 
-The choice is one value in the ready view, so no reader can choose again. The date has no form in `EXPERIENCE.md`: the story assumes day, short month and year, and UTC is a further assumption of this plan. `expectedFilterText` in `pick-up-filter-support.tsx` ranks on `config.league`; the review changed it to the shown league. The new filter tests compare two real downloads and do not use it.
+The choice is one value in the ready view, so no reader can choose again. The date had no form in `EXPERIENCE.md`. Its Copy Deck now owns one, `YYYY-MM-DD` in UTC. `expectedFilterText` in `pick-up-filter-support.tsx` ranks on `config.league`; the review changed it to the shown league. The new filter tests compare two real downloads and do not use it.
 
 ## Verification
 
@@ -209,15 +243,15 @@ The choice is one value in the ready view, so no reader can choose again. The da
 
 Status: built
 
-- **Change:** after a league change, Crafting Bases keeps the prices, order and links of the newest earlier league under the frozen label. The first price of the active league ends them.
+- **Change:** after a league change, Crafting Bases keeps the prices, order and links of the newest earlier league under the frozen label, with a statement above the list. The first price of the active league ends them.
 - **Files:**
   - `packages/web/src/load/shown-league.ts` (new): the choice of the league, and the text of the league row.
   - `packages/web/src/App.tsx`, `frame/header-controls.tsx`: one choice for each load, passed to the ranking, header, statement, links and Craft Cost.
-  - `packages/web/src/shared/time.ts`: the date of the label.
-  - `EXPERIENCE.md`: revision 47, with its pin in `trust-words.test.ts`.
+  - `packages/web/src/shared/time.ts`: the one date form of the page.
+  - `EXPERIENCE.md`: revision 48, with its pin in `trust-words.test.ts`.
   - Tests: `App/frozen-prices.test.tsx` and `load/shown-league.test.ts` are new. *Implementation Notes* names each changed expectation.
-  - `docs/stories/deferred-work.md`: one entry for UX.
-- **Review:** 29 findings. One medium and six low were patched, two low were deferred as one entry, and 20 were rejected with the reasons in the log.
+  - `docs/stories/deferred-work.md`: four entries, for UX (two), the architect and the PM.
+- **Review:** 29 findings. One medium and six low were patched, two low were deferred as one entry, and 20 were rejected with the reasons in the log. The independent review of the PR then gave six findings, all patched or deferred.
 - **Follow-up review:** not recommended. No high and one medium entry was patched.
-- **Verification:** `vitest --project web --project advisor` 1138 of 1138 passed. The browser checks passed. `data/` has no change of this story. The pre-push hook runs `pnpm check`.
-- **Residual risks:** the two known limits of the story stay. The label date is the UTC day, which is an assumption. A very long league name can still end in an ellipsis.
+- **Verification:** `vitest --project web` 820 of 820 passed after the merge with master. The browser checks passed. `data/` has no change of this story. The pre-push hook runs `pnpm check`.
+- **Residual risks:** the two known limits of the story stay. The owner did not yet confirm the statement or the date form. Until the deferred sync entry is done, a sync can remove old prices under the label.
