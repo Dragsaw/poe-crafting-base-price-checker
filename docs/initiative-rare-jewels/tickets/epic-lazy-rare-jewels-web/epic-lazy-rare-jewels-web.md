@@ -2,80 +2,100 @@
 type: epic
 title: "Lazy-loaded Rare Jewels web mode and Pages delivery"
 parent: initiative-rare-jewels
-covers: [CAP-6]
-okrs: [OKR-3, OKR-4]
-invariants: [INV-8, INV-10, INV-12, INV-15, INV-16]
+covers: [CAP-4, CAP-5, CAP-6]
+okrs: [OKR-3]
+invariants: [INV-8, INV-10, INV-12, INV-13, INV-15, INV-16, INV-18, INV-19, INV-20, INV-21, INV-22]
 sources:
   - docs/initiative-rare-jewels/prd-rare-jewels/prd-rare-jewels.md
 companions:
   - docs/initiative-rare-jewels/arch-spine-rare-jewels/arch-spine-rare-jewels.md
+  - docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md
+  - docs/ux-designs/ux-poe-crafting-base-price-checker-2026-09-13/EXPERIENCE.md
   - docs/ux-designs/ux-poe-crafting-base-price-checker-2026-09-13/DESIGN.md
 after: []
 refined: true
-risk: medium
+risk: high
 ---
 
 # Lazy-loaded Rare Jewels web mode and Pages delivery
 
 ## Description
 
-Delivers PRD E05 (CAP-6): extends `tools/prune-pages.mjs` with the three optional isolated `rare-jewels/*.json` artifacts (`AD-50`), adds the bookmarkable `?mode=rare-jewels` mode switch with `React.lazy` bundle and fetch isolation (`AD-51`, `OQ-51`), and builds the three interactive views (3-Mod Leaderboard, Mod-Synergy Summary and 4-Mod Jackpot Inference) sharing `DESIGN.md`'s Rarity Dark Mantine theme without modifying Crafting Bases or `packages/advisor`.
+Delivers PRD E05 (CAP-6, and the visible part of CAP-4 and CAP-5). The published page gets a second mode with three views: Leaderboard, Synergy and Jackpots. Crafting Bases stays as it is, except for a label on its frozen prices after a league change.
 
 ## Outcome
 
-The player opens `?mode=rare-jewels`, scans 3-mod leaders, 1- and 2-mod synergy anchors and inferred 4-mod jackpots in seconds, while Crafting Bases makes zero rare-jewels requests and loads zero rare-jewels code on initial load (OKR-3, OKR-4).
+Before a session, the player finds the best triples, anchors and jackpots for one jewel type on one page (OKR-3). Crafting Bases costs nothing extra.
 
 ## OKRs
 
-OKR-3 and OKR-4, as the initiative table states.
+OKR-3, as the PRD's *OKRs* section states. The owner times it after stories 5.3 and 3.3.
 
 ## Invariants
 
-- **INV-8:** This epic shall enforce PRD INV-8 (`AD-9`, `AD-51`).
-- **INV-10:** This epic shall enforce PRD INV-10 (`AD-51`).
-- **INV-12:** This epic shall enforce PRD INV-12 (`AD-19`, `AD-51`).
-- **INV-15:** This epic shall enforce PRD INV-15 (`AD-44`, `AD-50`, `AD-51`).
-- **INV-16:** This epic shall enforce PRD INV-16 (`AD-51`).
+- **INV-8 — A missing price is never zero:** The epic shall obey the PRD's `INV-8`.
+- **INV-10 — Inferred is visible:** The epic shall obey the PRD's `INV-10`.
+- **INV-12 — Active league only:** The epic shall obey the PRD's `INV-12`.
+- **INV-13 — Frozen crafting-base snapshot:** The epic shall obey the PRD's `INV-13`.
+- **INV-15 — Crafting Bases and Advisor untouched:** The epic shall obey the PRD's `INV-15`.
+- **INV-16 — No cost to Crafting Bases:** The epic shall obey the PRD's `INV-16`.
+- **INV-18 — Never colour alone:** The epic shall obey the PRD's `INV-18`.
+- **INV-19 — Pruned is out:** The epic shall obey the PRD's `INV-19`.
+- **INV-20 — Tracked constituents only:** The epic shall obey the PRD's `INV-20`.
+- **INV-21 — Links open the active league:** The epic shall obey the PRD's `INV-21`.
+- **INV-22 — Frozen prices carry their label:** The epic shall obey the PRD's `INV-22`.
 
 ## Requirements
 
-- **E05-REQ-01 (OKR-4) — Pages allowlist extension:** `tools/prune-pages.mjs` shall keep optional `rare-jewels/{tracked,dataset,sync-report}.json`, keep all seven root artifacts unchanged and exclude `rare-jewels/sync-progress.json` (`AD-50`).
-- **E05-REQ-02 (OKR-4) — Lazy isolation:** WHEN the player opens Crafting Bases, `packages/web` shall load zero rare-jewels chunks and issue zero rare-jewels fetches (`AD-51`, INV-16).
-- **E05-REQ-03 — Query-param mode switch:** The header mode switch shall read and update `?mode=rare-jewels` without reloading and without editing `packages/web/vite.config.ts` (`OQ-51`, `AD-51`).
-- **E05-REQ-04 — Lazy rare-jewels loader:** `RareJewelsApp` shall validate rare-jewels artifacts on mount and handle absent or unpopulated snapshots without failing Crafting Bases (`AD-50`, `AD-51`).
-- **E05-REQ-05 (OKR-3) — 3-Mod Leaderboard UI:** The Leaderboard view shall filter by jewel type, archetype tags, modifiers and persisted threshold, showing trust marks, `AD-24` trade links and non-priced status counts (`AD-51`).
-- **E05-REQ-06 (OKR-3) — Mod-Synergy Summary UI:** The Mod-Synergy view shall render 1-mod and 2-mod anchor tables with a 1-click `medianDivine` / `qualifyingCount` sort toggle and top completions (`OQ-50`, `AD-51`).
-- **E05-REQ-07 — Theme and accessibility floor:** All rare-jewels views shall reuse `DESIGN.md` Rarity Dark tokens and never convey trust marks or inferred status by colour alone (`NFR-10`, INV-10).
-- **E05-REQ-08 (OKR-3) — 4-Mod Jackpot Inference UI:** The Jackpot view shall badge rows inferred with coverage, show `J(Q)`, `B(Q)`, `3/4` toggle and constituent `lift` drill-down links (`AD-51`, INV-10).
-- **E05-REQ-09 (OKR-4) — Coexistence browser QA:** `agent-browser` QA and automated suites shall confirm zero Crafting Bases regressions, zero `packages/advisor` regressions and zero initial rare-jewels network traffic (`INV-15`, `INV-16`).
+- **E05-REQ-01 — Published files:** The build shall keep the three rare-jewels files of `AD-50` and never publish the progress file.
+- **E05-REQ-02 — No cost to Crafting Bases:** WHILE Crafting Bases is open, the page shall load no rare-jewels code or data.
+- **E05-REQ-03 — Mode in the address:** The page shall open and change the mode through `?mode`, as `AD-51` states.
+- **E05-REQ-04 — Own loader:** Rare Jewels shall load and check only its own files and the shared files of `AD-51`.
+- **E05-REQ-05 (OKR-3) — Leaderboard view:** The page shall show the 3-Mod Leaderboard with trust marks, links and a group without a price.
+- **E05-REQ-06 (OKR-3) — Synergy view:** The page shall show the Mod-Synergy Summary with the hit rate beside the median, in two orders.
+- **E05-REQ-07 — Design entries:** The mode shall use the tokens and marks of `DESIGN.md`, *Rare Jewels mode*.
+- **E05-REQ-08 (OKR-3) — Jackpots view:** The page shall show inferred jackpots with their count of priced triples and the lift of each modifier.
+- **E05-REQ-09 — Final check:** The epic shall end with a browser check of both modes on the built page.
+- **E05-REQ-10 — Frozen label:** WHILE another league is active, Crafting Bases shall show its frozen prices under their label.
+- **E05-REQ-11 — Independent failure:** IF data or code of one mode fails, THEN the other mode shall still open.
+- **E05-REQ-12 — Filters and states:** The mode shall apply the PRD's filters, row limit and stored threshold, and show the states of `EXPERIENCE.md`.
 
 ## Story Coverage Matrix
 
 | Story | Slice | Requirements covered | Binding invariants | OKRs |
 | --- | --- | --- | --- | --- |
-| 5.1 | Pages allowlist, `?mode=rare-jewels` switch and lazy shell | E05-REQ-01, E05-REQ-02, E05-REQ-03, E05-REQ-04 | INV-15, INV-16 | OKR-4 |
-| 5.2 | 3-Mod Price Leaderboard and Mod-Synergy Summary views | E05-REQ-05, E05-REQ-06, E05-REQ-07 | INV-8, INV-12, INV-15 | OKR-3 |
-| 5.3 | 4-Mod Jackpot Inference view and end-to-end coexistence QA | E05-REQ-08, E05-REQ-09 | INV-8, INV-10, INV-12, INV-15, INV-16 | OKR-3, OKR-4 |
+| 5.1 | Published files, router, frame and failure states | E05-REQ-01, E05-REQ-02, E05-REQ-03, E05-REQ-04, E05-REQ-07, E05-REQ-11 | INV-15, INV-16, INV-18 | OKR-3 |
+| 5.2 | Leaderboard, synergy and filters | E05-REQ-05, E05-REQ-06, E05-REQ-12 | INV-8, INV-12, INV-18, INV-19, INV-21 | OKR-3 |
+| 5.4 | Label on frozen Crafting Bases prices | E05-REQ-10 | INV-13, INV-15, INV-18, INV-22 | none |
+| 5.3 | Jackpots and the final check | E05-REQ-08, E05-REQ-09 | INV-8, INV-10, INV-12, INV-15, INV-16, INV-18, INV-20, INV-21 | OKR-3 |
 
 ## Done when
 
-- `pnpm build` publishes the seven root artifacts plus any present `rare-jewels/{tracked,dataset,sync-report}.json` and prunes `rare-jewels/sync-progress.json`.
-- `agent-browser` checks confirm zero rare-jewels fetches on Crafting Bases load, bookmarkable `?mode=rare-jewels` loading, and working Leaderboard, Mod-Synergy and 4-Mod Jackpot views.
-- `pnpm check` passes across all workspace packages including Crafting Bases and `packages/advisor`.
+- The browser check on the built page completes UJ-11 to UJ-13 and finds no change in Crafting Bases.
+- A test proves that the plain address loads no rare-jewels code or data.
+- With another active league, Crafting Bases shows its prices under the frozen label.
+- Owner step, after stories 5.3 and 3.3: the owner completes UJ-11 to UJ-13 on the published page and times OKR-3.
 
 ## Boundaries
 
-- Non-goal: editing `packages/web/vite.config.ts` or adding a client-side router dependency (`AD-51`).
-- Non-goal: modifying Crafting Bases ranking, Pick-up Filter, Settings Line or `packages/advisor` (`INV-15`).
-- Touch point: `tools/prune-pages.mjs`, `test/prune-pages.test.ts`, `packages/web/src/App.tsx`, `packages/web/src/rare-jewels/`, `packages/web/src/theme/tokens.ts`, `docs/ux-designs/ux-poe-crafting-base-price-checker-2026-09-13/DESIGN.md`.
+- Non-goal: a change of Crafting Bases ranking, Pick-up Filter or Settings Line (INV-15).
+- Non-goal: rare-jewel advice in the Advisor.
+- Non-goal: a router dependency or a change of `packages/web/vite.config.ts` (`AD-51`).
+- Touch point: `packages/web/src/App.tsx` belongs to Crafting Bases. Only story 5.4 changes it.
+- Touch point: tests pin the revisions of `DESIGN.md` and `EXPERIENCE.md`. Only story 5.1 changes them.
 
 ## References
 
-- prd — docs/initiative-rare-jewels/prd-rare-jewels/prd-rare-jewels.md, Epic map E05, UJ-11 to UJ-13
-- architecture — docs/initiative-rare-jewels/arch-spine-rare-jewels/arch-spine-rare-jewels.md, AD-50, AD-51, OQ-50, OQ-51
-- design — docs/ux-designs/ux-poe-crafting-base-price-checker-2026-09-13/DESIGN.md
+- parent — docs/initiative-rare-jewels/initiative-rare-jewels.md, Capabilities
+- prd — docs/initiative-rare-jewels/prd-rare-jewels/prd-rare-jewels.md, *Epic map* E05, UJ-11 to UJ-13, UJ-16
+- architecture — docs/initiative-rare-jewels/arch-spine-rare-jewels/arch-spine-rare-jewels.md, AD-50, AD-51, A-6
+- architecture — docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md, AD-19, AD-24
+- ux — docs/ux-designs/ux-poe-crafting-base-price-checker-2026-09-13/EXPERIENCE.md, Rare Jewels mode
+- ux — docs/ux-designs/ux-poe-crafting-base-price-checker-2026-09-13/DESIGN.md, Rare Jewels mode
 
 ## Notes
 
-- Decision: 2026-12-30, story 5.1 depends only on story 2.1 (`contracts`), so the Pages allowlist and lazy shell can run in parallel with E03 and E04.
-- Decision: 2026-12-30, story 5.3 waits on stories 5.2 and 4.2 so its final `agent-browser` QA exercises all three rare-jewels views alongside Crafting Bases end to end.
+- Decision: 2026-12-31, story 5.1 needs only story 2.1, so the frame can start before the valuation exists.
+- Decision: 2026-12-31, story 5.3 is last, because its final check covers all three views and the frozen label.
+- Assumption: PA-1, PA-3, PA-4, PA-5, PA-6 and PA-7 are working defaults that the owner can change. Each story names those that affect it.
+- Assumption: the *Rare Jewels mode* sections of `EXPERIENCE.md` and `DESIGN.md` are provisional.

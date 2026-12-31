@@ -1,24 +1,27 @@
-# E03 build order: story 3.1 starts as soon as 2.1 lands; story 3.2 wires E01 plumbing and E02 tracked data into the sync shells.
+# E03 build order. 3.1 needs 1.3 and 2.1. 3.2 joins 3.1, 1.2 and 2.3. 3.3 needs the owner, and no entry waits for it.
 
 [[entry]]
 id = 1
 type = "story"
-title = "Build exact-3-mod trade2 search body and rare-jewel pricing step"
-description = "Implement pure buildRareJewelSearchBody and the rare-jewel pricing step under packages/sync/src/rare-jewels/, reusing TradeClient, shared Divine normalisation and AD-9 four-state recording against the committed exact-3-mod fixtures."
-verify = "Vitest over packages/sync/src/rare-jewels/ proves exact-3-mod JSON key order, unfiltered currency Divine pricing, four-state transitions, zero T1 roll persistence and fixture parity with zero network."
+title = "Price one jewel triple with an exact three-modifier search"
+description = "The sync can search for a rare jewel with exactly three given modifiers and turn the cheapest listings into one Divine price or a stated reason."
+verify = "The search body equals the shape in the architecture byte for byte, and the captured fixtures give a priced result with no live request."
 covers = ["E03-REQ-01", "E03-REQ-02", "E03-REQ-03"]
 okrs = ["OKR-2"]
-invariants = ["INV-1", "INV-3", "INV-4", "INV-5", "INV-6", "INV-8"]
+invariants = ["INV-1", "INV-3", "INV-5", "INV-6", "INV-8"]
 context = [
   "docs/initiative-rare-jewels/arch-spine-rare-jewels/arch-spine-rare-jewels.md",
+  "docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md",
   "docs/domain/game-mechanics.md",
-  "packages/sync/src/pricing/search-body.ts",
   "packages/sync/src/pricing/price-entry.ts",
+  "packages/sync/src/pricing/price-entry-leg.ts",
+  "packages/sync/src/pricing/search-body.ts",
+  "packages/sync/src/pricing/normalise.ts",
+  "packages/sync/src/pricing/price-entry.test-support.ts",
   "fixtures/trade-rare-jewel-exact3-search.json",
   "fixtures/trade-rare-jewel-exact3-fetch.json",
-  "test/directory-structure.test.ts",
 ]
-after = ["2.1"]
+after = ["2.1", "1.3"]
 hitl = false
 risk = "medium"
 refine = true
@@ -26,25 +29,49 @@ refine = true
 [[entry]]
 id = 2
 type = "story"
-title = "Wire rare-jewels profile into sync shells, dry-run and immutability tests"
-description = "Wire POE_SYNC_PROFILE=rare-jewels into compose-chunk, pnpm sync, pnpm sync:batch and pnpm sync:dry with rare-jewel offline gates, shared data/sync.lock, fixture cleanup safety and root snapshot-immutability tests."
-verify = "Offline integration and dry-run tests pass under POE_SYNC_PROFILE=rare-jewels, prove root crafting-base data files stay byte-identical, prove fixtures/trade-rare-jewel-exact3-*.json survive fixtures:record cleanup, and pnpm check passes."
-covers = ["E03-REQ-04", "E03-REQ-05", "E03-REQ-06", "E03-REQ-07"]
-okrs = ["OKR-1", "OKR-4"]
-invariants = ["INV-2", "INV-7", "INV-13", "INV-14", "INV-15"]
+title = "Run the rare-jewels profile through the sync commands"
+description = "With the rare-jewels profile set, the sync commands price the curated list into its own files. An illegal list stops the run, and crafting-base files never change."
+verify = "An offline dry run under the rare-jewels profile prices the captured triple, and seven end states leave every root data file byte for byte unchanged."
+covers = ["E03-REQ-04", "E03-REQ-05", "E03-REQ-06", "E03-REQ-07", "E03-REQ-08", "E03-REQ-09", "E03-REQ-12"]
+okrs = ["OKR-1"]
+invariants = ["INV-2", "INV-3", "INV-4", "INV-7", "INV-12", "INV-13", "INV-14", "INV-15", "INV-19"]
 context = [
   "docs/initiative-rare-jewels/arch-spine-rare-jewels/arch-spine-rare-jewels.md",
+  "docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md",
+  "docs/domain/game-mechanics.md",
   "packages/sync/src/compose-chunk.ts",
-  "packages/sync/src/chunk/run-chunk.ts",
-  "packages/sync/src/sync.ts",
-  "packages/sync/src/sync-batch.ts",
   "packages/sync/src/dry-run.ts",
+  "packages/sync/src/chunk/run-chunk/run-start.ts",
+  "packages/sync/src/chunk/catalogue-check.ts",
+  "packages/sync/src/chunk/cross-file-gate.ts",
+  "packages/sync/src/sync/session-state.ts",
+  "packages/sync/src/pricing/fixture-port.ts",
+  "packages/sync/src/pricing/fixture-names.ts",
   "packages/sync/src/fixtures-record.ts",
-  "fixtures/trade-rare-jewel-exact3-search.json",
-  "fixtures/trade-rare-jewel-exact3-fetch.json",
-  "test/directory-structure.test.ts",
+  "data/catalogue/stats.json",
 ]
-after = [1, "1.1", "1.2", "2.3"]
+after = [1, "1.2", "2.3"]
 hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Complete the first live rare-jewels pass on the sync host"
+description = "The operator switches the sync host to rare jewels and lets one full pass finish. The published prices give the first real numbers for pass time and yield."
+verify = "The published dataset holds one attempt for every active triple, and the story record states OKR-1, OKR-2, CM-1, the search allowance and the result for Ruby and Emerald."
+covers = ["E03-REQ-10", "E03-REQ-11"]
+okrs = ["OKR-1", "OKR-2"]
+invariants = ["INV-5", "INV-7", "INV-13", "INV-14"]
+context = [
+  "docs/initiative-rare-jewels/arch-spine-rare-jewels/arch-spine-rare-jewels.md",
+  "docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md",
+  "ops/pi/README.md",
+  "ops/pi/tick.sh",
+  "packages/sync/src/auth-status/auth-status.ts",
+]
+after = [2, "1.1", "1.4"]
+hitl = true
 risk = "medium"
 refine = true

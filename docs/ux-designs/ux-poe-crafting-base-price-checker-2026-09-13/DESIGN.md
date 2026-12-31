@@ -904,6 +904,28 @@ no illustration: only the frame, an eyebrow, a title and the body. Its two varia
 share one shape, and the fetch-failure variant adds the retry action. EXPERIENCE.md,
 states 26 and 28, owns the causes and the copy.
 
+## Rare Jewels mode
+
+`[ASSUMPTION]` This section is provisional. The owner did not confirm it.
+EXPERIENCE.md, *Rare Jewels mode*, owns the words, states and controls.
+
+The mode uses the tokens above. It adds one colour and one component. Both are written
+here in prose only, because `tokens.test.ts` compares the frontmatter with the code. The
+story that adds them to the code also adds them to the frontmatter, with the revision.
+
+**One more identity colour.** `rarity-rare`, `#FFFF77`, is the game's colour for a rare
+item. It prints the Jewel Type on a row, and nothing else. It measures 16.39 on ground,
+14.96 on surface and 13.11 on surface-raised, so it clears the floor.
+
+**The mode switch.** It borrows the segmented look of `{components.level-toggle}`. It sits
+in its own bar above `{components.header-bar}`: the width of the frame, 32px high, on
+`{colors.ground}`, with `{colors.line}` below it. The bar is not sticky, so
+`{spacing.header-height}` and the header's width budget do not change.
+
+**Rows.** They keep `{spacing.row-height}`, the mark slot and the open-row bar. Modifiers
+print in `{colors.rarity-magic-dim}`, as mod text does elsewhere. The word `inferred` and
+the count `k/4` print as plain text in `{colors.text-secondary}`, with no badge or chip.
+
 ## Do's and Don'ts
 
 | Do | Don't |

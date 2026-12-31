@@ -1,79 +1,89 @@
 ---
 type: epic
-title: "Pure valuation core for leaderboard, synergy and 4-mod inference"
+title: "Pure valuation core for leaderboard, synergy and jackpots"
 parent: initiative-rare-jewels
 covers: [CAP-4, CAP-5]
 okrs: [OKR-3]
-invariants: [INV-8, INV-9, INV-10, INV-11, INV-12, INV-15]
+invariants: [INV-2, INV-8, INV-9, INV-10, INV-11, INV-12, INV-18, INV-19, INV-20]
 sources:
   - docs/initiative-rare-jewels/prd-rare-jewels/prd-rare-jewels.md
 companions:
   - docs/initiative-rare-jewels/arch-spine-rare-jewels/arch-spine-rare-jewels.md
+  - docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md
   - docs/domain/game-mechanics.md
 after: []
 refined: true
-risk: medium
+risk: high
 ---
 
-# Pure valuation core for leaderboard, synergy and 4-mod inference
+# Pure valuation core for leaderboard, synergy and jackpots
 
 ## Description
 
-Delivers PRD E04 (CAP-4 and CAP-5): pure read-time functions in `packages/core/src/rare-jewels/` (`AD-49`) for the 3-Mod Price Leaderboard (`rankRareJewels`), 1-mod and 2-mod Mod-Synergy Summary (`summariseModSynergy`, `OQ-50`) and 4-Mod Jackpot Inference (`inferFourModJackpots`, `OQ-48` with $J(Q)$, $B(Q)$ and leave-one-out $\text{lift}(m)$). Zero I/O, zero Regal or Exalt EV, and zero spawn-weight dependency (`GM-66`). Both stories depend only on story 2.1 and can run in parallel.
+Delivers the calculation part of PRD E04 (CAP-4, CAP-5). Three pure functions turn the published triple prices into the 3-Mod Leaderboard, the Mod-Synergy Summary and the 4-Mod Jackpot rows. Nothing is stored, and nothing is visible until E05.
 
 ## Outcome
 
-All three rare-jewel valuation derivations compute deterministically at read time in under 100 ms over 3,600 triples while enforcing active-league isolation and dead-mod rejection (OKR-3).
+The page can answer the three questions of the player without delay and without an invented figure (OKR-3).
 
 ## OKRs
 
-OKR-3, as the initiative table states.
+OKR-3, as the PRD's *OKRs* section states. This epic supplies the answers. The owner measures the time after E05.
 
 ## Invariants
 
-- **INV-8:** This epic shall enforce PRD INV-8 (`AD-9`, `AD-49`).
-- **INV-9:** This epic shall enforce PRD INV-9 (`AD-1`, `AD-4`, `AD-49`).
-- **INV-10:** This epic shall enforce PRD INV-10 (`AD-49`).
-- **INV-11:** This epic shall enforce PRD INV-11 (`GM-66`, `AD-49`).
-- **INV-12:** This epic shall enforce PRD INV-12 (`AD-19`, `AD-49`).
-- **INV-15:** This epic shall enforce PRD INV-15 (`AD-44`).
+- **INV-2 — Legal triples only:** The epic shall obey the PRD's `INV-2`.
+- **INV-8 — A missing price is never zero:** The epic shall obey the PRD's `INV-8`.
+- **INV-9 — Derived on read:** The epic shall obey the PRD's `INV-9`.
+- **INV-10 — Inferred is visible:** The epic shall obey the PRD's `INV-10`.
+- **INV-11 — No crafting value:** The epic shall obey the PRD's `INV-11`.
+- **INV-12 — Active league only:** The epic shall obey the PRD's `INV-12`.
+- **INV-18 — Never colour alone:** The epic shall obey the PRD's `INV-18`.
+- **INV-19 — Pruned is out:** The epic shall obey the PRD's `INV-19`.
+- **INV-20 — Tracked constituents only:** The epic shall obey the PRD's `INV-20`.
 
 ## Requirements
 
-- **E04-REQ-01 (OKR-3) — 3-Mod Price Leaderboard:** `rankRareJewels` shall filter active-league priced triples by jewel type, archetype tags, required stats and threshold, sorted by price then sample then key (`AD-49`).
-- **E04-REQ-02 — Trust marks and status counts:** `rankRareJewels` shall attach `AD-10` trust marks and separate status counts and rows for non-priced and other-league triples (`AD-9`, INV-8, INV-12).
-- **E04-REQ-03 — Mod-Synergy Summary:** `summariseModSynergy` shall aggregate 1-mod and unordered 2-mod pair anchors with qualifying count, priced count, hit rate, median, max and top completions (`AD-49`).
-- **E04-REQ-04 — Synergy sort modes:** `summariseModSynergy` shall support `'median'` (default above `MIN_SUPPORT = 2`) and `'count'` sort modes (`OQ-50`, `A-2`).
-- **E04-REQ-05 (OKR-3) — Valid 4-mod enumeration:** `inferFourModJackpots` shall enumerate tracked `2P+2S` quadruples per jewel type obeying `GM-15` and `GM-16` without reading `ModifierWeight.weight` (`AD-49`, INV-11).
-- **E04-REQ-06 — J, B and leave-one-out lift:** `inferFourModJackpots` shall compute `jackpotScoreDivine` ($J$), `coherenceRatio` ($B$) and per-mod `lift` on `4/4` active-league priced quadruples (`AD-49`, `OQ-48`).
-- **E04-REQ-07 — Scarce 3/4 toggle and inferred flag:** `inferFourModJackpots` shall mark every row `inferred: true`, default to `4/4` and gate `3/4` (`no-listings` only, never zero) behind `includeScarceThreeOfFour` (`A-5`, INV-8, INV-10).
-- **E04-REQ-08 — Purity and read-time budget:** `packages/core/src/rare-jewels/` shall import only `@poe/contracts` and run all three derivations over 3,600 triples in under 100 ms (`AD-1`, `AD-49`).
+- **E04-REQ-01 (OKR-3) — 3-Mod Leaderboard:** `rankRareJewels` shall return the priced active triples that pass the filters, in the order of `AD-49`.
+- **E04-REQ-02 — Honest gaps:** `rankRareJewels` shall return the triples without a price by state, the counts, and a trust result for each row.
+- **E04-REQ-03 — Mod-Synergy Summary:** `summariseModSynergy` shall return the PRD's figures for each single modifier and each pair.
+- **E04-REQ-04 — Two orders:** `summariseModSynergy` shall order by `median` with `MIN_SYNERGY_SUPPORT`, or by `count`.
+- **E04-REQ-05 (OKR-3) — Jackpot sets:** `inferFourModJackpots` shall form each legal set whose four triples are active on the list.
+- **E04-REQ-06 — Jackpot figures:** `inferFourModJackpots` shall compute the score, the ratio and the lift with the PRD's formulas.
+- **E04-REQ-07 — Inferred and scarce:** `inferFourModJackpots` shall mark each row as inferred and return scarce rows only on request.
+- **E04-REQ-08 — Time budget:** The three functions together shall stay inside the budget of `AD-49`.
+- **E04-REQ-09 — Pure code:** `packages/core/src/rare-jewels/` shall do no input, output or clock read of its own.
 
 ## Story Coverage Matrix
 
 | Story | Slice | Requirements covered | Binding invariants | OKRs |
 | --- | --- | --- | --- | --- |
-| 4.1 | Pure 3-Mod Leaderboard and Mod-Synergy Summary | E04-REQ-01, E04-REQ-02, E04-REQ-03, E04-REQ-04 | INV-8, INV-9, INV-11, INV-12, INV-15 | OKR-3 |
-| 4.2 | Pure 4-Mod Jackpot Inference ($J$, $B$, $\text{lift}$) and `< 100 ms` benchmark | E04-REQ-05, E04-REQ-06, E04-REQ-07, E04-REQ-08 | INV-8, INV-9, INV-10, INV-11, INV-12, INV-15 | OKR-3 |
+| 4.1 | Leaderboard and synergy | E04-REQ-01, E04-REQ-02, E04-REQ-03, E04-REQ-04, E04-REQ-09 | INV-8, INV-9, INV-11, INV-12, INV-18, INV-19 | OKR-3 |
+| 4.2 | Jackpots and the time budget | E04-REQ-05, E04-REQ-06, E04-REQ-07, E04-REQ-08 | INV-2, INV-8, INV-9, INV-10, INV-11, INV-12, INV-19, INV-20 | OKR-3 |
 
 ## Done when
 
-- Unit and property tests prove leaderboard ordering, active-league isolation, synergy sort modes, dead-4th-mod collapse on $J(Q)$/$B(Q)$/$\text{lift}(m)$ and `3/4` scarce-subset exclusions.
-- Benchmark test proves combined execution of all three derivations over 3,600 triples stays under 100 ms.
-- `pnpm check` passes including `depcruise` core purity and unchanged crafting-base `core` suites.
+- Tests reproduce both worked examples of the PRD's *Price and view rules*.
+- Tests prove an equal result for shuffled input and for a changed `weight`.
+- All rules work with no Weights File.
+- The timed gate passes in `pnpm test:budget`.
 
 ## Boundaries
 
-- Non-goal: Regal or Exalt EV calculation or reading `ModifierWeight.weight` (`INV-11`, `GM-66`).
-- Non-goal: storing derived rankings or jackpots in `data/rare-jewels/dataset.json` (`INV-9`, `AD-4`).
-- Touch point: `packages/core/src/rare-jewels/`, `packages/core/src/index.ts`.
+- Non-goal: an expected value of Regal or Exalted Orbs (INV-11, GM-66).
+- Non-goal: a stored ranking (INV-9).
+- Non-goal: a sentence or a colour for the page. `epic-lazy-rare-jewels-web` owns both.
+- Touch point: `packages/core/src/price-trust.ts` also serves crafting bases. Story 4.1 widens one parameter type.
 
 ## References
 
-- prd — docs/initiative-rare-jewels/prd-rare-jewels/prd-rare-jewels.md, Epic map E04, View 1 to View 3
+- parent — docs/initiative-rare-jewels/initiative-rare-jewels.md, Capabilities
+- prd — docs/initiative-rare-jewels/prd-rare-jewels/prd-rare-jewels.md, *Epic map* E04, *Price and view rules*
 - architecture — docs/initiative-rare-jewels/arch-spine-rare-jewels/arch-spine-rare-jewels.md, AD-44, AD-49, A-2, A-5
-- domain — docs/domain/game-mechanics.md, GM-15, GM-16, GM-66, GM-67
+- domain — docs/domain/game-mechanics.md, GM-15, GM-16, GM-66
 
 ## Notes
 
-- Decision: 2026-12-30, stories 4.1 and 4.2 wait only on story 2.1 and can run in parallel with E03 and story 2.2.
+- Decision: 2026-12-31, both stories need only story 2.1, so the epic can run beside E03.
+- Decision: 2026-12-31, story 4.2 follows story 4.1, because both share the input and the filter.
+- Assumption: PA-3, PA-5 and PA-6 are working defaults that the owner can change. They affect stories 4.1 and 4.2.

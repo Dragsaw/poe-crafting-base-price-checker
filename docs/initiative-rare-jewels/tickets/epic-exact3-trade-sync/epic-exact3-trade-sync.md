@@ -1,87 +1,99 @@
 ---
 type: epic
-title: "Exact-3-mod trade2 sync pipeline"
+title: "Exact three-modifier trade sync"
 parent: initiative-rare-jewels
 covers: [CAP-3]
-okrs: [OKR-1, OKR-2, OKR-4]
-invariants: [INV-1, INV-2, INV-3, INV-4, INV-5, INV-6, INV-7, INV-8, INV-13, INV-14, INV-15]
+okrs: [OKR-1, OKR-2]
+invariants: [INV-1, INV-2, INV-3, INV-4, INV-5, INV-6, INV-7, INV-8, INV-12, INV-13, INV-14, INV-15, INV-19]
 sources:
   - docs/initiative-rare-jewels/prd-rare-jewels/prd-rare-jewels.md
 companions:
   - docs/initiative-rare-jewels/arch-spine-rare-jewels/arch-spine-rare-jewels.md
+  - docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md
   - docs/domain/game-mechanics.md
-  - fixtures/trade-rare-jewel-exact3-search.json
-  - fixtures/trade-rare-jewel-exact3-fetch.json
+  - ops/pi/README.md
 after: []
 refined: true
-risk: medium
+risk: high
 ---
 
-# Exact-3-mod trade2 sync pipeline
+# Exact three-modifier trade sync
 
 ## Description
 
-Delivers PRD E03 (CAP-3): builds the exact-3-mod uncorrupted rare-jewel `trade2` search builder (`AD-48`, `GM-68`, `GM-69`), reuses the governed `TradeClient` (`AD-8`, `AD-30`, `AD-45`) and shared `data/currencies.json` Divine normalisation (`AD-16`, `AD-20`), and wires `POE_SYNC_PROFILE=rare-jewels` through `pnpm sync`, `pnpm sync:batch` and `pnpm sync:dry` with offline fixture tests and root crafting-base snapshot-immutability proof (`AD-46`).
+Delivers PRD E03 (CAP-3): live prices for the curated triples. It adds the search for exactly three modifiers, the rare-jewels side of the general runner, and the first full pass on the sync host. The crafting-base files do not change while this profile runs.
 
 ## Outcome
 
-Offline fixture-backed sync tests and `pnpm sync:dry` under `POE_SYNC_PROFILE=rare-jewels` price exact-3-mod rare jewels into `data/rare-jewels/{dataset,sync-report,sync-progress}.json` while leaving frozen root `data/*.json` byte-for-byte unchanged (OKR-1, OKR-2, OKR-4).
+Each active triple has a current Divine price or a stated reason, and the owner knows the real pass time and yield (OKR-1, OKR-2).
 
 ## OKRs
 
-OKR-1, OKR-2 and OKR-4, as the initiative table states.
+OKR-1 and OKR-2, as the PRD's *OKRs* section states. Story 3.3 reads both, and CM-1.
 
 ## Invariants
 
-- **INV-1:** This epic shall enforce PRD INV-1 (`AD-47`).
-- **INV-2:** This epic shall enforce PRD INV-2 (`AD-47`).
-- **INV-3:** This epic shall enforce PRD INV-3 (`AD-47`).
-- **INV-4:** This epic shall enforce PRD INV-4 (`AD-12`, `AD-48`).
-- **INV-5:** This epic shall enforce PRD INV-5 (`AD-48`, `GM-68`, `GM-69`).
-- **INV-6:** This epic shall enforce PRD INV-6 (`AD-16`, `AD-20`, `GM-65`).
-- **INV-7:** This epic shall enforce PRD INV-7 (`AD-8`, `AD-45`).
-- **INV-8:** This epic shall enforce PRD INV-8 (`AD-9`, `AD-48`).
-- **INV-13:** This epic shall enforce PRD INV-13 (`AD-44`, `AD-46`).
-- **INV-14:** This epic shall enforce PRD INV-14 (`AD-7`, `AD-46`).
-- **INV-15:** This epic shall enforce PRD INV-15 (`AD-44`).
+- **INV-1 — Three jewel types only:** The epic shall obey the PRD's `INV-1`.
+- **INV-2 — Legal triples only:** The epic shall obey the PRD's `INV-2`.
+- **INV-3 — One price per triple:** The epic shall obey the PRD's `INV-3`.
+- **INV-4 — Curated workload only:** The epic shall obey the PRD's `INV-4`.
+- **INV-5 — Exactly three modifiers:** The epic shall obey the PRD's `INV-5`.
+- **INV-6 — Every currency, shown in Divine:** The epic shall obey the PRD's `INV-6`.
+- **INV-7 — Trade limits hold across a switch:** The epic shall obey the PRD's `INV-7`.
+- **INV-8 — A missing price is never zero:** The epic shall obey the PRD's `INV-8`.
+- **INV-12 — Active league only:** The epic shall obey the PRD's `INV-12`.
+- **INV-13 — Frozen crafting-base snapshot:** The epic shall obey the PRD's `INV-13`.
+- **INV-14 — One sync at a time:** The epic shall obey the PRD's `INV-14`.
+- **INV-15 — Crafting Bases and Advisor untouched:** The epic shall obey the PRD's `INV-15`.
+- **INV-19 — Pruned is out:** The epic shall obey the PRD's `INV-19`.
 
 ## Requirements
 
-- **E03-REQ-01 — Exact-3-mod search body:** `buildRareJewelSearchBody` shall emit deterministic JSON with `rarity: "rare"`, `corrupted: "false"`, exact `type`, three unbounded stats and exact 3 affixes (`AD-48`).
-- **E03-REQ-02 — Unfiltered currency and Divine pricing:** The rare-jewel pricing step shall omit listing currency filters, fetch at most 10 results and compute rounded cheapest-two Divine means (`AD-16`, `AD-20`, `GM-65`).
-- **E03-REQ-03 (OKR-2) — Four-state and fixture parity:** The pricing step shall record `AD-9` four-state outcomes, discard `T1` rolls (`OQ-52`) and pass offline against `fixtures/trade-rare-jewel-exact3-*.json` (`AD-13`).
-- **E03-REQ-04 (OKR-1) — Profile-wired sync shells:** `pnpm sync`, `pnpm sync:batch` and `pnpm sync:dry` shall dispatch `POE_SYNC_PROFILE=rare-jewels` through the governed `TradeClient` and shared `data/sync.lock` (`AD-46`).
-- **E03-REQ-05 — Rare-jewel run-start gate:** Under `rare-jewels`, run-start validation shall check `catalogue/stats.json`, optional `weights.json` pool rules and the `AD-19` league gate without EV checks (`AD-46`).
-- **E03-REQ-06 (OKR-4) — Snapshot immutability:** Automated tests shall prove a `rare-jewels` sync pass leaves root `data/{tracked,dataset,sync-report,sync-progress}.json` byte-for-byte unchanged (`INV-13`).
-- **E03-REQ-07 — Fixture preservation:** `fixtures-record.ts` stale-cleanup shall leave `fixtures/trade-rare-jewel-exact3-*.json` untouched (`AD-48`).
+- **E03-REQ-01 — Exact search:** The sync shall search with the body of `AD-48`, for uncorrupted rare jewels with exactly three modifiers.
+- **E03-REQ-02 — Divine price:** The pricing step shall accept every currency and follow the price rule of `AD-48`.
+- **E03-REQ-03 (OKR-2) — Four states:** The pricing step shall record one state of price checker AD-9 for each entry, without roll values.
+- **E03-REQ-04 (OKR-1) — Profile in the commands:** The sync commands shall price the active entries under the rare-jewels profile (`AD-46`).
+- **E03-REQ-05 — Run-start checks:** The run shall check the catalogue, the legality and the league, in the order of `AD-46`.
+- **E03-REQ-06 — Frozen root files:** The rare-jewels run shall leave each crafting-base data file unchanged.
+- **E03-REQ-07 — Kept fixtures:** The stale-fixture cleanup shall keep the captured exact-three fixtures.
+- **E03-REQ-08 — Refusal:** IF the list is illegal or the exact-count stat is gone, THEN the run shall refuse before its first request.
+- **E03-REQ-09 — Offline proof:** The dry run shall price the captured triple under the rare-jewels profile.
+- **E03-REQ-10 (OKR-1, OKR-2) — Live pass:** The first full pass on the host shall give OKR-1, OKR-2 and CM-1.
+- **E03-REQ-11 — Live unknowns:** The first full pass shall answer OQ-49 and test A-9.
+- **E03-REQ-12 — Published files parse:** The data tests shall parse each published rare-jewels file.
 
 ## Story Coverage Matrix
 
 | Story | Slice | Requirements covered | Binding invariants | OKRs |
 | --- | --- | --- | --- | --- |
-| 3.1 | Exact-3-mod search builder and rare-jewel pricing step | E03-REQ-01, E03-REQ-02, E03-REQ-03 | INV-1, INV-3, INV-4, INV-5, INV-6, INV-8 | OKR-2 |
-| 3.2 | Profile-wired sync shells, dry-run and snapshot-immutability tests | E03-REQ-04, E03-REQ-05, E03-REQ-06, E03-REQ-07 | INV-2, INV-7, INV-13, INV-14, INV-15 | OKR-1, OKR-4 |
+| 3.1 | Search body and pricing step | E03-REQ-01, E03-REQ-02, E03-REQ-03 | INV-1, INV-3, INV-5, INV-6, INV-8 | OKR-2 |
+| 3.2 | Rare-jewels descriptor, checks and dry run | E03-REQ-04, E03-REQ-05, E03-REQ-06, E03-REQ-07, E03-REQ-08, E03-REQ-09, E03-REQ-12 | INV-2, INV-3, INV-4, INV-7, INV-12, INV-13, INV-14, INV-15, INV-19 | OKR-1 |
+| 3.3 | First live pass, with the owner | E03-REQ-10, E03-REQ-11 | INV-5, INV-7, INV-13, INV-14 | OKR-1, OKR-2 |
 
 ## Done when
 
-- `buildRareJewelSearchBody` and the rare-jewel pricing step pass offline unit tests against the committed exact-3-mod fixtures with zero network (`AD-13`).
-- `POE_SYNC_PROFILE=rare-jewels` runs end-to-end in `dryRun` and chunk integration tests without modifying any root crafting-base file (`INV-13`).
-- `pnpm check` passes with existing crafting-base sync tests and `packages/advisor` untouched.
+- The dry run prices the captured triple with no live request.
+- Tests prove unchanged root files for every end state of a run.
+- One full live pass on the host is complete.
+- The record of story 3.3 holds OKR-1, OKR-2, CM-1, the answer to OQ-49 and the result for A-9.
 
 ## Boundaries
 
-- Non-goal: direct 4-mod live trade queries or roll-magnitude persistence (`OQ-52`).
-- Non-goal: live GGG API calls inside CI or `pnpm check` (`AD-13`).
-- Touch point: `packages/sync/src/rare-jewels/`, `packages/sync/src/compose-chunk.ts`, `packages/sync/src/sync.ts`, `packages/sync/src/sync-batch.ts`, `packages/sync/src/dry-run.ts`.
+- Non-goal: a trade search for four modifiers, and stored roll values (OQ-52).
+- Non-goal: a live trade request in CI or in `pnpm check` (price checker AD-13).
+- Touch point: `packages/sync/src/pricing/price-entry.ts` also prices crafting bases. Story 3.1 owns the change.
+- Touch point: the sync host. Only the owner works on it, in story 3.3.
 
 ## References
 
-- prd — docs/initiative-rare-jewels/prd-rare-jewels/prd-rare-jewels.md, Epic map E03, Exact-3-mod query semantics
-- architecture — docs/initiative-rare-jewels/arch-spine-rare-jewels/arch-spine-rare-jewels.md, AD-45, AD-46, AD-48
+- parent — docs/initiative-rare-jewels/initiative-rare-jewels.md, Capabilities
+- prd — docs/initiative-rare-jewels/prd-rare-jewels/prd-rare-jewels.md, *Epic map* E03, UJ-15, UJ-16
+- architecture — docs/initiative-rare-jewels/arch-spine-rare-jewels/arch-spine-rare-jewels.md, AD-44, AD-45, AD-46, AD-48
 - domain — docs/domain/game-mechanics.md, GM-35, GM-65, GM-68, GM-69
 - fixture — fixtures/trade-rare-jewel-exact3-search.json, fixtures/trade-rare-jewel-exact3-fetch.json
 
 ## Notes
 
-- Decision: 2026-12-30, story 3.1 waits only on story 2.1 and can run in parallel with E01, story 2.2 and E04.
-- Open question: OQ-49 (operational check on Pi via `pnpm sync:auth-status` and Pi journal after E03 merges; non-blocking for implementation).
+- Decision: 2026-12-31, story 3.1 needs only stories 1.3 and 2.1, so it can start before the list and the profile setting exist.
+- Decision: 2026-12-31, the live pass is its own story with the owner. The build of E04 and E05 does not wait for it.
+- Assumption: PA-1 and PA-2 are working defaults that the owner can change. They affect stories 3.2 and 3.3.

@@ -6,9 +6,9 @@ altitude: feature
 paradigm: 'functional core / imperative shell with ports-and-adapters at the edges'
 scope: 'Whole system: trade-API sync, price estimation, valuation and ranking, published dataset, web view, and the weights-file contract.'
 status: final
-revision: 61
+revision: 62
 created: '2026-09-12'
-updated: '2026-12-30'
+updated: '2026-12-31'
 binds: []
 sources:
   - docs/stories/archive/spec-tracked-hybrid-mods/SPEC.md
@@ -107,10 +107,9 @@ its own spine (AD-32 to AD-43) governs its inside.
 
   The edges in the paradigm diagram are the complete set. `dependency-cruiser` fails CI
   on a violation, and review does not carry that job. Shared code moves **down** into
-  `contracts` or `core`; no component imports shared code sideways. The Rare Jewels
-  initiative's `rare-jewels/` submodules inside `contracts`, `core`, `sync` and `web`
-  obey this exact graph, and no runtime package may import offline curation tooling
-  (`AD-44`, `AD-52`).
+  `contracts` or `core`; no component imports shared code sideways. The
+  `rare-jewels/` submodules obey the same graph (AD-44), and no package imports the
+  curation tool (AD-52).
 
 ### AD-3 — One channel, one writer, one schema
 
@@ -144,11 +143,8 @@ its own spine (AD-32 to AD-43) governs its inside.
   | `data/sync-report.json` | `sync` only | `web` |
   | `data/sync-progress.json` | `sync` only | `sync` only — internal |
 
-  The Rare Jewels initiative adds an isolated mirror under `data/rare-jewels/` (`tracked.json`
-  written offline by the operator or `pnpm jewels:curate` under `AD-52`; `dataset.json`,
-  `sync-report.json` and `sync-progress.json` written by `sync` under `POE_SYNC_PROFILE=rare-jewels`
-  per `AD-44`, `AD-46`, `AD-47`), sharing `config.json`, `currencies.json`, `weights.json`
-  and `catalogue/*.json` read-only and leaving root crafting-base files untouched while active.
+  The files under `data/rare-jewels/` follow the same rule. AD-44 lists them, and AD-46 and
+  AD-52 name their writers.
 
   **`sync` makes no git write of any kind** — it does not add, commit, push, pull, or tag. It
   writes the files it owns to the working tree, by explicit path, and exits. Those files are
@@ -345,7 +341,8 @@ its own spine (AD-32 to AD-43) governs its inside.
   `pnpm sync:batch` performs **one chunk, then exits**, for an external scheduler.
   `pnpm sync` is a long-running **session** that runs one chunk per entry: each of its
   chunks is bounded to one entry and takes, uses and releases the lock itself, so the lock
-  is never held across a wait and AD-7's lock rules are unchanged. Whichever of
+  is never held across a wait and AD-7's lock rules are unchanged. The runner serves two
+  sync profiles under one lock, and AD-46 owns the profile rules. Whichever of
   three bounds runs out first bounds the chunk: the remaining search allowance, the
   remaining fetch allowance, or the unprocessed remainder of the workload — and, under the
   session, a fourth: one entry. Progress lives
@@ -488,10 +485,8 @@ its own spine (AD-32 to AD-43) governs its inside.
 
   **Spread pacing, under the session.** The session paces every request with the **even
   spread**: before a request on a policy it waits the larger of the batch pacer's delay (a
-  restriction, or a full bucket's remaining window) and each bucket's spread delay (`AD-45`
-  amends `spreadBeforeNext` in `packages/sync/src/trade/ledger.ts` from a 50% equilibrium to
-  a ~88% target utilization with a 12% deceleration cushion, preserving dynamic
-  `X-Rate-Limit-*` header adaptation and zero hardcoded limits). One pacing state — the ledger and the lane memo — lives
+  restriction, or a full bucket's remaining window) and each bucket's spread delay. AD-45
+  owns the spread rule. One pacing state — the ledger and the lane memo — lives
   for the whole process, and every State reading, other traffic on the IP included, replaces
   its values. Each chunk gets a fresh governor seeded with that state; **invalid-request
   counts stay per chunk**, because a shared count would refuse a policy for the rest of the
@@ -800,10 +795,9 @@ its own spine (AD-32 to AD-43) governs its inside.
   | Catalogue refresh (AD-25) | explicit command, patch cadence, never on the chunk path | four requests |
 
   **`data/currencies.json` is not a source.** AD-20 makes it a hand-maintained committed
-  file, read and never fetched against. Under `POE_SYNC_PROFILE=rare-jewels`,
-  `data/rare-jewels/tracked.json` replaces `data/tracked.json` as the mutually exclusive
-  tracked-list source under the same single lock (`AD-46`, `AD-47`), never run concurrently
-  with `data/tracked.json`. A fifth concurrent source is an amendment to this AD, not an implementation detail.
+  file, read and never fetched against. Under the rare-jewels profile, another tracked list
+  takes the place of `data/tracked.json` (AD-46), so the count of sources does not grow.
+  A fifth concurrent source is an amendment to this AD, not an implementation detail.
   `sync-report.json` must report requests consumed **per source a chunk spends** — the
   tracked list, league validation and the session probe (`session-probe`) — so budget drift
   is observable per cause. **The
@@ -1453,6 +1447,16 @@ its own spine (AD-32 to AD-43) governs its inside.
   either (*Deferred*). A chunked partial refresh
   publishes normally, and AD-10's per-row freshness is what makes that honest.
 
+  **The frozen snapshot is the one exception to the active-league rule** `[ASSUMPTION]`.
+  FR-31 states what the player sees. While the crafting-base files are a frozen snapshot, one
+  constant in `web` declares its league. Without the constant, the rule above holds unchanged.
+  With it, Crafting Bases passes that league to `core` in place of `config.json`'s league,
+  for the ranking, the Craft Cost, the trade links and the Pick-up Filter. `core` does not
+  change. The snapshot date is the newest `observedAt` in `dataset.json`. The label shows when
+  the declared league differs from `config.json`'s league. The declaration is not a field of
+  `config.json`, because an installed Advisor refuses an unknown field. The Advisor has no
+  exception: it keeps the active-league rule and gives a No-Verdict (AD-40).
+
 ### AD-20 — One currency unit crosses every boundary
 
 - **Binds:** `sync`, `core`, `contracts`
@@ -1564,10 +1568,8 @@ its own spine (AD-32 to AD-43) governs its inside.
   `data/currencies.json` (a sync-side workload declaration, whose absence is what makes
   AD-7's cap a `sync`-side check). **An eighth root artifact requires an amendment to this AD.** The Augment advisor
   (`advisor`) fetches six of the seven from the same Pages copy and never `sync-report.json`;
-  its fetch rule is its own spine's AD-36, and it adds no artifact to this set. The
-  lazy-loaded Rare Jewels web mode publishes three isolated `rare-jewels/` artifacts beside
-  this set (`AD-50`) and fetches them only when Rare Jewels mode is selected (`AD-51`),
-  adding zero requests to Crafting Bases or `advisor`.
+  its fetch rule is its own spine's AD-36, and it adds no artifact to this set. AD-50
+  publishes three `rare-jewels/` artifacts beside this set, and AD-51 owns their fetch rule.
 
   **`catalogue/stats.json` is what lets `web` render a `statId` as its display text
   without a runtime call to pathofexile.com.** The denomination is **not** catalogue text:
