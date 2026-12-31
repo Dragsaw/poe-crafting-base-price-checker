@@ -11,7 +11,7 @@ import { tradeSearchHref } from '../list/trade-link';
 import { JOINER } from '../shared/text';
 import { colors, spacing, typeStyle } from '../theme/tokens';
 import { CutText } from './CutText';
-import { SPLIT_WORDS } from './mode-copy';
+import { SPLIT_WORDS, tradeSearchLabel } from './mode-copy';
 import { statText } from './mode-filters';
 
 export const ROW_TONES = { tier: colors['text-secondary'], joiner: colors['text-tertiary'] } as const;
@@ -112,7 +112,7 @@ export function TripleLink({ row, context }: { readonly row: Pick<RareJewelUnpri
   return (
     <TradeLinkCell
       href={tradeSearchHref({ ...row, status: entry.status }, context.activeLeague)}
-      label={`Open the trade search for ${modifierNames(entry.statIds, context.stats)} on ${entry.jewelType}`}
+      label={tradeSearchLabel(entry.jewelType, modifierNames(entry.statIds, context.stats))}
     />
   );
 }

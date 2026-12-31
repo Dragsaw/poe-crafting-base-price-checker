@@ -100,9 +100,8 @@ export {
   UnknownClassBaseTypeError,
 } from './pricing/search-body';
 export type { ItemTypes, SearchBody } from './pricing/search-body';
-/** The rare-jewels descriptor and its own refusal (AD-46). */
+/** The rare-jewels descriptor (AD-46). */
 export { RARE_JEWELS_PROFILE } from './rare-jewels/profile';
-export { MissingCountStatError } from './rare-jewels/run-start';
 export type { RareJewelWorkItem } from './rare-jewels/run-start';
 /** The search body and the pricing step of a rare-jewel triple (AD-48). */
 export { createRareJewelPricingStep } from './rare-jewels/pricing-step';

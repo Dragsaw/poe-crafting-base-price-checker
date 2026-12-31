@@ -14,7 +14,7 @@ export const RareJewelTypeSchema = z.enum(['Ruby', 'Emerald', 'Sapphire']);
 
 export const RareJewelSplitSchema = z
   .enum(['2P+1S', '1P+2S'])
-  .describe('Prefixes and suffixes of a jewel with exactly three modifiers (GM-67).');
+  .describe('Prefixes and suffixes among the three named modifiers (GM-67).');
 
 export const RareJewelStatusSchema = CurationStatusSchema.exclude(['pinned']);
 

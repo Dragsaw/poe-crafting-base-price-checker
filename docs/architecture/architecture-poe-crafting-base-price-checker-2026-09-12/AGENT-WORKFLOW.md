@@ -38,7 +38,7 @@ pnpm sync:dry       # run the sync pipeline against fixtures, write nowhere (nev
 
 `pnpm sync:dry` is the most important debugging tool. The command runs the full sync pipeline deterministically against recorded fixtures. The command writes a dataset and a run report to stdout, and writes nothing to disk. An agent can therefore examine the actions of the syncer and send no request to GGG.
 
-**The dry run of the rare jewels.** Run `POE_SYNC_PROFILE=rare-jewels pnpm sync:dry`. AD-46 owns where the profile is read. The command prints `pnpm sync:dry: profile <name>` on stderr for each profile. While `data/config.json` names the league of the capture, it prices the one captured triple from the two exact-three files of `fixtures/README.md`. It lists every other active triple as `unrecorded`.
+**The dry run of the rare jewels.** Run `POE_SYNC_PROFILE=rare-jewels pnpm sync:dry`. AD-46 owns where the profile is read. The command prints `pnpm sync:dry: profile <name>` on stderr for each profile. While `data/config.json` names the league of the capture, it prices the one captured triple from the two captured rare-jewel files of `fixtures/README.md`. It lists every other active triple as `unrecorded`.
 
 **The dry run skips an unrecorded entry.** The recorded searches cover the small fixed workload `fixtures/tracked.json`, not `data/tracked.json`. When an entry of the real list has no recorded search, the dry run sends no request for it, and the entry keeps its dataset state. The dry run lists its key in `unrecorded`. Any other request without a fixture, such as the fetch leg of a recorded search, fails the run and names the missing fixture.
 
@@ -65,7 +65,7 @@ pnpm jewels:curate        # EXPLICIT, human-invoked, sends paid AI requests; rew
 
 No such command is part of a test run. An agent does not run any of them unattended. The output of each command is a diff against the committed files. **That diff is the mechanism that makes a change by GGG or poe2scout visible.** A patch that changes the shape of a response appears as a change that a human can review. Such a patch does not appear as a production incident.
 
-`catalogue:refresh` reads the four trade data endpoints and writes them into `data/catalogue/` (AD-25). Run `catalogue:refresh` when GGG releases a patch. Do not run `catalogue:refresh` on a schedule. A renamed stat id appears as a line in that diff. AD-9 checks the tracked list against the catalogue. That check gives the renamed stat id an `unresolvable` state instead of a silent mismatch. One loss is stricter: without the exact-count stat of AD-48, `pnpm test:data` fails and the page does not deploy, for either profile. The failure names the stat. To repair it, revert the commit of the refresh. If the trade site renamed the stat, correct `EXACT_COUNT_STAT_ID` in `packages/sync/src/rare-jewels/search-body.ts` instead.
+`catalogue:refresh` reads the four trade data endpoints and writes them into `data/catalogue/` (AD-25). Run `catalogue:refresh` when GGG releases a patch. Do not run `catalogue:refresh` on a schedule. A renamed stat id appears as a line in that diff. AD-9 checks the tracked list against the catalogue. That check gives the renamed stat id an `unresolvable` state instead of a silent mismatch.
 
 Run `currencies:refresh` when the rates in `data/currencies.json` look stale, and review its diff before you commit it.
 

@@ -199,7 +199,7 @@ describe('an open row', () => {
     const root = `${TRADE_SEARCH_ROOT}/${encodeURIComponent(TEST_LEAGUE)}`;
     const links = all('[data-constituent-line]').map((line) => line.querySelector<HTMLAnchorElement>('[data-cell="trade-link"] a'));
     expect(links.map((link) => link?.href)).toEqual([`${root}/abc`, undefined, undefined, `${root}/def`]);
-    expect(links[0]?.getAttribute('aria-label')).toBe(`Open the trade search for ${['p2', 's1', 's2'].map((name) => textOf(name)).join(' · ')} on Ruby`);
+    expect(links[0]?.getAttribute('aria-label')).toBe(`Open the trade search for Ruby jewels with at least ${inOrder(['p2', 's1', 's2'])}`);
   });
 });
 

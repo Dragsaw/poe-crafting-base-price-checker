@@ -1,14 +1,14 @@
 ---
 title: "Rare jewels price intelligence"
 template: prd
-version: 1.8.0
+version: 1.9.0
 status: final
 created: "2026-12-30"
 updated: "2026-12-31"
 sources:
   - docs/initiative-rare-jewels/forge-rare-jewels/forge-rare-jewels.md
   - docs/initiative-rare-jewels/seed/README.md
-  - docs/domain/game-mechanics.md (GM-15, GM-16, GM-22, GM-23, GM-30, GM-35, GM-38, GM-39, GM-40, GM-65, GM-66, GM-67, GM-68, GM-69, GM-70)
+  - docs/domain/game-mechanics.md (GM-15, GM-16, GM-22, GM-23, GM-30, GM-35, GM-38, GM-39, GM-40, GM-65, GM-66, GM-67, GM-68, GM-69, GM-70, GM-73)
   - docs/prds/prd-poe-crafting-base-price-checker-2026-09-12/prd.md (§2.2, §3, FR-5, FR-10, FR-12, FR-23, FR-31, NFR-10)
   - PRODUCT.md
 ---
@@ -20,14 +20,14 @@ sources:
 - [Problem and users](#problem-and-users): what the player cannot see today, why now, and who is out
 - [OKRs](#okrs): full-pass time, curated signal yield, lookup time, counter-metrics
 - [Scope and non-goals](#scope-and-non-goals): in now, later, never, and what changes in the existing product
-- [Invariants](#invariants): INV-1 to INV-22, rules that every epic inherits
+- [Invariants](#invariants): INV-1 to INV-23, rules that every epic inherits
 - [Shared nouns and seams](#shared-nouns-and-seams): Jewel Type, Archetype, Jewel Triple and others, then the price and view rules with the jackpot formulas
 - [Journeys](#journeys): UJ-11 to UJ-16
 - [Capabilities Matrix](#capabilities-matrix): CAP-1 to CAP-6
 - [Epic map](#epic-map): E01 to E05, first epic and least-sure epic
 - [Deferred decisions and risks](#deferred-decisions-and-risks): OQ-49 and R-19 to R-26
 - [Owner decisions](#owner-decisions): what the owner settled
-- [Assumptions](#assumptions): PA-1 to PA-11, defaults that the owner can change
+- [Assumptions](#assumptions): PA-1 to PA-12, defaults that the owner can change
 
 ## Problem and users
 
@@ -35,13 +35,13 @@ sources:
 
 **The problem.** The player collects hundreds of `Ruby`, `Emerald` and `Sapphire` jewels. Each jewel modifier has one tier (GM-66), and the orbs that finish a jewel cost little beside its sale price. Market knowledge is therefore the limit, not crafting odds. The player cannot answer three questions quickly:
 
-1. Which rare jewels with exactly three modifiers sell above the player's Payout Threshold?
-2. Which single modifiers and pairs often lead to a valuable three-modifier jewel?
+1. Which sets of three modifiers on a rare jewel sell above the player's Payout Threshold?
+2. Which single modifiers and pairs often lead to a valuable set of three?
 3. Which four-modifier jewels combine modifiers that all hold value together, with no dead fourth modifier?
 
 Checks by hand on the trade site are slow. A scan of expensive listings fails, because irrational asking prices fill the top of the market. A blind product of all modifiers fails too, because most of its combinations fit no build. Each league reset erases what the player learned (GM-38).
 
-**What this is.** Rare Jewels is a second mode of the existing web page. It shows prices for a curated list of three-modifier jewels. From those prices it derives three views: the 3-Mod Leaderboard, the Mod-Synergy Summary and the 4-Mod Jackpot view.
+**What this is.** Rare Jewels is a second mode of the existing web page. It shows prices for a curated list of sets of three modifiers. From those prices it derives three views: the 3-Mod Leaderboard, the Mod-Synergy Summary and the 4-Mod Jackpot view.
 
 **Why now.** The owner freezes the crafting-base data at patch 1.0. The one sync host is then free to price jewels.
 
@@ -58,7 +58,7 @@ The curated list holds 2,982 active Jewel Triples. Every band below uses that co
 | Id | Measure | Today | Passable | Good | Excellent | How measured, when read | Epics |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **OKR-1 — Full-pass time** | Hours to price every active Jewel Triple once | none | 72 h | 36 h | 18 h | From the published price times, over the first full live pass and after each league reset | E01, E02, E03 |
-| **OKR-2 — Curated signal yield** | Share of active Jewel Triples with at least one listing | none | 50% | 70% | 85% | From the published prices, after the first full live pass and after each curation pass | E02, E03 |
+| **OKR-2 — Curated signal yield** | Share of active Jewel Triples with at least one listing that holds their three modifiers | none | 50% | 70% | 85% | From the published prices, after the first full live pass and after each curation pass | E02, E03 |
 
 The search allowance sets the OKR-1 band. The rates are modelled, not measured.
 
@@ -69,6 +69,8 @@ The search allowance sets the OKR-1 band. The rates are modelled, not measured.
 | 1,200 searches per 6 h, with the session cookie | 129.8 per hour | 23.0 h | Good |
 
 Passable is the release gate, and it now needs the session cookie. It equals the age at which a price becomes unreliable (price checker FR-12). The margin with the cookie is 26 h. OQ-49 decides whether Good is in reach. No allowance in this table reaches Excellent.
+
+Both measures read the first full pass of the present search (INV-23). Results of the search before it do not count.
 
 **Objective 2: turn those prices into a decision before a session.**
 
@@ -89,7 +91,7 @@ OKR-4 is retired. INV-13 and INV-15 state its rule. The id is never reused.
 
 - Uncorrupted rare `Ruby`, `Emerald` and `Sapphire` jewels (GM-22, GM-66, GM-67).
 - A hand-curated list of Jewel Triples. It covers the 24 archetypes of the Broad Meta preset and one Duelist archetype for Sand Disk and Banner modifiers.
-- Live asking prices for jewels with exactly three modifiers, in Divine.
+- Live asking prices for jewels with at least the three modifiers of a triple, in Divine.
 - The three views, and one page that holds both modes.
 - A faster sync pace that stays inside the trade site's limits.
 - One switch on the sync host that selects crafting bases or rare jewels.
@@ -133,7 +135,7 @@ Every epic inherits these rules. Ids are stable.
 
 **Prices and trade limits.**
 
-- **INV-5 — Exactly three modifiers:** The rare-jewels sync shall price only uncorrupted rare jewels with exactly three modifiers (GM-68, GM-69).
+- **INV-5 — At least the three modifiers:** The rare-jewels sync shall price each triple from uncorrupted rare jewels that have at least its three modifiers.
 - **INV-6 — Every currency, shown in Divine:** The rare-jewels sync shall accept listings in every currency (GM-65) and state each price in Divine.
 - **INV-7 — Trade limits hold across a switch:** IF the trade site orders a pause, THEN each Sync Profile shall wait until that pause ends.
 - **INV-8 — A missing price is never zero:** The rare-jewels views shall show the Price State of a triple that has no price, not a figure.
@@ -160,6 +162,7 @@ Every epic inherits these rules. Ids are stable.
 - **INV-20 — Tracked constituents only:** The 4-Mod Jackpot view shall show a row only when its four triples are active on the curated list.
 - **INV-21 — Links open the active league:** IF the last search of a triple ran in another league, THEN the view shall offer no link.
 - **INV-22 — Frozen prices carry their label:** WHILE Crafting Bases shows prices of a league that is not active, it shall label them as price checker FR-31 states.
+- **INV-23 — Results of the present search only:** IF an earlier form of the search gave a price or an empty result, THEN the rare-jewels sync and views shall treat that triple as not searched yet.
 
 ## Shared nouns and seams
 
@@ -206,7 +209,7 @@ flowchart LR
 
 ### Price and view rules
 
-**Price of a triple.** The price is the mean of the two cheapest listings, in Divine (GM-35). A listing in a currency with no rate counts as price checker FR-23 states. Mirror has a rate for rare jewels only (OQ-54). Roll quality does not change the search (OQ-52).
+**Price of a triple.** The search finds uncorrupted rare jewels that have at least the three modifiers of the triple. A jewel can have a fourth modifier (GM-67). The price is the mean of the two cheapest listings, in Divine (GM-35). It thus answers what the player must pay now for these three modifiers, and not what the three are worth without a fourth. A listing in a currency with no rate counts as price checker FR-23 states. Mirror has a rate for rare jewels only (OQ-54). Roll quality does not change the search (OQ-52).
 
 **Filters.** The table states which filter applies to which view.
 
@@ -258,10 +261,19 @@ Lift             lift(m) = geometric mean of the three triples with m
 | 4, 4, 4, 4 | 4.00 | 1.00 | 1.00 for each modifier |
 | 10, 1, 1, 1 | 1.33 | 0.10 | 0.10 for the modifier that the 10 Divine triple leaves out, 2.15 for the others |
 
-The second set holds one dead modifier. Its score falls far below its best triple. A lift below 1 means that the jewel is worth less with the modifier than without it. The view warns on a modifier only when its lift is below 0.5. A lift of exactly 0.5 gives no warning.
+The second set holds one dead modifier. Its score falls far below its best triple. A lift below 1 means that the triples with the modifier cost less, as a rule, than the triple that leaves it out. The view warns on a modifier only when its lift is below 0.5. A lift of exactly 0.5 gives no warning.
+
+**What a listed jewel with all four modifiers does.** It is also a result for each of the four triples. The cheapest listing of a triple therefore never asks more than this jewel. The price of a triple can be above it, because it is a mean of two listings. Two examples, with listings in Divine:
+
+| Case | Two cheapest listings of each triple | Prices | J(Q) | B(Q) | Lift |
+| --- | --- | --- | --- | --- | --- |
+| A jewel with all four asks 8, beside cheaper jewels | 3 and 5 · 8 alone · 6 and 8 · 2 and 3 | 4, 8, 7, 2.5 | 3.49 | 0.31 | 1.30, 0.52, 0.62, 2.43 |
+| A jewel with all four asks 8, and nothing else is listed | 8 alone, four times | 8, 8, 8, 8 | 8.00 | 1.00 | 1.00 for each modifier |
+
+In the second case, four prices rest on one listing. The high coherence then says nothing about the market. The trust mark shows this in part, because a price on one listing is thin. The formulas stay as they are: they still order the sets by the prices that a player meets. The page says that one jewel can set several of the prices (PA-12).
 
 - **Default rows:** all four triples have a price. The highest Jackpot Score comes first.
-- **Scarce rows:** three triples have a price, and the last search in the active league found no listing for the fourth. The player turns these rows on. They follow the default rows.
+- **Scarce rows:** three triples have a price, and the last search in the active league found no listing for the fourth. No jewel with all four modifiers was then listed either. The player turns these rows on. They follow the default rows.
 - **Score of a scarce row:** the same formulas over the three prices, with the geometric mean of three. No lift exists, because each lift needs all four. The row says that the score leaves out the missing triple and can be much too high (PA-11).
 - **Trust mark:** a closed row shows the worst trust mark of its priced triples, so that an old or thin price shows without a click (PA-10).
 - **Never a row:** a set whose fourth triple is pruned, not on the list, not searched yet, or broken by a patch (INV-20).
@@ -292,7 +304,7 @@ The price checker holds UJ-1 to UJ-7, and the Augment Advisor holds UJ-8 to UJ-1
 | --- | --- | --- | --- |
 | **CAP-1 — Faster safe pace and one-switch host** | The sync uses a fixed share of the trade site's allowance and leaves room for the owner's own searches, and the host runs one of two workloads | E01 | OKR-1 |
 | **CAP-2 — Curated list** | A legal list with no duplicates and with Archetype labels, made and changed offline | E02 | OKR-1, OKR-2 |
-| **CAP-3 — Live prices for exact triples** | Prices of jewels with exactly three modifiers, kept apart from the crafting-base data | E03 | OKR-1, OKR-2 |
+| **CAP-3 — Live prices for triples** | Prices of jewels with at least the three modifiers of a triple, kept apart from the crafting-base data | E03 | OKR-1, OKR-2 |
 | **CAP-4 — Leaderboard and synergy** | The ranking of triples and the summary of anchors | E04, E05 | OKR-3 |
 | **CAP-5 — Jackpot inference** | Four-modifier sets valued from their triples | E04, E05 | OKR-3 |
 | **CAP-6 — Rare Jewels mode** | One page with two modes, at no cost to Crafting Bases | E05 | OKR-3 |
@@ -323,7 +335,7 @@ Saved for this epic:
 - 48 `Sapphire` triples use a modifier that the Weights File does not list at present (GM-70). They stay on the list as unvalidated (PA-2).
 - The exact seed counts are promotion evidence. The lasting check is legality and a list size from 1,800 to 3,600.
 
-### E03: Exact-3-mod trade2 sync pipeline
+### E03: Three-modifier trade2 sync pipeline
 
 Owns CAP-3. Delivers live prices for the curated list. Done when the pipeline passes offline and the operator completes one full live pass on the host. That pass reads OKR-1, OKR-2 and CM-1. Moves OKR-1, OKR-2. Needs E01 and E02.
 
@@ -331,6 +343,7 @@ Saved for this epic:
 
 - The general runner comes from E01. This epic adds the rare-jewels side of it (AD-46).
 - The live pass is a human step. It also answers OQ-49.
+- The search changed while the first live pass ran. The pass starts again from the first triple (INV-23). The folder and file names of this epic keep `exact3`, because a rename changes only links.
 
 ### E04: Pure valuation core (leaderboard, synergy, 4-mod inference)
 
@@ -363,8 +376,8 @@ Saved for this epic:
 - **R-19 — Tighter trade limits.** The allowance without a cookie fell from 600 to 300 searches per 6 h, as measured on 2026-12-30. Action: the faster pace, a list under 3,600 triples, and the optional cookie.
 - **R-20 — A list that is too large or too thin.** Niche modifiers multiply triples and return no listings. Action: offline curation, OKR-2, and UJ-14.
 - **R-21 — Penalties from the faster pace.** One block of the shared address came on 2026-12-31, and the faster pace is a possible cause. Action: the owner lowered the target share to 65% (AD-45), and CM-1 shows the result.
-- **R-22 — An inferred price read as a real one.** A four-modifier jewel can sell far above or below its triples. Action: INV-10, the count of priced triples as `k/4`, and lift.
-- **R-23 — A patch changes modifiers or the trade search.** GM-39 and GM-69 can move. Action: a lost modifier shows as broken, and a lost exact-count filter stops the sync before it searches (AD-46).
+- **R-22 — An inferred price read as a real one.** A four-modifier jewel can sell far above or below its score, and one listed jewel can set all four prices. Action: INV-10, the count of priced triples as `k/4`, lift, the trust mark, and the words of PA-12.
+- **R-23 — A patch changes modifiers or the trade search.** GM-39 can move. Action: a lost modifier shows as broken (AD-46).
 - **R-24 — The AI model misjudges a triple.** A good triple can be pruned. Action: a pinned model version, a fixed set of test cases, exceptions by hand, and review of each difference (AD-52).
 - **R-25 — Prices age past 72 h.** A pass without a cookie takes about 92 h, so the oldest rows are marked as unreliable before the next price. The mark is then true. A pass with the cookie has a margin of 26 h. Action: the cookie, OQ-49 and list size.
 - **R-26 — League change freezes the wrong thing.** Both modes share one active league. Without a rule, a new league would empty Crafting Bases. Action: INV-22.
@@ -379,6 +392,7 @@ The owner settled these on 2026-12-30, except where a row names another date. Cl
 | Workload | Three-modifier sets only, curated by hand. Broad Meta preset with 24 archetypes, plus Duelist Sand Disk area and Banner area and Glory modifiers. The approved seed has 2,982 active triples. |
 | AI | TypeSafe Jev in offline curation only. The running product stays deterministic. |
 | Four-modifier jackpots | Pieced together from three-modifier prices. |
+| Search for a triple | 2026-12-31: jewels with at least the three modifiers. This replaces the search of 2026-12-30 for jewels with exactly three. Of the first 77 triples searched, 44 had no listing, and 22 of the 33 prices rested on one listing. The owner declined a comparison test first. The old search does not stay as an option. |
 | Views | A three-modifier leaderboard and a synergy summary, beside the jackpots. |
 | Coexistence | Crafting-base data is a frozen snapshot of patch 1.0. Rare jewels have their own data. The host switches between the two. |
 | **OQ-48 — Jackpot score and rows** | Four priced triples by default, with scarce rows behind a switch, ordered by Jackpot Score. |
@@ -409,5 +423,6 @@ The owner did not decide these. Each is a working default that the owner can cha
 - **PA-8 — No pinned triples.** The curated list has active and pruned triples only. The present sync settings allow no pinned entry. `[ASSUMPTION]`
 - **PA-10 — Worst trust mark on a closed jackpot row.** The coordinator set this default. On a scarce row, the missing triple does not count, because the words of PA-11 name it. `[ASSUMPTION]`
 - **PA-11 — A scarce row warns about its score.** The coordinator set this default. `[ASSUMPTION]`
+- **PA-12 — Jackpot formulas stay after the change of the search.** Score, coherence, lift and the warning below 0.5 keep their formulas, and one sentence above the list says that one listed jewel can set several of the prices. No row is hidden or marked for it. The alternative is a mark on each row whose four prices are equal and rest on one listing each. `[ASSUMPTION]`
 
 PA-4, PA-7 and PA-9 are settled (*Owner decisions*). Their ids are never reused.

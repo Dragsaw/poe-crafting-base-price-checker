@@ -12,7 +12,7 @@ import { CrossFileGateError } from '../chunk/cross-file-gate.ts';
 import type { SyncProfile } from '../chunk/sync-profile.ts';
 import { createRareJewelPricingStep } from './pricing-step.ts';
 import { SYNC_PROFILE_PATHS } from './profile-selection.ts';
-import { checkRareJewels, MissingCountStatError } from './run-start.ts';
+import { checkRareJewels } from './run-start.ts';
 import type { RareJewelWorkItem } from './run-start.ts';
 
 const parseTracked: SyncProfile<RareJewelWorkItem>['parseTracked'] = (data) => {
@@ -26,7 +26,7 @@ const parseTracked: SyncProfile<RareJewelWorkItem>['parseTracked'] = (data) => {
 
 export const RARE_JEWELS_PROFILE: SyncProfile<RareJewelWorkItem> = {
   paths: SYNC_PROFILE_PATHS['rare-jewels'],
-  refusals: [CrossFileGateError, MissingCountStatError],
+  refusals: [CrossFileGateError],
   parseTracked,
   keyOf: rareJewelCanonicalKey,
   compareEntries: (left, right) => compareCanonicalKeys(rareJewelCanonicalKey(left), rareJewelCanonicalKey(right)),

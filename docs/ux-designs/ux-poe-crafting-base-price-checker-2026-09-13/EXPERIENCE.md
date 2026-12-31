@@ -1,7 +1,7 @@
 ---
 title: PoE2 Crafting Base Price Checker — Experience
 status: final
-revision: 51 # PR #331, Jackpots
+revision: 52 # Rare Jewels, at least three modifiers
 created: 2026-09-13
 updated: 2026-12-31
 sources:
@@ -1478,7 +1478,7 @@ state of both modes, failure screens included, so a failure in one mode never bl
 | Statement line | One plain sentence when a state below calls for it. Jackpots stack up to four, in this order: a state, state 64, the jackpot statement, the count of scarce sets |
 | List | The rows of the active view, 20 at first, then the `show-more` control |
 | No-price group | Leaderboard only: the triples without a price, closed at first |
-| Footer | The mark legend and the asking-price sentence |
+| Footer | The mark legend, the meaning of a price and the asking-price sentence, in every view |
 
 A row opens in place on a click, as in Interaction 2. Trust marks, reasons and ages
 follow Epistemics, *Price trust*. Money follows Domain Vocabulary, *Money*.
@@ -1522,19 +1522,21 @@ taken Recouped as Life`. Without its value it would speak of all damage. No two 
 | Jackpot row | `score N.NN div` · `coherence 0.NN` · `inferred 4/4` or `inferred 3/4` |
 | Jackpot mark tooltip, when a priced triple is rough | `rough · N of 4 prices are old or thin`, and `N of 3` on a `3/4` row |
 | Scarce row, under its figures | `score leaves out the unlisted triple · can be much too high` |
-| Jackpot statement | `Inferred from the prices of three-modifier jewels. No jewel with all four was priced.` |
+| Jackpot statement | `Inferred from the prices of the four triples. One listed jewel with all four modifiers can set several of them.` |
 | Scarce rows control | `Show sets with one unlisted triple` |
 | Lift, on an open row | `lift N.NN` · below 0.5: `lift 0.NN · typical price less than half with this modifier` · on a `3/4` row: `no lift: one triple has no listing` |
-| Hover words of `lift N.NN` | `The typical price of the three triples with this modifier, divided by the price of the triple without it. Typical means the geometric mean.` |
+| Hover words of `lift N.NN` | `The typical price of the three triples with this modifier, divided by the price of the triple that leaves it out. Typical means the geometric mean.` |
 | Hover words of `coherence 0.NN` | `The lowest triple price divided by the highest. The closer to 1, the more the prices agree.` |
 | Count of scarce sets, while their control is on | `N sets with one unlisted triple follow the M full sets.` · one scarce: `1 set with one unlisted triple follows the M full sets.` · one full: `N sets with one unlisted triple follow the 1 full set.` · no scarce: `No set with one unlisted triple follows the M full sets.` · no full: `N sets with one unlisted triple, and no full set.` |
 | No-price group | `+ N without a price` |
+| Meaning of a price, in the footer | `The price of a triple is for a jewel with at least its three modifiers. The jewel can have a fourth.` |
+| Accessibility label of ↗ on a triple | `Open the trade search for <Jewel Type> jewels with at least <modifiers>` |
 | Statement, state 52 | `No rare-jewel prices are published yet.` |
 | Statement, state 53 | `No triple has a price from <league> yet.` |
 | Statement, state 54 | `N of M triples have a price from <league> so far.` |
 | Statement, state 55 | `Nothing matches these filters at N.NN div.` |
 | Statement, state 61 | `Synergy compares one or two modifiers. For three, see the Leaderboard.` |
-| Statement, state 62 | With four: `The Leaderboard and Synergy hold jewels with three modifiers. For four, see Jackpots.` · with more: `The Leaderboard and Synergy hold jewels with three modifiers. None can have all of these.` |
+| Statement, state 62 | With four: `The Leaderboard and Synergy price three modifiers at a time. For four, see Jackpots.` · with more: `The Leaderboard and Synergy price three modifiers at a time. No jewel can have all of these.` |
 | Statement, state 63 | `N of M triples have a price from <league> so far. No set has four usable prices yet.` |
 | Statement, state 64 | `Shows the sets that hold all N chosen modifiers. A set has two prefixes and two suffixes.` |
 | Mode failure, state 57 | `Rare Jewels cannot be shown. Reload the page, or use Crafting Bases.` · action `Reload` |

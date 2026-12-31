@@ -5,7 +5,27 @@ import { closePage, find, selectMode } from '../mode/test-support';
 import { TEST_LEAGUE } from '../test-support/artifact-server';
 import { settleTo } from '../test-support/dom';
 import { blur, typeInto } from '../test-support/threshold-input';
-import { all, choose, clickOn, OLD_LEAGUE, openMode, pick, pricedAt, published, statement, statId, texts, triple, type Triple } from './test-support';
+import {
+  all,
+  cellOf,
+  choose,
+  clickOn,
+  jackpotRows,
+  OLD_LEAGUE,
+  openJackpots,
+  openMode,
+  pick,
+  pricedAt,
+  pricedSet,
+  published,
+  scarceControl,
+  setOf,
+  statement,
+  statId,
+  texts,
+  triple,
+  type Triple,
+} from './test-support';
 
 const experience = Object.values(
   import.meta.glob<string>('../../../../docs/ux-designs/ux-poe-crafting-base-price-checker-2026-09-13/EXPERIENCE.md', {
@@ -22,9 +42,10 @@ afterEach(() => {
 
 const NO_MATCH = 'Nothing matches these filters at 0.25 div.';
 const PAST_PAIRS = 'Synergy compares one or two modifiers. For three, see the Leaderboard.';
-const PAST_TRIPLES = 'The Leaderboard and Synergy hold jewels with three modifiers.';
+const PAST_TRIPLES = 'The Leaderboard and Synergy price three modifiers at a time.';
 const AT_FOUR = `${PAST_TRIPLES} For four, see Jackpots.`;
-const PAST_FOUR = `${PAST_TRIPLES} None can have all of these.`;
+const PAST_FOUR = `${PAST_TRIPLES} No jewel can have all of these.`;
+const PRICE_MEANING = 'The price of a triple is for a jewel with at least its three modifiers. The jewel can have a fourth.';
 const PRICED = published(triple(['p1', 'p2', 's1']), pricedAt(3));
 const UNSEARCHED: Triple = { entry: triple(['p1', 'p3', 's2']) };
 const UNLISTED = published(triple(['p1', 'p4', 's3']), { state: 'no-listings' });
@@ -48,6 +69,39 @@ describe('the statement', () => {
     clickOn(find('[data-show-more="without-price"]'));
     expect(all('[data-unpriced-row]')).toHaveLength(1);
     expect(all('[data-unpriced-row] a, [data-triple-row]')).toEqual([]);
+  });
+
+  it('shows state 53 on results of the earlier search, with no figure and no link of them (E03-REQ-13, INV-8, INV-23)', async () => {
+    const search = { lastSearchId: 'old', lastSearchLeague: TEST_LEAGUE, lastAttemptedAt: new Date().toISOString() };
+    const earlier = ([['s1', pricedAt(5)], ['s2', { state: 'no-listings' }], ['s3', { state: 'unresolvable' }]] as const).map(
+      ([suffix, price]): Triple => ({
+        entry: triple(['p1', 'p2', suffix]),
+        published: { entryKey: `["rare-jewel-3mod","Ruby","explicit.stat_p1","explicit.stat_p2","explicit.stat_${suffix}"]`, price, ...search },
+      }),
+    );
+    await openMode(earlier);
+    clickOn(find('[data-show-more="without-price"]'));
+    expect(all('[data-unpriced-row]').map((row) => cellOf(row, 'trust'))).toEqual(earlier.map(() => 'pending · not checked yet'));
+    expect(all('[data-unpriced-row] a')).toEqual([]);
+    expect(find('[data-no-price-group]')?.textContent).not.toMatch(/\d\.\d\d/);
+    for (const view of ['jackpots', 'synergy', 'leaderboard']) {
+      choose('view', view);
+      expect(statement()).toBe(`No triple has a price from ${TEST_LEAGUE} yet.`);
+      expect(all('[data-triple-row], [data-jackpot-row]')).toEqual([]);
+      expect(find('[data-frame]')?.textContent).not.toContain('5.00');
+    }
+  });
+
+  it('makes no jackpot row from results of the earlier search, also with one empty result (INV-8, INV-23)', async () => {
+    const full = pricedSet([4, 5, 6, 7], { id: 'a' });
+    const scarce = setOf([pricedAt(4), pricedAt(5), pricedAt(6), { state: 'no-listings' }], { id: 'b' });
+    const earlier = [...full, ...scarce].map(({ entry, published: item }): Triple =>
+      item === undefined ? { entry } : { entry, published: { ...item, entryKey: item.entryKey.replace('rare-jewel-min3', 'rare-jewel-3mod') } },
+    );
+    await openJackpots(earlier);
+    clickOn(scarceControl());
+    expect(jackpotRows()).toEqual([]);
+    expect(statement()).toBe(`No triple has a price from ${TEST_LEAGUE} yet.`);
   });
 
   it('counts the priced triples in state 54, not those that wait', async () => {
@@ -163,6 +217,7 @@ describe('the statement', () => {
       PAST_PAIRS,
       AT_FOUR,
       PAST_FOUR,
+      PRICE_MEANING,
       'clear choices',
       'No modifier has these words.',
       'rests on an unreliable price',
@@ -173,15 +228,19 @@ describe('the statement', () => {
 });
 
 describe('the words of the mode', () => {
-  it('has its own footer, and Crafting Bases keeps its items (INV-15)', async () => {
+  it('has its own footer in each view, and Crafting Bases keeps its items (E03-REQ-14, INV-15)', async () => {
     await openMode([PRICED]);
-    expect(texts('[data-legend-item]')).toEqual([
-      'no mark = current price',
-      'roughunreliable price',
-      'pendingno price yet',
-      'brokencan no longer be priced',
-      'Prices are live asking prices, not sales.',
-    ]);
+    for (const view of ['jackpots', 'synergy', 'leaderboard']) {
+      choose('view', view);
+      expect(texts('[data-legend-item]')).toEqual([
+        'no mark = current price',
+        'roughunreliable price',
+        'pendingno price yet',
+        'brokencan no longer be priced',
+        PRICE_MEANING,
+        'Prices are live asking prices, not sales.',
+      ]);
+    }
     selectMode('crafting-bases');
     await settleTo('ready');
     expect(texts('[data-legend-meaning]')).toEqual(FOOTER_LEGEND_ITEMS.map(({ meaning }) => meaning));

@@ -25,7 +25,7 @@ Prices for curated rare `Ruby`, `Emerald` and `Sapphire` jewels in Path of Exile
 
 ## Outcome
 
-The player finds valuable three-modifier jewels, the modifiers that carry value, and inferred four-modifier jackpots before a session. The frozen crafting-base snapshot and the Augment Advisor stay as they are (OKR-1 to OKR-3, INV-13, INV-15).
+The player finds valuable sets of three jewel modifiers, the modifiers that carry value, and inferred four-modifier jackpots before a session. The frozen crafting-base snapshot and the Augment Advisor stay as they are (OKR-1 to OKR-3, INV-13, INV-15).
 
 ## OKRs
 
@@ -43,7 +43,7 @@ The bands and the measurement rules live in the PRD's *OKRs* section.
 | --- | --- | --- | --- |
 | CAP-1 | Faster safe pace and one-switch host | E01 | OKR-1 |
 | CAP-2 | Curated list | E02 | OKR-1, OKR-2 |
-| CAP-3 | Live prices for exact triples | E03 | OKR-1, OKR-2 |
+| CAP-3 | Live prices for triples | E03 | OKR-1, OKR-2 |
 | CAP-4 | Leaderboard and synergy | E04, E05 | OKR-3 |
 | CAP-5 | Jackpot inference | E04, E05 | OKR-3 |
 | CAP-6 | Rare Jewels mode | E05 | OKR-3 |
@@ -56,7 +56,7 @@ The PRD's *Invariants* section binds every child. Each line gives the handle and
 - **INV-2 — Legal triples only:** Every child shall keep PRD INV-2 (AD-46, AD-47).
 - **INV-3 — One price per triple:** Every child shall keep PRD INV-3 (AD-47).
 - **INV-4 — Curated workload only:** Every child shall keep PRD INV-4 (AD-47).
-- **INV-5 — Exactly three modifiers:** Every child shall keep PRD INV-5 (AD-48).
+- **INV-5 — At least the three modifiers:** Every child shall keep PRD INV-5 (AD-48).
 - **INV-6 — Every currency, shown in Divine:** Every child shall keep PRD INV-6 (AD-48).
 - **INV-7 — Trade limits hold across a switch:** Every child shall keep PRD INV-7 (AD-45, AD-46).
 - **INV-8 — A missing price is never zero:** Every child shall keep PRD INV-8 (AD-48, AD-49).
@@ -74,6 +74,7 @@ The PRD's *Invariants* section binds every child. Each line gives the handle and
 - **INV-20 — Tracked constituents only:** Every child shall keep PRD INV-20 (AD-49).
 - **INV-21 — Links open the active league:** Every child shall keep PRD INV-21 (AD-51).
 - **INV-22 — Frozen prices carry their label:** Every child shall keep PRD INV-22 (price checker FR-31, AD-19).
+- **INV-23 — Results of the present search only:** Every child shall keep PRD INV-23 (AD-47).
 
 ## Done when
 
@@ -116,4 +117,5 @@ The PRD's *Invariants* section binds every child. Each line gives the handle and
 - Decision: 2026-12-31, the owner lowered the target share of the trade pace from 88% to 65%. `AD-45` holds the reason and the rates. Without the session cookie a pass is now longer than the Passable band of OKR-1.
 - Assumption: the PRD's *Assumptions* are defaults that the owner did not decide.
 - Open question: OQ-49, the search allowance with the session cookie in patch 1.0. The operator answers it in the first live pass.
+- Decision: 2026-12-31, the owner replaced the search for exactly three modifiers with a search for at least the three modifiers of a triple. Story 3.4 builds it, before the live pass of story 3.3 can count.
 - Decision: 2026-12-31, the owner settled OQ-54: the Mirror rate is for rare jewels only. The PRD's *Owner decisions* holds it.

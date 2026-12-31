@@ -394,7 +394,7 @@ changes frozen data on the site. Syncing must be paused.
    ```
 
    A line with ` completed: ` names what the run priced. A line of `rare-jewels` contains
-   `rare-jewel-3mod`. A line of `crafting-bases` does not. Each other line, such as
+   `rare-jewel-`. A line of `crafting-bases` does not. Each other line, such as
    `yielded, 0 completed` after a 429 or an error message, is a run that can also have written files. It
    does not name its profile.
 5. Decide. Use the first line that applies:

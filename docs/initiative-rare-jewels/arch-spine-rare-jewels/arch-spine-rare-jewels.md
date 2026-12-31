@@ -1,7 +1,7 @@
 ---
 title: "Rare jewels — architecture spine"
 template: arch-spine
-version: 1.4.0
+version: 1.5.0
 status: final
 created: "2026-12-30"
 updated: "2026-12-31"
@@ -16,7 +16,7 @@ sources:
   - docs/initiative-rare-jewels/seed/jev-curation-report.md
   - docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md (AD-1, AD-3, AD-4, AD-7, AD-8, AD-9, AD-10, AD-12, AD-13, AD-15, AD-16, AD-17, AD-19, AD-20, AD-24, AD-25, AD-30, revision 64)
   - docs/initiative-augment-advisor/arch-spine-2026-12-06/arch-spine-augment-advisor.md (AD-32 to AD-43 id allocation)
-  - docs/domain/game-mechanics.md (GM-15, GM-16, GM-35, GM-39, GM-40, GM-65, GM-66, GM-67, GM-68, GM-69, GM-70)
+  - docs/domain/game-mechanics.md (GM-15, GM-16, GM-35, GM-39, GM-40, GM-65, GM-66, GM-67, GM-68, GM-69, GM-70, GM-73)
   - fixtures/trade-rare-jewel-exact3-search.json
   - fixtures/trade-rare-jewel-exact3-fetch.json
   - data/weights.json
@@ -38,7 +38,7 @@ sources:
 - [Capability map](#capability-map): E01 to E05 against the ADs
 - [Cross-initiative changes to the price checker](#cross-initiative-changes-to-the-price-checker): what the other spine and PRD now say
 - [Explicitly deferred decisions](#explicitly-deferred-decisions): owner and trigger for each
-- [Assumptions](#assumptions): A-1 to A-11
+- [Assumptions](#assumptions): A-1 to A-12
 - [Open questions](#open-questions): OQ-49
 
 ## Context and inherited invariants
@@ -61,6 +61,7 @@ sources:
 | --- | --- |
 | INV-1 to INV-4 | AD-46, AD-47 |
 | INV-5, INV-6, INV-8 | AD-48, AD-49 |
+| INV-23 | AD-47 |
 | INV-7, INV-14 | AD-45, AD-46 |
 | INV-9 to INV-12, INV-19, INV-20 | AD-49 |
 | INV-13, INV-15 | AD-44, AD-46, AD-50, AD-51 |
@@ -218,11 +219,11 @@ One probabilistic model is in use: TypeSafe Jev, in the offline curation tool (A
   - **Sequence:** the change that adds the descriptor lands first, in E01, and changes no behaviour. The penalty memory and the publish tick follow in E01. E03 adds the rare-jewels descriptor.
   - **Penalty memory:** a run reads both progress files, and in a session also the times that no write took (AD-8). It honours the later `notBefore`, and the `authHoldOffUntil` that price checker AD-30 selects. It never writes the file of the other profile. An absent file counts as no pause. A session that waits without an end time, for example for the repair of the other file, continues when that file changes. A wait with an end time ignores that change.
   - **Run-start checks for rare jewels, in this order:**
-    1. The catalogue check. A missing entry stat marks that entry `unresolvable` (AD-9). If the exact-count stat of AD-48 is missing, the run refuses.
+    1. The catalogue check. A missing entry stat marks that entry `unresolvable` (AD-9).
     2. The legality check of AD-47. A violation refuses the run and writes a record that names the check.
     3. The league check of AD-19.
   - **Partial pool:** a stat that is missing from a `partial` pool gives `unvalidated: partial-pool`, as in AD-17. It never refuses the run. An absent Weights File gives `weights-absent`.
-  - **Refusals:** a refusal from checks 1 or 2 counts as a refusal in `isRefusal`. The session then waits for an input change and does not retry.
+  - **Refusals:** a refusal from check 2 counts as a refusal in `isRefusal`. The session then waits for an input change and does not retry.
   - **Publish tick:** `ops/pi/tick.sh` reads the profile from the same `.env` as the service. It extracts that one line and does not source the file. It owns the three output files of the active profile and `data/currencies.json`.
   - **Staging:** the tick stages an owned path that exists or that git tracks. A deleted owned file is therefore staged.
   - **Switch:** the operator stops the service, runs one tick, changes `.env` and starts the service. The tick publishes the last output of the old profile. If the operator omits that tick, the next one exits `3` and names the files.
@@ -232,8 +233,8 @@ One probabilistic model is in use: TypeSafe Jev, in the offline curation tool (A
 
 ### AD-47 — Tracked triples and their check
 
-- **Binds:** E02, E03, E04, E05 (INV-1 to INV-4, INV-19)
-- **Prevents:** two prices for one triple, labels that drift from the pools, and a slot that no reader can find.
+- **Binds:** E02, E03, E04, E05 (INV-1 to INV-4, INV-19, INV-23)
+- **Prevents:** two prices for one triple, a price of an earlier search that shows as a present one, labels that drift from the pools, and a slot that no reader can find.
 - **Rule:** `packages/contracts/src/rare-jewels/` defines `data/rare-jewels/tracked.json`, `schemaVersion` `1.0.0`.
 
   ```text
@@ -251,7 +252,8 @@ One probabilistic model is in use: TypeSafe Jev, in the offline curation tool (A
 
   - **Reuse:** `StatIdSchema`, `PrunedReasonSchema` and `compareByCodeUnit` come from the existing contracts. `status` is `CurationStatusSchema` without `pinned` (A-8).
   - **Pruned entries stay:** each pruned candidate is a tombstone with its reason, as in AD-12.
-  - **Key:** `rareJewelCanonicalKey` serialises `["rare-jewel-3mod", jewelType, id, id, id]`. Tags and status are not part of it.
+  - **Key:** `rareJewelCanonicalKey` serialises `["rare-jewel-min3", jewelType, id, id, id]`. Tags and status are not part of it.
+  - **Key and search:** the first element of the key names the search that gives the price. It is not the `kind` of the entry. A change to what the search of AD-48 finds takes a new first element. Each earlier result then has an unknown key, so sync and page treat its triple as never searched, and the next write of the dataset drops it. The trade pauses in `sync-progress.json` have no key and stay (INV-7). `rare-jewel-3mod` was the element of the search for exactly three modifiers. Never use it again for a key.
   - **Slot of a stat:** the archetype pools give the slot. The file is the only source, so readers do not need the Weights File.
   - **Load refuses each of these:**
     - a duplicate key
@@ -268,7 +270,7 @@ One probabilistic model is in use: TypeSafe Jev, in the offline curation tool (A
 ### AD-48 — Search body and price for a triple
 
 - **Binds:** E03 (INV-5, INV-6, INV-8)
-- **Prevents:** prices from jewels with four modifiers, and a dry run that prices nothing.
+- **Prevents:** a price from a jewel without one of the three modifiers, and a dry run that prices nothing.
 - **Rule:**
   - `buildRareJewelSearchBody` in `packages/sync/src/rare-jewels/` emits this shape in this key order.
 
@@ -283,8 +285,7 @@ One probabilistic model is in use: TypeSafe Jev, in the offline curation tool (A
             "filters": [
               { "id": "<statIds[0]>", "value": {}, "disabled": false },
               { "id": "<statIds[1]>", "value": {}, "disabled": false },
-              { "id": "<statIds[2]>", "value": {}, "disabled": false },
-              { "id": "pseudo.pseudo_number_of_affix_mods", "value": { "min": 3, "max": 3 }, "disabled": false }
+              { "id": "<statIds[2]>", "value": {}, "disabled": false }
             ]
           }
         ],
@@ -297,13 +298,14 @@ One probabilistic model is in use: TypeSafe Jev, in the offline curation tool (A
     }
     ```
 
+  - The body has no filter on the number of modifiers, so a jewel with a fourth modifier is also a result (PRD INV-5).
   - The price follows AD-16 and AD-20: one search, at most one fetch, listings sorted in Divine (GM-35), mean of the two cheapest. The missing-rate rule of AD-20 holds here too, by owner decision of 2026-12-31.
   - **Mirror rate:** `data/currencies.json` holds a `mirror` rate. `pnpm currencies:refresh` adds the entry when it is absent, and refreshes it as it does the others. The tick commits it, so nobody edits the file by hand.
   - **Mirror serves this profile only** (PRD OQ-54, an owner decision of 2026-12-31). The crafting-bases profile leaves the rate out before it resolves its rates. Its prices, its published rates and its report records stay as they are (AD-20).
   - A price state follows AD-9. Roll values are not stored (OQ-52).
-  - **Fixtures:** `fixtures/trade-rare-jewel-exact3-search.json` and `-fetch.json` are live captures of one active `Sapphire` triple. Their names stay outside the digest pattern, so `fixtures:record` does not delete them.
+  - **Fixtures:** `fixtures/trade-rare-jewel-exact3-search.json` and `-fetch.json` are live captures of one active `Sapphire` triple. They come from the earlier search for exactly three modifiers. Each listing in them also satisfies the present search, but they do not show what the present search returns. Their names stay outside the digest pattern, so `fixtures:record` does not delete them.
   - **Dry run:** the rare-jewels dry run maps the search request of that triple, and the fetch that follows it, to those two files. Every other request stays `unrecorded`. The test asserts that this triple is `priced`.
-- **Why:** GM-69 is measured on `Sapphire` only. The first live pass shows whether `Ruby` and `Emerald` act the same (A-9).
+- **Why:** an owner decision of 2026-12-31 (PRD, *Owner decisions*). Too few jewels with exactly three modifiers are listed. A-12 holds what is not measured yet.
 
 ### AD-49 — Read-time derivations
 
@@ -429,7 +431,7 @@ One probabilistic model is in use: TypeSafe Jev, in the offline curation tool (A
 | --- | --- |
 | Inherited | Every convention of the price checker spine holds in `rare-jewels/`. |
 | Files | kebab-case, at most 25 files in a directory, no nested `index.ts`. |
-| Keys | `rare-jewel-3mod` and `rare-jewel-4mod` arrays with stat ids sorted by code unit. |
+| Keys | `rare-jewel-min3` and `rare-jewel-4mod` arrays with stat ids sorted by code unit. |
 | Fixtures | `fixtures/trade-rare-jewel-*.json`, without personal identifiers, outside the digest pattern. |
 | Names | `prunedReason`, `MIN_SYNERGY_SUPPORT`. No other spelling. |
 | Live data in tests | A check of a committed `data/` file goes in a `*.data.test.ts` file. Other tests use a small frozen list. |
@@ -446,7 +448,7 @@ The price checker spine holds the versions: Node 24.21.0, TypeScript 6.0.3, pnpm
 
 **Deployment.** The sync host keeps its one service and one timer. AD-46 states the switch. GitHub Pages publishes both modes in one build, and `pnpm check` gates that build.
 
-**Rollout.** After E03 merges, the operator switches the host and completes one full live pass. That pass reads OKR-1, OKR-2 and CM-1, answers OQ-49, and tests A-9.
+**Rollout.** After E03 merges, the operator switches the host and completes one full live pass. That pass reads OKR-1, OKR-2 and CM-1, answers OQ-49, and tests A-12.
 
 **Rollback.** The operator switches the profile back. The crafting-base files are unchanged, so nothing needs a restore.
 
@@ -531,15 +533,17 @@ The price checker documents hold these changes since spine revision 64 and PRD r
 
 The owner has not decided these. The PRD's PA-n entries hold the player-facing ones.
 
-- **A-1 — Searches limit the pass, not fetches.** The observed fetch limit is more than three times wider.
+- **A-1 — Searches limit the pass, not fetches.** The observed fetch limit is more than three times wider. A pass sends at most one fetch for each search, also when almost every search finds a listing.
 - **A-2 — Support bound of 2.** See PRD PA-5.
 - **A-3 — The quality gate of AD-52 is enough.** All 21 graded cases pass in the seed run.
 - **A-4 — The `Sapphire` pool can stay `partial`.** Nothing may require a `complete` pool.
 - **A-5 — Only `no-listings` makes a scarce row.** An entry that no run searched gives no evidence.
 - **A-8 — No `pinned` status.** The present pinned cap allows no pinned entry. See PRD PA-8.
-- **A-9 — GM-69 holds on `Ruby` and `Emerald`.** The evidence covers `Sapphire`.
 - **A-10 — Curation limits.** The caps leave room for one full run of the present pools.
 - **A-11 — Retirement of calibration cases.** The coordinator of the build set this working default: a stated reason retires a case. The builder chose the minimum of 10 positive and 5 negative cases. The coordinator added the minimum of two negative cases for each jewel type.
+- **A-12 — The present search is not measured yet.** Each result should have the three modifiers, and some should have a fourth, on each jewel type. The coordinator checks this live after the merge, and story 3.3 records it.
+
+A-9 is retired: no search uses the filter of GM-69. The id is never reused.
 
 ## Open questions
 

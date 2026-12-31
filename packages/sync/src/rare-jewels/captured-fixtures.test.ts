@@ -24,7 +24,7 @@ interface FetchedListing {
 
 const readFixture = (file: string): Promise<string> => readFile(path.join(FIXTURES_DIR, file), 'utf8');
 
-describe('the exact-three captures (E03-REQ-09)', () => {
+describe('the captures of the earlier search (E03-REQ-09)', () => {
   let directory = '';
 
   beforeEach(async () => {
@@ -50,12 +50,12 @@ describe('the exact-three captures (E03-REQ-09)', () => {
     }
   });
 
-  // A failure here means that the search body changed: the capture needs a new recording first.
+  // A failure here means that the search body changed. `fixtures/README.md` states when the name can move without a new capture.
   it('answer the search that the present builder makes for the captured triple and league', () => {
     expect(rareJewelSearchFixtureName(CAPTURED_TRIPLE, CAPTURED_LEAGUE)).toBe(CAPTURED_SEARCH_NAME);
   });
 
-  it('are served under the recorded name, in the captured league only', async () => {
+  it('are served under the name of the present search, in the captured league only', async () => {
     const fixtures = await readCapturedFixtures(FIXTURES_DIR);
 
     expect(fixtures.size).toBe(2);
