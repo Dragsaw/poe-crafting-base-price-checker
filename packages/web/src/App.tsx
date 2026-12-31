@@ -19,10 +19,11 @@ import { appendixClassKey, UnrankableAppendix } from './list/UnrankableAppendix'
 import { isRowShown, type UnitView } from './list/ranked-list/unit-view';
 import type { ArtifactSet } from './load/artifacts';
 import { loadArtifacts, type LoadOutcome } from './load/load-artifacts';
-import { leagueRowText, shownLeague, type ShownLeague } from './load/shown-league';
+import { frozenStatement, leagueRowText, shownLeague, type ShownLeague } from './load/shown-league';
 import { readStoredRecipe, writeStoredRecipe } from './recipe/recipe-storage';
 import { expectedValueCost } from './recipe/recipe-view';
 import type { ExpectedValueNote } from './list/ColumnHeader';
+import { StatementLine } from './shared/StatementLine';
 import { readStoredThreshold, writeStoredThreshold } from './threshold/threshold-storage';
 
 type ReadyOutcome = Extract<LoadOutcome, { readonly kind: 'ready' }>;
@@ -212,7 +213,7 @@ function renderReady({
       {panel}
       <ReadyBody
         set={set}
-        league={shown.league}
+        shown={shown}
         threshold={rest.threshold}
         level={rest.level}
         ranking={rest.ranking}
@@ -226,7 +227,7 @@ function renderReady({
 /** `web` renders the one ranking and orders nothing (AD-4); a recipe click narrows it. */
 function ReadyBody({
   set,
-  league,
+  shown,
   threshold,
   level,
   ranking,
@@ -234,7 +235,7 @@ function ReadyBody({
   note,
 }: {
   readonly set: ArtifactSet;
-  readonly league: string;
+  readonly shown: ShownLeague;
   readonly threshold: number;
   readonly level: CraftingItemLevel;
   readonly ranking: Ranking;
@@ -242,6 +243,8 @@ function ReadyBody({
   readonly recipe: ListRecipe | undefined;
   readonly note: ExpectedValueNote;
 }): JSX.Element {
+  const { league } = shown;
+  const frozen = frozenStatement(shown, set.config.league);
   // The catalogue's stat texts, for the Combination fallback: built once per load.
   const stats = useMemo(() => statTexts(set.catalogueStats), [set]);
   // The unit control is reading state: a reload starts at `All` (EXPERIENCE.md, *What survives a reload*).
@@ -261,6 +264,7 @@ function ReadyBody({
       : rankingStatement;
   return (
     <>
+      {frozen === undefined ? undefined : <StatementLine kind="frozen-prices">{frozen}</StatementLine>}
       <ListStatement statement={statement} />
       <RankedList
         branches={branches}

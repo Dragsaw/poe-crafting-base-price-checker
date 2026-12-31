@@ -4,7 +4,7 @@ import { formatThreshold } from '../shared/money';
 import { DIV_UNIT } from '../shared/product';
 import type { ActiveRanking } from './active-ranking';
 
-/** The list's one statement, at most one printed (EXPERIENCE.md states 23, 25, 35). */
+/** The ranking's statement, at most one printed (EXPERIENCE.md states 23, 25, 35, 50). State 51's is apart. */
 export type ListStatement =
   | { readonly kind: 'honest-empty'; readonly text: string }
   | { readonly kind: 'uncostable'; readonly text: string }

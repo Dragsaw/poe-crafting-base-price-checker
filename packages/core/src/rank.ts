@@ -36,7 +36,7 @@ export interface RankInput {
   readonly tracked: readonly TrackedEntry[];
   /** The published dataset's entries. */
   readonly dataset: readonly DatasetEntry[];
-  /** The active league, verbatim from `data/config.json` (AD-19). */
+  /** The one league to value: `data/config.json`'s, or the league that `web` shows (AD-19). */
   readonly activeLeague: string;
   /** The Payout Threshold in divine (FR-7), finite and ≥ 0; any other value throws `RangeError`. */
   readonly threshold: number;
@@ -105,7 +105,7 @@ export interface Ranking {
   readonly recipeless: readonly RecipelessClass[];
   /** The recipes `core` could not cost, in `recipes.json` file order, each naming its first unrated currency (AD-20). */
   readonly uncostableRecipes: readonly UncostableRecipe[];
-  /** Some non-pruned entry has a `priced` observation in the active league; false after a reset. */
+  /** Some non-pruned entry has a `priced` observation in `activeLeague`. */
   readonly pricedInLeague: boolean;
 }
 

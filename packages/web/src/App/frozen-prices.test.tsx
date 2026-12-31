@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { LEVEL_STORAGE_KEY } from '../level/level-storage';
 import { MISSING_FIGURE } from '../list/row/ExpectedValueCell';
+import { uncostableCopy, unitEmptyCopy } from '../list/list-statement';
 import { FIXED_ROW_REASONS, VERDICT_WORDS } from '../list/row/trust-words';
 import { RECIPE_COST_UNIT } from '../recipe/CraftRecipe';
 import {
@@ -40,7 +41,8 @@ type World = ReturnType<typeof standardWorld>;
 
 const NEW_LEAGUE = 'The Next League';
 const FIRST_LEAGUE = 'The First League';
-const FROZEN_LABEL = `Frozen prices · ${TEST_LEAGUE} · 7 Nov 2026`;
+const FROZEN_LABEL = `Frozen prices · ${TEST_LEAGUE} · 2026-11-07`;
+const FROZEN_STATEMENT = `No prices from ${NEW_LEAGUE} yet. These are the last prices from ${TEST_LEAGUE}.`;
 const NEWEST = '2026-11-07T22:01:46.912Z';
 const OLDER = '2026-11-04T10:05:26Z';
 const AFTER_CHANGE = '2026-12-01T08:00:00Z';
@@ -48,7 +50,9 @@ const AFTER_CHANGE = '2026-12-01T08:00:00Z';
 const amulet = rawEntry('Gold Amulet');
 const recurveBow = rawEntry('Recurve Bow', 82, { categoryId: 'weapon.bow', className: 'Bows' });
 const pruned: TrackedEntry = { ...rawEntry('Lost Belt'), status: 'pruned', prunedReason: 'never sells' };
-const TRACKED = [bows, staves, belt, amulet, recurveBow, pruned];
+/** The one entry that a page at item level 79 lists. */
+const sash = rawEntry('Low Sash', 75);
+const TRACKED = [bows, staves, belt, amulet, recurveBow, sash, pruned];
 
 const oldSearch = (id: string): { readonly search: { readonly id: string; readonly league: string } } => ({ search: { id, league: TEST_LEAGUE } });
 const OLD_PRICES: readonly DatasetEntry[] = [
@@ -57,6 +61,7 @@ const OLD_PRICES: readonly DatasetEntry[] = [
   priced(belt, 0.43, NEWEST, oldSearch('OldBelt')),
   priced(amulet, 0.31, OLDER, oldSearch('OldAmulet')),
   priced(recurveBow, 0.29, OLDER, oldSearch('OldBow')),
+  priced(sash, 0.37, OLDER, oldSearch('OldSash')),
 ];
 
 /** The files after the owner set `NEW_LEAGUE`. */
@@ -82,10 +87,15 @@ function hrefs(): string[] {
   return Array.from(frame().querySelectorAll('[data-expansion-panel] a'), (link) => link.getAttribute('href') ?? '');
 }
 
-/** The page's markup without the league row's text, its generated ids made equal. */
+function statementTexts(): string[] {
+  return Array.from(frame().querySelectorAll('[data-list-statement]'), (node) => node.textContent);
+}
+
+/** The page's markup without the label and the statement of state 51, its generated ids made equal. */
 function markup(): string {
   const copy = frame().cloneNode(true) as HTMLElement;
   copy.querySelector('[data-league]')?.replaceChildren();
+  copy.querySelector('[data-list-statement="frozen-prices"]')?.remove();
   return copy.outerHTML.replaceAll(/mantine-[\w-]+|_r_\w+_/gu, 'id');
 }
 
@@ -137,8 +147,8 @@ async function readingBeforeTheChange(frozen: World, recipe = 'greater'): Promis
 
 function expectNoOldPrice({ closed, open, links }: PageReading): void {
   const text = [closed, ...open].join('\n');
-  expect(text).not.toContain('Frozen prices');
-  expect(text).not.toMatch(/1\.07|2\.03|0\.31|0\.29|0\.43/u);
+  expect(text).not.toMatch(/1\.07|2\.03|0\.31|0\.29|0\.43|0\.37/u);
+  expect(frame().textContent).not.toMatch(/Frozen prices|last prices/u);
   expect(links.filter((href) => href.includes('Old'))).toEqual([]);
 }
 
@@ -147,7 +157,7 @@ describe('while the active league has a price', () => {
     const own = priced(belt, 0.55, '2026-10-01T00:00:00Z', { league: NEW_LEAGUE });
     await ready(changedWorld(oldPricesWith(own)));
     expect(leagueRow().textContent).toBe(NEW_LEAGUE);
-    expect(frame().textContent).not.toContain('Frozen');
+    expect(frame().textContent).not.toMatch(/Frozen prices|last prices/u);
   });
 });
 
@@ -171,12 +181,60 @@ describe('after a league change (state 51)', () => {
     }
     click(seventyNine);
     expect(cells('ev')).not.toEqual(at82);
+    expect(names()[0]).toBe('Low Sash');
+    expect(cells('ev')[0]).toBe('0.37');
+    expect(readPage().links).toEqual([expect.stringContaining('OldSash')]);
     expect(leagueRow().textContent).toBe(FROZEN_LABEL);
+    expect(statementTexts()).toEqual([FROZEN_STATEMENT]);
+  });
+
+  it('states above the column header that the active league has no prices, and whose prices show', async () => {
+    await ready(changedWorld());
+    expect(statementTexts()).toEqual([FROZEN_STATEMENT]);
+    expect(statement()?.previousElementSibling?.hasAttribute('data-header-bar')).toBe(true);
+    expect(statement()?.nextElementSibling?.querySelector('[data-column-header]')).not.toBeNull();
+  });
+
+  it('keeps its statement above that of a unit with no row', async () => {
+    const tracked = [belt, pruned];
+    await ready(changedWorld(OLD_PRICES, { tracked }));
+    const classes = [...frame().querySelectorAll('[data-column-header] button')].find((node) => node.textContent === 'Item classes');
+    if (classes === undefined) {
+      throw new Error('no Item classes on the unit control');
+    }
+    click(classes);
+    expect(statementTexts()).toEqual([FROZEN_STATEMENT, unitEmptyCopy('class', 0.25, 82)]);
+  });
+
+  it('keeps the old prices when only exchange rates of the new league arrive, and states both conditions', async () => {
+    const rates = RATES.map((rate) => ({ ...rate, league: NEW_LEAGUE }));
+    await ready(changedWorld(OLD_PRICES, { rates }));
+    expect(leagueRow().textContent).toBe(FROZEN_LABEL);
+    expect(statementTexts()).toEqual([FROZEN_STATEMENT, uncostableCopy('greater')]);
+    expect(costLine()).not.toContain(RECIPE_COST_UNIT);
+    expect(cells('ev')).toEqual(expect.arrayContaining(['0.43', '0.37', '0.31', '0.29']));
+    expect(readPage().links.filter((href) => href.includes('OldBelt'))).toHaveLength(1);
+  });
+
+  it('keeps an old price without its link when a search of the new league gave no price', async () => {
+    const searched = priced(belt, 0.43, NEWEST, { search: { id: 'NewBelt', league: NEW_LEAGUE } });
+    await ready(changedWorld(oldPricesWith(searched)));
+    expect(leagueRow().textContent).toBe(FROZEN_LABEL);
+    expect(cells('ev')).toContain('0.43');
+    const { links } = readPage();
+    expect(links.filter((href) => href.includes('Belt'))).toEqual([]);
+    expect(links).toHaveLength(OLD_PRICES.length - 1);
+  });
+
+  it('keeps the old prices beside a tracked entry that was never searched', async () => {
+    await ready(changedWorld(OLD_PRICES, { tracked: [rawEntry('Unseen Belt'), ...TRACKED] }));
+    expect(leagueRow().textContent).toBe(FROZEN_LABEL);
+    expect(cells('ev')).toContain('0.43');
   });
 
   it('prints the label as plain text in the league row', async () => {
     await ready(changedWorld());
-    expect(leagueRow().textContent).toBe('Frozen prices · Forbidden Rites · 7 Nov 2026');
+    expect(leagueRow().textContent).toBe('Frozen prices · Forbidden Rites · 2026-11-07');
     expect(leagueRow().childElementCount).toBe(0);
   });
 
@@ -238,14 +296,15 @@ describe('from the first price of the new league', () => {
     await ready(after);
     expect(leagueRow().textContent).toBe(NEW_LEAGUE);
     expect(names()[0]).toBe('Wide Belt');
-    expect(cells('rank')).toEqual(['1', '', '', '', '']);
-    expect(cells('ev')).toEqual(['0.55', ...Array.from({ length: 4 }, () => MISSING_FIGURE)]);
+    expect(cells('rank')).toEqual(['1', '', '', '', '', '']);
+    expect(cells('ev')).toEqual(['0.55', ...Array.from({ length: 5 }, () => MISSING_FIGURE)]);
+    expect(statementTexts()).toEqual([]);
     const page = readPage();
     expectNoOldPrice(page);
     expect(page.links).toHaveLength(1);
     expect(page.links[0]).toContain('NewBelt');
     const mismatch = [VERDICT_WORDS.pending, FIXED_ROW_REASONS['league-mismatch']].join(JOINER);
-    expect(page.trust.filter((text) => text === mismatch)).toHaveLength(4);
+    expect(page.trust.filter((text) => text === mismatch)).toHaveLength(5);
     expect(blocksOf(await downloadedText(after))).toEqual(['Wide Belt: Rarity Normal, ItemLevel >= 82 → sell-raw']);
   });
 
@@ -260,8 +319,12 @@ describe('from the first price of the new league', () => {
     localStorage.setItem(LEVEL_STORAGE_KEY, '79');
     await ready(changedWorld(oldPricesWith(priced(bows, 5, AFTER_CHANGE, { league: NEW_LEAGUE })), { rates }));
     expect(leagueRow().textContent).toBe(NEW_LEAGUE);
+    expect(names()).toContain('Low Sash');
     expect(cells('ev').every((cell) => cell === MISSING_FIGURE)).toBe(true);
-    expectNoOldPrice(readPage());
+    const page = readPage();
+    expectNoOldPrice(page);
+    expect(page.links).toEqual([]);
+    expect(page.trust).toContain([VERDICT_WORDS.pending, FIXED_ROW_REASONS['league-mismatch']].join(JOINER));
   });
 });
 

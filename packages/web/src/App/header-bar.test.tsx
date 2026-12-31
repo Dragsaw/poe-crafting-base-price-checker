@@ -123,8 +123,8 @@ describe('the header bar', () => {
     expect(reserved(CONTROLS_ROW_SLOTS)).toBe(686);
     expect(reserved(LEAGUE_ROW_SLOTS)).toBe(224);
     expect(reserved(CONTROLS_ROW_SLOTS)).toBeLessThanOrEqual(inner);
-    // The league keeps room for a name as wide as `Forbidden Rites` (about 111px).
-    expect(inner - reserved(LEAGUE_ROW_SLOTS) - HEADER_GROUP_GAP).toBeGreaterThan(111);
+    // The league keeps room for the frozen label of `Conquerors of Wraeclast`, measured at 387px.
+    expect(inner - reserved(LEAGUE_ROW_SLOTS) - HEADER_GROUP_GAP).toBeGreaterThan(387);
     expect(headerControls.sliderWidth).toBe(75);
     // The sync slot holds `Synced 365d ago ▾`, measured at 136.1px.
     expect(HEADER_SLOT_WIDTHS.sync).toBeGreaterThanOrEqual(137);

@@ -1,7 +1,7 @@
 import { canonicalKey, type PriceObservation } from '@poe/contracts';
 
 import { JOINER } from '../shared/text';
-import { calendarDate } from '../shared/time';
+import { utcDate } from '../shared/time';
 import type { ArtifactSet } from './artifacts';
 
 /** The one league Crafting Bases shows (AD-19). */
@@ -39,5 +39,10 @@ export function shownLeague(set: LeagueInputs): ShownLeague {
 
 /** The league row's text: the league, or the frozen label of state 51 (EXPERIENCE.md, *Rare Jewels mode*, *Strings*). */
 export function leagueRowText({ league, frozenAt }: ShownLeague): string {
-  return frozenAt === undefined ? league : ['Frozen prices', league, calendarDate(frozenAt)].join(JOINER);
+  return frozenAt === undefined ? league : ['Frozen prices', league, utcDate(frozenAt)].join(JOINER);
+}
+
+/** State 51's statement (EXPERIENCE.md, *Rare Jewels mode*, *Strings*), or `undefined` when no old prices show. */
+export function frozenStatement({ league, frozenAt }: ShownLeague, activeLeague: string): string | undefined {
+  return frozenAt === undefined ? undefined : `No prices from ${activeLeague} yet. These are the last prices from ${league}.`;
 }

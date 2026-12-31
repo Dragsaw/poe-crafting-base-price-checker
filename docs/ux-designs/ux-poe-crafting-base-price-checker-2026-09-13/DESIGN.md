@@ -6,7 +6,7 @@ description: >-
   The game's rarity colours say what each row is, bronze marks what the player
   can operate, and every other colour appears only when a price needs attention.
 status: final
-revision: 32
+revision: 33
 created: 2026-09-13
 updated: 2026-12-31
 sources:
@@ -393,7 +393,7 @@ components:
     swatches: '■, a solid square, in {colors.rarity-magic} and in {colors.rarity-normal}, drawn as {components.trust-mark} marks are, each with its words'
     marks: 'each mark in its colour, its word in the mark colour at weight 600, the meaning in {colors.text-secondary}'
   list-statement:
-    placement: 'one line between {components.header-bar} (or an open {components.sync-report-panel}) and {components.column-header}'
+    placement: 'one line for each statement, between {components.header-bar} (or an open {components.sync-report-panel}) and {components.column-header}'
     typography: '{typography.label} in {colors.text-secondary}'
   mode-switch:
     placement: 'its own bar above {components.header-bar}, in the page flow, never sticky'
@@ -664,7 +664,7 @@ Measured in Inter in the browser, gaps included:
 - **The league row**: `{components.filter-button}` (65px slot) and the sync
   button's 137px slot take 224px. The league takes the rest: about 791px at the
   target and 728px at `{spacing.content-min}`, against about 111px for
-  `Forbidden Rites`.
+  `Forbidden Rites` and 387px for the frozen label of `Conquerors of Wraeclast`.
 - **The controls row**: two recipes, `ilvl 79 82`, `Items worth ≥` and a 75px
   slider take 657px to 682px across the Craft Cost forms (`no figure yet` to
   `< 0.01 div / craft`; 670px at `0.25 div / craft`). The build's reserved slot
@@ -904,8 +904,10 @@ deck owns its items and their order.
 
 ### List statement
 
-One quiet line above the column header. EXPERIENCE.md owns when it shows and what
-it says.
+One quiet line above the column header. A sentence that is wider than the list wraps,
+and nothing cuts it. While the old prices of a previous league show, their statement
+stands first, and the statement of the ranking follows on its own line. EXPERIENCE.md
+owns when each shows and what it says.
 
 ### Failure screen
 

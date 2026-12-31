@@ -28,6 +28,10 @@ function statement(): HTMLElement | null {
   return frame().querySelector<HTMLElement>('[data-list-statement]');
 }
 
+function statements(): (readonly [string | undefined, string])[] {
+  return Array.from(frame().querySelectorAll<HTMLElement>('[data-list-statement]'), (node) => [node.dataset['listStatement'], node.textContent]);
+}
+
 function leagueRow(): string | undefined {
   return frame().querySelector('[data-header-bar] [data-league]')?.textContent ?? undefined;
 }
@@ -52,7 +56,7 @@ describe('the list statement', () => {
   });
 
   // Matrix: league reset, state 51.
-  it('ranks a league reset on the old prices under the frozen label, with no statement', async () => {
+  it('ranks a league reset on the old prices under the frozen label, with the frozen statement alone', async () => {
     const belt = rawEntry('Wide Belt');
     const ring = rawEntry('Coral Ring');
     const amulet = rawEntry('Gold Amulet');
@@ -68,8 +72,8 @@ describe('the list statement', () => {
     );
     mount();
     await settleTo('ready');
-    expect(leagueRow()).toBe('Frozen prices · Standard · 3 Sep 2026');
-    expect(statement()).toBeNull();
+    expect(leagueRow()).toBe('Frozen prices · Standard · 2026-09-03');
+    expect(statements()).toEqual([['frozen-prices', `No prices from ${TEST_LEAGUE} yet. These are the last prices from Standard.`]]);
     expect(unitNames()).toEqual(['Gold Amulet', 'Wide Belt', 'Coral Ring']);
     expect(numerals()).toEqual(['1', '2', '3']);
     expect(eventCells()).toEqual(['2.00', '1.50', '0.80']);
@@ -89,7 +93,6 @@ describe('the list statement', () => {
     expect(statement()?.nextElementSibling?.querySelector('[data-column-header]')).not.toBeNull();
     expect(statement()?.style.fontSize).toBe(typeRoles.label.fontSize);
     expect(statement()?.style.color).toBe(rgb(colors['text-secondary']));
-    expect(statement()?.style.whiteSpace).toBe('nowrap');
     // State 23 names no cause.
     expect(statement()?.textContent).not.toMatch(/broken|reset|sync/i);
     // Canonical key order: for three iLvl-82 raw bases, the base type ids in order.
@@ -126,8 +129,8 @@ describe('the list statement', () => {
     );
     mount();
     await settleTo('ready');
-    expect(leagueRow()).toBe('Frozen prices · Standard · 3 Sep 2026');
-    expect(statement()).toBeNull();
+    expect(leagueRow()).toBe('Frozen prices · Standard · 2026-09-03');
+    expect(statements()).toEqual([['frozen-prices', `No prices from ${TEST_LEAGUE} yet. These are the last prices from Standard.`]]);
     expect(unitNames()).toEqual(['Wide Belt', 'Coral Ring', 'Gold Amulet']);
     expect(numerals()).toEqual(['1', '2', '']);
     expect(eventCells()).toEqual(['1.50', '0.80', MISSING_FIGURE]);
