@@ -111,5 +111,7 @@ The PRD's *Invariants* section binds every child. Each line gives the handle and
 - Decision: 2026-12-30, the owner approved the seed with 2,982 active triples and 25 archetypes.
 - Decision: 2026-12-31, the OKR table cites the PRD bands and does not copy them, because `AGENTS.md` gives each fact one owner.
 - Decision: 2026-12-31, build commands take `docs/initiative-rare-jewels` as an explicit argument, because the active initiative setting names another folder.
+- Decision: 2026-12-31, the owner settled four points: no alert for a stopped sync, the missing-rate rule, the end of the frozen Crafting Bases prices, and the range of the threshold control. The PRD's *Owner decisions* holds them.
 - Assumption: the PRD's PA-1 to PA-8 are defaults that the owner did not decide.
 - Open question: OQ-49, the search allowance with the session cookie in patch 1.0. The operator answers it in the first live pass.
+- Open question: OQ-53, what Crafting Bases shows at a league change after the frozen prices ended. The owner answers it. Story 5.4 builds the PRD's default.

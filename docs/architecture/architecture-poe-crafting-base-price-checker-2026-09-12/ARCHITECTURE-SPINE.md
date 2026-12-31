@@ -6,7 +6,7 @@ altitude: feature
 paradigm: 'functional core / imperative shell with ports-and-adapters at the edges'
 scope: 'Whole system: trade-API sync, price estimation, valuation and ranking, published dataset, web view, and the weights-file contract.'
 status: final
-revision: 62
+revision: 63
 created: '2026-09-12'
 updated: '2026-12-31'
 binds: []
@@ -1448,12 +1448,24 @@ its own spine (AD-32 to AD-43) governs its inside.
   publishes normally, and AD-10's per-row freshness is what makes that honest.
 
   **The frozen snapshot is the one exception to the active-league rule** `[ASSUMPTION]`.
-  FR-31 states what the player sees. While the crafting-base files are a frozen snapshot, one
-  constant in `web` declares its league. Without the constant, the rule above holds unchanged.
-  With it, Crafting Bases passes that league to `core` in place of `config.json`'s league,
-  for the ranking, the Craft Cost, the trade links and the Pick-up Filter. `core` does not
-  change. The snapshot date is the newest `observedAt` in `dataset.json`. The label shows when
-  the declared league differs from `config.json`'s league. The declaration is not a field of
+  FR-31 states what the player sees. One constant in `web` declares the league of the snapshot.
+  Without the constant, the rule above holds unchanged. The exception is **in force** only while
+  all three conditions hold over the `priced` observations of tracked entries that are not
+  `pruned`:
+
+  1. The declared league differs from `config.json`'s league.
+  2. No observation is in `config.json`'s league. This is `core`'s `pricedInLeague`, `false`.
+  3. The observation with the newest `observedAt` is in the declared league.
+
+  While it is in force, Crafting Bases passes the declared league to `core` in place of
+  `config.json`'s league, for the ranking, the Craft Cost, the trade links and the Pick-up
+  Filter, and it shows the label. The snapshot date is that newest `observedAt`. In every other
+  case Crafting Bases passes `config.json`'s league and shows no label. `web` derives one league
+  from each loaded set of artifacts and uses it in all four places, so two leagues never mix on
+  the page. It stores no record of the end. Condition 2 is the owner's decision of 2026-12-31:
+  the first price of the active league ends the exception, and nobody edits the constant.
+  Condition 3 keeps an ended snapshot from its return at a later league change (Rare Jewels PRD,
+  OQ-53). `core` does not change. The declaration is not a field of
   `config.json`, because an installed Advisor refuses an unknown field. The Advisor has no
   exception: it keeps the active-league rule and gives a No-Verdict (AD-40).
 
