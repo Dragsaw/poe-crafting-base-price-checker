@@ -484,14 +484,6 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
 ## Deferred from: the login check at a session start (2026-12-31)
 
 - source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
-  summary: Remove the unused probe `429` latch from `packages/sync`, only after PR #314 is merged.
-  evidence: Since spine revision 67 nothing sets `latched` in `packages/sync/src/trade/client/governor-context.ts`. Remove only
-    the latch input: that field, `latchedRetryAfterMs` in `trade/client.ts`, `compose-chunk.ts` and `chunk/run-chunk.ts`, and
-    its reads in `chunk/run-chunk/chunk-ending.ts` and `failure-path.ts`. In PR #314 the functions with these reads also save
-    the pause. Keep their `notePause` calls.
-  retry_when: never — needs a human
-
-- source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
   summary: Decide if sync must price logged out when the cookie itself causes a `400` or a `5xx` again and again.
   evidence: Finding 5 of the review of PR #322. Such an answer settles nothing, so each next first search carries the same cookie.
     A `400` stops the run for 6 h, and a `5xx` backs off up to 6 h, without end. No such answer to a bad cookie is known.

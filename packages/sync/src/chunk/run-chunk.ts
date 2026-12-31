@@ -113,8 +113,6 @@ export interface ChunkPorts<Entry = TrackedEntry> {
   readonly load: (context: ChunkLoadContext<Entry>) => Promise<ChunkSetup<Entry>>;
   /** The committed catalogue's id sets, after `load`; a refusal aborts with a `run-failure`. */
   readonly catalogue: () => Promise<DataFileResult<CatalogueIds>>;
-  /** The retry delay of a latched probe `429`, read after the step loop: a `429` yield. */
-  readonly latchedRetryAfterMs?: () => number | undefined;
   /** The live shells' auth holder ports; omitted, nothing settles `held-off`. */
   readonly auth?: ChunkAuth;
   /** One line of operator output. Defaults to stderr. */

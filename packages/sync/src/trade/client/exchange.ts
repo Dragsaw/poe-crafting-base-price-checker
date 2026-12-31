@@ -17,12 +17,9 @@ import {
 import { penaltyOf, TOO_MANY_REQUESTS } from './yield-penalty.ts';
 import type { YieldPenalty } from './yield-penalty.ts';
 
-// Nothing is sent on a latched probe `429` or a reached threshold. The threshold is checked before
-// the wait, because waiting does not clear it and passing it revokes access.
+// Nothing is sent on a reached threshold. It is checked before the wait, because waiting does not
+// clear it and passing it revokes access.
 function refusalOf(context: GovernorContext, policy: string | undefined): YieldPenalty | undefined {
-  if (context.latched !== undefined) {
-    return context.latched;
-  }
   return isThresholdReached(context.invalidRequests, policy, context.invalidRequestThreshold)
     ? { retryAfterMs: 0, reason: 'invalid-request-threshold' }
     : undefined;

@@ -47,23 +47,12 @@ export async function gateYieldOutcome<Entry extends CuratedEntry>(
   };
 }
 
-/** A probe 429 settles nothing and ends the chunk as a 429 yield, even with no later request. */
-function withLatchedPenalty<Entry extends CuratedEntry>(state: RunState<Entry>, ending: ChunkEnding): ChunkEnding {
-  const latchedMs = state.ports.latchedRetryAfterMs?.();
-  if (latchedMs === undefined) {
-    notePause(state);
-    return ending;
-  }
-  notePause(state, notBeforeAfter429(state.ports.clock.now(), latchedMs));
-  return { kind: 'yielded' };
-}
-
 export async function finishChunk<Entry extends CuratedEntry>(
   state: RunState<Entry>,
   ready: ChunkSetup<Entry>,
-  loopEnding: ChunkEnding,
+  ending: ChunkEnding,
 ): Promise<ChunkOutcome> {
-  const ending = withLatchedPenalty(state, loopEnding);
+  notePause(state);
   const starvation = starvationNow(state);
   // Re-read immediately before committing: a run dispossessed at the staleness threshold writes
   // nothing, and the `finally` of `runChunk` then releases nothing, because the lock on disk is no

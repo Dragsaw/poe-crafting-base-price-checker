@@ -1,11 +1,10 @@
 import { SUPPORTED_SCHEMA_VERSION, SYNC_PROGRESS_SCHEMA_VERSION } from '@poe/contracts';
-import type { DatasetEntry, DatasetFile } from '@poe/contracts';
+import type { DatasetFile } from '@poe/contracts';
 import { describe, expect, it } from 'vitest';
 
-import { UnexpectedTradeResponseError } from '../../pricing/price-entry.ts';
 import { zeroRequests } from '../../request-counter.ts';
 import { DATASET_PATH, PROGRESS_PATH } from '../run-chunk.ts';
-import type { ChunkSetup, ChunkStep, StepResult } from '../run-chunk.ts';
+import type { ChunkSetup } from '../run-chunk.ts';
 import {
   A,
   B,
@@ -30,16 +29,6 @@ function countingGate(): { readonly calls: number[]; readonly gate: NonNullable<
       return Promise.resolve({ kind: 'pass' });
     },
   };
-}
-
-/** A step that latches the governor's penalty while it completes, as a probe 429 does. */
-function latching(result: StepResult): { readonly step: ChunkStep; readonly latched: () => number | undefined } {
-  let latchedMs: number | undefined;
-  const { step } = scriptedStep(() => {
-    latchedMs ??= 120_000;
-    return result;
-  });
-  return { step, latched: () => latchedMs };
 }
 
 describe('runChunk: under a session (ChunkPorts.session)', () => {
@@ -186,75 +175,5 @@ describe('runChunk: under a session (ChunkPorts.session)', () => {
 
     expect(outcome).not.toHaveProperty('newPass');
     expect(outcome).not.toHaveProperty('confirmedLeague');
-  });
-});
-
-describe('runChunk: a latched probe 429', () => {
-  it('the entry completes with no further request: the chunk yields and persists notBefore', async () => {
-    const { fs, ports } = harness([A]);
-    const { step, latched } = latching({ kind: 'completed' });
-
-    const outcome = await run({ ...ports, latchedRetryAfterMs: latched }, step);
-
-    expect(outcome.kind).toBe('yielded');
-    // The entry the baseline answered keeps its result.
-    expect(outcome.completed).toEqual([key(A)]);
-    expect(await progressOf(fs)).toEqual({
-      schemaVersion: SYNC_PROGRESS_SCHEMA_VERSION,
-      completed: [key(A)],
-      notBefore: '2026-09-26T12:02:00.000Z',
-    });
-  });
-
-  it('a bound ended the chunk: the latch still makes it a 429 yield', async () => {
-    const { fs, ports } = harness([A, B]);
-    const { step, latched } = latching({ kind: 'completed', searchRemaining: 0 });
-
-    const outcome = await run({ ...ports, latchedRetryAfterMs: latched }, step);
-
-    expect(outcome.kind).toBe('yielded');
-    expect(await progressOf(fs)).toMatchObject({ completed: [key(A)], notBefore: '2026-09-26T12:02:00.000Z' });
-  });
-
-  it('a session entries bound: the latch still makes it a 429 yield', async () => {
-    const { fs, ports } = harness([A, B]);
-    const { step, latched } = latching({ kind: 'completed' });
-
-    const outcome = await run({ ...ports, latchedRetryAfterMs: latched, session: { maxEntries: 1 } }, step);
-
-    expect(outcome.kind).toBe('yielded');
-    expect(await progressOf(fs)).toMatchObject({ notBefore: '2026-09-26T12:02:00.000Z' });
-  });
-
-  it('no latch: the ending and the progress are unchanged', async () => {
-    const { fs, ports } = harness([A]);
-    const { step } = scriptedStep();
-
-    const outcome = await run({ ...ports, latchedRetryAfterMs: () => {} }, step);
-
-    expect(outcome.kind).toBe('completed');
-    expect(await progressOf(fs)).toEqual({ schemaVersion: SYNC_PROGRESS_SCHEMA_VERSION, completed: [key(A)] });
-  });
-  it('the step throws after the latch (an unexpected baseline body): the failure path still persists notBefore', async () => {
-    const { fs, ports } = harness([A]);
-    let latchedMs: number | undefined;
-    const stamped: DatasetEntry = {
-      entryKey: key(A),
-      price: { state: 'not-yet-synced', reason: 'never-synced' },
-      lastAttemptedAt: NOW,
-    };
-    const failure = new UnexpectedTradeResponseError(key(A), 'search', 'no top-level `id` and `result`', stamped);
-    const step: ChunkStep = () => {
-      latchedMs = 120_000;
-      return Promise.reject(failure);
-    };
-
-    await expect(run({ ...ports, latchedRetryAfterMs: () => latchedMs }, step)).rejects.toBe(failure);
-
-    expect(await progressOf(fs)).toEqual({
-      schemaVersion: SYNC_PROGRESS_SCHEMA_VERSION,
-      completed: [],
-      notBefore: '2026-09-26T12:02:00.000Z',
-    });
   });
 });

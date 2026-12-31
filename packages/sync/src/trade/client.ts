@@ -137,8 +137,6 @@ export interface TradeGovernor<Source extends string> {
   readonly pacing: PacingState;
   /** The delay the next request on `lane` would wait now. */
   delayBeforeMs(lane: string): number;
-  /** A latched probe `429` makes the chunk a `429` yield, whatever bound ended it. */
-  latchedRetryAfterMs(): number | undefined;
 }
 
 /** The governor behind `createTradeClients`: one serial queue and one ledger for all (AD-8). */
@@ -159,7 +157,6 @@ export function createTradeGovernor<Source extends string>(
     isSpread: options.spread === true,
     pacing: options.pacing ?? createPacingState(),
     invalidRequests: NO_INVALID_REQUESTS,
-    latched: undefined,
     isCookieDropped: false,
   };
   const sendSerially = createSerialSender(context);
@@ -175,6 +172,5 @@ export function createTradeGovernor<Source extends string>(
     clients,
     pacing: context.pacing,
     delayBeforeMs: (lane) => laneDelayMs(context.pacing, lane, clock.now(), context.isSpread),
-    latchedRetryAfterMs: () => context.latched?.retryAfterMs,
   };
 }
