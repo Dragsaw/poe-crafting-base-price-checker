@@ -14,7 +14,7 @@ import type { ChunkOutcome } from '../run-chunk.ts';
 import { buildSyncReport } from '../sync-report.ts';
 import type { CuratedEntry } from '../sync-profile.ts';
 import { loadEnvelope } from './load-envelope.ts';
-import { hasLiveTime, isHoldOffSet, isPauseWritten, isStillMine, laterTimes, pauseTimes } from './pause-store.ts';
+import { decidingHoldOff, hasLiveTime, isHoldOffSet, isPauseWritten, isStillMine, laterInstant, pauseTimes } from './pause-store.ts';
 import type { PauseTimes } from './pause-store.ts';
 import { carriedCoverage } from './run-state.ts';
 import type { RunContext } from './run-state.ts';
@@ -71,11 +71,11 @@ async function loadProgress(fs: FilesystemPort, path: string): Promise<ProgressL
   }
 }
 
-/** The latest instant of one field; the first load wins a tie. */
-function latestOf(loads: readonly TimesLoad[], field: 'notBefore' | 'authHoldOffUntil'): PauseEnd | undefined {
+/** The latest pause; the first load wins a tie. */
+function latestPause(loads: readonly TimesLoad[]): PauseEnd | undefined {
   let latest: PauseEnd | undefined;
   for (const { path, times } of loads) {
-    const until = times?.[field];
+    const until = times?.notBefore;
     if (until !== undefined && (latest === undefined || Date.parse(until) > Date.parse(latest.until))) {
       latest = { until, path };
     }
@@ -83,10 +83,19 @@ function latestOf(loads: readonly TimesLoad[], field: 'notBefore' | 'authHoldOff
   return latest;
 }
 
+function holdOffOf(loads: readonly TimesLoad[], now: string): string | undefined {
+  let deciding: string | undefined;
+  for (const { times } of loads) {
+    deciding = decidingHoldOff(deciding, times?.authHoldOffUntil, now);
+  }
+  return deciding;
+}
+
 /** Read before every other load, from each profile: a switch must not lose a pause (AD-8, AD-46). */
 export async function loadPenaltyMemory(
   fs: FilesystemPort,
   ownPath: string,
+  now: string,
   unsaved: PauseTimes = {},
 ): Promise<PenaltyMemory> {
   const own = await loadProgress(fs, ownPath);
@@ -96,8 +105,8 @@ export async function loadPenaltyMemory(
     progress: own.times,
     isProgressReadable: own.fault === undefined,
     faults: loads.flatMap(({ fault }) => (fault === undefined ? [] : [fault])),
-    notBefore: latestOf(loads, 'notBefore'),
-    authHoldOffUntil: latestOf(loads, 'authHoldOffUntil')?.until,
+    notBefore: latestPause(loads),
+    authHoldOffUntil: holdOffOf(loads, now),
   };
 }
 
@@ -133,14 +142,19 @@ function isBefore(now: string, notBefore: string): boolean {
 
 /** What saving a remembered pause needs, for a deferred chunk and for a session that stops. */
 export type PauseSaver = Pick<RunContext<CuratedEntry>, 'log' | 'mine' | 'unsaved'> & {
-  readonly ports: Pick<RunContext<CuratedEntry>['ports'], 'fs' | 'auth'>;
+  readonly ports: Pick<RunContext<CuratedEntry>['ports'], 'fs' | 'clock' | 'auth'>;
   readonly progressPath: string;
 };
 
 /** A pending `clear` leaves out the hold-off that progress still holds: a live login ended it (AD-30). */
 function timesFromMemory({ ports, unsaved }: PauseSaver, { progress }: PenaltyMemory): PauseTimes {
-  const times = laterTimes(progress ?? {}, unsaved.times);
-  return ports.auth?.pendingHoldOff() === 'clear' ? pauseTimes(times.notBefore, undefined) : times;
+  const { notBefore, authHoldOffUntil } = unsaved.times;
+  return pauseTimes(
+    laterInstant(progress?.notBefore, notBefore),
+    ports.auth?.pendingHoldOff() === 'clear'
+      ? undefined
+      : decidingHoldOff(progress?.authHoldOffUntil, authHoldOffUntil, ports.clock.now()),
+  );
 }
 
 function settleSavedHoldOff({ ports: { auth }, unsaved }: PauseSaver): void {

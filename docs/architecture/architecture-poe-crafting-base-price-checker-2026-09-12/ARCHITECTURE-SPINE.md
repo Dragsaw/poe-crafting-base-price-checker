@@ -6,7 +6,7 @@ altitude: feature
 paradigm: 'functional core / imperative shell with ports-and-adapters at the edges'
 scope: 'Whole system: trade-API sync, price estimation, valuation and ranking, published dataset, web view, and the weights-file contract.'
 status: final
-revision: 72
+revision: 73
 created: '2026-09-12'
 updated: '2026-12-31'
 binds: []
@@ -1822,6 +1822,8 @@ its own spine (AD-32 to AD-43) governs its inside.
   is strict: an older version refuses a new field, and a rollback of the sync host would stop syncing.
   **A hold-off that is over counts for nothing.** It ends at least one interval after the failure that
   set it, so the next challenge is again the first one, also when a login was not live since.
+  **When the known times differ, an active hold-off wins over a record**, and in each other case the
+  later time wins. So a record that is later than a clock that is behind hides no hold-off.
 
   **An answer that leaves the state unsettled is logged** with its evidence, without a verdict. A
   `429` has its own line.
@@ -1845,8 +1847,8 @@ its own spine (AD-32 to AD-43) governs its inside.
   from NFR-9's contact rule; OQ-26 verifies the premises.
 
   The sequence, predicate, hold-off interval, reason identifiers and value checks are in
-  `packages/sync/src/trade/session-auth.ts` and
-  `packages/sync/src/trade/client/session-cookie.ts`, binding under AD-0.
+  `packages/sync/src/trade/session-auth.ts`, `packages/sync/src/trade/auth-settle.ts` (also the form of
+  a challenge record) and `packages/sync/src/trade/client/session-cookie.ts`, binding under AD-0.
 
 ### AD-31 — The Pick-up Filter is a Show-only file generated in the browser that imports the Base Filter last
 

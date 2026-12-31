@@ -155,7 +155,7 @@ describe('one challenge in 24 h (AD-30)', () => {
 
     expect(holder.isFirstChallenge(NOW)).toBe(true);
     holder.settle('authenticated');
-    holder.settleHeldOffIfDue(NOW, later);
+    holder.settleHeldOffIfDue(challengeRecordOf(NOW), later);
 
     expect(holder.isFirstChallenge(later)).toBe(isForgiven);
   });
@@ -182,7 +182,7 @@ describe('one challenge in 24 h (AD-30)', () => {
     holder.isFirstChallenge(NOW);
     holder.holdOffApplied('mark');
 
-    holder.settleHeldOffIfDue(NOW, '2026-09-21T12:00:00.000Z');
+    holder.settleHeldOffIfDue(challengeRecordOf(NOW), '2026-09-21T12:00:00.000Z');
     holder.settle('authenticated');
 
     expect(holder.pendingHoldOff()).toBe('clear');

@@ -640,7 +640,7 @@ unknown:
 
 - `cookie:` whether `.env` holds a `POESESSID`, and whether its shape is `valid` or `malformed`.
 - `hold-off:` `none`, `until <time> (written <time>), active`, or `until <time>, past`. It reads the progress
-  files of both profiles and shows the later hold-off, so a switch does not end one. For each progress
+  files of both profiles and shows the time that decides (AD-30), so a switch does not end a hold-off. For each progress
   file that it cannot read, the line shows `unreadable <path>` (*Broken progress file* in
   *4. Recovery*). `written` is derived as `until` minus 24 h: the time of the progress
   write that set the hold-off, not the exact time of the failure. While the hold-off is active, sync sends no

@@ -113,7 +113,7 @@ The ledger cannot hold these dates, because a `retry_when` never names a future 
 
 | Entry | Why |
 | --- | --- |
-| *Let a live login also end an ended hold-off in the progress file of the other profile* | It needs a profile switch, and the first pass starts with one. One challenge can then cost 24 h at half pace, and OKR-1 has a margin of 26 h. Without the fix, start only when `hold-off:` shows `none` |
+| *Let a live login also end an ended hold-off in the progress file of the other profile* | It needs a profile switch, and the first pass starts with one. One challenge can then cost 24 h at half pace, and OKR-1 has a margin of 26 h. **Done** in PR #333: an ended hold-off counts for nothing (AD-30) |
 | *Decide if the PRD must state when a Synergy figure counts as rough* | It should be settled before the player relies on the marks |
 | The two `[NOTE FOR UX]` entries of stories 5.2 and 5.3 | Should. The words are defaults that nobody confirmed |
 
@@ -154,7 +154,7 @@ Rejected, for the formal reason at the top. When the owner completes the last st
 
 1. Do you accept E05 now, with the timed check of OKR-3 as a step after story 3.3? Recommended: yes. Nothing else in the epic waits for it.
 2. May the end of a login hold-off commit the frozen `data/sync-progress.json` during the live pass (INV-13)? It removes two times and no price. Recommended: yes, and the record of story 3.3 names the commit.
-3. Must the two sync entries (*a live login also ends …*, *keep the old prices …*) be built now? Recommended: the first before the switch to rare jewels, the second before the next league.
+3. Must the two sync entries (*a live login also ends …*, *keep the old prices …*) be built now? Recommended: the first before the switch to rare jewels (done in PR #333), the second before the next league.
 4. Do you confirm the default words of the page, which `EXPERIENCE.md` marks as provisional? Recommended: look at the page with the first real prices, then decide all of them at once.
 5. Will you do the timed check of OKR-3 before the host goes back to crafting bases, or within three days after it? Later, every price carries the rough mark. Recommended: yes. It is no gate of story 3.3.
 
