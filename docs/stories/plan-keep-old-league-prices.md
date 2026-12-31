@@ -18,12 +18,19 @@ context:
 warnings: []
 deferred:
   - summary: >-
-      FR-23, FR-31 and UX state 51 do not yet name the kept prices of a previous league.
+      The PRD, epics.md and EXPERIENCE.md do not yet name the kept prices of a previous league.
     evidence: |-
       The entry of this plan in deferred-work.md holds the sentences. The PRD and EXPERIENCE.md have other owners.
     location: >-
       docs/stories/deferred-work.md
     severity: medium
+  - summary: >-
+      Sync searches while there is no Divine rate for the active league, and a kept price then leaves no trace.
+    evidence: |-
+      The second entry of this plan in deferred-work.md holds the proposal and its five conditions.
+    location: >-
+      docs/stories/deferred-work.md
+    severity: low
 ---
 
 <intent-contract>
@@ -53,6 +60,23 @@ The change is small and sits behind one decision per chunk, so the route is ones
   - `[low]` `[reject]` `createChunkLoad` does not see the `unresolvable` marks of the same chunk — real. The only price of the new league must fail the catalogue check, and the same chunk must then replace old prices. The fix adds a second decision after the run start, and the next chunk decides correctly.
   - `[low]` `[patch]` The description of `lastSearchEmpty` says that Crafting Bases shows the price, which is false after the first new price — fixed: it now says that the price is a kept price of another league.
 - lenses with no finding: deferred-ledger-audit, must-discharge-audit, impeccable-design-review, ocr-delegate
+
+### 2026-12-31 — Independent review of PR #334 at `7e34c461`
+- verdicts: 13 findings — high 0, medium 6, low 6, question 1
+- findings:
+  - `[medium]` `[patch]` M0 PR #333 also took spine revision 72 — master is merged, and this change is revision 73.
+  - `[medium]` `[patch]` M1 the runbook named the old behaviour and a removed ledger entry — *After a league change*, step 2.
+  - `[medium]` `[patch]` M2 the runbook had no step for the Advisor — step 1, for the agent.
+  - `[medium]` `[patch]` M3 a revert after the first mark stops sync and the deploy — step 4, for the agent.
+  - `[medium]` `[patch]` M4 older sentences of AD-9, AD-19 and the entity list contradicted the rule — corrected.
+  - `[medium]` `[patch]` M5 three guard breaks passed all tests — three new cases, see *Guard breaks*.
+  - `[low]` `[patch]` L1 the page test compared ages of the real clock — `Date` is now fake.
+  - `[low]` `[patch]` L2 a mark of the middle league goes with the next search after a second change — accepted, named in AD-9.
+  - `[low]` `[patch]` L3 the test row for an empty search of another league had the active league — it now starts from `PREVIOUS`.
+  - `[low]` `[patch]` L4 the note for the PM and UX was too short — all sentences are listed.
+  - `[low]` `[defer]` L5 a kept price with no Divine rate leaves no trace — in the ledger, with the proposal to wait.
+  - `[low]` `[reject]` L6 a `pruned` entry keeps its mark — true, and no code reads it. The Advisor step and the revert step stay necessary.
+  - `[question]` `[defer]` D1 the crafted rows lose their EV when the new rates arrive before the first new price — accepted as a coordinator default, **not decided by the owner**. PR #327 already did this. AD-9 and the ledger say so. The "rates" step of the closed-loop test has only raw rows, so it does not show this.
 
 ## Verification
 
@@ -86,6 +110,15 @@ Each guard was broken once in a temporary checkout at `af3dabb0`. The command wa
 | The keeping never ends | 1 |
 | The profile is ignored | 1 |
 
+After the review of PR #334, each break was made once on the merged branch:
+
+| Break | Failed tests |
+| --- | --- |
+| `priceCounting` gives `other-league` for a marked entry | 1 in `counts.test.ts` |
+| `sync` lets only `active` entries end the keeping | 1 in `league-change.test.ts` |
+| `core` lets only `active` entries end the frozen page | 1 in `crafted-branch.test.ts` |
+| An empty search of another league is kept | 1 in `price-entry.league-change.test.ts` |
+
 ### Simulated sync day
 
 Present `data/`, three batch runs for each profile, invented answers, master against this branch. Files and requests are byte-identical.
@@ -112,4 +145,4 @@ Status: built
 - Review: one patch (low), one deferral (medium), one rejection (low). The log above holds the reasons.
 - Follow-up review recommendation: false. Patched: high 0, medium 0, low 1.
 - Verification: the first `pnpm check` failed on one test, the file cap of `packages/sync/src`. The closed-loop test moved to `sync-batch/`, and the pre-push hook runs the complete check again.
-- Residual risks: an Advisor built before this change refuses a dataset that holds `lastSearchEmpty` and keeps its last good set.
+- Residual risks: an Advisor built before this change, and an older sync, refuse a dataset that holds `lastSearchEmpty`. The runbook has a step for each. When the new rates arrive before the first new price, the crafted rows lose their EV (D1, not decided by the owner).

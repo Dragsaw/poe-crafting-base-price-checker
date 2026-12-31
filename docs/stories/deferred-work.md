@@ -597,9 +597,26 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
 ## Deferred from: plan-keep-old-league-prices (2026-12-31)
 
 - source_spec: `docs/stories/plan-keep-old-league-prices.md`
-  summary: [NOTE FOR PM] [NOTE FOR UX] Bring FR-23, FR-31 and state 51 in line with the kept prices of a previous league (AD-9).
-  evidence: FR-23 says that an entry with readable listings becomes `not-yet-synced` when there is no current divine rate. After a
-    league change, Crafting Bases now keeps its old price until the first price of the new league. FR-31 and state 51 of
-    `EXPERIENCE.md` say that after that first price an entry with only an old price reads as not yet synced. An entry with an
-    empty search in the new league reads as `no-listings`.
+  summary: [NOTE FOR PM] [NOTE FOR UX] Bring the PRD and EXPERIENCE.md in line with the kept prices of a previous league (AD-9).
+  evidence: After a league change, an empty search or a missing Divine rate leaves the old price of Crafting Bases until the first
+    price of the new league. An entry with an empty search then reads as `no-listings`. These sentences do not say so.
+    PM: FR-21 (zero listings mean `no-listings`, never a price), FR-23 (no Divine rate gives `not-yet-synced`), FR-24 (an empty
+    result set is `no-listings`), FR-31 (after the first price an old one is `not-yet-synced`), and the two criteria for a missing
+    Divine rate and for zero listings in `docs/epics.md`. UX: state 2 (a `no-listings` entry carries no observation), UJ-6 step 2
+    (the links are those of the previous league), and state 51 ("One link can go": now each searched entry keeps its price and
+    loses its link; and the last sentence, that each entry with only an old price reads as not yet synced).
+    Not decided by the owner, a coordinator default (D1 of the review of PR #334): when the new rates arrive before the first new
+    price, the crafted rows of the frozen page lose their EV until that price. PR #327 already did this. The other option is to
+    publish the old rates beside the new ones, which changes AD-20.
+  retry_when: never — needs a human
+
+- source_spec: `docs/stories/plan-keep-old-league-prices.md`
+  summary: [NOTE FOR ARCHITECT] Let sync wait while there is no Divine rate for the active league, and log the reason.
+  evidence: Without that rate no search can give a price, so sync spends its search budget for nothing until the next tick, or for
+    days when the source does not list the league yet. A price of the old league that is kept for this reason leaves no state, no
+    report record and no log line (finding L5 of the review of PR #334). Five conditions: (1) wait for a change of
+    `data/currencies.json`, as for other input files; (2) keep the league check before the wait, so that a wrong league name is
+    still reported; (3) test only the Divine rate, because a missing rate of another currency must not stop sync; (4) give the wait
+    its own log line and its own runbook row, and then remove the step to pause by hand from *After a league change*; (5) accept
+    that the empty searches of that time are not recorded.
   retry_when: never — needs a human
