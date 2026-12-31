@@ -38,10 +38,13 @@ The PRD's *Price and view rules* own the formulas and filters. `AD-49` settles t
 - **E04-REQ-01 — Filters:** Both functions shall apply the filter table of the PRD: any chosen archetype, and every chosen modifier.
 - **E04-REQ-02 — No-price group:** `rankRareJewels` shall return the active triples without a price, grouped by price state.
 - **E04-REQ-02 — Other league:** IF a price belongs to another league, THEN `rankRareJewels` shall return the triple as `league-mismatch`.
-- **E04-REQ-02 — Counts:** `rankRareJewels` shall return the number of priced triples and the number of active triples.
+- **E04-REQ-02 — Old empty search:** IF a `no-listings` result comes from another league, THEN `rankRareJewels` shall return the triple as `league-mismatch`.
+- **E04-REQ-02 — Group filters:** The no-price group shall follow the jewel type, archetype and modifier filters, but not the threshold.
+- **E04-REQ-02 — Counts:** `rankRareJewels` shall return the counts of active, priced and not yet searched triples, before any filter.
 - **E04-REQ-02 — Trust:** Each row shall carry the trust result of `entryTrust`, with the bounds of the crafting bases.
 - **E04-REQ-02 — Status type:** `entryTrust` shall accept `Pick<TrackedEntry, 'status'>`.
 - **E04-REQ-03 — Anchor figures:** `summariseModSynergy` shall return the figures that the PRD lists, for each single modifier and each pair.
+- **E04-REQ-03 — One jewel type:** Each anchor shall belong to one jewel type and use the anchor key of `AD-49`.
 - **E04-REQ-03 — Absent figures:** IF a figure has no input, THEN `summariseModSynergy` shall leave it out, as `AD-49` states.
 - **E04-REQ-03 — Anchors without a price:** `summariseModSynergy` shall keep an anchor whose triples have no price.
 - **E04-REQ-03 — Zero is a price:** Both functions shall count a price of 0 Divine as priced.
@@ -74,6 +77,9 @@ The PRD's *Price and view rules* own the formulas and filters. `AD-49` settles t
 | E04-REQ-01 | Two chosen archetypes, two chosen modifiers, one jewel type | Any archetype matches. Both modifiers must match | Vitest, `core` |
 | E04-REQ-02, INV-8 | Entries in each price state, and one that no run searched | Each in its group, with no price field | Vitest, `core` |
 | E04-REQ-02, INV-12 | A price of another league | `league-mismatch`, not in the rows, not in an anchor | Vitest, `core` |
+| E04-REQ-02, INV-12 | `no-listings` from another league | `league-mismatch`, counted as not yet searched | Vitest, `core` |
+| E04-REQ-02 | A filter that matches only triples without a price | An empty list, the filtered group, and unfiltered counts | Vitest, `core` |
+| E04-REQ-03 | One modifier on two jewel types, with no type filter | Two anchors, one for each type | Vitest, `core` |
 | E04-REQ-01, INV-19 | A pruned entry with a price in the dataset | Absent from rows, groups, counts and anchors | Vitest, `core` |
 | E04-REQ-03 | An anchor with no priced triple, and one with prices below the threshold | No `hitRate`, no median, no maximum. Then a `hitRate` of 0, with no median and no maximum | Vitest, `core` |
 | E04-REQ-03 | A price of 0 Divine, at threshold 0 and at 0.25 | Priced in both cases. Qualifies only at 0 | Vitest, `core` |
@@ -96,4 +102,5 @@ Verify: `pnpm exec vitest run --project core`, then `pnpm check`.
 
 - Assumption: PA-5. The support bound of 2 and the median order are working defaults that the owner can change. One constant and one default hold them.
 - Assumption: PA-6. The filter meaning is a working default that the owner can change.
+- Assumption: a triple is *not yet searched* when it has no result from the active league. Story 5.2 needs that count for state 54.
 - No browser check applies. No page imports the new functions before story 5.2. The type change of `entryTrust` accepts every present caller.

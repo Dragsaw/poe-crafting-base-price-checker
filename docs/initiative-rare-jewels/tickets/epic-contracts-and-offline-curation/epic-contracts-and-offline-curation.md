@@ -51,17 +51,18 @@ OKR-1 and OKR-2, as the PRD's *OKRs* section states. The list size sets the pass
 - **E02-REQ-07 (OKR-2) — Curation method:** `pnpm jewels:curate` shall ask, decide and heal as `AD-52` states.
 - **E02-REQ-08 — Loud failure:** IF the key is missing or an answer is bad, THEN the curation tool shall exit `1` and write no list.
 - **E02-REQ-09 (OKR-1, OKR-2) — Seed promotion:** `data/rare-jewels/tracked.json` shall hold the seed's 3,892 entries, of which 2,982 are active.
-- **E02-REQ-10 — Inputs and data test:** The repository shall hold the archetype pools, an exceptions file and a lasting data test of the list.
+- **E02-REQ-10 — Lasting data test:** A data test shall check the schema, legality, unique keys and size band of the list.
 - **E02-REQ-11 — One legality function:** `packages/core` shall export one pure legality check that separates a violation from an unvalidated entry.
 - **E02-REQ-12 — Bounded spend:** The curation tool shall stop at the limits of `AD-52` and resume from its checkpoint.
 - **E02-REQ-13 — Quality gate:** The curation tool shall pass the calibration cases of `AD-52` before it scores another triple.
+- **E02-REQ-14 — Curation inputs:** The repository shall hold the archetype pools and the exceptions file that the operator edits.
 
 ## Story Coverage Matrix
 
 | Story | Slice | Requirements covered | Binding invariants | OKRs |
 | --- | --- | --- | --- | --- |
 | 2.1 | Format, key, legality check and AI fence | E02-REQ-01, E02-REQ-02, E02-REQ-03, E02-REQ-04, E02-REQ-11 | INV-1, INV-2, INV-3, INV-15, INV-17, INV-19 | none |
-| 2.2 | Curation tool and list check | E02-REQ-05, E02-REQ-06, E02-REQ-07, E02-REQ-08, E02-REQ-12, E02-REQ-13 | INV-1, INV-2, INV-3, INV-4, INV-17 | OKR-2 |
+| 2.2 | Curation tool and list check | E02-REQ-05, E02-REQ-06, E02-REQ-07, E02-REQ-08, E02-REQ-12, E02-REQ-13, E02-REQ-14 | INV-1, INV-2, INV-3, INV-4, INV-17 | OKR-2 |
 | 2.3 | Seed promotion and lasting data test | E02-REQ-09, E02-REQ-10 | INV-1, INV-2, INV-3, INV-4, INV-15, INV-19 | OKR-1, OKR-2 |
 
 ## Done when

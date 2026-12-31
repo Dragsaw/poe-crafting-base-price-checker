@@ -26,8 +26,7 @@ risk: medium
 
 The approved seed is evidence in the `docs/` folder. The sync and the page need it in the format of story 2.1.
 
-This story converts the seed one time into `data/rare-jewels/tracked.json`. It keeps the pruned triples with their reason, so that a later curation does not propose them again. It also commits the 25 archetype pools as the input of the curation tool.
-
+This story converts the seed one time into `data/rare-jewels/tracked.json`. It keeps the pruned triples with their reason, so that a later curation does not propose them again.
 The conversion makes no AI call and changes no decision. The story record holds the exact counts as evidence. The lasting test checks only rules that stay true after a later curation.
 
 ## Requirements
@@ -36,8 +35,7 @@ The conversion makes no AI call and changes no decision. The story record holds 
 - **E02-REQ-09 (OKR-1, OKR-2) — Every entry:** `data/rare-jewels/tracked.json` shall hold each seed entry with its key, tags and status unchanged.
 - **E02-REQ-09 — Pruned records:** Each pruned entry shall carry the seed's `statusReason` as `prunedReason`.
 - **E02-REQ-09 — Stop condition:** IF the check reports a violation, or not 48 unvalidated entries, THEN the builder shall stop and report it.
-- **E02-REQ-10 — Curation inputs:** `tools/jewels-curate/` shall hold the 25 archetype pools and an empty exceptions file.
-- **E02-REQ-10 — Same list from the tool:** The candidates from the committed pools shall have the same keys and tags as the committed list.
+- **E02-REQ-09 — Same pools:** The archetypes of the list shall equal `tools/jewels-curate/pools.json`.
 - **E02-REQ-10 — Lasting data test:** The data test shall assert the schema, legality, unique keys and 1,800 to 3,600 active entries.
 
 ## Invariants & Boundaries
@@ -49,7 +47,7 @@ The conversion makes no AI call and changes no decision. The story record holds 
   - `INV-4` (Curated workload only)
   - `INV-15` (Crafting Bases and Advisor untouched)
   - `INV-19` (Pruned is out)
-- Touched files: `data/rare-jewels/tracked.json` (new), `tools/jewels-curate/pools.json` and `tools/jewels-curate/exceptions.json` (new), and one new data test `packages/sync/src/rare-jewels/tracked.data.test.ts`.
+- Touched files: `data/rare-jewels/tracked.json` (new) and one new data test `packages/sync/src/rare-jewels/tracked.data.test.ts`.
 - Field map from the seed: `className` to `jewelType`, `shape` to `split`, `statusReason` to `prunedReason` on pruned entries only, archetype `builds` to `summary`, and the two pools to `prefixStatIds` and `suffixStatIds`.
 - Must not change: the seed files, root `data/*.json`, `packages/*/src` outside the new test.
 - The conversion script is not committed. The commit message records its command and its evidence.
@@ -63,7 +61,7 @@ The conversion makes no AI call and changes no decision. The story record holds 
 | E02-REQ-09, INV-19 | Pruned entries | 910, each with a reason | One-time script |
 | E02-REQ-09 | Sets of two prefixes and two suffixes with four active triples | 3,628, of which 3,627 are inside one archetype | One-time script |
 | E02-REQ-09, INV-2 | `pnpm rare-jewels:check` | Exit `0`, no violation, 48 unvalidated with `partial-pool` | Command output |
-| E02-REQ-10 | The committed pools through the candidate step of story 2.2 | The keys and tags of the committed list | Vitest, `root` project, or one-time script |
+| E02-REQ-09 | The committed pools through the candidate step of story 2.2 | The archetypes, keys and tags of the committed list | One-time script |
 | E02-REQ-10, INV-2, INV-3 | The committed list | The four lasting assertions hold | Vitest, `data` project |
 | E02-REQ-09 | File size | About 1.4 MB before compression | `ls -l` |
 | INV-15 | `git status` after the story | No root data file changed | Git |

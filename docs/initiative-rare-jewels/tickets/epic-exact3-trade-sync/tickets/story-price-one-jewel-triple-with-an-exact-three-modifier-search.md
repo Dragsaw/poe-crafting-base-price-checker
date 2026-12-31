@@ -70,7 +70,9 @@ The step is complete and tested here. Story 3.2 connects it to the sync commands
 | E03-REQ-02, INV-6 | Synthetic, unsorted listings in Chaos, Exalted and Divine | The two cheapest in Divine decide the price, and their mean is exact | Vitest, `sync` project |
 | E03-REQ-02 | The captured search and fetch | State `priced`, with the mean of the first two converted listings | Vitest, `sync` project |
 | E03-REQ-02, INV-3 | A fake port with 49 results | One search and one fetch | Vitest, `sync` project |
-| E03-REQ-03, INV-8 | An empty search result, a listing in an unknown currency, a refused request | The matching state of AD-9, with no price field | Vitest, `sync` project |
+| E03-REQ-03, INV-8 | An empty search result, and a missing Divine rate | `no-listings`, then `not-yet-synced` with its reason. No price field in both | Vitest, `sync` project |
+| E03-REQ-02 | One listing in a currency with no rate | `priced`. The listing counts as 0 Divine, and a report record names the currency (AD-20) | Vitest, `sync` project |
+| E03-REQ-03 | A `400` answer | The error of the crafting-base step. The stored entry does not change | Vitest, `sync` project |
 | E03-REQ-03 | The stored entry | The key of `rareJewelCanonicalKey`, and no roll value | Vitest, `sync` project |
 | E03-REQ-03 | The existing pricing suites | Pass without an edit | Vitest, `sync` project |
 

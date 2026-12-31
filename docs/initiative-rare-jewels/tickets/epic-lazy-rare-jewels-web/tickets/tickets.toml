@@ -74,6 +74,8 @@ context = [
   "packages/web/src/App.tsx",
   "packages/web/src/App/pick-up-filter-support.tsx",
   "packages/web/src/App/test-support.tsx",
+  "packages/web/src/App/header-bar.test.tsx",
+  "packages/web/src/recipe/craft-recipe/test-support.tsx",
   "packages/web/src/frame/header-controls.tsx",
   "packages/web/src/shared/product.ts",
   "packages/web/src/shared/time.ts",

@@ -47,11 +47,14 @@ Curation, sync, valuation and the page all read one list of jewel triples. This 
 - **E02-REQ-02 — Key without labels:** The canonical key shall not depend on `archetypeTags`, `split` or `status`.
 - **E02-REQ-03 — Load refusals:** The file schema shall refuse each case that `AD-47` lists under *Load refuses each of these*.
 - **E02-REQ-03 — Sorted arrays:** The file schema shall refuse unsorted or repeated `statIds` and `archetypeTags`.
+- **E02-REQ-03 — Archetype ids:** The file schema shall refuse two archetypes with one id.
 - **E02-REQ-04 — Import fence:** `depcruise.rules.mjs` shall forbid each import from `packages/` into `tools/jewels-curate/`.
 - **E02-REQ-04 — Name fence:** A source scan shall fail when a file in `packages/` contains the AI host name or the name of its key.
 - **E02-REQ-11 — One legality function:** `packages/core/src/rare-jewels/` shall export one pure function that checks tracked entries against an optional Weights File.
+- **E02-REQ-11 — Active entries:** The function shall check only the entries with the status `active`.
 - **E02-REQ-11 — Violation:** IF a triple breaks GM-15, GM-16 or a complete pool, THEN the function shall return the violation with its check name.
-- **E02-REQ-11 — Unvalidated:** IF a stat is missing from a `partial` pool, THEN the function shall return `unvalidated` with `partial-pool`.
+- **E02-REQ-11 — Wrong slot:** IF the Weights File lists a stat only in the other slot, THEN the function shall return a violation.
+- **E02-REQ-11 — Unvalidated:** IF a stat is in neither slot of a `partial` or absent pool, THEN the function shall return `unvalidated` with `partial-pool`.
 - **E02-REQ-11 — No Weights File:** IF the Weights File is absent, THEN the function shall return `unvalidated` with `weights-absent`.
 - **E02-REQ-11 — Report values:** `CrossFileCheckSchema` shall hold one value for each rare-jewel violation.
 
@@ -66,10 +69,10 @@ Curation, sync, valuation and the page all read one list of jewel triples. This 
   - `INV-19` (Pruned is out)
 - Touched files:
   - `packages/contracts/src/rare-jewels/` (new modules and tests), `packages/contracts/src/index.ts`, `packages/contracts/src/index.test.ts`
-  - `packages/contracts/src/sync-run-report.ts` and its record tests: the new check values and the next minor schema version
+  - `packages/contracts/src/sync-run-report.ts` and `packages/contracts/src/sync-run-report.test.ts`: the new check values and the next minor schema version
   - `packages/core/src/rare-jewels/legality.ts` and its test, `packages/core/src/index.ts`
   - `depcruise.rules.mjs`, `tools/boundary-check/boundary.test.ts`, `tools/boundary-check/fixture/forbidden/`
-  - one new source-scan test in `test/`
+  - one new source-scan test, `test/ai-fence/ai-name-fence.test.ts`. The folder `test/` already holds its maximum of 25 files.
 - Must not change: the crafting-base tracked schema, the check names that exist, `data/`, `packages/advisor`.
 - The module `packages/contracts/src/rare-jewels/` has no index file. `test/directory-structure.test.ts` refuses one.
 - Non-goal: curation, a check command and any network call. Story 2.2 adds them.
@@ -83,13 +86,15 @@ Curation, sync, valuation and the page all read one list of jewel triples. This 
 | E02-REQ-02, INV-3 | Two entries with equal stats and different tags and status | Equal keys | Vitest, `contracts` |
 | E02-REQ-02 | A known triple | The exact key string of `AD-47` | Vitest, `contracts` |
 | E02-REQ-03, INV-3 | A file with one duplicate key | The parse fails and names the key | Vitest, `contracts` |
-| E02-REQ-03 | One file for each other refusal of `AD-47`. Also unsorted `statIds`, unsorted tags and empty tags | Each parse fails with its own message | Vitest, `contracts` |
+| E02-REQ-03 | One file for each other refusal of `AD-47`. Also unsorted `statIds`, unsorted tags, empty tags and a repeated archetype id | Each parse fails with its own message | Vitest, `contracts` |
 | E02-REQ-11, INV-2 | A triple with two stats of one mod group, a triple with a blocked tag, and a stat outside a complete pool | One violation each, with its own check name | Vitest, `core` |
 | E02-REQ-11, INV-2 | A stat outside a `partial` pool, alone and with a GM-15 violation of the other two | `partial-pool`, then the violation | Vitest, `core` |
+| E02-REQ-11, INV-2 | A `partial` pool that lists a prefix stat only as a suffix. A Weights File with no pool for the jewel type | A violation. Then `partial-pool` | Vitest, `core` |
+| E02-REQ-11, INV-19 | An illegal triple and an unlisted stat, both on pruned entries | No result for either | Vitest, `core` |
 | E02-REQ-11 | No Weights File | `weights-absent` for each entry, no violation | Vitest, `core` |
 | E02-REQ-11 | `SYNC_REPORT_SCHEMA_VERSION` and a report of the version before | The next minor version. The older report still parses | Vitest, `contracts` |
 | E02-REQ-04, INV-17 | A fixture file in `sync` that imports from `tools/jewels-curate/` | `EXPECTED_VIOLATIONS` holds the new edge | Vitest, `tools/boundary-check/boundary.test.ts` |
-| E02-REQ-04, INV-17 | The scan over `packages/`, and over a string that holds the host name | Pass, then a failure that names the file | Vitest, new test in `test/` |
+| E02-REQ-04, INV-17 | The scan over `packages/`, and over a string that holds the host name | Pass, then a failure that names the file | Vitest, `ai-name-fence.test.ts` |
 | INV-15 | The existing suites | Pass without a change, apart from the version pins | `pnpm check` |
 
 Verify: `pnpm exec vitest run --project contracts --project core`, `pnpm exec vitest run --project root boundary`, then `pnpm check`.
@@ -107,5 +112,6 @@ Verify: `pnpm exec vitest run --project contracts --project core`, `pnpm exec vi
 - Decision: 2026-12-31, the legality function is in this story, because stories 2.2, 3.2 and 4.2 all call it.
 - Assumption: PA-8. The format has no `pinned` status. A later change of PA-8 changes this schema and the cap of story 1.3.
 - Assumption: the check names are `rare-jewel-mod-group`, `rare-jewel-blocked-tag` and `rare-jewel-slot-pool`.
-- Assumption: the GM-15 and GM-16 test of one pair of modifiers is its own exported function, because story 4.2 needs it for four modifiers.
+- Assumption: the GM-15 and GM-16 test of one pair of modifiers is its own exported function, because story 4.2 needs it for four modifiers. It returns `unknown` for a stat that the Weights File does not list.
+- The legality check skips pruned entries, as the crafting-base checks do. GM-70 counts 48 active triples, and 154 pruned entries use the same stat.
 - No browser check applies. The page does not import the new symbols before story 5.1, and the report version is a compatible minor step.

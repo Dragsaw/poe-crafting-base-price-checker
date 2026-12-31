@@ -317,6 +317,7 @@ One probabilistic model is in use: TypeSafe Jev, in the offline curation tool (A
     | `median` | support reached first, `medianDivine` descending with absent last, `qualifyingCount` descending, anchor key |
     | `count` | `qualifyingCount` descending, `medianDivine` descending with absent last, anchor key |
 
+  - **Anchor key:** `[jewelType, ...stat ids]`, with the stat ids sorted by code unit. An anchor belongs to one jewel type.
   - **`topCompletions`:** at most three, from qualifying triples, by price descending and then stat id.
   - **`inferFourModJackpots`:** pairs each two-prefix triple set with each two-suffix set. The slot comes from AD-47. All four triples must be active.
     - With a Weights File it also applies GM-15 and GM-16 to the whole set. Without one it relies on the four triples, because each pair of modifiers occurs in at least one of them.

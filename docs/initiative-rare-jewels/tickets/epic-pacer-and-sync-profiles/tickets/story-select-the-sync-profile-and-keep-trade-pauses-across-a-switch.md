@@ -12,6 +12,7 @@ context:
   - packages/sync/src/sync.ts
   - packages/sync/src/sync-batch.ts
   - packages/sync/src/compose-chunk.ts
+  - packages/sync/src/chunk/run-chunk.ts
   - packages/sync/src/chunk/run-chunk/data-paths.ts
   - packages/sync/src/chunk/run-chunk/pause-deferral.ts
   - packages/sync/src/chunk/run-chunk/run-start.ts
@@ -54,12 +55,15 @@ The rare-jewels descriptor does not exist before story 3.2. Until then, a sync u
 - **E01-REQ-09 — Later pause wins:** WHEN a run starts, the run shall read both progress files and obey the later `notBefore`.
 - **E01-REQ-09 — Later hold-off wins:** WHEN a run starts, the run shall obey the later `authHoldOffUntil` of both files.
 - **E01-REQ-09 — Other file stays:** The run shall never write the progress file of the other profile.
+- **E01-REQ-09 — No copy:** The run shall not copy a pause or hold-off of the other profile into its own progress file.
 - **E01-REQ-09 — Absent file:** IF the progress file of the other profile is absent, THEN the run shall treat it as no pause.
 - **E01-REQ-09 — Unreadable file:** IF the other progress file is invalid, THEN the run shall name the file and send no request.
 - **E01-REQ-10 — Stored limits:** WHEN a chunk ends with a known search policy, the sync shall write its rule names and limits to `.sync-auth-status.json`.
+- **E01-REQ-10 — One writer:** The settle recorder shall queue each write of the status file, so that two writes never overlap.
 - **E01-REQ-10 — Outcome stays:** A write of the limits shall keep the recorded cookie outcome.
 - **E01-REQ-10 — Limits stay:** A write of the cookie outcome shall keep the recorded limits.
 - **E01-REQ-10 — Status command:** `pnpm sync:auth-status` shall print the active profile, the later hold-off and the stored search limits with their time.
+- **E01-REQ-10 — Unreadable file in the status:** IF a progress file is unreadable, THEN `pnpm sync:auth-status` shall print its path instead of `none`.
 
 ## Invariants & Boundaries
 
@@ -71,12 +75,13 @@ The rare-jewels descriptor does not exist before story 3.2. Until then, a sync u
 - Touched files in `packages/sync/src/`:
   - new in `rare-jewels/`: `sync-profile.ts` and its test
   - `sync.ts`, `sync-batch.ts`, `compose-chunk.ts`, `index.ts`
-  - `chunk/run-chunk/pause-deferral.ts`, `chunk/run-chunk/run-start.ts`
+  - `chunk/run-chunk.ts`, `chunk/run-chunk/pause-deferral.ts`, `chunk/run-chunk/run-start.ts`, and the descriptor module of story 1.3
   - `sync/session-inputs.ts`, `sync/session-wait.ts`
   - `auth-status/auth-status.ts`, `auth-status/status-file.ts`
   - the tests beside these files, for new cases
 - `trade/client.ts` changes only if the pacing ledger of a batch run cannot be read from `compose-chunk.ts`.
-- Must not change: the format of `sync-progress.json`, the expectations of an existing test, `dry-run.ts` (story 3.2), `ops/pi/` (story 1.4).
+- Two expectations change on purpose. The line lists in `auth-status.test.ts` get the profile line and the limits line.
+- Must not change: the format of `sync-progress.json`, any other expectation of an existing test, `dry-run.ts` (story 3.2), `ops/pi/` (story 1.4).
 - Secret rule: no code path prints or logs a value of `.env` other than the profile name.
 
 ## Verification
@@ -93,9 +98,10 @@ The rare-jewels descriptor does not exist before story 3.2. Until then, a sync u
 | E01-REQ-09, INV-7 | A live `authHoldOffUntil` only in the other file, once in each direction | The cookie settles held-off, and no probe is sent | Vitest, `session-cookie-hold-off.test.ts` |
 | E01-REQ-09 | Both files hold a pause, with different times | The run waits for the later time | Vitest, `penalty-memory.test.ts` |
 | E01-REQ-09 | The other file is absent, past, or not JSON | A normal run, a normal run, an error that names the file with zero requests | Vitest, `penalty-memory.test.ts` |
-| E01-REQ-10 | A search response with limit headers, then a cookie outcome, then a second search | The status file holds the outcome and the newest limits | Vitest, `sync` project |
+| E01-REQ-10 | A search response with limit headers, then a cookie outcome, then a second search. Then a limits write while an outcome write is still queued | The status file holds the outcome and the newest limits in both cases | Vitest, `sync` project |
 | E01-REQ-10 | `sync:auth-status` under each profile, with and without stored limits | The profile, the hold-off, and the limits or `none recorded` | Vitest, `auth-status.test.ts` |
-| INV-15 | `POE_SYNC_PROFILE` unset | Each existing sync test passes | Vitest, `sync` project |
+| E01-REQ-10 | `sync:auth-status` with an invalid progress file of either profile | The path of the file, not `none` | Vitest, `auth-status.test.ts` |
+| INV-15 | `POE_SYNC_PROFILE` unset | Each existing sync test passes, apart from the two new status lines | Vitest, `sync` project |
 
 Verify: `pnpm exec vitest run --project sync`, then `POE_SYNC_PROFILE=rare-jewels node packages/sync/src/auth-status/auth-status.ts` (no `.env` load), then `pnpm check`.
 
@@ -111,6 +117,8 @@ Verify: `pnpm exec vitest run --project sync`, then `POE_SYNC_PROFILE=rare-jewel
 - Decision: 2026-12-31, the publish tick and the runbook are story 1.4. They are shell and operations work with a Linux-only test, and the sync code has none of that.
 - Assumption: until story 3.2 adds the descriptor, `rare-jewels` is a valid name that the two sync commands refuse. The tests use a test descriptor with the rare paths.
 - Assumption: an invalid progress file of the other profile stops the run. A silent skip could break INV-7.
+- `runChunk` settles a due hold-off through `settleHeldOffIfDue`. The later hold-off of both files must reach that call.
+- Assumption: `sync:auth-status` gets an optional error output and returns `1` for an unknown profile. It always returns `0` at present.
 - Assumption: the limits come from the pacing ledger entry of the search lane. A cookie downgrade empties that ledger, and the last written limits then stay with their time.
 - Risk check: high risk, because an error here can cause a trade penalty. The builder adds one independent code review of the pause and hold-off paths.
 - No browser check applies. The change is in `packages/sync` only.

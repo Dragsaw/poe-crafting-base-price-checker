@@ -1487,7 +1487,7 @@ follow Epistemics, *Price trust*. Money follows Domain Vocabulary, *Money*.
 | View | Columns of a row | An open row shows |
 |---|---|---|
 | Leaderboard | rank · Jewel Type · three modifiers with their slot split · Archetypes · price and mark · ↗ | nothing more, so the row does not open |
-| Synergy, single modifiers and pairs in two lists | rank · modifiers · median · highest · hit rate · qualifying count of priced count | for a pair, the three best third modifiers with their prices |
+| Synergy, single modifiers and pairs in two lists | rank · Jewel Type · modifiers · median · highest · hit rate · qualifying count of priced count | for a pair, the three best third modifiers with their prices |
 | Jackpots | rank · Jewel Type · four modifiers · Jackpot Score · coherence · `inferred k/4` | the four triples with price or state and ↗, and the lift of each modifier |
 
 The hit rate stands directly beside the median, never behind a hover (PRD PA-5).
@@ -1526,7 +1526,7 @@ The numbers continue *State Patterns*.
 | 51 | Frozen snapshot, other league active | Crafting Bases | The frozen label takes the place of the league. Prices, order and links stay those of the snapshot. Age marks still apply, so old prices read `rough` (AD-19) |
 | 52 | No rare-jewels data published | Rare Jewels | The tracked list or the prices are absent. The statement shows, and no list |
 | 53 | League reset | Rare Jewels | No active triple has a price in the active league. The statement shows, and the no-price group holds every triple |
-| 54 | First pass not finished | Rare Jewels | The rows that exist rank as usual. The statement gives the count |
+| 54 | First pass not finished | Rare Jewels | Some triples have a price, and others have no search in the active league yet. The rows that exist rank as usual. The statement gives the count |
 | 55 | Filters match nothing | Any view | The statement shows. The filters stay as they are |
 | 56 | A file refused or not received | Rare Jewels | The failure screen of states 26 and 28, under the mode switch, with its retry |
 | 57 | The mode's code did not load | Rare Jewels | The chunk-failure string and its action |

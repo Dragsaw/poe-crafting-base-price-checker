@@ -38,7 +38,7 @@ The page gets a second mode. This story builds its frame, so that stories 5.2 an
 
 **Isolation.** The code and data of Rare Jewels load only in that mode. Each mode has its own failure state.
 
-**Frame.** The mode shows its header with the active league and sync age, and tab slots for the views that stories 5.2 and 5.3 add. It also shows the states *no data*, *file refused* and *code not loaded*.
+**Frame.** The mode shows its header with the active league and sync age. Stories 5.2 and 5.3 each add their tabs with their views. The mode also shows the states *loading*, *no data*, *file refused* and *code not loaded*.
 
 **Publishing.** The build keeps the three rare-jewels files that the mode reads.
 
@@ -54,6 +54,9 @@ The page gets a second mode. This story builds its frame, so that stories 5.2 an
 - **E05-REQ-03 — Place of the switch:** The switch bar shall stand above the header bar, outside `[data-header-bar]`, in every state of both modes.
 - **E05-REQ-04 — Own data:** Rare Jewels shall load only the files that `AD-51` lists, and never the root `tracked.json` or `dataset.json`.
 - **E05-REQ-04 — Optional report:** IF `sync-report.json` or `weights.json` is absent, THEN Rare Jewels shall still open.
+- **E05-REQ-04 — No sync age:** IF `sync-report.json` is absent, THEN the header shall show the not-synced text of Crafting Bases.
+- **E05-REQ-11 — Loading:** WHILE the code or a file loads, the mode shall show the pending frame of Crafting Bases under the switch bar.
+- **E05-REQ-11 — No empty tab:** The mode shall show a tab only for a view that exists.
 - **E05-REQ-11 — No data:** IF the rare-jewels list or dataset is absent, THEN the mode shall show state 52.
 - **E05-REQ-11 — Failed file:** IF a file is refused or not received, THEN the mode shall show state 56 with its retry.
 - **E05-REQ-11 — Failed code:** IF the code of the mode does not load, THEN the page shall show state 57 with its reload action.
@@ -87,14 +90,16 @@ The page gets a second mode. This story builds its frame, so that stories 5.2 an
 | E05-REQ-03 | `/`, `?mode=rare-jewels`, `?mode=x`, `?mode=` | Crafting Bases, Rare Jewels, Crafting Bases, Crafting Bases | Vitest, `web` project |
 | E05-REQ-03 | A click on each segment | The address changes, `history.length` stays, and other parameters stay | Vitest, `web` project |
 | E05-REQ-04 | The requests at `?mode=rare-jewels` | Only the files of `AD-51` | Vitest with MSW, `web` project |
-| E05-REQ-04 | `404` for `sync-report.json` and `weights.json` | The mode opens | Vitest, `web` project |
+| E05-REQ-04 | `404` for `sync-report.json` and `weights.json` | The mode opens, with `Not synced yet` in place of the age | Vitest, `web` project |
+| E05-REQ-11 | A pending lazy import, and a pending file | The pending frame. No text of state 52 or 56 | Vitest, `web` project |
+| E05-REQ-11 | A complete dataset, with no view registered | The header with its league and age, and no tab | Vitest, `web` project |
 | E05-REQ-11 | `404` for the list, and for the dataset | State 52, not a failure screen | Vitest, `web` project |
 | E05-REQ-11 | `500` for the dataset, and a file with a wrong schema | State 56. A retry after a good answer opens the mode | Vitest, `web` project |
 | E05-REQ-11 | A lazy import that rejects | State 57, with the switch bar still on screen | Vitest, `web` project |
 | E05-REQ-11, INV-15 | A refused root `dataset.json` at `?mode=rare-jewels`, and the reverse | The open mode works in both cases | Vitest, `web` project |
-| E05-REQ-07, INV-18 | The segments of the switch | The active one has a text or shape mark and `aria-pressed` or its equivalent | Vitest, `web` project |
+| E05-REQ-07, INV-18 | The segments of the switch | The active one differs in shape or text, not only in colour | Vitest, `web` project |
 | E05-REQ-07 | `rarity-rare` in both places, and both revisions | Equal, and the pins of both tests follow | Vitest, `tokens.test.ts`, `trust-words.test.ts` |
-| E05-REQ-02, E05-REQ-03 | Both modes in the browser, at the widest and narrowest supported width | No request for rare jewels at `/`. The header bar stays the only pinned region | `agent-browser`, by the repository's check list |
+| E05-REQ-02, E05-REQ-03 | Both modes in the browser, 1080 px wide (the target of `EXPERIENCE.md`) | No request for rare jewels at `/`. The header bar stays the only pinned region | `agent-browser`, by the repository's check list |
 
 Verify: `pnpm exec vitest run --project web`, `pnpm exec vitest run --project root prune-pages`, the browser check, then `pnpm check`.
 
@@ -111,6 +116,6 @@ Verify: `pnpm exec vitest run --project web`, `pnpm exec vitest run --project ro
 
 - Decision: 2026-12-31, stories 5.2 and 5.3 own states 53 to 55 and 58 to 60, because those need derived rows.
 - Assumption: the UX section *Rare Jewels mode* is provisional. The owner can change its words and layout. This story uses it as it stands.
-- Assumption: until the first live pass publishes a dataset, the player sees state 52. The empty tab slots are therefore not visible on the published page.
-- `DESIGN.md` and `EXPERIENCE.md` have pinned revisions in two tests. The document and its test change in one commit.
+- Assumption: no tab shows before its view exists. The live pass of story 3.3 can publish data before stories 5.2 and 5.3 land.
+- Two tests pin the revisions of `DESIGN.md` and `EXPERIENCE.md`. The document and its test change in one commit.
 - Risk check: high risk, because the router stands above the live page. The builder adds one independent code review of isolation and failure paths.

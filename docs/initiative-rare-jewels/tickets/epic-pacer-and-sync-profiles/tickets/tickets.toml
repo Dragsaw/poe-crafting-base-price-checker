@@ -70,6 +70,7 @@ context = [
   "packages/sync/src/sync.ts",
   "packages/sync/src/sync-batch.ts",
   "packages/sync/src/compose-chunk.ts",
+  "packages/sync/src/chunk/run-chunk.ts",
   "packages/sync/src/chunk/run-chunk/data-paths.ts",
   "packages/sync/src/chunk/run-chunk/pause-deferral.ts",
   "packages/sync/src/chunk/run-chunk/run-start.ts",
@@ -103,6 +104,7 @@ context = [
   "test/pi-tick-sandbox.ts",
   ".github/workflows/test.yml",
   "packages/sync/src/chunk/run-chunk/data-paths.ts",
+  "test/hand-listed-coverage.test.ts",
 ]
 after = [2]
 hitl = false

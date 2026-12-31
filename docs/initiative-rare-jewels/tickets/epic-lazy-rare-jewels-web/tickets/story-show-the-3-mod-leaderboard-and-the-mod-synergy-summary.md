@@ -52,7 +52,10 @@ The frame of story 5.1 gets its first two views and its filters.
 - **E05-REQ-12 — Filters:** Each filter change shall apply at once to the open view.
 - **E05-REQ-12 — Own threshold:** The mode shall store its Payout Threshold under its own storage key.
 - **E05-REQ-12 — Row limit:** Each list shall show its first 20 rows and the `show-more` control.
-- **E05-REQ-12 — Short lists:** The mode shall show the statement of state 53, 54 or 55 when that state holds.
+- **E05-REQ-12 — State 53:** IF no active triple has a price in the active league, THEN the mode shall show state 53.
+- **E05-REQ-12 — State 54:** IF some triples have a price and others are not yet searched, THEN the mode shall show state 54.
+- **E05-REQ-12 — State 55:** IF the filters match nothing and state 53 does not hold, THEN the view shall show state 55.
+- **E05-REQ-12 — Text of a stat:** IF a stat has no catalogue text, THEN the mode shall print the fallback text of Crafting Bases.
 
 ## Invariants & Boundaries
 
@@ -80,9 +83,13 @@ The frame of story 5.1 gets its first two views and its filters.
 | E05-REQ-06 | An anchor with no price, and one with none that qualifies | The two texts of state 58 | Vitest, `web` project |
 | E05-REQ-12 | Two archetypes and two modifiers | Any archetype, both modifiers, in both views | Vitest, `web` project |
 | E05-REQ-12, INV-15 | A new threshold, then a reload, then Crafting Bases | The mode keeps its value. The Crafting Bases value is unchanged | Vitest, `web` project |
+| E05-REQ-12 | A complete pass in which some triples have no listing | No statement | Vitest, `web` project |
+| E05-REQ-12 | A narrow filter that matches only triples without a price, during and after the first pass | Never state 53 | Vitest, `web` project |
+| E05-REQ-12 | A stat with no catalogue text | The fallback text, and no crash | Vitest, `web` project |
+| E05-REQ-06 | One modifier on two jewel types, with the type filter on `All` | Two rows, each with its Jewel Type | Vitest, `web` project |
 | E05-REQ-12 | 45 rows | 20, then more after the control | Vitest, `web` project |
-| E05-REQ-12, INV-12 | All prices from another league. Some triples priced. Filters with no match | States 53, 54 and 55 | Vitest, `web` project |
-| E05-REQ-05, E05-REQ-06 | UJ-11 and UJ-12 in the browser with fixture data | Each flow completes. Text contrast is at least 4.5:1. The keyboard reaches each control | `agent-browser`, by the repository's check list |
+| E05-REQ-12, INV-12 | All prices from another league. Some triples not yet searched. Filters with no match | States 53, 54 and 55 | Vitest, `web` project |
+| E05-REQ-05, E05-REQ-06 | UJ-11 and UJ-12 in the browser with fixture data | Each flow completes. Text contrast is at least 4.5:1. | `agent-browser`, by the repository's check list |
 
 Verify: `pnpm exec vitest run --project web rare-jewels`, the browser check, then `pnpm check`.
 
@@ -102,4 +109,5 @@ Verify: `pnpm exec vitest run --project web rare-jewels`, the browser check, the
 - Assumption: the UX section *Rare Jewels mode* is provisional. The owner can change its words and layout.
 - Assumption: the threshold control keeps the range and the default of Crafting Bases, because no document states another.
 - Open question: the present control stops at 3 Divine. Is that range wide enough for rare jewels? The owner can answer after the first live pass.
+- If state 54 and state 55 both hold, state 55 shows, because the player caused it.
 - The browser check uses fixture data that the test server gives. It never edits `data/`.

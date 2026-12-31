@@ -260,7 +260,7 @@ The second set holds one dead modifier. Its score falls far below its best tripl
 
 - **Default rows:** all four triples have a price. The highest Jackpot Score comes first.
 - **Scarce rows:** three triples have a price, and the last search in the active league found no listing for the fourth. The player turns these rows on. They follow the default rows.
-- **Score of a scarce row:** the same formulas over the three prices. No lift exists, because each lift needs all four.
+- **Score of a scarce row:** the same formulas over the three prices, with the geometric mean of three. No lift exists, because each lift needs all four.
 - **Never a row:** a set whose fourth triple is pruned, not on the list, not searched yet, or broken by a patch (INV-20).
 
 INV-20 has a visible effect on the approved list. 416 sets have three active triples and a pruned fourth, and 91 more have a fourth that was never a candidate. None of these 507 sets can become a row, scarce or not. 3,628 sets have four active triples. Each of those can become a row. Scarce rows come only from them.

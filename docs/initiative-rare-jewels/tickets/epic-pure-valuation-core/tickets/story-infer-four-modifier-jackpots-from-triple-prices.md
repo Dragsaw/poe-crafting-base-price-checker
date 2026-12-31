@@ -40,8 +40,12 @@ The PRD owns the formulas. `AD-49` owns the keys, the order and the rules withou
 - **E04-REQ-05 — Slots:** The function shall take the slot of a stat from the archetype pools of the tracked file.
 - **E04-REQ-05 — Optional weights:** WHERE a Weights File is present, the function shall apply GM-15 and GM-16 to the four modifiers together.
 - **E04-REQ-05 — Any archetype:** The function shall accept a set whose triples come from different archetypes.
+- **E04-REQ-05 — Unlisted stat:** IF the Weights File does not list a stat of the set, THEN the function shall keep the set.
+- **E04-REQ-05 — Filters after forming:** The function shall form the sets from all active triples and then filter the sets.
 - **E04-REQ-05 — Tag source:** Each row shall hold its archetype tags and `archetypeTagSource`, as `AD-49` states.
 - **E04-REQ-06 — Figures:** The function shall compute the Jackpot Score, the Coherence Ratio and the lift with the formulas of the PRD.
+- **E04-REQ-06 — Three prices:** For a scarce row, the function shall take the geometric mean of three prices, with the exponent 1/3.
+- **E04-REQ-06 — Lift of one:** The function shall return exactly 1 for a lift that differs from 1 only by rounding error.
 - **E04-REQ-06 — Positive prices:** The function shall make no row from a set with a price of 0 Divine.
 - **E04-REQ-06 — Threshold:** The function shall apply the Payout Threshold to the Jackpot Score.
 - **E04-REQ-06 — Order:** The function shall order the rows as `AD-49` states.
@@ -49,7 +53,7 @@ The PRD owns the formulas. `AD-49` owns the keys, the order and the rules withou
 - **E04-REQ-07 — Scarce rows:** WHERE the caller asks for scarce rows, the function shall add sets with three prices and one proven empty search.
 - **E04-REQ-07 — Proof of scarcity:** The function shall accept the fourth triple only with `no-listings` from a search in the active league.
 - **E04-REQ-07 — No lift on a scarce row:** IF `coverage` is 3, THEN the row shall hold no lift for any modifier.
-- **E04-REQ-07 — Constituents:** Each row shall hold its four triples with price state, price and the fields for a trade link.
+- **E04-REQ-07 — Constituents:** Each row shall hold its four triples with price state, price, trust result and the fields for a trade link.
 - **E04-REQ-08 — Time budget:** The three derivations together shall stay inside the budget of `AD-49`.
 
 ## Invariants & Boundaries
@@ -74,6 +78,11 @@ The PRD owns the formulas. `AD-49` owns the keys, the order and the rules withou
 | --- | --- | --- | --- |
 | E04-REQ-06 | Prices 4, 4, 4, 4 | Score 4.00, ratio 1.00, each lift 1.00 | Vitest, `core` |
 | E04-REQ-06 | Prices 10, 1, 1, 1 | Score 1.33, ratio 0.10. Lift 0.10 for the modifier that the 10 Divine triple leaves out, 2.15 for the others | Vitest, `core` |
+| E04-REQ-06 | Four equal prices of 2.95, and of 3.05 | Each lift is exactly 1 | Vitest, `core` |
+| E04-REQ-06, E04-REQ-07 | A scarce row with 4, 4, 4, and one with 8, 1, 1 | Score 4.00, then 1.41. Ratio 1.00, then 0.125 | Vitest, `core` |
+| E04-REQ-05 | One chosen modifier, and one chosen archetype | Each set that holds the modifier, with all four triples | Vitest, `core` |
+| E04-REQ-05 | A legal set with one stat that a `partial` pool does not list | The row stays | Vitest, `core` |
+| E04-REQ-07 | A set with one old price | The trust result of that triple in the row | Vitest, `core` |
 | E04-REQ-05, INV-19, INV-20 | A fourth triple that is pruned, and one that was never on the list | No row, with scarce rows on and off | Vitest, `core` |
 | E04-REQ-07, INV-10 | A fourth triple with `no-listings` in the active league | No row by default. With scarce rows on, one row with `coverage` 3 and no lift | Vitest, `core` |
 | E04-REQ-07, INV-8, INV-12 | A fourth triple with `no-listings` from another league, one never searched, one `unresolvable` | No row in each case | Vitest, `core` |

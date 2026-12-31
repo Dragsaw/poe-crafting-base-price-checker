@@ -45,14 +45,14 @@ The runner is general (story 1.3), the setting exists (story 1.2), the step pric
 - **E03-REQ-04 — Own files:** The run shall write its dataset, report and progress only under `data/rare-jewels/`.
 - **E03-REQ-05 — Check order:** The run shall do the catalogue check, the legality check and the league check in this order.
 - **E03-REQ-05 — Missing entry stat:** IF the catalogue lacks a stat of an entry, THEN the run shall mark that entry `unresolvable` and continue.
-- **E03-REQ-05 — Partial pool:** IF a stat is missing from a `partial` pool, THEN the run shall report the entry as unvalidated and price it.
+- **E03-REQ-05 — Partial pool:** IF a stat is missing from a `partial` pool, THEN the run shall log the entry as unvalidated and price it.
 - **E03-REQ-08 — Missing count stat:** IF the catalogue lacks the exact-count stat of `AD-48`, THEN the run shall refuse and name the stat.
 - **E03-REQ-08 — Illegal triple:** IF the legality check finds a violation, THEN the run shall refuse and report the name of the check.
 - **E03-REQ-08 — Wait for a change:** WHEN one of these refusals occurs, the session shall wait for an input change without a request.
 - **E03-REQ-06 — Root files unchanged:** The rare-jewels run shall leave each root data file unchanged in every end state.
 - **E03-REQ-09 — Offline price:** `pnpm sync:dry` under `rare-jewels` shall price the captured triple from its two fixture files.
 - **E03-REQ-09 — Other requests:** The dry run shall leave every other request `unrecorded`.
-- **E03-REQ-09 — Environment only:** `pnpm sync:dry` shall read the profile from the process environment, not from `.env`, and print it.
+- **E03-REQ-09 — Environment only:** `pnpm sync:dry` shall read the profile from the process environment, not from `.env`, and print it on stderr.
 - **E03-REQ-07 — Fixtures stay:** The stale-fixture cleanup shall not delete the two exact-three fixture files.
 - **E03-REQ-12 — Published files:** The data test shall parse each published rare-jewels file that exists, and pass when none exists.
 
@@ -88,14 +88,14 @@ The runner is general (story 1.3), the setting exists (story 1.2), the step pric
 | E03-REQ-04, INV-14 | A run while the other profile holds the lock | Outcome `busy`, no request | Vitest, `sync` project |
 | E03-REQ-05 | A frozen list of three entries, one with a stat that the catalogue lacks | One `unresolvable`, two priced | Vitest, `sync` project |
 | E03-REQ-05 | A list with several faults: no count stat, an illegal triple and a wrong league | The first fault in the stated order decides the refusal | Vitest, `sync` project |
-| E03-REQ-05 | A Weights File with a `partial` pool, and none | `partial-pool`, then `weights-absent`. Both runs price the entry | Vitest, `sync` project |
+| E03-REQ-05 | A Weights File with a `partial` pool, and none | One log line with the count and the reason, `partial-pool` or `weights-absent`. Both runs price the entry. The report gets no new field | Vitest, `sync` project |
 | E03-REQ-08, INV-2 | An illegal triple | Refusal, a report record with the check name, no request | Vitest, `sync` project |
 | E03-REQ-08 | Each of the two refusals | `isRefusal` is true, and the session waits for an input change | Vitest, `sync` project |
 | E03-REQ-06, INV-13 | End states: complete, league mismatch, `400`, `429`, a throw, a deferred run, a refusal | The bytes of the four root files are equal before and after | Vitest, `sync` project |
 | INV-7 | A `429` under this profile, then a run of the other profile | The second run waits | Vitest, `sync` project |
 | INV-12 | A dataset with prices of another league | The run applies price checker AD-19, as for crafting bases | Vitest, `sync` project |
-| E03-REQ-09 | The dry run under `rare-jewels` | The captured `Sapphire` triple is `priced`. The output names the profile | Vitest, and `POE_SYNC_PROFILE=rare-jewels pnpm sync:dry` |
-| E03-REQ-09, INV-15 | The dry run with no profile | The present output, apart from the profile line | Vitest, and `pnpm sync:dry` |
+| E03-REQ-09 | The dry run under `rare-jewels` | The captured `Sapphire` triple is `priced`. Stderr names the profile. Stdout stays one JSON document | Vitest, and `POE_SYNC_PROFILE=rare-jewels pnpm sync:dry` |
+| E03-REQ-09, INV-15 | The dry run with no profile | The present stdout | Vitest, and `pnpm sync:dry` |
 | E03-REQ-07 | A temporary directory with stale digest files and the two exact-three files | Only the stale digest files disappear | Vitest, `sync` project |
 | E03-REQ-12 | No published file, then a valid and an invalid sample | Pass, pass, fail | Vitest, `data` project |
 
@@ -112,6 +112,6 @@ Verify: `pnpm exec vitest run --project sync`, `POE_SYNC_PROFILE=rare-jewels pnp
 ## Notes
 
 - Decision: 2026-12-31, the frozen list in the tests is synthetic. A later curation must not break a test of the run-start order.
-- Assumption: PA-2. The 48 triples of GM-70 are priced like every other active triple, and the report counts them as unvalidated.
+- Assumption: PA-2. The 48 triples of GM-70 are priced like every other active triple, and the log counts them as unvalidated.
 - Risk check: high risk, because this story joins the live path. The builder adds one independent code review of the write paths and the refusals.
 - No browser check applies. The change is in `packages/sync` only, and the page reads no rare-jewels file before story 5.1.

@@ -15,6 +15,7 @@ context:
   - test/pi-tick-sandbox.ts
   - .github/workflows/test.yml
   - packages/sync/src/chunk/run-chunk/data-paths.ts
+  - test/hand-listed-coverage.test.ts
 after: [2]
 refined: true
 hitl: false
@@ -49,7 +50,7 @@ The story also extends the runbook with the switch procedure, and makes CI run t
 - Binding invariants:
   - `INV-13` (Frozen crafting-base snapshot)
   - `INV-15` (Crafting Bases and Advisor untouched)
-- Touched files: `ops/pi/tick.sh`, `ops/pi/README.md`, `test/pi-tick.test.ts`, `test/pi-tick-sandbox.ts`, `.github/workflows/test.yml`, and one new test file `test/pi-tick-owned-paths.test.ts`.
+- Touched files: `ops/pi/tick.sh`, `ops/pi/README.md`, `test/pi-tick.test.ts`, `test/pi-tick-sandbox.ts`, `.github/workflows/test.yml`, and one new test file `test/pi-tick/pi-tick-owned-paths.test.ts`.
 - Must not change: the systemd units, the order of the tick steps, the exit codes `2` to `6`, `packages/`, `data/`.
 - Secret rule: the tick and its tests never print another line of `.env`. The tests write their own `.env` in the sandbox.
 - Non-goal: a run on the real host. Story 3.3 does that.
@@ -80,6 +81,8 @@ Verify: `pnpm exec vitest run --project root pi-tick` on Linux, or the CI log of
 
 ## Notes
 
-- Decision: 2026-12-31, `test/pi-tick.test.ts` skips itself on Windows. The story is done only with a passed Linux result.
+- Decision: 2026-12-31, `test/pi-tick.test.ts` skips itself on Windows, so a local pass on Windows proves nothing. The builder runs it in WSL or a Linux container if one is available. Otherwise the story stays in review until the `Tests` job of its pull request is green.
+- The path map is in `packages/sync/src/rare-jewels/sync-profile.ts`, which story 1.2 adds. The new test loads it with a computed `import()`, as `test/hand-listed-coverage.test.ts` does. A static import breaks the type check of the tools project.
+- The new test stands in its own folder, because `test/` already holds the maximum of 25 files.
 - Assumption: exit `2` is the status for an unknown profile, because the tick already uses it for a wrong setup.
 - Assumption: where `.env` holds the line twice, the last one counts, as Node reads the file.

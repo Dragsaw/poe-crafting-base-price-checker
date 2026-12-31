@@ -82,7 +82,7 @@ OKR-3, as the PRD's *OKRs* section states. The owner times it after stories 5.3 
 - Non-goal: rare-jewel advice in the Advisor.
 - Non-goal: a router dependency or a change of `packages/web/vite.config.ts` (`AD-51`).
 - Touch point: `packages/web/src/App.tsx` belongs to Crafting Bases. Only story 5.4 changes it.
-- Touch point: `DESIGN.md` and `EXPERIENCE.md` have pinned revisions in tests. Only story 5.1 changes them.
+- Touch point: tests pin the revisions of `DESIGN.md` and `EXPERIENCE.md`. Only story 5.1 changes them.
 
 ## References
 

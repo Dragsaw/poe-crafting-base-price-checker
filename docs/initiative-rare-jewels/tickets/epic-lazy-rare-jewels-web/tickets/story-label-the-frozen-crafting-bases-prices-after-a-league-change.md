@@ -13,6 +13,8 @@ context:
   - packages/web/src/App.tsx
   - packages/web/src/App/pick-up-filter-support.tsx
   - packages/web/src/App/test-support.tsx
+  - packages/web/src/App/header-bar.test.tsx
+  - packages/web/src/recipe/craft-recipe/test-support.tsx
   - packages/web/src/frame/header-controls.tsx
   - packages/web/src/shared/product.ts
   - packages/web/src/shared/time.ts
@@ -36,9 +38,11 @@ The Augment Advisor gets no exception. After a league change it gives a No-Verdi
 ## Requirements
 
 - **E05-REQ-10 — Snapshot league:** One constant in `packages/web` shall name the league of the crafting-base snapshot.
-- **E05-REQ-10 — Prices stay:** WHILE another league is active, Crafting Bases shall keep the prices, order and links of the snapshot.
-- **E05-REQ-10 — Label:** WHILE another league is active, the league row shall show the frozen label of `EXPERIENCE.md`.
-- **E05-REQ-10 — Label parts:** The frozen label shall state the snapshot league and the date of its newest price.
+- **E05-REQ-10 — When frozen:** The page shall treat the snapshot as frozen only while the dataset holds no price of the active league.
+- **E05-REQ-10 — Prices stay:** WHILE the snapshot is frozen, Crafting Bases shall keep the prices, order and links of the snapshot.
+- **E05-REQ-10 — Label:** WHILE the snapshot is frozen, the league row shall show the frozen label of `EXPERIENCE.md`.
+- **E05-REQ-10 — Label parts:** The frozen label shall state the snapshot league and the date of the newest price from that league.
+- **E05-REQ-10 — No date:** IF no price comes from the snapshot league, THEN the label shall state only the league.
 - **E05-REQ-10 — Same league:** WHILE the snapshot league is active, Crafting Bases shall show no frozen label.
 - **E05-REQ-10 — Age marks:** The trust marks shall still use the real age of each price.
 - **E05-REQ-10 — Pick-up Filter:** The Pick-up Filter shall use the same league as the Crafting Bases list.
@@ -50,7 +54,7 @@ The Augment Advisor gets no exception. After a league change it gives a No-Verdi
   - `INV-15` (Crafting Bases and Advisor untouched)
   - `INV-18` (Never colour alone)
   - `INV-22` (Frozen prices carry their label)
-- Touched files in `packages/web/src/`: `App.tsx`, `App/pick-up-filter-support.tsx`, `App/test-support.tsx`, `frame/header-controls.tsx`, `shared/product.ts`, `shared/time.ts` if the date needs a formatter, and their tests.
+- Touched files in `packages/web/src/`: `App.tsx`, `App/pick-up-filter-support.tsx`, `App/test-support.tsx`, `App/header-bar.test.tsx`, `recipe/craft-recipe/test-support.tsx`, `frame/header-controls.tsx`, `shared/product.ts`, `shared/time.ts` if the date needs a formatter, and their tests.
 - Must not change: `data/config.json` and its schema, `packages/core`, `packages/advisor`, `packages/web/src/rare-jewels/`, the router of story 5.1.
 - An installed Advisor refuses a config file with an unknown key. For this reason the constant is in `web` (spine A-6).
 
@@ -60,11 +64,12 @@ The Augment Advisor gets no exception. After a league change it gives a No-Verdi
 | --- | --- | --- | --- |
 | E05-REQ-10, INV-15 | The active league equals the snapshot league | The present page, with no label | Vitest, `web` project |
 | E05-REQ-10, INV-22 | Another active league, with snapshot prices | The label with league and date. The same rows, order, prices and links as before | Vitest, `web` project |
-| E05-REQ-10 | Prices of several dates | The label shows the newest date | Vitest, `web` project |
+| E05-REQ-10 | Another active league, with one new price from it | No label. The present page for the active league | Vitest, `web` project |
+| E05-REQ-10 | Prices of several dates and of an older third league. Then no price of the snapshot league | The newest date of the snapshot league. Then the label with no date | Vitest, `web` project |
 | E05-REQ-10 | Snapshot prices older than the reliable age | The age marks show | Vitest, `web` project |
 | E05-REQ-10 | The Pick-up Filter with another active league | The filter text equals the text before the change | Vitest, `web` project |
 | E05-REQ-10, INV-18 | The label | Plain text, not only a colour | Vitest, `web` project |
-| E05-REQ-10 | The label at the narrowest supported width | Complete text, not cut and not over another control | `agent-browser`, by the repository's check list |
+| E05-REQ-10 | The label at a width of 1080 px, the target of `EXPERIENCE.md` | Complete text, not cut and not over another control | `agent-browser`, by the repository's check list |
 | INV-15 | The Advisor suite | Passes without an edit | Vitest, `advisor` project |
 | INV-13 | `git status` after the story | No file in `data/` changed | Git |
 
@@ -83,6 +88,7 @@ Verify: `pnpm exec vitest run --project web --project advisor`, the browser chec
 
 - Decision: 2026-12-31, this is its own story. It changes only Crafting Bases and waits for nothing.
 - Assumption: PA-4. Frozen prices stay visible after a league change. If the owner changes PA-4, this story is dropped, and Crafting Bases is empty after a league change.
-- Assumption: `App` takes the snapshot league as an optional property with the constant as its default, because existing tests use another league name.
-- Assumption: the constant is `Conquerors of Wraeclast`, the active league of `data/config.json` when the snapshot froze. The builder confirms it against `data/dataset.json`.
+- Assumption: `App` takes the snapshot league as an optional property with the constant as its default, because existing tests use other league names. Both mount helpers and `header-bar.test.tsx` pass the league of their test data. No expectation of an existing test changes.
+- Assumption: a price of the active league ends the frozen state. If the host later syncs crafting bases again, the new prices must show.
+- Assumption: the constant is `Conquerors of Wraeclast`, the active league of `data/config.json` when the snapshot froze. `data/dataset.json` also holds older prices of `Forbidden Rites`, which stay out as they do now.
 - Assumption: the label prints the date as day, short month and year, because `EXPERIENCE.md` gives no form.
