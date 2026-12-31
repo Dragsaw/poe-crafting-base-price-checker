@@ -6,7 +6,7 @@ altitude: feature
 paradigm: 'functional core / imperative shell with ports-and-adapters at the edges'
 scope: 'Whole system: trade-API sync, price estimation, valuation and ranking, published dataset, web view, and the weights-file contract.'
 status: final
-revision: 72
+revision: 73
 created: '2026-09-12'
 updated: '2026-12-31'
 binds: []
@@ -545,7 +545,7 @@ its own spine (AD-32 to AD-43) governs its inside.
   in `sync-report.json`. `sync` never skips, defaults, or leaves the entry at its previous
   value. `core` excludes `unresolvable` entries from valuation, and `web` must surface
   their existence rather than only omitting them. **An empty result set is `no-listings`,
-  never `unresolvable`.**
+  never `unresolvable`.** After a league change it can keep the old price instead, as stated below.
 
   **Detection is catalogue validation, owned by the component that holds the catalogue.**
   Every check is `sync`'s, and they differ in consequence:
@@ -596,13 +596,18 @@ its own spine (AD-32 to AD-43) governs its inside.
 
   **After a league change, a search does not remove a price that Crafting Bases still shows.** The
   rule holds in the crafting-bases profile, while no entry that is not `pruned` has a price from the
-  active league (AD-19). `sync` decides it at the start of each chunk. In that time only two things replace a price of another league: a price
-  from the active league, and `unresolvable`. A search with 0 results keeps the price and sets
-  `lastSearchEmpty` on the entry. A fetch with no usable rate keeps it too (AD-20). An answered search
-  always writes `lastSearchEmpty` anew, so the field speaks of the search that `lastSearchId` names.
+  active league (AD-19). `sync` decides it at the start of each chunk. In that time only two things
+  replace a price of another league: a price from the active league, and `unresolvable`. A search with 0 results keeps the price and sets
+  `lastSearchEmpty` on the entry. A fetch with no usable rate keeps it too (AD-20). Each
+  answered search first removes `lastSearchEmpty`, so the field speaks of the search that
+  `lastSearchId` names. The field stands only beside a kept price: its absence does not say that the
+  search found items.
   **`core` reads a price of another league as `no-listings` when `lastSearchEmpty` is set and
   `lastSearchLeague` is the league it ranks.** The empty search therefore counts as soon as
-  Crafting Bases shows the active league. Outside that time, and in the rare-jewels profile, a
+  Crafting Bases shows the active league, and, after a second league change, only until the next
+  answered search of the entry. **The rule keeps prices, not the rates of the old league.** When the
+  rates of the new league arrive before its first price, the Craft Cost of the old league has no rate,
+  so the crafted rows lose their EV until that first price. Outside that time, and in the rare-jewels profile, a
   search replaces the price of another league, because no view shows it.
 
   **A 4xx other than 429 is not a market fact and
@@ -610,13 +615,13 @@ its own spine (AD-32 to AD-43) governs its inside.
   the request `sync` built is malformed — the `valueless` wire shape of OQ-12 is the live
   candidate — and the same defect will fail every entry. **One exception belongs to AD-30:** a
   `401` or `403` on a request that carried the session cookie is not a malformed request. For any other such `4xx`, `sync` stamps `lastAttemptedAt`,
-  leaves the entry's **price state** as it was (an answered search still sets its two search
+  leaves the entry's **price state** as it was (an answered search still sets its search
   fields, and the no-listings exception still holds), writes a record to `sync-report.json`,
   persists AD-8's `notBefore` and **aborts the
   run non-zero** (Consistency Conventions, *Error shape*) rather than spending the rest of
-  the chunk on requests it knows are broken. **In `core`, the two fields enter no ranking term.** Rare
-  Jewels code reads them (AD-49, AD-51), and the `lastSearchEmpty` rule above reads
-  `lastSearchLeague`. The league test of a stored `no-listings` is one `core` function, which `sync` calls too.
+  the chunk on requests it knows are broken. **In `core`, `lastSearchId` and `lastSearchLeague` enter
+  no ranking term.** Rare Jewels code reads them (AD-49, AD-51), and the `lastSearchEmpty` rule above
+  reads `lastSearchLeague`. The league test of a stored `no-listings` is one `core` function, which `sync` calls too.
 
 ### AD-10 — Provenance and freshness ride on every derived value and propagate upward
 
@@ -1473,7 +1478,7 @@ its own spine (AD-32 to AD-43) governs its inside.
   carries AD-7's `minChunkSearches` and the `schemaVersion` every file carries (Consistency
   Conventions) — **and nothing else**. It is a player-owned file, not a settings bag. Every `PriceObservation` records the league it was made in. `core` refuses
   to value any observation whose league differs from the active league and treats it as
-  `not-yet-synced` rather than stale-but-usable, so a league change is a config edit plus a
+  `not-yet-synced`, or as `no-listings` where AD-9 says so, rather than stale-but-usable, so a league change is a config edit plus a
   natural re-sync. What Crafting Bases shows until data arrives is stated below. `sync` validates the
   configured league against the live leagues endpoint at the start of each run and fails
   loudly on a mismatch.
@@ -2055,8 +2060,8 @@ the `className` half is checked against `weights.json` by the cross-file gate an
 else (AD-25, AD-12). A `ModifierReference` is a bounded band, a valueless stat reference, or a
 hybrid of two or more such lines, optionally carrying a display-only `acceptedTier` on the
 whole reference that only `web` reads (AD-5). A `PriceObservation` exists only where there is an observation, so
-the attempt-scoped `lastSearchId` and `lastSearchLeague` sit on the dataset entry beside
-`lastAttemptedAt` (AD-9). **A `ModifierWeight` is one tier of one modifier holding its own
+the attempt-scoped `lastSearchId`, `lastSearchLeague` and `lastSearchEmpty` sit on the dataset entry
+beside `lastAttemptedAt` (AD-9). **A `ModifierWeight` is one tier of one modifier holding its own
 `lines`, not a cell in a cohort** (AD-11). `TradeCatalogue` is an identity authority only
 and contributes nothing to the eligible pool (AD-25).
 
