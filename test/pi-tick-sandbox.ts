@@ -123,9 +123,9 @@ export function seedTickRepos(sandbox: Sandbox, seeded: readonly string[]): Tick
   git(sandbox.work, 'clone', '-q', remote, pc);
   git(pc, 'config', 'user.name', 'pc');
   git(pc, 'config', 'user.email', 'pc@example.invalid');
-  mkdirSync(path.join(pc, 'data'));
   mkdirSync(path.join(pc, '.githooks'));
   for (const file of [...seeded, 'data/tracked.json']) {
+    mkdirSync(path.dirname(path.join(pc, file)), { recursive: true });
     writeLine(pc, file, `{"v":"${path.basename(file)}-0"}`);
   }
   writeLine(pc, 'pnpm-lock.yaml', 'lock: 1');

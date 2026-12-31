@@ -225,6 +225,7 @@ One probabilistic model is in use: TypeSafe Jev, in the offline curation tool (A
   - **Publish tick:** `ops/pi/tick.sh` reads the profile from the same `.env` as the service. It extracts that one line and does not source the file. It owns the three output files of the active profile and `data/currencies.json`.
   - **Staging:** the tick stages an owned path that exists or that git tracks. A deleted owned file is therefore staged.
   - **Switch:** the operator stops the service, runs one tick, changes `.env` and starts the service. The tick publishes the last output of the old profile. If the operator omits that tick, the next one exits `3` and names the files.
+  - **Omitted tick:** the operator keeps the new profile, stops the sync, and commits the named files by hand. The next tick pushes that commit. The operator does so only when the session log shows that the files are unpublished output of the old profile. Any other change to them is a wrong write, and the operator restores the files from git. The tick never commits them itself, because it cannot tell the two apart (INV-13).
   - **Search allowance:** the sync writes the search limits of its last response into `.sync-auth-status.json`. `sync:auth-status` prints them, so that OQ-49 has evidence.
 - **Why:** one runner keeps one lock rule, one rotation rule and one failure path.
 
