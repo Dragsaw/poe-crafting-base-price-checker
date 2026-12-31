@@ -104,16 +104,22 @@ deferred: []
 
 ## Implementation Notes
 
-- The tool is flat: 22 TypeScript files in `tools/jewels-curate/`, below the cap of 25.
+- The tool is flat: 24 TypeScript files in `tools/jewels-curate/`, below the cap of 25.
 - **Oracle:** the 3,892 keys, tags, statuses and reasons equal the seed's, with 24 heals. The list check gives 0 violations and 48 unvalidated entries for the seed.
 - **Correction to the story's file list:** `test/fixtures/jewel-weights.json` is new. A root test must not read `data/` (AGENT-WORKFLOW.md, *Parallel worktrees*), and the frozen snapshot predates these pools.
 - **Risk check of the story:** a separate agent wrote its own candidates and gates from `AD-52` and compared all 3,892 decisions. It found no defect and four test gaps, now closed.
 - **`.env`:** the entry point loads it only for a live run. No run of this build read it, and none called the service.
-- **Patches by the parent session:** the implementing subagent could only be resumed in the background, which the workflow forbids.
+- **Patches by the parent session:** the parent session applied the review patches.
+- **Shared module:** `tools/json-files/` holds the JSON reads, the atomic write and the read of a file at `HEAD`. `tools/currencies-refresh/` uses it too.
+- **Lock:** a killed live run leaves `tools/jewels-curate/.run.lock`. The next run names the file, and the operator deletes it.
 
 ## Plan Change Log
 
 - 2026-12-31, review: *Returned model* said "warn and continue". Answers of another model would then be stored under the pinned model, and a resumed run would skip the quality gate for them. The note now refuses them. KEEP: the rest of the client.
+- 2026-12-31, independent review of PR #302, three open decisions. The coordinator set these working defaults. The owner has not decided them.
+  - **A, retirement:** a calibration case can be retired with a stated reason. AD-52 and A-11 hold the rule. The builder chose the minimum of 10 active and 5 pruned cases.
+  - **B, prompt texts:** the `no_clash` criteria ask only about compatibility. The rules now state the boundaries that the seed's results show: Sand Disk and banner modifiers, totems and warcries, life recovered on kill and thresholds from energy shield, and the focus on minion builds.
+  - **C, unattended runs:** AGENT-WORKFLOW.md lists `pnpm jewels:curate` with the commands that no agent runs unattended.
 
 ## Review Triage Log
 
@@ -170,9 +176,20 @@ deferred: []
     - `[medium]` `[patch]` Another model bypasses the gate — as above.
     - `[low]` `[patch]` Local failures print only `Error` — as above.
 
+### 2026-12-31 — Independent review of PR #302 (bmad-code-review, depth high)
+- verdict: fix first. 8 findings, all confirmed against the code and patched. This pass overrules the earlier rejections of the lost batch, the missing lock, the empty pools and the locked file.
+  - `[medium]` `[patch]` 1. The start-state tests fail on the first valid edit — lasting checks of `pools.json` and `exceptions.json` replace them.
+  - `[medium]` `[patch]` 2. A stat in a wrong slot loses its triples without a name — it is an input error that names the archetype and the stat.
+  - `[medium]` `[patch]` 3. The difference is not against the committed list — the run prints it against `HEAD` before the write, shows uncommitted changes, and stops when the file changed.
+  - `[medium]` `[patch]` 4. One bad answer discards its batch — the complete answers are saved, then the run stops with the same error.
+  - `[medium]` `[patch]` 5. Eight regressions pass every test — each has a test now, and each test failed when its regression was applied.
+  - `[low]` `[patch]` 6. Overlapping runs and locked files lose answers — a lock file, three more attempts at a rename, and a temporary file that stays.
+  - `[low]` `[patch]` 7. The dry run states no limits — it prints them and a size estimate.
+  - `[low]` `[patch]` 8. Smaller items — the source of the rules, the shared helpers, the ignored temporary file, the code `max_tokens_exceeded`, and pools that form no triple.
+
 ## Design Notes
 
-- **Run order:** arguments, inputs (pools, exceptions, catalogue, weights, committed list, checkpoint), candidates, exception check, `--dry-run` exit, key, calibration, other triples, gates, exceptions, write, difference. Everything before the key costs nothing.
+- **Run order:** arguments, inputs (pools, exceptions, catalogue, weights, committed list, checkpoint), candidates, exception check, `--dry-run` exit, key, calibration, other triples, gates, exceptions, difference, write. A live run takes the lock before the inputs. Everything before the key costs nothing.
 - **`.env`:** the script is `node tools/jewels-curate/jewels-curate.ts`, without `--env-file-if-exists`. The entry point calls `process.loadEnvFile` only for a live run and only when the file exists. A dry run therefore never reads it. A blank key counts as unset.
 - **Injection:** the run takes paths, a function that gives the key, the HTTP port, sleep, clock and outputs. No test uses a default path for a write.
 - **Input checks:** parse the pools with the tracked-file schema and no entries, so that a stat in both slots fails before any spend. Name the archetype and the stat for a missing catalogue text. Calibration stats need a text too.
@@ -192,7 +209,7 @@ deferred: []
 ## Verification
 
 **Commands:**
-- `pnpm exec vitest run --project root --project eslint-config jewels-curate hand-listed-coverage directory-structure ai-name-fence` -- expected: all pass
+- `pnpm exec vitest run --project root --project eslint-config jewels-curate json-files currencies-refresh hand-listed-coverage directory-structure ai-name-fence` -- expected: all pass
 - `pnpm jewels:curate --dry-run` -- expected: 3,892 candidates, 43 requests, exit 0
 - `pnpm check` -- expected: exit 0
 - `git status --short packages data docs/initiative-rare-jewels/seed` -- expected: empty
@@ -207,13 +224,16 @@ Status: built
 - **Files changed:**
   - `tools/jewels-curate/`: both commands, pools, exceptions, candidates, questions, gates, HTTP client, checkpoint, calibration cases and tests
   - `test/fixtures/jewel-weights.json`, `test/fixtures/frozen-data/README.md`: the real jewel pools for the tests
+  - `tools/json-files/`, `tools/currencies-refresh/`: the shared file module and its second user
+  - AD-52, A-11 and *Enforcement* of the rare-jewels spine, and AGENT-WORKFLOW.md: the decisions of the independent review
   - `package.json`, `tsconfig.tools.json`, `vitest.config.ts`, `test/hand-listed-coverage.test.ts`, `.gitignore`: scripts, registrations and the ignored checkpoint
 - **Review:** 43 findings from seven lenses. 20 were patched as 6 medium and 9 low fixes. 23 were rejected, each with its reason in the triage log. Nothing was deferred.
-- **Follow-up review:** true. The review shortened the criteria texts of both questions to fit the token limit, and no later review has read them.
-- **Verification:** `pnpm check` 8 of 8 passed with no key in the environment. The targeted suites passed with 222 tests. `pnpm jewels:curate --dry-run` gave 3,892 candidates and 43 requests with exit `0`. `packages/`, `data/` and the seed are unchanged.
+- **Independent review:** 8 more findings, all patched (see the triage log).
+- **Follow-up review:** true. No later review has read the new `no_clash` criteria and rules.
+- **Verification:** `pnpm check` 8 of 8 passed with no key in the environment. The targeted suites passed with 292 tests. `pnpm jewels:curate --dry-run` gave 3,892 candidates, 43 requests and about 1,440,000 input tokens with exit `0`. Two retired cases, an edited pool summary and a new exception each passed every tool test. `packages/`, `data/` and the seed are unchanged.
 - **Residual risks:**
-  - The rules and criteria texts are new. Only the quality gate of the first live run can prove them (open question of the story).
+  - The rules and criteria texts are new, and only a live run can prove them. Compare the list of the first live run with the seed before you accept it. Look first at Sand Disk with one banner modifier, totem with warcry, energy shield with life recovered on kill, and focus energy shield with a minion modifier. The quality gate does not cover these groups.
   - The token count of a full run is an estimate, because the service's tokenizer is not known. A run that reaches the limit resumes from the checkpoint.
-  - The 25 calibration cases are fixed. When a meta shift removes a build that a case needs, the gate stops the run until the operator changes the case.
+  - The seed is promoted without a run, so no answers are stored. The first run after any edit asks all 43 requests and can change entries that the operator did not touch. The difference shows them.
   - `pnpm rare-jewels:check` without a path exits `1` until story 2.3 commits the list.
 - **Story acceptance:** skipped. `sprint-status.yaml` has no key for this initiative, and its `2-2-` key belongs to an older story.
