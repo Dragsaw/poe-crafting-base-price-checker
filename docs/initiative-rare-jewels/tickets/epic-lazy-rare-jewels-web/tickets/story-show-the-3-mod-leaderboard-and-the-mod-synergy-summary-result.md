@@ -127,7 +127,38 @@ Paths are in `packages/web/src/` unless they start with another root folder.
 
 **Shared files that got an optional parameter:** `threshold/threshold-storage.ts` (`max`, and a slot of key and upper end), `threshold/PayoutThreshold.tsx` (`max`), `list/FooterLegend.tsx` (`items`), `list/row/MarkSlot.tsx` (`opens`). `list/expansion/ExpansionLine.tsx` exports `TradeLinkCell`, `PriceCell` and `TrustCell`.
 
-**Guards:** each guard of *Verification* was broken once and gave a failing test. The pruned exclusion of the group was tested through a fixture that turned active, because `core` owns it.
+**Guard breaks.** The pruned exclusion of the group was tested through a fixture that turned active, because `core` owns it. The runs, on 2026-12-31:
+
+- *Main agent, before the PR: 8 breaks, all caught.* The rule under a closed pair, the tone of an absent figure, `All`, the threshold in state 55, `any` for modifiers, the name of the trade link, the first five ranks, the mono register.
+- *Extra review of PR #324: 75 breaks, 52 caught.* Caught: `LB rough mark of price shown for wrong trust: none`, `price reads sampleSize`, `link: own league as active`, `link: wrong label triple`, `link: absent id gives link`, `unpriced: drop noListings`, `unpriced: drop unresolvable`, `unpriced: order swapped`, `unpriced trust: first item only`, `archetypes: first tag only`, `list limit slice +1`, `state53 priced <= 1`, `state54 notYet > 1`, `state54 active minus priced`, `state54 shows notYetSearched as active`, `hasRow > 1`, `state55 order before 53`, `best reads median`, `median reads max`, `absent figure pricedCount<=1`, `hit rate zero treated absent`, `tone zero treated absent`, `completion trust: of first`, `completions: first two only`, `open: toggles only one pair`, `toneOf always strong`, `top rank off by one`, `top rank off by one up`, `split words swapped`, `modifier options include inactive`, `modifier options ignore type`, `type change keeps archetypes`, `type change keeps modifiers`, `type change clears modifiers`, `range max 2.5`, `write to crafting key`, `read crafting key`, `read bound >=`, `read ignores max`, `clamp default max 2`, `write clamps to default`, `control default max 2`, `typed clamp ignores max`, `slider max default`, `input max default`, `view passes no max`, `core threshold off (0)`, `synergy order ignored`, `now = epoch far (never old)`, `footer default rare`, `cut >=`, `type label row swapped heading`.
+- *The 23 that no test noticed, and one new break, run again after new tests.* Each row names the test that fails now. Two breaks change nothing, and the list has one break twice.
+
+| Break | Test that fails |
+| --- | --- |
+| link: priced rows first only | shows only for a search of the active league, on a row with a price |
+| list limit: remaining > 1 | has a control for 21 rows only if a row is hidden |
+| list limit: remaining >= 0 | has a control for 20 rows only if a row is hidden |
+| hasRow synergy: singles only | shows no state 55 in Synergy above the one pair that two modifiers leave |
+| figure zero treated absent | No test. The break changes nothing: the contract refuses a price of 0. |
+| completion price dimmed | shows its three best third modifiers with price, mark, word and reason, and closes on a second click |
+| open style off | shows its three best third modifiers with price, mark, word and reason, and closes on a second click |
+| last row keeps rule | draws a rule under each row but the last |
+| slide clamp ignores max | No test. The break changes nothing: the slider itself stops at `max`. |
+| mark opens default above | opens the words of a mark to its right by default (DESIGN.md `mark-tooltip.anchor`) |
+| picker: any clears both | clears two choices of one picker with any |
+| league from dataset | takes the league from the config, not from the dataset (INV-12, INV-21) |
+| rowcount singles only | shows no state 55 in Synergy above the one pair that two modifiers leave |
+| st54 count | counts the priced triples in state 54, not those that wait |
+| type change clears archetypes | keeps an Archetype through its own Jewel Type and back |
+| mark not on row 1 | stands beside each rough price, the first and the last too // opens its words above the row, off the price |
+| mark opens dropped | opens its words above the row, off the price |
+| picker text empty | offers a stat without a catalogue text by its id |
+| small price | prints a price that rounds to nothing as below 0.01, never as 0.00 |
+| small hit rate | prints 1 of 250 without a false 0% or 100% // prints 249 of 250 without a false 0% or 100% |
+| synergy rank const | numbers the rows of each list, and offers the order only here |
+| order control always | numbers the rows of each list, and offers the order only here |
+| qualifies label | numbers the rows of each list, and offers the order only here |
+| hit rate 100% with a miss | prints 249 of 250 without a false 0% or 100% |
 
 **Found in the first browser pass and fixed:** the hover words of a Leaderboard mark covered its price, so they open above the row. A long third modifier ran 53px out of its line at the 1000px minimum, because `ExpansionLine` does not wrap and keeps room for odds and a link. The completions got their own line, which wraps. The label `Jewel Type` touched `Modifiers`, so the column is 80px.
 
@@ -154,7 +185,7 @@ Paths are in `packages/web/src/` unless they start with another root folder.
   - `[low]` `[reject]` Footer strings are copied — the two footers have different items by requirement, and tests pin the words of both.
   - `[low]` `[patch]` The filter test of an open pair does not cover a pair that stays — a test now changes the threshold with the pair open.
   - `[medium]` `[patch]` A closed pair keeps a bright rule — React clears a lone `borderBottomColor` to the text colour. The open style now sets the shorthand. A test compares the rule before and after.
-  - `[low]` `[reject]` 199 of 200 prints as 100% — it can happen: the largest anchor of the fixture has 225 prices. The counts stand beside the percent, and Crafting Bases rounds in the same way.
+  - `[low]` `[patch]` 199 of 200 prints as 100% — it can happen: the largest anchor of the fixture has 225 prices. Rejected at first. After the extra review of PR #324, the rate stops at 99% while one triple fails.
   - `[medium]` `[patch]` Ledger: the story 4.3 entry lost its `retry_when` — the merge of master moved the last line of the story 4.3 entry. The line is back, and the new entry has its own.
   - `[medium]` `[patch]` Ledger: the entry was not appended — the merge of master moved the last line of the story 4.3 entry. The line is back, and the new entry has its own.
   - `[low]` `[reject]` The bundle test changed too, and the acceptance text does not say so — the Code Map states that one line. It is a fact about the plan, not a defect in the code.
@@ -165,7 +196,7 @@ Paths are in `packages/web/src/` unless they start with another root folder.
   - `[medium]` `[patch]` Ledger: the story 4.3 entry lost its `retry_when` — the merge of master moved the last line of the story 4.3 entry. The line is back, and the new entry has its own.
   - `[false]` `[reject]` The Leaderboard shows the words of a mark only on hover — a Crafting Bases row does the same, and the story asks for its words.
   - `[false]` `[reject]` The tests use two rough prices, and none is "unreliable" — unreliable is the reason of a rough mark. An old and a thin price are its two causes.
-  - `[low]` `[reject]` `best` and the median can rest on a rough price without a mark — true, but `core` returns no trust for them, and no requirement asks for one. Reported to the coordinator.
+  - `[low]` `[reject]` `best` and the median can rest on a rough price without a mark — true, but `core` returns no trust for them, and no requirement asks for one. It is now an entry in `deferred-work.md`.
   - `[low]` `[defer]` State 55 differs between the views — same as the row above. added to the UX note in `deferred-work.md`.
   - `[low]` `[reject]` Files outside the list of the story changed — each is in *Implementation Notes*.
   - `[medium]` `[patch]` Ledger: the story 4.3 entry lost its `retry_when` — the merge of master moved the last line of the story 4.3 entry. The line is back, and the new entry has its own.
@@ -247,8 +278,8 @@ Status: built
 - **Built:** the Leaderboard with its no-price group, the Synergy view with its order and its open pairs, the filters, the mode's own threshold (0 to 2 Divine), states 53, 54, 55 and 58, and the footer.
 - **Files:** `packages/web/src/rare-jewels/` holds the views. *Implementation Notes* lists the shared files. `packages/core/package.json` has the approved flag. `EXPERIENCE.md` has the text of the story, as revision 47.
 - **Review:** no high finding. The patches, the deferred points and the reason for each rejection are in the triage log.
-- **Patched findings:** 16 medium and 5 low rows. Some rows are the same defect from more than one lens.
+- **Patched findings:** 16 medium and 6 low rows. Some rows are the same defect from more than one lens.
 - **Matrix audit:** each row of the matrix has a test in `rare-jewels/` or `threshold/` that ran and passed.
 - **Follow-up review:** recommended, because more than one medium entry was patched. The risk is that no second reader saw the patches to the row styles.
 - **Verification:** the mode's 62 tests, the bundle test, typecheck and eslint pass. The implementation subagent reports that it broke each guard of the plan once, and that a test failed each time. The main agent did the same for the eight guards that this review added. The pre-push hook runs `pnpm check`.
-- **Residual risks:** `best` and the median can rest on a rough price without a mark. All rows shown at once make a filter change slow. A rank of four digits is 2px wider than its column, inside a gap of 14px.
+- **Residual risks:** `best` and the median can rest on a rough price without a mark. All rows shown at once make a filter change take up to about 0.6 s and a slider step up to about 0.3 s. Both are in `deferred-work.md`. A rank of four digits is 2px wider than its column, inside a gap of 14px.
