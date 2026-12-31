@@ -23,7 +23,7 @@ export interface RareJewelRow extends RareJewelUnpriced {
 export interface RareJewelCounts {
   readonly active: number;
   readonly priced: number;
-  /** Every `not-yet-synced` reason. An `unresolvable` triple is not one, because no pass can search it. */
+  /** No price, and no answered search in the active league. An `unresolvable` triple is not one, because no pass can search it. */
   readonly notYetSearched: number;
 }
 
@@ -95,7 +95,9 @@ export function rankRareJewels(input: RareJewelInput): RareJewelLeaderboard {
   let notYetSearched = 0;
   for (const triple of triples.values()) {
     priced += Number(triple.price.state === 'priced');
-    notYetSearched += Number(triple.price.state === 'not-yet-synced');
+    notYetSearched += Number(
+      triple.price.state === 'not-yet-synced' && triple.published?.lastSearchLeague !== input.activeLeague,
+    );
     if (isChosen(triple, input.filter)) {
       group(triple, input, groups);
     }

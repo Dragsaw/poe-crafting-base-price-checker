@@ -1,7 +1,7 @@
 ---
 title: PoE2 Crafting Base Price Checker
 status: final
-revision: 54
+revision: 55
 created: 2026-09-12
 updated: 2026-12-31
 sources:
@@ -395,7 +395,7 @@ A curator can track the outcomes the game actually rolls. A Hybrid Modifier is o
 
 **Consequences (testable):**
 - What a search may be built from, and its shape, is AD-16's. The product requirement is only that a search reaches the Tracked Entry's own unit and nothing wider: a crafted entry's search prices its Item Class alone (FR-1), a raw entry's its Base Type alone (FR-3).
-- A sample smaller than the full one is valid and the true count is recorded; zero listings means `no-listings`, never a price (AD-16, AD-9).
+- A sample smaller than the full one is valid and the true count is recorded; a search that finds zero listings means `no-listings`, never a price, and nothing else does (AD-16, AD-9).
 - Every Price Observation carries when it was taken, which league it was taken in, and the exchange observation used (AD-19, AD-20).
 - Whenever the trade site answers a search, the entry records that search's identifier so the view can offer a link to it. The identifier lives on the entry, not the observation, so a `no-listings` row can link as readily as a `priced` one (AD-9, AD-16, AD-24, FR-33).
 - Because a curated band may span adjacent tiers, the priced population is deliberately wider than the weighted one; the player accepts the effect on the ordering (FR-29, AD-16, AD-11).

@@ -41,7 +41,7 @@ export const DatasetEntrySchema = z
       .describe('The tracked entry’s canonical key.'),
     price: PriceStateSchema,
     lastAttemptedAt: IsoTimestampSchema.optional().describe(
-      'Present wherever `sync` issued a request. Offline work never stamps it, and a never-synced entry carries no placeholder (AD-9).',
+      'Present wherever `sync` issued a request. Offline work never stamps it, and an entry that was never attempted carries no placeholder (AD-9).',
     ),
     lastSearchId: z
       .string()

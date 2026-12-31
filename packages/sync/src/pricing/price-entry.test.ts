@@ -161,6 +161,7 @@ describe('createPricingStep: a priced entry', () => {
     });
     const result = await run();
     expect(result).toMatchObject({ kind: 'completed', searchRemaining: 3, fetchRemaining: 7 });
+    expect(result).not.toHaveProperty('hasNoReadableListing');
   });
 });
 
@@ -235,16 +236,17 @@ describe('createPricingStep: states by cause', () => {
     expect(result).not.toHaveProperty('records');
   });
 
-  it('a fetch with no priceable listing is no-listings, with the search fields set', async () => {
+  it('a first fetch with no readable listing is never-synced, not no-listings, with the search fields set', async () => {
     const { run } = setup({
       results: ids(2),
       fetch: ok({ result: [JSON_NULL, { id: 'id1', listing: { price: { amount: 0, currency: 'divine' } } }] }),
     });
     expect(await run()).toEqual({
       kind: 'completed',
+      hasNoReadableListing: true,
       entry: {
         entryKey: KEY,
-        price: { state: 'no-listings' },
+        price: { state: 'not-yet-synced', reason: 'never-synced' },
         lastAttemptedAt: NOW,
         lastSearchId: SEARCH_ID,
         lastSearchLeague: LEAGUE,
