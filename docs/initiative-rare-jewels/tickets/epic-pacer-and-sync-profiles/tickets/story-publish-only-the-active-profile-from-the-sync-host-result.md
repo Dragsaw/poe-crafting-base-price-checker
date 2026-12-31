@@ -3,16 +3,16 @@ title: 'Publish only the active profile from the sync host'
 type: feature
 ticket: '4'
 created: '2026-12-31'
-status: in-progress
+status: built
 baseline_revision: '83031819dd8da5301dfc885c84b345614a741260'
 route: full
 route_source: auto
 risk: medium
-review: ''
-review_source: ''
-lenses_ran: []
+review: thorough
+review_source: auto
+lenses_ran: [blind-hunter, edge-case-hunter, verification-gap, intent-alignment, deferred-ledger-audit, ocr-delegate]
 review_loop_iteration: 0
-followup_review_recommended: false
+followup_review_recommended: true
 context:
   - docs/initiative-rare-jewels/tickets/epic-pacer-and-sync-profiles/tickets/story-publish-only-the-active-profile-from-the-sync-host.md
   - ops/pi/tick.sh
@@ -96,11 +96,47 @@ deferred: []
 - `pnpm check` prints only a summary in the CI log, so `test.yml` has one more step that names each tick test.
 - The planned recovery for an omitted switch tick is not enough when the service already wrote files under the new profile: the tick of the old profile then exits `3` too. The runbook has one more step for that case.
 - No acceptance edit in `sprint-status.yaml`: its `1-4-` key belongs to an older crafting-base story.
-- Nothing is deferred. The `.env.example` line of `POE_SYNC_PROFILE` is already in the ledger, from story 1.2.
+- The `.env.example` line of `POE_SYNC_PROFILE` is already in the ledger, from story 1.2. The review added two ledger entries: other files that the path filter misses, and a live-data check of the rare-jewels output.
+- Guard check (review brief, rule 4), with the Linux cases run under Git Bash without their skip: each of these changes made at least one test fail. An unknown value falls back to crafting bases. The profile is read after `clear_leftovers`. A read failure is ignored. The drift guard is off. The staging condition is always true, or tests existence only. One list has a wrong path. No new file is one that a person maintains.
+- `tools/**/*.json` in the path filter is a request of the coordinator, from the E02 retrospective.
 
 ## Plan Change Log
 
 ## Review Triage Log
+
+### 2026-12-31 — Review pass
+- verdicts: 28 findings — high 0, medium 15, low 8, false 5, maybe-false 0
+- findings:
+  - `[medium]` `[patch]` blind: the rebase recovery drops unpublished files of the other profile — the block now keeps the changed sync files of both profiles.
+  - `[medium]` `[patch]` blind: a pasted `out=data` loses jewel data — same entry; the block has no directory to choose.
+  - `[medium]` `[patch]` blind: a switch has no rule for statuses 4 to 6, and the recovery resumes the old profile — step 2 now covers them.
+  - `[medium]` `[patch]` blind: `git checkout` restores fail for files that were never committed — the case is added, with a warning about the pause in the progress file.
+  - `[low]` `[patch]` blind: restore commands need `$out` of an earlier shell — a placeholder replaces it.
+  - `[medium]` `[patch]` blind: no gate reads the rare-jewels dataset — the claim is limited to `data/dataset.json`, and the missing check is in the ledger.
+  - `[low]` `[patch]` blind: a variable in the unit environment would win for the service only — the runbook says to set it only in `.env`.
+  - `[low]` `[patch]` blind: the read failure hides its cause — `2>/dev/null` removed.
+  - `[false]` `[reject]` blind: the self-replacement test cannot fail — it fails if git writes the file in place, which is the question it answers for the first deployment.
+  - `[medium]` `[patch]` blind: no test goes through a switch or the hand commit — three cases added.
+  - `[medium]` `[patch]` blind: the CI step is green when each tick test is skipped — the step now fails on a skip.
+  - `[low]` `[reject]` blind: a story note is out of date, and the first-run checklist has no profile item — the note is the instruction that this change carries out, and story 3.3 owns the first run.
+  - `[medium]` `[patch]` edge-case: restore of a file that was never committed — same entry as the blind finding.
+  - `[medium]` `[patch]` edge-case: the reset drops the other profile — same entry as the blind finding.
+  - `[medium]` `[patch]` edge-case: the recovery block pasted without an edit — same entry as the blind finding.
+  - `[low]` `[reject]` edge-case: the last CI step does not run after an earlier failure — the job is red then, and `pnpm check` prints the output of a failed test.
+  - `[medium]` `[patch]` verification-gap: no test covers the path filter — `pi-tick-ci-filter.test.ts` added.
+  - `[medium]` `[patch]` verification-gap: restore of a file that was never committed — same entry as the blind finding.
+  - `[low]` `[reject]` intent 3.1: a host with `.env` and no working `node` now exits `2` — `poe-sync` and `pnpm` need the same `node`, so such a host cannot sync or push fresh data. The next tick tries again.
+  - `[medium]` `[patch]` intent 3.2: the CI step does not fail on a skip — same entry as the blind finding.
+  - `[low]` `[patch]` intent 3.3: this pull request cannot show the filter entry alone — same entry as the verification-gap finding.
+  - `[false]` `[reject]` intent 3.4: the path-map test does not cover the `case` — the Linux cases do, and the mutation of a list fails both.
+  - `[low]` `[patch]` intent 3.5: the process environment is ignored — same entry as the blind finding.
+  - `[false]` `[reject]` intent 3.6: no run on the real host — the story excludes it.
+  - `[false]` `[reject]` intent 3.7: the story text changed — small corrections, named in the pull request.
+  - `[false]` `[reject]` intent 3.8: content beyond the story — the coordinator asked for the self-replacement answer, and the hand commit closes a real dead end.
+  - `[medium]` `[patch]` ocr: the reset drops the other profile — same entry as the blind finding.
+  - `[medium]` `[patch]` ocr: restore of a file that was never committed — same entry as the blind finding.
+- lenses with zero findings: deferred-ledger-audit. Not run: `impeccable-design-review` (no web file) and `must-discharge-audit` (an initiative ticket has no epic context).
+- found during triage: the path filter also misses CSS, HTML, fixture and other files. Ledger entry added.
 
 ## Design Notes
 
@@ -118,3 +154,26 @@ No agent browser list: no web, core, contracts or data file changes, so the page
 - `pnpm exec vitest run --project root pi-tick` -- expected: the path map test passes; on Windows the others skip
 - `pnpm check` -- expected: pass
 - The `Tests` job of a draft pull request, before the review pass -- expected: green, and its log names each `pi-tick` test as passed, none skipped
+
+## Auto Run Result
+
+Status: built
+
+**Summary:** The publish tick reads `POE_SYNC_PROFILE` from `.env` with the parser of Node, and owns the three output files of that profile and the rates. The runbook has the switch in both directions and recoveries for both profiles. CI runs the gate for a change in `ops/`, and fails when a tick test is skipped.
+
+**Files changed:**
+- `ops/pi/tick.sh` -- profile, owned list, staging of each path that exists or is tracked
+- `ops/pi/README.md` -- owned files, switch, five status lines, recoveries for both profiles
+- `.github/workflows/test.yml` -- `ops/**` and `tools/**/*.json` in the filter, a step that names the tick tests and refuses a skip
+- `test/pi-tick/` -- profile cases, path map, CI filter; `test/pi-tick-sandbox.ts` -- nested seed files
+- `docs/` -- story corrections, two ledger entries
+
+**Review:** 28 findings of six lenses. The triage log holds each finding with its reason. Patched at medium: the rebase recovery, the restore of an untracked file, the statuses of a switch, the claim about the deploy check, the switch tests, the skip guard and the filter test. The rest of the patches are low. Deferred to the ledger: other files that the path filter misses, and a live-data check of the rare-jewels output.
+
+**Follow-up review:** recommended, for the new *Rebase conflict* block of the runbook. It ran in the sandbox under Git Bash in four cases, and never on a Raspberry Pi.
+
+**Verification:** The first `Tests` run of PR #307 on Linux: `Test Files 3 passed (3)`, `Tests 55 passed (55)`, none skipped, `check: 8 passed, 0 failed`. The pull request names the run of the final commit. Each new guard was disabled once, and a test failed each time.
+
+**Residual risks:**
+- A host whose `node` cannot read `.env` now exits `2` in place of a push. Such a host cannot sync either.
+- The switch on the real host is untested until story 3.3.

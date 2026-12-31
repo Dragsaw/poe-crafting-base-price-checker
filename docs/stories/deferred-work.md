@@ -292,3 +292,17 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     the gap, but no ledger entry recorded it. The run exits 1 and names the key when it is absent
     (`tools/jewels-curate/jewels-curate.ts`).
   retry_when: never — needs a human
+
+## Deferred from: rare jewels story 1.4 (2026-12-31)
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-pacer-and-sync-profiles/tickets/story-publish-only-the-active-profile-from-the-sync-host-result.md`
+  summary: Make the `Tests` workflow run the gate for each file that a test or the build reads and its path filter misses.
+  evidence: A pull request that changes only such a file skips `pnpm check` and still reports success. The filter in
+    `.github/workflows/test.yml` matches no `*.css`, `*.html`, `*.json` or `*.txt` file in `packages/`, no file in `fixtures/`
+    or `test/fixtures/`, and not `.npmrc`. The CSS lint test, the build and the fixture tests read them.
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-pacer-and-sync-profiles/tickets/story-publish-only-the-active-profile-from-the-sync-host-result.md`
+  summary: Check `data/rare-jewels/dataset.json` and its report and progress file in `pnpm test:data`.
+  evidence: The tick commits these files under the rare-jewels profile. The only live-data test of that directory is
+    `packages/sync/src/rare-jewels/tracked.data.test.ts`, so a file that a power cut truncated passes the deploy gate.
+    The files do not exist until the first rare-jewels sync, so the check must accept their absence.

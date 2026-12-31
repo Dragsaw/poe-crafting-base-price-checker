@@ -10,6 +10,10 @@ const RATES = 'data/currencies.json';
 const TRACKED_JEWELS = 'data/rare-jewels/tracked.json';
 const ROOT_OUTPUTS = ['data/dataset.json', 'data/sync-progress.json', 'data/sync-report.json'];
 const JEWEL_OUTPUTS = ['data/rare-jewels/dataset.json', 'data/rare-jewels/sync-progress.json', 'data/rare-jewels/sync-report.json'];
+const ROOT_CHANGES = ROOT_OUTPUTS.map((file) => `M\t${file}`);
+/** The sandbox seeds only the last one, so a tick adds the others. */
+const JEWEL_CHANGES = [`A\t${JEWEL_OUTPUTS[0]}`, `A\t${JEWEL_OUTPUTS[1]}`, `M\t${JEWEL_OUTPUTS[2]}`];
+const CRAFTING_BASES = 'POE_SYNC_PROFILE=crafting-bases\n';
 const RARE_JEWELS = 'POE_SYNC_PROFILE=rare-jewels\n';
 const REFRESH = 'currencies:refresh';
 const FRESH_RATES: NodeJS.ProcessEnv = { FAKE_PNPM_RUN: `[[ $1 != ${REFRESH} ]] || echo '{"v":"fresh-rates"}' >${RATES}` };
@@ -74,7 +78,7 @@ describe.skipIf(process.platform === 'win32')('ops/pi/tick.sh with a sync profil
     const before = remoteHead();
     const result = tick(FRESH_RATES);
     expect(result.status, result.output).toBe(0);
-    expectOneCommit(before, [`M\t${RATES}`, `A\t${JEWEL_OUTPUTS[0]}`, `A\t${JEWEL_OUTPUTS[1]}`, `M\t${JEWEL_OUTPUTS[2]}`]);
+    expectOneCommit(before, [`M\t${RATES}`, ...JEWEL_CHANGES]);
     expect(frozen.map((file) => readFileSync(path.join(pi, file)))).toEqual(bytes);
   });
 
@@ -148,6 +152,7 @@ describe.skipIf(process.platform === 'win32')('ops/pi/tick.sh with a sync profil
     const result = tick();
     expectRefusal(result, 2, before);
     expect(result.output).toContain('could not read POE_SYNC_PROFILE');
+    expect(result.output).toContain('EISDIR');
   });
 
   it('commits a deleted owned file and accepts one that never existed', () => {
@@ -171,6 +176,43 @@ describe.skipIf(process.platform === 'win32')('ops/pi/tick.sh with a sync profil
     const result = tick();
     expectRefusal(result, 3, before);
     expect(result.output).toContain(`outside the tick-owned list: ${file}`);
+  });
+
+  it.each([
+    {
+      name: 'crafting-bases to rare-jewels',
+      from: { line: CRAFTING_BASES, outputs: ROOT_OUTPUTS, changes: ROOT_CHANGES },
+      to: { line: RARE_JEWELS, outputs: JEWEL_OUTPUTS, changes: JEWEL_CHANGES },
+    },
+    {
+      name: 'rare-jewels to crafting-bases',
+      from: { line: RARE_JEWELS, outputs: JEWEL_OUTPUTS, changes: JEWEL_CHANGES },
+      to: { line: CRAFTING_BASES, outputs: ROOT_OUTPUTS, changes: ROOT_CHANGES },
+    },
+  ])('publishes only the files of the active profile on each side of a switch from $name', ({ from, to }) => {
+    for (const { line, outputs, changes } of [from, to]) {
+      writeDotenv(line);
+      writeFresh(outputs);
+      const before = remoteHead();
+      const result = tick();
+      expect(result.status, result.output).toBe(0);
+      expectOneCommit(before, changes);
+    }
+  });
+
+  it('publishes both profiles after the hand commit of the runbook', () => {
+    const untracked = JEWEL_OUTPUTS.slice(0, 2);
+    writeDotenv(CRAFTING_BASES);
+    writeFresh([...ROOT_OUTPUTS, ...untracked]);
+    const before = remoteHead();
+    expectRefusal(tick(), 3, before);
+    git(pi, 'add', '--', ...untracked);
+    git(pi, 'commit', '-q', '-m', 'chore(data): sync dataset');
+    const byHand = git(pi, 'rev-parse', 'HEAD');
+    const result = tick();
+    expect(result.status, result.output).toBe(0);
+    expect(git(remote, 'rev-parse', `${byHand}^`)).toBe(before);
+    expectOneCommit(byHand, ROOT_CHANGES);
   });
 
   it('finishes the old script when its own pull replaces it', () => {

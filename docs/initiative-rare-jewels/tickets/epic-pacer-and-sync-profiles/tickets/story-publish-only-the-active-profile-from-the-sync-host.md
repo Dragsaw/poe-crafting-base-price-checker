@@ -50,7 +50,7 @@ The story also extends the runbook with the switch procedure, and makes CI run t
 - Binding invariants:
   - `INV-13` (Frozen crafting-base snapshot)
   - `INV-15` (Crafting Bases and Advisor untouched)
-- Touched files: `ops/pi/tick.sh`, `ops/pi/README.md`, `test/pi-tick-sandbox.ts`, `.github/workflows/test.yml`, and two new test files, `test/pi-tick/pi-tick-profiles.test.ts` and `test/pi-tick/pi-tick-owned-paths.test.ts`. `test/pi-tick.test.ts` stays as it is.
+- Touched files: `ops/pi/tick.sh`, `ops/pi/README.md`, `test/pi-tick-sandbox.ts`, `.github/workflows/test.yml`, and three new test files in `test/pi-tick/`: `pi-tick-profiles.test.ts`, `pi-tick-owned-paths.test.ts` and `pi-tick-ci-filter.test.ts`. `test/pi-tick.test.ts` stays as it is.
 - Must not change: the systemd units, the order of the tick steps, the exit codes `2` to `6`, `packages/`, `data/`.
 - Secret rule: the tick and its tests never print another line of `.env`. The tests write their own `.env` in the sandbox.
 - Non-goal: a run on the real host. Story 3.3 does that.

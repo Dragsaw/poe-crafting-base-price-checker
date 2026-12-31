@@ -33,7 +33,7 @@ read_profile_json() {
     const { readFileSync } = require("node:fs");
     const value = require("node:util").parseEnv(readFileSync(".env", "utf8")).POE_SYNC_PROFILE ?? "";
     console.log(JSON.stringify(value.trim() === "" ? "" : value));
-  ' 2>/dev/null
+  '
 }
 
 # A refusal never prints the value: a secret can be pasted on the wrong line of .env.

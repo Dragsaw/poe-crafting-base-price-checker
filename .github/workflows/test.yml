@@ -15,7 +15,8 @@
 # parallel load of stage B (AGENT-WORKFLOW.md).
 #
 # The last step names each tick test: they skip on Windows, and `pnpm check`
-# prints only a summary, so no other log shows that they ran.
+# prints only a summary, so no other log shows that they ran. Vitest exits 0
+# when every test is skipped, so `jq` fails the step on a skip.
 name: Tests
 
 on:
@@ -83,4 +84,6 @@ jobs:
         run: pnpm test:budget
 
       - if: steps.changes.outputs.code == 'true'
-        run: pnpm exec vitest run --project root --reporter=verbose pi-tick
+        run: |
+          pnpm exec vitest run --project root --reporter=verbose --reporter=json --outputFile.json="$RUNNER_TEMP/pi-tick.json" pi-tick
+          jq -e '.numPassedTests > 0 and .numPendingTests == 0' "$RUNNER_TEMP/pi-tick.json"
