@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { readText, type RunResult } from '../pi-tick-sandbox.ts';
 import { clearedOf, contentOf, DATASET, expectProgress, expectPublished, HalfDoneRebase, JEWEL_OUTPUTS, PROGRESS, refusedTick, write } from './half-done-rebase.ts';
-import { runbookBlock } from './runbook-block.ts';
+import { filledBlock } from './runbook-block.ts';
 
 const UNREADABLE = 'Unreadable progress file in a half-done rebase';
 const DAMAGED = 'Damaged file of the other profile';
@@ -29,18 +29,8 @@ describe.skipIf(process.platform === 'win32')('the recovery blocks for damaged s
     pi.sandbox.dispose();
   });
 
-  /** Pastes a block in `cwd` with its placeholders filled in. The tick is the script under test. */
-  function paste(title: string, content: string, values: Readonly<Record<string, string>> = {}, cwd = pi.pi): RunResult {
-    const filled = Object.entries({ '<repo-dir>/ops/pi/tick.sh': path.resolve('ops/pi/tick.sh'), '<repo-dir>': cwd, ...values }).map(
-      ([name, value]) => [name, value.replaceAll('\\', '/')] as const,
-    );
-    let block = runbookBlock(title, content);
-    for (const [name, value] of filled) {
-      block = block.replaceAll(name, () => value);
-    }
-    expect(block).not.toMatch(/<[a-z][a-z-]*>/);
-    return pi.sandbox.run('bash', ['-c', block], { cwd });
-  }
+  const paste = (title: string, content: string, values: Readonly<Record<string, string>> = {}, cwd = pi.pi): RunResult =>
+    pi.sandbox.run('bash', ['-c', filledBlock(title, content, cwd, values)], { cwd });
 
   const onPc = (content: string, values: Readonly<Record<string, string>> = {}): RunResult =>
     paste(DAMAGED, content, { '<sync-dir>': 'data/rare-jewels', '<path>': JEWEL_DATASET, ...values }, pi.pc);
@@ -95,14 +85,34 @@ describe.skipIf(process.platform === 'win32')('the recovery blocks for damaged s
       expect(onPc('git pull --rebase').status).toBe(0);
 
       onPc('git cat-file -e', { '<good-commit>': good });
-      expect(onPc('git push').status).toBe(0);
+      expect(onPc('git commit -m').status).toBe(0);
       expect(pi.sandbox.git(pi.remote, 'show', `master:${JEWEL_DATASET}`)).toBe(contentOf(JEWEL_DATASET, 'pc'));
+    });
+
+    it('pushes the repair when an earlier run stopped between the commit and the push', () => {
+      pi.pcPublishes(JEWEL_OUTPUTS);
+      publishDamage();
+      onPc('git cat-file -e', { '<good-commit>': 'HEAD~1' });
+      pi.sandbox.run('bash', ['-c', filledBlock(DAMAGED, 'git commit -m', pi.pc).replace('git push', 'exit 9')], { cwd: pi.pc });
+
+      onPc('git pull --rebase');
+      onPc('git cat-file -e', { '<good-commit>': 'HEAD' });
+      expect(pcGit('status', '--porcelain')).toBe('');
+      expect(onPc('git push origin master').output).toContain('master -> master');
+      expect(pi.sandbox.git(pi.remote, 'show', `master:${JEWEL_DATASET}`)).toBe(contentOf(JEWEL_DATASET, 'pc'));
+      expect(onPc('git push origin master').output).toContain('Everything up-to-date');
+    });
+
+    it('lists each commit that a push would publish, before it changes a file', () => {
+      pi.commit(pi.pc, ['data/tracked.json'], 'half-done');
+      pcGit('commit', '-q', '--amend', '-m', 'feat: half-done work');
+      expect(onPc('git pull --rebase').stdout).toMatch(/^[\da-f]+ feat: half-done work$/m);
     });
 
     it('removes the three files when no commit is good', () => {
       publishDamage();
       expect(onPc('git rm -f').status).toBe(0);
-      expect(onPc('git push').status).toBe(0);
+      expect(onPc('git commit -m').status).toBe(0);
       expect(pi.sandbox.git(pi.remote, 'ls-tree', '-r', '--name-only', 'master')).not.toContain('rare-jewels');
     });
   });
