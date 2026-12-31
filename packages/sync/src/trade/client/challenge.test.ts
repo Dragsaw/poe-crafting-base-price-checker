@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { withEvidence } from '../../test-support/outcome-line.ts';
-import { LOST_LOGIN_PAUSE_MS } from '../auth-settle.ts';
+import { challengeRecordOf, isChallengeRecord, LOST_LOGIN_PAUSE_MS } from '../auth-settle.ts';
 import { createSessionAuth, SESSION_COOKIE_ENV_VAR } from '../session-auth.ts';
 import { createProbeHarness, NOW, PLAIN_BODY, response } from './test-support.ts';
 import type { ProbeOptions } from './test-support.ts';
@@ -122,10 +122,13 @@ describe('what is no challenge (AD-30)', () => {
 
 describe('one challenge in 24 h (AD-30)', () => {
   it.each([
-    ['1 h (an ended hold-off)', '2026-09-20T11:00:00.000Z', 'write'],
-    ['23 h 59 min', '2026-09-19T12:01:00.000Z', 'write'],
-    ['24 h', '2026-09-19T12:00:00.000Z', 'mark'],
-  ])('a time on disk that is %s old, and then a challenge', async (_label, holdOffUntil, action) => {
+    ['the record of a challenge 1 h ago', '2026-09-20T11:00:00Z', 'write'],
+    ['the record of a challenge 23 h 59 min ago', '2026-09-19T12:01:00Z', 'write'],
+    ['the record of a challenge 24 h ago', '2026-09-19T12:00:00Z', 'mark'],
+    ['the record of a challenge that is later than the clock', '2026-09-21T02:00:00Z', 'write'],
+    ['a hold-off that ended now', NOW, 'mark'],
+    ['a hold-off that ended 7 h ago', '2026-09-20T05:00:00.000Z', 'mark'],
+  ])('%s, and then a challenge', async (_label, holdOffUntil, action) => {
     const h = harness({ probe: CHALLENGE });
     h.holder.settleHeldOffIfDue(holdOffUntil, NOW);
 
@@ -138,7 +141,7 @@ describe('one challenge in 24 h (AD-30)', () => {
     const h = harness({ probe: CHALLENGE });
 
     await h.search();
-    h.holder.settleHeldOffIfDue('2026-09-10T12:00:00.000Z', NOW);
+    h.holder.settleHeldOffIfDue('2026-09-10T12:00:00Z', NOW);
     await h.search();
 
     expect(h.holder.pendingHoldOff()).toBe('write');
@@ -165,16 +168,13 @@ describe('one challenge in 24 h (AD-30)', () => {
     expect(holder.isFirstChallenge('2026-09-22T12:00:00.000Z')).toBe(false);
   });
 
-  it('an older time on disk does not replace a challenge that no write took', () => {
+  it('an older record on disk does not replace a challenge that no write took', () => {
     const { holder } = harness({});
-    holder.settleHeldOffIfDue('2026-09-20T07:00:00.000Z', NOW);
-    holder.settle('authenticated');
     expect(holder.isFirstChallenge(NOW)).toBe(true);
 
-    holder.settleHeldOffIfDue('2026-09-20T07:00:00.000Z', '2026-09-20T19:00:00.000Z');
-    holder.settle('authenticated');
+    holder.settleHeldOffIfDue('2026-09-19T13:00:00Z', NOW);
 
-    expect(holder.isFirstChallenge('2026-09-21T08:00:00.000Z')).toBe(false);
+    expect(holder.isFirstChallenge('2026-09-21T11:00:00.000Z')).toBe(false);
   });
 
   it('a live login 24 h after the challenge removes the record', () => {
@@ -189,11 +189,12 @@ describe('one challenge in 24 h (AD-30)', () => {
   });
 
   it.each([
-    ['5 h 59 min less 1 ms: an ended hold-off, which a live login ends', '2026-09-20T06:01:00.001Z', 'clear', true],
-    ['5 h 59 min: a challenge, which it does not end', '2026-09-20T06:01:00.000Z', undefined, false],
-    ['23 h: a challenge', '2026-09-19T13:00:00.000Z', undefined, false],
-    ['24 h: too old to count', '2026-09-19T12:00:00.000Z', 'clear', true],
-  ])('a record on disk of the age %s', (_label, holdOffUntil, action, isForgiven) => {
+    ['a hold-off that ended 1 h ago: a live login removes it', '2026-09-20T11:00:00.000Z', 'clear', true],
+    ['a hold-off that ended 23 h ago: the same', '2026-09-19T13:00:00.000Z', 'clear', true],
+    ['the record of a challenge 1 h ago: it stays', '2026-09-20T11:00:00Z', undefined, false],
+    ['the record of a challenge 23 h ago: it stays', '2026-09-19T13:00:00Z', undefined, false],
+    ['the record of a challenge 24 h ago: too old to count', '2026-09-19T12:00:00Z', 'clear', true],
+  ])('%s', (_label, holdOffUntil, action, isForgiven) => {
     const { holder } = harness({});
     holder.settleHeldOffIfDue(holdOffUntil, NOW);
 
@@ -203,14 +204,10 @@ describe('one challenge in 24 h (AD-30)', () => {
     expect(holder.isFirstChallenge(NOW)).toBe(isForgiven);
   });
 
-  it('an ended hold-off stays one when the same process reads it again later', () => {
-    const { holder } = harness({});
-    holder.settleHeldOffIfDue('2026-09-20T11:00:00.000Z', NOW);
-    holder.settleHeldOffIfDue('2026-09-20T11:00:00.000Z', '2026-09-20T20:00:00.000Z');
-
-    holder.settle('authenticated');
-
-    expect(holder.pendingHoldOff()).toBe('clear');
+  it('a record keeps its second, and a hold-off always has milliseconds', () => {
+    expect(challengeRecordOf('2026-09-20T12:00:07.999Z')).toBe('2026-09-20T12:00:07Z');
+    expect(isChallengeRecord(challengeRecordOf(NOW))).toBe(true);
+    expect(isChallengeRecord(NOW)).toBe(false);
   });
 
   it('a new process with no record, as after the recovery, forgives its first challenge', () => {

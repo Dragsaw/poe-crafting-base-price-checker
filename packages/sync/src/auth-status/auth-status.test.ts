@@ -88,6 +88,14 @@ describe('pnpm sync:auth-status (E6)', () => {
     expect(leaksIn(lines.join('\n'))).toEqual([]);
   });
 
+  it('the record of a challenge that is later than the clock holds nothing off', async () => {
+    const record = UNTIL.replace('.000Z', 'Z');
+
+    const { lines } = await statusLines({ [PROGRESS_PATH]: progressWith(record) }, {});
+
+    expect(lines[1]).toBe(`pnpm sync:auth-status: hold-off: until ${record}, past`);
+  });
+
   it('an unreadable progress file is named, an unreadable status file is absent, exit 0', async () => {
     const { code, lines } = await statusLines({ [PROGRESS_PATH]: '{not json', [AUTH_STATUS_PATH]: '[]' }, {});
 

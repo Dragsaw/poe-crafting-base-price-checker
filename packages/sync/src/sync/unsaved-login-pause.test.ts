@@ -6,6 +6,7 @@ import { syncSessionCommand } from '../sync.ts';
 import { faultyDisk, NO_FAULT } from '../test-support/faulty-disk.ts';
 import { SESSION_COOKIE_ENV_VAR } from '../trade/session-auth.ts';
 import { USER_AGENT_ENV_VAR } from '../trade/user-agent.ts';
+import { challengeRecordOf } from '../trade/auth-settle.ts';
 import { CONTACT, ENTRY, lines, NO_RESULTS, NOW, SECOND, sessionFor } from './test-support.ts';
 
 const COOKIE_ENV = { [USER_AGENT_ENV_VAR]: CONTACT, [SESSION_COOKIE_ENV_VAR]: 'c'.repeat(32) };
@@ -66,7 +67,7 @@ const isProgress = (path: string): boolean => path === PROGRESS_PATH;
 const isAny = (): boolean => true;
 
 const CASES = [
-  { name: 'a first challenge', answer: CHALLENGE, nextHasCookie: true, authHoldOffUntil: NOW },
+  { name: 'a first challenge', answer: CHALLENGE, nextHasCookie: true, authHoldOffUntil: challengeRecordOf(NOW) },
   { name: 'a refused login', answer: REFUSAL, nextHasCookie: false, authHoldOffUntil: HELD_OFF_UNTIL },
 ];
 
