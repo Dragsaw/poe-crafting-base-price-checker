@@ -128,7 +128,7 @@ Paths are in `packages/web/src/` unless they start with another root folder.
 
 ### Guards broken once (review rule 4)
 
-Each guard was disabled in turn, or beside guards of other tests, and then restored.
+Each guard was disabled and then restored. Some ran beside a guard that other tests cover. The error boundary ran alone.
 
 | Guard disabled | Test that failed |
 |---|---|
@@ -145,8 +145,9 @@ This story adds no file that a person maintains as data, so the valid-edit check
 
 ### Agent browser checks (after review)
 
-- Sessions `poe-ed3e969292d3-a`, `-b` and `-c`. Run at 2026-12-31 07:37 to 07:38 local time, against `ecafbf3bb3055887a4855383b6d921d9de551575`, clean tree. The later commits change documents only.
-- Built and pruned `dist`, copied outside the repository, 1080 by 900 px. The server answers `404` for an absent file. A first run of checks 1 to 4 had the wrong width, so those checks ran again at 1080 px.
+- Sessions `poe-ed3e969292d3-a` and `-b`. Run at 2026-12-31 07:44 to 07:45 local time, against `625b6ffb63d81f5cf7a673edc22adeee4ef9e5b1`, clean tree. That commit holds the merge of `master` with story 4.1. The later commit changes this record only.
+- Built and pruned `dist`, copied outside the repository, 1080 by 900 px. The server answers `404` for an absent file.
+- The comparison with the build before the change ran at `ecafbf3`, session `poe-ed3e969292d3-c`. The merged build gives the same two scripts, by name and content hash.
 
 | Check | Result |
 |---|---|
@@ -154,13 +155,14 @@ This story adds no file that a person maintains as data, so the valid-edit check
 | `switch` | Pass. Same document, same `history.length`, `keep=1` and the hash stay |
 | `pinned` | Pass. After the scroll the header bar is at 0 and the switch bar is out of view |
 | `list-only` | Pass. State 52, the league and `Not synced yet`. Only the six files of AD-51 and the lazy script |
+| `all-absent` (added) | Pass. The same state with no rare-jewels file at all |
 | `complete`, `partial` | Pass. League, `Synced 40m ago`, no tab |
 | `file-failed` | Pass. State 56 for a refused file and for a `500`. The retry opens the mode, and Crafting Bases opens |
 | `code-failed` | Pass. State 57. Crafting Bases opens, and `Reload` opens the mode when the file is back |
 | `pending` | Pass. The bare frame, no control |
 | `independent` | Pass. Rare Jewels opens beside a refused root `dataset.json` |
 
-Screenshots: `C:/Users/ilyal/AppData/Roaming/orca/chat-scratch/b5bfdce8d1553c8ff35588e1c4911a7b/rj51-browser/shots-final/`, from `01-crafting-bases.png` to `09-crafting-bases-refused.png`.
+Screenshots: `C:/Users/ilyal/AppData/Roaming/orca/chat-scratch/b5bfdce8d1553c8ff35588e1c4911a7b/rj51-browser/shots-merged/`, from `01-crafting-bases.png` to `09-crafting-bases-refused.png`.
 
 ## Plan Change Log
 
@@ -231,6 +233,6 @@ Status: built
 
 **Follow-up review: recommended.** The bundle fence and the allowlist check changed after the reviewers read them. No independent reviewer has read the new form.
 
-**Verification.** The guard table and the browser record are in the Implementation Notes. `pnpm check` passed before the review fixes, and the pre-push hook runs it again on the final commit.
+**Verification.** The guard table and the browser record are in the Implementation Notes. `pnpm check` passed 8 of 8 steps on the merged head `625b6ff`. The entry script that the built `index.html` names holds no `rare-jewel-3mod` and imports no other chunk.
 
 **Residual risks.** After the first live pass and before story 5.2, the mode shows its header and an empty page. The story asks for this. The *Rare Jewels mode* UX sections are still provisional.
