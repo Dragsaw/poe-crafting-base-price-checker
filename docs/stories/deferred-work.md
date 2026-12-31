@@ -368,10 +368,3 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     what stays text. No test compares the `grep` patterns of *Files of the other profile* with the lines that
     `packages/sync/src/sync.ts` prints, so a changed log line can make real output look like a wrong write.
   retry_when: never — needs a human
-
-- source_spec: `docs/initiative-rare-jewels/tickets/epic-pacer-and-sync-profiles/epic-pacer-and-sync-profiles-retrospective.md`
-  summary: Decide whether the owner gets an alert when the sync host stops publishing, and through which channel.
-  evidence: A tick that exits 2 to 6 shows only in the journal of the Pi. In git, no `pi sync` commit exists between
-    2026-12-29 08:00 and 2026-12-30 14:28 (+01:00), and nothing reported that gap. Its cause is not known. A check outside
-    the Pi, for example a scheduled workflow that reads the age of the last tick commit, also sees a Pi that is off.
-  retry_when: never — needs a human
