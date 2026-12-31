@@ -7,7 +7,7 @@ import {
 import type { DatasetEntry, SyncProgressFile } from '@poe/contracts';
 
 import { AUTH_HOLD_OFF_MS } from '../../trade/auth-settle.ts';
-import type { HoldOffAction } from '../../trade/session-auth.ts';
+import type { HoldOffAction } from '../../trade/auth-settle.ts';
 import { writeArtifact } from '../../write-artifact.ts';
 import { buildDatasetFile } from '../publish-dataset.ts';
 import type { ChunkPublication } from '../run-chunk.ts';

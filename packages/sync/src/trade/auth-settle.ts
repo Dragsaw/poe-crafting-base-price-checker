@@ -11,6 +11,12 @@ export type SessionAuthReason =
   | 'not-probed'
   | 'expired';
 
+/**
+ * What the next progress write does with `authHoldOffUntil`; none carries it forward. `mark` sets it
+ * to the instant of the write: it holds nothing off, and records a first challenge (AD-30).
+ */
+export type HoldOffAction = 'write' | 'mark' | 'clear';
+
 /** How long a failed session cookie is held off (AD-30). */
 export const AUTH_HOLD_OFF_MS = 24 * 60 * 60 * 1000;
 

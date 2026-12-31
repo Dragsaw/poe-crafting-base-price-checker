@@ -18,7 +18,7 @@ import type { RunContext, RunState } from './run-chunk/run-state.ts';
 import { runSteps } from './run-chunk/step-loop.ts';
 import { CRAFTING_BASES_PROFILE } from './sync-profile.ts';
 import type { CuratedEntry, SyncProfile } from './sync-profile.ts';
-import type { HoldOffAction } from '../trade/session-auth.ts';
+import type { HoldOffAction } from '../trade/auth-settle.ts';
 
 export { DATASET_PATH, PROGRESS_PATH, REPORT_PATH, TRACKED_PATH } from './run-chunk/data-paths.ts';
 

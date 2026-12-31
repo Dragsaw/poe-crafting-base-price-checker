@@ -6,15 +6,9 @@ import { Buffer } from 'node:buffer';
 import { inspect } from 'node:util';
 
 import { AUTH_HOLD_OFF_MS } from './auth-settle.ts';
-import type { SessionAuthReason, SettleListener } from './auth-settle.ts';
+import type { HoldOffAction, SessionAuthReason, SettleListener } from './auth-settle.ts';
 
 export const SESSION_COOKIE_ENV_VAR = 'POESESSID';
-
-/**
- * What the next progress write does with `authHoldOffUntil`; none carries it forward. `mark` sets it
- * to the instant of the write: it holds nothing off, and records a first challenge (AD-30).
- */
-export type HoldOffAction = 'write' | 'mark' | 'clear';
 
 /** The action each settle records; a reason absent here records none. */
 const HOLD_OFF_ACTIONS: Partial<Record<SessionAuthReason | 'authenticated', HoldOffAction>> = {
