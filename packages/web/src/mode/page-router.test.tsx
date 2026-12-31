@@ -133,6 +133,14 @@ describe('the requests of each mode', () => {
     ]);
   });
 
+  it('opens Rare Jewels from its own address beside a refused root dataset', async () => {
+    serveBothModes(server, { root: { dataset: { kind: 'json', body: { schemaVersion: '99.0.0' } } } });
+    openPage('/?mode=rare-jewels', <PageRouter />);
+    await settleTo('ready');
+    expect(activeMode()).toBe('rare-jewels');
+    expect(find('[data-failure]')).toBeUndefined();
+  });
+
   it('opens Crafting Bases beside a refused rare-jewels dataset', async () => {
     serveBothModes(server, { rare: { 'rare-jewels/dataset.json': { kind: 'json', body: { schemaVersion: '99.0.0' } } } });
     openPage('/', <PageRouter />);

@@ -333,3 +333,13 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   evidence: `checkEntryStats` in `packages/sync/src/rare-jewels/run-start.ts` repeats rules of `checkCatalogue` in
     `packages/sync/src/chunk/catalogue-check.ts`. A change of AD-7 or AD-9 in one file leaves the other profile on the
     old rule.
+
+## Deferred from: rare jewels story 5.1 (2026-12-31)
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-publish-the-rare-jewels-files-and-open-the-mode-from-the-page-address-result.md`
+  summary: [NOTE FOR UX] Name the mode switch and the third rarity colour in the parts of EXPERIENCE.md and DESIGN.md that
+    list every component and every rarity colour.
+  evidence: Story 5.1 put `mode-switch` and `rarity-rare` in the DESIGN.md frontmatter, and its scope allowed no other prose.
+    EXPERIENCE.md, *Component coverage*, says that each component has a row in the Component Patterns index, and
+    `mode-switch` has none. DESIGN.md, *Colors* and the *Do* table, still say "the rarity pair".
+  retry_when: never — needs a human

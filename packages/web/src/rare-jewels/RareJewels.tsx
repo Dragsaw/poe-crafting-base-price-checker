@@ -56,7 +56,7 @@ export function RareJewels(): JSX.Element {
 
 function ReadyFrame({ set, now }: { readonly set: Extract<Outcome, { readonly kind: 'ready' }>['set']; readonly now: number }): JSX.Element {
   const age = (
-    <span data-sync-age="" style={{ ...typeStyle('label'), color: colors['text-secondary'] }}>
+    <span data-sync-age="" style={{ ...typeStyle('label'), color: colors['text-secondary'], marginLeft: 'auto' }}>
       {syncAgeFace(set.syncReport, now).text}
     </span>
   );

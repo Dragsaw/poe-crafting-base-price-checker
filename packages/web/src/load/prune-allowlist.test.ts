@@ -20,6 +20,8 @@ it('prunes the Pages copy to exactly the union of both descriptor sets, each pat
     ...ARTIFACT_ORDER.map((key) => ARTIFACTS[key]),
     ...RARE_JEWEL_ARTIFACT_ORDER.map((key) => RARE_JEWEL_ARTIFACTS[key]),
   ];
+  // A path of both sets with two classes would let the build publish without a file that one mode requires.
+  expect(new Set(descriptors.map(({ path, class: artifactClass }) => `${path} ${artifactClass}`)).size).toBe(new Set(descriptors.map(({ path }) => path)).size);
   const union = new Map(descriptors.map(({ path, class: artifactClass }) => [path, { path, required: artifactClass === 'required' }]));
   expect(allowlist).toEqual(union.values().toArray());
   expect(allowlist).toHaveLength(10);

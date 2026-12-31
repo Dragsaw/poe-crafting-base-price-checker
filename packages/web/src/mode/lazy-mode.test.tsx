@@ -11,6 +11,13 @@ import { activeMode, click, closePage, find, isSwitchAboveFrame, openPage, selec
 
 const server = await sharedServer();
 const LAZY_MODULE = '../rare-jewels/RareJewels';
+const experience = Object.values(
+  import.meta.glob<string>('../../../../docs/ux-designs/ux-poe-crafting-base-price-checker-2026-09-13/EXPERIENCE.md', {
+    eager: true,
+    query: '?raw',
+    import: 'default',
+  }),
+)[0];
 
 /** Opens `address` with `factory` as the lazy module. `lazy()` keeps its result, so each test takes a new router. */
 async function openWith(address: string, factory: () => unknown, onReload?: () => void): Promise<void> {
@@ -29,6 +36,7 @@ afterEach(() => {
   closePage();
   vi.doUnmock(LAZY_MODULE);
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 describe('Crafting Bases', () => {
@@ -86,5 +94,20 @@ describe('state 57', () => {
     selectMode('crafting-bases');
     await settleTo('ready');
     expect(find('[data-page-tail]')).toBeDefined();
+  });
+
+  it('prints the words of EXPERIENCE.md', () => {
+    expect(experience).toContain(`\`${MODE_NOT_LOADED}\` · action \`${RELOAD}\``);
+  });
+
+  it('reloads the page when nothing replaces the action', async () => {
+    serveBothModes(server);
+    await openWith('/?mode=rare-jewels', () => Promise.reject(new Error('no such chunk')));
+    await settleTo('failed');
+    const reload = vi.fn();
+    vi.stubGlobal('location', { reload });
+    click('[data-show-more="reload"]');
+    vi.unstubAllGlobals();
+    expect(reload).toHaveBeenCalledTimes(1);
   });
 });
