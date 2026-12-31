@@ -79,9 +79,9 @@ A step that names a row above adds only its time or its extra check.
 3. First requests (owner): the first league check and the first search succeed. Then read the limits for the row *OQ-49*.
 4. As soon as one `Ruby` and one `Emerald` price is published: do the `INV-5` row. Do not wait for the full pass. If a listing does not have exactly three modifiers, the owner switches back.
 5. First published report (agent): read the `unrated-listing-currency` records, and compare some prices with the trade page. A listing in a currency with no rate counts as 0 (AD-20).
-6. First tick (agent): its commit holds only the three rare-jewels output files and `data/currencies.json`, and the page deploys. The Rare Jewels page then shows `N of M triples have a price from <league> so far.`, and N agrees with the published file. Jackpots can still be empty and say that no set has four usable prices yet.
+6. First tick (agent): its commit holds only the three rare-jewels output files and `data/currencies.json`, and the page deploys. The Rare Jewels page then shows `N of M triples have a price from <league> so far.`, and N agrees with the published file. With no price in the file it shows `No triple has a price from <league> yet.`, and with no price at the threshold `Nothing matches these filters at N.NN div.` Jackpots can still be empty and say that no set has four usable prices yet.
 7. After 24 hours (owner): do the row *The journal of 24 hours*. Also check how long the journal is kept, and the CPU and memory use of the host.
-8. After the pass (owner): first do the owner step of epic E05 on the published page (UJ-11 to UJ-13, and the time for OKR-3). Three days after the switch back, every rare-jewel price is marked as rough. Then switch back once. Then the agent does the row *`git log` of the four root files*.
+8. After the pass (owner): switch back once. Then the agent does the row *`git log` of the four root files*.
 
 ## References
 
@@ -111,4 +111,5 @@ A step that names a row above adds only its time or its extra check.
 - Exception to the row *`git log` of the four root files*: step 5 of *Use a new cookie at once* commits `data/sync-progress.json` as `chore(data): end the login hold-off`. It removes one or two times and no price. The record names such a commit. The owner has not confirmed this exception (INV-13).
 - OQ-49 has a first answer: GM-71 holds the limits that the host saw on 2026-12-31, 600 searches in 21,600 s with a login. This story confirms or corrects it, and then closes OQ-49.
 - A complete key can have no price although its search found items, when no listing was readable (AD-9). Its state is then `not-yet-synced` with a `lastSearchId`. OKR-2 counts only `priced` keys. The record lists these keys apart.
+- From the E05 retrospective, a recommendation and not a gate: the owner step of epic E05 (UJ-11 to UJ-13, and the time for OKR-3) shows the page best before the switch back, or within three days after it. After that, every rare-jewel price is marked as rough.
 - From the E04 retrospective, not a gate: after the pass, the agent can count the jackpots with a lift below 0.5 and those with a rough price. The entry *Count the low-lift warnings and the rough marks of Jackpots again* in `docs/stories/deferred-work.md` holds the question.

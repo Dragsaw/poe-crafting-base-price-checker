@@ -36,18 +36,21 @@ headless: true
 
 ### 1. Rule 4 names the breaks of a calculation, not those of a page
 
-The five kinds of rule 4 reached `master` at 11:36. Story 5.1 was merged and story 5.2 was built by then. So only #327, #330 and #331 test the present rule.
+The five kinds of rule 4 reached `master` at 11:36. Story 5.1 was merged and story 5.2 was built by then. So only #327, #330 and #331 test the present rule, and the first commit of each branch already contained it.
 
-I sorted the breaks that passed in #330 and #331. The sorting is my judgement:
+I sorted the breaks that passed in these three. The sorting is my judgement:
 
 | | Kind that rule 4 names | Kind that it does not name |
 | --- | --- | --- |
+| #327, 9 breaks that matter | 5: four read the date or the league from another field, and one entry is absent from the dataset | 4: two on a page at item level 79, whose list was empty in the test data, rates without a price, and a first price on few listings |
 | #330, 13 breaks | 7: first row only, single modifiers left out, a value of 0, a bound | 6: search words lost after a tick or a filter change, a wrong sign, a cut name, the order of a list, a label |
 | #331, 18 breaks | 4: the league of the other file, 0.498 for 0.5, a small threshold, the first of two hits | 14: see below |
 
 The 14 of #331: a control that cannot be turned off or shows no tick, a list or control in the wrong view, one click that opens or closes every row, no mark when *all* prices are rough, a filter kept by an empty state, a rule missing on the one special triple, `0.00` for a tiny figure, and two sizes.
 
-There is a second cause. The ticket of story 5.3 had a list *Breaks to try* that was written before the code. The builder made all of them and some more, and each one failed a test. That list says what its author thought of. The builder of #330 made 34 breaks, and the reviewer then found 13 new ones. So a longer list by the same person does not help.
+In all, 16 of the 40 are of a named kind and 24 are not. The 16 passed mostly because the test data hid them: equal dates, one league in both files, one row, one hit.
+
+There is one more cause. The ticket of story 5.3 had a list *Breaks to try* that was written before the code. The builder made all of them and some more, and each one failed a test. That list says what its author thought of. The builder of #330 made 34 breaks, and the reviewer then found 13 new ones. So a longer list by the same person does not help.
 
 **Change:** rule 4 has five kinds for a page now, says that a ticket's list is only a start, and asks that an agent that did not write the code names the breaks before the PR. This costs one short agent run. The two rounds after each review cost more. A mutation tool was not chosen: it needs hours on this computer and reports many breaks that no player can see.
 
@@ -96,8 +99,8 @@ The ticket was last changed at 11:09, before #314, #319, #322, #325, #326, #328 
 | Complete key = searched in the active league | Still right. But such a key can have items and no readable price (#326). OKR-2 counts only `priced` | Note added: list these apart |
 | Step 1, the `mirror` rate | The switch procedure of the runbook has the same check | Same. No change |
 | Step 2, *Pause syncing* | The runbook loop does not wait for a tick that is `deactivating` (ledger) | Check added |
-| Nothing about the page | The page shows state 54 with a count, and Jackpots can show state 63 | Check added at the first tick |
-| Nothing about the time for OKR-3 | Every rare-jewel price is rough three days after the switch back | Note added: do it before |
+| Nothing about the page | The page shows state 53, 54 or 55, and Jackpots can show state 63 | Check added at the first tick |
+| Nothing about the time for OKR-3 | Every rare-jewel price is rough three days after the switch back | Note added, as a recommendation. Owner question 5 |
 | Lift and rough marks: "Story 5.3 holds the question" | It is an entry in `deferred-work.md` | Corrected |
 
 One error was in the runbook and not in the ticket. It said that 3,900 tracked entries take 64 h. Sync never prices a pruned entry. The active ones are 2,982 (rare jewels, about 49 h) and 1,237 (crafting bases, about 20 h). Corrected.
@@ -153,6 +156,7 @@ Rejected, for the formal reason at the top. When the owner completes the last st
 2. May the end of a login hold-off commit the frozen `data/sync-progress.json` during the live pass (INV-13)? It removes two times and no price. Recommended: yes, and the record of story 3.3 names the commit.
 3. Must the two sync entries (*a live login also ends …*, *keep the old prices …*) be built now? Recommended: the first before the switch to rare jewels, the second before the next league.
 4. Do you confirm the default words of the page, which `EXPERIENCE.md` marks as provisional? Recommended: look at the page with the first real prices, then decide all of them at once.
+5. Will you do the timed check of OKR-3 before the host goes back to crafting bases, or within three days after it? Later, every price carries the rough mark. Recommended: yes. It is no gate of story 3.3.
 
 ## Assumptions
 
@@ -163,4 +167,5 @@ The owner has not decided any of these.
 - An owner step that cannot happen yet counts as an unmet criterion. The other reading, "not due yet", gives accepted with open items.
 - The second reader of rule 4 is one agent for each page story of medium or high risk.
 - The coordinator allowed the ledger to be joined. New text makes new ids. No GitHub issue exists yet for the changed entries, because the newest issue is #280.
+- Two steps that this retrospective wrote could not run here: the check of `systemctl is-active` in story 3.3, and the page at the first tick. Both need the host.
 - The times for a pass use the 61 searches per hour that the runbook calls the practice.
