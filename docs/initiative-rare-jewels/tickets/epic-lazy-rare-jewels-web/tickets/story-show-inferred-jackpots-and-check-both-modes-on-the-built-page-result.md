@@ -3,16 +3,16 @@ title: 'Show inferred jackpots and check both modes on the built page'
 type: feature
 ticket: '3'
 created: '2026-12-31'
-status: in-review
+status: built
 baseline_revision: '0cddb2d43feb9ec494a407cd9a188e813bdec62f'
 route: full
 route_source: auto
 risk: medium
 review: 'thorough'
 review_source: 'auto'
-lenses_ran: []
+lenses_ran: [blind-hunter, edge-case-hunter, verification-gap, intent-alignment, deferred-ledger-audit, impeccable-design-review, ocr-delegate]
 review_loop_iteration: 0
-followup_review_recommended: false
+followup_review_recommended: true
 context:
   - docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-show-inferred-jackpots-and-check-both-modes-on-the-built-page.md
   - docs/ux-designs/ux-poe-crafting-base-price-checker-2026-09-13/EXPERIENCE.md
@@ -25,7 +25,23 @@ context:
   - packages/web/src/rare-jewels/Synergy.tsx
   - packages/web/src/rare-jewels/test-support.tsx
 warnings: [oversized]
-deferred: []
+deferred:
+  - summary: >-
+      UX confirms the choices of the Jackpots view that the owner did not make.
+    evidence: |-
+      The entry [NOTE FOR UX] of story 5.3 in docs/stories/deferred-work.md lists eight points: the strings of states 63 and 64,
+      the place of the scarce string, the scarce rows after all full rows, no column labels, no headings in an open row,
+      state 55 when only the scarce control hides the sets, `1 of 4 prices are`, and the gap in DESIGN.md.
+    location: >-
+      packages/web/src/rare-jewels/Jackpots.tsx
+    severity: low
+  - summary: >-
+      Count the rows with a lift below 0.5 and with the rough mark on published prices.
+    evidence: |-
+      Only invented prices exist now. The entry [OWNER DECISION] of story 5.3 in docs/stories/deferred-work.md has the numbers.
+    location: >-
+      packages/web/src/rare-jewels/Jackpots.tsx
+    severity: low
 ---
 
 <intent-contract>
@@ -87,12 +103,12 @@ deferred: []
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `packages/web/src/rare-jewels/row-cells.tsx`, `opening-row.tsx` (new) -- move the shared parts of Synergy and Leaderboard there, with no change on screen -- the third view needs them, and a copy fails the duplicate check.
-- [ ] `packages/web/src/rare-jewels/mode-copy.ts` -- add the strings and states 62 and 63.
-- [ ] `packages/web/src/rare-jewels/Jackpots.tsx` (new) -- the rows, the open row, the statement lines.
-- [ ] `packages/web/src/rare-jewels/ModeViews.tsx` -- the tab, the scarce control in the view bar, and the three places of the Code Map.
-- [ ] `docs/ux-designs/ux-poe-crafting-base-price-checker-2026-09-13/EXPERIENCE.md`, `.memlog.md` beside it, `packages/web/src/list/row/trust-words.test.ts` -- the five changes of the story word for word, states 62 and 63 with their strings, revision 50 and its pin.
-- [ ] `packages/web/src/rare-jewels/jackpots.test.tsx`, `jackpot-rows.test.tsx` (new), `mode-states.test.tsx` -- each matrix row, and the words against EXPERIENCE.md.
+- [x] `packages/web/src/rare-jewels/row-cells.tsx`, `opening-row.tsx` (new) -- move the shared parts of Synergy and Leaderboard there, with no change on screen -- the third view needs them, and a copy fails the duplicate check.
+- [x] `packages/web/src/rare-jewels/mode-copy.ts` -- add the strings and states 62 and 63.
+- [x] `packages/web/src/rare-jewels/Jackpots.tsx` (new) -- the rows, the open row, the statement lines.
+- [x] `packages/web/src/rare-jewels/ModeViews.tsx` -- the tab, the scarce control in the view bar, and the three places of the Code Map.
+- [x] `docs/ux-designs/ux-poe-crafting-base-price-checker-2026-09-13/EXPERIENCE.md`, `.memlog.md` beside it, `packages/web/src/list/row/trust-words.test.ts` -- the five changes of the story word for word, states 62 and 63 with their strings, revision 50 and its pin.
+- [x] `packages/web/src/rare-jewels/jackpots.test.tsx`, `jackpot-rows.test.tsx` (new), `mode-states.test.tsx` -- each matrix row, and the words against EXPERIENCE.md.
 
 **Acceptance Criteria:**
 - E05-REQ-08: the closed row shall show rank, Jewel Type, four modifiers, `score N.NN div` with its mark slot, `coherence 0.NN` and `inferred k/4`.
@@ -129,11 +145,55 @@ deferred: []
 | State 63 without the scarce choice | `reads the sets under the same scarce choice` |
 | State 64 from two, and from four modifiers | `shows from the third chosen modifier on` |
 | State 62 also in Jackpots | `shows from the third chosen modifier on` |
+| State 62 points to Jackpots at five modifiers too | `shows state 62 in both views from the fourth chosen modifier on` |
+| State 63 also with a chosen Jewel Type | `gives way to state 55 when the Jewel Type hides a complete set` |
 | Jackpot statement without rows | `does not show above an empty list` |
 
 ## Plan Change Log
 
 ## Review Triage Log
+
+### 2026-12-31 — Review pass
+
+- verdicts: 36 findings — high 0, medium 5, low 24, false 7, maybe-false 0
+- order of the lenses: blind-hunter 14, edge-case-hunter 5, verification-gap 1, intent-alignment 9, deferred-ledger-audit 1, impeccable-design-review 4, ocr-delegate 2
+- findings:
+  - `[medium]` `[patch]` The lines of an open row lost height — the minimum was computed for another box model, so lines were about 25px high, in Synergy too. The minimum is now 32px, measured in the browser.
+  - `[low]` `[patch]` The memlog holds one entry twice — merge residue. The old entry is gone.
+  - `[low]` `[patch]` A memlog note stands in the wrong entry — merge residue. The note is in the entry of revision 50.
+  - `[low]` `[defer]` State 55 shows when only the scarce control hides the sets — true. Point 6 of the UX note in `deferred-work.md`.
+  - `[low]` `[reject]` State 63 ends with the first pass, also when no set is complete — unlikely after a full pass, and the coordinator asked only for the first pass.
+  - `[false]` `[reject]` State 63 is wrong while the scarce control is on — it shows only when no row exists under the same control, so no set has four usable prices then either.
+  - `[low]` `[patch]` State 62 points to Jackpots at five modifiers — no set holds five. The pointer now shows only at four, with a test.
+  - `[low]` `[defer]` `1 of 4 prices are` is not good English — the story gives the string. Point 7 of the UX note.
+  - `[low]` `[patch]` The width of the figures is a sum made by hand — it is now computed from the columns.
+  - `[low]` `[reject]` A second inference runs on a filter change — about 30 ms, and only when the first gives no row.
+  - `[low]` `[defer]` `DESIGN.md` does not describe the view — UX owns it. Point 8 of the UX note.
+  - `[false]` `[reject]` The ledger leaves out PA-10 and PA-11 — the PRD records them as open assumptions, and the owner entry names PA-10.
+  - `[low]` `[reject]` The test of the strings is weaker than one test for each string — the rendered strings also have their own tests.
+  - `[low]` `[reject]` Two statement lines can stand above the list — each says a different thing, and the coordinator asked for the second.
+  - `[medium]` `[patch]` The lines of an open row lost height — same defect as the first row.
+  - `[low]` `[defer]` State 55 when only the scarce control hides the sets — as above.
+  - `[low]` `[patch]` State 62 at five modifiers — as above.
+  - `[low]` `[patch]` The memlog holds one entry twice — as above.
+  - `[low]` `[patch]` The plan says that Synergy keeps its height, and it did not — the fix of the height makes the sentence true.
+  - `[medium]` `[patch]` No test holds state 63 against a chosen Jewel Type — test added, and its guard broken once.
+  - `[false]` `[reject]` The scarce string is not beside `inferred 3/4` — a correction with its reason in *Implementation Notes*. The warning is still in full.
+  - `[false]` `[reject]` Files of story 5.2 changed — the shared parts moved. The story forbids a change of the views, not of the files.
+  - `[false]` `[reject]` Files outside the list of the story changed — the memlog and the ledger are the owners of these notes.
+  - `[low]` `[defer]` State 55 when all searches are done and only scarce sets exist — as above.
+  - `[false]` `[reject]` State 63 with the scarce control on — as above.
+  - `[low]` `[reject]` The test that forbids `jackpot` skips the view control — the tab holds the word. The rest of the frame is still tested.
+  - `[low]` `[patch]` The memlog has an old entry of revision 49 — as above.
+  - `[low]` `[reject]` The contract calls the states 62 and 63 — the notes give the new numbers, and the contract stays as written.
+  - `[false]` `[reject]` The counts come from invented prices — the text says so, and the owner entry asks for a new count.
+  - `[low]` `[patch]` The count on published prices has no ledger entry — entry added.
+  - `[medium]` `[patch]` The lines of an open row lost height — same defect as the first row.
+  - `[low]` `[patch]` The mark that joins the names has the wrong colour in the open row — fixed.
+  - `[low]` `[reject]` The lines of an open row have no space at the right — the ↗ stands at the row edge, as in the Leaderboard. A change would also move Synergy.
+  - `[low]` `[patch]` The memlog holds one entry twice — as above.
+  - `[medium]` `[patch]` The lines of an open row lost height — same defect as the first row.
+  - `[low]` `[patch]` The memlog holds one entry twice — as above.
 
 ## Design Notes
 
@@ -170,3 +230,41 @@ deferred: []
 6. `isolation` -- `/` requests no `rare-jewels` path, and the entry script holds no `rare-jewel-3mod` and no `rare-jewel-4mod`.
 7. `crafting-bases` -- list, Pick-up Filter and Settings Line, with the frozen label, without it, and after the first new price.
 8. `glance` -- no cut warning, no overlap, readable at both sizes.
+
+### Agent browser checks (after review)
+
+Sessions `poe-e8eb84d0f179` (1080 by 900) and `poe-e8eb84d0f179-b` (600 by 900), 2026-12-31, 14:18 to 14:22 local time. The code is HEAD `2bd5c5a8b2f557831f87a2cc7e7e30a241d2e70f`, clean tree. The later merge of master brought only `ops/pi/` and `test/pi-tick/`. The built and pruned page ran from copies outside the repository, with the real tracked list (2,982 active triples) and seeded invented prices (2,581 priced, 15% old or thin). The server sent each file whole. No trade link was followed.
+
+The screenshots are in `C:/Users/ilyal/AppData/Roaming/orca/chat-scratch/8fe8308b1ad3f9b52bd916a510a47007/rj53/shots/`, one for each size, as `<name>-1080.png` and `<name>-600.png`: `cb-full`, `cb-before`, `cb-frozen`, `cb-first-price`, each also with `-filter` before the size, `uj11-leaderboard`, `uj11-picker`, `uj11-filtered`, `uj12-picker`, `uj12-pair`, `uj13-jackpots`, `uj13-open`, `uj13-mark`, `uj13-scarce`, `state55`, `state62`, `state63`, `state64`, `frozen-jackpots`. The main agent looked at each one. `01` to `04` and `debug-600` are older.
+
+| Check | Result, the same at both sizes |
+| --- | --- |
+| `uj-11` | Pass. Sapphire and one Archetype give only Sapphire rows. The link address is `https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast/<id>` |
+| `uj-12` | Pass. Two modifiers leave one pair, `3 of 3 qualify (100%)`. It opens to three third modifiers, on lines of 32px. The order control changes |
+| `uj-13` | Pass. 20 rows, with `score`, `coherence` and `inferred 4/4`. The open row has four triples with links and four lifts, `lift 0.49 · worth less with this modifier` among them. The mark says `rough · 2 of 4 prices are old or thin`, above the figure. With the scarce control: 1,398 rows, 543 scarce, all after the 855 full ones, no warning cut |
+| `jackpot-states` | Pass. 55 in all three views, 62, 63 and 64. 20 rows, all, 20. The scarce control is off after a reload. The mixed set has no row in this data. A test covers it |
+| `mode-switch` | Pass. `/?mode=rare-jewels` and back to `/`. No console error |
+| `isolation` | Pass. `/` requests no `rare-jewels` path. The entry script has no `rare-jewel-3mod` and no `rare-jewel-4mod` |
+| `crafting-bases` | Pass. See below |
+| `glance` | Pass. No overlap and no cut warning. At 600px the page scrolls sideways at its minimum of 1000px, as Crafting Bases did before. Some names of four modifiers are cut there, and show in full on hover |
+
+**Crafting Bases, three price cases and the page before the initiative** (commit `31b5c664`, built with the same data):
+
+| Copy | Result |
+| --- | --- |
+| No frozen label | 44 rows, 1,081 lines, 921 links. Text, links, Settings Line and the generated filter file (60 blocks) are identical to the page before. Positions differ by the 40px of the mode bar |
+| Frozen label | `FROZEN PRICES · CONQUERORS OF WRAECLAST · 2026-12-31` and its statement. Same links and same filter file |
+| First new price | No label. One priced line, one link, in the new league. The filter file has 18 blocks, all for bases of Two Hand Swords |
+
+To repeat: `make_data.py`, `server.mjs`, `final.sh`, `state55.sh` and `filter.sh` in `C:/Users/ilyal/AppData/Roaming/orca/chat-scratch/8fe8308b1ad3f9b52bd916a510a47007/rj53/`.
+
+## Auto Run Result
+
+Status: built
+
+- **Built:** the Jackpots view with its open rows, its scarce control and states 63 and 64. The state 62 text points to it.
+- **Files:** `Jackpots.tsx` and `opening-row.tsx` are new in `packages/web/src/rare-jewels/`. `row-cells.tsx`, `Synergy.tsx`, `Leaderboard.tsx` and `Picker.tsx` share parts. `ModeViews.tsx` has the tab and `mode-copy.ts` the strings. `EXPERIENCE.md` is at revision 50. `deferred-work.md` has two new entries.
+- **Review:** no high finding. Patched rows: 5 medium and 12 low. Deferred: 5 rows, all in the UX note. The triage log has the reason for each rejection.
+- **Follow-up review:** recommended, because two medium entries were patched. The risk is that no second reader saw the new line height of the open rows, which Synergy shares.
+- **Verification:** 194 tests of the mode and the trust words, 12 of the bundle and the directory rule, typecheck and eslint pass. Each guard was broken once, and a test failed each time. The browser record is above. The pre-push hook runs `pnpm check`.
+- **Residual risks:** the shares of warned and marked rows come from invented prices. States 62 to 64, PA-10 and PA-11 are defaults that the owner did not confirm.
