@@ -331,13 +331,6 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
 ## Deferred from: rare jewels story 3.2 (2026-12-31)
 
 - source_spec: `docs/initiative-rare-jewels/tickets/epic-exact3-trade-sync/tickets/story-run-the-rare-jewels-profile-through-the-sync-commands-result.md`
-  summary: Keep the pause of a 429 when the dataset write fails. Do this before rare jewels story 3.3.
-  evidence: `publish` in `packages/sync/src/chunk/run-chunk/publish-artifacts.ts` writes the dataset before the progress
-    file, so a failed dataset write loses `notBefore`, for both profiles. The code is older than PR #309. The review of
-    that PR reproduced it: with a `retry-after` of 3,600 s and one failed dataset write, the next request came after 36 s.
-    Progress must still never record a completion that the dataset does not hold.
-
-- source_spec: `docs/initiative-rare-jewels/tickets/epic-exact3-trade-sync/tickets/story-run-the-rare-jewels-profile-through-the-sync-commands-result.md`
   summary: Share the marking and recovery rules of the catalogue check between the two sync profiles.
   evidence: `checkEntryStats` in `packages/sync/src/rare-jewels/run-start.ts` repeats rules of `checkCatalogue` in
     `packages/sync/src/chunk/catalogue-check.ts`. A change of AD-7 or AD-9 in one file leaves the other profile on the
@@ -463,6 +456,29 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     thin: the capture has a quantity of 39, against 1,116,285 for Divine. The review of PR #321 got 0.00133 and 5,330,000 Divine
     accepted after 5370, with no warning. The coordinator accepted the gap for story 4.3.
   retry_when: never — needs a human
+
+## Deferred from: the pause that survives a failed write (2026-12-31)
+
+- source_spec: `docs/stories/plan-pause-survives-failed-write.md`
+  summary: Correct three points in `ops/pi/README.md` after the change of the sync writes.
+  evidence: First, the runbook has no step that ends a cookie hold-off. AD-30 has it: with sync stopped, remove
+    `authHoldOffUntil` from the progress file of each profile, and commit the edit of the inactive one, because the drift
+    check of `ops/pi/tick.sh` exits 3 on it. This also answers the entry of `plan-sync-auth-diagnostics.md`, which names one
+    file only. Second, *Truncated dataset.json* says that sync rewrites its files in place, and it now replaces them. The ledger
+    entry on a pause in a truncated progress file (`plan-keep-prices-after-a-half-done-rebase.md`) assumes the same. Third,
+    after a disk fault the operator must compare `notBefore` with the last 429 in the journal: when no progress write
+    succeeds before a restart, the pause is lost. That costs one or two early requests for each restart.
+
+- source_spec: `docs/stories/plan-pause-survives-failed-write.md`
+  summary: Close two small cases of the lock at the stop of a session.
+  evidence: The save in `packages/sync/src/chunk/run-chunk/pause-on-stop.ts` breaks a stale lock and only logs it, but AD-7 wants
+    a `stale-lock-broken` record. A second stop signal during that save can leave `data/sync.lock`, and the next sync off the
+    Pi then waits up to 6 h.
+
+- source_spec: `docs/stories/plan-pause-survives-failed-write.md`
+  summary: Give the temporary file of `replaceTextFile` a name for each process, and clean up old ones.
+  evidence: `packages/sync/src/shell.ts` uses `<path>.tmp`. When a run loses its lock during its writes, two processes can write the
+    same file for a moment. A leftover one that sync may not write makes each later write of that file fail.
 
 ## Deferred from: the login check at a session start (2026-12-31)
 
