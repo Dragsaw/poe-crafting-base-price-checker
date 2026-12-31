@@ -292,3 +292,35 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     the gap, but no ledger entry recorded it. The run exits 1 and names the key when it is absent
     (`tools/jewels-curate/jewels-curate.ts`).
   retry_when: never — needs a human
+
+## Deferred from: rare jewels story 1.4 (2026-12-31)
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-pacer-and-sync-profiles/tickets/story-publish-only-the-active-profile-from-the-sync-host-result.md`
+  summary: Make the `Tests` workflow run the gate for each file that a test or the build reads and its path filter misses.
+  evidence: A pull request that changes only such a file skips `pnpm check` and still reports success. The filter in
+    `.github/workflows/test.yml` matches no `*.css`, `*.html`, `*.json` or `*.txt` file in `packages/`, no file in `fixtures/`
+    or `test/fixtures/`, and not `.npmrc`. The CSS lint test, the build and the fixture tests read them.
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-pacer-and-sync-profiles/tickets/story-publish-only-the-active-profile-from-the-sync-host-result.md`
+  summary: Check `data/rare-jewels/dataset.json` and its report and progress file in `pnpm test:data`.
+  evidence: The tick commits these files under the rare-jewels profile. The only live-data test of that directory is
+    `packages/sync/src/rare-jewels/tracked.data.test.ts`, so a file that a power cut truncated passes the deploy gate.
+    The files do not exist until the first rare-jewels sync, so the check must accept their absence.
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-pacer-and-sync-profiles/tickets/story-publish-only-the-active-profile-from-the-sync-host-result.md`
+  summary: Keep the prices that sync wrote after a half-done rebase when the tick aborts that rebase.
+  evidence: High. `clear_leftovers` in `ops/pi/tick.sh` runs `git rebase --abort` before anything saves the work tree. When a
+    power cut or a timeout ends a tick inside its rebase, `poe-sync` starts and writes new prices. The next tick drops
+    them and exits 0. The review of PR #307 reproduced it, and it is older than that PR. The case "aborts a half-done
+    rebase, then ticks normally" in `test/pi-tick.test.ts` writes fresh data in this state and does not check that it was
+    published. The *Rebase conflict* block of `ops/pi/README.md` has the safe order. Two more cases of the same
+    abort: when sync wrote untracked files that a later local commit also has, git refuses the abort, and every tick
+    fails until somebody helps. When the rebase stopped at the first of several local commits, sync goes on from that
+    older dataset, and the prices of the later commits stay only in the old commits. The tick does not log their id.
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-pacer-and-sync-profiles/tickets/story-publish-only-the-active-profile-from-the-sync-host-result.md`
+  summary: Make the *Pause syncing* loop of the sync host runbook wait for a tick that is `deactivating`.
+  evidence: The loop in `ops/pi/README.md` waits only while the tick unit is `activating`. Systemd can report
+    `deactivating` while `ExecStopPost` runs, and that command starts `poe-sync` again, so it can run after the pause.
+    Nobody has shown this state on a systemd host. The check needs one.
+  retry_when: never — needs a human

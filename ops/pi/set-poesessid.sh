@@ -21,7 +21,7 @@ source_file=/dev/null
 if [[ -f $env_file ]]; then
   source_file=$env_file
 else
-  printf 'set-poesessid: %s did not exist; it now holds only POESESSID, so add POE_SYNC_USER_AGENT\n' "$env_file" >&2
+  printf 'set-poesessid: %s did not exist; it now holds only POESESSID, so add POE_SYNC_USER_AGENT, and POE_SYNC_PROFILE if this host does not sync crafting-bases\n' "$env_file" >&2
 fi
 
 umask 077
