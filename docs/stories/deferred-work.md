@@ -20,6 +20,7 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     - `retry_when` is optional. When present, it is one of the forms the sweep can check: `Story <n.n> is done in
       sprint-status.yaml` (a story that sprint-status.yaml lists), `master has moved past <sha>`, or
       `never — needs a human`. Never tie an entry to a future planning event (epic 4 retro L2).
+      Never name a ticket of `docs/initiative-*/` in the first form: its number can match an older story there.
     - A field may wrap onto lines indented by two or more spaces. A blank line, a heading or a new bullet ends the entry.
     - Do not write an id. The id is `dw-` plus a hash of source_spec and summary, so editing either field
       makes a new entry and a new issue.
@@ -333,3 +334,20 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   evidence: `checkEntryStats` in `packages/sync/src/rare-jewels/run-start.ts` repeats rules of `checkCatalogue` in
     `packages/sync/src/chunk/catalogue-check.ts`. A change of AD-7 or AD-9 in one file leaves the other profile on the
     old rule.
+
+## Deferred from: rare jewels epic E01 retrospective (2026-12-31)
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-pacer-and-sync-profiles/epic-pacer-and-sync-profiles-retrospective.md`
+  summary: Decide whether the recovery procedures of the sync host runbook become scripts with tests, and build the approved ones.
+  evidence: The two review rounds of PR #307 gave 17 findings, and 14 of them were in the text or the commands of
+    `ops/pi/README.md`. The section *Procedures as scripts* of the retrospective names the four candidates, their order and
+    what stays text. No test compares the `grep` patterns of *Files of the other profile* with the lines that
+    `packages/sync/src/sync.ts` prints, so a changed log line can make real output look like a wrong write.
+  retry_when: never — needs a human
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-pacer-and-sync-profiles/epic-pacer-and-sync-profiles-retrospective.md`
+  summary: Decide whether the owner gets an alert when the sync host stops publishing, and through which channel.
+  evidence: A tick that exits 2 to 6 shows only in the journal of the Pi. In git, no `pi sync` commit exists between
+    2026-12-29 08:00 and 2026-12-30 14:28 (+01:00), and nothing reported that gap. Its cause is not known. A check outside
+    the Pi, for example a scheduled workflow that reads the age of the last tick commit, also sees a Pi that is off.
+  retry_when: never — needs a human
