@@ -6,7 +6,7 @@ altitude: feature
 paradigm: 'functional core / imperative shell with ports-and-adapters at the edges'
 scope: 'Whole system: trade-API sync, price estimation, valuation and ranking, published dataset, web view, and the weights-file contract.'
 status: final
-revision: 71
+revision: 72
 created: '2026-09-12'
 updated: '2026-12-31'
 binds: []
@@ -592,7 +592,20 @@ its own spine (AD-32 to AD-43) governs its inside.
   old price stays with its old `observedAt`, and `sync` logs the entry, because nothing else would
   show that the trade site changed its answer. Found items also disprove `unresolvable`, which
   becomes `never-synced` in both cases. A `no-exchange-rate` state becomes `never-synced` only when
-  no listing was readable. **A 4xx other than 429 is not a market fact and
+  no listing was readable.
+
+  **After a league change, a search does not remove a price that Crafting Bases still shows.** The
+  rule holds in the crafting-bases profile, while no entry that is not `pruned` has a price from the
+  active league (AD-19). `sync` decides it at the start of each chunk. In that time only two things replace a price of another league: a price
+  from the active league, and `unresolvable`. A search with 0 results keeps the price and sets
+  `lastSearchEmpty` on the entry. A fetch with no usable rate keeps it too (AD-20). An answered search
+  always writes `lastSearchEmpty` anew, so the field speaks of the search that `lastSearchId` names.
+  **`core` reads a price of another league as `no-listings` when `lastSearchEmpty` is set and
+  `lastSearchLeague` is the league it ranks.** The empty search therefore counts as soon as
+  Crafting Bases shows the active league. Outside that time, and in the rare-jewels profile, a
+  search replaces the price of another league, because no view shows it.
+
+  **A 4xx other than 429 is not a market fact and
   is not a price state:** it means
   the request `sync` built is malformed — the `valueless` wire shape of OQ-12 is the live
   candidate — and the same defect will fail every entry. **One exception belongs to AD-30:** a
@@ -601,9 +614,9 @@ its own spine (AD-32 to AD-43) governs its inside.
   fields, and the no-listings exception still holds), writes a record to `sync-report.json`,
   persists AD-8's `notBefore` and **aborts the
   run non-zero** (Consistency Conventions, *Error shape*) rather than spending the rest of
-  the chunk on requests it knows are broken. **In `core`, only the
-  Rare Jewels code reads the two fields of a published entry** (AD-49, AD-51), and neither enters a
-  ranking term. The league test of an empty search is one `core` function, which `sync` calls too.
+  the chunk on requests it knows are broken. **In `core`, the two fields enter no ranking term.** Rare
+  Jewels code reads them (AD-49, AD-51), and the `lastSearchEmpty` rule above reads
+  `lastSearchLeague`. The league test of a stored `no-listings` is one `core` function, which `sync` calls too.
 
 ### AD-10 — Provenance and freshness ride on every derived value and propagate upward
 
@@ -1468,7 +1481,8 @@ its own spine (AD-32 to AD-43) governs its inside.
   `dataset.json` carries **only the latest observation per tracked entry** — no history —
   each stamped with its league, alongside the current `CurrencyRate` set (AD-20). **`sync` does not filter `dataset.json` on write** — league filtering
   happens once, in `core`, so a league change neither rewrites the dataset nor blanks the
-  site while a re-sync runs. One write is an exception: AD-9 replaces an empty search of another
+  site while a re-sync runs. A search in the active league keeps the prices that Crafting Bases still
+  shows (AD-9). One write is an exception: AD-9 replaces an empty search of another
   league when a new search finds items. That result can still be right for the league that Crafting Bases
   shows, and its loss is accepted. Historical prices are recovered from the git log of the operator's
   data commits — so history is as fine as the publish cadence, not the chunk cadence (AD-3) —
@@ -1564,7 +1578,8 @@ its own spine (AD-32 to AD-43) governs its inside.
   number of listings counted as 0 so far in the chunk. **This holds only while divine has
   a current rate for the active league.** With none, every rate is another league's (AD-19), and pricing every
   listing at 0 would wipe the board after a league reset, so an entry with at least one
-  readable listing is written as `not-yet-synced` / `no-exchange-rate`: there is no
+  readable listing is written as `not-yet-synced` / `no-exchange-rate`, unless AD-9 keeps its price of
+  another league: there is no
   "priced but not yet convertible" state, because a half-normalised dataset is one where
   the ranking is silently wrong rather than visibly empty. The rule is FR-23's.
 
