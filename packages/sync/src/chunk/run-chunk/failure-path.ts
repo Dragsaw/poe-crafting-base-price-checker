@@ -1,9 +1,10 @@
-import type { DatasetEntry } from '@poe/contracts';
+import type { DatasetEntry, SyncRunRecord } from '@poe/contracts';
 
 import { LeagueMismatchError, LeagueRequestRejectedError } from '../../league/league-gate.ts';
 import { MalformedRequestError, UnexpectedTradeResponseError } from '../../pricing/price-entry.ts';
 import { isLockHeld } from '../lock.ts';
 import type { ChunkSetup } from '../run-chunk.ts';
+import type { CuratedEntry } from '../sync-profile.ts';
 import { failureRecords } from './failure-records.ts';
 import { failureNotBefore } from './not-before.ts';
 import { publish } from './publish-artifacts.ts';
@@ -12,7 +13,11 @@ import type { RunState } from './run-state.ts';
 import { writeReport } from './write-report.ts';
 
 /** The original error is always the one rethrown: a failure-path write fault goes to the log. */
-async function attempt(state: RunState, what: string, write: () => Promise<void>): Promise<void> {
+async function attempt<Entry extends CuratedEntry>(
+  state: RunState<Entry>,
+  what: string,
+  write: () => Promise<void>,
+): Promise<void> {
   try {
     await write();
   } catch (error) {
@@ -28,7 +33,11 @@ function failingEntry(error: unknown): DatasetEntry | undefined {
 }
 
 /** Publishes step entries, marks and the failing entry; a rejected request records `notBefore`. */
-async function publishOnFailure(state: RunState, setup: ChunkSetup, error: unknown): Promise<void> {
+async function publishOnFailure<Entry extends CuratedEntry>(
+  state: RunState<Entry>,
+  setup: ChunkSetup<Entry>,
+  error: unknown,
+): Promise<void> {
   // The gate's non-429 4xx is a rejected request too, and would be refused again on the next tick.
   const isRejected = error instanceof MalformedRequestError || error instanceof LeagueRequestRejectedError;
   const failing = failingEntry(error);
@@ -44,8 +53,12 @@ async function publishOnFailure(state: RunState, setup: ChunkSetup, error: unkno
   );
 }
 
+function failureRecordsOf<Entry extends CuratedEntry>(state: RunState<Entry>, error: unknown): SyncRunRecord[] {
+  return failureRecords(error, state.current === undefined ? undefined : state.profile.keyOf(state.current));
+}
+
 /** Writes what a throw leaves, then rethrows; a report or publish already tried is not retried. */
-export async function failRun(state: RunState, error: unknown): Promise<never> {
+export async function failRun<Entry extends CuratedEntry>(state: RunState<Entry>, error: unknown): Promise<never> {
   if (state.isReportAttempted) {
     throw error;
   }
@@ -56,7 +69,7 @@ export async function failRun(state: RunState, error: unknown): Promise<never> {
   if (error instanceof LeagueMismatchError) {
     // The premise is wrong: the report alone, with this chunk's lock record and mismatch (AD-12).
     await attempt(state, 'writing the report', () =>
-      writeReport(state, [...state.records, ...failureRecords(error, state.current)]),
+      writeReport(state, [...state.records, ...failureRecordsOf(state, error)]),
     );
     throw error;
   }
@@ -64,7 +77,7 @@ export async function failRun(state: RunState, error: unknown): Promise<never> {
     await publishOnFailure(state, state.setup, error);
   }
   await attempt(state, 'writing the report', () =>
-    writeReport(state, newRecords(state, failureRecords(error, state.current))),
+    writeReport(state, newRecords(state, failureRecordsOf(state, error))),
   );
   throw error;
 }

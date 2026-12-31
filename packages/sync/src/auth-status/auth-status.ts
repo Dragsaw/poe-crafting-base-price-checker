@@ -3,7 +3,8 @@ import { fileURLToPath } from 'node:url';
 import type { ClockPort, FilesystemPort } from '@poe/contracts';
 
 import { readRecordedOutcome } from './status-file.ts';
-import { PROGRESS_PATH } from '../chunk/run-chunk/data-paths.ts';
+import { CRAFTING_BASES_PROFILE } from '../chunk/sync-profile.ts';
+import type { ProfileFiles } from '../chunk/sync-profile.ts';
 import { isInvokedDirectly } from '../entry/is-invoked-directly.ts';
 import { createNodeFilesystemPort, systemClock } from '../shell.ts';
 import { AUTH_HOLD_OFF_MS } from '../trade/auth-settle.ts';
@@ -18,6 +19,8 @@ export interface AuthStatusDependencies {
   readonly clock: ClockPort;
   readonly env: Readonly<Record<string, string | undefined>>;
   readonly stdout: (line: string) => void;
+  /** Whose progress file holds the hold-off. Defaults to the crafting bases. */
+  readonly profile?: ProfileFiles;
 }
 
 async function readJson(fs: FilesystemPort, path: string): Promise<unknown> {
@@ -75,13 +78,13 @@ async function describeLast(fs: FilesystemPort): Promise<string> {
 }
 
 export async function authStatusCommand(dependencies: AuthStatusDependencies): Promise<number> {
-  const { fs, clock, env, stdout } = dependencies;
+  const { fs, clock, env, stdout, profile = CRAFTING_BASES_PROFILE } = dependencies;
   const holder = createSessionAuth(env);
   const print = (text: string): void => {
     stdout(`${PREFIX} ${holder.redact(text)}`);
   };
   print(`cookie: ${describeCookie(holder.state)}`);
-  print(`hold-off: ${describeHoldOff(await readJson(fs, PROGRESS_PATH), clock.now())}`);
+  print(`hold-off: ${describeHoldOff(await readJson(fs, profile.paths.progress), clock.now())}`);
   print(`last outcome: ${await describeLast(fs)}`);
   return 0;
 }

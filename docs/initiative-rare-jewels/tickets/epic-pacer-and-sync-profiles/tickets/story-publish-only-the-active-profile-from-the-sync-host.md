@@ -82,7 +82,7 @@ Verify: `pnpm exec vitest run --project root pi-tick` on Linux, or the CI log of
 ## Notes
 
 - Decision: 2026-12-31, `test/pi-tick.test.ts` skips itself on Windows, so a local pass on Windows proves nothing. The builder runs it in WSL or a Linux container if one is available. Otherwise the story stays in review until the `Tests` job of its pull request is green.
-- The path map is in `packages/sync/src/rare-jewels/sync-profile.ts`, which story 1.2 adds. The new test loads it with a computed `import()`, as `test/hand-listed-coverage.test.ts` does. A static import breaks the type check of the tools project.
+- The path map is in `packages/sync/src/rare-jewels/profile-selection.ts`, which story 1.2 adds. It takes the crafting-base paths from `CRAFTING_BASES_PROFILE.paths`. The new test loads it with a computed `import()`, as `test/hand-listed-coverage.test.ts` does. A static import breaks the type check of the tools project.
 - The new test stands in its own folder, because `test/` already holds the maximum of 25 files.
 - Assumption: exit `2` is the status for an unknown profile, because the tick already uses it for a wrong setup.
 - Assumption: where `.env` holds the line twice, the last one counts, as Node reads the file.

@@ -73,7 +73,7 @@ The rare-jewels descriptor does not exist before story 3.2. Until then, a sync u
   - `INV-14` (One sync at a time)
   - `INV-15` (Crafting Bases and Advisor untouched)
 - Touched files in `packages/sync/src/`:
-  - new in `rare-jewels/`: `sync-profile.ts` and its test
+  - new in `rare-jewels/`: `profile-selection.ts` and its test. It parses the setting and maps the paths of both profiles
   - `sync.ts`, `sync-batch.ts`, `compose-chunk.ts`, `index.ts`
   - `chunk/run-chunk.ts`, `chunk/run-chunk/pause-deferral.ts`, `chunk/run-chunk/run-start.ts`, and the descriptor module of story 1.3
   - `sync/session-inputs.ts`, `sync/session-wait.ts`
@@ -88,12 +88,13 @@ The rare-jewels descriptor does not exist before story 3.2. Until then, a sync u
 
 | Case / ID | Input / Condition | Expected Observable Output | Check Method |
 | --- | --- | --- | --- |
-| E01-REQ-04 | Unset, `""`, `" "`, `crafting-bases`, `rare-jewels`, `Rare-Jewels`, `x` | The default for the first three, each valid name for itself, a refusal for the last two | Vitest, `sync-profile.test.ts` |
+| E01-REQ-04 | Unset, `""`, `" "`, `crafting-bases`, `rare-jewels`, `Rare-Jewels`, `x` | The default for the first three, each valid name for itself, a refusal for the last two | Vitest, `profile-selection.test.ts` |
 | E01-REQ-04 | `x` on each of the three commands | Exit `1`, the allowed values in the message, no lock file, no request | Vitest, `sync` project |
 | E01-REQ-04 | `rare-jewels` on `sync` and `sync:batch` with no registered descriptor | Exit `1`, the profile in the message, no lock file, no request | Vitest, `sync` project |
-| E01-REQ-05, INV-13, INV-14 | The path maps of both profiles | Four different paths each, and one equal lock path | Vitest, `sync-profile.test.ts` |
+| E01-REQ-05, INV-13, INV-14 | The path maps of both profiles | Four different paths each, and one equal lock path | Vitest, `profile-selection.test.ts` |
 | E01-REQ-05, INV-14 | A run under each profile while the other holds a fresh `data/sync.lock` | Outcome `busy`, no request | Vitest, `sync` project |
 | E01-REQ-05 | A session of a test descriptor with the rare paths, and a change of each tracked file | Only a change of its own tracked file ends the wait | Vitest, `sync` project |
+| E01-REQ-05, INV-13 | A complete `pnpm sync` session under a second descriptor, with root files present: priced entries, then a pause in its own progress file | The session prices only the entries of that descriptor, watches its tracked file and obeys its pause. Each root file keeps its bytes | Vitest, `sync` project |
 | E01-REQ-09, INV-7 | A live `notBefore` only in the file of the other profile, once in each direction | Outcome `deferred`, zero requests, the other file keeps its bytes | Vitest, `penalty-memory.test.ts` |
 | E01-REQ-09, INV-7 | A live `authHoldOffUntil` only in the other file, once in each direction | The cookie settles held-off, and no probe is sent | Vitest, `session-cookie-hold-off.test.ts` |
 | E01-REQ-09 | A past `notBefore` and a live `authHoldOffUntil` only in the other file, then a complete run | The run's own progress file holds neither value | Vitest, `penalty-memory.test.ts` |
@@ -123,3 +124,9 @@ Verify: `pnpm exec vitest run --project sync`, then `POE_SYNC_PROFILE=rare-jewel
 - Assumption: the limits come from the pacing ledger entry of the search lane. A cookie downgrade empties that ledger, and the last written limits then stay with their time.
 - Risk check: high risk, because an error here can cause a trade penalty. The builder adds one independent code review of the pause and hold-off paths.
 - No browser check applies. The change is in `packages/sync` only.
+- Story 1.3 left `sync.ts`, `sync-batch.ts` and the `auth-status` command on the default descriptor. In `sync.ts`, pass the active one to `composeChunk`, `inputSignature`, `pendingNotBefore`, `WaitPorts` and `ChunkContext`. A missed place compiles and silently uses the crafting bases.
+- The failure to prevent is a missed `composeChunk`: the crafting bases then run under the `rare-jewels` setting and write the root files (INV-13).
+- Decision: 2026-12-31, `SessionRuntime` holds one required profile. `sync.ts` builds `WaitPorts` and `ChunkContext` with types that require the profile, so the compiler finds an omission. The field stays optional on the two interfaces, because existing tests build both by hand and need no edit.
+- Decision: 2026-12-31, each registered profile carries its own bound compose function. A lookup table of both descriptors does not type-check against `composeChunk`.
+- Decision: 2026-12-31, the compiler cannot find an omission in the direct calls of `composeChunk`, `inputSignature` and `pendingNotBefore`. The session test under a second descriptor covers them.
+- Decision: 2026-12-31, the new module is `rare-jewels/profile-selection.ts`, because `chunk/sync-profile.ts` holds the descriptor. It takes the crafting-base paths from `CRAFTING_BASES_PROFILE.paths` and does not repeat them.

@@ -10,19 +10,22 @@ import { AUTH_HOLD_OFF_MS } from '../../trade/auth-settle.ts';
 import { writeArtifact } from '../../write-artifact.ts';
 import { buildDatasetFile } from '../publish-dataset.ts';
 import type { ChunkPublication } from '../run-chunk.ts';
-import { DATASET_PATH, PROGRESS_PATH } from './data-paths.ts';
+import type { CuratedEntry } from '../sync-profile.ts';
 import type { RunState } from './run-state.ts';
 
 /** `write` sets the field from this write's `now`, `clear` removes it, none keeps the old. */
-function nextHoldOff(state: RunState, holdOff: 'write' | 'clear' | undefined): string | undefined {
+function nextHoldOff<Entry extends CuratedEntry>(
+  state: RunState<Entry>,
+  holdOff: 'write' | 'clear' | undefined,
+): string | undefined {
   if (holdOff === 'write') {
     return new Date(Date.parse(state.ports.clock.now()) + AUTH_HOLD_OFF_MS).toISOString();
   }
   return holdOff === 'clear' ? undefined : state.progress?.authHoldOffUntil;
 }
 
-function progressFileOf(
-  state: RunState,
+function progressFileOf<Entry extends CuratedEntry>(
+  state: RunState<Entry>,
   until: string | undefined,
   authHoldOffUntil: string | undefined,
 ): SyncProgressFile {
@@ -37,34 +40,38 @@ function progressFileOf(
 }
 
 /** Dataset first, so progress never records an unpublished completion; `until` is `notBefore`. */
-export async function publish(
-  state: RunState,
+export async function publish<Entry extends CuratedEntry>(
+  state: RunState<Entry>,
   publication: ChunkPublication,
   published: readonly DatasetEntry[],
   until: string | undefined,
 ): Promise<void> {
   const { fs, clock, auth } = state.ports;
+  const { paths } = state.profile;
   state.isPublishAttempted = true;
   await writeArtifact(
     fs,
-    DATASET_PATH,
+    paths.dataset,
     DatasetFileSchema,
-    buildDatasetFile({
-      tracked: state.entries,
-      previous: state.dataset?.entries ?? [],
-      // A step entry for the same key wins over an offline mark.
-      stepEntries: [...state.marked, ...published],
-      // An unconfirmed league never relabels the dataset: before the gate passed, the previous
-      // label stands (AD-19).
-      league: state.isGatePassed ? publication.league : (state.dataset?.league ?? publication.league),
-      currencyRates: publication.currencyRates,
-      now: clock.now(),
-    }),
+    buildDatasetFile(
+      {
+        tracked: state.entries,
+        previous: state.dataset?.entries ?? [],
+        // A step entry for the same key wins over an offline mark.
+        stepEntries: [...state.marked, ...published],
+        // An unconfirmed league never relabels the dataset: before the gate passed, the previous
+        // label stands (AD-19).
+        league: state.isGatePassed ? publication.league : (state.dataset?.league ?? publication.league),
+        currencyRates: publication.currencyRates,
+        now: clock.now(),
+      },
+      state.profile,
+    ),
   );
   const holdOff = auth?.pendingHoldOff();
   await writeArtifact(
     fs,
-    PROGRESS_PATH,
+    paths.progress,
     SyncProgressFileSchema,
     progressFileOf(state, until, nextHoldOff(state, holdOff)),
   );

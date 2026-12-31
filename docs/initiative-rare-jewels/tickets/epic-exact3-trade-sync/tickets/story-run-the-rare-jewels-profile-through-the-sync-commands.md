@@ -73,7 +73,6 @@ The runner is general (story 1.3), the setting exists (story 1.2), the step pric
   - `compose-chunk.ts`, `sync.ts`, `sync-batch.ts`: the registered descriptor replaces the interim refusal of story 1.2. The test of that refusal changes too.
   - `dry-run.ts`, `pricing/fixture-port.ts`, `pricing/fixture-names.ts` and their tests.
   - `fixtures-record.ts` and its test: `removeStalePricingFixtures` becomes an export with a directory parameter.
-  - `sync/session-state.ts`: the refusal errors of the descriptor.
   - `index.ts`: exports.
 - Must not change: `chunk/run-chunk.ts` and its helpers. If the descriptor cannot express a check, report it as a gap of story 1.3.
 - Must not change: `data/`, `fixtures/*.json`, the pacer.
@@ -115,3 +114,6 @@ Verify: `pnpm exec vitest run --project sync`, `POE_SYNC_PROFILE=rare-jewels pnp
 - Assumption: PA-2. The 48 triples of GM-70 are priced like every other active triple, and the log counts them as unvalidated.
 - Risk check: high risk, because this story joins the live path. The builder adds one independent code review of the write paths and the refusals.
 - No browser check applies. The change is in `packages/sync` only, and the page reads no rare-jewels file before story 5.1.
+- Decision: 2026-12-31, the run-start context of story 1.3 stays as it is. It holds the entries, not the tracked file, and `rareJewelLegality` also needs the archetypes. `parseTracked` of the descriptor puts them on each entry. The parameter of `rareJewelLegality` is mutable, so copy the readonly arrays.
+- For an illegal triple, throw `CrossFileGateError` from `gate`. The report then gets one record for each failed check. A violation has no `categoryId` and no `className`, which the error needs: map them to `jewel` and the `jewelType` of the violation.
+- List each error class that `gate` throws in `refusals` of the descriptor, `CrossFileGateError` included. Without it the report is correct, but `isRefusal` is false and the session retries on backoff, which `AD-46` forbids. `sync/session-state.ts` needs no edit.

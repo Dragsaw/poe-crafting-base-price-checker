@@ -5,22 +5,23 @@ import type {
   SyncProgressFile,
   SyncReportFile,
   SyncRunRecord,
-  TrackedEntry,
 } from '@poe/contracts';
 import type { ChunkOrder } from '@poe/core';
 
 import type { RequestsBySource } from '../../request-counter.ts';
 import type { ChunkPorts, ChunkSetup, ChunkStarvation } from '../run-chunk.ts';
+import type { CuratedEntry, SyncProfile } from '../sync-profile.ts';
 
-/** Both fields or neither (AD-27); set once the weights file is read. */
+/** Both fields or neither (AD-27); set by the run-start checks. */
 export interface CoverageFigures {
   coverage?: number;
   rankableClassCount?: number;
 }
 
 /** What the failure path reads as well as the normal one; stages and the loop mutate it. */
-export interface RunState {
-  readonly ports: ChunkPorts;
+export interface RunState<Entry extends CuratedEntry> {
+  readonly profile: SyncProfile<Entry>;
+  readonly ports: ChunkPorts<Entry>;
   readonly log: (line: string) => void;
   readonly mine: SyncLock;
   readonly runStartedAt: string;
@@ -29,11 +30,11 @@ export interface RunState {
   readonly progress: SyncProgressFile | undefined;
   readonly previousReport: SyncReportFile | undefined;
   dataset: DatasetFile | undefined;
-  setup: ChunkSetup | undefined;
-  order: ChunkOrder | undefined;
-  entries: readonly TrackedEntry[];
+  setup: ChunkSetup<Entry> | undefined;
+  order: ChunkOrder<Entry> | undefined;
+  entries: readonly Entry[];
   coverageFigures: CoverageFigures;
-  current: TrackedEntry | undefined;
+  current: Entry | undefined;
   attempted: number;
   isPublishAttempted: boolean;
   /** Set once the league gate passed (or there is none): only then is the league confirmed. */
@@ -54,9 +55,13 @@ export interface RunState {
 }
 
 /** What `runChunk` knows once it holds the lock, before any load. */
-export type RunContext = Pick<RunState, 'ports' | 'log' | 'mine' | 'requestsAtStart' | 'records'>;
+export type RunContext<Entry extends CuratedEntry> = Pick<
+  RunState<Entry>,
+  'profile' | 'ports' | 'log' | 'mine' | 'requestsAtStart' | 'records'
+>;
 
-export type RunStateInput = RunContext & Pick<RunState, 'progress' | 'previousReport'>;
+export type RunStateInput<Entry extends CuratedEntry> = RunContext<Entry> &
+  Pick<RunState<Entry>, 'progress' | 'previousReport'>;
 
 /** A failure before the weights read is no re-read: the previous report's coverage pair stays. */
 export function carriedCoverage(previous: SyncReportFile | undefined): CoverageFigures {
@@ -65,11 +70,11 @@ export function carriedCoverage(previous: SyncReportFile | undefined): CoverageF
     : { coverage: previous.figures.coverage, rankableClassCount: previous.figures.rankableClassCount };
 }
 
-export function logLockTakenOver(state: RunState): void {
+export function logLockTakenOver<Entry extends CuratedEntry>(state: RunState<Entry>): void {
   state.log('sync: the lock was taken over during this chunk; writing nothing');
 }
 
-export function createRunState(input: RunStateInput): RunState {
+export function createRunState<Entry extends CuratedEntry>(input: RunStateInput<Entry>): RunState<Entry> {
   return {
     ...input,
     runStartedAt: input.mine.startedAt,
@@ -96,7 +101,7 @@ export function createRunState(input: RunStateInput): RunState {
 }
 
 /** Where the request figure counts from: this chunk's start, or the session pass's start. */
-export function countFrom(state: RunState): RequestsBySource {
+export function countFrom<Entry extends CuratedEntry>(state: RunState<Entry>): RequestsBySource {
   const { order, ports, requestsAtStart } = state;
   return order !== undefined && !order.newPass && ports.session?.requestsSince !== undefined
     ? ports.session.requestsSince
@@ -104,7 +109,9 @@ export function countFrom(state: RunState): RequestsBySource {
 }
 
 /** The session fields of an outcome reached once the order exists; a batch outcome carries none. */
-export function passNow(state: RunState): { readonly newPass?: boolean; readonly confirmedLeague?: string } {
+export function passNow<Entry extends CuratedEntry>(
+  state: RunState<Entry>,
+): { readonly newPass?: boolean; readonly confirmedLeague?: string } {
   const { order, setup, isGatePassed } = state;
   return state.ports.session === undefined
     ? {}
@@ -114,7 +121,9 @@ export function passNow(state: RunState): { readonly newPass?: boolean; readonly
       };
 }
 
-export function starvationNow(state: RunState): { readonly pinnedStarvation?: ChunkStarvation } {
+export function starvationNow<Entry extends CuratedEntry>(
+  state: RunState<Entry>,
+): { readonly pinnedStarvation?: ChunkStarvation } {
   return state.isTruncated
     ? {
         pinnedStarvation: {
@@ -128,7 +137,10 @@ export function starvationNow(state: RunState): { readonly pinnedStarvation?: Ch
 }
 
 /** This chunk's records: lock, run-start check, steps, starvation, then any failure. */
-export function newRecords(state: RunState, failure: readonly SyncRunRecord[] = []): SyncRunRecord[] {
+export function newRecords<Entry extends CuratedEntry>(
+  state: RunState<Entry>,
+  failure: readonly SyncRunRecord[] = [],
+): SyncRunRecord[] {
   const { pinnedStarvation } = starvationNow(state);
   return [
     ...state.records,
