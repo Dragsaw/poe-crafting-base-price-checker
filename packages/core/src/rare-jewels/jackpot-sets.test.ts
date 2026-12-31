@@ -14,10 +14,9 @@ import { keyOf, publishedAs, stat } from './test-support.ts';
 const EVEN = [2, 2, 2, 2];
 const FULL = setOf('abxy', EVEN);
 
-/** `a b x y` for the set of these four stats. */
+/** Such as `abxy`. */
 const lettersOf = ({ prefixStatIds, suffixStatIds }: RareJewelJackpot): string => [...prefixStatIds, ...suffixStatIds].map((statId) => statId.at(-1)).join('');
 
-/** Every triple of the prefixes `a b c` and the suffixes `x y z`, once. */
 function everyTriple(): PublishedTriple[] {
   const byKey = new Map<string, PublishedTriple>();
   const sets = ['ab', 'ac', 'bc'].flatMap((prefixes) => ['xy', 'xz', 'yz'].map((suffixes) => prefixes + suffixes));
@@ -121,6 +120,13 @@ describe('inferFourModJackpots: tags and filters', () => {
     expect([countAt(2, FULL), countAt(2.0001, FULL)]).toEqual([1, 0]);
     expect([countAt(2, scarce, true), countAt(2.0001, scarce, true)]).toEqual([1, 0]);
   });
+
+  it('compares the threshold with the score, not with the highest or the lowest price', () => {
+    const uneven = setOf('abxy', [10, 1, 1, 1]);
+    expect([countAt(1.33, uneven), countAt(1.34, uneven)]).toEqual([1, 0]);
+    const scarce = setOf('abxy', [8, 1, 1, EMPTY]);
+    expect([countAt(1.41, scarce, true), countAt(1.42, scarce, true)]).toEqual([1, 0]);
+  });
 });
 
 type TagsByLetter = Readonly<Record<string, Parameters<typeof tier>[1]>>;
@@ -161,6 +167,11 @@ describe('inferFourModJackpots: Weights File', () => {
     const weights = ruby({ a: { modGroup: 'g' }, b: { modGroup: 'g' } });
     const triples = [...FULL, ...setOf('abxy', EVEN, { jewelType: 'Emerald', archetypeTags: ['bow'] })];
     expect(inferFourModJackpots(jackpotInput(triples, { weights })).map((row) => row.jewelType)).toEqual(['Emerald']);
+  });
+
+  it('counts a modifier of weight 0 for legality (INV-11)', () => {
+    const none = { modGroup: 'g', weight: 0 };
+    expect(rowsWith(ruby({ a: none, b: none }))).toEqual([]);
   });
 
   it('never reads a weight (INV-11)', () => {

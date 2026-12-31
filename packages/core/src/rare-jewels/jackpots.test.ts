@@ -13,10 +13,8 @@ const jackpotKey = (letters: string): string =>
   JSON.stringify(['rare-jewel-4mod', 'Ruby', ...letters.split('').map((letter) => stat(letter))]);
 const keys = (rows: readonly RareJewelJackpot[]): string[] => rows.map((row) => row.jackpotKey);
 
-/** The rows with scarce rows off, then on. */
 const bothWays = (triples: readonly PublishedTriple[]) => [false, true].map((isOn) => inferFourModJackpots(jackpotInput(triples), isOn));
 
-/** The one row of the set `a b x y` with these states. */
 function rowOf(states: readonly State[], shouldIncludeScarce = false): RareJewelJackpot {
   const [row, ...others] = inferFourModJackpots(jackpotInput(setOf('abxy', states)), shouldIncludeScarce);
   if (row === undefined || others.length > 0) {
@@ -73,6 +71,10 @@ describe('inferFourModJackpots: price states', () => {
       expect(on?.[0]).toMatchObject({ inferred: true, coverage: 3 });
       expect(on?.[0]).not.toHaveProperty('lift');
     }
+  });
+
+  it('leaves scarce rows off when the caller does not ask for them', () => {
+    expect(inferFourModJackpots(jackpotInput(setOf('abxy', [2, 2, 2, EMPTY])))).toEqual([]);
   });
 
   const unsynced = (reason: NotYetSyncedReason): State => ({ state: 'not-yet-synced', reason });

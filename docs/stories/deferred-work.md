@@ -381,3 +381,48 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
 - source_spec: `docs/initiative-rare-jewels/tickets/epic-pure-valuation-core/tickets/story-infer-four-modifier-jackpots-from-triple-prices-result.md`
   summary: Share one `getOrAdd` helper between `synergy.ts` and `jackpots.ts` in `packages/core/src/rare-jewels/`.
   evidence: Each file has a private copy, because story 4.2 forbids a change to the code of story 4.1.
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-pure-valuation-core/tickets/story-infer-four-modifier-jackpots-from-triple-prices-result.md`
+  summary: Stop `packages/sync` from publishing `no-listings` for a rare-jewel triple whose last search found jewels.
+  evidence: Two causes need no league change. First, the fetch gives no readable listing, and `priceOf` in
+    `packages/sync/src/pricing/price-entry.ts` returns `no-listings`. Second, a triple is `no-listings`, a later search in the
+    same league finds jewels, and the fetch fails: the old state stays under fresh search fields. Each can make a false scarce
+    row in `inferFourModJackpots`, and `core` cannot detect it. The `league-mismatch` repair in the entry of story 4.1 does
+    not cover them. A separate PR after PR #314 changes this behaviour, and AD-9 must agree with it.
+  retry_when: never — needs a human
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-pure-valuation-core/tickets/story-infer-four-modifier-jackpots-from-triple-prices-result.md`
+  summary: [OWNER DECISION] Decide if a triple priced from listings with no rate can give a jackpot row.
+  evidence: Such a listing counts as 0. Two of them publish 0.0001, because `roundPrice` in `packages/sync/src/pricing/normalise.ts`
+    has that floor and `DivineAmountSchema` refuses 0. The rule "a price of 0 gives no row" of story 4.2 therefore never acts
+    on published data. Prices of 4, 4, 4 and 0.0001 give a row with a score of 0.005 and a lift of 40,000, which a threshold
+    of 0 shows. Mirror has no rate in `data/currencies.json`. The review of PR #316 recommends adding the missing rates and
+    then treating 0.0001 as no row, which changes AD-49.
+  retry_when: never — needs a human
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-pure-valuation-core/tickets/story-infer-four-modifier-jackpots-from-triple-prices-result.md`
+  summary: [OWNER DECISION] Set the bound of the jackpot lift warning before story 5.3 (PA-7).
+  evidence: The four lifts of a set always multiply to 1, so each set with unequal prices has a lift below 1 and gets the warning.
+    Prices of 4, 4, 4 and 4.01 show `lift 1.00` with the warning words. With invented prices, the review of PR #316 found the
+    warning on all 3,628 sets. It recommends a warning only well below 1, for example below 0.5.
+  retry_when: never — needs a human
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-pure-valuation-core/tickets/story-infer-four-modifier-jackpots-from-triple-prices-result.md`
+  summary: [OWNER DECISION] Decide if a jackpot with no common archetype matches a chosen archetype.
+  evidence: AD-49 then gives the set the union of the four tag sets. The set matches each of those archetypes, and none of them can
+    use all four modifiers. On the present list this is one `Sapphire` set of 3,628. For every other set, the common tags are
+    exactly the archetypes that can use the whole jewel. The review of PR #316 recommends no match, which changes AD-49.
+  retry_when: never — needs a human
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-pure-valuation-core/tickets/story-infer-four-modifier-jackpots-from-triple-prices-result.md`
+  summary: For the epic 4 retrospective: stop the timed case of the rare-jewels budget from failing at random in the pre-push hook.
+  evidence: The hook runs `packages/core/src/rare-jewels/budget.data.test.ts` beside other steps. One run on a computer at full CPU
+    took 266 ms against 250 ms. CI times the case alone. The review of PR #316 proposes `RANK_BUDGET_TIMING=off` in the hook,
+    and a limit relative to a reference task in the same process. `AGENT-WORKFLOW.md` keeps the timed cases in the hook.
+  retry_when: never — needs a human
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-pure-valuation-core/tickets/story-infer-four-modifier-jackpots-from-triple-prices-result.md`
+  summary: For the epic 4 retrospective: [NOTE FOR ARCHITECT] Name the rare-jewels budget in the list of timed cases in `AGENT-WORKFLOW.md`.
+  evidence: The paragraph *The gate runs in four places* lists the cases that `RANK_BUDGET_TIMING=off` skips. It names the rank gate
+    and the tap budget of the advisor, and not `packages/core/src/rare-jewels/budget.data.test.ts`.
+  retry_when: never — needs a human

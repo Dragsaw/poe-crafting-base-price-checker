@@ -40,6 +40,48 @@ deferred:
     location: >-
       packages/core/src/rare-jewels/synergy.ts
     severity: low
+  - summary: >-
+      A search that finds jewels can still leave no-listings, with no league change.
+    evidence: |-
+      No readable listing stores no-listings. A failed fetch keeps an older no-listings of the same league. See the ledger.
+    location: >-
+      packages/sync/src/pricing/price-entry.ts
+    severity: medium
+  - summary: >-
+      A triple priced from listings with no rate publishes 0.0001, so the rule for a price of 0 does not act.
+    evidence: |-
+      The owner decides. See the ledger.
+    location: >-
+      packages/sync/src/pricing/normalise.ts
+    severity: medium
+  - summary: >-
+      The planned warning at a lift below 1 marks every set with unequal prices.
+    evidence: |-
+      The four lifts multiply to 1. The owner decides before story 5.3. See the ledger.
+    location: >-
+      docs/initiative-rare-jewels/prd-rare-jewels/prd-rare-jewels.md (PA-7)
+    severity: medium
+  - summary: >-
+      The timed gate can fail at random in the pre-push hook.
+    evidence: |-
+      One run took 266 ms against 250 ms. For the retrospective of epic 4. See the ledger.
+    location: >-
+      packages/core/src/rare-jewels/budget.data.test.ts
+    severity: medium
+  - summary: >-
+      AGENT-WORKFLOW.md does not name the new timed case.
+    evidence: |-
+      For the retrospective of epic 4. See the ledger.
+    location: >-
+      docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/AGENT-WORKFLOW.md:35
+    severity: low
+  - summary: >-
+      A set with no common archetype matches archetypes that cannot use the whole jewel.
+    evidence: |-
+      The owner decides. See the ledger.
+    location: >-
+      packages/core/src/rare-jewels/jackpots.ts
+    severity: low
 ---
 
 <intent-contract>
@@ -128,13 +170,14 @@ deferred:
 - **Budget input:** 12 groups of 5 prefixes and 5 suffixes for each jewel type give 3,600 active triples and 3,600 sets, near the ratio of the approved list. The Weights File lists every stat.
 - **Budget figure (E04-REQ-08):** all three derivations, fastest pass: 72 ms in plain Node (median 98 ms of 40) and 94 ms in Vitest. Other programs loaded the machine at about 96%. At 100% load the fastest passes were 104 ms and 112 ms in Node, and 206 ms in `pnpm test:budget`. No idle-machine figure exists. A denser input of 8,910 sets took 105 ms at best.
 - **Committed list by hand:** 2,982 active triples with an invented price each give 3,628 rows, with and without `data/weights.json`. The two results are equal. A second calculation with logarithms agrees with each figure.
-- **Guards broken once:** 24 changes to `jackpots.ts`, one at a time. They cover the price, state, scarce, legality, filter, threshold, rounding, set-forming and order rules. A test failed for each one. The file is restored.
+- **Guards broken once, first pass:** 24 changes to `jackpots.ts`, one at a time. They cover the price, state, scarce, legality, filter, threshold, rounding, set-forming and order rules. A test failed for each one. The file is restored. Three rules were not in that list, and no test covered them. See *Fixes after the extra review*.
 - **Page unchanged:** the JavaScript of the production build of `packages/web` is byte-identical before and after the change.
 - **Gate:** `pnpm check` failed three times on tests that start a process while other programs held the CPU, and in one of those runs the timed case took 266 ms against 250 ms. It failed once on the `retry_when` form of a new ledger entry, which was corrected. The last run passed 8 of 8 with the default limits.
-- **Budget by hand, final (E04-REQ-08):** the synthetic 3,600 triples with a Weights File take 58 ms at best and 64 ms at the median of 30 passes, after warm-up, for all three derivations. The first cold pass took 123 ms. The five samples of `pnpm test:budget` took 105 to 120 ms on the same machine. A game was running.
+- **Budget by hand, final (E04-REQ-08):** the 100 ms target is met on warm passes only. The synthetic 3,600 triples with a Weights File take 58 ms at best and 64 ms at the median of 30 passes, after warm-up, for all three derivations. The first cold pass took 123 ms. The five samples of `pnpm test:budget` took 105 to 120 ms on the same machine. A game was running.
 - **Budget on the committed list:** 2,982 active triples and 3,628 sets take 60 ms at best and 69 ms at the median of 30 passes for all three derivations, with a game running on the machine.
 - **Patches after review:** the parent session applied them, because the host resumes a subagent only in the background. Two more guards were broken once: the rounding of the threshold, and the left-out modifier of a shared triple. A test failed each time.
 - **Independent review:** one fresh agent compared 58,900 rows with its own brute-force version and found no correctness defect. It noted the budget margin above, and that the timed case has no scarce row.
+- **Fixes after the extra review of PR #316:** three tests were added. They cover the threshold against the score, scarce rows off by default, and a modifier of weight 0 in the legality check. The code was broken once for each rule, and twice for the threshold (highest price, lowest price). The new test failed each time, and no other test did. One wrong comment was corrected and four that only narrate were deleted.
 
 ## Plan Change Log
 
@@ -144,14 +187,14 @@ deferred:
 ## Review Triage Log
 
 ### 2026-12-31 — Review pass
-- verdicts: 24 findings — high 0, medium 1, low 11, false 12, maybe-false 0
+- verdicts: 24 findings — high 0, medium 3, low 12, false 9, maybe-false 0 (three verdicts corrected after the extra review)
 - findings:
   - `[low]` `[patch]` Blind: a threshold with more than 12 digits drops an equal score — the threshold now has the same rounding, with a test at 10/3
   - `[low]` `[defer]` Blind: pair checks do not prove the whole set — the story names the pair check, each jewel stat has one tier (GM-66), and only a tag cycle remains. In the ledger
   - `[low]` `[defer]` Blind: nothing guards the premise that no jewel modifier is blocked — the same ledger entry
   - `[low]` `[patch]` Blind: the INV-11 test never changes the weight of `a` — it now changes each weight
   - `[false]` `[reject]` Blind: the gate has not passed — a finding about the state of the run. See Auto Run Result
-  - `[false]` `[reject]` Blind: the 100 ms target is not met — warm passes take 58 to 64 ms on a machine that runs a game. See Implementation Notes
+  - `[low]` `[reject]` Blind: the 100 ms target is not met — true in part: warm passes take 58 to 64 ms, but the first cold pass took 123 ms. Corrected after the extra review
   - `[low]` `[reject]` Blind: the timed case has no scarce row — a scarce row does less work than a full row, because it has no lift
   - `[low]` `[reject]` Blind: legality runs before the cheap filters — each pair is judged once, and the whole Weights File costs about 4 ms
   - `[false]` `[reject]` Blind: the plan shows the old argument name — about the plan file. Corrected
@@ -160,17 +203,32 @@ deferred:
   - `[low]` `[reject]` Blind: the check on the committed list is by hand — each pair of a set is in one of its active triples, and `pnpm test:data` already checks those triples against the Weights File. The count is not a lasting rule
   - `[low]` `[defer]` Edge case: a cycle of one-way tag blocks — the same ledger entry
   - `[medium]` `[patch]` Verification gap: no test reads the constituents of sets that share a triple — added, with a different price for each triple
-  - `[false]` `[reject]` Verification gap: the timed case can fail under load — AD-49 sets the bound and AGENT-WORKFLOW.md sets where it runs. CI times it alone
+  - `[medium]` `[defer]` Verification gap: the timed case can fail under load — true: one run took 266 ms against 250 ms. Corrected after the extra review. In the ledger
   - `[false]` `[reject]` Intent: joint legality has no test — a description of the ledger entry
   - `[false]` `[reject]` Intent: the archetype filter reads the tags of the row — AD-49 defines those tags as the archetypes of a jackpot
   - `[false]` `[reject]` Intent: a `complete` pool without the stat keeps the set — the requirement says so with no condition on coverage
-  - `[false]` `[reject]` Intent: an old empty search can read as proof — a known limit. See the assumption in Design Notes
+  - `[medium]` `[defer]` Intent: an old empty search can read as proof — true, and wider than the entry of story 4.1. Corrected after the extra review. In the ledger
   - `[false]` `[reject]` Intent: the old price is tested in a scarce row only — both kinds of row use the same code for a constituent
-  - `[false]` `[reject]` Ledger audit: no entry for an idle-machine run — the target is met, so no work is owed
+  - `[false]` `[reject]` Ledger audit: no entry for an idle-machine run — the target is met on warm passes, and AD-49 names no cold pass, so no run is owed
   - `[false]` `[reject]` Ledger audit: no entry for the green gate — it is part of this run
   - `[low]` `[defer]` Ledger audit: no entry for `getOrAdd` — added
   - `[low]` `[defer]` Ledger audit: no entry for the tag cycle — added
 - The OCR review reported no finding.
+
+### 2026-12-31 — Extra review of PR #316
+- verdicts: 11 findings — high 0, medium 7, low 4, false 0, maybe-false 0
+- findings:
+  - `[medium]` `[patch]` F1: no test compares the threshold with the score of a set with unequal prices — added
+  - `[medium]` `[patch]` F2: no test proves that scarce rows are off by default — added
+  - `[medium]` `[patch]` F3: no test sees a weight of 0 change the legality — added
+  - `[medium]` `[defer]` F4: a false scarce row has two more causes — in the ledger. A separate PR changes `price-entry.ts`
+  - `[low]` `[patch]` F5: one wrong comment and four that narrate — corrected and deleted
+  - `[medium]` `[defer]` F6: the rule for a price of 0 does not act on 0.0001 — in the ledger, waiting for the owner
+  - `[medium]` `[defer]` F7: the warning marks every set with unequal prices — in the ledger, waiting for the owner
+  - `[medium]` `[defer]` F8: the timed gate can fail at random in the pre-push hook — in the ledger, for the retrospective of epic 4
+  - `[low]` `[defer]` F9: `AGENT-WORKFLOW.md` does not name the new timed case — in the ledger, for the retrospective of epic 4
+  - `[low]` `[patch]` F10: the 100 ms target is met on warm passes only — stated in Implementation Notes
+  - `[low]` `[defer]` Answer 4: the union tags match archetypes that cannot use the whole jewel — in the ledger, waiting for the owner. One set today
 
 ## Design Notes
 
@@ -193,7 +251,7 @@ inferFourModJackpots(input: RareJewelInput, shouldIncludeScarce = false): readon
 - **No warning field:** a lift below 1 is data. The words belong to story 5.3 (PA-7).
 - PA-3, PA-6 and PA-7 are working defaults that the owner has not approved.
 
-**Assumption on `no-listings`.** `core` trusts a `no-listings` whose `lastSearchLeague` is the active league. A failed fetch after an answered search can leave an old `no-listings` under that league, and the dataset entry then looks the same as a true empty search. `core` cannot detect it. The ledger entry of story 4.1 records it, and the repair belongs to `packages/sync` in separate work. Until then, such an entry can make a false scarce row, which shows only when the player turns scarce rows on.
+**Assumption on `no-listings`.** `core` trusts a `no-listings` whose `lastSearchLeague` is the active league. A failed fetch after an answered search can leave an old `no-listings` under that league, and the dataset entry then looks the same as a true empty search. `core` cannot detect it. The ledger entry of story 4.1 records the case of a league change. Two cases need no league change: a search finds jewels but the fetch gives no readable listing, or the fetch fails and an older `no-listings` of the same league stays. The ledger of this story records them. The repair belongs to `packages/sync` in separate work. Until then, such an entry can make a false scarce row, which shows only when the player turns scarce rows on.
 
 ## Verification
 
@@ -218,11 +276,11 @@ Status: built
   - `packages/core/src/index.ts`: the exports
   - `packages/core/src/rare-jewels/jackpots.test.ts`, `jackpot-sets.test.ts` and `jackpot-test-support.ts`: the tests
   - `packages/core/src/rare-jewels/budget.data.test.ts`: the timed gate of the three derivations
-  - `docs/stories/deferred-work.md`: two entries
-- **Review:** 3 entries patched (1 medium, 2 low), 2 deferred to the ledger. The triage log holds each rejected finding with its reason.
+  - `docs/stories/deferred-work.md`: eight entries
+- **Review:** 3 entries patched (1 medium, 2 low), 2 deferred to the ledger. The extra review of the PR gave 5 more patches (3 medium, 2 low) and 6 more ledger entries. The triage log holds each rejected finding with its reason.
 - **Follow-up review:** not recommended by the rule of the workflow. The story has high risk, so the coordinator runs a separate review before the merge.
-- **Verification:** `pnpm check` passed 8 of 8. `pnpm exec vitest run --project core rare-jewels` passed 104 tests. `pnpm test:budget` passed, with samples of 105 to 120 ms for the new case. The committed list gives 3,628 rows with invented prices, as the PRD states.
+- **Verification:** `pnpm check` passed 8 of 8. `pnpm exec vitest run --project core rare-jewels` passed 107 tests. `pnpm test:budget` passed, with samples of 105 to 120 ms for the new case. The committed list gives 3,628 rows with invented prices, as the PRD states.
 - **Residual risks:**
-  - An old `no-listings` under the active league can make a false scarce row until `packages/sync` is repaired. See the assumption in Design Notes.
+  - An old `no-listings` under the active league can make a false scarce row until `packages/sync` is repaired. A league change is not needed. See the assumption in Design Notes.
   - The timed case can fail in a local `pnpm check` on a machine at full load.
   - PA-3, PA-6 and PA-7 are working defaults that the owner has not approved.

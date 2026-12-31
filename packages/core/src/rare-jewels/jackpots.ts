@@ -229,7 +229,6 @@ function constituentsOf({ prefixes, suffixes, triples }: JackpotSet, factsOf: (t
   ];
 }
 
-/** The row of a set, or `undefined` when a filter leaves it out. */
 function rowOf(set: JackpotSet, prices: readonly number[], filter: RareJewelFilter, factsOf: (triple: ActiveTriple) => TripleFacts): RareJewelJackpot | undefined {
   const { jewelType, prefixes, suffixes, triples } = set;
   if (!isOfChosenType(jewelType, filter) || !hasChosenModifiers([...prefixes, ...suffixes], filter)) {
