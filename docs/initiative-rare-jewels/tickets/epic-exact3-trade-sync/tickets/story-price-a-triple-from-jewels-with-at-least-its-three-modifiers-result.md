@@ -113,6 +113,8 @@ Each guard, broken once:
 
 ## Plan Change Log
 
+- 2026-12-31, review: the plan forbids the implementer to edit planning documents. The replan session, which owns them, changed three after the review: the footer sentence in `EXPERIENCE.md`, and one phrase each in the PRD and the initiative ticket that still said "three-modifier jewel". No rule changed.
+
 ## Review Triage Log
 
 ### 2026-12-31 — Review pass
