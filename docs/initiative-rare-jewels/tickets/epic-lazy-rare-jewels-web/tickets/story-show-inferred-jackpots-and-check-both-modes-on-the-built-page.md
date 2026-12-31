@@ -101,4 +101,5 @@ Verify: `pnpm exec vitest run --project web rare-jewels`, `pnpm build`, the brow
 - Assumption: PA-3, PA-6 and PA-7 are working defaults that the owner can change. They set which sets are rows, the filters and the warning bound.
 - Assumption: PA-1. The owner times OKR-3 after this story and story 3.3. That check is an owner step in the epic's *Done when*, and it does not keep this story open.
 - Assumption: the UX section *Rare Jewels mode* is provisional. The owner can change its words and layout.
-- The final check uses sample files in a copy of the built output. It never edits `data/`.
+- The final check copies `packages/web/dist` to a temporary folder and adds sample files there, with the three rare-jewels files. For the frozen label, it changes the league in the copied `config.json`. It never edits `data/`.
+- Serve the copy with `pnpm exec vite preview --config packages/web/vite.config.ts --outDir <absolute path of the copy> --port 4391 --strictPort`. Stop it with `pnpm dev:stop --port 4391`.

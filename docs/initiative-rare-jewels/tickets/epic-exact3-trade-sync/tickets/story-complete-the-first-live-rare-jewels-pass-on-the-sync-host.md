@@ -35,7 +35,7 @@ An unattended build stops at this story. No other story waits for it.
 - **E03-REQ-10 — Switch (owner):** The owner shall switch the host by the switch procedure of `ops/pi/README.md`.
 - **E03-REQ-10 (OKR-1) — Pass time (agent):** The record shall state OKR-1 from the published `lastAttemptedAt` values, with the method in *Notes*.
 - **E03-REQ-10 (OKR-2) — Yield (agent):** The record shall state OKR-2 from the source in the spine's *Telemetry* table.
-- **E03-REQ-10 — Penalties (owner):** The owner shall read the `429` lines of 24 hours from the journal for CM-1.
+- **E03-REQ-10 — Penalties (owner):** The owner shall count the journal lines of 24 hours that contain `the trade API answered 429`, for CM-1.
 - **E03-REQ-10 — Frozen files (agent):** The record shall show that no root tracked, dataset, report or progress file changed during the pass.
 - **E03-REQ-11 — Allowance (owner):** The owner shall give the search limits that `pnpm sync:auth-status` prints after an authenticated search.
 - **E03-REQ-11 — Closed question (agent):** The agent shall write the allowance into OQ-49 of the PRD and of the spine.
@@ -60,9 +60,10 @@ An unattended build stops at this story. No other story waits for it.
 | Case / ID | Input / Condition | Expected Observable Output | Check Method |
 | --- | --- | --- | --- |
 | E03-REQ-10, INV-14 | The host after the switch | `pnpm sync:auth-status` names the rare-jewels profile, and one sync service runs | Owner, on the host |
-| E03-REQ-10 | The published `data/rare-jewels/dataset.json` | Each active key has an attempt in the active league, or the state `unresolvable`. The record lists the second group | Agent, script over the published file |
+| E03-REQ-10 | The published `data/rare-jewels/dataset.json` | Each active key has the active league as `lastSearchLeague`, or the state `unresolvable`. The record lists the second group | Agent, script over the published file |
 | E03-REQ-10 | OKR-1 and OKR-2 | A number for each, with the band of the PRD | Agent, same script |
-| E03-REQ-10, INV-7 | The journal of 24 hours | The number of `429` lines. The target is 0 | Owner |
+| E03-REQ-10, INV-7 | The journal of 24 hours | The number of lines with `the trade API answered 429`. The target is 0 | Owner |
+| E03-REQ-10 | A result of OKR-1, OKR-2, CM-1 or A-9 that fails | The owner has the report first, and the record names the failed gate. If none fails, the record says so | Agent |
 | E03-REQ-10, INV-13 | `git log` of the four root files over the pass | No commit after the switch | Agent |
 | E03-REQ-11 | OQ-49 | The limits, the date and the band that is in reach | Agent, from the owner's output |
 | E03-REQ-11, INV-5 | One `Ruby` and one `Emerald` link from the published data | Each listing on the trade page has exactly three modifiers | Owner or agent, browser |
@@ -82,6 +83,6 @@ Verify: the record holds a value for each row above.
 - Decision: 2026-12-31, the story is `hitl: true`, because an agent has no access to the host or its secrets. It is the only such story.
 - Assumption: PA-1. The bands of OKR-1 and OKR-2 are proposals. If the owner changes them, only the reading of this record changes.
 - Open question: OQ-49, the search allowance with the session cookie. This story closes it.
-- Method for OKR-1: the start is the earliest `lastAttemptedAt` in the first tick commit after the switch. The end is the latest first attempt over the tick commits, up to the first commit that covers every active key. The record names both commits. A later commit alone reads too short, because the next pass overwrites early times.
+- Method for OKR-1: the start is the earliest `lastAttemptedAt` in the first tick commit after the switch. The end is the latest first attempt over the tick commits, up to the first commit in which every active key is complete. A key is complete when its `lastSearchLeague` is the active league or its state is `unresolvable`. The record names both commits. A later commit alone reads too short, because the next pass overwrites early times.
 - If `Ruby` or `Emerald` fails the A-9 test, their prices are wrong. The owner then decides whether to switch the profile back.
 - A pass takes between one and three days at the modelled rates of `AD-45`, plus the stops for each publish tick.

@@ -5,7 +5,7 @@
 - **Lenses:** adversarial, edge-case hunter. A separate validation compared each ticket with the code.
 - **Not run:** structure and prose, because the ticket template fixes the shape. Verification gap and design, because no code changed.
 
-All findings were applied. The tables merge a finding that several reviewers made. **A** is adversarial, **E** is edge case, **V** is validation against the code.
+All findings were applied, except one that is an open question in story 5.4. A second validation read the fixes and stories 5.2, 5.3 and 3.3. Its 12 corrections are in the tickets too. The tables merge a finding that several reviewers made. **A** is adversarial, **E** is edge case, **V** is validation against the code.
 
 ## Tickets that disagreed with the code or an owner document
 
@@ -51,10 +51,10 @@ All findings were applied. The tables merge a finding that several reviewers mad
 | 4.2 | The exponent for three prices | E | 1/3, with numeric cases (PRD) |
 | 4.2 | A stat that the Weights File does not list | E | The set stays |
 | 4.2 | An old price inside a jackpot | E | Each triple carries its trust result |
-| 5.1 | No state while code or data loads | E | Pending frame |
+| 5.1 | No state while code or data loads | E | An empty pending frame with no Crafting Bases control |
 | 5.1 | No sync report, so no sync age | E | The not-synced text |
 | 5.1 | Empty tabs when live data arrives before the views | A, E | A tab exists only with its view |
 | 5.2 | State 54 never ends, because many triples have no listing | A, E | It depends on triples that are not yet searched (`EXPERIENCE.md`) |
-| 5.2 | A stat with no catalogue text | E | The fallback of Crafting Bases |
-| 5.4 | New crafting-base prices after a switch back | E | A price of the active league ends the frozen state |
-| 5.4 | No price of the snapshot league, so no date | E | Label with no date |
+| 5.2 | A stat with no catalogue text | E | The stat id, as in Crafting Bases |
+| 5.4 | New crafting-base prices after a switch back | E | Open question for the owner in story 5.4. INV-22 and AD-19 stay as they are |
+| 5.4 | No price of the snapshot league, so no date | E | Label with no date when the dataset holds no price |

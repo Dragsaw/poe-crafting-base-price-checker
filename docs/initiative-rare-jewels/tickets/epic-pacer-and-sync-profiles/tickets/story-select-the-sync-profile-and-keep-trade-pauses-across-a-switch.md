@@ -96,6 +96,7 @@ The rare-jewels descriptor does not exist before story 3.2. Until then, a sync u
 | E01-REQ-05 | A session of a test descriptor with the rare paths, and a change of each tracked file | Only a change of its own tracked file ends the wait | Vitest, `sync` project |
 | E01-REQ-09, INV-7 | A live `notBefore` only in the file of the other profile, once in each direction | Outcome `deferred`, zero requests, the other file keeps its bytes | Vitest, `penalty-memory.test.ts` |
 | E01-REQ-09, INV-7 | A live `authHoldOffUntil` only in the other file, once in each direction | The cookie settles held-off, and no probe is sent | Vitest, `session-cookie-hold-off.test.ts` |
+| E01-REQ-09 | A past `notBefore` and a live `authHoldOffUntil` only in the other file, then a complete run | The run's own progress file holds neither value | Vitest, `penalty-memory.test.ts` |
 | E01-REQ-09 | Both files hold a pause, with different times | The run waits for the later time | Vitest, `penalty-memory.test.ts` |
 | E01-REQ-09 | The other file is absent, past, or not JSON | A normal run, a normal run, an error that names the file with zero requests | Vitest, `penalty-memory.test.ts` |
 | E01-REQ-10 | A search response with limit headers, then a cookie outcome, then a second search. Then a limits write while an outcome write is still queued | The status file holds the outcome and the newest limits in both cases | Vitest, `sync` project |

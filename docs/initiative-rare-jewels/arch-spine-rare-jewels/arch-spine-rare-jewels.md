@@ -145,7 +145,7 @@ flowchart LR
 
 | Measure | Read from |
 | --- | --- |
-| OKR-1 | `data/rare-jewels/dataset.json`: the span of `lastAttemptedAt` over the active entries, at the end of the first full pass |
+| OKR-1 | `data/rare-jewels/dataset.json` over the tick commits of the first full pass: from the earliest `lastAttemptedAt` to the latest first attempt of an active entry |
 | OKR-2 | `data/rare-jewels/dataset.json`: `priced` entries over active entries |
 | OKR-3 | The owner's timed check. No client telemetry (AD-15) |
 | CM-1 | The `429` lines in the journal of `poe-sync` |

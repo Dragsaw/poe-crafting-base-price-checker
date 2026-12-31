@@ -72,7 +72,7 @@ The step is complete and tested here. Story 3.2 connects it to the sync commands
 | E03-REQ-02, INV-3 | A fake port with 49 results | One search and one fetch | Vitest, `sync` project |
 | E03-REQ-03, INV-8 | An empty search result, and a missing Divine rate | `no-listings`, then `not-yet-synced` with its reason. No price field in both | Vitest, `sync` project |
 | E03-REQ-02 | One listing in a currency with no rate | `priced`. The listing counts as 0 Divine, and a report record names the currency (AD-20) | Vitest, `sync` project |
-| E03-REQ-03 | A `400` answer | The error of the crafting-base step. The stored entry does not change | Vitest, `sync` project |
+| E03-REQ-03 | A `400` answer | The error of the crafting-base step. Its entry has a new `lastAttemptedAt`. The price state and the search fields do not change | Vitest, `sync` project |
 | E03-REQ-03 | The stored entry | The key of `rareJewelCanonicalKey`, and no roll value | Vitest, `sync` project |
 | E03-REQ-03 | The existing pricing suites | Pass without an edit | Vitest, `sync` project |
 
