@@ -115,15 +115,15 @@ Paths are in `packages/web/src/` unless they start with another root folder.
 - E05-REQ-12: WHEN the player changes the view, the filters shall keep their values.
 - E05-REQ-12: WHEN the page reloads, every control except the threshold and the mode shall start over: `Leaderboard`, `Median price`, `All`, `any`, `any`.
 - E05-REQ-05: The mode shall print no text that says EV, craft cost or expected value.
-- INV-15: Every existing Crafting Bases test shall pass unchanged, except the revision pin.
+- INV-15: Every existing Crafting Bases test shall pass unchanged, except the revision pin and the last line of the bundle test.
 
 ## Implementation Notes
 
 **Exception to the Never line: `packages/core/package.json` gets `"sideEffects": false`.** The coordinator approved this one line, and nothing else in `core`. Without it, `crafting-bases-bundle.test.ts` fails, because the bundler keeps `core/src/rare-jewels/` in the entry script. With it, the test passes. The checks:
 
 - *Load effects.* All 35 non-test modules of `core` were parsed. None has a bare import, a top-level statement with an effect, a registration or a prototype change. Six top-level initialisers call something (`Math.max`, `new Set`, three `new WeakMap`, `memoByPool()`), and each only creates a value of its own module. The only package that `core` imports is `@poe/contracts`, which has the flag already.
-- *Entry script.* The flag alone, on the baseline, changes one thing: the unused constant `INITIAL_SCHEMA_VERSION` becomes its literal (640,095 to 640,094 bytes minified). The whole story takes the entry script from 640,095 to 640,464 bytes. The rest of that difference is the optional parameters below. The lazy chunk grows from 5,386 to 25,504 bytes.
-- *Other bundled consumer.* `packages/advisor` bundles before and after. Its only difference is the same constant.
+- *Entry script.* Measured on unminified builds of master `e04d49c` and this branch. The flag itself changes one thing: the unused constant `INITIAL_SCHEMA_VERSION` becomes its literal. The other differences are the optional parameters (`max`, `key`, `items`, `opens`), the two placements of the mark's hover words, and the export names that the lazy chunk uses. No rare-jewels code is in it. Minified, it grows from 640.11 kB to 640.58 kB, and the lazy chunk from 5.38 kB to 26.26 kB.
+- *Other bundled consumer.* `packages/advisor` bundles before and after. Its only difference is the same constant. Its 392 tests pass.
 
 **Shared files that got an optional parameter:** `threshold/threshold-storage.ts` (`max`, and a slot of key and upper end), `threshold/PayoutThreshold.tsx` (`max`), `list/FooterLegend.tsx` (`items`), `list/row/MarkSlot.tsx` (`opens`). `list/expansion/ExpansionLine.tsx` exports `TradeLinkCell`, `PriceCell` and `TrustCell`.
 
@@ -149,12 +149,12 @@ Paths are in `packages/web/src/` unless they start with another root folder.
   - `[low]` `[defer]` `opens="above"` is not in DESIGN.md — the place to the right covers the price. added to the UX note in `deferred-work.md`.
   - `[low]` `[defer]` State 55 stands above a group that matches — the plan chose this, because the sentence names a price. added to the UX note in `deferred-work.md`.
   - `[low]` `[patch]` A comment credits `core` with the order of the no-price group — `core` orders each of three lists, and the page prints them one after the other. The comment says so now.
-  - `[low]` `[reject]` `BoundedList` repeats a part of `RankedList` — the strings and the row count are shared. A shared shell needs a change to Crafting Bases, which this story avoids.
+  - `[low]` `[reject]` `BoundedList` repeats a part of `RankedList` — the strings and the row count are shared. A shared shell needs a change to Crafting Bases, which this story avoids. `Set.prototype.union` is in every current browser.
   - `[low]` `[defer]` A change of view closes open rows and grown lists — true. added to the UX note in `deferred-work.md`.
   - `[low]` `[reject]` Footer strings are copied — the two footers have different items by requirement, and tests pin the words of both.
   - `[low]` `[patch]` The filter test of an open pair does not cover a pair that stays — a test now changes the threshold with the pair open.
   - `[medium]` `[patch]` A closed pair keeps a bright rule — React clears a lone `borderBottomColor` to the text colour. The open style now sets the shorthand. A test compares the rule before and after.
-  - `[low]` `[reject]` 199 of 200 prints as 100% — it needs an anchor with 200 prices and one miss. The counts stand beside the percent, and Crafting Bases rounds in the same way.
+  - `[low]` `[reject]` 199 of 200 prints as 100% — it can happen: the largest anchor of the fixture has 225 prices. The counts stand beside the percent, and Crafting Bases rounds in the same way.
   - `[medium]` `[patch]` Ledger: the story 4.3 entry lost its `retry_when` — the merge of master moved the last line of the story 4.3 entry. The line is back, and the new entry has its own.
   - `[medium]` `[patch]` Ledger: the entry was not appended — the merge of master moved the last line of the story 4.3 entry. The line is back, and the new entry has its own.
   - `[low]` `[reject]` The bundle test changed too, and the acceptance text does not say so — the Code Map states that one line. It is a fact about the plan, not a defect in the code.
@@ -186,7 +186,7 @@ Paths are in `packages/web/src/` unless they start with another root folder.
 
 **Pickers.** A header button prints `Archetype` or `Modifiers`, then `any` or the names, then ▾. Both buttons have one fixed width, so nothing moves; a cut name list shows in full on hover. The button opens one panel in place under the header, as the sync report opens, and brings it into view; the page scrolls, not the panel. One panel is open at a time. It holds `any`, which clears the choice, and native checkboxes in columns. Archetypes come from the tracked file and modifiers from the active triples, both limited to the chosen Jewel Type; under `All`, Archetypes stand under their type. A new Jewel Type drops the choices that this type does not have, because they can match nothing.
 
-**Leaderboard row.** `{spacing.row-height}`, not clickable, no hover tone. Columns: 32 · 72 · 1fr · 66 (split, on two lines) · 150 · 96 with the mark slot · 24. Modifiers and Archetypes take two lines at the chase role; a cut cell opens its full text on hover. Column labels: `#`, `Jewel Type`, `Modifiers`, `Archetypes`, `Price (Divine)`.
+**Leaderboard row.** `{spacing.row-height}`, not clickable, no hover tone. Columns: 32 · 80 · 1fr · 66 (split, on two lines) · 150 · 96 with the mark slot · 24. Modifiers and Archetypes take two lines at the chase role; a cut cell opens its full text on hover. Column labels: `#`, `Jewel Type`, `Modifiers`, `Archetypes`, `Price (Divine)`.
 
 **No-price row.** Jewel Type, modifiers, split, then mark, word and reason inline, then the link. Groups in the order that `core` returns them: no listings, not yet synced, unresolvable.
 
@@ -198,7 +198,7 @@ Paths are in `packages/web/src/` unless they start with another root folder.
 
 **Footer.** `no mark = current price` · rough `unreliable price` · pending `no price yet` · broken `can no longer be priced` · `Prices are live asking prices, not sales.`
 
-**Notes for UX:** the headings, the column labels, the picker mechanics, the drop of choices on a new Jewel Type, and the two readings of the hit-rate place.
+**Notes for UX:** the headings, the column labels, the picker mechanics, the drop of choices on a new Jewel Type, and the two readings of the hit-rate place. The review added five more. The entry of story 5.2 in `deferred-work.md` lists all ten.
 
 ## Verification
 
@@ -222,21 +222,23 @@ Paths are in `packages/web/src/` unless they start with another root folder.
 
 ### Agent browser checks (after review)
 
-Session `poe-04d853eba846-52`, 2026-12-31 11:16 local time, HEAD `393ab18`, clean tree. The built and pruned page ran from a copy outside the repository, with the real tracked list (2,982 active triples) and generated prices. The screenshots are in `C:/Users/ilyal/AppData/Roaming/orca/chat-scratch/c3e31474d06c986632fb7c321b5cd77e/rj52/shots/`, `30` to `44`. The main agent viewed each one. No trade link was followed.
+Session `poe-04d853eba846-52`, finished 2026-12-31 11:29 local time. The code is HEAD `d6ea7de`, clean tree. That commit changed only the sideways position of an open picker. The first checks ran on the code before it, and the slider, 600 by 900, picker and Crafting Bases checks ran again after it. The built and pruned page ran from a copy outside the repository, with the real tracked list (2,982 active triples) and generated prices. The screenshots are in `C:/Users/ilyal/AppData/Roaming/orca/chat-scratch/c3e31474d06c986632fb7c321b5cd77e/rj52/shots/`, `30` to `47`. Those from `01` to `16` show the page before the fixes. No trade link was followed.
 
 | Check | Result |
 | --- | --- |
 | `uj-11` | Pass. Sapphire and two Archetypes give only Sapphire rows. The link address is `https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast/<id>` |
 | `uj-12` | Pass. Two modifiers leave one pair, with `5 of 5 qualify (100%)` beside its median. It opens to three third modifiers, one with `rough · priced 4 days ago`. The order control changes the first row |
 | `states` | Pass. 53, 54, 55, and both texts of 58 |
-| `threshold` | Pass. A typed 2.5 gives 2.00, and a reload keeps it. The slider ends at 2. In Crafting Bases it ends at 3 |
+| `threshold` | Pass. A typed 2.5 gives 2.00, and a reload keeps it. The slider, dragged past its end, gives 2.00. In Crafting Bases it ends at 3 |
 | `limits` | Pass. 20, all, 20 for the Leaderboard (1,479), the no-price group (391), single modifiers (124) and pairs (1,020) |
-| `speed` | A filter change takes 21 to 28 ms. The open group takes 11 ms. To show all 1,479 rows takes about 0.6 s, and a filter change back to all of them the same |
-| `glance` | Pass. The lowest text contrast is 4.61:1. The words of a mark no longer cover the price. 7 of 1,479 modifier cells are cut, and show in full on hover |
+| `speed` | A filter change takes 21 to 28 ms. A slider step takes 10 to 25 ms, and 109 to 306 ms with all rows shown. The open group takes 11 ms. To show all 1,479 rows takes about 0.6 s, and a filter change back to all of them the same |
+| `glance` | Pass. The lowest text contrast is 4.61:1. The gold text of the active segment stands on a see-through fill, and has about 5.2:1 on the mixed colour (calculated). The words of a mark no longer cover the price. 7 of 1,479 modifier cells are cut, and show in full on hover |
 | `isolation` | Pass. See below |
-| 600 by 900 | Pass. The page scrolls sideways at its minimum of 1000px, as Crafting Bases does. None of 2,195 third modifiers overflows |
+| 600 by 900 | Pass. UJ-11, UJ-12 and the limits pass here too. The page scrolls sideways at its minimum of 1000px, as Crafting Bases does. A picker that opens keeps the sideways position. None of 2,195 third modifiers overflows |
 
 **Crafting Bases before and after.** Master `e04d49c` and this branch were built with the same data. With every row open there are 44 rows, 1,125 row and price lines and 921 links. The text, the order, the links, the HTML and the position of each element are identical, and so is the list of requests. None is for a rare-jewels file.
+
+**A fault of the test server.** In some loads one file never arrived and the page stayed on its skeleton, on master (6 of 70) and on this branch (3 of 70). With a server that sends each file whole, 60 of 60 loads were complete. The cause is the streaming test server, not the page.
 
 ## Auto Run Result
 
@@ -245,6 +247,8 @@ Status: built
 - **Built:** the Leaderboard with its no-price group, the Synergy view with its order and its open pairs, the filters, the mode's own threshold (0 to 2 Divine), states 53, 54, 55 and 58, and the footer.
 - **Files:** `packages/web/src/rare-jewels/` holds the views. *Implementation Notes* lists the shared files. `packages/core/package.json` has the approved flag. `EXPERIENCE.md` has the text of the story, as revision 47.
 - **Review:** no high finding. The patches, the deferred points and the reason for each rejection are in the triage log.
+- **Patched findings:** 16 medium and 5 low rows. Some rows are the same defect from more than one lens.
+- **Matrix audit:** each row of the matrix has a test in `rare-jewels/` or `threshold/` that ran and passed.
 - **Follow-up review:** recommended, because more than one medium entry was patched. The risk is that no second reader saw the patches to the row styles.
 - **Verification:** the mode's 62 tests, the bundle test, typecheck and eslint pass. The implementation subagent reports that it broke each guard of the plan once, and that a test failed each time. The main agent did the same for the eight guards that this review added. The pre-push hook runs `pnpm check`.
 - **Residual risks:** `best` and the median can rest on a rough price without a mark. All rows shown at once make a filter change slow. A rank of four digits is 2px wider than its column, inside a gap of 14px.

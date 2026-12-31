@@ -71,7 +71,7 @@ The frame of story 5.1 gets its first two views and its filters.
   - `INV-18` (Never colour alone)
   - `INV-19` (Pruned is out)
   - `INV-21` (Links open the active league)
-- Touched files: `packages/web/src/rare-jewels/`, `threshold/PayoutThreshold.tsx` and `threshold/threshold-storage.ts` for an optional upper end, `list/row/trust-words.test.ts` for the revision, and their tests.
+- Touched files: `packages/web/src/rare-jewels/`, `threshold/PayoutThreshold.tsx` and `threshold/threshold-storage.ts` for an optional upper end, `list/row/trust-words.test.ts` for the revision, `list/FooterLegend.tsx`, `list/row/MarkSlot.tsx` and `list/expansion/ExpansionLine.tsx` for optional parameters and exports, the last line of `test/pages-build/crafting-bases-bundle.test.ts`, one entry in `docs/stories/deferred-work.md`, and their tests.
 - Touched document: `EXPERIENCE.md`, only as *Change of EXPERIENCE.md* states.
 - A shared component from `shared/`, `list/` or `threshold/` is imported as it is. If one needs a new parameter, add an optional one and list the file in the story record.
 - Must not change: `App.tsx`, the Crafting Bases threshold, its range of 0 to 3 Divine and its storage key, `packages/core`, `packages/advisor`. One exception: `packages/core/package.json` gets `"sideEffects": false`. Without it, the bundler puts the rare-jewels code of `core` in the entry script of Crafting Bases, and `crafting-bases-bundle.test.ts` fails.

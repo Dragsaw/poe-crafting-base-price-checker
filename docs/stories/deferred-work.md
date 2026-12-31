@@ -482,7 +482,8 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
 - source_spec: `docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-show-the-3-mod-leaderboard-and-the-mod-synergy-summary-result.md`
   summary: [NOTE FOR UX] Write the open words and controls of the Leaderboard and Synergy views in `EXPERIENCE.md`.
   evidence: *Rare Jewels mode* does not state ten points that `packages/web/src/rare-jewels/` had to choose. (1) The headings
-    `Single modifiers` and `Pairs`. (2) The column labels of the Leaderboard. (3) The picker: a header button opens one panel
+    `Single modifiers` and `Pairs`. (2) The column labels of the Leaderboard, and the
+    accessibility labels `View` and `Order`. (3) The picker: a header button opens one panel
     under the header, with `any` and checkboxes. (4) A new Jewel Type drops the choices that the type does not have. (5) The
     view table puts the highest price before the hit rate, but the sentence below it and PA-5 put the hit rate directly
     beside the median. The page follows the sentence. (6) The hover words of a Leaderboard mark open above it, not to its right
