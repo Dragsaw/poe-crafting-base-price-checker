@@ -9,6 +9,9 @@ import type { TrustParts } from '../list/row/trust-words';
 import { colors, spacing, typeStyle } from '../theme/tokens';
 import { rowStyle, statParts, TABULAR } from './row-cells';
 
+/** Room above and below a name that wraps; a line of one row keeps its height. */
+const LINE_PAD = '4px';
+
 export const FIGURE: CSSProperties = { ...typeStyle('line-text'), ...TABULAR, whiteSpace: 'nowrap' };
 
 /** A figure and the slot of its mark, reserved on every row so the figures end at one x. */
@@ -62,7 +65,8 @@ export function PanelLine({ name, columns, statIds, stats, children }: {
         gridTemplateColumns: columns,
         columnGap: spacing['col-gap'],
         alignItems: 'center',
-        minHeight: spacing['line-height-expansion'],
+        minHeight: `calc(${spacing['line-height-expansion']} - 2 * ${LINE_PAD})`,
+        padding: `${LINE_PAD} 0`,
         borderTop: `1px solid ${colors.line}`,
       }}
     >

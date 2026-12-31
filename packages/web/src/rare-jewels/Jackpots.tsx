@@ -4,7 +4,6 @@ import { Fragment, type JSX } from 'react';
 import { PriceCell, TrustCell } from '../list/expansion/ExpansionLine';
 import { VERDICT_WORDS, type TrustParts } from '../list/row/trust-words';
 import { StatementLine } from '../shared/StatementLine';
-import { JOINER } from '../shared/text';
 import { colors, expansionLineWidths, layout, px, spacing, typeStyle } from '../theme/tokens';
 import { BoundedList } from './BoundedList';
 import { chosenModifiersText, coherenceText, inferredText, JACKPOT_STATEMENT, liftText, NO_LIFT, roughPricesReason, SCARCE_WARNING, scoreText } from './mode-copy';
@@ -13,8 +12,10 @@ import { ModifiersCell, RankCell, TripleLink, TYPE_COLUMN, TypeCell, type RowCon
 
 type Context = Pick<RowContext, 'stats' | 'activeLeague'>;
 
-/** The last column holds the scarce warning in two lines while scarce rows show, on every row so the figures align. */
-const columnsOf = (isScarceShown: boolean): string => `${spacing['col-rank']} ${TYPE_COLUMN} minmax(0, 1fr) 134px 104px ${isScarceShown ? '236px' : '80px'}`;
+const FIGURE_COLUMNS = '134px 104px 80px';
+/** The figures of a row: the three columns and their two gaps. */
+const FIGURES_WIDTH = '346px';
+const COLUMNS = `${spacing['col-rank']} ${TYPE_COLUMN} minmax(0, 1fr) ${FIGURES_WIDTH}`;
 
 const LINE_COLUMNS = `minmax(0, 1fr) ${expansionLineWidths.price} ${spacing['expansion-trust-cell']} ${expansionLineWidths.link}`;
 
@@ -29,11 +30,26 @@ function worstMark({ constituents, coverage }: RareJewelJackpot): TrustParts | u
   return rough === 0 ? undefined : { verdict: 'rough', word: VERDICT_WORDS.rough, reason: roughPricesReason(rough, coverage) };
 }
 
-function InferredCell({ coverage }: Pick<RareJewelJackpot, 'coverage'>): JSX.Element {
-  const inferred = inferredText(coverage);
+/** The scarce warning stands under the figures: beside them it would cut the names of most rows. */
+function Figures({ jackpot }: { readonly jackpot: RareJewelJackpot }): JSX.Element {
+  const { coverage } = jackpot;
+  const note = { ...typeStyle('label'), color: colors['text-secondary'], whiteSpace: 'nowrap' } as const;
   return (
-    <div data-cell="inferred" style={{ ...typeStyle('label'), color: colors['text-secondary'] }}>
-      {coverage === 4 ? inferred : `${inferred}${JOINER}${SCARCE_WARNING}`}
+    <div style={{ display: 'grid', gridTemplateColumns: FIGURE_COLUMNS, columnGap: spacing['col-gap'], alignItems: 'center' }}>
+      <MarkedFigure name="score" color={colors.text} parts={worstMark(jackpot)}>
+        {scoreText(jackpot.jackpotScoreDivine)}
+      </MarkedFigure>
+      <div data-cell="coherence" style={{ ...FIGURE, color: colors['text-secondary'] }}>
+        {coherenceText(jackpot.coherenceRatio)}
+      </div>
+      <div data-cell="inferred" style={note}>
+        {inferredText(coverage)}
+      </div>
+      {coverage === 4 ? undefined : (
+        <div data-cell="scarce" style={{ ...note, gridColumn: '1 / -1', textAlign: 'right' }}>
+          {SCARCE_WARNING}
+        </div>
+      )}
     </div>
   );
 }
@@ -42,25 +58,18 @@ interface JackpotRowProperties {
   readonly jackpot: RareJewelJackpot;
   readonly index: number;
   readonly isLast: boolean;
-  readonly columns: string;
   readonly context: Context;
   readonly isOpen: boolean;
   readonly onToggle: () => void;
 }
 
-function JackpotRow({ jackpot, index, isLast, columns, context, isOpen, onToggle }: JackpotRowProperties): JSX.Element {
+function JackpotRow({ jackpot, index, isLast, context, isOpen, onToggle }: JackpotRowProperties): JSX.Element {
   return (
-    <div data-jackpot-row={jackpot.jackpotKey} data-open={isOpen ? '' : undefined} className="fg-row" onClick={onToggle} style={openingRowStyle(columns, isLast, isOpen)}>
+    <div data-jackpot-row={jackpot.jackpotKey} data-open={isOpen ? '' : undefined} className="fg-row" onClick={onToggle} style={openingRowStyle(COLUMNS, isLast, isOpen)}>
       <RankCell index={index} />
       <TypeCell jewelType={jackpot.jewelType} index={index} />
       <ModifiersCell statIds={[...jackpot.prefixStatIds, ...jackpot.suffixStatIds]} stats={context.stats} />
-      <MarkedFigure name="score" color={colors.text} parts={worstMark(jackpot)}>
-        {scoreText(jackpot.jackpotScoreDivine)}
-      </MarkedFigure>
-      <div data-cell="coherence" style={{ ...FIGURE, color: colors['text-secondary'] }}>
-        {coherenceText(jackpot.coherenceRatio)}
-      </div>
-      <InferredCell coverage={jackpot.coverage} />
+      <Figures jackpot={jackpot} />
     </div>
   );
 }
@@ -110,15 +119,13 @@ function OpenJackpot({ jackpot, context, isLast }: { readonly jackpot: RareJewel
 }
 
 /** The 4-Mod Jackpots (AD-49): `core` infers, filters and orders, and this view prints. */
-export function Jackpots({ jackpots, isScarceShown, chosenCount, context }: {
+export function Jackpots({ jackpots, chosenCount, context }: {
   readonly jackpots: readonly RareJewelJackpot[];
-  readonly isScarceShown: boolean;
   /** The count of modifiers that the filter holds. */
   readonly chosenCount: number;
   readonly context: Context;
 }): JSX.Element {
   const [open, toggle] = useOpenRows();
-  const columns = columnsOf(isScarceShown);
   return (
     <>
       {chosenCount < CHOSEN_MODIFIERS_FROM ? undefined : <StatementLine kind="chosen-modifiers">{chosenModifiersText(chosenCount)}</StatementLine>}
@@ -133,7 +140,7 @@ export function Jackpots({ jackpots, isScarceShown, chosenCount, context }: {
               };
               return (
                 <Fragment key={jackpot.jackpotKey}>
-                  <JackpotRow jackpot={jackpot} index={index} isLast={isLast} columns={columns} context={context} isOpen={isOpen} onToggle={onToggle} />
+                  <JackpotRow jackpot={jackpot} index={index} isLast={isLast} context={context} isOpen={isOpen} onToggle={onToggle} />
                   {isOpen ? <OpenJackpot jackpot={jackpot} context={context} isLast={isLast} /> : undefined}
                 </Fragment>
               );

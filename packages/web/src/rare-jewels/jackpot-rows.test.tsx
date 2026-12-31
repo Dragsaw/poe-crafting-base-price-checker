@@ -14,7 +14,7 @@ afterEach(() => {
 });
 
 const WARNING = ' · worth less with this modifier';
-const SCARCE = 'inferred 3/4 · score leaves out the unlisted triple · can be much too high';
+const SCARCE = 'score leaves out the unlisted triple · can be much too high';
 const UNLISTED = { state: 'no-listings' } as const;
 const OLD = { days: 5 };
 const THIN = { listings: 2 };
@@ -147,15 +147,11 @@ describe('a scarce row (PA-11)', () => {
     await openScarce([...scarceSet(options), ...pricedSet([1, 1, 1, 1], { id: 'b' })]);
     const [full, scarce] = jackpotRows();
     expect(find('[data-open-jackpot]')).toBeUndefined();
-    expect(cellOf(scarce, 'inferred')).toBe(SCARCE);
-    expect(cellOf(full, 'inferred')).toBe('inferred 4/4');
-    // No cut: the text wraps in its column, which each row keeps.
-    const cell = scarce?.querySelector<HTMLElement>('[data-cell="inferred"]');
-    expect(cell?.querySelector('[data-cut]')).toBeNull();
-    expect([cell?.style.overflow, cell?.style.whiteSpace]).toEqual(['', '']);
-    expect(full?.style.gridTemplateColumns).toBe(scarce?.style.gridTemplateColumns);
+    expect([cellOf(scarce, 'inferred'), cellOf(scarce, 'scarce')]).toEqual(['inferred 3/4', SCARCE]);
+    expect([cellOf(full, 'inferred'), cellOf(full, 'scarce')]).toEqual(['inferred 4/4', undefined]);
+    expect(scarce?.querySelector('[data-cell="scarce"] [data-cut]')).toBeNull();
     clickOn(scarce);
-    expect(cellOf(jackpotRows()[1], 'inferred')).toBe(SCARCE);
+    expect(cellOf(jackpotRows()[1], 'scarce')).toBe(SCARCE);
   });
 
   it('prints `no listings` and no figure for the unlisted triple, and one sentence in place of the lifts (INV-8)', async () => {

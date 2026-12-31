@@ -1517,7 +1517,7 @@ Damage`. No two tracked modifiers may print the same name.
 | Hover words of a marked median | `rough` · `every price behind it is rough` |
 | Jackpot row | `score N.NN div` · `coherence 0.NN` · `inferred 4/4` or `inferred 3/4` |
 | Jackpot mark tooltip, when a priced triple is rough | `rough · N of 4 prices are old or thin`, and `N of 3` on a `3/4` row |
-| Scarce row, beside `inferred 3/4` | `score leaves out the unlisted triple · can be much too high` |
+| Scarce row, under its figures | `score leaves out the unlisted triple · can be much too high` |
 | Jackpot statement | `Inferred from the prices of three-modifier jewels. No jewel with all four was priced.` |
 | Scarce rows control | `Show sets with one unlisted triple` |
 | Lift, on an open row | `lift N.NN` · below 0.5: `lift 0.NN · worth less with this modifier` · on a `3/4` row: `no lift: one triple has no listing` |
