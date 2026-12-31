@@ -19,6 +19,17 @@ const HOUR_MS = 3_600_000;
 const plusHours = (at: string, hours: number): string => new Date(Date.parse(at) + hours * HOUR_MS).toISOString();
 const THROTTLED: HttpResponse = { status: 429, headers: { 'retry-after': '3600' }, body: '' };
 const COOKIE = { [SESSION_COOKIE_ENV_VAR]: 'k'.repeat(32) };
+/** One rate-limit rule: the cookie is dead, and the answer still counts for the entry (AD-30). */
+const DEAD_COOKIE: HttpResponse = {
+  status: 200,
+  headers: {
+    'x-rate-limit-policy': 'trade-search',
+    'x-rate-limit-rules': 'Ip',
+    'x-rate-limit-ip': '30:300:60',
+    'x-rate-limit-ip-state': '1:300:0',
+  },
+  body: JSON.stringify({ id: 'S0', complexity: 1, result: [], total: 0 }),
+};
 
 /** A session whose first pricing search answers 429. It keeps the time of each request after that. */
 function sessionWith(name: SyncProfileName, fault: DiskFault) {
@@ -180,28 +191,27 @@ describe.each(DIRECTIONS)('pnpm sync:batch of %s, then a new process', (own, oth
   it('P9: one failed progress write keeps the hold-off for a new process', async () => {
     let failures = 0;
     const isFailing = (_write: number, path: string): boolean => path === progress && (failures += 1) === 1;
-    const first = batchOn(own, {}, { fault: { isFailing }, cookie: COOKIE });
+    const first = batchOn(own, {}, { fault: { isFailing }, cookie: COOKIE, search: DEAD_COOKIE });
     expect(await first.run()).toBe(0);
     expect(failures).toBe(2);
-    const next = batchOn(own, await filesOf(first.fs), { cookie: COOKIE });
+    const next = batchOn(own, await filesOf(first.fs), { cookie: COOKIE, search: DEAD_COOKIE });
     expect(await next.run()).toBe(0);
     expect([first.probes(), next.probes()]).toEqual([1, 0]);
   });
 
   it('P10: a person ends a hold-off in the progress file alone, also after a failed dataset write', async () => {
-    const first = batchOn(own, {}, { fault: failingOn(dataset), cookie: COOKIE });
+    const first = batchOn(own, {}, { fault: failingOn(dataset), cookie: COOKIE, search: DEAD_COOKIE });
     expect(await first.run()).toBe(1);
-    // The fake answers the probe like the baseline, so the cookie is not elevated.
     expect(first.probes()).toBe(1);
 
     const files = await filesOf(first.fs);
     expect(files[progress]?.contents).toContain(plusHours(NOW, 24));
-    const held = batchOn(own, files, { cookie: COOKIE });
+    const held = batchOn(own, files, { cookie: COOKIE, search: DEAD_COOKIE });
     expect(await held.run()).toBe(0);
     expect(held.auth.map(({ line }) => line)).toEqual([expect.stringContaining('held-off')]);
     expect(held.probes()).toBe(0);
 
-    const cleared = batchOn(own, withoutHoldOff(await filesOf(held.fs)), { cookie: COOKIE });
+    const cleared = batchOn(own, withoutHoldOff(await filesOf(held.fs)), { cookie: COOKIE, search: DEAD_COOKIE });
     expect(await cleared.run()).toBe(0);
     expect(cleared.probes()).toBe(1);
   });

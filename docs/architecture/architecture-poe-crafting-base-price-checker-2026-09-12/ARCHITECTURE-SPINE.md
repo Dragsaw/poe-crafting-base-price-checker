@@ -6,7 +6,7 @@ altitude: feature
 paradigm: 'functional core / imperative shell with ports-and-adapters at the edges'
 scope: 'Whole system: trade-API sync, price estimation, valuation and ranking, published dataset, web view, and the weights-file contract.'
 status: final
-revision: 66
+revision: 67
 created: '2026-09-12'
 updated: '2026-12-31'
 binds: []
@@ -500,8 +500,8 @@ its own spine (AD-32 to AD-43) governs its inside.
   its values. Each chunk gets a fresh governor seeded with that state; **invalid-request
   counts stay per chunk**, because a shared count would refuse a policy for the rest of the
   session after one `4xx`. The batch command keeps the batch pacer and a cold ledger. **AD-30's
-  downgrade is the one event that discards the pacing state:** it resets to cold in place and
-  re-learns from the next response.
+  downgrade is the one event that discards the pacing state:** it resets in place to the reading
+  of the downgrading answer, or to cold when that answer has none.
 
   The adapter sends the `User-Agent` string configured in `POE_SYNC_USER_AGENT` verbatim. By
   default that string names the tool and a contact address, as GGG asks of third-party tools.
@@ -582,11 +582,10 @@ its own spine (AD-32 to AD-43) governs its inside.
   empty search in a league where none happened. **A 4xx other than 429 is not a market fact and
   is not a price state:** it means
   the request `sync` built is malformed — the `valueless` wire shape of OQ-12 is the live
-  candidate — and the same defect will fail every entry. **Two exceptions belong to AD-30:** a
-  `401` or `403` on a request that carried the session cookie, and a non-429 `4xx` on the
-  session probe. Neither is a malformed request. For any other such `4xx`, `sync` stamps `lastAttemptedAt`,
+  candidate — and the same defect will fail every entry. **One exception belongs to AD-30:** a
+  `401` or `403` on a request that carried the session cookie is not a malformed request. For any other such `4xx`, `sync` stamps `lastAttemptedAt`,
   leaves the entry's **price state** as it was (an answered search still sets its two search
-  fields, and the exception above still holds), writes a record to `sync-report.json`,
+  fields, and the no-listings exception still holds), writes a record to `sync-report.json`,
   persists AD-8's `notBefore` and **aborts the
   run non-zero** (Consistency Conventions, *Error shape*) rather than spending the rest of
   the chunk on requests it knows are broken. **In `core`, only the
@@ -805,7 +804,7 @@ its own spine (AD-32 to AD-43) governs its inside.
   | --- | --- | --- |
   | `data/tracked.json` — combinations to price | every chunk | one search + one fetch per entry |
   | League validation against the live leagues endpoint (AD-19) | once per run | one request |
-  | Session probe (AD-30) | once per process, after the first 2xx pricing search, when a valid cookie is not held off. Each probe `429` allows one more. | one search |
+  | Session probe (AD-30) | the pricing search that settles the auth state: once per process, when a valid cookie is not held off. One more after each search that settles nothing. | none of its own: it is the entry's search, counted here and not under the tracked list |
   | Catalogue refresh (AD-25) | explicit command, patch cadence, never on the chunk path | four requests |
 
   **`data/currencies.json` is not a source.** AD-20 makes it a hand-maintained committed
@@ -1754,8 +1753,10 @@ its own spine (AD-32 to AD-43) governs its inside.
 - **Prevents:**
   - the account credential leaking through a second call site, an error, a report record or
     a fixture.
-  - two builders deciding liveness, or classifying a probe `5xx` or a Cloudflare `403`,
-    differently.
+  - two builders deciding liveness, or classifying a `5xx` or a Cloudflare `403` on the
+    first search, differently.
+  - a restart that is not held off sending a logged-out search while the address count is above
+    the logged-out limit.
   - a per-chunk governor turning on again a cookie that the process dropped.
   - a dead cookie spending a counted `4xx` on every scheduled run.
 - **Rule:** **By default, sync sends no credential.** The opt-in is a `POESESSID` value in the
@@ -1769,25 +1770,32 @@ its own spine (AD-32 to AD-43) governs its inside.
   from every error it passes on. The cookie rides on pricing searches and fetches only, never
   on the league request (AD-12).
 
-  **The state settles once per process and only downgrades.** One liveness test applies to
-  every cookie response under the baseline's rate-limit policy: its rule count against an
-  unauthenticated baseline, never a compiled-in rule or policy name (AD-8). A cookie response
-  under another policy is held to the `401`/`403` rule only. The first answered pricing search
-  is the baseline; one probe search settles the state. A probe `429` settles nothing and stays
-  AD-8's `429`. A probe `5xx` or non-429 `4xx` settles `probe-failed` or `probe-rejected`,
-  never AD-9's malformed-request abort.
+  **The first pricing search carries the cookie, and its answer settles the state.** This
+  search is the session probe. Sync sends no logged-out search to compare it with. The
+  liveness test is the number of rate-limit rules in the answer: a live cookie gets more than
+  one (GM-71). The test never reads a rule or policy name (AD-8). A 2xx is also the answer for
+  the entry, live or not. A 2xx that names no rule, a `429`, a `5xx`, no answer and a `4xx`
+  other than `401` and `403` settle nothing and keep their usual meaning, and the next pricing
+  search carries the cookie again. Until the state settles, a fetch goes without the cookie.
+
+  **A settled state only downgrades.** The same test applies to every later cookie response
+  under the policy of the settling answer. A cookie response under another policy is held to
+  the `401`/`403` rule only.
 
   **Every `401` or `403` on a cookie request means a dead cookie**, a Cloudflare `403`
-  included. A response that fails the test or gets `401`/`403` drops the cookie for the rest
-  of the process, resets the pacing state to cold (AD-8), ends the chunk as a yield with no
-  `notBefore`, and the batch command exits 0. A downgrade on a 2xx discards that response
-  (AD-9's request with no answer).
+  included. It drops the cookie for the rest of the process, ends the chunk as a yield with no
+  `notBefore`, and the batch command exits 0. A later 2xx that fails the test does the same,
+  and that response is discarded (AD-9's request with no answer). A downgrade also removes the
+  authenticated readings from the pacing state (AD-8). The rate-limit reading of the refusing
+  or downgrading answer stays, so the next logged-out search is paced on the count it named.
 
   **A failed cookie is held off across processes.** `sync-progress.json` records when a retry
   is due, never the value; until then sync sends no probe (AD-7). AD-8 owns how that time is saved.
   An operator ends a hold-off with sync stopped: removing `authHoldOffUntil` from the progress file
   of each profile (AD-46) is enough. The file of the inactive profile is frozen on the sync host, so
   the operator commits that edit before the next publish tick.
+
+  **A paced wait above two minutes is printed before it starts**, with its cause and its bucket.
 
   **The console carries the auth state; the report does not.** `SyncRunReport` has no auth
   field. The only traces are the report's `session-probe` request count (AD-12) and
@@ -2134,8 +2142,9 @@ poe-crafting-base-price-checker/
   `POESESSID` adds a rule name to `X-Rate-Limit-Rules`, measured once (research [30]). The
   second is that a dead cookie gets `401` or `403` on trade2, which is assumed. A capture of
   the no-cookie response carried `set-cookie: POESESSID`, so a dead cookie may get a 200 with
-  fewer rules instead. AD-30 is safe either way, because every cookie search is held to the
-  rule-count test, and a dead cookie is caught at the next search. What a re-check settles is whether the warnings name the right reason, and
+  fewer rules instead. AD-30 catches both, because every cookie search is held to the
+  rule-count test. If a logged-out answer ever names a second rule, a dead cookie reads as
+  live, and the pace still follows the limits in the answers. What a re-check settles is whether the warnings name the right reason, and
   whether the cookie gives any gain. **Re-check by 2026-11-02**: record the rule names of the
   first live cookie run, sign out and record one cookie request, and capture the cookie and
   no-cookie requests with the contact `User-Agent` in

@@ -435,19 +435,6 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     not cover them. A separate PR after PR #314 changes this behaviour, and AD-9 must agree with it.
   retry_when: never — needs a human
 
-- source_spec: `docs/initiative-rare-jewels/tickets/epic-pure-valuation-core/tickets/story-infer-four-modifier-jackpots-from-triple-prices-result.md`
-  summary: For the epic 4 retrospective: stop the timed case of the rare-jewels budget from failing at random in the pre-push hook.
-  evidence: The hook runs `packages/core/src/rare-jewels/budget.data.test.ts` beside other steps. One run on a computer at full CPU
-    took 266 ms against 250 ms. CI times the case alone. The review of PR #316 proposes `RANK_BUDGET_TIMING=off` in the hook,
-    and a limit relative to a reference task in the same process. `AGENT-WORKFLOW.md` keeps the timed cases in the hook.
-  retry_when: never — needs a human
-
-- source_spec: `docs/initiative-rare-jewels/tickets/epic-pure-valuation-core/tickets/story-infer-four-modifier-jackpots-from-triple-prices-result.md`
-  summary: For the epic 4 retrospective: [NOTE FOR ARCHITECT] Name the rare-jewels budget in the list of timed cases in `AGENT-WORKFLOW.md`.
-  evidence: The paragraph *The gate runs in four places* lists the cases that `RANK_BUDGET_TIMING=off` skips. It names the rank gate
-    and the tap budget of the advisor, and not `packages/core/src/rare-jewels/budget.data.test.ts`.
-  retry_when: never — needs a human
-
 - source_spec: `docs/initiative-rare-jewels/tickets/epic-pure-valuation-core/tickets/story-hide-near-zero-and-mixed-jackpots-and-give-mirror-a-rate-result.md`
   summary: Warn in `pnpm currencies:refresh` when a rate makes a very large jump from the rate in the file.
   evidence: `planRates` in `tools/currencies-refresh/plan.ts` accepts each price above 0 from poe2scout, for every currency. A wrong
@@ -492,4 +479,54 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   summary: [NOTE FOR PM] Match FR-9 and `docs/epics.md` to the exception of AD-9 for an empty search of another league.
   evidence: FR-9 in `prd.md` defines the reason as "its observation is from another league", and such an entry has no observation.
     `docs/epics.md` (the 4xx criterion that cites AD-9) says that a 4xx keeps the price state, without the exception.
+  retry_when: never — needs a human
+
+## Deferred from: the login check at a session start (2026-12-31)
+
+- source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
+  summary: Remove the unused probe `429` latch from `packages/sync`, only after PR #314 is merged.
+  evidence: Since spine revision 67 nothing sets `latched` in `packages/sync/src/trade/client/governor-context.ts`. Remove only
+    the latch input: that field, `latchedRetryAfterMs` in `trade/client.ts`, `compose-chunk.ts` and `chunk/run-chunk.ts`, and
+    its reads in `chunk/run-chunk/chunk-ending.ts` and `failure-path.ts`. In PR #314 the functions with these reads also save
+    the pause. Keep their `notePause` calls.
+  retry_when: never — needs a human
+
+- source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
+  summary: Pause sync after a refused or ended login, so that no logged-out search goes out on an unknown count.
+  evidence: Findings 2 and 3 of the review of PR #322. After a `401` or `403` without rate-limit headers, a refused fetch, or a
+    restart in the 24 h hold-off, the next logged-out search can get a `429` when 299 or more searches are used
+    (`packages/sync/src/sync/session-start.test.ts`). The second PR after #322 owns this: a `notBefore` with its own reason.
+  retry_when: never — needs a human
+
+- source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
+  summary: Do not hold off the cookie for 24 h after one Cloudflare challenge on the first search.
+  evidence: Finding 4a of the review of PR #322. `settleSession` in `packages/sync/src/trade/client/session-cookie.ts` takes a `403`
+    with `cf-mitigated` as a refusal, also with a valid cookie. The second PR after #322 owns this.
+  retry_when: never — needs a human
+
+- source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
+  summary: Log login evidence when the first search settles nothing.
+  evidence: Finding 6 of the review of PR #322. After a `5xx` or a `400` on the first search the log says only `not-probed`, at the
+    end of the process. The second PR after #322 owns this.
+  retry_when: never — needs a human
+
+- source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
+  summary: Decide if sync must price logged out when the cookie itself causes a `400` or a `5xx` again and again.
+  evidence: Finding 5 of the review of PR #322. Such an answer settles nothing, so each next first search carries the same cookie.
+    A `400` stops the run for 6 h, and a `5xx` backs off up to 6 h, without end. No such answer to a bad cookie is known.
+    One option is to settle as logged out after some unsettled answers in a row, without the `429`s.
+  retry_when: never — needs a human
+
+- source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
+  summary: Correct the comments and documents that still describe the logged-out baseline search.
+  evidence: Finding 8 of the review of PR #322: comments in `packages/sync/src/sync-batch.ts`, `sync.ts`, `sync/session-state.ts` and
+    `chunk/run-chunk.ts`, which PR #314 also changes; `preWaitMs` in `sync/session-pacing.ts`, which only a test uses; OQ-26,
+    which says that the rule names were measured once; and `ops/pi/README.md`, where the recovery step names only `expired`.
+  retry_when: never — needs a human
+
+- source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
+  summary: [NOTE FOR PM] Decide if FR-20 still holds, and if the page must count the first search of a process.
+  evidence: Finding 8 of the review of PR #322. FR-20 says that a dead cookie leaves the outcome of a run unchanged, but a
+    `sync:batch` with a refused first search now ends with 0 entries completed. `packages/web/src/frame/panel-columns.ts` hides
+    `session-probe`, which is now a real pricing search.
   retry_when: never — needs a human

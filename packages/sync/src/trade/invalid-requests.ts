@@ -23,7 +23,7 @@ export function isInvalidRequest(status: number): boolean {
 const SUCCESS_MIN = 200;
 const SUCCESS_MAX = 299;
 
-/** Every `2xx`: an answered request, the only kind a session probe follows or reads as live. */
+/** Every `2xx`: an answered request, the only kind that can prove a live cookie (AD-30). */
 export function isSuccess(status: number): boolean {
   return status >= SUCCESS_MIN && status <= SUCCESS_MAX;
 }

@@ -12,7 +12,8 @@ import type { RateLimitSkip } from './rate-limit-headers.ts';
 import type { SessionAuth } from './session-auth.ts';
 import { MissingUserAgentError } from './user-agent.ts';
 
-export { createPacingState, laneDelayMs, resetPacingState } from './client/pacing-state.ts';
+export { describePace, LONG_WAIT_MS } from './client/describe-pace.ts';
+export { createPacingState, laneDecision, laneDelayMs, resetPacingState } from './client/pacing-state.ts';
 export type { PacingState } from './client/pacing-state.ts';
 
 export interface TradeClientOptions {

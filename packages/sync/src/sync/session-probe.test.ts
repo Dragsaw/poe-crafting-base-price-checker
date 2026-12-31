@@ -6,7 +6,6 @@ import { withEvidence } from '../test-support/outcome-line.ts';
 
 import { PROGRESS_PATH } from '../chunk/run-chunk.ts';
 import { backoffMs, COLD_EVEN_INTERVAL_MS, syncSessionCommand } from '../sync.ts';
-import type { SyncSessionDependencies } from '../sync.ts';
 import type * as TradeClientModule from '../trade/client.ts';
 import { tradeFetchUrl, tradeSearchUrl } from '../trade/endpoints.ts';
 import { SESSION_COOKIE_ENV_VAR } from '../trade/session-auth.ts';
@@ -38,14 +37,16 @@ describe('pnpm sync: the session with injected ports', () => {
     const COOKIE = `POESESSID=${VALUE}`;
     const THIRD: TrackedEntry = { ...ENTRY, itemLevelMin: 84 };
     const COOKIE_ENV = { [USER_AGENT_ENV_VAR]: CONTACT, [SESSION_COOKIE_ENV_VAR]: VALUE };
-    /** One rule more than the fake's baseline answer, which names none. */
+    /** Two rules: a live cookie. */
     const LIVE: HttpResponse = {
       status: 200,
       headers: {
         'x-rate-limit-policy': 'search-policy',
-        'x-rate-limit-rules': 'Ip',
+        'x-rate-limit-rules': 'Ip,Account',
         'x-rate-limit-ip': '30:300:60',
         'x-rate-limit-ip-state': '1:300:0',
+        'x-rate-limit-account': '60:300:60',
+        'x-rate-limit-account-state': '1:300:0',
       },
       body: NO_RESULTS,
     };
@@ -93,21 +94,19 @@ describe('pnpm sync: the session with injected ports', () => {
 
       expect(await syncSessionCommand(deps)).toBe(0);
 
-      // CAP-1: the baseline without the cookie, the probe with it, every later
-      // pricing search with it, and the league request never.
+      // CAP-1: every pricing search with the cookie, and the league request never.
       expect(cookies(http)).toEqual([
         ['GET', undefined],
-        ['POST', undefined],
         ['POST', COOKIE],
         ['POST', COOKIE],
         ['POST', COOKIE],
       ]);
-      expect(auth).toEqual([{ line: withEvidence('pnpm sync: authenticated'), requestsBefore: 3 }]);
+      expect(auth).toEqual([{ line: withEvidence('pnpm sync: authenticated'), requestsBefore: 2 }]);
       expect(err).toEqual([]);
       const report = await reportOf(fs);
       expect(report?.figures.requestsBySource).toEqual({
         'league-validation': 1,
-        'tracked-list': 3,
+        'tracked-list': 2,
         'session-probe': 1,
       });
       // One holder for the process: every chunk's governor gets the same one.
@@ -117,11 +116,9 @@ describe('pnpm sync: the session with injected ports', () => {
     });
 
     it.each([
-      ['not-elevated', { status: 200, headers: {}, body: NO_RESULTS }],
+      ['not-elevated', { ...LIVE, headers: { ...LIVE.headers, 'x-rate-limit-rules': 'Ip' } }],
       ['probe-rejected', { status: 403, headers: {}, body: 'forbidden' }],
-      ['probe-failed', { status: 503, headers: {}, body: '' }],
-      ['probe-failed', new TypeError('fetch failed')],
-    ])('%s: one line after the probe, no later request carries the cookie, exit 0', async (reason, answer) => {
+    ])('%s: one line after the first search, no later request carries the cookie, exit 0', async (reason, answer) => {
       const { deps, auth, err, http } = sessionFor({
         env: COOKIE_ENV,
         tracked: [ENTRY, SECOND, THIRD],
@@ -131,52 +128,75 @@ describe('pnpm sync: the session with injected ports', () => {
 
       expect(await syncSessionCommand(deps)).toBe(0);
 
-      expect(auth).toEqual([{ line: withEvidence(`pnpm sync: unauthenticated (${reason})`), requestsBefore: 3 }]);
+      expect(auth).toEqual([{ line: withEvidence(`pnpm sync: unauthenticated (${reason})`), requestsBefore: 2 }]);
       expect(err).toEqual([]);
       expect(cookies(http)).toEqual([
         ['GET', undefined],
-        ['POST', undefined],
         ['POST', COOKIE],
         ['POST', undefined],
       ]);
     });
 
-    it('a probe 429: no line, notBefore persisted, and the next chunk probes again', async () => {
-      const { deps, auth, http, fs, clock } = sessionFor({
+    it.each([
+      ['a 503', { status: 503, headers: {}, body: '' }],
+      ['a throw', new TypeError('fetch failed')],
+      ['a 429', { status: 429, headers: { 'retry-after': '60' }, body: '' }],
+    ])('%s on the first search: no line, and the next search carries the cookie again', async (_label, answer) => {
+      const { deps, auth, http } = sessionFor({
         env: COOKIE_ENV,
         tracked: [ENTRY, SECOND, THIRD],
         stopAfter: 2,
-        http: probing({ status: 429, headers: { 'retry-after': '60' }, body: '' }, LIVE),
+        http: probing(answer, LIVE),
       });
-      // At the session's first wait: the notBefore the probe-429 chunk left in
-      // the progress file, and the instant the wait ends.
-      let first: { readonly persisted: unknown; readonly until: string } | undefined;
-      const sleep = deps.sleep;
-      const watched: SyncSessionDependencies = {
-        ...deps,
-        sleep: async (ms, signal) => {
-          if (first === undefined) {
-            const progress = JSON.parse((await fs.readTextFile(PROGRESS_PATH)) ?? '{}') as Record<string, unknown>;
-            first = { persisted: progress['notBefore'], until: new Date(Date.parse(clock.now()) + ms).toISOString() };
-          }
-          await sleep(ms, signal);
-        },
-      };
 
-      expect(await syncSessionCommand(watched)).toBe(0);
+      expect(await syncSessionCommand(deps)).toBe(0);
 
-      // retry-after: 60 from the probe at NOW.
-      expect(first).toEqual({ persisted: '2026-09-26T12:01:00.000Z', until: '2026-09-26T12:01:00.000Z' });
-
-      expect(cookies(http)).toEqual([
-        ['GET', undefined],
-        ['POST', undefined],
+      const searches = cookies(http).filter(([method]) => method === 'POST');
+      expect(searches).toEqual([
         ['POST', COOKIE],
-        // The next chunk: a fresh governor, no latch, so its first 2xx search probes again.
-        ['POST', undefined],
         ['POST', COOKIE],
       ]);
-      expect(auth).toEqual([{ line: withEvidence('pnpm sync: authenticated'), requestsBefore: 5 }]);
+      expect(auth.map(({ line }) => line)).toEqual([withEvidence('pnpm sync: authenticated')]);
+    });
+
+    it('a rule name that echoes the cookie is scrubbed from the wait line of the session', async () => {
+      const echo = 'z'.repeat(32);
+      const { deps, out } = sessionFor({
+        env: { ...COOKIE_ENV, [SESSION_COOKIE_ENV_VAR]: echo },
+        tracked: [ENTRY, SECOND, THIRD],
+        stopAfter: 2,
+        http: probing({
+          status: 200,
+          headers: {
+            'x-rate-limit-policy': 'search-policy',
+            'x-rate-limit-rules': echo,
+            [`x-rate-limit-${echo}`]: '300:21600:3600',
+            [`x-rate-limit-${echo}-state`]: '290:21600:0',
+          },
+          body: NO_RESULTS,
+        }),
+      });
+
+      expect(await syncSessionCommand(deps)).toBe(0);
+
+      const text = lines(out).join('\n');
+      expect(text).toContain('spread: [redacted] 300 per 21600 s');
+      expect(text).not.toContain(echo);
+    });
+
+    it('a 429 on the first search persists notBefore', async () => {
+      const { deps, fs, out } = sessionFor({
+        env: COOKIE_ENV,
+        tracked: [ENTRY, SECOND, THIRD],
+        stopAfter: 1,
+        http: probing({ status: 429, headers: { 'retry-after': '60' }, body: '' }),
+      });
+
+      expect(await syncSessionCommand(deps)).toBe(0);
+
+      expect(lines(out)).toContain('pnpm sync: yielded, 0 completed');
+      const progress = JSON.parse((await fs.readTextFile(PROGRESS_PATH)) ?? '{}') as Record<string, unknown>;
+      expect(progress['notBefore']).toBe('2026-09-26T12:01:00.000Z');
     });
 
     it('CAP-3: the second chunk’s fetch gets a 403: one expired line, the hold-off written, backoff(1), and no later Cookie or probe', async () => {
@@ -208,9 +228,8 @@ describe('pnpm sync: the session with injected ports', () => {
       expect(auth.map((entry) => entry.line)).toEqual([withEvidence('pnpm sync: authenticated'), withEvidence('pnpm sync: unauthenticated (expired)')]);
       expect(err).toEqual([]);
       expect(cookies(http)).toEqual([
-        // Chunk 1: the gate, the baseline, the probe, the fetch.
+        // Chunk 1: the gate, the first search, the fetch.
         ['GET', undefined],
-        ['POST', undefined],
         ['POST', COOKIE],
         ['GET', COOKIE],
         // Chunk 2: the search, then the fetch that got the 403.
@@ -252,7 +271,7 @@ describe('pnpm sync: the session with injected ports', () => {
       expect(progress['authHoldOffUntil']).toBe(HOLD_OFF);
     });
 
-    it('no 2xx pricing search: unauthenticated (not-probed) once, at the end of the session', async () => {
+    it('no answered pricing search: unauthenticated (not-probed) once, at the end of the session', async () => {
       const { deps, auth, http, out } = sessionFor({
         env: COOKIE_ENV,
         fixtures: { [`POST ${tradeSearchUrl(LEAGUE)}`]: { status: 429, headers: { 'retry-after': '60' }, body: '' } },
@@ -260,7 +279,6 @@ describe('pnpm sync: the session with injected ports', () => {
 
       expect(await syncSessionCommand(deps)).toBe(0);
 
-      expect(http.requests.every((request) => request.headers['cookie'] === undefined)).toBe(true);
       expect(auth).toEqual([{ line: 'pnpm sync: unauthenticated (not-probed)', requestsBefore: http.requests.length }]);
       expect(lines(out).at(-1)).toBe('pnpm sync: stopped');
     });
