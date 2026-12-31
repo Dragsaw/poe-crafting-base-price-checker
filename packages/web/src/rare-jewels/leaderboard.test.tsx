@@ -32,6 +32,13 @@ describe('the rows', () => {
     expect(texts('[data-column-header] > div')).toEqual(['#', 'Jewel Type', 'Modifiers', '', 'Archetypes', 'Price (Divine)', '']);
   });
 
+  it('makes the first five ranks stand out, and no other', async () => {
+    await openMode(around('p1', 6, (index) => 9 - index));
+    const weights = all('[data-triple-row]').map((row) => ['[data-cell="rank"]', '[data-cell="type"]', '[data-price]'].map((cell) => row.querySelector<HTMLElement>(cell)?.style.fontWeight));
+    expect(weights.slice(0, 5)).toEqual(Array.from({ length: 5 }, () => ['600', '600', '650']));
+    expect(weights[5]).toEqual(['400', '500', '400']);
+  });
+
   it('does not open a row, and gives it no hover tone', async () => {
     await openMode([published(triple(['p1', 'p2', 's1']), pricedAt(1))]);
     const row = find('[data-triple-row]');
@@ -43,7 +50,7 @@ describe('the rows', () => {
 
   it('prints the stat id of a stat without a catalogue text', async () => {
     await openMode([published(triple(['px1', 'p2', 's1']), pricedAt(1))]);
-    expect(cellOf(find('[data-triple-row]'), 'modifiers')).toContain(statId('px1'));
+    expect(find('[data-triple-row] [data-verbatim]')?.textContent).toBe(statId('px1'));
   });
 
   it('opens the full text of a cut cell on hover, and of no other', async () => {
@@ -126,7 +133,9 @@ describe('the trade link (AD-51, INV-21)', () => {
   it('shows only for a search of the active league, on a row with a price', async () => {
     await openMode(searches.map((search, index) => published(triple(['p1', 'p2', `s${String(index)}`]), pricedAt(9 - index), search)));
     expect(linksIn('[data-triple-row]')).toEqual([href, undefined, undefined, undefined]);
-    expect(find('[data-triple-row] a')?.getAttribute('target')).toBe('_blank');
+    const link = find('[data-triple-row] a');
+    expect(link?.getAttribute('target')).toBe('_blank');
+    expect(link?.getAttribute('aria-label')).toBe(`Open the trade search for ${[textOf('p1'), textOf('p2'), textOf('s0')].join(' · ')} on Ruby`);
   });
 
   it('shows only for a search of the active league, in the group without a price', async () => {

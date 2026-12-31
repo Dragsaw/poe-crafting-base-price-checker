@@ -4,6 +4,7 @@ import { FOOTER_LEGEND_ITEMS } from '../list/FooterLegend';
 import { closePage, find, selectMode } from '../mode/test-support';
 import { TEST_LEAGUE } from '../test-support/artifact-server';
 import { settleTo } from '../test-support/dom';
+import { blur, typeInto } from '../test-support/threshold-input';
 import { all, choose, clickOn, OLD_LEAGUE, openMode, pick, pricedAt, published, statement, statId, texts, triple, type Triple } from './test-support';
 
 const experience = Object.values(
@@ -14,7 +15,10 @@ const experience = Object.values(
   }),
 )[0];
 
-afterEach(closePage);
+afterEach(() => {
+  closePage();
+  localStorage.clear();
+});
 
 const NO_MATCH = 'Nothing matches these filters at 0.25 div.';
 const PRICED = published(triple(['p1', 'p2', 's1']), pricedAt(3));
@@ -62,6 +66,14 @@ describe('the statement', () => {
     pick('modifiers', statId('p2'), statId('p3'));
     expect(statement()).toBe(NO_MATCH);
     expect(all('[data-list-heading]')).toEqual([]);
+  });
+
+  it('names the threshold that the player set in state 55', async () => {
+    await openMode([published(triple(['p1', 'p2', 's1']), pricedAt(1))]);
+    const field = find('[data-threshold-figure] input') as HTMLInputElement;
+    typeInto(field, '2');
+    blur(field);
+    expect(statement()).toBe('Nothing matches these filters at 2.00 div.');
   });
 
   it('shows nothing after a complete pass with unlisted and unresolvable triples', async () => {

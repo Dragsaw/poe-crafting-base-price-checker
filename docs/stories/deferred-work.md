@@ -475,14 +475,20 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     price stays in the listing prices until a later refresh and a new search. Mirror has the most risk, because its market is
     thin: the capture has a quantity of 39, against 1,116,285 for Divine. The review of PR #321 got 0.00133 and 5,330,000 Divine
     accepted after 5370, with no warning. The coordinator accepted the gap for story 4.3.
+  retry_when: never — needs a human
 
 ## Deferred from: rare jewels story 5.2 (2026-12-31)
 
 - source_spec: `docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-show-the-3-mod-leaderboard-and-the-mod-synergy-summary-result.md`
   summary: [NOTE FOR UX] Write the open words and controls of the Leaderboard and Synergy views in `EXPERIENCE.md`.
-  evidence: *Rare Jewels mode* does not state five points that `packages/web/src/rare-jewels/` had to choose. (1) The headings
+  evidence: *Rare Jewels mode* does not state ten points that `packages/web/src/rare-jewels/` had to choose. (1) The headings
     `Single modifiers` and `Pairs`. (2) The column labels of the Leaderboard. (3) The picker: a header button opens one panel
     under the header, with `any` and checkboxes. (4) A new Jewel Type drops the choices that the type does not have. (5) The
     view table puts the highest price before the hit rate, but the sentence below it and PA-5 put the hit rate directly
-    beside the median. The page follows the sentence.
+    beside the median. The page follows the sentence. (6) The hover words of a Leaderboard mark open above it, not to its right
+    as `mark-tooltip.anchor` says, because there they cover the price. (7) A picker button is 200px wide and cuts the chosen
+    names, against *What may be cut*. The full names show on hover. (8) State 55 shows in the Leaderboard when only triples
+    without a price match, and the no-price group stands below it. (9) A single has one modifier and a pair has two, so three
+    chosen modifiers always empty Synergy, and four empty both views. The picker does not say so, and its list of about 100
+    modifiers has no search. (10) A change of view closes open pairs, the no-price group and grown lists.
   retry_when: never — needs a human

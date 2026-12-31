@@ -3,6 +3,7 @@ import { useState, type JSX } from 'react';
 
 import type { StatTexts } from '../list/combination-text';
 import { TradeLinkCell, TrustCell } from '../list/expansion/ExpansionLine';
+import { FIGURE_WEIGHT } from '../list/row/ExpectedValueCell';
 import { MarkSlot } from '../list/row/MarkSlot';
 import { tradeSearchHref } from '../list/trade-link';
 import { formatDivine } from '../shared/money';
@@ -12,7 +13,7 @@ import { COLUMN_HEADER_HEIGHT, colors, layout, px, spacing, typeStyle } from '..
 import { BoundedList } from './BoundedList';
 import { CutText } from './CutText';
 import { LEADERBOARD_LABELS, withoutPriceCopy } from './mode-copy';
-import { modifierNames, ModifiersCell, RankCell, rowStyle, SplitCell, TABULAR, TYPE_COLUMN, TypeCell } from './row-cells';
+import { isTopRank, modifierNames, ModifiersCell, RankCell, rowStyle, SplitCell, TABULAR, TYPE_COLUMN, TypeCell } from './row-cells';
 
 const PRICED_COLUMNS = `${spacing['col-rank']} ${TYPE_COLUMN} minmax(0, 1fr) 66px 150px ${spacing['col-ev']} 24px`;
 const UNPRICED_COLUMNS = `${TYPE_COLUMN} minmax(0, 1fr) 66px ${spacing['expansion-trust-cell']} 24px`;
@@ -36,10 +37,10 @@ function TripleLink({ row, context }: { readonly row: RareJewelUnpriced; readonl
   );
 }
 
-function PriceCell({ row }: { readonly row: RareJewelRow }): JSX.Element {
+function PriceCell({ row, index }: { readonly row: RareJewelRow; readonly index: number }): JSX.Element {
   return (
     <div data-cell="price" style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
-      <span data-price="" style={{ ...typeStyle('row-figure'), ...TABULAR, color: colors.text }}>
+      <span data-price="" style={{ ...typeStyle('row-figure'), ...TABULAR, fontWeight: isTopRank(index) ? FIGURE_WEIGHT.emphasised : FIGURE_WEIGHT.plain, color: colors.text }}>
         {formatDivine(row.observation.priceDivine)}
       </span>
       <MarkSlot trust={row.trust} opens="above" />
@@ -53,7 +54,7 @@ function PricedRow({ row, index, isLast, context }: { readonly row: RareJewelRow
   return (
     <div data-triple-row={row.entryKey} style={rowStyle(PRICED_COLUMNS, isLast)}>
       <RankCell index={index} />
-      <TypeCell jewelType={entry.jewelType} />
+      <TypeCell jewelType={entry.jewelType} index={index} />
       <ModifiersCell statIds={entry.statIds} stats={context.stats} />
       <SplitCell split={entry.split} />
       <div data-cell="archetypes" style={{ minWidth: 0 }}>
@@ -61,7 +62,7 @@ function PricedRow({ row, index, isLast, context }: { readonly row: RareJewelRow
           {archetypes}
         </CutText>
       </div>
-      <PriceCell row={row} />
+      <PriceCell row={row} index={index} />
       <TripleLink row={row} context={context} />
     </div>
   );
@@ -76,7 +77,7 @@ function ColumnLabels(): JSX.Element {
         ...typeStyle('column-header'),
         height: COLUMN_HEADER_HEIGHT,
         borderBottom: `1px solid ${colors['line-strong']}`,
-        color: colors['text-secondary'],
+        color: colors['text-tertiary'],
         textTransform: 'uppercase',
         whiteSpace: 'nowrap',
       }}
@@ -110,7 +111,7 @@ function UnpricedRow({ row, isLast, context }: { readonly row: RareJewelUnpriced
   );
 }
 
-/** The triples without a price, closed at first, in the order of `core`. */
+/** The triples without a price, closed at first: the three lists of `core`, one after the other. */
 function NoPriceGroup({ rows, context }: { readonly rows: readonly RareJewelUnpriced[]; readonly context: RowContext }): JSX.Element {
   const [isOpen, setOpen] = useState(false);
   return (

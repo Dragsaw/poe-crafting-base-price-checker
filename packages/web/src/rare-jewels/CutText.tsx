@@ -19,7 +19,7 @@ export function CutText({
 }: {
   readonly name: string;
   readonly lines: number;
-  readonly fullText: string;
+  readonly fullText: ReactNode;
   readonly style?: CSSProperties;
   readonly children: ReactNode;
 }): JSX.Element {

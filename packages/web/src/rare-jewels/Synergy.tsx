@@ -4,16 +4,19 @@ import type { RareJewelCompletion, RareJewelPairAnchor, RareJewelSynergy, RareJe
 import { Fragment, useState, type CSSProperties, type JSX } from 'react';
 
 import type { StatTexts } from '../list/combination-text';
+import { CombinationText } from '../list/expansion/CombinationText';
 import { PriceCell, TrustCell } from '../list/expansion/ExpansionLine';
 import { colors, expansionLineWidths, layout, px, spacing, typeStyle } from '../theme/tokens';
 import { BoundedList } from './BoundedList';
 import { absentFigure, bestText, hitRateText, medianText, PAIRS_HEADING, SINGLES_HEADING } from './mode-copy';
-import { statText } from './mode-filters';
-import { ModifiersCell, RankCell, rowStyle, TABULAR, TYPE_COLUMN, TypeCell } from './row-cells';
+import { ModifiersCell, RankCell, rowStyle, statParts, TABULAR, TYPE_COLUMN, TypeCell } from './row-cells';
 
 const COLUMNS = `${spacing['col-rank']} ${TYPE_COLUMN} minmax(0, 1fr) 130px 170px 116px`;
 
 const FIGURE: CSSProperties = { ...typeStyle('line-text'), ...TABULAR, whiteSpace: 'nowrap' };
+
+/** State 58 recedes, as each missing figure does (DESIGN.md `ranked-row.figureMissing`). */
+const toneOf = (value: number | undefined, tone: string): string => (value === undefined ? colors['text-tertiary'] : tone);
 
 interface AnchorRowProperties {
   readonly anchor: RareJewelSynergyAnchor;
@@ -25,7 +28,8 @@ interface AnchorRowProperties {
 }
 
 function openStyle(isOpen: boolean): CSSProperties {
-  return isOpen ? { borderBottomColor: 'transparent', boxShadow: `inset ${spacing['open-row-bar']} 0 0 ${colors.accent}` } : {};
+  // The shorthand, as `rowStyle` sets it: React clears a lone `borderBottomColor` to the text colour.
+  return isOpen ? { borderBottom: '1px solid transparent', boxShadow: `inset ${spacing['open-row-bar']} 0 0 ${colors.accent}` } : {};
 }
 
 function AnchorRow({ anchor, index, isLast, stats, toggle }: AnchorRowProperties): JSX.Element {
@@ -39,15 +43,15 @@ function AnchorRow({ anchor, index, isLast, stats, toggle }: AnchorRowProperties
       style={{ ...rowStyle(COLUMNS, isLast), ...openStyle(isOpen) }}
     >
       <RankCell index={index} />
-      <TypeCell jewelType={anchor.jewelType} />
+      <TypeCell jewelType={anchor.jewelType} index={index} />
       <ModifiersCell statIds={anchor.statIds} stats={stats} />
-      <div data-cell="median" style={{ ...FIGURE, textAlign: 'right', color: colors.text }}>
+      <div data-cell="median" style={{ ...FIGURE, textAlign: 'right', color: toneOf(anchor.medianDivine, colors.text) }}>
         {medianText(anchor)}
       </div>
-      <div data-cell="hit-rate" style={{ ...FIGURE, color: colors.text }}>
+      <div data-cell="hit-rate" style={{ ...FIGURE, color: toneOf(anchor.hitRate, colors.text) }}>
         {hitRateText(anchor)}
       </div>
-      <div data-cell="best" style={{ ...FIGURE, textAlign: 'right', color: colors['text-secondary'] }}>
+      <div data-cell="best" style={{ ...FIGURE, textAlign: 'right', color: toneOf(anchor.maxDivine, colors['text-secondary']) }}>
         {bestText(anchor)}
       </div>
     </div>
@@ -72,7 +76,7 @@ function CompletionLine({ completion, stats }: { readonly completion: RareJewelC
       }}
     >
       <div data-cell="combination" style={{ ...typeStyle('line-text'), color: colors['rarity-magic'] }}>
-        {statText(statId, stats)}
+        <CombinationText parts={statParts([statId], stats)} />
       </div>
       <PriceCell price={priceDivine} isDimmed={false} />
       <TrustCell trust={trust} isBelowThreshold={false} />
@@ -92,7 +96,7 @@ function Completions({ pair, stats, isLast }: { readonly pair: RareJewelPairAnch
         boxShadow: `inset ${spacing['open-row-bar']} 0 0 ${colors.accent}`,
       }}
     >
-      {pair.topCompletions.length === 0 ? <div style={{ ...FIGURE, color: colors['text-secondary'] }}>{absentFigure(pair)}</div> : undefined}
+      {pair.topCompletions.length === 0 ? <div style={{ ...FIGURE, color: colors['text-tertiary'] }}>{absentFigure(pair)}</div> : undefined}
       {pair.topCompletions.map((completion) => (
         <CompletionLine key={completion.entryKey} completion={completion} stats={stats} />
       ))}
@@ -106,7 +110,7 @@ function Heading({ children }: { readonly children: string }): JSX.Element {
       data-list-heading=""
       style={{
         ...typeStyle('column-header'),
-        color: colors['text-secondary'],
+        color: colors['text-tertiary'],
         textTransform: 'uppercase',
         padding: `${px(layout.s5)} 0 ${px(layout.s2)}`,
         borderBottom: `1px solid ${colors['line-strong']}`,

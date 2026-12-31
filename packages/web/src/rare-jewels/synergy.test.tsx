@@ -4,7 +4,10 @@ import { closePage, find } from '../mode/test-support';
 import { blur, typeInto } from '../test-support/threshold-input';
 import { all, around, cellOf, choose, clickOn, openMode, pick, pricedAt, published, statId, textOf, texts, triple, type Triple } from './test-support';
 
-afterEach(closePage);
+afterEach(() => {
+  closePage();
+  localStorage.clear();
+});
 
 async function openSynergy(triples: readonly Triple[]): Promise<void> {
   await openMode(triples);
@@ -21,6 +24,8 @@ function rowOf(list: 'singles' | 'pairs', ...names: readonly string[]): HTMLElem
   }
   return row;
 }
+
+const completions = (): string[] => texts('[data-completion-line] [data-cell="combination"]');
 
 const figures = (row: HTMLElement): (string | undefined)[] => ['median', 'hit-rate', 'best'].map((cell) => cellOf(row, cell));
 
@@ -49,6 +54,8 @@ describe('the figures (E05-REQ-06)', () => {
     await openSynergy([{ entry: triple(['p1', 'p2', 's1']) }, published(triple(['p3', 'p4', 's2']), pricedAt(0.1))]);
     expect(figures(rowOf('singles', 'p1'))).toEqual(['— no price yet', '— no price yet', '— no price yet']);
     expect(figures(rowOf('pairs', 'p3', 'p4'))).toEqual(['— none qualify', '0 of 1 qualify (0%)', '— none qualify']);
+    const tones = [...rowOf('pairs', 'p3', 'p4').querySelectorAll<HTMLElement>('[data-cell="median"], [data-cell="hit-rate"]')].map(({ style }) => style.color);
+    expect(new Set(tones).size).toBe(2);
   });
 
   it('gives one modifier on two jewel types two rows, each with its type', async () => {
@@ -74,6 +81,7 @@ describe('an open pair', () => {
 
   it('shows its three best third modifiers with price, mark, word and reason, and closes on a second click', async () => {
     await openSynergy(triples);
+    const rule = rowOf('pairs', 'p1', 'p2').style.borderBottom;
     clickOn(rowOf('pairs', 'p1', 'p2'));
     const lines = all('[data-completions] [data-completion-line]');
     expect(lines.map((line) => ['combination', 'price', 'trust'].map((cell) => cellOf(line, cell)))).toEqual([
@@ -84,6 +92,7 @@ describe('an open pair', () => {
     expect(lines[0]?.querySelector('[data-line-mark="rough"] svg')).not.toBeNull();
     clickOn(rowOf('pairs', 'p1', 'p2'));
     expect(find('[data-completions]')).toBeUndefined();
+    expect(rowOf('pairs', 'p1', 'p2').style.borderBottom).toBe(rule);
   });
 
   it('does not open a single modifier', async () => {
@@ -100,7 +109,16 @@ describe('an open pair', () => {
     expect(texts('[data-completions]').toSorted((a, b) => a.localeCompare(b))).toEqual(['— no price yet', '— none qualify']);
   });
 
-  it('stays open through a filter change', async () => {
+  it('stays open through a filter change, with the third modifiers that still qualify', async () => {
+    const qualifying = published(triple(['p1', 'p2', 's5']), pricedAt(1));
+    await openSynergy([qualifying, ...triples.slice(1, 3)]);
+    clickOn(rowOf('pairs', 'p1', 'p2'));
+    expect(completions()).toEqual([textOf('s2'), textOf('s3'), textOf('s5')]);
+    threshold('1.5');
+    expect(completions()).toEqual([textOf('s2'), textOf('s3')]);
+  });
+
+  it('is open again when a filter that hid it goes', async () => {
     await openSynergy(triples);
     clickOn(rowOf('pairs', 'p1', 'p2'));
     pick('modifiers', statId('s1'));

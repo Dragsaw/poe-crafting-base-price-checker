@@ -2,7 +2,9 @@ import type { RareJewelSplit, RareJewelType } from '@poe/contracts';
 import type { CSSProperties, JSX } from 'react';
 
 import { CombinationText } from '../list/expansion/CombinationText';
-import type { StatTexts } from '../list/combination-text';
+import type { AffixPart, StatTexts } from '../list/combination-text';
+import { tierOf } from '../list/display-rows';
+import { RANK_EMPHASIS } from '../list/RankedRow';
 import { JOINER } from '../shared/text';
 import { colors, spacing, typeStyle } from '../theme/tokens';
 import { CutText } from './CutText';
@@ -10,6 +12,9 @@ import { SPLIT_WORDS } from './mode-copy';
 import { statText } from './mode-filters';
 
 const ROW_TONES = { tier: colors['rarity-magic-dim'], joiner: colors['text-tertiary'] } as const;
+
+/** DESIGN.md `chase-cell.cutHover`. */
+const CUT_TONES = { tier: colors['text-secondary'], joiner: colors['text-secondary'] } as const;
 
 /** Wide enough for the label `Jewel Type`. */
 export const TYPE_COLUMN = '80px';
@@ -29,20 +34,33 @@ export function rowStyle(columns: string, isLast: boolean): CSSProperties {
   };
 }
 
+/** DESIGN.md `ranked-row`: the first ranks stand out. */
+export const isTopRank = (index: number): boolean => tierOf(index + 1) === 1;
+
+const emphasisOf = (index: number | undefined): (typeof RANK_EMPHASIS)[keyof typeof RANK_EMPHASIS] =>
+  index !== undefined && isTopRank(index) ? RANK_EMPHASIS.emphasised : RANK_EMPHASIS.plain;
+
 export function RankCell({ index }: { readonly index: number }): JSX.Element {
+  const { rank, color } = emphasisOf(index);
   return (
-    <div data-cell="rank" style={{ ...typeStyle('row-rank'), ...TABULAR, textAlign: 'right', color: colors['text-tertiary'] }}>
+    <div data-cell="rank" style={{ ...typeStyle('row-rank'), ...TABULAR, textAlign: 'right', fontWeight: rank, color }}>
       {index + 1}
     </div>
   );
 }
 
-export function TypeCell({ jewelType }: { readonly jewelType: RareJewelType }): JSX.Element {
+/** A row without a rank gives no `index`. */
+export function TypeCell({ jewelType, index }: { readonly jewelType: RareJewelType; readonly index?: number }): JSX.Element {
   return (
-    <div data-cell="type" style={{ ...typeStyle('row-name'), color: colors['rarity-rare'] }}>
+    <div data-cell="type" style={{ ...typeStyle('row-name'), fontWeight: emphasisOf(index).name, color: colors['rarity-rare'] }}>
       {jewelType}
     </div>
   );
+}
+
+/** A stat with no catalogue text prints its id in the verbatim register. */
+export function statParts(statIds: readonly string[], stats: StatTexts): readonly AffixPart[] {
+  return statIds.map((statId) => ({ text: statText(statId, stats), verbatim: !stats.has(statId) }));
 }
 
 export function modifierNames(statIds: readonly string[], stats: StatTexts): string {
@@ -50,10 +68,16 @@ export function modifierNames(statIds: readonly string[], stats: StatTexts): str
 }
 
 export function ModifiersCell({ statIds, stats }: { readonly statIds: readonly string[]; readonly stats: StatTexts }): JSX.Element {
+  const parts = statParts(statIds, stats);
+  const fullText = (
+    <span style={{ color: colors['rarity-magic'] }}>
+      <CombinationText parts={parts} tones={CUT_TONES} />
+    </span>
+  );
   return (
     <div data-cell="modifiers" style={{ minWidth: 0 }}>
-      <CutText name="modifiers" lines={2} fullText={modifierNames(statIds, stats)} style={{ ...typeStyle('chase'), color: colors['rarity-magic-dim'] }}>
-        <CombinationText parts={statIds.map((statId) => ({ text: statText(statId, stats), verbatim: false }))} tones={ROW_TONES} />
+      <CutText name="modifiers" lines={2} fullText={fullText} style={{ ...typeStyle('chase'), color: colors['rarity-magic-dim'] }}>
+        <CombinationText parts={parts} tones={ROW_TONES} />
       </CutText>
     </div>
   );

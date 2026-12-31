@@ -3,7 +3,7 @@ import type { CSSProperties, JSX } from 'react';
 import { OpenSignMark } from '../marks/marks';
 import { ShowMore } from '../shared/ShowMore';
 import { JOINER } from '../shared/text';
-import { colors, headerControls, layout, px, rounded, typeStyle } from '../theme/tokens';
+import { colors, headerControls, layout, px, rounded, stacks, typeStyle } from '../theme/tokens';
 import { CutText } from './CutText';
 import { ANY } from './mode-copy';
 import type { PickerGroup } from './mode-filters';
@@ -73,9 +73,9 @@ function Options({ group, picker, columns }: { readonly group: PickerGroup; read
   return (
     <div data-picker-group={group.heading ?? ''} style={{ columnCount: columns, columnGap: px(layout.syncReportColumnGap) }}>
       {group.heading === undefined ? undefined : (
-        <div style={{ ...typeStyle('column-header'), color: colors['text-secondary'], paddingBottom: px(layout.s1) }}>{group.heading}</div>
+        <div style={{ ...typeStyle('column-header'), color: colors['text-tertiary'], textTransform: 'uppercase', paddingBottom: px(layout.s1) }}>{group.heading}</div>
       )}
-      {group.options.map(({ id, text }) => (
+      {group.options.map(({ id, text, isVerbatim }) => (
         <label key={id} style={{ display: 'flex', alignItems: 'baseline', gap: px(layout.s2), padding: `${px(layout.s1)} 0`, breakInside: 'avoid', cursor: 'pointer' }}>
           <input
             type="checkbox"
@@ -86,7 +86,7 @@ function Options({ group, picker, columns }: { readonly group: PickerGroup; read
             }}
             style={{ margin: 0, accentColor: colors.accent, cursor: 'pointer', transform: 'translateY(2px)' }}
           />
-          <span>{text}</span>
+          <span style={isVerbatim === true ? { fontFamily: stacks.mono } : undefined}>{text}</span>
         </label>
       ))}
     </div>

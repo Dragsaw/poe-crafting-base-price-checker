@@ -3,14 +3,14 @@ title: 'Show the 3-Mod Leaderboard and the Mod-Synergy Summary'
 type: feature
 ticket: '2'
 created: '2026-12-31'
-status: in-progress
+status: in-review
 baseline_revision: '21d78e99423c528923dc436d08dbc7fc58baab1a'
 route: full
 route_source: auto
 risk: medium
-review: ''
-review_source: ''
-lenses_ran: []
+review: 'thorough'
+review_source: 'auto'
+lenses_ran: [blind-hunter, edge-case-hunter, verification-gap, intent-alignment, deferred-ledger-audit, impeccable-design-review, ocr-delegate]
 review_loop_iteration: 0
 followup_review_recommended: false
 context:

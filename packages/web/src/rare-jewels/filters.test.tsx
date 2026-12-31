@@ -60,13 +60,20 @@ describe('the filters (E05-REQ-12, PA-6)', () => {
     expect(prices()).toEqual(['9.00', '8.00']);
   });
 
-  it('clears a choice with any', async () => {
+  it.each([
+    { name: 'archetype', id: 'sword', cleared: 'Archetypeany', other: 'modifiers', kept: statId('p1') },
+    { name: 'modifiers', id: statId('p2'), cleared: 'Modifiersany', other: 'archetype', kept: 'sword' },
+  ] as const)('clears a choice of the $name picker with any, and no other choice', async ({ name, id, cleared, other, kept }) => {
     await openMode(TRIPLES);
-    pick('archetype', 'sword');
-    expect(prices()).toHaveLength(2);
+    pick(other, kept);
+    const before = prices().length;
+    const otherText = button(other);
+    pick(name, id);
+    expect(prices().length).toBeLessThan(before);
     click('[data-show-more="any"]');
-    expect(prices()).toHaveLength(5);
-    expect(button('archetype')).toBe('Archetypeany');
+    expect(prices()).toHaveLength(before);
+    expect(button(name)).toBe(cleared);
+    expect(button(other)).toBe(otherText);
     expect(all('[data-option]').some((option) => (option as HTMLInputElement).checked)).toBe(false);
   });
 
@@ -97,6 +104,16 @@ describe('the filters (E05-REQ-12, PA-6)', () => {
     choose('jewel-type', 'Emerald');
     expect([button('archetype'), button('modifiers')]).toEqual(['Archetypeany', `Modifiers${textOf('p1')}`]);
     expect(prices()).toEqual(['1.50']);
+  });
+
+  it('goes back to every type with All', async () => {
+    await openMode(TRIPLES);
+    choose('jewel-type', 'Emerald');
+    expect(prices()).toEqual(['1.50']);
+    choose('jewel-type', 'All');
+    expect(prices()).toHaveLength(5);
+    pick('archetype');
+    expect(texts('[data-picker-group] > div')).toEqual(['Ruby', 'Emerald']);
   });
 
   it('brings a panel into view, and shows a cut name list in full on hover', async () => {

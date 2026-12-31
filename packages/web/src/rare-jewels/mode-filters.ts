@@ -11,6 +11,8 @@ export const RARE_JEWELS_THRESHOLD: ThresholdSlot = { key: 'poe-cbpc.rareJewels.
 interface PickerOption {
   readonly id: string;
   readonly text: string;
+  /** The text is a raw id. */
+  readonly isVerbatim?: boolean;
 }
 
 export interface PickerGroup {
@@ -38,7 +40,7 @@ export function modifierGroups({ entries }: Tracked, jewelType: RareJewelType | 
   const statIds = new Set(
     entries.filter((entry) => entry.status === 'active' && (jewelType === undefined || entry.jewelType === jewelType)).flatMap((entry) => entry.statIds),
   );
-  const options = [...statIds].map((id) => ({ id, text: statText(id, stats) }));
+  const options = [...statIds].map((id) => ({ id, text: statText(id, stats), isVerbatim: !stats.has(id) }));
   return [{ options: options.toSorted((a, b) => a.text.localeCompare(b.text) || a.id.localeCompare(b.id)) }];
 }
 
