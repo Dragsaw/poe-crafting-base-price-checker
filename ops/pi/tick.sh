@@ -63,19 +63,122 @@ is_owned() {
   return 1
 }
 
+refuse_other_branch() {
+  local dir name current
+  for dir in rebase-merge rebase-apply; do
+    name=$(git_path "$dir/head-name")
+    # A power cut can leave the state directory without this file, or with an empty one.
+    [[ -s $name ]] || continue
+    [[ $(<"$name") == "refs/heads/$BRANCH" ]] || die 2 "a rebase of another branch than $BRANCH is in progress"
+  done
+  current=$(git symbolic-ref --quiet HEAD) || return 0
+  [[ $current == "refs/heads/$BRANCH" ]] || die 2 "a rebase is in progress on $current, expected $BRANCH"
+}
+
+# Prints json, broken or absent. Any other end means that node could not answer.
+json_state() {
+  node -e '
+    const { existsSync, readFileSync } = require("node:fs");
+    const file = process.argv[1];
+    const parses = (text) => { try { JSON.parse(text); return true; } catch { return false; } };
+    console.log(!existsSync(file) ? "absent" : parses(readFileSync(file, "utf8")) ? "json" : "broken");
+  ' "$1"
+}
+
+# A blob in the object database is no new data. The index cannot tell: an interrupted checkout
+# writes the files first. An empty file is never "in git", because a cut write of a pause leaves one.
+is_in_git() {
+  local blob
+  [[ -s $1 ]] || return 1
+  blob=$(git hash-object -- "$1") || die 2 "git could not read $1"
+  git cat-file -e "$blob" 2>/dev/null
+}
+
+# Through a temp file, so that a stop leaves no half file. Not mktemp: its mode is 600.
+write_branch_version() {
+  local file=$1 tmp listed
+  # A corrupt blob must fail below, and not look like a file that the branch does not have.
+  listed=$(git ls-tree --name-only "refs/heads/$BRANCH" -- "$file")
+  if [[ -z $listed ]]; then
+    rm -f -- "$file"
+    return 0
+  fi
+  tmp=$(git_path poe-tick-restore.tmp)
+  git cat-file blob "refs/heads/$BRANCH:$file" >"$tmp"
+  mkdir -p -- "$(dirname -- "$file")"
+  sync
+  mv -f -- "$tmp" "$file"
+}
+
+# Ends the rebase and keeps each sync file that git does not have. `git rebase --abort`
+# would drop it. A stop after any line leaves a state in which the next tick can do all of it again.
+leave_rebase() {
+  local file state tip at copy bad_progress='' has_fresh=0
+  local -a outputs=("${CRAFTING_BASES_OUTPUTS[@]}" "${RARE_JEWELS_OUTPUTS[@]}") replaced=() broken=() others=(.)
+  refuse_other_branch
+  tip=$(git rev-parse --verify --quiet "refs/heads/$BRANCH") || die 2 "git cannot read the branch $BRANCH"
+  at=$(git rev-parse --verify --quiet HEAD) || die 2 'git cannot read HEAD'
+
+  for file in "${outputs[@]}"; do
+    others+=(":(exclude)$file")
+    if is_in_git "$file"; then
+      replaced+=("$file")
+      continue
+    fi
+    state=$(json_state "$file") || die 2 "node could not read $file"
+    case $state in
+      json) has_fresh=1 ;;
+      absent) replaced+=("$file") ;;
+      broken)
+        replaced+=("$file")
+        broken+=("$file")
+        if [[ $file == */sync-progress.json && -z $(git ls-files --unmerged -- "$file") ]]; then
+          bad_progress+="${bad_progress:+ and }$file"
+        fi
+        ;;
+      *) die 2 "node gave no answer for $file" ;;
+    esac
+  done
+  if [[ -n $bad_progress ]] && ((has_fresh)); then
+    die 2 "$bad_progress is unreadable and can hold a trade pause. No sync file was changed. Do 'Unreadable progress file in a half-done rebase' in ops/pi/README.md."
+  fi
+
+  log "ending a half-done rebase; $BRANCH is at $tip, HEAD is at $at"
+  for file in ${broken[@]+"${broken[@]}"}; do
+    [[ -s $file ]] || continue
+    copy=$(mktemp "$(git_path "poe-tick-unreadable-$(basename -- "$file")").XXXXXX")
+    # A copy and not a move: sync starts from nothing when a file is absent.
+    cp -- "$file" "$copy"
+    sync
+    warn "$file is unreadable; copied it to $copy and restoring the version of $BRANCH"
+  done
+  for file in ${replaced[@]+"${replaced[@]}"}; do
+    write_branch_version "$file"
+  done
+  # The restore refuses an unmerged path, also an excluded one. Not before the files above are in
+  # place: a next tick needs the unmerged entry to know a file that git wrote.
+  git reset --quiet "refs/heads/$BRANCH" -- "${outputs[@]}"
+  git restore --source="refs/heads/$BRANCH" --staged --worktree -- "${others[@]}"
+  git symbolic-ref HEAD "refs/heads/$BRANCH"
+  git reset --quiet
+  sync
+  # Last, because it removes the state that makes a next tick repeat the steps.
+  git rebase --quit
+}
+
 clear_leftovers() {
-  local lock
-  lock=$(git_path index.lock)
-  if [[ -e $lock ]]; then
+  local name lock
+  for name in index.lock HEAD.lock; do
+    lock=$(git_path "$name")
+    [[ -e $lock ]] || continue
     if command -v pgrep >/dev/null && pgrep -u "$(id -u)" -x git >/dev/null; then
       die 2 "a git process is running, so $lock is not stale"
     fi
     log "removing the stale $lock"
     rm -f -- "$lock"
-  fi
+  done
   if is_rebase_in_progress; then
-    log 'aborting a half-done rebase'
-    git rebase --abort
+    leave_rebase
   fi
   # The refresh renames its temp file into place, so a power cut can leave it behind.
   if [[ -e $RATES.tmp ]]; then

@@ -308,19 +308,17 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     The files do not exist until the first rare-jewels sync, so the check must accept their absence.
 
 - source_spec: `docs/initiative-rare-jewels/tickets/epic-pacer-and-sync-profiles/tickets/story-publish-only-the-active-profile-from-the-sync-host-result.md`
-  summary: Keep the prices that sync wrote after a half-done rebase when the tick aborts that rebase.
-  evidence: High. `clear_leftovers` in `ops/pi/tick.sh` runs `git rebase --abort` before anything saves the work tree. When a
-    power cut or a timeout ends a tick inside its rebase, `poe-sync` starts and writes new prices. The next tick drops
-    them and exits 0. The review of PR #307 reproduced it, and it is older than that PR. The case "aborts a half-done
-    rebase, then ticks normally" in `test/pi-tick.test.ts` writes fresh data in this state and does not check that it was
-    published. The *Rebase conflict* block of `ops/pi/README.md` has the safe order. Two more cases of the same
-    abort: when sync wrote untracked files that a later local commit also has, git refuses the abort, and every tick
-    fails until somebody helps. When the rebase stopped at the first of several local commits, sync goes on from that
-    older dataset, and the prices of the later commits stay only in the old commits. The tick does not log their id.
-
-- source_spec: `docs/initiative-rare-jewels/tickets/epic-pacer-and-sync-profiles/tickets/story-publish-only-the-active-profile-from-the-sync-host-result.md`
   summary: Make the *Pause syncing* loop of the sync host runbook wait for a tick that is `deactivating`.
   evidence: The loop in `ops/pi/README.md` waits only while the tick unit is `activating`. Systemd can report
     `deactivating` while `ExecStopPost` runs, and that command starts `poe-sync` again, so it can run after the pause.
     Nobody has shown this state on a systemd host. The check needs one.
   retry_when: never — needs a human
+
+## Deferred from: half-done rebase of the publish tick (2026-12-31)
+
+- source_spec: `docs/stories/plan-keep-prices-after-a-half-done-rebase.md`
+  summary: Let the publish tick clear two more leftovers of a power cut without help.
+  evidence: Both are older than this plan, lose no data, and stop the ticks of the sync host until a person helps. A cut
+    in the checkout of a `git pull` can leave new files of the remote as untracked files, because git writes the index
+    last. The drift guard of `ops/pi/tick.sh` then exits 3. A cut in a commit can leave `.git/refs/heads/master.lock`,
+    and each later commit fails. `clear_leftovers` removes only `index.lock` and `HEAD.lock`.
