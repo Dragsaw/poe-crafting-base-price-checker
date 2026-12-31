@@ -7,19 +7,23 @@ import {
 import type { DatasetEntry, SyncProgressFile } from '@poe/contracts';
 
 import { AUTH_HOLD_OFF_MS } from '../../trade/auth-settle.ts';
+import type { HoldOffAction } from '../../trade/session-auth.ts';
 import { writeArtifact } from '../../write-artifact.ts';
 import { buildDatasetFile } from '../publish-dataset.ts';
 import type { ChunkPublication } from '../run-chunk.ts';
 import type { CuratedEntry } from '../sync-profile.ts';
 import type { RunState } from './run-state.ts';
 
-/** `write` sets the field from this write's `now`, `clear` removes it, none keeps the old. */
+/** `write` and `mark` set the field from this write's `now`, `clear` removes it, none keeps the old. */
 function nextHoldOff<Entry extends CuratedEntry>(
   state: RunState<Entry>,
-  holdOff: 'write' | 'clear' | undefined,
+  holdOff: HoldOffAction | undefined,
 ): string | undefined {
   if (holdOff === 'write') {
     return new Date(Date.parse(state.ports.clock.now()) + AUTH_HOLD_OFF_MS).toISOString();
+  }
+  if (holdOff === 'mark') {
+    return state.ports.clock.now();
   }
   return holdOff === 'clear' ? undefined : state.progress?.authHoldOffUntil;
 }

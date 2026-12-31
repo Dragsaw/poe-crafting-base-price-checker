@@ -96,6 +96,7 @@ describe('pnpm sync:batch: the live composition with injected ports', () => {
     const progressOf = async (fs: FilesystemPort): Promise<Record<string, unknown>> =>
       JSON.parse((await fs.readTextFile(PROGRESS_PATH)) ?? '{}') as Record<string, unknown>;
 
+    const NOW_PLUS_6H = '2026-09-26T18:00:00.000Z';
     const NOW_PLUS_24H = '2026-09-27T12:00:00.000Z';
     const HOLD_OFF = '2026-09-27T06:00:00.000Z';
     const PAST_HOLD_OFF = '2026-09-26T11:00:00.000Z';
@@ -207,7 +208,7 @@ describe('pnpm sync:batch: the live composition with injected ports', () => {
       expect(err).toEqual([]);
       expect(out).toEqual(['pnpm sync:batch: yielded, 0 completed']);
       const progress = await progressOf(fs);
-      expect(progress).toEqual({ schemaVersion: SYNC_PROGRESS_SCHEMA_VERSION, completed: [], authHoldOffUntil: NOW_PLUS_24H });
+      expect(progress).toEqual({ schemaVersion: SYNC_PROGRESS_SCHEMA_VERSION, completed: [], notBefore: NOW_PLUS_6H, authHoldOffUntil: NOW_PLUS_24H });
       // The entry is stamped and keeps this entry's search fields; the price is unchanged.
       const dataset = JSON.parse((await fs.readTextFile(DATASET_PATH)) ?? '{}') as { entries: DatasetEntry[] };
       expect(dataset.entries[0]).toMatchObject({

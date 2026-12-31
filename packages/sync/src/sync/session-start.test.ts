@@ -1,6 +1,7 @@
 import type { HttpPort, HttpRequest, HttpResponse, TrackedEntry } from '@poe/contracts';
 import { describe, expect, it } from 'vitest';
 
+import { PROGRESS_PATH } from '../chunk/run-chunk.ts';
 import { syncSessionCommand } from '../sync.ts';
 import { SESSION_COOKIE_ENV_VAR } from '../trade/session-auth.ts';
 import { USER_AGENT_ENV_VAR } from '../trade/user-agent.ts';
@@ -11,7 +12,7 @@ const COOKIE_ENV = { [USER_AGENT_ENV_VAR]: CONTACT, [SESSION_COOKIE_ENV_VAR]: 'c
 const TRACKED: readonly TrackedEntry[] = [ENTRY, SECOND, { ...ENTRY, itemLevelMin: 84 }];
 
 /** How the server treats the cookie; `dead` answers it as a logged-out request. */
-type Cookie = 'live' | 'dead' | 'refused' | 'refused-without-limits';
+type Cookie = 'live' | 'dead' | 'refused' | 'refused-without-limits' | 'challenged' | 'challenged-once';
 
 interface Seen {
   readonly atMs: number;
@@ -24,6 +25,8 @@ function addressServer(used: number, cookie: Cookie, nowMs: () => number) {
   const startMs = Date.parse(NOW);
   const counted = Array.from({ length: used }, (_, index) => startMs - (index * PERIOD_MS) / used);
   const seen: Seen[] = [];
+  const isChallenged = (hasCookie: boolean): boolean =>
+    hasCookie && (cookie === 'challenged' || (cookie === 'challenged-once' && seen.length === 0));
   const statusOf = (hasCookie: boolean, isFull: boolean): number => {
     if (hasCookie && cookie.startsWith('refused')) {
       return 401;
@@ -32,7 +35,11 @@ function addressServer(used: number, cookie: Cookie, nowMs: () => number) {
   };
   const answer = (request: HttpRequest): HttpResponse => {
     const hasCookie = request.headers['cookie'] !== undefined;
-    const isLive = hasCookie && cookie === 'live';
+    if (isChallenged(hasCookie)) {
+      seen.push({ atMs: nowMs() - startMs, hasCookie, status: 403 });
+      return { status: 403, headers: { 'cf-mitigated': 'challenge' }, body: '' };
+    }
+    const isLive = hasCookie && (cookie === 'live' || cookie === 'challenged-once');
     const limit = isLive ? 600 : 300;
     counted.push(nowMs());
     const hits = counted.filter((at) => at > nowMs() - PERIOD_MS).length;
@@ -57,13 +64,16 @@ function addressServer(used: number, cookie: Cookie, nowMs: () => number) {
   return { seen, answer };
 }
 
-async function start(used: number, cookie: Cookie) {
+type Setup = Pick<NonNullable<Parameters<typeof sessionFor>[0]>, 'seeded' | 'stopAfter'>;
+
+async function start(used: number, cookie: Cookie, setup: Setup = {}) {
   const clock = { nowMs: () => Date.parse(NOW) };
   const server = addressServer(used, cookie, () => clock.nowMs());
   const session = sessionFor({
     env: COOKIE_ENV,
     tracked: TRACKED,
     stopAfter: 3,
+    ...setup,
     http: (fake): HttpPort => ({
       send: (request) =>
         request.method === 'POST' ? Promise.resolve(server.answer(request)) : fake.send(request),
@@ -141,17 +151,54 @@ describe('a session start with a dead cookie (AD-30)', () => {
   });
 });
 
-describe('a refusal without rate-limit headers (AD-30, not covered)', () => {
-  it.each([
-    [290, 'plain 200'],
-    [299, 'plain 429'],
-    [390, 'plain 429'],
-  ])('%i used: the next search does not know the count, and gets %s', async (used, answer) => {
-    const { seen } = await start(used, 'refused-without-limits');
+describe('a lost login whose answer names no count (AD-30)', () => {
+  it.each([290, 299, 390])('%i used, refused: a pause of 6 h, then a logged-out search with no 429', async (used) => {
+    const { seen, out } = await start(used, 'refused-without-limits');
 
-    expect(statuses(seen).slice(0, 2)).toEqual(['cookie 401', answer]);
-    // The cold backoff, not a gap from the count.
-    expect(gapsS(seen)[0]).toBe(36);
+    expect(statuses(seen)).toEqual(['cookie 401', 'plain 200', 'plain 200']);
+    expect(gapsS(seen)[0]).toBe(21_600);
+    expect(out.map(({ line }) => line)).toContain('pnpm sync: waiting until 2026-09-26T18:00:00.000Z (a lost login)');
+  });
+
+  it('a restart in the pause sends nothing', async () => {
+    const refused = await start(390, 'refused-without-limits', { stopAfter: 1 });
+    const progress = (await refused.fs.readTextFile(PROGRESS_PATH)) ?? '';
+
+    const { seen, out } = await start(390, 'live', { stopAfter: 1, seeded: { [PROGRESS_PATH]: { contents: progress } } });
+
+    expect(seen).toEqual([]);
+    expect(out.map(({ line }) => line)).toContain('pnpm sync: deferred until 2026-09-26T18:00:00.000Z, 0 completed');
+  });
+
+  it('one Cloudflare challenge costs one pause, and the cookie then logs in', async () => {
+    const { seen, auth } = await start(390, 'challenged-once');
+
+    expect(statuses(seen)).toEqual(['cookie 403', 'cookie 200', 'cookie 200']);
+    expect(gapsS(seen)[0]).toBe(21_600);
+    expect(auth.map(({ line }) => line)).toEqual([expect.stringContaining('pnpm sync: authenticated')]);
+  });
+
+  it('a second challenge in a row is a refusal: no logged-out search before a second pause', async () => {
+    const { seen, auth } = await start(390, 'challenged');
+
+    expect(statuses(seen)).toEqual(['cookie 403', 'cookie 403', 'plain 200']);
+    expect(gapsS(seen)).toEqual([21_600, 21_600]);
+    expect(auth[0]?.line).toContain('unauthenticated (probe-rejected)');
+  });
+
+  it('a second challenge after a restart is a refusal too', async () => {
+    const first = await start(390, 'challenged', { stopAfter: 1 });
+    const progress = JSON.parse((await first.fs.readTextFile(PROGRESS_PATH)) ?? '{}') as Record<string, unknown>;
+    expect(progress).toMatchObject({ notBefore: '2026-09-26T18:00:00.000Z', authHoldOffUntil: NOW });
+
+    // The next process starts in the pause, and waits it out.
+    const { seen, auth } = await start(390, 'challenged', {
+      stopAfter: 2,
+      seeded: { [PROGRESS_PATH]: { contents: JSON.stringify(progress) } },
+    });
+
+    expect(statuses(seen)).toEqual(['cookie 403']);
+    expect(auth[0]?.line).toContain('unauthenticated (probe-rejected)');
   });
 });
 

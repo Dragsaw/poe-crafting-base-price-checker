@@ -488,25 +488,6 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   retry_when: never — needs a human
 
 - source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
-  summary: Pause sync after a refused or ended login, so that no logged-out search goes out on an unknown count.
-  evidence: Findings 2 and 3 of the review of PR #322. After a `401` or `403` without rate-limit headers, a refused fetch, or a
-    restart in the 24 h hold-off, the next logged-out search can get a `429` when 299 or more searches are used
-    (`packages/sync/src/sync/session-start.test.ts`). The second PR after #322 owns this: a `notBefore` with its own reason.
-  retry_when: never — needs a human
-
-- source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
-  summary: Do not hold off the cookie for 24 h after one Cloudflare challenge on the first search.
-  evidence: Finding 4a of the review of PR #322. `settleSession` in `packages/sync/src/trade/client/session-cookie.ts` takes a `403`
-    with `cf-mitigated` as a refusal, also with a valid cookie. The second PR after #322 owns this.
-  retry_when: never — needs a human
-
-- source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
-  summary: Log login evidence when the first search settles nothing.
-  evidence: Finding 6 of the review of PR #322. After a `5xx` or a `400` on the first search the log says only `not-probed`, at the
-    end of the process. The second PR after #322 owns this.
-  retry_when: never — needs a human
-
-- source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
   summary: Decide if sync must price logged out when the cookie itself causes a `400` or a `5xx` again and again.
   evidence: Finding 5 of the review of PR #322. Such an answer settles nothing, so each next first search carries the same cookie.
     A `400` stops the run for 6 h, and a `5xx` backs off up to 6 h, without end. No such answer to a bad cookie is known.
@@ -514,10 +495,10 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   retry_when: never — needs a human
 
 - source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
-  summary: Correct the comments and documents that still describe the logged-out baseline search.
-  evidence: Finding 8 of the review of PR #322: comments in `packages/sync/src/sync-batch.ts`, `sync.ts`, `sync/session-state.ts` and
-    `chunk/run-chunk.ts`, which PR #314 also changes; `preWaitMs` in `sync/session-pacing.ts`, which only a test uses; OQ-26,
-    which says that the rule names were measured once; and `ops/pi/README.md`, where the recovery step names only `expired`.
+  summary: Update the login parts of the sync host runbook `ops/pi/README.md`.
+  evidence: The recovery step names only `expired`, but `probe-rejected` and `not-elevated` write the same 24 h hold-off, and each
+    lost login now also writes a pause of up to 6 h. After a first Cloudflare challenge, `sync:auth-status` shows a past
+    hold-off with a `written` time that is 24 h too early. Old status lines can still show `baseline=` or `probe-failed`.
   retry_when: never — needs a human
 
 - source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
@@ -525,4 +506,11 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   evidence: Finding 8 of the review of PR #322. FR-20 says that a dead cookie leaves the outcome of a run unchanged, but a
     `sync:batch` with a refused first search now ends with 0 entries completed. `packages/web/src/frame/panel-columns.ts` hides
     `session-probe`, which is now a real pricing search.
+  retry_when: never — needs a human
+
+- source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
+  summary: Decide if a login answered as `not-elevated` near the logged-out limit must also survive a restart.
+  evidence: The first search with a dead cookie can get a 2xx with one rule at 299 of 300 used. The process then waits on that
+    count, but `settleSession` in `packages/sync/src/trade/client/session-cookie.ts` writes no `notBefore`. A restart in the 24 h
+    hold-off loses the count, and its first logged-out search can get a `429`.
   retry_when: never — needs a human

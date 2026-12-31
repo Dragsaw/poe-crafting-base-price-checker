@@ -58,9 +58,33 @@ describe('session-auth evidence on each outcome line', () => {
     ]);
   });
 
-  it('E3, rejected by Cloudflare: the hints and the body snippet', async () => {
+  it.each([
+    ['a 503', response(503, {}, 'upstream down'), `status=503 policy=- rules=- ${NO_HINTS} body="upstream down"`],
+    ['a 400', response(400, {}, ''), `status=400 policy=- rules=- ${NO_HINTS}`],
+    ['a 2xx that names no rule', response(200, {}, '{}'), `status=200 policy=- rules=- ${NO_HINTS}`],
+  ])('%s on the first search: one evidence line in the log, and no change of state', async (_label, answer, evidence) => {
+    const h = probeHarness({ probe: answer });
+
+    await h.search();
+
+    expect(h.logs).toEqual([`sync: the login check is still open: leg=probe ${evidence}`]);
+    expect(h.lines).toEqual([]);
+    expect(h.holder.state).toEqual({ kind: 'unsettled' });
+  });
+
+  it('a throw on the first search: the error class only, never its message', async () => {
+    const h = probeHarness({ probe: () => Promise.reject(new TypeError(`fetch failed (${COOKIE_VALUE})`)) });
+
+    await expect(h.search()).rejects.toThrow('fetch failed');
+
+    expect(h.logs).toEqual(['sync: the login check is still open: leg=probe error=TypeError']);
+  });
+
+  it('E3, rejected by Cloudflare the second time in a row: the hints and the body snippet', async () => {
     const h = probeHarness({ probe: response(403, CLOUDFLARE_HEADERS, '<!DOCTYPE html><title>Just a moment</title>') });
 
+    await h.search();
+    expect(h.lines).toEqual([]);
     await h.search();
 
     expect(h.lines).toEqual([

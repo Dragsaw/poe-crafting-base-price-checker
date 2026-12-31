@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { withEvidence } from '../../test-support/outcome-line.ts';
 
 import { createSessionAuth, SESSION_COOKIE_ENV_VAR } from '../session-auth.ts';
+import { LOST_LOGIN_PAUSE_MS } from '../auth-settle.ts';
 import { createTradeGovernor } from '../client.ts';
 import { SEARCH_LANE } from '../endpoints.ts';
 import {
@@ -132,7 +133,7 @@ describe('the session probe (AD-30)', () => {
       const first = await h.search();
       const again = await h.search();
 
-      expect(first).toMatchObject({ kind: 'yield', reason: 'session-expired', retryAfterMs: 0, invalidRequests: 0 });
+      expect(first).toMatchObject({ kind: 'yield', reason: 'session-expired', invalidRequests: 0 });
       expect(h.lines).toEqual([withEvidence('unauthenticated (probe-rejected)')]);
       expect(h.holder.pendingHoldOff()).toBe('write');
       // Its reading stays, so the next search is paced on the count it named.
@@ -171,6 +172,52 @@ describe('the session probe (AD-30)', () => {
 
     expect(probe.requests).toHaveLength(1);
     expect(h.lines).toEqual([withEvidence('authenticated')]);
+  });
+
+  it('a refusal without limits after a logged-in 503 leaves no logged-in reading, and pauses 6 h', async () => {
+    let searches = 0;
+    const h = probeHarness({
+      probe: () => {
+        searches += 1;
+        return Promise.resolve(searches === 1 ? response(503, LIVE_SEARCH_HEADERS) : response(403, {}));
+      },
+    });
+
+    await h.search();
+    const refused = await h.search();
+
+    expect(refused).toMatchObject({ kind: 'yield', reason: 'session-expired', retryAfterMs: LOST_LOGIN_PAUSE_MS });
+    expect(h.governor.pacing.ledger).toEqual({});
+  });
+
+  describe('a Cloudflare challenge on the first search', () => {
+    const CHALLENGE = response(403, { 'CF-Mitigated': 'challenge' }, 'wait');
+
+    it('the first one settles nothing and pauses 6 h; the second in a row is a refusal', async () => {
+      const h = probeHarness({ probe: CHALLENGE });
+
+      const first = await h.search();
+      expect(first).toMatchObject({ reason: 'session-expired', retryAfterMs: LOST_LOGIN_PAUSE_MS, invalidRequests: 0 });
+      expect(h.holder.state).toEqual({ kind: 'unsettled' });
+      expect(h.holder.pendingHoldOff()).toBe('mark');
+      await h.search();
+
+      expect(h.sent.map(({ cookie }) => cookie)).toEqual([COOKIE, COOKIE]);
+      expect(h.lines).toEqual([withEvidence('unauthenticated (probe-rejected)')]);
+      expect(h.holder.pendingHoldOff()).toBe('write');
+    });
+
+    it.each([
+      ['6 h ago, in an earlier process', '2026-09-20T06:00:00.000Z', 'write'],
+      ['24 h ago: too old to be in a row', '2026-09-19T12:00:00.000Z', 'mark'],
+    ])('after a failed login %s', async (_label, holdOffUntil, action) => {
+      const h = probeHarness({ probe: CHALLENGE });
+      h.holder.settleHeldOffIfDue(holdOffUntil, NOW);
+
+      await h.search();
+
+      expect(h.holder.pendingHoldOff()).toBe(action);
+    });
   });
 
   it('a throw settles nothing, and reaches the caller without the cookie', async () => {

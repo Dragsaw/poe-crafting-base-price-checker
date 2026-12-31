@@ -6,7 +6,7 @@ altitude: feature
 paradigm: 'functional core / imperative shell with ports-and-adapters at the edges'
 scope: 'Whole system: trade-API sync, price estimation, valuation and ranking, published dataset, web view, and the weights-file contract.'
 status: final
-revision: 67
+revision: 68
 created: '2026-09-12'
 updated: '2026-12-31'
 binds: []
@@ -365,8 +365,8 @@ its own spine (AD-32 to AD-43) governs its inside.
   or a gate `4xx` (a malformed request's wait also ends on an input change); until an input
   file under `data/` changes after a refusal or a league mismatch, with no time bound;
   for the lock after a busy or dispossessed chunk; and until an input change, at most row 3's
-  24h interval, when nothing is due. After AD-30's expired-cookie yield, which writes no
-  `notBefore`, the session waits `backoff(1)`. **A request that got no answer backs off**: a yield that
+  24h interval, when nothing is due. AD-30's lost login also waits until its `notBefore`, and the
+  wait line names the lost login. **A request that got no answer backs off**: a yield that
   wrote no `notBefore` and brought no State reading waits a backoff, and a throw that is none
   of the above and wrote no `notBefore` waits for an input change or the backoff, whichever
   ends first. The backoff starts at the tightest known bucket's even interval, doubles per
@@ -475,9 +475,9 @@ its own spine (AD-32 to AD-43) governs its inside.
   toward an Invalid Requests Threshold past which a client is restricted from further
   access. A chunk that ends on a refused request therefore persists a **`notBefore`**
   instant in `sync-progress.json`, and AD-7 turns a run started before it into a no-op. A
-  429 sets it to now plus the retry delay; AD-9's malformed-request abort sets it to now plus
+  429 sets it to now plus the retry delay; AD-30's lost login sets it to now plus its pause; AD-9's malformed-request abort sets it to now plus
   AD-7's staleness threshold, because a request `sync` built wrong
-  will be refused again on the next tick. Both are capped at that threshold, so a malformed
+  will be refused again on the next tick. All are capped at that threshold, so a malformed
   header cannot wedge syncing (formula: `penaltyOf` in `packages/sync/src/trade/client/yield-penalty.ts`). The
   in-process threshold is a `sync`-side constant (`INVALID_REQUEST_THRESHOLD` in
   `packages/sync/src/trade/invalid-requests.ts`), never a `data/config.json` field
@@ -1739,8 +1739,8 @@ its own spine (AD-32 to AD-43) governs its inside.
     a fixture.
   - two builders deciding liveness, or classifying a `5xx` or a Cloudflare `403` on the
     first search, differently.
-  - a restart that is not held off sending a logged-out search while the address count is above
-    the logged-out limit.
+  - a logged-out search on an unknown address count after a lost login or a restart in its pause.
+  - one Cloudflare challenge holding off a valid cookie.
   - a per-chunk governor turning on again a cookie that the process dropped.
   - a dead cookie spending a counted `4xx` on every scheduled run.
 - **Rule:** **By default, sync sends no credential.** The opt-in is a `POESESSID` value in the
@@ -1767,11 +1767,25 @@ its own spine (AD-32 to AD-43) governs its inside.
   the `401`/`403` rule only.
 
   **Every `401` or `403` on a cookie request means a dead cookie**, a Cloudflare `403`
-  included. It drops the cookie for the rest of the process, ends the chunk as a yield with no
-  `notBefore`, and the batch command exits 0. A later 2xx that fails the test does the same,
-  and that response is discarded (AD-9's request with no answer). A downgrade also removes the
-  authenticated readings from the pacing state (AD-8). The rate-limit reading of the refusing
-  or downgrading answer stays, so the next logged-out search is paced on the count it named.
+  included, except a first challenge (below). It drops the cookie for the rest of the process,
+  removes the authenticated readings from the pacing state (AD-8) and ends the chunk as a yield.
+  The batch command exits 0. A later 2xx that fails the test does the same, and that response is
+  discarded (AD-9's request with no answer).
+
+  **A lost login pauses sync.** That yield sets AD-8's `notBefore`, so the pause also covers a
+  restart and the batch command. The pause is 6 h: the longest window of the search limit (GM-71),
+  after which no earlier search of sync counts. When the lost answer is a search answer with the
+  logged-out rules, it names the count, and the pause is AD-45's spread delay for it.
+
+  **The first Cloudflare challenge in a row settles nothing.** A challenge is a `403` with a
+  `cf-mitigated` header on the settling search; the trade API did not see the cookie. The chunk
+  yields with the 6 h pause, sends no logged-out search, and the next settling search carries the
+  cookie again. The second in a row is a refusal. *In a row* holds across processes: a first
+  challenge sets `authHoldOffUntil` to the instant of the write, which holds nothing off, and a
+  hold-off that ended less than one hold-off interval ago is a failed attempt. A live login
+  clears it.
+
+  **A settling search that settles nothing is logged** with its evidence, without a verdict.
 
   **A failed cookie is held off across processes.** `sync-progress.json` records when a retry
   is due, never the value; until then sync sends no probe (AD-7).
@@ -2120,7 +2134,7 @@ poe-crafting-base-price-checker/
   that edge: `sync`'s builder**, by live verification recorded as a fixture (AD-13).
   *Blocking for correctness, not for building.*
 - **OQ-26 — do AD-30's two premises hold beyond one sample?** The first premise is that a live
-  `POESESSID` adds a rule name to `X-Rate-Limit-Rules`, measured once (research [30]). The
+  `POESESSID` adds a rule name to `X-Rate-Limit-Rules`, measured twice (GM-71). The
   second is that a dead cookie gets `401` or `403` on trade2, which is assumed. A capture of
   the no-cookie response carried `set-cookie: POESESSID`, so a dead cookie may get a 200 with
   fewer rules instead. AD-30 catches both, because every cookie search is held to the

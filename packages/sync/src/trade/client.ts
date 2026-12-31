@@ -62,7 +62,7 @@ export interface TradeResponseResult extends TradeExchange {
   readonly response: HttpResponse;
 }
 
-/** `session-expired` is AD-30's downgrade: no response, no penalty, so AD-9's no answer. */
+/** `session-expired` is AD-30's lost login: no response and no penalty, but a pause. */
 export type TradeYieldReason =
   | 'retry-after-header'
   | 'derived-penalty'
@@ -73,7 +73,7 @@ export type TradeYieldReason =
 // whole chunk, and sleeping here would hold its lock through the penalty window.
 export interface TradeYieldResult extends TradeExchange {
   readonly kind: 'yield';
-  /** `0` where no wait recovers: a threshold or `session-expired` yield. */
+  /** `0` where no wait recovers: a threshold yield. */
   readonly retryAfterMs: number;
   readonly reason: TradeYieldReason;
   /** Absent where nothing came back: a threshold refusal or a discarded `session-expired`. */

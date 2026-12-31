@@ -1,4 +1,4 @@
-import type { HttpPort } from '@poe/contracts';
+import type { HttpPort, HttpResponse } from '@poe/contracts';
 
 import type { TradeRequest, TradeResult, TradeYieldResult } from '../client.ts';
 import { countInvalidRequest, invalidRequestsFor, isInvalidRequest, isThresholdReached } from '../invalid-requests.ts';
@@ -9,6 +9,7 @@ import { remainingAllowance } from './remaining-allowance.ts';
 import { laneOf } from './request-shape.ts';
 import {
   isSettlingSearch,
+  noteUnansweredLogin,
   outboundHeaders,
   sessionYield,
   shouldCarryCookie,
@@ -90,12 +91,20 @@ export async function runExchange(context: GovernorContext, http: HttpPort, requ
   const isWithCookie = isSettling || shouldCarryCookie(context, request);
   // Its own counted port: the report's `session-probe` figure is the one trace (AD-12).
   const port = isSettling && context.auth !== undefined ? context.auth.probe : http;
-  const response = await port.send({
-    method: request.method,
-    url: request.url,
-    headers: outboundHeaders(context, request, isWithCookie),
-    body: request.body,
-  });
+  let response: HttpResponse;
+  try {
+    response = await port.send({
+      method: request.method,
+      url: request.url,
+      headers: outboundHeaders(context, request, isWithCookie),
+      body: request.body,
+    });
+  } catch (error) {
+    if (isSettling) {
+      noteUnansweredLogin(context, error);
+    }
+    throw error;
+  }
 
   return settleAnswer(context, { lane, knownPolicy, waitedMs, pacedOn, isWithCookie, isSettling, response });
 }

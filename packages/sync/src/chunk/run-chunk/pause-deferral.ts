@@ -123,7 +123,7 @@ export async function deferIfPaused<Entry extends CuratedEntry>(
   const { until: notBefore, path } = latest;
   const source = path === context.profile.paths.progress ? '' : ` in ${path}`;
   context.log(
-    `sync: a previous chunk set a pause until ${notBefore}${source} (a 429 or a rejected request); nothing sent this invocation`,
+    `sync: a previous chunk set a pause until ${notBefore}${source} (a 429, a rejected request or a lost login); nothing sent this invocation`,
   );
   // The pause ends the run before the place that throws a fault.
   logFaults(context.log, faults);

@@ -39,7 +39,7 @@ export { backoffMs, INITIAL_SESSION_STATE, isGateDue, isSessionExpired, nextStat
 export type { ChunkContext, ChunkResult, SessionState, SessionWait } from './sync/session-state.ts';
 export { LOCAL_POLL_MS, runWait } from './sync/session-wait.ts';
 export type { WaitPorts } from './sync/session-wait.ts';
-export { preWaitMs, sessionEvenIntervalMs } from './sync/session-pacing.ts';
+export { preWait, sessionEvenIntervalMs } from './sync/session-pacing.ts';
 
 const COMMAND = 'pnpm sync';
 const PREFIX = `${COMMAND}:`;
@@ -191,8 +191,7 @@ async function readChunkContext(
     now,
     profile: profile.files,
     ...(notBefore !== undefined && { notBefore }),
-    // The downgrade's in-place reset gives the ledger a new reference; it
-    // is no State reading.
+    // A lost login resets the ledger in place: a new reference, but no State reading.
     freshReading: !isSessionExpired(result) && pacing.ledger !== ledgerBefore,
     evenIntervalMs: sessionEvenIntervalMs(pacing, isWithGate),
   };

@@ -104,14 +104,14 @@ describe('E5: the evidence of an outcome line never carries the cookie', () => {
   it.each([
     ['pnpm sync:batch', runBatch],
     ['pnpm sync', runSession],
-  ] as const)('%s: a cookie-echoing probe 403 leaves no trace in the line or the status file', async (command, run) => {
+  ] as const)('%s: a cookie-echoing challenge on the first search leaves no trace in the line or a file', async (_command, run) => {
     const captured = capturing();
 
     const { code, lines } = await run(captured, echoingHttp('probe'), ENV);
 
     expect(code).toBe(0);
-    expect(lines).toContainEqual(withEvidence(`${command}: unauthenticated (probe-rejected)`));
-    expect(await statusOf(captured)).toMatchObject({ command, outcome: 'probe-rejected' });
+    const noted = lines.find((line) => line.startsWith('sync: the login check is still open: leg=probe status=403'));
+    expect(noted).toContain('cf-ray=ray-[redacted]');
     expect(leaksIn(await scanned(captured, lines))).toEqual([]);
   });
 

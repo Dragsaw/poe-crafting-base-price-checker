@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { withEvidence } from '../../test-support/outcome-line.ts';
 
 import { createSessionAuth, SESSION_COOKIE_ENV_VAR } from '../session-auth.ts';
+import { LOST_LOGIN_PAUSE_MS } from '../auth-settle.ts';
 import { createTradeGovernor, penaltyRetryAfterMs } from '../client.ts';
 import { FETCH_LANE } from '../endpoints.ts';
 import {
@@ -58,6 +59,7 @@ describe('the session probe (AD-30)', () => {
 
     it.each([
       ['a 401', response(401, CLEAR_SEARCH_HEADERS, 'nope'), ['Ip']],
+      ['a 401 with the logged-in rules', response(401, LIVE_SEARCH_HEADERS, 'nope'), []],
       ['a 403', response(403, { 'content-type': 'text/html', 'cf-mitigated': 'challenge' }, 'blocked'), []],
       ['a 2xx under the live policy that is not live', response(200, NOT_LIVE_HEADERS, '{"result":[]}'), ['Ip']],
       [
@@ -87,7 +89,7 @@ describe('the session probe (AD-30)', () => {
 
         const fetched = await h.fetch();
 
-        expect(fetched).toMatchObject({ kind: 'yield', reason: 'session-expired', retryAfterMs: 0 });
+        expect(fetched).toMatchObject({ kind: 'yield', reason: 'session-expired', retryAfterMs: LOST_LOGIN_PAUSE_MS });
         expect(fetched.kind === 'yield' && fetched.response).toBeUndefined();
         expect(fetched.kind === 'yield' && penaltyRetryAfterMs(fetched)).toBeUndefined();
         expect(fetched.invalidRequests).toBe(0);
@@ -132,6 +134,15 @@ describe('the session probe (AD-30)', () => {
       await h.fetch();
 
       expect([...h.governor.pacing.lanePolicies]).toEqual([[FETCH_LANE, FETCH_POLICY]]);
+    });
+
+    it('a search answered as logged out: the pause is the pace of the count it named', async () => {
+      const named = { ...CLEAR_SEARCH_HEADERS, 'x-rate-limit-ip': '300:21600:3600', 'x-rate-limit-ip-state': '290:21600:0' };
+      const h = probeHarness({ cookieAnswer: () => response(200, named, PLAIN_BODY) });
+
+      await h.search();
+
+      expect(await h.search()).toMatchObject({ reason: 'session-expired', retryAfterMs: 21_600_000 / 10 });
     });
 
     it('a downgrade on a cookie search: the same yield, and the search answer is discarded', async () => {

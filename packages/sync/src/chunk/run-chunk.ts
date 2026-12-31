@@ -18,6 +18,7 @@ import type { RunContext, RunState } from './run-chunk/run-state.ts';
 import { runSteps } from './run-chunk/step-loop.ts';
 import { CRAFTING_BASES_PROFILE } from './sync-profile.ts';
 import type { CuratedEntry, SyncProfile } from './sync-profile.ts';
+import type { HoldOffAction } from '../trade/session-auth.ts';
 
 export { DATASET_PATH, PROGRESS_PATH, REPORT_PATH, TRACKED_PATH } from './run-chunk/data-paths.ts';
 
@@ -34,9 +35,9 @@ export type StepResult =
   | {
       readonly kind: 'yielded';
       readonly entry?: DatasetEntry;
-      /** Set only on a `429`: the delay the chunk writes into `notBefore`. */
+      /** Set on a `429` and on a lost login (AD-30): the delay the chunk writes into `notBefore`. */
       readonly retryAfterMs?: number;
-      /** Set only on AD-30's `session-expired` downgrade: no `notBefore`, `backoff(1)`. */
+      /** Set only on AD-30's `session-expired` yield: it names the wait. */
       readonly sessionExpired?: true;
     };
 
@@ -47,9 +48,9 @@ interface ChunkAuth {
   /** Called once after the lock and `notBefore` check: a due hold-off settles `held-off`. */
   settleHeldOffIfDue(holdOffUntil: string | undefined, now: string): void;
   /** The hold-off action the next progress write applies, or `undefined` to carry the field. */
-  pendingHoldOff(): 'write' | 'clear' | undefined;
+  pendingHoldOff(): HoldOffAction | undefined;
   /** The progress write applied `action`; the holder stops keeping it. */
-  holdOffApplied(action: 'write' | 'clear'): void;
+  holdOffApplied(action: HoldOffAction): void;
 }
 
 /** What the run-start gate sees. Later stories add to it. */
@@ -168,7 +169,7 @@ export type ChunkOutcome =
   | (ChunkOutcomeBase & { readonly kind: 'bounded'; readonly bound: ChunkBound })
   | (ChunkOutcomeBase & {
       readonly kind: 'yielded';
-      /** `true` only on AD-30's `session-expired` yield, which reset pacing. */
+      /** `true` only on AD-30's `session-expired` yield. */
       readonly sessionExpired?: true;
     })
   | (ChunkOutcomeBase & { readonly kind: 'busy' })

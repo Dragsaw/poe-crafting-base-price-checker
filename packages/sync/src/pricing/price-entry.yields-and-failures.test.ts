@@ -242,7 +242,7 @@ describe('createPricingStep: the session-expired yield (AD-30)', () => {
     waitedMs: 0,
     skips: [],
     invalidRequests: 0,
-    retryAfterMs: 0,
+    retryAfterMs: 5000,
     reason: 'session-expired',
   };
 
@@ -266,19 +266,21 @@ describe('createPricingStep: the session-expired yield (AD-30)', () => {
     });
   }
 
-  it('on the search: stamps lastAttemptedAt alone, keeps the earlier search fields and the price, no retryAfterMs', async () => {
+  it('on the search: stamps lastAttemptedAt alone, keeps the earlier search fields and the price, and passes the pause on', async () => {
     expect(await expiringStep('POST')(ENTRY)).toStrictEqual({
       kind: 'yielded',
       entry: { ...PREVIOUS, lastAttemptedAt: NOW },
       sessionExpired: true,
+      retryAfterMs: 5000,
     });
   });
 
-  it('on the fetch: keeps the search fields from this entry’s search and the price, no retryAfterMs', async () => {
+  it('on the fetch: keeps the search fields from this entry’s search and the price, and passes the pause on', async () => {
     expect(await expiringStep('GET')(ENTRY)).toStrictEqual({
       kind: 'yielded',
       entry: { ...PREVIOUS, lastAttemptedAt: NOW, lastSearchId: SEARCH_ID, lastSearchLeague: LEAGUE },
       sessionExpired: true,
+      retryAfterMs: 5000,
     });
   });
 });
