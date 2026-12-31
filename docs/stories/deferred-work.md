@@ -577,14 +577,6 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
 ## Deferred from: rare jewels story 5.4 (2026-12-31)
 
 - source_spec: `docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-label-the-frozen-crafting-bases-prices-after-a-league-change-result.md`
-  summary: [HIGH] [NOTE FOR ARCHITECT] Keep the old prices until a real new price replaces them. Do this before the next league change.
-  evidence: Finding 3 of the review of PR #327. `priceOf` in `packages/sync/src/pricing/price-entry.ts` writes `no-exchange-rate`
-    over an old price when `data/currencies.json` has no rate of the new league, and `priceEntry` writes `no-listings` over it after
-    an empty search. The old prices then go one by one under an unchanged label, but FR-31 and state 51 say that prices and order
-    stay. With the 40 dearest crafted prices replaced, Two Hand Swords fell from rank 1 to rank 8. AD-9 and AD-20 must change first.
-  retry_when: never — needs a human
-
-- source_spec: `docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-label-the-frozen-crafting-bases-prices-after-a-league-change-result.md`
   summary: [NOTE FOR UX] Show the `league-mismatch` record of the sync report in Problems and on the sync button.
   evidence: Finding 1 of the review of PR #327. A wrong league name in `data/config.json` stops each sync run, and
     `sync-report.json` holds a `league-mismatch` record, but `packages/web/src/frame/problem-summary.ts` does not read it. The
@@ -625,3 +617,13 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     `packages/web/src/list/`. The link of a triple line stands 16px further right than that of an expansion line, whose grid has a
     padding at the right. No figure is wrong. From the review of PR #324: `BoundedList` repeats the row limit of `RankedList`, and
     `withoutPriceCopy` repeats `groupCopy` in `list/format.ts`.
+
+## Deferred from: plan-keep-old-league-prices (2026-12-31)
+
+- source_spec: `docs/stories/plan-keep-old-league-prices.md`
+  summary: [NOTE FOR PM] [NOTE FOR UX] Bring FR-23, FR-31 and state 51 in line with the kept prices of a previous league (AD-9).
+  evidence: FR-23 says that an entry with readable listings becomes `not-yet-synced` when there is no current divine rate. After a
+    league change, Crafting Bases now keeps its old price until the first price of the new league. FR-31 and state 51 of
+    `EXPERIENCE.md` say that after that first price an entry with only an old price reads as not yet synced. An entry with an
+    empty search in the new league reads as `no-listings`.
+  retry_when: never — needs a human
