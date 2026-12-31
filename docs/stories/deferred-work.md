@@ -20,6 +20,7 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     - `retry_when` is optional. When present, it is one of the forms the sweep can check: `Story <n.n> is done in
       sprint-status.yaml` (a story that sprint-status.yaml lists), `master has moved past <sha>`, or
       `never — needs a human`. Never tie an entry to a future planning event (epic 4 retro L2).
+      Never name a ticket of `docs/initiative-*/` in the first form: its number can match an older story there.
     - A field may wrap onto lines indented by two or more spaces. A blank line, a heading or a new bullet ends the entry.
     - Do not write an id. The id is `dw-` plus a hash of source_spec and summary, so editing either field
       makes a new entry and a new issue.
@@ -302,12 +303,6 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     or `test/fixtures/`, and not `.npmrc`. The CSS lint test, the build and the fixture tests read them.
 
 - source_spec: `docs/initiative-rare-jewels/tickets/epic-pacer-and-sync-profiles/tickets/story-publish-only-the-active-profile-from-the-sync-host-result.md`
-  summary: Check `data/rare-jewels/dataset.json` and its report and progress file in `pnpm test:data`.
-  evidence: The tick commits these files under the rare-jewels profile. The only live-data test of that directory is
-    `packages/sync/src/rare-jewels/tracked.data.test.ts`, so a file that a power cut truncated passes the deploy gate.
-    The files do not exist until the first rare-jewels sync, so the check must accept their absence.
-
-- source_spec: `docs/initiative-rare-jewels/tickets/epic-pacer-and-sync-profiles/tickets/story-publish-only-the-active-profile-from-the-sync-host-result.md`
   summary: Keep the prices that sync wrote after a half-done rebase when the tick aborts that rebase.
   evidence: High. `clear_leftovers` in `ops/pi/tick.sh` runs `git rebase --abort` before anything saves the work tree. When a
     power cut or a timeout ends a tick inside its rebase, `poe-sync` starts and writes new prices. The next tick drops
@@ -345,3 +340,35 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   evidence: `resolvedPrice` in `packages/core/src/price-trust.ts` checks the league of a `priced` observation only, so after a
     league change an old empty search still reads as empty in the new league. Rare Jewels has its own check (story 4.1).
     The frozen snapshot of AD-19 hides the case, because Crafting Bases then ranks in the league of its snapshot.
+
+## Deferred from: rare jewels story 3.2 (2026-12-31)
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-exact3-trade-sync/tickets/story-run-the-rare-jewels-profile-through-the-sync-commands-result.md`
+  summary: Keep the pause of a 429 when the dataset write fails. Do this before rare jewels story 3.3.
+  evidence: `publish` in `packages/sync/src/chunk/run-chunk/publish-artifacts.ts` writes the dataset before the progress
+    file, so a failed dataset write loses `notBefore`, for both profiles. The code is older than PR #309. The review of
+    that PR reproduced it: with a `retry-after` of 3,600 s and one failed dataset write, the next request came after 36 s.
+    Progress must still never record a completion that the dataset does not hold.
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-exact3-trade-sync/tickets/story-run-the-rare-jewels-profile-through-the-sync-commands-result.md`
+  summary: Share the marking and recovery rules of the catalogue check between the two sync profiles.
+  evidence: `checkEntryStats` in `packages/sync/src/rare-jewels/run-start.ts` repeats rules of `checkCatalogue` in
+    `packages/sync/src/chunk/catalogue-check.ts`. A change of AD-7 or AD-9 in one file leaves the other profile on the
+    old rule.
+
+## Deferred from: rare jewels epic E01 retrospective (2026-12-31)
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-pacer-and-sync-profiles/epic-pacer-and-sync-profiles-retrospective.md`
+  summary: Decide whether the recovery procedures of the sync host runbook become scripts with tests, and build the approved ones.
+  evidence: The two review rounds of PR #307 gave 17 findings, and 14 of them were in the text or the commands of
+    `ops/pi/README.md`. The section *Procedures as scripts* of the retrospective names the four candidates, their order and
+    what stays text. No test compares the `grep` patterns of *Files of the other profile* with the lines that
+    `packages/sync/src/sync.ts` prints, so a changed log line can make real output look like a wrong write.
+  retry_when: never — needs a human
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-pacer-and-sync-profiles/epic-pacer-and-sync-profiles-retrospective.md`
+  summary: Decide whether the owner gets an alert when the sync host stops publishing, and through which channel.
+  evidence: A tick that exits 2 to 6 shows only in the journal of the Pi. In git, no `pi sync` commit exists between
+    2026-12-29 08:00 and 2026-12-30 14:28 (+01:00), and nothing reported that gap. Its cause is not known. A check outside
+    the Pi, for example a scheduled workflow that reads the age of the last tick commit, also sees a Pi that is off.
+  retry_when: never — needs a human
