@@ -64,7 +64,7 @@ An unattended build stops at this story. No other story waits for it.
 | E03-REQ-10 | OKR-1 and OKR-2 | A number for each, with the band of the PRD | Agent, same script |
 | E03-REQ-10, INV-7 | The journal of 24 hours | The number of lines with `the trade API answered 429`. The target is 0 | Owner |
 | E03-REQ-10 | A result of OKR-1, OKR-2, CM-1 or A-9 that fails | The owner has the report first, and the record names the failed gate. If none fails, the record says so | Agent |
-| E03-REQ-10, INV-13 | `git log` of the four root files over the pass | No commit after the switch | Agent |
+| E03-REQ-10, INV-13 | `git log` of the four root files over the pass | No commit from the switch to the switch back. *Notes* names one exception | Agent |
 | E03-REQ-11 | OQ-49 | The limits, the date and the band that is in reach | Agent, from the owner's output |
 | E03-REQ-11, INV-5 | One `Ruby` and one `Emerald` link from the published data | Each listing on the trade page has exactly three modifiers | Owner or agent, browser |
 
@@ -75,13 +75,13 @@ Verify: the record holds a value for each row above.
 A step that names a row above adds only its time or its extra check.
 
 1. Before the switch (owner): story 1.4 is on the host, and one tick under the old profile exits 0. Before the profile line is edited, `data/currencies.json` on the host holds a `mirror` entry. Story 4.3 adds it with the second tick after its merge, because a tick refreshes the rates before it pulls. If the entry is absent, run the tick again. If the tick prints a warning that names `mirror`, poe2scout has no Mirror price, and the owner decides whether to wait.
-2. After the switch (owner): do the row *The host after the switch*. No old pause is active.
+2. After *Pause syncing*, before the profile line is edited (owner): `systemctl is-active poe-sync` prints `inactive`. If it does not, pause again. After the switch (owner): do the row *The host after the switch*. No old pause is active.
 3. First requests (owner): the first league check and the first search succeed. Then read the limits for the row *OQ-49*.
 4. As soon as one `Ruby` and one `Emerald` price is published: do the `INV-5` row. Do not wait for the full pass. If a listing does not have exactly three modifiers, the owner switches back.
 5. First published report (agent): read the `unrated-listing-currency` records, and compare some prices with the trade page. A listing in a currency with no rate counts as 0 (AD-20).
-6. First tick (agent): its commit holds only the three rare-jewels output files and `data/currencies.json`, and the page deploys.
+6. First tick (agent): its commit holds only the three rare-jewels output files and `data/currencies.json`, and the page deploys. The Rare Jewels page then shows `N of M triples have a price from <league> so far.`, and N agrees with the published file. Jackpots can still be empty and say that no set has four usable prices yet.
 7. After 24 hours (owner): do the row *The journal of 24 hours*. Also check how long the journal is kept, and the CPU and memory use of the host.
-8. After the pass (owner): switch back once. Then the agent does the row *`git log` of the four root files*.
+8. After the pass (owner): first do the owner step of epic E05 on the published page (UJ-11 to UJ-13, and the time for OKR-3). Three days after the switch back, every rare-jewel price is marked as rough. Then switch back once. Then the agent does the row *`git log` of the four root files*.
 
 ## References
 
@@ -93,7 +93,7 @@ A step that names a row above adds only its time or its extra check.
 
 ## Notes
 
-- Before the switch: the change for the lost pause of a `429` must be on the host. The entry is in `docs/stories/deferred-work.md` (rare jewels story 3.2).
+- Before the switch: the change for the lost pause of a `429` must be on the host. Pull request #314 made it. The tick of step 1 brings it, with the later login changes (#322, #325, #329).
 - `pnpm test:data` checks the three published files (`packages/sync/src/rare-jewels/published.data.test.ts`).
 - Decision: 2026-12-31, the story is `hitl: true`, because an agent has no access to the host or its secrets. It is the only such story.
 - Assumption: PA-1. The bands of OKR-1 and OKR-2 are proposals. If the owner changes them, only the reading of this record changes.
@@ -104,8 +104,11 @@ A step that names a row above adds only its time or its extra check.
 - The owner's own searches on the trade site share the limit of the home address with the host. During the pass, the owner notes the time of each larger set of price checks, so that a `429` can be compared with it.
 - Decision: 2026-12-31, the owner lowered the target share of the trade pace from 88% to 65%. `AD-45` holds the reason and the rates.
 - Live pace of story 1.1: OKR-1 alone does not test the pacer. For each tick window of the pass, also count the entries whose `lastAttemptedAt` is after the previous tick commit, and divide by the hours. Compare that rate with the modelled rate of `AD-45` for the limits that were in force.
-- The limits can change during the pass, because a refused cookie starts a hold-off of 24 h. The owner therefore gives the output of `pnpm sync:auth-status` at the start and at the end, and the time and the outcome word of each cookie outcome in the journal, for example `unauthenticated (expired)`. The owner does not copy the rest of the line, because it holds header values. State which windows ran with the cookie.
+- The limits can change during the pass, because a refused cookie starts a hold-off of 24 h. A refused login can also stop all pricing for up to 6 h. A first Cloudflare challenge pauses for up to 6 h and starts no hold-off (AD-30). Both make the pass longer, so the record names them. The owner therefore gives the output of `pnpm sync:auth-status` at the start and at the end, and the time and the outcome word of each cookie outcome in the journal, for example `unauthenticated (expired)`. The owner does not copy the rest of the line, because it holds header values. State which windows ran with the cookie.
 - Before the count for CM-1, the owner checks that the oldest line of `journalctl -u poe-sync` is older than the 24 hours. A log in memory ends at a reboot, and a count of 0 would then prove nothing.
 - Pace before the pass: the crafting-base ticks after 2026-12-31 04:00 (+01:00) already use the new pacer, so the same count over `data/dataset.json` gives a first live rate with no work on the host. The retrospective of E01 holds the rates before that.
-- Cookie: OQ-49 needs an authenticated search. Before the switch, the owner reads the `hold-off:` line of `pnpm sync:auth-status`. During a hold-off no search uses the cookie, also after a rotation, so the first authenticated search is possible only when that time is past.
-- From the E04 retrospective, not a gate: after the pass, the agent can count the jackpots with a lift below 0.5 and those with a rough price. Story 5.3 holds the question and the trial with invented prices.
+- Cookie: OQ-49 needs an authenticated search. Before the switch, the owner reads the `hold-off:` line of `pnpm sync:auth-status`. During a hold-off no search uses the cookie, also after a rotation. The first authenticated search is possible when that time is past, or after *Use a new cookie at once* in `ops/pi/README.md`. Start with `hold-off: none` if you can: after a switch, sync can take a time that is `past` for a challenge, and one real challenge then holds off a good cookie for 24 h (`docs/stories/deferred-work.md`, *Let a live login also end an ended hold-off*).
+- Exception to the row *`git log` of the four root files*: step 5 of *Use a new cookie at once* commits `data/sync-progress.json` as `chore(data): end the login hold-off`. It removes one or two times and no price. The record names such a commit. The owner has not confirmed this exception (INV-13).
+- OQ-49 has a first answer: GM-71 holds the limits that the host saw on 2026-12-31, 600 searches in 21,600 s with a login. This story confirms or corrects it, and then closes OQ-49.
+- A complete key can have no price although its search found items, when no listing was readable (AD-9). Its state is then `not-yet-synced` with a `lastSearchId`. OKR-2 counts only `priced` keys. The record lists these keys apart.
+- From the E04 retrospective, not a gate: after the pass, the agent can count the jackpots with a lift below 0.5 and those with a rough price. The entry *Count the low-lift warnings and the rough marks of Jackpots again* in `docs/stories/deferred-work.md` holds the question.

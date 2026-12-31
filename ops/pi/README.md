@@ -45,8 +45,10 @@ is not in these tables, ask the agent, and give it these lines.
 If all of this is healthy, open the *Actions* page of the GitHub repository. The last run of `deploy.yml` must
 be green. If its `pnpm check` step names a sync file, follow *Truncated `dataset.json`*.
 
-Sync sends at most 65 searches in an hour, in practice about 61. One search prices one entry. With 3,900 tracked
-entries, a full pass takes about 64 hours. So a price that is two or three days old is normal.
+Sync sends at most 65 searches in an hour, in practice about 61. One search prices one entry, and sync never prices a
+pruned entry. On 2026-12-31, the active entries are 2,982 for `rare-jewels` and 1,237 for `crafting-bases`. A full
+pass takes about 49 and 20 hours. So a rare-jewel price that is two days old is normal. Without a login, a pass takes
+two times as long.
 
 What the session log tells you. Its `waiting until` times are in UTC (`Z`):
 

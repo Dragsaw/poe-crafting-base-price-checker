@@ -14,7 +14,7 @@ headless: true
 
 | Story | Status | PR | First review | Independent review |
 | --- | --- | --- | --- | --- |
-| 5.1 Files, address and frame | built | #313 | see its result file | findings closed in the PR. The report was not read here |
+| 5.1 Files, address and frame | built | #313 | 23 findings, 4 medium | its report was not read here |
 | 5.2 Leaderboard and Synergy | built | #324 | 39 findings, 16 medium | 13 findings. 23 of 75 breaks passed the tests |
 | 5.4 Frozen label | built | #327 | 29 findings, 1 medium | 6 findings. 11 of 27 breaks passed, 9 of them matter |
 | Readability of 5.2 | merged | #330 | not counted here | 15 findings. 13 of 14 breaks passed. The other one was a control |
@@ -133,7 +133,7 @@ Ranked by the order of the skill. "Applied" means applied in the pull request of
 | 2 | A reason on the revision line, in the pins and in *Parallel worktrees* | Lesson 3 | Applied |
 | 3 | Rule 4: five kinds for a page, a second reader, a ticket's list is a start | Lesson 1 | Applied. Only the next page story can prove it |
 | 4 | Rule 7: read a page ticket as a player, with a pointer for `bmad-agent-po` | Lesson 2 | Applied |
-| 5 | A walk as a player in `agent-browser-checks.md` | Lesson 2 | Applied |
+| 5 | A walk as a player: rule 8 of `agent-browser-checks.md`, with a pointer in rule 7 of the brief | Lesson 2 | Applied |
 | 6 | Corrections and notes in story 3.3 | The table above | Applied. No requirement changed |
 | 7 | The pass times in `ops/pi/README.md` | The section above | Applied |
 | 8 | Ledger: three entries about one string joined, the shared row code joined, the clock entry removed | `deferred-work.md` | Applied |
