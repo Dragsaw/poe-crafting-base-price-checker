@@ -7,11 +7,14 @@ import { spacing, typeStyle } from '../../theme/tokens';
 import { markTooltipParts } from './trust-words';
 import { TrustWords } from './TrustWords';
 
-/** Opens to the right of the mark, its top 6px above the mark's (DESIGN.md `mark-tooltip`). */
-const MARK_TOOLTIP_OFFSET = { mainAxis: 6, crossAxis: -6 } as const;
+/** Opens to the right of the mark, its top 6px above the mark's (DESIGN.md `mark-tooltip`); `above` is for a mark with no room there. */
+const MARK_TOOLTIP = {
+  right: { position: 'right-start', offset: { mainAxis: 6, crossAxis: -6 } },
+  above: { position: 'top-end', offset: 6 },
+} as const;
 
 /** Always reserved, so every figure ends at one x; a current price renders no element (DESIGN.md `trust-mark`). */
-export function MarkSlot({ trust }: { readonly trust: PriceTrust }): JSX.Element {
+export function MarkSlot({ trust, opens = 'right' }: { readonly trust: PriceTrust; readonly opens?: keyof typeof MARK_TOOLTIP }): JSX.Element {
   const parts = markTooltipParts(trust);
   return (
     <span
@@ -31,8 +34,7 @@ export function MarkSlot({ trust }: { readonly trust: PriceTrust }): JSX.Element
               <TrustWords parts={parts} fontWeight={600} />
             </span>
           }
-          position="right-start"
-          offset={MARK_TOOLTIP_OFFSET}
+          {...MARK_TOOLTIP[opens]}
         >
           <span data-row-mark={parts.verdict} style={{ display: 'inline-flex', cursor: 'help' }}>
             <VerdictMark verdict={parts.verdict} />

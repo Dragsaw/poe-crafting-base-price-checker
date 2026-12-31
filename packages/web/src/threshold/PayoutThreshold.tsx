@@ -46,13 +46,16 @@ function ghostText(draft: number | string): string {
 export function PayoutThreshold({
   value,
   onChange,
+  max = THRESHOLD_MAX,
 }: {
   readonly value: number;
   readonly onChange: (value: number) => void;
+  /** The upper end of the slider and of the typed figure. */
+  readonly max?: number;
 }): JSX.Element {
   const id = useId();
   const unitId = useId();
-  const { draft, current, onDraftChange, onBlur, onSlide } = useThresholdDraft(value, onChange);
+  const { draft, current, onDraftChange, onBlur, onSlide } = useThresholdDraft(value, onChange, max);
 
   return (
     <div
@@ -81,7 +84,7 @@ export function PayoutThreshold({
         {THRESHOLD_WORD}
         <GreaterEqualMark />
       </label>
-      <ThresholdFigure id={id} unitId={unitId} draft={draft} onDraftChange={onDraftChange} onBlur={onBlur} />
+      <ThresholdFigure id={id} unitId={unitId} draft={draft} max={max} onDraftChange={onDraftChange} onBlur={onBlur} />
       <Slider
         data-threshold-slider=""
         classNames={{ root: 'fg-threshold-slider', thumb: 'fg-threshold-thumb' }}
@@ -92,7 +95,7 @@ export function PayoutThreshold({
         color={colors.accent}
         label={null} // eslint-disable-line unicorn/no-null -- boundary: Mantine turns its floating value label off only on `null`.
         min={THRESHOLD_MIN}
-        max={THRESHOLD_MAX}
+        max={max}
         step={THRESHOLD_STEP}
         value={current}
         onChange={onSlide}
@@ -102,7 +105,7 @@ export function PayoutThreshold({
 }
 
 // The typed figure commits debounced and the slider at each step; both share the last valid value.
-function useThresholdDraft(value: number, onChange: (value: number) => void) {
+function useThresholdDraft(value: number, onChange: (value: number) => void, max: number) {
   const [draft, setDraft] = useState<number | string>(value);
   const [current, setCurrent] = useState(value);
   const lastValid = useRef(value);
@@ -122,7 +125,7 @@ function useThresholdDraft(value: number, onChange: (value: number) => void) {
     if (parsed === undefined) {
       return;
     }
-    const threshold = clampThreshold(parsed);
+    const threshold = clampThreshold(parsed, max);
     settle(threshold);
     commit(threshold);
   };
@@ -132,7 +135,7 @@ function useThresholdDraft(value: number, onChange: (value: number) => void) {
   };
   const onSlide = (next: number): void => {
     commit.cancel();
-    const threshold = clampThreshold(next);
+    const threshold = clampThreshold(next, max);
     settle(threshold);
     setDraft(threshold);
     onChange(threshold);
@@ -144,11 +147,12 @@ interface ThresholdFigureProperties {
   readonly id: string;
   readonly unitId: string;
   readonly draft: number | string;
+  readonly max: number;
   readonly onDraftChange: (next: number | string) => void;
   readonly onBlur: () => void;
 }
 
-function ThresholdFigure({ id, unitId, draft, onDraftChange, onBlur }: ThresholdFigureProperties): JSX.Element {
+function ThresholdFigure({ id, unitId, draft, max, onDraftChange, onBlur }: ThresholdFigureProperties): JSX.Element {
   return (
     <div
       data-threshold-figure=""
@@ -171,7 +175,7 @@ function ThresholdFigure({ id, unitId, draft, onDraftChange, onBlur }: Threshold
         <span aria-hidden="true" style={{ display: 'inline-block', visibility: 'hidden', whiteSpace: 'pre', fontVariantNumeric: 'tabular-nums' }}>
           {ghostText(draft)}
         </span>
-        <ThresholdInput id={id} unitId={unitId} draft={draft} onDraftChange={onDraftChange} onBlur={onBlur} />
+        <ThresholdInput id={id} unitId={unitId} draft={draft} max={max} onDraftChange={onDraftChange} onBlur={onBlur} />
       </span>
       <span id={unitId} data-threshold-unit="" style={{ ...typeStyle('label'), color: colors['text-secondary'] }}>
         {THRESHOLD_UNIT}
@@ -180,7 +184,7 @@ function ThresholdFigure({ id, unitId, draft, onDraftChange, onBlur }: Threshold
   );
 }
 
-function ThresholdInput({ id, unitId, draft, onDraftChange, onBlur }: ThresholdFigureProperties): JSX.Element {
+function ThresholdInput({ id, unitId, draft, max, onDraftChange, onBlur }: ThresholdFigureProperties): JSX.Element {
   return (
     <NumberInput
       id={id}
@@ -202,7 +206,7 @@ function ThresholdInput({ id, unitId, draft, onDraftChange, onBlur }: ThresholdF
         },
       }}
       min={THRESHOLD_MIN}
-      max={THRESHOLD_MAX}
+      max={max}
       step={THRESHOLD_STEP}
       decimalScale={THRESHOLD_DECIMALS}
       fixedDecimalScale

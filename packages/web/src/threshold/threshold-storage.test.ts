@@ -86,3 +86,17 @@ describe('clampThreshold', () => {
     expect(clampThreshold(0.125)).toBeCloseTo(0.13, 10);
   });
 });
+
+describe('a slot of another mode', () => {
+  const slot = { key: 'other', max: 2 };
+
+  it('reads and writes its own key inside its own range', () => {
+    writeStoredThreshold(5, undefined, slot);
+    expect(localStorage.getItem('other')).toBe('2');
+    expect(localStorage.getItem(THRESHOLD_STORAGE_KEY)).toBeNull();
+    expect(readStoredThreshold(undefined, slot)).toBe(2);
+    localStorage.setItem('other', '2.5');
+    expect(readStoredThreshold(undefined, slot)).toBe(DEFAULT_THRESHOLD);
+    expect(clampThreshold(2.5, 2)).toBe(2);
+  });
+});
