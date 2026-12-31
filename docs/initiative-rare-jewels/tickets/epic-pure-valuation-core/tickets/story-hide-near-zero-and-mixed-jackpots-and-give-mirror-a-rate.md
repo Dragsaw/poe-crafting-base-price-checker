@@ -49,7 +49,7 @@ The owner changed two jackpot rules after story 4.2 was built, and asked for a M
 - **E04-REQ-12 — Added by the refresh:** IF `data/currencies.json` has no `mirror` entry, THEN `pnpm currencies:refresh` shall add one from the poe2scout response.
 - **E04-REQ-12 — No Mirror price:** IF neither the file nor the response has a Mirror price, THEN the refresh shall print a warning, add nothing and exit 0.
 - **E04-REQ-12 — Rare jewels:** The rare-jewels profile shall convert a Mirror listing with the `mirror` rate.
-- **E04-REQ-12 — Crafting bases:** The crafting-bases profile shall count a Mirror listing as 0 Divine and publish no `mirror` rate (PA-9).
+- **E04-REQ-12 — Crafting bases:** The crafting-bases profile shall count a Mirror listing as 0 Divine and publish no `mirror` rate (OQ-54).
 - **E04-REQ-12 — Other currencies:** A listing in any other currency with no rate shall still count as 0 Divine in both profiles.
 
 ## Invariants & Boundaries
@@ -94,7 +94,7 @@ Verify: `pnpm exec vitest run --project core --project sync`, the tests of `tool
 ## References
 
 - parent — docs/initiative-rare-jewels/tickets/epic-pure-valuation-core/epic-pure-valuation-core.md, Requirements
-- prd — docs/initiative-rare-jewels/prd-rare-jewels/prd-rare-jewels.md, 4-Mod Jackpot view, Filters, Owner decisions, PA-9, OQ-54
+- prd — docs/initiative-rare-jewels/prd-rare-jewels/prd-rare-jewels.md, 4-Mod Jackpot view, Filters, Owner decisions, OQ-54
 - prd — docs/prds/prd-poe-crafting-base-price-checker-2026-09-12/prd.md, FR-23
 - architecture — docs/initiative-rare-jewels/arch-spine-rare-jewels/arch-spine-rare-jewels.md, AD-48, AD-49
 - architecture — docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md, AD-20
@@ -104,9 +104,11 @@ Verify: `pnpm exec vitest run --project core --project sync`, the tests of `tool
 
 - Decision: 2026-12-31, the owner hides a jackpot with a price of almost 0, asks for a Mirror rate, and wants a build filter that shows only fully usable jackpots.
 - Decision: 2026-12-31, the three entries of `docs/stories/deferred-work.md` that waited for these owner decisions are closed. This story and story 5.3 hold their work.
-- Assumption: PA-9. The Mirror rate is for rare jewels only. If the owner answers OQ-54 with yes, drop the rule of the crafting-bases profile and its test. Then Mirror listings also raise crafting-base prices.
+- Decision: 2026-12-31, the owner settled OQ-54. The Mirror rate is for rare jewels only, and crafting-base prices stay as they are.
 - Known limit: one listing in a currency with no rate beside a rated listing halves the price of the triple. That price is above the minimum, so the set still shows.
 - Known limit: a real price that rounds to 0.0001 Divine is hidden too. The published data does not tell the two apart.
 - The rate takes effect at the next search of each triple. Prices from before it stay as they are until then.
-- Live effect to check after the first tick: the tick commit holds a `mirror` entry in `data/currencies.json`.
+- Live effect to check after the second tick after the merge: `data/currencies.json` holds a `mirror` entry. The first tick refreshes the rates before it pulls this code, so it adds none.
+- Before the owner edits the profile line for rare jewels, `data/currencies.json` on the host must hold that entry. Story 3.3 has the step.
+- Revert: a revert of the code must also remove the `mirror` entry from `data/currencies.json`, with syncing paused on the host. Without the filter, crafting bases would count Mirror listings at their real value.
 - No browser check applies. No page imports the function before story 5.3.

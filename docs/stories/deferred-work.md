@@ -258,11 +258,6 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   retry_when: never — needs a human
 
 - source_spec: `docs/stories/plan-sync-any-currency-search.md`
-  summary: Add rates to `data/currencies.json` for the listing currencies `sync` counts as 0: regal, alch, vaal, annul, aug, transmute, mirror, and the greater and perfect chaos, exalted and regal orbs.
-  evidence: Each listing in such a currency pulls an entry's price toward 0, and two of them price it at the 0.0001 floor (plan E4, FR-23, AD-20). The sync report names each currency in an `unrated-listing-currency` record.
-  retry_when: never — needs a human
-
-- source_spec: `docs/stories/plan-sync-any-currency-search.md`
   summary: Decide whether a priced pair in two rated non-divine currencies should record both exchange observations.
   evidence: AD-16's one-observation rule records only the first one's rate (`priceOf` in `packages/sync/src/pricing/price-entry.ts`); the plan frontmatter `deferred[0]`. The rates are refreshed together, so their `asOf` agree today.
   retry_when: never — needs a human
@@ -301,17 +296,6 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   evidence: A pull request that changes only such a file skips `pnpm check` and still reports success. The filter in
     `.github/workflows/test.yml` matches no `*.css`, `*.html`, `*.json` or `*.txt` file in `packages/`, no file in `fixtures/`
     or `test/fixtures/`, and not `.npmrc`. The CSS lint test, the build and the fixture tests read them.
-
-- source_spec: `docs/initiative-rare-jewels/tickets/epic-pacer-and-sync-profiles/tickets/story-publish-only-the-active-profile-from-the-sync-host-result.md`
-  summary: Keep the prices that sync wrote after a half-done rebase when the tick aborts that rebase.
-  evidence: High. `clear_leftovers` in `ops/pi/tick.sh` runs `git rebase --abort` before anything saves the work tree. When a
-    power cut or a timeout ends a tick inside its rebase, `poe-sync` starts and writes new prices. The next tick drops
-    them and exits 0. The review of PR #307 reproduced it, and it is older than that PR. The case "aborts a half-done
-    rebase, then ticks normally" in `test/pi-tick.test.ts` writes fresh data in this state and does not check that it was
-    published. The *Rebase conflict* block of `ops/pi/README.md` has the safe order. Two more cases of the same
-    abort: when sync wrote untracked files that a later local commit also has, git refuses the abort, and every tick
-    fails until somebody helps. When the rebase stopped at the first of several local commits, sync goes on from that
-    older dataset, and the prices of the later commits stay only in the old commits. The tick does not log their id.
 
 - source_spec: `docs/initiative-rare-jewels/tickets/epic-pacer-and-sync-profiles/tickets/story-publish-only-the-active-profile-from-the-sync-host-result.md`
   summary: Make the *Pause syncing* loop of the sync host runbook wait for a tick that is `deactivating`.
@@ -402,6 +386,54 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     `packages/sync/src/sync.ts` prints, so a changed log line can make real output look like a wrong write.
   retry_when: never — needs a human
 
+## Deferred from: half-done rebase of the publish tick (2026-12-31)
+
+- source_spec: `docs/stories/plan-keep-prices-after-a-half-done-rebase.md`
+  summary: Let the publish tick clear the untracked files that a cut checkout of the remote leaves.
+  evidence: Older than this plan, and it loses no data. A power cut in the checkout of a `git pull` can leave new files
+    of the remote as untracked files, because git writes the index last. The drift guard of `ops/pi/tick.sh` then exits
+    3 at each tick until a person helps.
+
+- source_spec: `docs/stories/plan-keep-prices-after-a-half-done-rebase.md`
+  summary: Let the publish tick remove a stale lock of the branch master.
+  evidence: Older than this plan, and it loses no data. A power cut in a commit can leave `.git/refs/heads/master.lock`.
+    `clear_leftovers` in `ops/pi/tick.sh` removes only `index.lock` and `HEAD.lock`, so each later commit fails until
+    a person helps.
+
+- source_spec: `docs/stories/plan-keep-prices-after-a-half-done-rebase.md`
+  summary: Decide whether the publish tick must keep a trade pause when a power cut truncates only the progress file
+    during a half-done rebase.
+  evidence: When the write of a pause to the progress file alone is cut off, no fresh sync file exists. The
+    same is true when the dataset and the progress file are both cut off. `leave_rebase` in `ops/pi/tick.sh` then takes the file for one that git wrote, copies it into `.git` and restores the version of
+    `master`, which can lack the pause. The same applies to an index entry that is still unmerged after a stopped tick.
+    The `git rebase --abort` that the plan replaced had the same loss. An exit 2 would stop the host after each power cut
+    in a checkout. PR #314 is to write the progress file with a temporary file, a flush and a rename. When sync does that,
+    it can no longer leave a cut-off progress file, and this entry can go. The name of the temporary file must match
+    `data/**/*.tmp`, which git ignores: with another name, a leftover gives exit 3 at each tick.
+  retry_when: never — needs a human
+
+- source_spec: `docs/stories/plan-keep-prices-after-a-half-done-rebase.md`
+  summary: Refuse a tick by hand while a sync runs in the same checkout.
+  evidence: `ops/pi/README.md` allows a tick by hand only while `poe-sync` is stopped, and nothing checks it. The unit
+    stops `poe-sync` first. When a sync writes a file between the check and the replacement in `leave_rebase` of
+    `ops/pi/tick.sh`, the new prices are lost. The `git rebase --abort` before it had the same window.
+
+- source_spec: `docs/stories/plan-keep-prices-after-a-half-done-rebase.md`
+  summary: Let the publish tick find a git object that is already empty before it commits or pulls.
+  evidence: The cause is closed: `ops/pi/tick.sh` sets `core.fsync=all` for each of its git calls, so a power cut no longer
+    leaves an empty object of a tick (git 2.36 or newer; the Pi has 2.47.3). What stays is an object that is empty from
+    before that change, from a git command by hand, or from a damaged card. `git add` reuses it, the commit then points to
+    it, and `git pull --rebase` fails and can remove the sync file from the checkout. A tick with an emptied dataset object
+    showed this under Git Bash. A check of the objects before the pull would find it.
+
+- source_spec: `docs/stories/plan-keep-prices-after-a-half-done-rebase.md`
+  summary: Keep files that a person staged by hand during a half-done rebase of the publish tick.
+  evidence: The independent review of PR #312 reproduced it. After `git add data` in a half-done rebase, git has the new
+    content, so `leave_rebase` in `ops/pi/tick.sh` takes a sync file for an old one, publishes the version of `master` and
+    exits 0. The new prices stay only as unnamed git objects. A staged edit of another file is also lost, because the
+    saved diff compares with the index. No script or runbook step does this `git add`. A fix can log the object id of each
+    replaced sync file that is in neither `HEAD` nor `master`, and take the diff against `HEAD`.
+
 ## Deferred from: rare jewels story 4.2 (2026-12-31)
 
 - source_spec: `docs/initiative-rare-jewels/tickets/epic-pure-valuation-core/tickets/story-infer-four-modifier-jackpots-from-triple-prices-result.md`
@@ -437,10 +469,60 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     and the tap budget of the advisor, and not `packages/core/src/rare-jewels/budget.data.test.ts`.
   retry_when: never — needs a human
 
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-pure-valuation-core/tickets/story-hide-near-zero-and-mixed-jackpots-and-give-mirror-a-rate-result.md`
+  summary: Warn in `pnpm currencies:refresh` when a rate makes a very large jump from the rate in the file.
+  evidence: `planRates` in `tools/currencies-refresh/plan.ts` accepts each price above 0 from poe2scout, for every currency. A wrong
+    price stays in the listing prices until a later refresh and a new search. Mirror has the most risk, because its market is
+    thin: the capture has a quantity of 39, against 1,116,285 for Divine. The review of PR #321 got 0.00133 and 5,330,000 Divine
+    accepted after 5370, with no warning. The coordinator accepted the gap for story 4.3.
+  retry_when: never — needs a human
+
 ## Deferred from: the login check at a session start (2026-12-31)
 
 - source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
-  summary: Remove the unused probe `429` latch from `packages/sync`.
-  evidence: Since spine revision 67 nothing sets `latched` in `packages/sync/src/trade/client/governor-context.ts`. The field,
-    `latchedRetryAfterMs` in `trade/client.ts`, `compose-chunk.ts` and `chunk/run-chunk.ts`, and its readers in
-    `chunk/run-chunk/chunk-ending.ts` and `failure-path.ts` have no effect. The change left them because PR #314 edits the same files.
+  summary: Remove the unused probe `429` latch from `packages/sync`, only after PR #314 is merged.
+  evidence: Since spine revision 67 nothing sets `latched` in `packages/sync/src/trade/client/governor-context.ts`. Remove only
+    the latch input: that field, `latchedRetryAfterMs` in `trade/client.ts`, `compose-chunk.ts` and `chunk/run-chunk.ts`, and
+    its reads in `chunk/run-chunk/chunk-ending.ts` and `failure-path.ts`. In PR #314 the functions with these reads also save
+    the pause. Keep their `notePause` calls.
+  retry_when: never — needs a human
+
+- source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
+  summary: Pause sync after a refused or ended login, so that no logged-out search goes out on an unknown count.
+  evidence: Findings 2 and 3 of the review of PR #322. After a `401` or `403` without rate-limit headers, a refused fetch, or a
+    restart in the 24 h hold-off, the next logged-out search can get a `429` when 299 or more searches are used
+    (`packages/sync/src/sync/session-start.test.ts`). The second PR after #322 owns this: a `notBefore` with its own reason.
+  retry_when: never — needs a human
+
+- source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
+  summary: Do not hold off the cookie for 24 h after one Cloudflare challenge on the first search.
+  evidence: Finding 4a of the review of PR #322. `settleSession` in `packages/sync/src/trade/client/session-cookie.ts` takes a `403`
+    with `cf-mitigated` as a refusal, also with a valid cookie. The second PR after #322 owns this.
+  retry_when: never — needs a human
+
+- source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
+  summary: Log login evidence when the first search settles nothing.
+  evidence: Finding 6 of the review of PR #322. After a `5xx` or a `400` on the first search the log says only `not-probed`, at the
+    end of the process. The second PR after #322 owns this.
+  retry_when: never — needs a human
+
+- source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
+  summary: Decide if sync must price logged out when the cookie itself causes a `400` or a `5xx` again and again.
+  evidence: Finding 5 of the review of PR #322. Such an answer settles nothing, so each next first search carries the same cookie.
+    A `400` stops the run for 6 h, and a `5xx` backs off up to 6 h, without end. No such answer to a bad cookie is known.
+    One option is to settle as logged out after some unsettled answers in a row, without the `429`s.
+  retry_when: never — needs a human
+
+- source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
+  summary: Correct the comments and documents that still describe the logged-out baseline search.
+  evidence: Finding 8 of the review of PR #322: comments in `packages/sync/src/sync-batch.ts`, `sync.ts`, `sync/session-state.ts` and
+    `chunk/run-chunk.ts`, which PR #314 also changes; `preWaitMs` in `sync/session-pacing.ts`, which only a test uses; OQ-26,
+    which says that the rule names were measured once; and `ops/pi/README.md`, where the recovery step names only `expired`.
+  retry_when: never — needs a human
+
+- source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
+  summary: [NOTE FOR PM] Decide if FR-20 still holds, and if the page must count the first search of a process.
+  evidence: Finding 8 of the review of PR #322. FR-20 says that a dead cookie leaves the outcome of a run unchanged, but a
+    `sync:batch` with a refused first search now ends with 0 entries completed. `packages/web/src/frame/panel-columns.ts` hides
+    `session-probe`, which is now a real pricing search.
+  retry_when: never — needs a human

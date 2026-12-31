@@ -116,7 +116,7 @@ describe('pnpm sync: the session with injected ports', () => {
     });
 
     it.each([
-      ['not-elevated', { status: 200, headers: {}, body: NO_RESULTS }],
+      ['not-elevated', { ...LIVE, headers: { ...LIVE.headers, 'x-rate-limit-rules': 'Ip' } }],
       ['probe-rejected', { status: 403, headers: {}, body: 'forbidden' }],
     ])('%s: one line after the first search, no later request carries the cookie, exit 0', async (reason, answer) => {
       const { deps, auth, err, http } = sessionFor({
@@ -157,6 +157,31 @@ describe('pnpm sync: the session with injected ports', () => {
         ['POST', COOKIE],
       ]);
       expect(auth.map(({ line }) => line)).toEqual([withEvidence('pnpm sync: authenticated')]);
+    });
+
+    it('a rule name that echoes the cookie is scrubbed from the wait line of the session', async () => {
+      const echo = 'z'.repeat(32);
+      const { deps, out } = sessionFor({
+        env: { ...COOKIE_ENV, [SESSION_COOKIE_ENV_VAR]: echo },
+        tracked: [ENTRY, SECOND, THIRD],
+        stopAfter: 2,
+        http: probing({
+          status: 200,
+          headers: {
+            'x-rate-limit-policy': 'search-policy',
+            'x-rate-limit-rules': echo,
+            [`x-rate-limit-${echo}`]: '300:21600:3600',
+            [`x-rate-limit-${echo}-state`]: '290:21600:0',
+          },
+          body: NO_RESULTS,
+        }),
+      });
+
+      expect(await syncSessionCommand(deps)).toBe(0);
+
+      const text = lines(out).join('\n');
+      expect(text).toContain('spread: [redacted] 300 per 21600 s');
+      expect(text).not.toContain(echo);
     });
 
     it('a 429 on the first search persists notBefore', async () => {

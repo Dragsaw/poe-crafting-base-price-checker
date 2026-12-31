@@ -54,7 +54,7 @@ export interface PricingStepOptions {
   readonly client: TradeClient;
   /** The active league (AD-19). The caller reads it; this module never does. */
   readonly league: LeagueId;
-  /** Every rate in `data/currencies.json`; only the current ones are used. */
+  /** The rates that the profile uses (AD-48); only the current ones price a listing. */
   readonly rates: readonly CurrencyRate[];
   readonly itemTypes: ItemTypes;
   /** The published entries, so an unanswered attempt keeps what was there. */
@@ -195,8 +195,7 @@ async function runSearch(
 ): Promise<Searched | Yielded> {
   const { client, league } = context;
   const search = await sendLeg(() =>
-    // Cookie-eligible: the governor probes on the first answered search and
-    // attaches the session cookie once it is live (AD-30).
+    // Cookie-eligible: the first search carries the session cookie and settles its state (AD-30).
     client.send({ method: 'POST', url: tradeSearchUrl(league), body, lane: SEARCH_LANE, cookieEligible: true }),
   );
   if (search.kind === 'yield') {

@@ -66,6 +66,11 @@ function rememberPolicy(pacing: PacingState, lane: string, policy: string): void
   }
 }
 
+/** For a line with server text, such as a rule name or a header: it can echo the cookie. */
+export function logRedacted({ log, auth }: GovernorContext, line: string): void {
+  log?.(auth === undefined ? line : auth.holder.redact(line));
+}
+
 // Computed once and waited once: recomputing after the wait would not terminate under a fixed test
 // clock, and `send` queues, so only this call's own responses move the ledger.
 export async function paceLane(context: GovernorContext, lane: string): Promise<number> {
@@ -77,9 +82,7 @@ export async function paceLane(context: GovernorContext, lane: string): Promise<
   }
   if (delayMs > LONG_WAIT_MS) {
     const until = new Date(Date.parse(now) + delayMs).toISOString();
-    const line = `sync: waiting until ${until} on lane ${lane} (${describePace(decision)})`;
-    // A rule name is server text, and it can echo the cookie.
-    context.log?.(context.auth === undefined ? line : context.auth.holder.redact(line));
+    logRedacted(context, `sync: waiting until ${until} on lane ${lane} (${describePace(decision)})`);
   }
   await context.wait(delayMs);
   return delayMs;

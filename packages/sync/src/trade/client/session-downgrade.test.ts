@@ -5,6 +5,7 @@ import { withEvidence } from '../../test-support/outcome-line.ts';
 
 import { createSessionAuth, SESSION_COOKIE_ENV_VAR } from '../session-auth.ts';
 import { createTradeGovernor, penaltyRetryAfterMs } from '../client.ts';
+import { FETCH_LANE } from '../endpoints.ts';
 import {
   PLAIN_BODY,
   BODY,
@@ -111,6 +112,27 @@ describe('the session probe (AD-30)', () => {
         expect(h.lines).toHaveLength(2);
       },
     );
+
+    it('a 429 on a cookie search with the logged-out rules stays a 429: its delay is kept', async () => {
+      const h = probeHarness({ cookieAnswer: () => response(429, { ...CLEAR_SEARCH_HEADERS, 'retry-after': '30' }) });
+
+      await h.search();
+      const searched = await h.search();
+
+      expect(searched).toMatchObject({ kind: 'yield', reason: 'retry-after-header', retryAfterMs: 30_000 });
+      expect(h.holder.state).toEqual({ kind: 'authenticated' });
+    });
+
+    it('a refused fetch keeps its reading on the fetch lane, never on the search lane', async () => {
+      const h = probeHarness({
+        cookieAnswer: () => response(403, { ...CLEAR_SEARCH_HEADERS, 'x-rate-limit-policy': FETCH_POLICY }, 'blocked'),
+      });
+
+      await h.search();
+      await h.fetch();
+
+      expect([...h.governor.pacing.lanePolicies]).toEqual([[FETCH_LANE, FETCH_POLICY]]);
+    });
 
     it('a downgrade on a cookie search: the same yield, and the search answer is discarded', async () => {
       const h = probeHarness({ cookieAnswer: () => response(403, {}, 'blocked') });

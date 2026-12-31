@@ -74,7 +74,7 @@ Verify: the record holds a value for each row above.
 
 A step that names a row above adds only its time or its extra check.
 
-1. Before the switch (owner): story 1.4 is on the host, and one tick under the old profile exits 0.
+1. Before the switch (owner): story 1.4 is on the host, and one tick under the old profile exits 0. Before the profile line is edited, `data/currencies.json` on the host holds a `mirror` entry. Story 4.3 adds it with the second tick after its merge, because a tick refreshes the rates before it pulls. If the entry is absent, run the tick again. If the tick prints a warning that names `mirror`, poe2scout has no Mirror price, and the owner decides whether to wait.
 2. After the switch (owner): do the row *The host after the switch*. No old pause is active.
 3. First requests (owner): the first league check and the first search succeed. Then read the limits for the row *OQ-49*.
 4. As soon as one `Ruby` and one `Emerald` price is published: do the `INV-5` row. Do not wait for the full pass. If a listing does not have exactly three modifiers, the owner switches back.

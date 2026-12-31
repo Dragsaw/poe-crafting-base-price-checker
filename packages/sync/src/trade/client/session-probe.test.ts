@@ -5,6 +5,7 @@ import { withEvidence } from '../../test-support/outcome-line.ts';
 
 import { createSessionAuth, SESSION_COOKIE_ENV_VAR } from '../session-auth.ts';
 import { createTradeGovernor } from '../client.ts';
+import { SEARCH_LANE } from '../endpoints.ts';
 import {
   BODY,
   CONTACT,
@@ -86,11 +87,8 @@ describe('the session probe (AD-30)', () => {
     expect(h.lines).toEqual([withEvidence('unauthenticated (not-elevated)')]);
   });
 
-  it.each([
-    ['one rule', CLEAR_SEARCH_HEADERS],
-    ['no rules header at all', {}],
-  ])('not elevated (%s): one line, the answer is used, and no later request carries the cookie', async (_label, headers) => {
-    const h = probeHarness({ probe: response(200, headers, PROBE_BODY) });
+  it('not elevated: one line, the answer is used, and no later request carries the cookie', async () => {
+    const h = probeHarness({ probe: response(200, CLEAR_SEARCH_HEADERS, PROBE_BODY) });
 
     const first = await h.search();
     await h.fetch();
@@ -100,6 +98,30 @@ describe('the session probe (AD-30)', () => {
     expect(h.lines).toEqual([withEvidence('unauthenticated (not-elevated)')]);
     expect(probesOf(h.sent)).toHaveLength(1);
     expect(httpOf(h.sent).map((entry) => entry.cookie)).toEqual([undefined, undefined]);
+  });
+
+  it('a 2xx that names no rule settles nothing: it is used, the fetch goes without the cookie, and the next search settles', async () => {
+    let searches = 0;
+    const h = probeHarness({
+      probe: () => {
+        searches += 1;
+        return Promise.resolve(response(200, searches === 1 ? {} : LIVE_SEARCH_HEADERS, PROBE_BODY));
+      },
+    });
+
+    const first = await h.search();
+    await h.fetch();
+    expect(first.kind === 'response' && first.response.body).toBe(PROBE_BODY);
+    expect(h.holder.state).toEqual({ kind: 'unsettled' });
+    expect(h.holder.pendingHoldOff()).toBeUndefined();
+    await h.search();
+
+    expect(h.sent.map(({ port, cookie }) => ({ port, cookie }))).toEqual([
+      { port: 'probe', cookie: COOKIE },
+      { port: 'http', cookie: undefined },
+      { port: 'probe', cookie: COOKIE },
+    ]);
+    expect(h.lines).toEqual([withEvidence('authenticated')]);
   });
 
   it.each([401, 403])(
@@ -145,7 +167,7 @@ describe('the session probe (AD-30)', () => {
       userAgent: CONTACT,
       auth: { holder: h.holder, probe },
     });
-    await next.clients.pricing.send({ method: 'POST', url: SEARCH_URL, body: BODY, cookieEligible: true });
+    await next.clients.pricing.send({ method: 'POST', url: SEARCH_URL, body: BODY, lane: SEARCH_LANE, cookieEligible: true });
 
     expect(probe.requests).toHaveLength(1);
     expect(h.lines).toEqual([withEvidence('authenticated')]);
@@ -178,7 +200,7 @@ describe('the session probe (AD-30)', () => {
 
     expect(h.waits).toEqual([21_600_000]);
     expect(h.logs).toEqual([
-      `sync: waiting until 2026-09-20T18:00:00.000Z on lane search (window: Ip 300 per 21600 s, policy ${SEARCH_POLICY})`,
+      `sync: waiting until 2026-09-20T18:00:00.000Z on lane ${SEARCH_LANE} (window: Ip 300 per 21600 s, policy ${SEARCH_POLICY})`,
     ]);
   });
 
@@ -190,6 +212,55 @@ describe('the session probe (AD-30)', () => {
 
     expect(probesOf(h.sent)).toEqual([]);
     expect(h.holder.state).toEqual({ kind: 'unsettled' });
+  });
+
+  it.each([
+    [120, 0],
+    [121, 1],
+  ])('a wait of %i s prints %i lines: the limit is two minutes', async (seconds, printed) => {
+    const full = { ...CLEAR_SEARCH_HEADERS, 'x-rate-limit-ip': `1:${String(seconds)}:60`, 'x-rate-limit-ip-state': `1:${String(seconds)}:0` };
+    const h = probeHarness({ probe: response(200, full, PROBE_BODY) });
+
+    await h.search();
+    await h.search();
+
+    expect(h.waits).toEqual([seconds * 1000]);
+    expect(h.logs).toHaveLength(printed);
+  });
+
+  it('prints a long wait before it starts', async () => {
+    const events: string[] = [];
+    const full = { ...CLEAR_SEARCH_HEADERS, 'x-rate-limit-ip': '1:600:60', 'x-rate-limit-ip-state': '1:600:0' };
+    const { clients } = createTradeGovernor({
+      http: { pricing: createFakeHttpPort({ [`POST ${SEARCH_URL}`]: response(200, full, PROBE_BODY) }) },
+      clock: createFakeClockPort(NOW),
+      wait: () => {
+        events.push('wait');
+        return Promise.resolve();
+      },
+      userAgent: CONTACT,
+      log: () => {
+        events.push('log');
+      },
+    });
+    const search = { method: 'POST', url: SEARCH_URL, body: BODY, lane: SEARCH_LANE } as const;
+
+    await clients.pricing.send(search);
+    await clients.pricing.send(search);
+
+    expect(events).toEqual(['log', 'wait']);
+  });
+
+  it('a 429 whose rate-limit headers echo the cookie is scrubbed from its line', async () => {
+    const h = probeHarness({
+      probe: response(429, { ...CLEAR_SEARCH_HEADERS, 'retry-after': '60', 'x-rate-limit-note': COOKIE }),
+    });
+
+    await h.search();
+
+    expect(h.logs).toHaveLength(1);
+    expect(h.logs[0]).toContain('"x-rate-limit-note":"POESESSID=[redacted]"');
+    expect(h.logs[0]).not.toContain(COOKIE_VALUE);
   });
 
   it('a rule name that echoes the cookie is scrubbed from the wait line', async () => {

@@ -3,7 +3,7 @@ import type { HttpPort } from '@poe/contracts';
 import type { TradeRequest, TradeResult, TradeYieldResult } from '../client.ts';
 import { countInvalidRequest, invalidRequestsFor, isInvalidRequest, isThresholdReached } from '../invalid-requests.ts';
 import { describe429 } from './describe-429.ts';
-import { fold, paceLane, readingFor } from './governor-context.ts';
+import { fold, logRedacted, paceLane, readingFor } from './governor-context.ts';
 import type { GovernorContext, IssuedExchange } from './governor-context.ts';
 import { remainingAllowance } from './remaining-allowance.ts';
 import { laneOf } from './request-shape.ts';
@@ -72,7 +72,7 @@ function settleAnswer(context: GovernorContext, issued: IssuedExchange): TradeRe
   if (response.status !== TOO_MANY_REQUESTS) {
     return { kind: 'response', ...common, response };
   }
-  context.log?.(describe429({ at: respondedAt, lane, policy, waitedMs }, response.headers, pacedOn));
+  logRedacted(context, describe429({ at: respondedAt, lane, policy, waitedMs }, response.headers, pacedOn));
   return { kind: 'yield', ...common, response, ...penaltyOf(context.pacing.ledger, response, parsed, policy) };
 }
 

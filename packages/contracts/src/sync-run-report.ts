@@ -198,11 +198,11 @@ export const CurrencyRateFallbackRecordSchema = z.strictObject({
   keptAsOf: IsoTimestampSchema.optional().describe('The kept rate’s own `asOf`, on `kept` only.'),
 });
 
-/** A fetched listing asks a currency with no current rate: it counts as 0 divine (AD-20). */
+/** A fetched listing asks a currency with no current rate that the profile uses: it counts as 0 divine (AD-20). */
 export const UnratedListingCurrencyRecordSchema = z.strictObject({
   kind: z.literal('unrated-listing-currency'),
   currencyId: CurrencyIdSchema,
-  league: LeagueIdSchema.describe('The active league, in which the currency had no current rate.'),
+  league: LeagueIdSchema.describe('The active league, in which the currency had no current rate that the profile uses.'),
   listingsCountedAsZero: z
     .int()
     .min(1)

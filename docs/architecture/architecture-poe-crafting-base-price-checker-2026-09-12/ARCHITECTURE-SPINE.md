@@ -1739,7 +1739,8 @@ its own spine (AD-32 to AD-43) governs its inside.
     a fixture.
   - two builders deciding liveness, or classifying a `5xx` or a Cloudflare `403` on the
     first search, differently.
-  - a restart sending a logged-out search while the address count is above the logged-out limit.
+  - a restart that is not held off sending a logged-out search while the address count is above
+    the logged-out limit.
   - a per-chunk governor turning on again a cookie that the process dropped.
   - a dead cookie spending a counted `4xx` on every scheduled run.
 - **Rule:** **By default, sync sends no credential.** The opt-in is a `POESESSID` value in the
@@ -1757,9 +1758,9 @@ its own spine (AD-32 to AD-43) governs its inside.
   search is the session probe. Sync sends no logged-out search to compare it with. The
   liveness test is the number of rate-limit rules in the answer: a live cookie gets more than
   one (GM-71). The test never reads a rule or policy name (AD-8). A 2xx is also the answer for
-  the entry, live or not. A `429`, a `5xx`, no answer and a `4xx` other than `401` and `403`
-  settle nothing and keep their usual meaning, and the next pricing search carries the cookie
-  again.
+  the entry, live or not. A 2xx that names no rule, a `429`, a `5xx`, no answer and a `4xx`
+  other than `401` and `403` settle nothing and keep their usual meaning, and the next pricing
+  search carries the cookie again. Until the state settles, a fetch goes without the cookie.
 
   **A settled state only downgrades.** The same test applies to every later cookie response
   under the policy of the settling answer. A cookie response under another policy is held to

@@ -116,4 +116,4 @@ The PRD's *Invariants* section binds every child. Each line gives the handle and
 - Decision: 2026-12-31, the owner lowered the target share of the trade pace from 88% to 65%. `AD-45` holds the reason and the rates. Without the session cookie a pass is now longer than the Passable band of OKR-1.
 - Assumption: the PRD's *Assumptions* are defaults that the owner did not decide.
 - Open question: OQ-49, the search allowance with the session cookie in patch 1.0. The operator answers it in the first live pass.
-- Open question: OQ-54, whether the Mirror rate also applies to crafting bases. The owner answers it. Story 4.3 builds the PRD's default.
+- Decision: 2026-12-31, the owner settled OQ-54: the Mirror rate is for rare jewels only. The PRD's *Owner decisions* holds it.

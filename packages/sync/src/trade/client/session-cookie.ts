@@ -1,13 +1,14 @@
 import type { HttpResponse } from '@poe/contracts';
 
 import type { TradeGovernorAuth, TradeRequest, TradeYieldResult } from '../client.ts';
+import { SEARCH_LANE } from '../endpoints.ts';
 import { invalidRequestsFor, isSuccess } from '../invalid-requests.ts';
 import { rateLimitPolicyOf, ruleNameCount } from '../rate-limit-headers.ts';
 import { describeEvidence, legOf } from './auth-evidence.ts';
 import { fold } from './governor-context.ts';
 import type { FoldedResponse, GovernorContext, IssuedExchange } from './governor-context.ts';
 import { resetPacingState } from './pacing-state.ts';
-import { headersFor } from './request-shape.ts';
+import { headersFor, laneOf } from './request-shape.ts';
 
 type AuthHolder = TradeGovernorAuth['holder'];
 
@@ -58,10 +59,9 @@ export function outboundHeaders(
   return hasCookie && context.auth !== undefined ? context.auth.holder.withCookie(headers) : headers;
 }
 
-// The first answered pricing request settles the state, so it carries the cookie (AD-30). It is
-// always a search: a fetch needs a search answer.
+/** Only a search settles the state (AD-30): until one has, a fetch goes without the cookie. */
 export function isSettlingSearch(context: GovernorContext, request: TradeRequest): boolean {
-  return request.cookieEligible === true && context.auth?.holder.canProbe === true;
+  return request.cookieEligible === true && context.auth?.holder.canProbe === true && laneOf(request) === SEARCH_LANE;
 }
 
 export function shouldCarryCookie(context: GovernorContext, request: TradeRequest): boolean {
@@ -88,7 +88,8 @@ function sessionExpiredYield(
 }
 
 // The verdict on a settling search. A 2xx is also the entry's answer, so only a refusal yields.
-// A 429, a 5xx and another 4xx prove nothing: the next search carries the cookie again.
+// A 2xx that names no rule, a 429, a 5xx and another 4xx prove nothing: the next search carries
+// the cookie again.
 function settleSession(
   context: GovernorContext,
   { holder }: TradeGovernorAuth,
@@ -100,7 +101,7 @@ function settleSession(
     holder.settle('probe-rejected', evidenceOf(holder, 'probe', response));
     return sessionExpiredYield(context, issued, folded);
   }
-  if (isSuccess(response.status)) {
+  if (isSuccess(response.status) && ruleNameCount(response.headers) > 0) {
     holder.rememberLivePolicy(rateLimitPolicyOf(response.headers));
     holder.settle(isElevated(response) ? 'authenticated' : 'not-elevated', evidenceOf(holder, 'probe', response));
   }

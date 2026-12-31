@@ -2,6 +2,7 @@ import { createFakeClockPort, createFakeHttpPort } from '@poe/contracts';
 import type { HttpPort, HttpRequest, HttpResponse } from '@poe/contracts';
 
 import { createTradeClient, createTradeGovernor } from '../client.ts';
+import { FETCH_LANE, SEARCH_LANE } from '../endpoints.ts';
 
 export const SEARCH_URL = 'https://trade.test/api/trade2/search/poe2/Some%20League';
 export const FETCH_URL = 'https://trade.test/api/trade2/fetch/abc';
@@ -137,8 +138,8 @@ export function createProbeHarness<Holder extends Auth['holder']>(
   });
   const { pricing, league } = governor.clients;
   const search = () =>
-    pricing.send({ method: 'POST', url: SEARCH_URL, body: BODY, lane: 'search', cookieEligible: true });
-  const fetch = () => pricing.send({ method: 'GET', url: FETCH_URL, lane: 'fetch', cookieEligible: true });
+    pricing.send({ method: 'POST', url: SEARCH_URL, body: BODY, lane: SEARCH_LANE, cookieEligible: true });
+  const fetch = () => pricing.send({ method: 'GET', url: FETCH_URL, lane: FETCH_LANE, cookieEligible: true });
   const leagues = () => league.send({ method: 'GET', url: DATA_URL, lane: 'data' });
   return { sent, lines, logs, holder, waits, governor, probe, search, fetch, leagues };
 }

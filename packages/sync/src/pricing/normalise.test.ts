@@ -1,3 +1,4 @@
+import { PUBLISHED_MINIMUM_DIVINE } from '@poe/contracts';
 import type { CurrencyRate } from '@poe/contracts';
 import { describe, expect, it } from 'vitest';
 
@@ -27,6 +28,12 @@ describe('toDivine and roundDivine', () => {
     expect(roundDivine(1.00005)).toBeCloseTo(1.0001, 10);
     expect(roundDivine(2)).toBe(2);
   });
+});
+
+it('PUBLISHED_MINIMUM_DIVINE is one step of the rounding (AD-20)', () => {
+  expect(roundDivine(PUBLISHED_MINIMUM_DIVINE)).toBe(PUBLISHED_MINIMUM_DIVINE);
+  expect(roundDivine(PUBLISHED_MINIMUM_DIVINE * 0.49)).toBe(0);
+  expect(roundDivine(PUBLISHED_MINIMUM_DIVINE * 1.51)).toBeCloseTo(PUBLISHED_MINIMUM_DIVINE * 2, 10);
 });
 
 describe('meanOfFirstTwo', () => {
