@@ -3,7 +3,7 @@ title: 'Label the frozen Crafting Bases prices after a league change'
 type: feature
 ticket: '4'
 created: '2026-12-31'
-status: in-review
+status: built
 baseline_revision: '0ca651ebda0f0a82284849ec6c19812f8919b273'
 route: full
 route_source: auto
@@ -130,6 +130,20 @@ Run on 2026-12-31 against the `frozen-prices`, `list-statement` (App), `shown-le
 
 Empty and absent values: no price, a price of a pruned entry only, and a price of an untracked entry only each give state 23. The story adds no file that a person maintains.
 
+### Agent browser checks (after review)
+
+- Session `poe-379cd40b3ed7`, 2026-12-31, 12:08 to 12:11 local time, HEAD `ff6733b03e4d9c6c22fdfe486c73d37e57c97042` (with master merged), clean tree. Copies of the built and pruned page, served on loopback. "Before" is the build of `baseline_revision` on the same data files. No trade link was opened.
+- Screenshots: `C:/Users/ilyal/AppData/Roaming/orca/chat-scratch/97c3e0a8983b619674c6cc8570ed40d9/rj54/shots/`, as `before`, `after`, `frozen`, `first`, `second`, each `-1080.png` and `-600.png`, and `after-open`, `frozen-open`, `first-open`, `second-open` with one open row. The builder looked at each one.
+
+| Check | 1080x900 | 600x900 |
+|---|---|---|
+| `present-data` | pass: league row, 44 rows, order, EV cells, marks, 44 open rows, 1081 links, cost line and 191 filter blocks equal; the two screenshots are equal byte for byte | pass, the same |
+| `league-change` | pass: `Frozen prices · Conquerors of Wraeclast · 31 Dec 2026`, 387 px of text in 786 px of room, not over a control; all else equal to `present-data` | pass, the same; the page scrolls sideways under 1000 px, as before |
+| `first-price` | pass: no label, one priced row, one link, one filter block | pass, the same |
+| `second-change` | pass: `Frozen prices · Third Test League · 31 Dec 2026`, only its one price and link | pass, the same |
+
+The first run of `second-change` had a sample price older than the newest old price of the merged data. The page then showed the league of the newest price, as AD-19 states. The run was repeated with a newer sample price.
+
 ## Plan Change Log
 
 - Two test files outside the task list changed: `recipe/craft-recipe/crafted-states.test.tsx` (see above) and `recipe/craft-recipe/test-support.tsx`, where a world can now set the active league.
@@ -190,3 +204,20 @@ The choice is one value in the ready view, so no reader can choose again. The da
 2. `league-change` -- another league in the copied `config.json`: the label, complete at 1080, and prices, order and links equal to check 1.
 3. `first-price` -- the same, with one price and the rates of the new league: no label, one priced row, no old price and no old link.
 4. `second-change` -- copy 3 with a third league: the label of the second league, and only its one price.
+
+## Auto Run Result
+
+Status: built
+
+- **Change:** after a league change, Crafting Bases keeps the prices, order and links of the newest earlier league under the frozen label. The first price of the active league ends them.
+- **Files:**
+  - `packages/web/src/load/shown-league.ts` (new): the choice of the league, and the text of the league row.
+  - `packages/web/src/App.tsx`, `frame/header-controls.tsx`: one choice for each load, passed to the ranking, header, statement, links and Craft Cost.
+  - `packages/web/src/shared/time.ts`: the date of the label.
+  - `EXPERIENCE.md`: revision 47, with its pin in `trust-words.test.ts`.
+  - Tests: `App/frozen-prices.test.tsx` and `load/shown-league.test.ts` are new. *Implementation Notes* names each changed expectation.
+  - `docs/stories/deferred-work.md`: one entry for UX.
+- **Review:** 29 findings. One medium and six low were patched, two low were deferred as one entry, and 20 were rejected with the reasons in the log.
+- **Follow-up review:** not recommended. No high and one medium entry was patched.
+- **Verification:** `vitest --project web --project advisor` 1138 of 1138 passed. The browser checks passed. `data/` has no change of this story. The pre-push hook runs `pnpm check`.
+- **Residual risks:** the two known limits of the story stay. The label date is the UTC day, which is an assumption. A very long league name can still end in an ellipsis.
