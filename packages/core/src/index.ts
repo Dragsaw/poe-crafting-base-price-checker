@@ -13,6 +13,9 @@ export { compareRankedRows, rank } from './rank.ts';
 /** The one test of an empty search against a league, for `sync` and Rare Jewels (AD-9, AD-49). */
 export { emptySearchInLeague } from './price-trust.ts';
 
+/** Whether a league has a price yet, which ends the old prices (AD-9, AD-19). */
+export { isAnyPricedInLeague } from './price-trust.ts';
+
 /** The Crafting Item Levels on offer (FR-38). */
 export { CRAFTING_ITEM_LEVELS } from './crafting-item-level.ts';
 export type { CraftingItemLevel } from './crafting-item-level.ts';

@@ -1,6 +1,7 @@
 /** The one chunk composition of the `pnpm sync*` commands; loads run under the lock (AD-7). */
 
-import type { ClockPort, FilesystemPort, GitPort, HttpPort, LeagueId, TrackedEntry } from '@poe/contracts';
+import type { ClockPort, DatasetEntry, FilesystemPort, GitPort, HttpPort, LeagueId, TrackedEntry } from '@poe/contracts';
+import { isAnyPricedInLeague } from '@poe/core';
 
 import { loadCatalogueIds } from './catalogue/catalogue-ids.ts';
 import { runChunk, writeStderr } from './chunk/run-chunk.ts';
@@ -103,6 +104,16 @@ function createChunkGovernor(options: Omit<ComposeChunkPorts, 'wrapStep'>, reque
   });
 }
 
+function hasPriceInLeague<Entry extends CuratedEntry>(
+  entries: readonly Entry[],
+  dataset: readonly DatasetEntry[],
+  league: LeagueId,
+  { keyOf }: Pick<SyncProfile<Entry>, 'keyOf'>,
+): boolean {
+  const keys = entries.filter((entry) => entry.status !== 'pruned').map((entry) => keyOf(entry));
+  return isAnyPricedInLeague(keys, new Map(dataset.map((entry) => [entry.entryKey, entry])), league);
+}
+
 function createChunkLoad<Entry extends CuratedEntry>(
   options: ComposeChunkPorts<Entry>,
   clients: ChunkGovernor['clients'],
@@ -128,6 +139,7 @@ function createChunkLoad<Entry extends CuratedEntry>(
       itemTypes,
       dataset,
       clock,
+      keepsOtherLeaguePrices: profile.showsPreviousLeague === true && !hasPriceInLeague(entries, dataset, league, profile),
     });
     return {
       publication: { league, currencyRates: outputRates(rates) },

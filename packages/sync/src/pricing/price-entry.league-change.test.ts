@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { JSON_NULL } from '../test-support/json-null.ts';
 import { MalformedRequestError, UnexpectedTradeResponseError } from './price-entry.ts';
-import { ids, LEAGUE, NOW, ok, PREVIOUS, rate, SEARCH_ID, setup, status } from './price-entry.test-support.ts';
+import { ids, LEAGUE, listings, NOW, ok, PREVIOUS, rate, SEARCH_ID, setup, status } from './price-entry.test-support.ts';
 import type { Setup } from './price-entry.test-support.ts';
 
 const EMPTY: PriceState = { state: 'no-listings' };
@@ -105,4 +105,41 @@ it.each<readonly [string, HttpResponse]>([
   ['a 400', status(400)],
 ])('%s on the search keeps an empty search of another league with its league', async (_label, search) => {
   expect(await entryAfter({ search, dataset: [PREVIOUS] })).toStrictEqual({ ...PREVIOUS, lastAttemptedAt: NOW });
+});
+
+describe('createPricingStep: an answer with no price of this league', () => {
+  const ANSWERS = [
+    ['an empty search', { results: [] }],
+    ['listings without a divine rate', { results: ids(1), fetch: ok(listings([[1, 'divine']])), rates: [rate('divine', 1, 'Standard')] }],
+  ] as const;
+  const STATE_AFTER = { 'an empty search': EMPTY, 'listings without a divine rate': NO_RATE } as const;
+  const marked: DatasetEntry = { entryKey: PREVIOUS.entryKey, price: observedIn('Standard'), lastSearchId: 'old', lastSearchLeague: LEAGUE, lastSearchEmpty: true };
+  const searched = { entryKey: PREVIOUS.entryKey, lastAttemptedAt: NOW, lastSearchId: SEARCH_ID, lastSearchLeague: LEAGUE };
+
+  it.each(ANSWERS)('%s keeps a price of another league while the page shows it', async (label, answer) => {
+    expect(await entryAfter({ ...answer, keepsOtherLeaguePrices: true, dataset: [marked] })).toStrictEqual({
+      ...searched,
+      price: marked.price,
+      ...(label === 'an empty search' && { lastSearchEmpty: true }),
+    });
+  });
+
+  it.each(ANSWERS.flatMap(([label, answer]) => [
+    [label, 'a price of this league', { ...answer, keepsOtherLeaguePrices: true }, observedIn(LEAGUE)],
+    [label, 'an empty search of another league', { ...answer, keepsOtherLeaguePrices: true }, EMPTY],
+    [label, 'a price that the page no longer shows', { ...answer, keepsOtherLeaguePrices: false }, observedIn('Standard')],
+    [label, 'a price of another league by default', answer, observedIn('Standard')],
+  ] as const))('%s replaces %s', async (label, _case, options, price) => {
+    expect(await entryAfter({ ...options, dataset: [{ ...marked, price }] })).toStrictEqual({ ...searched, price: STATE_AFTER[label] });
+  });
+
+  it('a first price replaces the old one and its mark', async () => {
+    const { price, ...rest } = (await entryAfter({ results: ids(1), fetch: ok(listings([[1, 'divine']])), keepsOtherLeaguePrices: true, dataset: [marked] })) ?? {};
+    expect(price).toMatchObject({ state: 'priced', observation: { league: LEAGUE, priceDivine: 1 } });
+    expect(rest).toStrictEqual(searched);
+  });
+
+  it('an unanswered search keeps the mark of the last answered one', async () => {
+    expect(await entryAfter({ search: status(503), keepsOtherLeaguePrices: true, dataset: [marked] })).toStrictEqual({ ...marked, lastAttemptedAt: NOW });
+  });
 });

@@ -17,7 +17,7 @@ import type {
 import { craftCost, type CraftCostResult, isJewelCategory, JEWEL_CRAFT_COST } from './craft-cost.ts';
 import { classKeyOf, craftedClassesOf } from './crafted-classes.ts';
 import type { CrossFileFailure } from './cross-file.ts';
-import { assertClock, entryTrust, NO_RECIPE_TRUST, resolvedPrice } from './price-trust.ts';
+import { assertClock, entryTrust, isAnyPricedInLeague, NO_RECIPE_TRUST, resolvedPrice } from './price-trust.ts';
 import { isEmptyPool, poolOf } from './probability.ts';
 import { compareOrdering, compareRankedRows } from './rank-order.ts';
 import { structuralCounting } from './counts/counts.ts';
@@ -276,14 +276,9 @@ function rankCraftedClass(
   }
 }
 
-function hasPricedInLeague(input: RankInput, byKey: ReadonlyMap<string, DatasetEntry>): boolean {
-  return input.tracked.some((entry) => {
-    if (entry.status === 'pruned') {
-      return false;
-    }
-    const price = byKey.get(canonicalKey(entry))?.price;
-    return price?.state === 'priced' && price.observation.league === input.activeLeague;
-  });
+function hasPricedInLeague({ tracked, activeLeague }: RankInput, byKey: ReadonlyMap<string, DatasetEntry>): boolean {
+  const keys = tracked.filter((entry) => entry.status !== 'pruned').map((entry) => canonicalKey(entry));
+  return isAnyPricedInLeague(keys, byKey, activeLeague);
 }
 
 function uncostableOf(costed: readonly CostedRecipe[]): UncostableRecipe[] {

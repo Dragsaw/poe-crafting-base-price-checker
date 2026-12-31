@@ -61,6 +61,8 @@ export interface PricingStepOptions {
   /** The published entries, so an unanswered attempt keeps what was there. */
   readonly dataset: readonly DatasetEntry[];
   readonly clock: ClockPort;
+  /** The page still shows these prices, so only a price of `league` replaces one (AD-9). */
+  readonly keepsOtherLeaguePrices?: boolean;
 }
 
 /** What differs between the entry types that this step prices. */
@@ -84,6 +86,14 @@ function stateWithNoReadableListing(searched: PriceState): PriceState {
   return searched.state === 'not-yet-synced' && searched.reason === 'no-exchange-rate' ? NEVER_SYNCED : searched;
 }
 
+function isKept(price: PriceState, { league, keepsOtherLeaguePrices }: StepContext): boolean {
+  return keepsOtherLeaguePrices && price.state === 'priced' && price.observation.league !== league;
+}
+
+function stateWithNoRate(searched: PriceState, context: StepContext): PriceState {
+  return isKept(searched, context) ? searched : { state: 'not-yet-synced', reason: 'no-exchange-rate' };
+}
+
 /** A listing whose currency has no current rate counts as 0 divine and is reported (AD-20). */
 function priceOf(listings: readonly Listing[], context: StepContext, observedAt: string, searched: PriceState): Priced {
   const { rates, league, countedAsZeroInChunk } = context;
@@ -93,7 +103,7 @@ function priceOf(listings: readonly Listing[], context: StepContext, observedAt:
   const divine = rates.get(DIVINE_CURRENCY_ID);
   // No current divine rate means every rate is another league's (AD-19): pricing at 0 would wipe the board.
   if (divine === undefined) {
-    return { price: { state: 'not-yet-synced', reason: 'no-exchange-rate' }, report: {} };
+    return { price: stateWithNoRate(searched, context), report: {} };
   }
   const normalised: { readonly value: number; readonly rate: CurrencyRate | undefined }[] = [];
   const unrated = new Set<string>();
@@ -141,9 +151,12 @@ interface StepContext {
   readonly published: ReadonlyMap<string, DatasetEntry>;
   /** Listings counted as 0 per unrated currency so far in this chunk. */
   readonly countedAsZeroInChunk: Map<string, number>;
+  readonly keepsOtherLeaguePrices: boolean;
 }
 
 type Yielded = Extract<StepResult, { kind: 'yielded' }>;
+
+type AttemptedEntry = DatasetEntry & Required<Pick<DatasetEntry, 'lastAttemptedAt'>>;
 
 interface Searched {
   readonly kind: 'searched';
@@ -204,7 +217,7 @@ async function runSearch(
   context: StepContext,
   entryKey: string,
   body: string,
-  stamped: DatasetEntry,
+  stamped: AttemptedEntry,
 ): Promise<Searched | Yielded> {
   const { client, league } = context;
   const search = await sendLeg(() =>
@@ -221,10 +234,11 @@ async function runSearch(
   if (answer === undefined) {
     throw new UnexpectedTradeResponseError(entryKey, 'search', 'no top-level `id` and `result`', stamped);
   }
-  // An answered search sets the search fields, whatever the answer holds (AD-16).
+  // Each field is named, so an earlier `lastSearchEmpty` does not outlive its search (AD-9).
   const entry: DatasetEntry = {
-    ...stamped,
+    entryKey,
     price: stateAfterSearch(stamped, league),
+    lastAttemptedAt: stamped.lastAttemptedAt,
     lastSearchId: answer.id,
     lastSearchLeague: league,
   };
@@ -270,7 +284,7 @@ async function priceEntry<Entry>(
   const before: DatasetEntry = published.get(entryKey) ?? { entryKey, price: NEVER_SYNCED };
 
   const attemptedAt = clock.now();
-  const stamped: DatasetEntry = { ...before, lastAttemptedAt: attemptedAt };
+  const stamped: AttemptedEntry = { ...before, lastAttemptedAt: attemptedAt };
 
   const search = await runSearch(context, entryKey, built.body, stamped);
   if (search.kind === 'yielded') {
@@ -280,7 +294,7 @@ async function priceEntry<Entry>(
   if (answer.result.length === 0) {
     return {
       kind: 'completed',
-      entry: { ...searched, price: { state: 'no-listings' } },
+      entry: isKept(searched.price, context) ? { ...searched, lastSearchEmpty: true } : { ...searched, price: { state: 'no-listings' } },
       ...(searchRemaining !== undefined && { searchRemaining }),
     };
   }
@@ -316,6 +330,7 @@ export function createPricingStep(
     rates: currentRates(options.rates, league),
     published: new Map(options.dataset.map((entry) => [entry.entryKey, entry])),
     countedAsZeroInChunk: new Map(),
+    keepsOtherLeaguePrices: options.keepsOtherLeaguePrices === true,
   };
   return (tracked) => priceEntry(context, pricing, tracked);
 }
