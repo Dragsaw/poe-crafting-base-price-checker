@@ -3,7 +3,8 @@ import { useRef, useState, type JSX } from 'react';
 
 import { colors, typeStyle } from '../theme/tokens';
 
-const MEANING_STYLES = { tooltip: { ...typeStyle('trust'), color: colors['text-secondary'], whiteSpace: 'normal', maxWidth: '340px' } } as const;
+// `max-content`: near the right edge of a narrow window the box would shrink to one word a line.
+const MEANING_STYLES = { tooltip: { ...typeStyle('trust'), color: colors['text-secondary'], whiteSpace: 'normal', width: 'max-content', maxWidth: '340px' } } as const;
 
 /** A figure whose word needs an explanation, in the look and place of the odds (DESIGN.md `expansion-line.odds`, `odds-tooltip`). */
 export function ExplainedFigure({ name, meaning, children }: { readonly name: string; readonly meaning: string; readonly children: string }): JSX.Element {
