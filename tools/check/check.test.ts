@@ -196,7 +196,7 @@ const interval = (r: StepResult): [number, number] => {
 // intervals, not wall-clock budgets.
 describe('spawnRunner', () => {
   it('runs a stage in parallel, runs stage B after A, and survives a failing step', async () => {
-    const steps = [timed('a1', 'A', 400), timed('a2', 'A', 400, 3), timed('b1', 'B', 50)];
+    const steps = [timed('a1', 'A', 2000), timed('a2', 'A', 2000, 3), timed('b1', 'B', 50)];
     const results = await runSteps(steps, spawnRunner, false);
     expect(results.map((r) => r.status)).toEqual(['passed', 'failed', 'passed']);
     const [a1, a2, b1] = results.map((r) => interval(r)) as [[number, number], [number, number], [number, number]];
