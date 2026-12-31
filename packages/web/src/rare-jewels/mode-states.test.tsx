@@ -36,6 +36,30 @@ describe('the statement', () => {
     expect(statement()).toBe(`No triple has a price from ${TEST_LEAGUE} yet.`);
   });
 
+  it('takes the league from the config, not from the dataset (INV-12, INV-21)', async () => {
+    const search = { lastSearchId: 'old', lastSearchLeague: OLD_LEAGUE };
+    await openMode([published(triple(['p1', 'p2', 's1']), pricedAt(5, { league: OLD_LEAGUE }), search)], OLD_LEAGUE);
+    expect(find('[data-header-bar] [data-league]')?.textContent).toBe(TEST_LEAGUE);
+    expect(statement()).toBe(`No triple has a price from ${TEST_LEAGUE} yet.`);
+    clickOn(find('[data-show-more="without-price"]'));
+    expect(all('[data-unpriced-row]')).toHaveLength(1);
+    expect(all('[data-unpriced-row] a, [data-triple-row]')).toEqual([]);
+  });
+
+  it('counts the priced triples in state 54, not those that wait', async () => {
+    await openMode([PRICED, UNSEARCHED, { entry: triple(['p1', 'p6', 's5']) }, { entry: triple(['p1', 'p7', 's6']) }]);
+    expect(statement()).toBe(`1 of 4 triples have a price from ${TEST_LEAGUE} so far.`);
+  });
+
+  it('shows no state 55 in Synergy above the one pair that two modifiers leave', async () => {
+    await openMode([PRICED]);
+    choose('view', 'synergy');
+    pick('modifiers', statId('p1'), statId('p2'));
+    expect(texts('[data-list-heading]')).toEqual(['Pairs']);
+    expect(all('[data-anchor-row]')).toHaveLength(1);
+    expect(statement()).toBeUndefined();
+  });
+
   it('shows state 54 with counts that ignore the filters', async () => {
     await openMode([PRICED, UNSEARCHED, UNLISTED]);
     const firstPass = `1 of 3 triples have a price from ${TEST_LEAGUE} so far.`;

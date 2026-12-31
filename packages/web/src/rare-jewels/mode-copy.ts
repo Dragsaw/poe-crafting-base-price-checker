@@ -52,9 +52,14 @@ export const medianText = (anchor: RareJewelSynergyAnchor): string => figure('me
 
 export const bestText = (anchor: RareJewelSynergyAnchor): string => figure('best', anchor.maxDivine, anchor);
 
+/** Never 100% while one triple fails, however many pass. */
 export function hitRateText(anchor: RareJewelSynergyAnchor): string {
   const { hitRate, pricedCount, qualifyingCount } = anchor;
-  return hitRate === undefined ? absentFigure(anchor) : `${String(qualifyingCount)} of ${String(pricedCount)} qualify (${shareText(hitRate, 1)})`;
+  if (hitRate === undefined) {
+    return absentFigure(anchor);
+  }
+  const share = shareText(Math.min(hitRate, qualifyingCount < pricedCount ? 0.99 : 1), 1);
+  return `${String(qualifyingCount)} of ${String(pricedCount)} qualify (${share})`;
 }
 
 export interface ModeStatement {

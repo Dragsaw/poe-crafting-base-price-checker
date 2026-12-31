@@ -1,6 +1,7 @@
 import { Tooltip } from '@mantine/core';
 import { useRef, useState, type CSSProperties, type JSX, type ReactNode } from 'react';
 
+import { CUT_TOOLTIP_OFFSET } from '../list/RankedRow';
 import { colors, typeStyle } from '../theme/tokens';
 
 const FULL_TEXT_STYLES = { tooltip: { whiteSpace: 'normal', maxWidth: '480px' } } as const;
@@ -46,6 +47,7 @@ export function CutText({
           opened
           target={target}
           position="bottom-start"
+          offset={CUT_TOOLTIP_OFFSET}
           multiline
           styles={FULL_TEXT_STYLES}
           label={

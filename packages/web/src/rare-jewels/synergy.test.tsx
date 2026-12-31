@@ -75,6 +75,30 @@ describe('the figures (E05-REQ-06)', () => {
   });
 });
 
+describe('a rate near its ends', () => {
+  const CASES: readonly (readonly [number, string])[] = [
+    [1, '1 of 250 qualify (< 1%)'],
+    [249, '249 of 250 qualify (99%)'],
+    [250, '250 of 250 qualify (100%)'],
+  ];
+  it.each(CASES)('prints %i of 250 without a false 0% or 100%', async (count, words) => {
+    await openSynergy(around('p1', 250, (index) => (index < count ? 5 : 0.1)));
+    expect(cellOf(rowOf('singles', 'p1'), 'hit-rate')).toBe(words);
+  });
+});
+
+describe('the frame of the lists', () => {
+  it('numbers the rows of each list, and offers the order only here', async () => {
+    await openMode(around('p1', 3, () => 1));
+    expect(find('[data-order-options]')).toBeUndefined();
+    choose('view', 'synergy');
+    expect(find('[data-order-options]')?.textContent).toBe('Median priceTimes it qualifies');
+    for (const list of ['singles', 'pairs'] as const) {
+      expect(rowsOf(list).slice(0, 3).map((row) => cellOf(row, 'rank'))).toEqual(['1', '2', '3']);
+    }
+  });
+});
+
 describe('an open pair', () => {
   const PRICES: readonly (readonly [string, number, object?])[] = [['s1', 2], ['s2', 9, { listings: 1 }], ['s3', 4, { days: 5 }], ['s4', 6]];
   const triples = PRICES.map(([suffix, price, options]) => published(triple(['p1', 'p2', suffix]), pricedAt(price, options)));
@@ -84,6 +108,8 @@ describe('an open pair', () => {
     const rule = rowOf('pairs', 'p1', 'p2').style.borderBottom;
     clickOn(rowOf('pairs', 'p1', 'p2'));
     const lines = all('[data-completions] [data-completion-line]');
+    expect(rowOf('pairs', 'p1', 'p2').style.boxShadow).toContain('inset');
+    expect(lines[0]?.querySelector<HTMLElement>('[data-cell="price"]')?.style.fontWeight).toBe('500');
     expect(lines.map((line) => ['combination', 'price', 'trust'].map((cell) => cellOf(line, cell)))).toEqual([
       [textOf('s2'), '9.00', 'rough · only 1 listing'],
       [textOf('s4'), '6.00', ''],

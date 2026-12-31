@@ -140,7 +140,7 @@ function ChaseCells({
 }
 
 /** Opens under the cell, its text on the cell's left edge (DESIGN.md `chase-cell.cutHover`). */
-const CUT_TOOLTIP_OFFSET = { mainAxis: 4, crossAxis: -(markTooltipInset.padding + markTooltipInset.border) } as const;
+export const CUT_TOOLTIP_OFFSET = { mainAxis: 4, crossAxis: -(markTooltipInset.padding + markTooltipInset.border) } as const;
 
 /** DESIGN.md `chase-cell` tier and joiner. */
 const ROW_TONES: CombinationTones = { tier: colors['text-secondary'], joiner: colors['text-tertiary'] };

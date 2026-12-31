@@ -106,6 +106,30 @@ describe('the filters (E05-REQ-12, PA-6)', () => {
     expect(prices()).toEqual(['1.50']);
   });
 
+  it('keeps an Archetype through its own Jewel Type and back', async () => {
+    await openMode(TRIPLES);
+    pick('archetype', 'sword');
+    for (const type of ['Ruby', 'All']) {
+      choose('jewel-type', type);
+      expect(button('archetype')).toBe('ArchetypeName of sword');
+      expect(prices()).toEqual(['9.00', '6.00']);
+    }
+  });
+
+  it('clears two choices of one picker with any', async () => {
+    await openMode(TRIPLES);
+    pick('modifiers', statId('p1'), statId('p2'));
+    click('[data-show-more="any"]');
+    expect(button('modifiers')).toBe('Modifiersany');
+  });
+
+  it('offers a stat without a catalogue text by its id', async () => {
+    await openMode([published(triple(['px1', 'p2', 's1']), pricedAt(1))]);
+    pick('modifiers', statId('px1'));
+    expect(texts('[data-picker-panel] label')).toContain(statId('px1'));
+    expect(button('modifiers')).toBe(`Modifiers${statId('px1')}`);
+  });
+
   it('goes back to every type with All', async () => {
     await openMode(TRIPLES);
     choose('jewel-type', 'Emerald');

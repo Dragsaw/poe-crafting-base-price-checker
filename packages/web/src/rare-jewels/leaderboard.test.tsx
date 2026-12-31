@@ -4,10 +4,15 @@ import { COLLAPSE_COPY, expandCopy } from '../list/RankedList';
 import { TRADE_SEARCH_ROOT } from '../list/trade-link';
 import { click, closePage, find } from '../mode/test-support';
 import { TEST_LEAGUE } from '../test-support/artifact-server';
+import { flush } from '../test-support/dom';
 import { hover, leave } from '../test-support/hover';
+import { RARE_JEWELS_THRESHOLD } from './mode-filters';
 import { all, around, cellOf, clickOn, OLD_LEAGUE, openMode, pricedAt, published, statId, textOf, texts, triple, type Triple } from './test-support';
 
-afterEach(closePage);
+afterEach(() => {
+  closePage();
+  localStorage.clear();
+});
 
 const linksIn = (selector: string): (string | undefined)[] => all(selector).map((row) => row.querySelector<HTMLAnchorElement>('[data-cell="trade-link"] a')?.href);
 
@@ -37,6 +42,18 @@ describe('the rows', () => {
     const weights = all('[data-triple-row]').map((row) => ['[data-cell="rank"]', '[data-cell="type"]', '[data-price]'].map((cell) => row.querySelector<HTMLElement>(cell)?.style.fontWeight));
     expect(weights.slice(0, 5)).toEqual(Array.from({ length: 5 }, () => ['600', '600', '650']));
     expect(weights[5]).toEqual(['400', '500', '400']);
+  });
+
+  it('prints a price that rounds to nothing as below 0.01, never as 0.00', async () => {
+    localStorage.setItem(RARE_JEWELS_THRESHOLD.key, '0');
+    await openMode([published(triple(['p1', 'p2', 's1']), pricedAt(0.004))]);
+    expect(texts('[data-price]')).toEqual(['< 0.01']);
+  });
+
+  it('draws a rule under each row but the last', async () => {
+    await openMode(around('p1', 3, () => 1));
+    const clearRules = all('[data-triple-row]').map((row) => row.style.borderBottom.includes('transparent'));
+    expect(clearRules).toEqual([false, false, true]);
   });
 
   it('does not open a row, and gives it no hover tone', async () => {
@@ -79,6 +96,24 @@ describe('the trust of a price (INV-18)', () => {
     expect(mark?.querySelector('svg')).not.toBeNull();
     hover(mark);
     expect(document.querySelector('[data-mark-tooltip]')?.textContent).toBe(words);
+  });
+});
+
+describe('the place of a mark', () => {
+  const ROUGH = { listings: 1 };
+
+  it('stands beside each rough price, the first and the last too', async () => {
+    const prices = [ROUGH, {}, ROUGH, {}, ROUGH].map((options, index) => pricedAt(9 - index, options));
+    await openMode(prices.map((price, index) => published(triple(['p1', 'p2', `s${String(index)}`]), price)));
+    const marks = all('[data-triple-row]').map((row) => row.querySelector('[data-row-mark="rough"]') !== null);
+    expect(marks).toEqual([true, false, true, false, true]);
+  });
+
+  it('opens its words above the row, off the price', async () => {
+    await openMode([published(triple(['p1', 'p2', 's1']), pricedAt(9, ROUGH))]);
+    hover(find('[data-row-mark]'));
+    await flush();
+    expect(document.querySelector('[data-mark-tooltip]')?.parentElement?.style.top).toBe('-6px');
   });
 });
 
@@ -127,12 +162,14 @@ describe('the trade link (AD-51, INV-21)', () => {
     { lastSearchId: 'old', lastSearchLeague: OLD_LEAGUE },
     { lastSearchId: 'none' },
     { lastSearchLeague: TEST_LEAGUE },
+    { lastSearchId: 'def', lastSearchLeague: TEST_LEAGUE },
   ];
-  const href = `${TRADE_SEARCH_ROOT}/${encodeURIComponent(TEST_LEAGUE)}/abc`;
+  const root = `${TRADE_SEARCH_ROOT}/${encodeURIComponent(TEST_LEAGUE)}`;
+  const hrefs = [`${root}/abc`, undefined, undefined, undefined, `${root}/def`];
 
   it('shows only for a search of the active league, on a row with a price', async () => {
     await openMode(searches.map((search, index) => published(triple(['p1', 'p2', `s${String(index)}`]), pricedAt(9 - index), search)));
-    expect(linksIn('[data-triple-row]')).toEqual([href, undefined, undefined, undefined]);
+    expect(linksIn('[data-triple-row]')).toEqual(hrefs);
     const link = find('[data-triple-row] a');
     expect(link?.getAttribute('target')).toBe('_blank');
     expect(link?.getAttribute('aria-label')).toBe(`Open the trade search for ${[textOf('p1'), textOf('p2'), textOf('s0')].join(' · ')} on Ruby`);
@@ -141,11 +178,17 @@ describe('the trade link (AD-51, INV-21)', () => {
   it('shows only for a search of the active league, in the group without a price', async () => {
     await openMode(searches.map((search, index) => published(triple(['p1', 'p2', `s${String(index)}`]), { state: 'unresolvable' }, search)));
     openGroup();
-    expect(linksIn('[data-unpriced-row]')).toEqual([href, undefined, undefined, undefined]);
+    expect(linksIn('[data-unpriced-row]')).toEqual(hrefs);
   });
 });
 
 describe('the row limit (PA-6)', () => {
+  it.each([[20, undefined], [21, expandCopy(1)]])('has a control for %i rows only if a row is hidden', async (count, copy) => {
+    await openMode(around('p1', count, () => 1));
+    expect(all('[data-triple-row]')).toHaveLength(20);
+    expect(find('[data-expand-affordance="leaderboard"]')?.textContent).toBe(copy);
+  });
+
   it.each([
     ['the leaderboard', 'leaderboard', '[data-triple-row]', around('p1', 45, (index) => index + 1)],
     ['the group', 'without-price', '[data-unpriced-row]', around('p1', 45, () => 1).map(({ entry }) => ({ entry }))],

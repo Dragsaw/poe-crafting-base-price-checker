@@ -98,12 +98,12 @@ function catalogue({ entries }: RareJewelTrackedFile): ArtifactAnswer {
   };
 }
 
-/** Serves the files of `triples` and opens the mode on them. */
-export async function openMode(triples: readonly Triple[]): Promise<void> {
+/** Serves the files of `triples` and opens the mode on them. The config always names `TEST_LEAGUE`. */
+export async function openMode(triples: readonly Triple[], datasetLeague = TEST_LEAGUE): Promise<void> {
   const tracked = trackedFile(triples);
   const dataset: DatasetFile = {
     schemaVersion: '1.0.0',
-    league: TEST_LEAGUE,
+    league: datasetLeague,
     generatedAt: new Date().toISOString(),
     entries: triples.flatMap((item) => item.published ?? []),
     currencyRates: [],
