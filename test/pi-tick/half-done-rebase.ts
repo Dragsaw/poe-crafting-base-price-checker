@@ -12,9 +12,10 @@ export const PROGRESS = 'data/sync-progress.json';
 export const REPORT = 'data/sync-report.json';
 export const ROOT_OUTPUTS = [DATASET, PROGRESS, REPORT];
 export const JEWEL_OUTPUTS = ['data/rare-jewels/dataset.json', 'data/rare-jewels/sync-progress.json', 'data/rare-jewels/sync-report.json'];
-/** Two steps of the script, to stop at. */
+/** Steps of the script, to stop at. */
 export const PUT_FILE = '  mv -f -- "$tmp" "$file"\n';
 export const RESTORE_OTHERS = '  git restore --source="refs/heads/$BRANCH" --staged --worktree -- "${others[@]}"\n';
+export const QUIT = '  git rebase --quit\n';
 const MARKER = '<<<<<<<';
 
 /** Each file gets its own content, because the tick compares by content. */

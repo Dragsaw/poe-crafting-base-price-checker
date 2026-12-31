@@ -317,8 +317,37 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
 ## Deferred from: half-done rebase of the publish tick (2026-12-31)
 
 - source_spec: `docs/stories/plan-keep-prices-after-a-half-done-rebase.md`
-  summary: Let the publish tick clear two more leftovers of a power cut without help.
-  evidence: Both are older than this plan, lose no data, and stop the ticks of the sync host until a person helps. A cut
-    in the checkout of a `git pull` can leave new files of the remote as untracked files, because git writes the index
-    last. The drift guard of `ops/pi/tick.sh` then exits 3. A cut in a commit can leave `.git/refs/heads/master.lock`,
-    and each later commit fails. `clear_leftovers` removes only `index.lock` and `HEAD.lock`.
+  summary: Let the publish tick clear the untracked files that a cut checkout of the remote leaves.
+  evidence: Older than this plan, and it loses no data. A power cut in the checkout of a `git pull` can leave new files
+    of the remote as untracked files, because git writes the index last. The drift guard of `ops/pi/tick.sh` then exits
+    3 at each tick until a person helps.
+
+- source_spec: `docs/stories/plan-keep-prices-after-a-half-done-rebase.md`
+  summary: Let the publish tick remove a stale lock of the branch master.
+  evidence: Older than this plan, and it loses no data. A power cut in a commit can leave `.git/refs/heads/master.lock`.
+    `clear_leftovers` in `ops/pi/tick.sh` removes only `index.lock` and `HEAD.lock`, so each later commit fails until
+    a person helps.
+
+- source_spec: `docs/stories/plan-keep-prices-after-a-half-done-rebase.md`
+  summary: Decide whether the publish tick must keep a trade pause when a power cut truncates only the progress file
+    during a half-done rebase.
+  evidence: When the write of a pause to the progress file alone is cut off, no fresh sync file exists. `leave_rebase` in
+    `ops/pi/tick.sh` then takes the file for one that git wrote, copies it into `.git` and restores the version of
+    `master`, which can lack the pause. The same applies to an index entry that is still unmerged after a stopped tick.
+    The `git rebase --abort` that the plan replaced had the same loss. An exit 2 would stop the host after each power cut
+    in a checkout.
+  retry_when: never — needs a human
+
+- source_spec: `docs/stories/plan-keep-prices-after-a-half-done-rebase.md`
+  summary: Refuse a tick by hand while a sync runs in the same checkout.
+  evidence: `ops/pi/README.md` allows a tick by hand only while `poe-sync` is stopped, and nothing checks it. The unit
+    stops `poe-sync` first. When a sync writes a file between the check and the replacement in `leave_rebase` of
+    `ops/pi/tick.sh`, the new prices are lost. The `git rebase --abort` before it had the same window.
+
+- source_spec: `docs/stories/plan-keep-prices-after-a-half-done-rebase.md`
+  summary: Make git write its objects to disk before the publish tick relies on them.
+  evidence: High if it occurs, and older than this plan. By default, git does not flush loose objects (`core.fsync`), so a
+    power cut can leave an empty object. `leave_rebase` in `ops/pi/tick.sh` compares the content and keeps such a file.
+    The normal steps do not: `git add` reuses the empty object, the commit then points to it, and `git pull --rebase`
+    fails and can remove the sync file from the checkout. A tick with an emptied dataset object showed this under Git
+    Bash. Look at `core.fsync=all` for the git calls of the tick, and at a check of the objects before the pull.

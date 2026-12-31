@@ -393,11 +393,15 @@ run the file as a script. It refuses an unknown value before it changes a file, 
 the value. It removes a stale `.git/index.lock` or `.git/HEAD.lock`, ends a half-done rebase, and
 removes a `data/currencies.json.tmp` that a power cut during a refresh left behind. A half-done rebase
 is what a power cut or a timeout of an earlier tick leaves. The tick does not abort it, because that
-drops what sync wrote since. It keeps each sync file whose content git does not have, and sets each other
-file to the version of the local `master`. It copies an unreadable file to
-`.git/poe-tick-unreadable-<name>.<random>` first, and a warning names that copy. It also logs the full
-commit ids of `master` and `HEAD`. A tick that stops on the way loses nothing, and the next tick does the
-steps again. It checks that `master`
+drops what sync wrote since. It keeps each sync file whose content git does not have, and with a new `dataset.json`
+also the progress and the report beside it. It sets each other file to the version of the local `master`.
+It copies an unreadable file to `.git/poe-tick-unreadable-<name>.<random>` first, and the diff of other
+edited files to `.git/poe-tick-edits.<random>`. A warning names each copy, and also an empty file, which
+needs none. Delete a copy when nobody needs it. A tick that stops on the way loses nothing, and the next
+tick does the steps again. The tick also logs the full commit ids of `master` and `HEAD`. When the
+rebase stopped at an earlier one of several local commits, sync went on from an older dataset. The prices of
+the later commits are then not in the new dataset, but in that `master` commit:
+`git show <commit>:<path>` prints a file of it. The next pass prices these entries again. It checks that `master`
 is checked out and that no other path is dirty. It runs `pnpm currencies:refresh`, which rewrites
 `data/currencies.json` from poe2scout while `poe-sync` is stopped, so the restarted `poe-sync`
 reads the new rates. A failed refresh does not fail the tick: the tick logs a warning, restores
@@ -416,7 +420,7 @@ failed install runs again in the next tick.
 
 | Exit status | Meaning |
 |---|---|
-| 2 | Wrong setup: no repository directory, no git work tree, detached `HEAD`, another branch, a running git process, an unknown `POE_SYNC_PROFILE`, or a `.env` that node cannot read. Also a half-done rebase that the tick cannot end safely: a rebase of another branch, a sync file that node or git cannot read, or an unreadable progress file next to unpublished prices (*Unreadable progress file in a half-done rebase* in *4. Recovery*). The rebase and the sync files are then unchanged. |
+| 2 | Wrong setup: no repository directory, no git work tree, detached `HEAD`, another branch, a running git process, an unknown `POE_SYNC_PROFILE`, or a `.env` that node cannot read. Also a half-done rebase that the tick cannot end safely: a rebase of another branch, a `git am`, a branch `master` that git cannot read, a sync file that node cannot read, or an unreadable progress file next to unpublished prices (*Unreadable progress file in a half-done rebase* in *4. Recovery*). The rebase and the sync files are then unchanged. |
 | 3 | Drift guard |
 | 4 | `git pull --rebase` failed. A conflicting rebase was aborted. |
 | 5 | `git push` failed |
@@ -795,13 +799,15 @@ have. So the tick changes nothing until you do these steps. `<path>` is the name
 1. Run the *Pause syncing* block. Then look for a half-done rebase:
 
    ```sh
-   LC_ALL=C git -C <repo-dir> status | grep 'rebase in progress'
+   cd <repo-dir>
+   ls -d .git/rebase-merge .git/rebase-apply 2>/dev/null
    ```
 
-   Expected: nothing. If it prints a line, do not do the steps below, because git then compares with the
-   wrong commit. Run *Tick by hand*: it ends the rebase and restores the bad file. If it exits with status 2
-   and names a progress file, follow *Unreadable progress file in a half-done rebase*. Then check the files
-   again (*Truncated `dataset.json`*). If none is bad, resume syncing.
+   Expected: nothing. If it prints a line, git compares with the wrong commit. Then first do *Check the pause
+   times* and *Copy the sync files aside*, and run *Tick by hand*: it ends the rebase and restores the bad
+   file. If it exits with status 2 and names a progress file, follow *Unreadable progress file in a half-done
+   rebase*. Then check the files again (*Truncated `dataset.json`*). If none is bad, resume syncing, and this
+   procedure is done. If one is still bad, go on with step 2.
 2. Do *Check the pause times*, and then *Copy the sync files aside*. The restore replaces all three files of
    the profile. When only one is bad, the copy is the only place that keeps the unpublished data of the
    other two.
@@ -896,7 +902,8 @@ To find the file, use one of these:
    git show <commit>:<path> | node -e "JSON.parse(require('node:fs').readFileSync(0, 'utf8')); console.log('GOOD')"
    ```
 
-   If none prints `GOOD`, do step 6.
+   If none prints `GOOD`, list more commits with a larger number than `-20`. Do step 6 only when no commit
+   of the file is good.
 5. Set the three sync files of that profile to `<good-commit>`, so that the progress matches the prices.
    Then run the data gate before you commit:
 
@@ -911,8 +918,15 @@ To find the file, use one of these:
    pnpm test:data
    ```
 
-   Expected: the gate passes. Then do step 7. If it fails and names one of the three files, do step 4 again
-   from the next older commit, and then this step. When no commit is good, do step 6.
+   Expected: the gate passes. Then run the check block of *Truncated `dataset.json`* on the PC, because the
+   gate does not read each of the six files. Expected: nothing. Then do step 7. If one of the two names one
+   of the three files, do step 4 again from the next older commit, and then this step. When no commit is
+   good, do step 6. If the gate fails for another reason, commit nothing, undo the change, leave syncing
+   paused, and ask the owner. This undoes it:
+
+   ```sh
+   git restore --source=HEAD --staged --worktree -- <sync-dir>
+   ```
 6. Only when no commit is good, and only for `rare-jewels`: remove the three files. The gate accepts their
    absence, and the next sync of that profile starts from nothing. The copy of step 3 stays:
 
@@ -921,8 +935,8 @@ To find the file, use one of these:
    pnpm test:data
    ```
 
-   Expected: the gate passes. The gate needs `data/dataset.json`, so for `crafting-bases` remove nothing, and
-   ask the owner.
+   Expected: the gate passes. The gate needs `data/dataset.json`, so for `crafting-bases` remove nothing:
+   undo the change as in step 5, leave syncing paused, and ask the owner.
 7. Commit and push:
 
    ```sh

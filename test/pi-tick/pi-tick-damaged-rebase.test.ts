@@ -1,10 +1,10 @@
-import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { OPS_PI, readText, writeExecutable, writeLine } from '../pi-tick-sandbox.ts';
-import { DATASET, expectInCheckout, expectNoMarker, expectPublished, HalfDoneRebase, JEWEL_OUTPUTS, PROGRESS, PUT_FILE, refusedTick, REPORT, RESTORE_OTHERS, ROOT_OUTPUTS, write } from './half-done-rebase.ts';
+import { contentOf, DATASET, expectInCheckout, expectNoMarker, expectPublished, HalfDoneRebase, JEWEL_OUTPUTS, PROGRESS, PUT_FILE, QUIT, refusedTick, REPORT, RESTORE_OTHERS, ROOT_OUTPUTS, write } from './half-done-rebase.ts';
 
 const CUT_OFF = '{"v":"cut-o';
 const HEAD_NAME = '.git/rebase-merge/head-name';
@@ -66,7 +66,7 @@ describe.skipIf(process.platform === 'win32')('ops/pi/tick.sh and what a power c
     const result = pi.tick();
     expect(result.status, result.output).toBe(0);
     expectPublished(pi, [DATASET], 'fresh');
-    expectPublished(pi, [PROGRESS, REPORT], 'committed');
+    expectPublished(pi, [PROGRESS], 'committed');
   });
 
   it('E12: copies an unreadable progress file aside when no sync file is fresh', () => {
@@ -76,6 +76,68 @@ describe.skipIf(process.platform === 'win32')('ops/pi/tick.sh and what a power c
     expect(result.status, result.output).toBe(0);
     expectPublished(pi, ROOT_OUTPUTS, 'committed');
     expect(pi.copies().map((copy) => readText(pi.pi, copy))).toEqual([CUT_OFF]);
+  });
+
+  it.each(ROOT_OUTPUTS)('restores an empty %s from master and warns', (file) => {
+    pi.stopBeforeTheFirstCommit();
+    cutOff(file, '');
+    const result = pi.tick();
+    expect(result.status, result.output).toBe(0);
+    expectPublished(pi, [file], 'committed');
+    expect(result.stderr).toContain(`WARNING: ${file} is empty`);
+    expect(pi.copies()).toEqual([]);
+  });
+
+  const objectOf = (revision: string): string => {
+    const id = pi.git('rev-parse', revision);
+    return path.join(pi.pi, '.git/objects', id.slice(0, 2), id.slice(2));
+  };
+
+  it('stops with the sync files unchanged when git lost the version of master', () => {
+    pi.stopBeforeTheFirstCommit();
+    const before = readText(pi.pi, DATASET);
+    rmSync(objectOf(`master:${DATASET}`), { force: true });
+    expect(pi.tick().status).not.toBe(0);
+    expect(readText(pi.pi, DATASET)).toBe(before);
+    expect(pi.isRebasing()).toBe(true);
+  });
+
+  it('keeps a fresh file whose object in git is damaged', () => {
+    pi.stopBeforeTheFirstCommit();
+    write(pi.pi, ROOT_OUTPUTS, 'fresh');
+    const id = pi.git('hash-object', '-w', DATASET);
+    const object = path.join(pi.pi, '.git/objects', id.slice(0, 2), id.slice(2));
+    chmodSync(object, 0o644);
+    writeFileSync(object, '');
+    pi.stoppedTick(QUIT, 'exit 9\n');
+    expect(readText(pi.pi, DATASET).trim()).toBe(contentOf(DATASET, 'fresh'));
+  });
+
+  it('refuses when git cannot read master', () => {
+    pi.stopBeforeTheFirstCommit();
+    write(pi.pi, [DATASET], 'fresh');
+    writeFileSync(path.join(pi.pi, '.git/refs/heads/master'), '');
+    const result = pi.tick();
+    expect(result.status, result.output).toBe(2);
+    expectInCheckout(pi, [DATASET], 'fresh');
+    expect(pi.isRebasing()).toBe(true);
+  });
+
+  it('refuses a git am', () => {
+    pi.stopBeforeTheFirstCommit();
+    mkdirSync(path.join(pi.pi, '.git/rebase-apply'));
+    writeLine(pi.pi, '.git/rebase-apply/applying', '');
+    write(pi.pi, [DATASET], 'fresh');
+    expect(refusedTick(pi).output).toContain('a git am is in progress');
+  });
+
+  it('saves the diff of an edited file before it restores it', () => {
+    pi.stopBeforeTheFirstCommit();
+    writeLine(pi.pi, 'data/tracked.json', '{"v":"edited by hand"}');
+    const result = pi.tick();
+    expect(result.status, result.output).toBe(0);
+    const saved = /their diff is in (\S+)/.exec(result.stderr)?.[1] ?? '';
+    expect(readText(pi.pi, saved)).toContain('edited by hand');
   });
 
   it.each([

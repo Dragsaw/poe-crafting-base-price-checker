@@ -71,6 +71,7 @@ refuse_other_branch() {
     [[ -s $name ]] || continue
     [[ $(<"$name") == "refs/heads/$BRANCH" ]] || die 2 "a rebase of another branch than $BRANCH is in progress"
   done
+  [[ ! -e $(git_path rebase-apply/applying) ]] || die 2 'a git am is in progress'
   current=$(git symbolic-ref --quiet HEAD) || return 0
   [[ $current == "refs/heads/$BRANCH" ]] || die 2 "a rebase is in progress on $current, expected $BRANCH"
 }
@@ -87,11 +88,20 @@ json_state() {
 
 # A blob in the object database is no new data. The index cannot tell: an interrupted checkout
 # writes the files first. An empty file is never "in git", because a cut write of a pause leaves one.
+# Compares the content, because a power cut can leave an object that exists and is damaged.
 is_in_git() {
   local blob
   [[ -s $1 ]] || return 1
-  blob=$(git hash-object -- "$1") || die 2 "git could not read $1"
-  git cat-file -e "$blob" 2>/dev/null
+  blob=$(git hash-object -- "$1") || return 1
+  git cat-file blob "$blob" 2>/dev/null | cmp -s -- - "$1"
+}
+
+# The progress must match the dataset that sync wrote with it. With the progress of the branch, sync
+# would skip entries that this dataset does not have.
+belongs_to_fresh_dataset() {
+  local dataset
+  dataset=$(dirname -- "$1")/dataset.json
+  [[ $1 != "$dataset" ]] && ! is_in_git "$dataset" && [[ $(json_state "$dataset") == json && $(json_state "$1") == json ]]
 }
 
 # Through a temp file, so that a stop leaves no half file. Not mktemp: its mode is 600.
@@ -113,16 +123,16 @@ write_branch_version() {
 # Ends the rebase and keeps each sync file that git does not have. `git rebase --abort`
 # would drop it. A stop after any line leaves a state in which the next tick can do all of it again.
 leave_rebase() {
-  local file state tip at copy bad_progress='' has_fresh=0
+  local file state tip at copy edits bad_progress='' has_fresh=0
   local -a outputs=("${CRAFTING_BASES_OUTPUTS[@]}" "${RARE_JEWELS_OUTPUTS[@]}") replaced=() broken=() others=(.)
   refuse_other_branch
   tip=$(git rev-parse --verify --quiet "refs/heads/$BRANCH") || die 2 "git cannot read the branch $BRANCH"
-  at=$(git rev-parse --verify --quiet HEAD) || die 2 'git cannot read HEAD'
+  at=$(git rev-parse --verify --quiet HEAD) || at='an unreadable commit'
 
   for file in "${outputs[@]}"; do
     others+=(":(exclude)$file")
     if is_in_git "$file"; then
-      replaced+=("$file")
+      belongs_to_fresh_dataset "$file" || replaced+=("$file")
       continue
     fi
     state=$(json_state "$file") || die 2 "node could not read $file"
@@ -145,7 +155,10 @@ leave_rebase() {
 
   log "ending a half-done rebase; $BRANCH is at $tip, HEAD is at $at"
   for file in ${broken[@]+"${broken[@]}"}; do
-    [[ -s $file ]] || continue
+    if [[ ! -s $file ]]; then
+      warn "$file is empty; restoring the version of $BRANCH"
+      continue
+    fi
     copy=$(mktemp "$(git_path "poe-tick-unreadable-$(basename -- "$file")").XXXXXX")
     # A copy and not a move: sync starts from nothing when a file is absent.
     cp -- "$file" "$copy"
@@ -158,6 +171,13 @@ leave_rebase() {
   # The restore refuses an unmerged path, also an excluded one. Not before the files above are in
   # place: a next tick needs the unmerged entry to know a file that git wrote.
   git reset --quiet "refs/heads/$BRANCH" -- "${outputs[@]}"
+  # An edit by hand is drift, but the restore would drop it before the drift guard sees it.
+  if ! git diff --quiet -- "${others[@]}" ":(exclude)$RATES"; then
+    edits=$(mktemp "$(git_path poe-tick-edits).XXXXXX")
+    git diff --binary -- "${others[@]}" ":(exclude)$RATES" >"$edits"
+    sync
+    warn "restoring edited files to the version of $BRANCH; their diff is in $edits"
+  fi
   git restore --source="refs/heads/$BRANCH" --staged --worktree -- "${others[@]}"
   git symbolic-ref HEAD "refs/heads/$BRANCH"
   git reset --quiet

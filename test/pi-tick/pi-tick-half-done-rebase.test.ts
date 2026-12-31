@@ -1,15 +1,14 @@
-import { statSync } from 'node:fs';
+import { existsSync, statSync } from 'node:fs';
 import path from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { readText, writeLine } from '../pi-tick-sandbox.ts';
-import { contentOf, DATASET, expectInCheckout, expectNoMarker, expectPublished, HalfDoneRebase, JEWEL_OUTPUTS, PROGRESS, PUT_FILE, RATES, REPORT, RESTORE_OTHERS, ROOT_OUTPUTS, write } from './half-done-rebase.ts';
+import { contentOf, DATASET, expectInCheckout, expectNoMarker, expectPublished, HalfDoneRebase, JEWEL_OUTPUTS, PROGRESS, PUT_FILE, QUIT, RATES, REPORT, RESTORE_OTHERS, ROOT_OUTPUTS, write } from './half-done-rebase.ts';
 
 const RESET_OUTPUTS = '  git reset --quiet "refs/heads/$BRANCH" -- "${outputs[@]}"\n';
 const POINT_HEAD = '  git symbolic-ref HEAD "refs/heads/$BRANCH"\n';
 const RESET_INDEX = '  git reset --quiet\n';
-const QUIT = '  git rebase --quit\n';
 const STOPS: readonly (readonly [string, string, string])[] = [
   ['before the first sync file is in place', PUT_FILE, 'exit 9\n'],
   ['after the first sync file is in place', PUT_FILE, `${PUT_FILE}exit 9\n`],
@@ -101,7 +100,8 @@ describe.skipIf(process.platform === 'win32')('ops/pi/tick.sh after a half-done 
     expect(result.status, result.output).toBe(0);
     expect(result.output).toContain(`master is at ${tip}`);
     expectPublished(pi, [DATASET], 'fresh');
-    expectPublished(pi, [PROGRESS, REPORT], 'second');
+    // Not the version of the second commit: its progress names prices that the fresh dataset lacks.
+    expectPublished(pi, [PROGRESS, REPORT], 'first');
   });
 
   it('E7: takes the version of master when the checkout holds an older one', () => {
@@ -112,6 +112,41 @@ describe.skipIf(process.platform === 'win32')('ops/pi/tick.sh after a half-done 
     expectPublished(pi, ROOT_OUTPUTS, 'committed');
     expect(pi.copies()).toEqual([]);
     expect(statSync(path.join(pi.pi, DATASET)).mode).toBe(statSync(path.join(pi.pi, 'pnpm-lock.yaml')).mode);
+  });
+
+  it('takes the dataset of master with a fresh progress file', () => {
+    pi.stopBeforeTheFirstCommit();
+    write(pi.pi, [PROGRESS], 'fresh');
+    const result = pi.tick();
+    expect(result.status, result.output).toBe(0);
+    expectPublished(pi, [PROGRESS], 'fresh');
+    expectPublished(pi, [DATASET, REPORT], 'committed');
+  });
+
+  it('keeps fresh prices in a file that is still unmerged', () => {
+    pi.sandbox.git(pi.pc, 'rm', '-q', DATASET);
+    pi.sandbox.git(pi.pc, 'commit', '-q', '-m', 'chore: remove the dataset');
+    pi.sandbox.git(pi.pc, 'push', '-q', 'origin', 'master');
+    pi.commit(pi.pi, [DATASET], 'committed');
+    pi.rebase();
+    expect(pi.git('ls-files', '--unmerged')).toContain(DATASET);
+    write(pi.pi, ROOT_OUTPUTS, 'fresh');
+    const result = pi.tick();
+    expect(result.status, result.output).toBe(4);
+    expectInCheckout(pi, ROOT_OUTPUTS, 'fresh');
+  });
+
+  it('ends a rebase of the apply backend', () => {
+    pi.pcPublishes([RATES]);
+    pi.commit(pi.pi, [RATES], 'committed');
+    pi.git('fetch', '-q', 'origin');
+    pi.sandbox.run('git', ['rebase', '--apply', 'origin/master'], { cwd: pi.pi });
+    expect(existsSync(path.join(pi.pi, '.git/rebase-apply'))).toBe(true);
+    write(pi.pi, ROOT_OUTPUTS, 'fresh');
+    const result = pi.tick();
+    expect(result.status, result.output).toBe(4);
+    expect(existsSync(path.join(pi.pi, '.git/rebase-apply'))).toBe(false);
+    expectInCheckout(pi, ROOT_OUTPUTS, 'fresh');
   });
 
   it('removes a sync file that only the remote has, and gets it back with the pull', () => {
@@ -127,9 +162,11 @@ describe.skipIf(process.platform === 'win32')('ops/pi/tick.sh after a half-done 
   describe.each(STOPS)('a tick that stops %s', (_place, line, replacement) => {
     beforeEach(() => {
       pi.stopBeforeTheFirstCommit();
-      write(pi.pi, [DATASET], 'fresh');
+      write(pi.pi, [DATASET, PROGRESS], 'fresh');
+      // A cut-off file, so that the tick also has one to replace.
+      writeLine(pi.pi, REPORT, '{"v":"cut-o');
       pi.stoppedTick(line, replacement);
-    });
+    }, 60_000);
 
     it('E8: publishes what sync wrote after the stop', () => {
       write(pi.pi, ROOT_OUTPUTS, 'newest');
@@ -141,8 +178,23 @@ describe.skipIf(process.platform === 'win32')('ops/pi/tick.sh after a half-done 
     it('E9: publishes the prices when sync wrote nothing more', () => {
       const result = pi.tick();
       expect(result.status, result.output).toBe(0);
-      expectPublished(pi, [DATASET], 'fresh');
-      expectPublished(pi, [PROGRESS, REPORT], 'committed');
+      expectPublished(pi, [DATASET, PROGRESS], 'fresh');
+      expectPublished(pi, [REPORT], 'committed');
     });
+  });
+
+  it.each(STOPS)('keeps the newest prices and no marker when a tick stops %s in a conflict', (_place, line, replacement) => {
+    pi.pcPublishes([DATASET]);
+    pi.commit(pi.pi, [DATASET, PROGRESS], 'committed');
+    pi.rebase();
+    write(pi.pi, [PROGRESS], 'fresh');
+    pi.stoppedTick(line, replacement);
+    write(pi.pi, [REPORT], 'newest');
+    const result = pi.tick();
+    expect(result.status, result.output).toBe(4);
+    expectInCheckout(pi, [DATASET], 'committed');
+    expectInCheckout(pi, [PROGRESS], 'fresh');
+    expectInCheckout(pi, [REPORT], 'newest');
+    expectNoMarker(pi);
   });
 });
