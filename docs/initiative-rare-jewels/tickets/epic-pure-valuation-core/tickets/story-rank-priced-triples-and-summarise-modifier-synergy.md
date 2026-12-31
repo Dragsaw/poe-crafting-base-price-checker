@@ -104,4 +104,5 @@ Verify: `pnpm exec vitest run --project core`, then `pnpm check`.
 - Assumption: PA-5. The support bound of 2 and the median order are working defaults that the owner can change. One constant and one default hold them.
 - Assumption: PA-6. The filter meaning is a working default that the owner can change.
 - Assumption: a triple is *not yet searched* when its state is `not-yet-synced` or `league-mismatch`. An `unresolvable` triple does not count, because no pass can search it. Story 5.2 needs that count for state 54.
+- Names from story 2.1: `rareJewelCanonicalKey` gives the entry key, which is also the dataset key, and `rareJewelStatSlots(archetypes)` gives the slot lookup. Both are in `@poe/contracts`. Put new files in `packages/core/src/rare-jewels/`, beside `legality.ts`.
 - No browser check applies. No page imports the new functions before story 5.2. The type change of `entryTrust` accepts every present caller.
