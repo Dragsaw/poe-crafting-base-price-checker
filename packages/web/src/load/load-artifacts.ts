@@ -3,9 +3,10 @@ import { parseEnvelope } from '@poe/contracts';
 import {
   ARTIFACT_ORDER,
   ARTIFACTS,
-  type ArtifactKey,
-  type ArtifactSet,
-  type TolerableKey,
+  type ArtifactDescriptor,
+  type DescriptorSet,
+  type LoadedSet,
+  type TolerableKeyOf,
 } from './artifacts';
 
 /** One load, one outcome, never a rejection; `no-cache` fetches accept CDN staleness (AD-24). */
@@ -14,12 +15,14 @@ import {
 // `missing`: a required artifact answered 404.
 export type RefusalCause = 'version' | 'content' | 'missing';
 
-export type LoadOutcome =
+export type LoadOutcome = LoadOutcomeOf<typeof ARTIFACTS>;
+
+export type LoadOutcomeOf<D extends DescriptorSet> =
   | {
       readonly kind: 'ready';
-      readonly set: ArtifactSet;
-      /** The tolerable artifacts that were absent, in AD-24 order. */
-      readonly absent: readonly TolerableKey[];
+      readonly set: LoadedSet<D>;
+      /** The tolerable artifacts that were absent, in the order of the set. */
+      readonly absent: readonly TolerableKeyOf<D>[];
     }
   | {
       readonly kind: 'refused';
@@ -31,7 +34,7 @@ export type LoadOutcome =
     }
   | { readonly kind: 'failed'; readonly path: string };
 
-/** One artifact's result, before precedence across the seven is applied. */
+/** One artifact's result, before precedence across the set is applied. */
 type Fetched =
   | { readonly kind: 'valid'; readonly value: unknown }
   | { readonly kind: 'absent' }
@@ -78,7 +81,7 @@ async function readBody(baseUrl: string, path: string, fetchImpl: FetchLike, ini
   }
 }
 
-function parseBody(descriptor: (typeof ARTIFACTS)[ArtifactKey], body: string): Fetched {
+function parseBody(descriptor: ArtifactDescriptor, body: string): Fetched {
   let data: unknown;
   try {
     data = JSON.parse(body);
@@ -111,28 +114,32 @@ function refusedFetch(result: Extract<ReturnType<typeof parseEnvelope>, { readon
 }
 
 async function fetchOne(
-  key: ArtifactKey,
+  descriptor: ArtifactDescriptor,
   fetchImpl: FetchLike,
   baseUrl: string,
   signal: AbortSignal | undefined,
 ): Promise<Fetched> {
-  const descriptor = ARTIFACTS[key];
   const init: RequestInit = signal === undefined ? { cache: 'no-cache' } : { cache: 'no-cache', signal };
   const body = await readBody(baseUrl, descriptor.path, fetchImpl, init);
   return typeof body === 'string' ? parseBody(descriptor, body) : body;
 }
 
+/** One key of the set, its descriptor and what its fetch gave. */
+interface Settled<K extends string> {
+  readonly key: K;
+  readonly descriptor: ArtifactDescriptor;
+  readonly result: Fetched;
+}
+
 /** Not-arrived gives the failure screen, then invalid or required-absent the refusal (AD-24). */
-function classify(results: Readonly<Record<ArtifactKey, Fetched>>): LoadOutcome {
-  for (const key of ARTIFACT_ORDER) {
-    if (results[key].kind === 'not-arrived') {
-      return { kind: 'failed', path: ARTIFACTS[key].path };
+function classify<D extends DescriptorSet>(settled: readonly Settled<keyof D & string>[]): LoadOutcomeOf<D> {
+  for (const { descriptor, result } of settled) {
+    if (result.kind === 'not-arrived') {
+      return { kind: 'failed', path: descriptor.path };
     }
   }
 
-  for (const key of ARTIFACT_ORDER) {
-    const result = results[key];
-    const descriptor = ARTIFACTS[key];
+  for (const { descriptor, result } of settled) {
     if (result.kind === 'invalid') {
       return {
         kind: 'refused',
@@ -154,26 +161,37 @@ function classify(results: Readonly<Record<ArtifactKey, Fetched>>): LoadOutcome 
   }
 
   const set: Record<string, unknown> = {};
-  const absent: TolerableKey[] = [];
-  for (const key of ARTIFACT_ORDER) {
-    const result = results[key];
+  const absent: TolerableKeyOf<D>[] = [];
+  for (const { key, result } of settled) {
     if (result.kind === 'valid') {
       set[key] = result.value;
     } else {
       // Only a tolerable artifact can reach here absent: the loop above refused the rest.
       set[key] = undefined;
-      absent.push(key as TolerableKey);
+      absent.push(key as TolerableKeyOf<D>);
     }
   }
-  return { kind: 'ready', set: set as ArtifactSet, absent };
+  return { kind: 'ready', set: set as LoadedSet<D>, absent };
 }
 
-export async function loadArtifacts(options: LoadOptions = {}): Promise<LoadOutcome> {
+/** Loads one descriptor set. When several files fail, the outcome names the first in `order`, which lists every key. */
+export async function loadDescriptorSet<D extends DescriptorSet>(
+  descriptors: D,
+  order: readonly (keyof D & string)[],
+  options: LoadOptions = {},
+): Promise<LoadOutcomeOf<D>> {
   const fetchImpl = options.fetch ?? ((input, init) => fetch(input, init));
   const baseUrl = options.baseUrl ?? import.meta.env.BASE_URL;
-  const settled = await Promise.all(ARTIFACT_ORDER.map((key) => fetchOne(key, fetchImpl, baseUrl, options.signal)));
-  const results = Object.fromEntries(
-    ARTIFACT_ORDER.map((key, index) => [key, settled[index]]),
-  ) as Record<ArtifactKey, Fetched>;
-  return classify(results);
+  const settled = await Promise.all(
+    order.map(async (key) => {
+      const descriptor = descriptors[key] as ArtifactDescriptor;
+      return { key, descriptor, result: await fetchOne(descriptor, fetchImpl, baseUrl, options.signal) };
+    }),
+  );
+  return classify<D>(settled);
+}
+
+/** The seven files of Crafting Bases. */
+export function loadArtifacts(options: LoadOptions = {}): Promise<LoadOutcome> {
+  return loadDescriptorSet(ARTIFACTS, ARTIFACT_ORDER, options);
 }
