@@ -3,16 +3,16 @@ title: 'Run the rare-jewels profile through the sync commands'
 type: feature
 ticket: '2'
 created: '2026-12-31'
-status: in-review
+status: built
 baseline_revision: 'bf82cf129b39eaedb8eef9d67b2a75117a754e8b'
 route: full
 route_source: auto
 risk: high
 review: thorough
 review_source: auto
-lenses_ran: []
+lenses_ran: [blind-hunter, edge-case-hunter, verification-gap, intent-alignment, deferred-ledger-audit, ocr-delegate, write-paths-and-refusals]
 review_loop_iteration: 0
-followup_review_recommended: false
+followup_review_recommended: true
 context:
   - docs/initiative-rare-jewels/tickets/epic-exact3-trade-sync/tickets/story-run-the-rare-jewels-profile-through-the-sync-commands.md
   - packages/sync/src/chunk/sync-profile.ts
@@ -130,8 +130,8 @@ Paths are in `packages/sync/src/` unless they start with `packages/` or `docs/`.
 The build kept the intent. It made these choices where the plan was open:
 
 - The published files of E03-REQ-12 are the dataset, the report and the progress. `tracked.data.test.ts` parses the list.
-- The count in the log line leaves out an entry that the catalogue check marks `unresolvable`, because the line says that the triples are priced.
-- When `fixtures/` has one of the two capture files and not the other, the read fails and names the absent file. This also stops the dry run of the crafting bases.
+- Only the rare-jewels dry run reads the two captures. When one is absent, that run fails and names the file. `pricing/fixture-port.ts` and `pricing/fixture-names.ts` need no edit, although the story lists them.
+- `sync.ts` and `sync-batch.ts` need no edit: both read the registry.
 - The tests of the captures are in `rare-jewels/captured-fixtures.test.ts`, not in `pricing/fixture-port.test.ts`.
 
 ### Review during the build
@@ -142,21 +142,90 @@ One independent review of the write paths and the refusals ran during the build.
 - **Kept:** a run that breaks a stale lock also writes and deletes `data/sync.break.lock`. This is the shared, ignored lock of both profiles.
 - **Kept:** an empty list with no count stat in the catalogue is refused, as AD-46 says.
 - **Kept:** an invalid Weights File gives one `run-failure` record and drops the `unresolvable` records of that run, as for crafting bases.
-- **Kept:** the half-captured `fixtures/` case of the Plan Change Log.
+
+### Guards broken once (review rule 4)
+
+Each guard was disabled alone, after the review fixes, and restored. At least one test failed each time.
+
+| Guard | Failing tests |
+| --- | --- |
+| `CrossFileGateError` in `refusals` | `session-after-refusal`: 1 |
+| `MissingCountStatError` in `refusals` | `session-after-refusal`: 1 |
+| Count-stat check | `run-start`: 3 |
+| Legality throw | `run-start`: 1 |
+| Count stat before the Weights File read | `run-start`: 1 |
+| Exclusion of a marked entry | `profile-run`: 1 |
+| No check of a pruned entry | `run-start`: 1 |
+| Recovery of an entry | `profile-run`: 1 |
+| Tie-break order | `profile-run`: 1 |
+| Paths of the descriptor | `profile-run`: 25 |
+| Pattern of the stale-fixture cleanup | `stale-fixtures`: 1 |
+| League constant of the capture | `captured-fixtures`: 1 |
+| League in the name of the capture | `captured-fixtures`: 1 |
+| Profile passed to the dry run | `dry-run.data`: 1 |
+| Dataset path of the dry run | `dry-run/rare-jewels`: 1 |
+| Published files: schema | `published.data`: 6 |
+| Published files: keys of the other profile | `published.data`: 1 |
+
+This change adds no file that a person maintains. A valid edit of the live list, the captured triple set to `pruned`, failed no data test.
 
 ## Plan Change Log
 
 ## Review Triage Log
+
+### 2026-12-31 — Review pass
+- verdicts: 39 findings — high 0, medium 11, low 25, false 3, maybe-false 0
+- findings:
+  - `[medium]` `[patch]` blind: a league switch breaks the capture tests, and the easy fix relabels old prices — the tests now use `CAPTURED_LEAGUE`, and a test compares league, base type and stats of each fetched listing with the constants. `fixtures/README.md` states the procedure.
+  - `[medium]` `[patch]` blind: a fault in a capture stops the crafting-bases dry run — only the rare-jewels snapshot reads the captures. `pricing/fixture-port.ts` has no change any more.
+  - `[medium]` `[patch]` blind: nothing checks that the capture matches `CAPTURED_TRIPLE` — same test as the first row.
+  - `[low]` `[patch]` blind: the dry-run test does not check the price — it now expects 0.572 divine, the mean of 5 and 8 chaos at the frozen rate.
+  - `[low]` `[reject]` blind: the live-data test does not assert the price — that test gates the page deploy. A league switch or a curation that prunes the triple would stop the deploy. It now checks the keys of the list instead.
+  - `[low]` `[patch]` blind: AGENT-WORKFLOW.md omits the league condition — added.
+  - `[low]` `[patch]` blind: the "a throw" case accepts any error — it now expects the text of the unexpected body.
+  - `[low]` `[reject]` blind: `isRefusal` runs on hand-built errors — the same test shows the behaviour with the real errors: a wait with no `until`.
+  - `[low]` `[patch]` blind: the session test omits the root tracked list — all four root files are compared.
+  - `[medium]` `[patch]` blind: the published-files test accepts a file of the other profile — it now refuses a key that is not a rare-jewel key.
+  - `[low]` `[reject]` blind: `run-start.ts` repeats the recovery of `catalogue-check.ts` — the story does not list that file, and it belongs to the live crafting-base path. The load refuses a repeated key, so the difference cannot show.
+  - `[low]` `[patch]` blind: a wrong section reference in this file — corrected.
+  - `[low]` `[patch]` blind: the review during the build has no trail — `lenses_ran` and this log now hold the reviews of record.
+  - `[low]` `[patch]` blind: the comment on `SYNC_PROFILES` is out of date — moved to `ProfileRegistry`.
+  - `[low]` `[patch]` blind: test helpers are misplaced or repeated — `recordingChanges` moved to `test-support.ts`. `runScript` was a duplicate before this change and stays.
+  - `[low]` `[patch]` blind: the comment on `ROOT_SEEDS` does not match — corrected.
+  - `[low]` `[patch]` blind: "1 active triples are" — the line now reads `sync: unvalidated active triples: 1 (partial-pool)`.
+  - `[low]` `[patch]` edge-case: the log says "are priced" before a refusal — same line. It makes no claim about the price now, so the count again holds each unvalidated active triple.
+  - `[low]` `[reject]` edge-case: a session repeats the line for each entry — the ticket asks for one line in a run, and each chunk is one run. A memory across chunks needs state that the descriptor does not have.
+  - `[low]` `[reject]` edge-case: the dry run does not print a pause of the other profile — AGENT-WORKFLOW.md says that the dry run ignores the pause and prints that of its own file. A change would alter the crafting-bases stdout.
+  - `[medium]` `[patch]` edge-case: a fetch capture of another search is served — same test as the first row.
+  - `[medium]` `[patch]` edge-case: a capture fault stops the default dry run — same fix as the second row.
+  - `[medium]` `[patch]` verification-gap: the tie-break is tested on a sorted list — the tracked file of that test is no longer in key order.
+  - `[medium]` `[patch]` verification-gap: no rare-jewels dry run starts from a dataset — two tests added: the carried price with the clock, and the four paths of the snapshot.
+  - `[medium]` `[patch]` verification-gap: the script test accepts the crafting-bases report — it now compares the keys with the tracked list.
+  - `[low]` `[patch]` intent: the live command does not assert the price — see the fifth row.
+  - `[false]` `[reject]` intent: no test starts `sync.ts` as a process — the story and AD-13 forbid it. The table asks for the `sync` project.
+  - `[low]` `[patch]` intent: root files are checked for `sync:batch` only, and three files in the session — the session test compares four files.
+  - `[false]` `[reject]` intent: the lock of the test names no profile — a lock never names one, so the state is the same.
+  - `[low]` `[reject]` intent: the baseline comparison is manual — a stored copy of 4.7 MB of live output would change with each sync tick.
+  - `[low]` `[reject]` intent: "environment only" is a check of the script text — that text is the only place that can load a file.
+  - `[low]` `[reject]` intent: the log gives a count and no keys — the table of the story asks for the count and the reason.
+  - `[low]` `[reject]` intent: an unreadable Weights File drops the `unresolvable` records — the crafting bases do the same. The next good run writes them.
+  - `[medium]` `[patch]` intent: a half capture stops the crafting-bases dry run — same fix as the second row.
+  - `[false]` `[reject]` intent: the run also reads the leagues fixture — the price comes from the two captures, as the requirement says.
+  - `[medium]` `[patch]` ocr: a league switch breaks the capture tests — same fix as the first row.
+  - `[low]` `[patch]` write-paths: end states without a row — added `503` and `busy`. The session test covers a bounded run. The other states use the same write calls.
+  - `[low]` `[patch]` write-paths: no refusal test starts from a published dataset — added for the three refusals.
+  - `[low]` `[reject]` write-paths: the log line repeats in a session — same as the edge-case row.
+- lens with zero findings: deferred-ledger-audit. `must-discharge-audit` did not run, because the plan is not under `docs/stories/`. `impeccable-design-review` did not run, because no web file changed.
 
 ## Design Notes
 
 - **Work item.** `RareJewelWorkItem` is a `RareJewelTrackedEntry` plus `readonly archetypes` of its file, one shared array. `parseTracked` parses with `parseEnvelope(RareJewelTrackedFileSchema, data, RARE_JEWELS_TRACKED_SCHEMA_VERSION)` and attaches it. An empty list has nothing to check.
 - **Order of the refusals.** `checkRunStart` first computes the catalogue result. When the count stat is missing, it returns at once with that result and a `gate` that throws, before it reads the Weights File. Otherwise it reads the Weights File, runs the legality check, logs the unvalidated count, and returns a `gate` that throws `CrossFileGateError` on a violation. Legality covers all active entries, also those marked `unresolvable`.
 - **Mapping of a violation** to `CrossFileFailure`: `categoryId: 'jewel'`, `className: jewelType`.
-- **Log line**, one for each reason with at least one entry, for example `sync: 48 active triples are unvalidated (partial-pool); they are priced`. With no such entry there is no line. The key list is not logged: `pnpm rare-jewels:check` prints it.
+- **Log line**, one for each reason with at least one entry, for example `sync: unvalidated active triples: 48 (partial-pool)`. With no such entry there is no line. The key list is not logged: `pnpm rare-jewels:check` prints it.
 - **Refusals:** `CrossFileGateError` and the new error. `UnknownClassBaseTypeError` cannot occur in this profile.
 - **Order of entries:** `compareCanonicalKeys` on the canonical key, as for crafting bases.
-- **Captured fixtures.** `readPricingFixtures` also reads the two files and stores them under digest names: the search under `POST tradeSearchUrl(<league of the capture>)` with the body of the captured triple, and the fetch under `tradeFetchUrl(first ten ids, id)` of that search answer. A changed body builder or another league then gives `unrecorded`, never a stale price. The league of the capture is a constant in `captured-fixtures.ts`; a test pins it to `RECORDED_LEAGUE`. When the directory has no capture, nothing is added.
+- **Captured fixtures.** The snapshot of the rare-jewels dry run adds the two files under digest names: the search under `POST tradeSearchUrl(<league of the capture>)` with the body of the captured triple, and the fetch under `tradeFetchUrl(first ten ids, id)` of that search answer. A changed body builder or another league then gives `unrecorded`, never a stale price. The league of the capture is a constant in `captured-fixtures.ts`; a test compares it with the league of the fetched listings.
 - **Dry run.** `DryRunOptions` gets an optional `profile: SyncProfileName`, default `crafting-bases`. A generic inner function takes the descriptor and the function that names the search fixture of an entry. `readRepositorySnapshot` reads the four paths of the selected profile. The stderr line is `pnpm sync:dry: profile <name>`, printed for each profile before the run.
 - A comment states only a non-obvious why, in at most three lines (AGENTS.md). Write prose in short, simple sentences.
 - **Guards to break once** (review rule 4): each class in `refusals`; the count-stat check; the legality throw; the check order; the count-stat check before the Weights File read; the exclusion of a marked entry; the pattern of the stale-fixture cleanup; the published-files test; the league in the capture name; the registration paths.
@@ -171,3 +240,32 @@ The plan needs no agent browser list. No file of `packages/web/`, `packages/core
 - `env -u POE_SYNC_PROFILE node packages/sync/src/dry-run.ts > "$TEMP/rj32/after.txt"; cmp "$TEMP/rj32/before.txt" "$TEMP/rj32/after.txt"` -- expected: exit 0 (`before.txt` is the output of the baseline)
 - `pnpm test:data` -- expected: all pass
 - `pnpm check` -- expected: exit 0
+
+## Auto Run Result
+
+Status: built
+
+**Summary:** `POE_SYNC_PROFILE=rare-jewels` now runs through `sync`, `sync:batch` and `sync:dry`. The run checks the catalogue, the legality of the list and the league, in this order, and writes only its own files. The crafting bases keep their behaviour. The one addition is a stderr line of `sync:dry` that names the profile.
+
+**Files changed** (in `packages/sync/src/`):
+- `rare-jewels/profile.ts`, `rare-jewels/run-start.ts` -- new: the descriptor, its two offline checks and `MissingCountStatError`
+- `compose-chunk.ts`, `index.ts` -- registration and exports
+- `rare-jewels/search-body.ts` -- exports the id of the exact-count stat
+- `dry-run.ts`, `rare-jewels/captured-fixtures.ts` -- the profile of the dry run, and the two captures under the names of their real requests
+- `fixtures-record.ts` -- `removeStalePricingFixtures(directory, writtenPaths)` is an export
+- `rare-jewels/published.data.test.ts` -- new: parses each published file that exists
+- `rare-jewels/tracked.data.test.ts` -- the legality message names the procedure "A new Weights File"
+- tests and test support for each row of the matrix
+- `AGENT-WORKFLOW.md`, `fixtures/README.md` -- the dry run of the rare jewels, and the captures after a league switch
+
+**Review:** seven lenses, 39 findings, none high. The rows marked `patch` are fixed: 11 medium rows, which are 6 different defects, and 15 low rows. Deferred: none. The Review Triage Log gives the reason for each rejected finding. The lens on the write paths and the refusals is the independent review that the story asks for. It found no defect in them.
+
+**Follow-up review:** recommended. No independent reviewer has read the review fixes, for example the new place where the captures load.
+
+**Verification:** `pnpm check` 8 of 8. `sync` project: 110 files, 1163 tests. `pnpm test:data` passes. `pnpm sync:dry` stdout is equal byte for byte to the output of the baseline. `POE_SYNC_PROFILE=rare-jewels pnpm sync:dry` exits 0 and prices the captured triple. No live sync ran.
+
+**Agent browser checks:** none apply. No file of `packages/web/`, `packages/core/`, `packages/contracts/` or `data/` changed.
+
+**Residual risks:**
+- `Ruby` and `Emerald` searches are not measured (A-9). Story 3.3 tests them.
+- A session logs the unvalidated count once for each chunk, so once for each entry.
