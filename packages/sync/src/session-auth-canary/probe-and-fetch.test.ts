@@ -19,12 +19,14 @@ const ENV = { [USER_AGENT_ENV_VAR]: CONTACT, [SESSION_COOKIE_ENV_VAR]: CANARY };
 describe('CAP-4: the probe and the requests after it', () => {
   const RESULTS = ['r1'];
   const SEARCHED = JSON.stringify({ id: 'S1', complexity: 1, result: RESULTS, total: RESULTS.length });
-  /** One rule more than the baseline answer, which names none: a live probe. */
+  /** Two rules: a live cookie. */
   const LIVE_HEADERS = {
     'x-rate-limit-policy': 'search-policy',
-    'x-rate-limit-rules': 'Ip',
+    'x-rate-limit-rules': 'Ip,Account',
     'x-rate-limit-ip': '30:300:60',
     'x-rate-limit-ip-state': '1:300:0',
+    'x-rate-limit-account': '60:300:60',
+    'x-rate-limit-account-state': '1:300:0',
   };
 
   /** An error whose message, stack and cause chain quote the request's own `cookie` header. */
@@ -78,20 +80,20 @@ describe('CAP-4: the probe and the requests after it', () => {
 
   const FAILURES: readonly Failure[] = ['transport', 'timeout', 'other'];
 
-  it.each(FAILURES)('pnpm sync:batch: the probe throws a %s error; it does not reach the caller', async (failure) => {
+  it.each(FAILURES)('pnpm sync:batch: the first search throws a %s error quoting its cookie', async (failure) => {
     const captured = capturing();
     const http = cookieThrowingHttp('probe', failure);
 
     const { code, lines } = await runBatch(captured, http.port, ENV);
 
     expect(http.threw()).toBe(1);
-    expect(code).toBe(0);
-    expect(lines).toContainEqual(withEvidence('pnpm sync:batch: unauthenticated (probe-failed)'));
+    expect(code).toBe(failure === 'other' ? 1 : 0);
+    expect(lines).toContain('pnpm sync:batch: unauthenticated (not-probed)');
     const scanned = [...lines, ...captured.texts, ...(await captured.files())].join('\n');
     expect(leaksIn(scanned)).toEqual([]);
   });
 
-  it.each(FAILURES)('pnpm sync: the probe throws a %s error; it does not reach the caller', async (failure) => {
+  it.each(FAILURES)('pnpm sync: the first search throws a %s error quoting its cookie', async (failure) => {
     const captured = capturing();
     const http = cookieThrowingHttp('probe', failure);
 
@@ -99,7 +101,7 @@ describe('CAP-4: the probe and the requests after it', () => {
 
     expect(http.threw()).toBe(1);
     expect(code).toBe(0);
-    expect(lines).toContainEqual(withEvidence('pnpm sync: unauthenticated (probe-failed)'));
+    expect(lines).toContainEqual(withEvidence('pnpm sync: authenticated'));
     const scanned = [...lines, ...captured.texts, ...(await captured.files())].join('\n');
     expect(leaksIn(scanned)).toEqual([]);
   });
@@ -129,6 +131,8 @@ describe('CAP-4: the probe and the requests after it', () => {
   });
 
   it.each([
+    ['probe', 'transport'],
+    ['probe', 'timeout'],
     ['probe', 'other'],
     ['fetch', 'transport'],
     ['fetch', 'timeout'],
@@ -154,8 +158,8 @@ describe('CAP-4: the probe and the requests after it', () => {
     }
 
     expect(http.threw()).toBe(1);
-    // The probe error is never passed on; a transport throw on the fetch yields.
-    const wasPassedOn = target !== 'probe' && failure === 'other';
+    // A transport throw yields.
+    const wasPassedOn = failure === 'other';
     expect(thrown instanceof Error ? 'an Error' : thrown).toEqual(wasPassedOn ? 'an Error' : undefined);
     const scanned = [textOf(thrown), ...captured.texts, ...(await captured.files())].join('\n');
     expect(leaksIn(scanned)).toEqual([]);

@@ -162,3 +162,5 @@ Verify: `pnpm exec vitest run --project web --project advisor`, the browser chec
 - For the browser check, change the league in `config.json` of a copy of the built page, as the notes of story 5.3 describe.
 - `data/dataset.json` also holds older prices of `Forbidden Rites`. They stay out as they do now, because only the newest earlier league shows.
 - Assumption: the label prints the date as day, short month and year, because `EXPERIENCE.md` gives no form.
+- From the E04 retrospective, breaks to try under rule 4 of the *Review brief*: the label with the oldest date in place of the newest, the league of the first priced entry in place of the newest one, a pruned entry counted for the end, for the league and for the date, the newest price first and then last in the file, and one of the list, Craft Cost, links and Pick-up Filter left on the league of `config.json`.
+- The E04 retrospective looked for rules that are still open here and found no new one. The two known limits above stay.

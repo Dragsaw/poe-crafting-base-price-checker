@@ -31,7 +31,7 @@ describe('CAP-4: the downgrade', () => {
     'x-rate-limit-ip-state': '1:300:0',
   };
   const FETCH_HEADERS = { ...SEARCH_HEADERS, 'x-rate-limit-policy': 'trade-fetch-request-limit' };
-  /** The search policy with one more rule than the baseline: a live probe; names illustrative. */
+  /** The search policy with a second rule: a live cookie; names illustrative. */
   const LIVE_HEADERS = {
     ...SEARCH_HEADERS,
     'x-rate-limit-rules': 'Ip,Account',
