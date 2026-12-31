@@ -69,7 +69,7 @@ export function hitRateText(anchor: RareJewelSynergyAnchor): string {
 }
 
 export const SCARCE_CONTROL = 'Show sets with one unlisted triple';
-export const JACKPOT_STATEMENT = 'Inferred from the prices of the four triples. One listed jewel with all four modifiers can set several of them.';
+export const JACKPOT_STATEMENT = 'Inferred from the prices of its triples. One listed jewel with all four modifiers can set several of them.';
 export const SCARCE_WARNING = 'score leaves out the unlisted triple · can be much too high';
 export const NO_LIFT = 'no lift: one triple has no listing';
 

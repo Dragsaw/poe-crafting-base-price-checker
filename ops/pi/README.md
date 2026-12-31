@@ -1206,6 +1206,16 @@ the three files aside. The next sync of that profile starts from nothing.
    Expected: the last line starts with `MOVED to`.
 4. Resume syncing. When you came here from another procedure, go back to it instead.
 
+**Revert of PR #336.** Do not revert the search for at least three modifiers yourself. Ask the agent, and give it
+this paragraph. A plain revert stops each deploy of the page, of both modes, because the old
+`packages/sync/src/rare-jewels/published.data.test.ts` refuses the keys with `rare-jewel-min3`. The report keeps such
+a key with no end, so the check does not recover by itself.
+
+1. The agent reverts the code and keeps the present version of that one test, which accepts both key starts.
+2. It leaves `data/rare-jewels/` alone. Deleted files lose the trade pauses, and edited files make the pull of the
+   next tick stop. The old code ignores the new keys, keeps the pauses and starts its pass again.
+3. `pnpm check` is green before the push to `master`.
+
 **Leftovers.** The next tick removes a stale `.git/index.lock`, a stale `.git/HEAD.lock` and a stale
 `data/currencies.json.tmp`. It also ends a half-done rebase and keeps what sync wrote since (*What a tick
 does* in *3. Operate*). No step is necessary when the next tick exits with status 0. For another

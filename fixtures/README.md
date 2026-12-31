@@ -72,8 +72,9 @@ both files as the answer to the present search of that one triple, in the league
 `pnpm fixtures:record` does not record them. After a league switch the triple is
 `unrecorded` until a new manual capture replaces both files. Change `CAPTURED_LEAGUE` and
 `CAPTURED_SEARCH_NAME` in `packages/sync/src/rare-jewels/captured-fixtures.ts` only with that
-capture. `captured-fixtures.test.ts` prints the new name. A changed search body also needs a new
-capture, unless each captured listing still satisfies the new body, as here. The tests calculate the expected price from the capture.
+capture. There is one exception: after a change of the search body, `CAPTURED_SEARCH_NAME` can change
+alone when each captured listing still satisfies the new body, as here. `captured-fixtures.test.ts`
+prints the new name. The tests calculate the expected price from the capture.
 
 `poe2scout-currencies.json` is the `pnpm currencies:refresh` response for the league
 Forbidden Rites (slug `forbiddenrites`), captured 2026-10-11. No command records it.

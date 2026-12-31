@@ -1,7 +1,7 @@
 ---
 title: "Rare jewels price intelligence"
 template: prd
-version: 1.9.0
+version: 1.10.0
 status: final
 created: "2026-12-30"
 updated: "2026-12-31"
@@ -27,7 +27,7 @@ sources:
 - [Epic map](#epic-map): E01 to E05, first epic and least-sure epic
 - [Deferred decisions and risks](#deferred-decisions-and-risks): OQ-49 and R-19 to R-26
 - [Owner decisions](#owner-decisions): what the owner settled
-- [Assumptions](#assumptions): PA-1 to PA-12, defaults that the owner can change
+- [Assumptions](#assumptions): PA-1 to PA-13, defaults that the owner can change
 
 ## Problem and users
 
@@ -263,14 +263,19 @@ Lift             lift(m) = geometric mean of the three triples with m
 
 The second set holds one dead modifier. Its score falls far below its best triple. A lift below 1 means that the triples with the modifier cost less, as a rule, than the triple that leaves it out. The view warns on a modifier only when its lift is below 0.5. A lift of exactly 0.5 gives no warning.
 
-**What a listed jewel with all four modifiers does.** It is also a result for each of the four triples. The cheapest listing of a triple therefore never asks more than this jewel. The price of a triple can be above it, because it is a mean of two listings. Two examples, with listings in Divine:
+**What a listed jewel with all four modifiers does.** It is also a result for each of the four triples. The cheapest listing of a triple therefore never asks more than this jewel. The price of a triple can be above it, because it is a mean of two listings. Three examples, with listings in Divine:
 
 | Case | Two cheapest listings of each triple | Prices | J(Q) | B(Q) | Lift |
 | --- | --- | --- | --- | --- | --- |
 | A jewel with all four asks 8, beside cheaper jewels | 3 and 5 · 8 alone · 6 and 8 · 2 and 3 | 4, 8, 7, 2.5 | 3.49 | 0.31 | 1.30, 0.52, 0.62, 2.43 |
 | A jewel with all four asks 8, and nothing else is listed | 8 alone, four times | 8, 8, 8, 8 | 8.00 | 1.00 | 1.00 for each modifier |
+| A jewel with all four asks 100, and it is the only listing of the first triple | 100 alone · 1 and 1 · 1 and 1 · 1 and 1 | 100, 1, 1, 1 | 1.78 | 0.01 | 0.01, 4.64, 4.64, 4.64 |
 
-In the second case, four prices rest on one listing. The high coherence then says nothing about the market. The trust mark shows this in part, because a price on one listing is thin. The formulas stay as they are: they still order the sets by the prices that a player meets. The page says that one jewel can set several of the prices (PA-12).
+In the second case, four prices rest on one listing. The high coherence then says nothing about the market. The trust mark shows this in part, because a price on one listing is thin. The same jewel can also be the cheapest of several listings of each triple, and then no mark shows it (PA-12).
+
+In the third case, the lift of the first modifier is wrong. The price "without" the modifier comes from a jewel that has it. No jewel without it was priced, and the view still warns that the modifier lowers the price (PA-13).
+
+The score still orders the sets by the prices that a player meets. The page says that one jewel can set several of the prices.
 
 - **Default rows:** all four triples have a price. The highest Jackpot Score comes first.
 - **Scarce rows:** three triples have a price, and the last search in the active league found no listing for the fourth. No jewel with all four modifiers was then listed either. The player turns these rows on. They follow the default rows.
@@ -293,7 +298,7 @@ The price checker holds UJ-1 to UJ-7, and the Augment Advisor holds UJ-8 to UJ-1
 
 - **UJ-11 — Scan before a session.** The player opens Rare Jewels and picks a Jewel Type and an Archetype (E05). The leaderboard shows the most valuable triples (E04) from the last synced prices (E03). The player opens a trade link to see the listings (E05).
 - **UJ-12 — Decide on a jewel with one or two modifiers.** The player finds a magic Sapphire with two good modifiers. The Mod-Synergy Summary shows how often that pair pays, how much, and with which third modifier (E04, E05). The player decides whether to finish the jewel.
-- **UJ-13 — Hunt a jackpot.** The player opens the 4-Mod Jackpot view and reads the best sets (E04, E05). The four triples and the lift of each modifier show whether one modifier is dead. The player can turn on scarce rows.
+- **UJ-13 — Hunt a jackpot.** The player opens the 4-Mod Jackpot view and reads the best sets (E04, E05). The four triples and the lift of each modifier help to find a dead modifier (PA-13 names a case where lift is wrong). The player can turn on scarce rows.
 - **UJ-14 — Curate the list.** After a meta shift, the player edits the pools or the exceptions (E02). The offline tool proposes a new list, and the player reviews the difference and commits it (E02). The next sync uses it (E03).
 - **UJ-15 — Switch the sync host.** The player publishes the last crafting-base prices, sets the rare-jewels profile and restarts the sync (E01). Rare-jewel prices then publish every 4 hours (E03). The crafting-base data stays as it was.
 - **UJ-16 — League reset.** The player sets the new league. Rare Jewels shows that no triple has a price yet, and the rows return as the sync finds them (E03, E04, E05). Crafting Bases shows the prices of the previous league under their own label (E05). When the host syncs crafting bases again, the first price of the new league ends them.
@@ -343,7 +348,6 @@ Saved for this epic:
 
 - The general runner comes from E01. This epic adds the rare-jewels side of it (AD-46).
 - The live pass is a human step. It also answers OQ-49.
-- The search changed while the first live pass ran. The pass starts again from the first triple (INV-23). The folder and file names of this epic keep `exact3`, because a rename changes only links.
 
 ### E04: Pure valuation core (leaderboard, synergy, 4-mod inference)
 
@@ -376,7 +380,7 @@ Saved for this epic:
 - **R-19 — Tighter trade limits.** The allowance without a cookie fell from 600 to 300 searches per 6 h, as measured on 2026-12-30. Action: the faster pace, a list under 3,600 triples, and the optional cookie.
 - **R-20 — A list that is too large or too thin.** Niche modifiers multiply triples and return no listings. Action: offline curation, OKR-2, and UJ-14.
 - **R-21 — Penalties from the faster pace.** One block of the shared address came on 2026-12-31, and the faster pace is a possible cause. Action: the owner lowered the target share to 65% (AD-45), and CM-1 shows the result.
-- **R-22 — An inferred price read as a real one.** A four-modifier jewel can sell far above or below its score, and one listed jewel can set all four prices. Action: INV-10, the count of priced triples as `k/4`, lift, the trust mark, and the words of PA-12.
+- **R-22 — An inferred price read as a real one.** A four-modifier jewel can sell far above or below its score, and one listed jewel can set all four prices. Action: INV-10, the count of priced triples as `k/4`, lift, the trust mark, and the words of PA-12. Lift can itself be wrong (PA-13).
 - **R-23 — A patch changes modifiers or the trade search.** GM-39 can move. Action: a lost modifier shows as broken (AD-46).
 - **R-24 — The AI model misjudges a triple.** A good triple can be pruned. Action: a pinned model version, a fixed set of test cases, exceptions by hand, and review of each difference (AD-52).
 - **R-25 — Prices age past 72 h.** A pass without a cookie takes about 92 h, so the oldest rows are marked as unreliable before the next price. The mark is then true. A pass with the cookie has a margin of 26 h. Action: the cookie, OQ-49 and list size.
@@ -423,6 +427,7 @@ The owner did not decide these. Each is a working default that the owner can cha
 - **PA-8 — No pinned triples.** The curated list has active and pruned triples only. The present sync settings allow no pinned entry. `[ASSUMPTION]`
 - **PA-10 — Worst trust mark on a closed jackpot row.** The coordinator set this default. On a scarce row, the missing triple does not count, because the words of PA-11 name it. `[ASSUMPTION]`
 - **PA-11 — A scarce row warns about its score.** The coordinator set this default. `[ASSUMPTION]`
-- **PA-12 — Jackpot formulas stay after the change of the search.** Score, coherence, lift and the warning below 0.5 keep their formulas, and one sentence above the list says that one listed jewel can set several of the prices. No row is hidden or marked for it. The alternative is a mark on each row whose four prices are equal and rest on one listing each. `[ASSUMPTION]`
+- **PA-12 — Jackpot formulas stay after the change of the search.** Score, coherence, lift and the warning below 0.5 keep their formulas, and one sentence above the list says that one listed jewel can set several of the prices. No row is hidden or marked for it. The alternative is a mark on each row whose four prices are equal and rest on one listing each. That mark does not find one jewel that is the cheapest of several listings in all four searches. `[ASSUMPTION]`
+- **PA-13 — The lift warning stays, although it can blame the wrong modifier.** When the price of the left-out triple comes from jewels that have the modifier, the lift compares nothing, and the warning below 0.5 is wrong. The published data does not show when this is so. Open question for the owner after the first full pass, together with PA-12: shall the warning stay, have a mark, or not show when the left-out triple has few listings? Story 3.3 counts both cases first. `[ASSUMPTION]`
 
 PA-4, PA-7 and PA-9 are settled (*Owner decisions*). Their ids are never reused.

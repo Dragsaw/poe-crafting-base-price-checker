@@ -111,6 +111,12 @@ Each guard, broken once:
 - Crafting Bases: the text, the links and the boxes equal those of a build of the baseline. The screenshots are identical byte for byte.
 - No page error. Screenshots: `C:/Users/ilyal/AppData/Roaming/orca/chat-scratch/1ce42d72270b01c7554e3eaf0e9df756/min3/shots-final/`.
 
+### Evidence that is missing (review of PR #336)
+
+- **Review brief, rule 5 (run each procedure):** not done in this build. The change of one log word in `ops/pi/README.md` was not checked against a real log. The steps of story 3.3, *After the change of the search*, were not run. `ops/pi/tick.sh` was only read, also for the statement that no step by hand is necessary. The reason in the triage log, no access to the sync host, is weak: the rule permits a throwaway repository. The reviewer read the script again and did not run it either.
+- **Review brief, rule 4 (break each guard):** done in part. The table above holds every break that was made. Not tried: the footer sentence or the jackpot statement in a wrong view, a page with old and new keys together, and a pause exactly at its end. No agent that did not write the code named the breaks. The reviewer later tested mixed keys in the browser and found no fault.
+- **Jackpots:** this build and PR #336 said that lift becomes less precise and not wrong. That is not correct for one case: PA-13 in the PRD.
+
 ## Plan Change Log
 
 - 2026-12-31, review: the plan forbids the implementer to edit planning documents. The replan session, which owns them, changed three after the review: the footer sentence in `EXPERIENCE.md`, and one phrase each in the PRD and the initiative ticket that still said "three-modifier jewel". No rule changed.
