@@ -157,7 +157,7 @@ describe('a lost login whose answer names no count (AD-30)', () => {
 
     expect(statuses(seen)).toEqual(['cookie 401', 'plain 200', 'plain 200']);
     expect(gapsS(seen)[0]).toBe(21_600);
-    expect(out.map(({ line }) => line)).toContain('pnpm sync: waiting until 2026-09-26T18:00:00.000Z (a lost login)');
+    expect(out.map(({ line }) => line)).toContain('pnpm sync: waiting until 2026-09-26T18:00:00.000Z (a failed login)');
   });
 
   it('a restart in the pause sends nothing', async () => {

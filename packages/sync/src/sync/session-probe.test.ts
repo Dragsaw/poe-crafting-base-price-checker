@@ -246,7 +246,7 @@ describe('pnpm sync: the session with injected ports', () => {
       // Written by chunk 2, carried forward by chunk 3.
       expect(progress['authHoldOffUntil']).toBe(new Date(Date.parse(yielded?.at ?? '') + 24 * 3_600_000).toISOString());
       expect(progress).not.toHaveProperty('notBefore');
-      expect(announced(out, 'a lost login')).toEqual([LOST_LOGIN_PAUSE_MS]);
+      expect(announced(out, 'a failed login')).toEqual([LOST_LOGIN_PAUSE_MS]);
       const report = await reportOf(fs);
       expect(report?.figures.requestsBySource['session-probe']).toBe(1);
     });

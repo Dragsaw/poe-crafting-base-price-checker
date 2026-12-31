@@ -151,7 +151,7 @@ function waitAfterYield(
 ): SessionWait {
   if (outcome.sessionExpired === true) {
     // The backoff serves a pause that could not be saved.
-    return { kind: 'until', until: context.notBefore ?? backoffUntil(), reason: 'a lost login', orInputChange: false };
+    return { kind: 'until', until: context.notBefore ?? backoffUntil(), reason: 'a failed login', orInputChange: false };
   }
   if (context.notBefore !== undefined) {
     return { kind: 'until', until: context.notBefore, reason: 'a 429', orInputChange: false };

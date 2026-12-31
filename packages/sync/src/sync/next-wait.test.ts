@@ -77,7 +77,7 @@ describe('nextWait: the session matrix', () => {
     expect(nextWait(expired, INITIAL_SESSION_STATE, { ...COLD, notBefore: at(5000) })).toEqual({
       kind: 'until',
       until: at(5000),
-      reason: 'a lost login',
+      reason: 'a failed login',
       orInputChange: false,
     });
   });
@@ -85,7 +85,7 @@ describe('nextWait: the session matrix', () => {
   it('session-expired with no saved pause: backoff(1) whatever the backoff count, and no fresh reading resets it', () => {
     const expired = outcome({ ...base, kind: 'yielded', newPass: false, sessionExpired: true });
     const deep: SessionState = { ...INITIAL_SESSION_STATE, backoffCount: 3 };
-    const wait = { kind: 'until', until: at(36_000), reason: 'a lost login', orInputChange: false };
+    const wait = { kind: 'until', until: at(36_000), reason: 'a failed login', orInputChange: false };
 
     expect(nextWait(expired, deep, COLD)).toEqual(wait);
     // Even a context that saw the reset ledger as a reading.

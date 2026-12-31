@@ -174,7 +174,7 @@ describe.each(DIRECTIONS)('a %s run beside the files of %s (E01-REQ-09, INV-7)',
     expect(http.requests).toEqual([]);
     expect(writes).toEqual([]);
     expect(logs).toEqual([
-      `sync: a previous chunk set a pause until ${LATER} (a 429, a rejected request or a lost login); nothing sent this invocation`,
+      `sync: a previous chunk set a pause until ${LATER} (a 429, a rejected request or a failed login); nothing sent this invocation`,
       expect.stringContaining(`sync: ${progressOf(other)}: invalid`),
     ]);
   });

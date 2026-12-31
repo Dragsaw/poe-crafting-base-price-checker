@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { withEvidence } from '../../test-support/outcome-line.ts';
 
 import { createSessionAuth, SESSION_COOKIE_ENV_VAR } from '../session-auth.ts';
+import { STALE_LOCK_AFTER_MS } from '../../chunk/lock.ts';
 import { LOST_LOGIN_PAUSE_MS } from '../auth-settle.ts';
 import { createTradeGovernor } from '../client.ts';
 import { SEARCH_LANE } from '../endpoints.ts';
@@ -188,6 +189,10 @@ describe('the session probe (AD-30)', () => {
 
     expect(refused).toMatchObject({ kind: 'yield', reason: 'session-expired', retryAfterMs: LOST_LOGIN_PAUSE_MS });
     expect(h.governor.pacing.ledger).toEqual({});
+  });
+
+  it('the pause is not above the cap of notBefore (AD-7), which would cut it unseen', () => {
+    expect(LOST_LOGIN_PAUSE_MS).toBe(STALE_LOCK_AFTER_MS);
   });
 
   describe('a Cloudflare challenge on the first search', () => {

@@ -95,7 +95,6 @@ function sessionExpiredYield(
 // The authenticated readings go. An answer with the logged-out rules keeps its own: on the search
 // lane it names the count, so the pause is its pace. Without it the count is unknown.
 function loseLogin(context: GovernorContext, issued: IssuedExchange, folded: FoldedResponse): TradeYieldResult {
-  context.isCookieDropped = true;
   resetPacingState(context.pacing);
   if (!isElevated(issued.response)) {
     fold(context, issued.lane, undefined, issued.response);
@@ -134,6 +133,7 @@ function settleSession(
     return sessionExpiredYield(context, issued, folded, LOST_LOGIN_PAUSE_MS);
   }
   if (isRefused(response)) {
+    context.isCookieDropped = true;
     holder.settle('probe-rejected', evidence);
     return loseLogin(context, issued, folded);
   }
@@ -163,6 +163,7 @@ export function sessionYield(
   if (!isDowngrade(auth.holder, issued.response)) {
     return undefined;
   }
+  context.isCookieDropped = true;
   auth.holder.expire(evidenceOf(auth.holder, legOf(issued.lane), issued.response));
   return loseLogin(context, issued, folded);
 }

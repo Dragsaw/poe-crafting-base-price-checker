@@ -151,7 +151,7 @@ describe('runChunk: penalty memory across processes (AD-8)', () => {
     expect(await fs.readTextFile(PROGRESS_PATH)).toBe(progress);
     expect(await fs.exists(REPORT_PATH)).toBe(false);
     expect(built.logs).toEqual([
-      `sync: a previous chunk set a pause until ${until} (a 429, a rejected request or a lost login); nothing sent this invocation`,
+      `sync: a previous chunk set a pause until ${until} (a 429, a rejected request or a failed login); nothing sent this invocation`,
     ]);
   });
 

@@ -14,7 +14,7 @@ export type SessionAuthReason =
 /** How long a failed session cookie is held off (AD-30). */
 export const AUTH_HOLD_OFF_MS = 24 * 60 * 60 * 1000;
 
-/** The pause after a lost login whose answer does not name the logged-out search count (AD-30). */
+/** The pause after a failed login whose answer does not name the logged-out search count (AD-30). */
 export const LOST_LOGIN_PAUSE_MS = 6 * 60 * 60 * 1000;
 
 /** What a settle carries beside its line; `evidence` is already scrubbed. */

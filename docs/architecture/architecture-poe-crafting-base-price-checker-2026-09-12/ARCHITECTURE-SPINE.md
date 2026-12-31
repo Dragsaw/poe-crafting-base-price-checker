@@ -365,8 +365,8 @@ its own spine (AD-32 to AD-43) governs its inside.
   or a gate `4xx` (a malformed request's wait also ends on an input change); until an input
   file under `data/` changes after a refusal or a league mismatch, with no time bound;
   for the lock after a busy or dispossessed chunk; and until an input change, at most row 3's
-  24h interval, when nothing is due. AD-30's lost login also waits until its `notBefore`, and the
-  wait line names the lost login. **A request that got no answer backs off**: a yield that
+  24h interval, when nothing is due. AD-30's failed login also waits until its `notBefore`, and the
+  wait line names it. **A request that got no answer backs off**: a yield that
   wrote no `notBefore` and brought no State reading waits a backoff, and a throw that is none
   of the above and wrote no `notBefore` waits for an input change or the backoff, whichever
   ends first. The backoff starts at the tightest known bucket's even interval, doubles per
@@ -475,7 +475,7 @@ its own spine (AD-32 to AD-43) governs its inside.
   toward an Invalid Requests Threshold past which a client is restricted from further
   access. A chunk that ends on a refused request therefore persists a **`notBefore`**
   instant in `sync-progress.json`, and AD-7 turns a run started before it into a no-op. A
-  429 sets it to now plus the retry delay; AD-30's lost login sets it to now plus its pause; AD-9's malformed-request abort sets it to now plus
+  429 sets it to now plus the retry delay; AD-30's failed login sets it to now plus its pause; AD-9's malformed-request abort sets it to now plus
   AD-7's staleness threshold, because a request `sync` built wrong
   will be refused again on the next tick. All are capped at that threshold, so a malformed
   header cannot wedge syncing (formula: `penaltyOf` in `packages/sync/src/trade/client/yield-penalty.ts`). The
@@ -491,8 +491,8 @@ its own spine (AD-32 to AD-43) governs its inside.
   its values. Each chunk gets a fresh governor seeded with that state; **invalid-request
   counts stay per chunk**, because a shared count would refuse a policy for the rest of the
   session after one `4xx`. The batch command keeps the batch pacer and a cold ledger. **AD-30's
-  downgrade is the one event that discards the pacing state:** it resets in place to the reading
-  of the downgrading answer, or to cold when that answer has none.
+  refused or ended login is the one event that discards the pacing state:** it resets in place to
+  the reading of that answer when the answer has the logged-out rules, and to cold otherwise.
 
   The adapter sends the `User-Agent` string configured in `POE_SYNC_USER_AGENT` verbatim. By
   default that string names the tool and a contact address, as GGG asks of third-party tools.
@@ -1739,7 +1739,8 @@ its own spine (AD-32 to AD-43) governs its inside.
     a fixture.
   - two builders deciding liveness, or classifying a `5xx` or a Cloudflare `403` on the
     first search, differently.
-  - a logged-out search on an unknown address count after a lost login or a restart in its pause.
+  - a start with a cookie that is not held off sending a logged-out search before the login.
+  - a logged-out search in the pause after a failed login, also after a restart.
   - one Cloudflare challenge holding off a valid cookie.
   - a per-chunk governor turning on again a cookie that the process dropped.
   - a dead cookie spending a counted `4xx` on every scheduled run.
@@ -1772,14 +1773,15 @@ its own spine (AD-32 to AD-43) governs its inside.
   The batch command exits 0. A later 2xx that fails the test does the same, and that response is
   discarded (AD-9's request with no answer).
 
-  **A lost login pauses sync.** That yield sets AD-8's `notBefore`, so the pause also covers a
-  restart and the batch command. The pause is 6 h: the longest window of the search limit (GM-71),
-  after which no earlier search of sync counts. When the lost answer is a search answer with the
-  logged-out rules, it names the count, and the pause is AD-45's spread delay for it.
+  **A failed login pauses sync.** That yield sets AD-8's `notBefore`, so the pause also covers a
+  restart and the batch command. The pause is AD-7's staleness threshold, as for a malformed
+  request. That is not shorter than the longest search window of GM-71, so no earlier search of
+  sync then counts. When the failed answer is a search answer with the logged-out rules, it names
+  the count, and the pause is AD-45's spread delay for it.
 
   **The first Cloudflare challenge in a row settles nothing.** A challenge is a `403` with a
   `cf-mitigated` header on the settling search; the trade API did not see the cookie. The chunk
-  yields with the 6 h pause, sends no logged-out search, and the next settling search carries the
+  yields with the longer pause above, sends no logged-out search, and the next settling search carries the
   cookie again. The second in a row is a refusal. *In a row* holds across processes: a first
   challenge sets `authHoldOffUntil` to the instant of the write, which holds nothing off, and a
   hold-off that ended less than one hold-off interval ago is a failed attempt. A live login

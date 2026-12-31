@@ -497,14 +497,15 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
 - source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
   summary: Update the login parts of the sync host runbook `ops/pi/README.md`.
   evidence: The recovery step names only `expired`, but `probe-rejected` and `not-elevated` write the same 24 h hold-off, and each
-    lost login now also writes a pause of up to 6 h. After a first Cloudflare challenge, `sync:auth-status` shows a past
-    hold-off with a `written` time that is 24 h too early. Old status lines can still show `baseline=` or `probe-failed`.
+    failed login now also writes a pause of up to 6 h. Old status lines can still show `baseline=` or `probe-failed`. After a
+    first Cloudflare challenge, `describeHoldOff` in `packages/sync/src/auth-status/auth-status.ts` shows a past hold-off with
+    a `written` time that is 24 h too early.
   retry_when: never — needs a human
 
 - source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
   summary: [NOTE FOR PM] Decide if FR-20 still holds, and if the page must count the first search of a process.
   evidence: Finding 8 of the review of PR #322. FR-20 says that a dead cookie leaves the outcome of a run unchanged, but a
-    `sync:batch` with a refused first search now ends with 0 entries completed. `packages/web/src/frame/panel-columns.ts` hides
+    failed login now stops all pricing for up to 6 h, and a `sync:batch` then ends with 0 entries completed. `packages/web/src/frame/panel-columns.ts` hides
     `session-probe`, which is now a real pricing search.
   retry_when: never — needs a human
 
@@ -513,4 +514,11 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   evidence: The first search with a dead cookie can get a 2xx with one rule at 299 of 300 used. The process then waits on that
     count, but `settleSession` in `packages/sync/src/trade/client/session-cookie.ts` writes no `notBefore`. A restart in the 24 h
     hold-off loses the count, and its first logged-out search can get a `429`.
+  retry_when: never — needs a human
+
+- source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
+  summary: Decide if one Cloudflare challenge soon after a real 24 h hold-off must also be forgiven.
+  evidence: A first challenge is recorded as a hold-off that ends at once, so `settleHeldOffIfDue` in
+    `packages/sync/src/trade/session-auth.ts` cannot tell it from a hold-off after a refusal. In the 24 h after such a hold-off
+    ends, one challenge counts as the second failure, also with a new cookie, and starts the next 24 h.
   retry_when: never — needs a human
