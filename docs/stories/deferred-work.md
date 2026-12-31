@@ -275,3 +275,11 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   summary: Decide whether a trust reason is needed for a price built from listings counted as 0.
   evidence: `sampleSize` counts listings counted as 0 (AD-16, AD-20), so `core`'s trust rule (`THIN_BELOW_LISTINGS`) can mark a near-0 price as well sampled.
   retry_when: never — needs a human
+
+## Deferred from: rare jewels story 1.2 (2026-12-31)
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-pacer-and-sync-profiles/tickets/story-select-the-sync-profile-and-keep-trade-pauses-across-a-switch-result.md`
+  summary: Add POE_SYNC_PROFILE to .env.example, with its two values and its default.
+  evidence: The project settings deny agent access to `.env.*`. The values are crafting-bases (the default when unset
+    or blank) and rare-jewels, and any other value exits 1 (`packages/sync/src/rare-jewels/profile-selection.ts`).
+  retry_when: never — needs a human

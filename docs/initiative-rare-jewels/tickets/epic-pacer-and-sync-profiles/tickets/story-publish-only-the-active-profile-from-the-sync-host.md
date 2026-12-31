@@ -86,3 +86,4 @@ Verify: `pnpm exec vitest run --project root pi-tick` on Linux, or the CI log of
 - The new test stands in its own folder, because `test/` already holds the maximum of 25 files.
 - Assumption: exit `2` is the status for an unknown profile, because the tick already uses it for a wrong setup.
 - Assumption: where `.env` holds the line twice, the last one counts, as Node reads the file.
+- Story 1.2 made sync:auth-status print five lines and read both progress files. The runbook still says three lines and one file. An .env edit that only switches the profile also marks the last outcome with (before the last .env change).

@@ -77,10 +77,10 @@ The rare-jewels descriptor does not exist before story 3.2. Until then, a sync u
   - `sync.ts`, `sync-batch.ts`, `compose-chunk.ts`, `index.ts`
   - `chunk/run-chunk.ts`, `chunk/run-chunk/pause-deferral.ts`, `chunk/run-chunk/run-start.ts`, and the descriptor module of story 1.3
   - `sync/session-inputs.ts`, `sync/session-wait.ts`
-  - `auth-status/auth-status.ts`, `auth-status/status-file.ts`
+  - `auth-status/auth-status.ts`, `auth-status/status-file.ts`, and new `auth-status/search-limits.ts`
   - the tests beside these files, for new cases
 - `trade/client.ts` changes only if the pacing ledger of a batch run cannot be read from `compose-chunk.ts`.
-- Two expectations change on purpose. The line lists in `auth-status.test.ts` get the profile line and the limits line.
+- Four expectations of `auth-status.test.ts` change on purpose. Two line lists get the profile line and the limits line. Two cases with an unreadable progress file now name the file.
 - Must not change: the format of `sync-progress.json`, any other expectation of an existing test, `dry-run.ts` (story 3.2), `ops/pi/` (story 1.4).
 - Secret rule: no code path prints or logs a value of `.env` other than the profile name.
 
@@ -95,15 +95,15 @@ The rare-jewels descriptor does not exist before story 3.2. Until then, a sync u
 | E01-REQ-05, INV-14 | A run under each profile while the other holds a fresh `data/sync.lock` | Outcome `busy`, no request | Vitest, `sync` project |
 | E01-REQ-05 | A session of a test descriptor with the rare paths, and a change of each tracked file | Only a change of its own tracked file ends the wait | Vitest, `sync` project |
 | E01-REQ-05, INV-13 | A complete `pnpm sync` session under a second descriptor, with root files present: priced entries, then a pause in its own progress file | The session prices only the entries of that descriptor, watches its tracked file and obeys its pause. Each root file keeps its bytes | Vitest, `sync` project |
-| E01-REQ-09, INV-7 | A live `notBefore` only in the file of the other profile, once in each direction | Outcome `deferred`, zero requests, the other file keeps its bytes | Vitest, `penalty-memory.test.ts` |
-| E01-REQ-09, INV-7 | A live `authHoldOffUntil` only in the other file, once in each direction | The cookie settles held-off, and no probe is sent | Vitest, `session-cookie-hold-off.test.ts` |
-| E01-REQ-09 | A past `notBefore` and a live `authHoldOffUntil` only in the other file, then a complete run | The run's own progress file holds neither value | Vitest, `penalty-memory.test.ts` |
-| E01-REQ-09 | Both files hold a pause, with different times | The run waits for the later time | Vitest, `penalty-memory.test.ts` |
-| E01-REQ-09 | The other file is absent, past, or not JSON | A normal run, a normal run, an error that names the file with zero requests | Vitest, `penalty-memory.test.ts` |
+| E01-REQ-09, INV-7 | A live `notBefore` only in the file of the other profile, once in each direction | Outcome `deferred`, zero requests, the other file keeps its bytes | Vitest, `cross-profile-pauses.test.ts` |
+| E01-REQ-09, INV-7 | A live `authHoldOffUntil` only in the other file, once in each direction | The cookie settles held-off, and no probe is sent | Vitest, `cross-profile-pauses.test.ts` |
+| E01-REQ-09 | A past `notBefore` and a live `authHoldOffUntil` only in the other file, then a complete run | The run's own progress file holds neither value | Vitest, `cross-profile-pauses.test.ts` |
+| E01-REQ-09 | Both files hold a pause, with different times | The run waits for the later time | Vitest, `cross-profile-pauses.test.ts` |
+| E01-REQ-09 | The other file is absent, past, or not JSON | A normal run, a normal run, an error that names the file with zero requests | Vitest, `cross-profile-pauses.test.ts` |
 | E01-REQ-10 | A search response with limit headers, then a cookie outcome, then a second search. Then a limits write while an outcome write is still queued | The status file holds the outcome and the newest limits in both cases | Vitest, `sync` project |
-| E01-REQ-10 | `sync:auth-status` under each profile, with and without stored limits | The profile, the hold-off, and the limits or `none recorded` | Vitest, `auth-status.test.ts` |
-| E01-REQ-10 | `sync:auth-status` with an invalid progress file of either profile | The path of the file, not `none` | Vitest, `auth-status.test.ts` |
-| INV-15 | `POE_SYNC_PROFILE` unset | Each existing sync test passes, apart from the two new status lines | Vitest, `sync` project |
+| E01-REQ-10 | `sync:auth-status` under each profile, with and without stored limits | The profile, the hold-off, and the limits or `none recorded` | Vitest, `search-limits.test.ts` |
+| E01-REQ-10 | `sync:auth-status` with an invalid progress file of either profile | The path of the file, not `none` | Vitest, `search-limits.test.ts` |
+| INV-15 | `POE_SYNC_PROFILE` unset | Each existing sync test passes, apart from the four changed expectations | Vitest, `sync` project |
 
 Verify: `pnpm exec vitest run --project sync`, then `POE_SYNC_PROFILE=rare-jewels node packages/sync/src/auth-status/auth-status.ts` (no `.env` load), then `pnpm check`.
 

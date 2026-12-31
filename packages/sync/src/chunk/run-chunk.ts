@@ -10,8 +10,8 @@ import { acquireLock, isOwnLockReleased } from './lock.ts';
 import { finishChunk, gateYieldOutcome } from './run-chunk/chunk-ending.ts';
 import { failRun } from './run-chunk/failure-path.ts';
 import { loadEnvelope } from './run-chunk/load-envelope.ts';
-import { deferIfPaused, loadProgress } from './run-chunk/pause-deferral.ts';
-import type { ProgressLoad } from './run-chunk/pause-deferral.ts';
+import { deferIfPaused, loadPenaltyMemory, logFaults } from './run-chunk/pause-deferral.ts';
+import type { PenaltyMemory } from './run-chunk/pause-deferral.ts';
 import { checkRunStart, loadRunInputs, planOrder, runLeagueGate } from './run-chunk/run-start.ts';
 import { createRunState } from './run-chunk/run-state.ts';
 import type { RunContext, RunState } from './run-chunk/run-state.ts';
@@ -192,9 +192,11 @@ function busyOutcome(log: (line: string) => void, holder: SyncLock | undefined):
 
 async function runNormalPath<Entry extends CuratedEntry>(
   state: RunState<Entry>,
-  progressFault: ProgressLoad['fault'],
+  [progressFault, ...furtherFaults]: PenaltyMemory['faults'],
 ): Promise<ChunkOutcome> {
   if (progressFault !== undefined) {
+    // Only one error can be thrown.
+    logFaults(state.log, furtherFaults);
     throw progressFault.error;
   }
   const { ready, ids } = await loadRunInputs(state);
@@ -210,21 +212,21 @@ async function runNormalPath<Entry extends CuratedEntry>(
 
 async function runUnderLock<Entry extends CuratedEntry>(context: RunContext<Entry>): Promise<ChunkOutcome> {
   const { ports, profile } = context;
-  const { progress, fault } = await loadProgress(ports.fs, profile.paths.progress);
-  const paused = await deferIfPaused(context, progress);
+  const memory = await loadPenaltyMemory(ports.fs, profile.paths.progress);
+  const paused = await deferIfPaused(context, memory);
   if (paused !== undefined) {
     return paused;
   }
   // After the lock and the `notBefore` check, a due hold-off settles `held-off`, so this run sends
   // no probe.
-  ports.auth?.settleHeldOffIfDue(progress?.authHoldOffUntil, ports.clock.now());
+  ports.auth?.settleHeldOffIfDue(memory.authHoldOffUntil, ports.clock.now());
   // Read outside the failure path: an unreadable report is refused with nothing written (NFR-8).
   const previousReport = await loadEnvelope(ports.fs, profile.paths.report, (data) =>
     parseEnvelope(SyncReportFileSchema, data),
   );
-  const state = createRunState({ ...context, progress, previousReport });
+  const state = createRunState({ ...context, progress: memory.progress, previousReport });
   try {
-    return await runNormalPath(state, fault);
+    return await runNormalPath(state, memory.faults);
   } catch (error) {
     return await failRun(state, error);
   }

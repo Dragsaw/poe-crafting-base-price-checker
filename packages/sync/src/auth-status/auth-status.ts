@@ -2,10 +2,14 @@ import { fileURLToPath } from 'node:url';
 
 import type { ClockPort, FilesystemPort } from '@poe/contracts';
 
-import { readRecordedOutcome } from './status-file.ts';
-import { CRAFTING_BASES_PROFILE } from '../chunk/sync-profile.ts';
+import { describeSearchLimits } from './search-limits.ts';
+import { readRecordedLimits, readRecordedOutcome } from './status-file.ts';
+import { writeStderr } from '../chunk/run-chunk.ts';
+import { loadPenaltyMemory } from '../chunk/run-chunk/pause-deferral.ts';
+import type { PenaltyMemory } from '../chunk/run-chunk/pause-deferral.ts';
 import type { ProfileFiles } from '../chunk/sync-profile.ts';
 import { isInvokedDirectly } from '../entry/is-invoked-directly.ts';
+import { parseSyncProfileName, SYNC_PROFILE_PATHS } from '../rare-jewels/profile-selection.ts';
 import { createNodeFilesystemPort, systemClock } from '../shell.ts';
 import { AUTH_HOLD_OFF_MS } from '../trade/auth-settle.ts';
 import { createSessionAuth } from '../trade/session-auth.ts';
@@ -19,25 +23,10 @@ export interface AuthStatusDependencies {
   readonly clock: ClockPort;
   readonly env: Readonly<Record<string, string | undefined>>;
   readonly stdout: (line: string) => void;
-  /** Whose progress file holds the hold-off. Defaults to the crafting bases. */
+  /** Defaults to the process stderr. */
+  readonly stderr?: (line: string) => void;
+  /** Whose progress file holds the hold-off. Defaults to the files of the selected profile. */
   readonly profile?: ProfileFiles;
-}
-
-async function readJson(fs: FilesystemPort, path: string): Promise<unknown> {
-  try {
-    const text = await fs.readTextFile(path);
-    return text === undefined ? undefined : (JSON.parse(text) as unknown);
-  } catch {
-    return undefined;
-  }
-}
-
-function stringField(value: unknown, key: string): string | undefined {
-  if (typeof value !== 'object' || value === null) {
-    return undefined;
-  }
-  const field: unknown = (value as Record<string, unknown>)[key];
-  return typeof field === 'string' ? field : undefined;
 }
 
 function describeCookie(state: SessionAuthState): string {
@@ -47,14 +36,16 @@ function describeCookie(state: SessionAuthState): string {
   return state.reason === 'absent' ? 'absent' : 'present, malformed';
 }
 
-function describeHoldOff(progress: unknown, now: string): string {
-  const until = stringField(progress, 'authHoldOffUntil');
-  const untilMs = until === undefined ? NaN : Date.parse(until);
-  if (until === undefined || Number.isNaN(untilMs)) {
-    return 'none';
+function describeHoldOff({ authHoldOffUntil: until, faults }: PenaltyMemory, now: string): string {
+  const parts: string[] = [];
+  if (until !== undefined) {
+    const untilMs = Date.parse(until);
+    const written = new Date(untilMs - AUTH_HOLD_OFF_MS).toISOString();
+    parts.push(`until ${until} (written ${written}), ${Date.parse(now) < untilMs ? 'active' : 'past'}`);
   }
-  const written = new Date(untilMs - AUTH_HOLD_OFF_MS).toISOString();
-  return `until ${until} (written ${written}), ${Date.parse(now) < untilMs ? 'active' : 'past'}`;
+  // A sync refuses such a file, so the hold-off in it is unknown, not absent.
+  parts.push(...faults.map(({ path }) => `unreadable ${path}`));
+  return parts.length === 0 ? 'none' : parts.join('; ');
 }
 
 async function lastModifiedOf(fs: FilesystemPort, path: string): Promise<string | undefined> {
@@ -78,14 +69,23 @@ async function describeLast(fs: FilesystemPort): Promise<string> {
 }
 
 export async function authStatusCommand(dependencies: AuthStatusDependencies): Promise<number> {
-  const { fs, clock, env, stdout, profile = CRAFTING_BASES_PROFILE } = dependencies;
+  const { fs, clock, env, stdout, stderr = writeStderr } = dependencies;
+  const selected = parseSyncProfileName(env);
+  if (!selected.ok) {
+    stderr(`${PREFIX} ${selected.message}`);
+    return 1;
+  }
+  const paths = dependencies.profile?.paths ?? SYNC_PROFILE_PATHS[selected.name];
   const holder = createSessionAuth(env);
   const print = (text: string): void => {
     stdout(`${PREFIX} ${holder.redact(text)}`);
   };
+  const limits = await readRecordedLimits(fs);
   print(`cookie: ${describeCookie(holder.state)}`);
-  print(`hold-off: ${describeHoldOff(await readJson(fs, profile.paths.progress), clock.now())}`);
+  print(`hold-off: ${describeHoldOff(await loadPenaltyMemory(fs, paths.progress), clock.now())}`);
   print(`last outcome: ${await describeLast(fs)}`);
+  print(`profile: ${selected.name}`);
+  print(`search limits: ${limits === undefined ? 'none recorded' : describeSearchLimits(limits)}`);
   return 0;
 }
 

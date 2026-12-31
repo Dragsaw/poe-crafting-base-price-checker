@@ -4,10 +4,12 @@
 
 import { fileURLToPath } from 'node:url';
 
+import { searchLimitsOf } from './auth-status/search-limits.ts';
 import { createSettleRecorder } from './auth-status/status-file.ts';
+import type { SettleRecorder } from './auth-status/status-file.ts';
 import type { ChunkOutcome } from './chunk/run-chunk.ts';
-import { composeChunk } from './compose-chunk.ts';
-import type { ComposeChunkPorts } from './compose-chunk.ts';
+import { selectRunnableProfile } from './compose-chunk.ts';
+import type { ComposeChunkPorts, ProfileRegistry, RunnableProfile } from './compose-chunk.ts';
 import { isInvokedDirectly } from './entry/is-invoked-directly.ts';
 import { createReadOnlyGitPort } from './git/read-only-git-port.ts';
 import { createRequestCounter } from './request-counter.ts';
@@ -100,7 +102,12 @@ export type SyncSessionPorts = Omit<
   'userAgent' | 'pacing' | 'spread' | 'requests' | 'session' | 'wrapStep' | 'auth'
 >;
 
+/** `profile` is optional on `WaitPorts` and `ChunkContext`; here the compiler finds an omission. */
+type WithProfile<T extends { readonly profile?: unknown }> = T & Required<Pick<T, 'profile'>>;
+
 export interface SyncSessionDependencies extends SyncSessionPorts {
+  /** The profiles the command can run. Defaults to those this build registers. */
+  readonly profiles?: ProfileRegistry;
   /** Where the contact `User-Agent` and the optional session cookie (AD-30) are read from. */
   readonly env: Readonly<Record<string, string | undefined>>;
   /** The command's arguments, after the script name. */
@@ -116,12 +123,14 @@ export interface SyncSessionDependencies extends SyncSessionPorts {
 /** What every iteration of the session loop shares. */
 interface SessionRuntime {
   readonly ports: SyncSessionPorts;
+  readonly profile: RunnableProfile;
   readonly userAgent: string;
   readonly pinnedMaxAgeMs: number;
   readonly auth: SessionAuth;
+  readonly recorder: SettleRecorder;
   readonly pacing: PacingState;
   readonly requests: RequestCounter;
-  readonly waitPorts: WaitPorts;
+  readonly waitPorts: WithProfile<WaitPorts>;
   readonly stdout: (line: string) => void;
   readonly stderr: (line: string) => void;
 }
@@ -141,9 +150,9 @@ async function isAbortedDuringSpreadWait(runtime: SessionRuntime, isWithGate: bo
 
 /** Runs one chunk bounded to one entry. A throw is printed and returned, never rethrown. */
 async function runSessionChunk(runtime: SessionRuntime, state: SessionState): Promise<ChunkResult> {
-  const { ports, auth, stdout, stderr } = runtime;
+  const { ports, profile, auth, stdout, stderr } = runtime;
   try {
-    const outcome = await composeChunk({
+    const outcome = await profile.compose({
       ...ports,
       userAgent: runtime.userAgent,
       pacing: runtime.pacing,
@@ -172,12 +181,13 @@ async function readChunkContext(
   result: ChunkResult,
   ledgerBefore: PacingState['ledger'],
   isWithGate: boolean,
-): Promise<ChunkContext> {
-  const { pacing, waitPorts } = runtime;
+): Promise<WithProfile<ChunkContext>> {
+  const { pacing, waitPorts, profile } = runtime;
   const now = waitPorts.clock.now();
-  const notBefore = await pendingNotBefore(waitPorts.fs, now);
+  const notBefore = await pendingNotBefore(waitPorts.fs, now, profile.files);
   return {
     now,
+    profile: profile.files,
     ...(notBefore !== undefined && { notBefore }),
     // The downgrade's in-place reset gives the ledger a new reference; it
     // is no State reading.
@@ -188,8 +198,8 @@ async function readChunkContext(
 
 /** One pass of the session loop: pre-wait, one chunk, then the wait it earned. */
 async function runIteration(runtime: SessionRuntime, state: SessionState): Promise<SessionState> {
-  const { waitPorts, requests, pacing, stdout } = runtime;
-  const signature = await inputSignature(waitPorts.fs);
+  const { profile, waitPorts, requests, pacing, auth, recorder, stdout } = runtime;
+  const signature = await inputSignature(waitPorts.fs, profile.files);
   const isWithGate = isGateDue(state, signature);
 
   if (await isAbortedDuringSpreadWait(runtime, isWithGate)) {
@@ -199,6 +209,7 @@ async function runIteration(runtime: SessionRuntime, state: SessionState): Promi
   const before = requests.snapshot();
   const ledgerBefore = pacing.ledger;
   const result = await runSessionChunk(runtime, state);
+  recorder.recordLimits(auth.redact(searchLimitsOf(pacing)));
 
   const context = await readChunkContext(runtime, result, ledgerBefore, isWithGate);
   const wait = nextWait(result, state, context);
@@ -215,13 +226,19 @@ async function runIteration(runtime: SessionRuntime, state: SessionState): Promi
 
 /** The session: runs until `signal` aborts, then exits `0`. `1` only on a refusal before any request. */
 export async function syncSessionCommand(dependencies: SyncSessionDependencies): Promise<number> {
-  const { env, argv, stdout, stderr, signal, sleep: pause, ...ports } = dependencies;
+  const { env, argv, stdout, stderr, signal, sleep: pause, profiles, ...ports } = dependencies;
 
   const arguments_ = parseArguments(argv);
   if (!arguments_.ok) {
     stderr(`${PREFIX} ${arguments_.message}`);
     return 1;
   }
+  const selected = selectRunnableProfile(env, profiles);
+  if (!selected.ok) {
+    stderr(`${PREFIX} ${selected.message}`);
+    return 1;
+  }
+  const { profile } = selected;
   const contact = resolveUserAgent(env);
   if (!contact.ok) {
     // Refused before anything is issued (NFR-9).
@@ -234,12 +251,14 @@ export async function syncSessionCommand(dependencies: SyncSessionDependencies):
   const auth = createSessionAuth(env, { onSettle: recorder.onSettle });
   const runtime: SessionRuntime = {
     ports,
+    profile,
     userAgent: contact.userAgent,
     pinnedMaxAgeMs: arguments_.options.pinnedMaxAgeMs,
     auth,
+    recorder,
     pacing: createPacingState(),
     requests: createRequestCounter(),
-    waitPorts: { fs: ports.fs, clock: ports.clock, sleep: pause, signal },
+    waitPorts: { fs: ports.fs, clock: ports.clock, sleep: pause, signal, profile: profile.files },
     stdout,
     stderr,
   };

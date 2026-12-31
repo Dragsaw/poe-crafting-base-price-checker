@@ -6,7 +6,7 @@ import { loadCatalogueIds } from './catalogue/catalogue-ids.ts';
 import { runChunk, writeStderr } from './chunk/run-chunk.ts';
 import type { ChunkOutcome, ChunkPorts, ChunkSession, ChunkStep } from './chunk/run-chunk.ts';
 import { CRAFTING_BASES_PROFILE } from './chunk/sync-profile.ts';
-import type { CuratedEntry, SyncProfile } from './chunk/sync-profile.ts';
+import type { CuratedEntry, ProfileFiles, SyncProfile } from './chunk/sync-profile.ts';
 import { createLeagueGate } from './league/league-gate.ts';
 import { loadConfig } from './load-config.ts';
 import type { DataFileResult } from './load-data-file.ts';
@@ -15,6 +15,8 @@ import { loadCurrencies } from './pricing/load-currencies.ts';
 import { loadItemTypes } from './pricing/load-item-types.ts';
 import { outputRates, resolveRates } from './pricing/normalise.ts';
 import type { ItemTypes } from './pricing/search-body.ts';
+import { parseSyncProfileName, SYNC_PROFILE_ENV_VAR, SYNC_PROFILE_PATHS } from './rare-jewels/profile-selection.ts';
+import type { SyncProfileName } from './rare-jewels/profile-selection.ts';
 import { createRequestCounter } from './request-counter.ts';
 import type { RequestCounter } from './request-counter.ts';
 import { createTradeGovernor } from './trade/client.ts';
@@ -61,6 +63,8 @@ export interface ComposedChunk<Entry = TrackedEntry> {
   readonly ports: ChunkPorts<Entry>;
   /** Runs the chunk once. Throws what the chunk throws. */
   readonly run: () => Promise<ChunkOutcome>;
+  /** The pacing memory of its governor, for the stored search limits (AD-46). */
+  readonly pacing: PacingState;
 }
 
 function valueOf<T>(loaded: DataFileResult<T>): T {
@@ -165,7 +169,7 @@ function composeProfileChunk<Entry extends CuratedEntry>(
     ...(session !== undefined && { session }),
   };
 
-  return { ports, run: () => runChunk(ports, profile) };
+  return { ports, run: () => runChunk(ports, profile), pacing: governor.pacing };
 }
 
 /** Without `profile` the chunk prices the crafting bases; another entry type has to bring its own. */
@@ -179,4 +183,49 @@ export function composeChunk(
   profile: SyncProfile<TrackedEntry> = CRAFTING_BASES_PROFILE,
 ): ComposedChunk {
   return composeProfileChunk(options, profile);
+}
+
+/** A descriptor with its entry type closed over, so no caller can pair files with another step. */
+export interface RunnableProfile {
+  readonly files: ProfileFiles;
+  readonly compose: (options: Omit<ComposeChunkPorts, 'wrapStep'>) => Pick<ComposedChunk, 'run' | 'pacing'>;
+}
+
+export type ProfileRegistry = Readonly<Partial<Record<SyncProfileName, RunnableProfile>>>;
+
+export function bindProfile<Entry extends CuratedEntry>(profile: SyncProfile<Entry>): RunnableProfile {
+  return { files: profile, compose: (options) => composeProfileChunk(options, profile) };
+}
+
+/** The profiles this build can sync. A valid name can be absent: the command then refuses. */
+export const SYNC_PROFILES = {
+  'crafting-bases': bindProfile(CRAFTING_BASES_PROFILE),
+} as const satisfies ProfileRegistry;
+
+export type ProfileSelection =
+  | { readonly ok: true; readonly profile: RunnableProfile }
+  | { readonly ok: false; readonly message: string };
+
+function hasPathsOf({ paths }: ProfileFiles, name: SyncProfileName): boolean {
+  const expected = SYNC_PROFILE_PATHS[name];
+  return (['tracked', 'dataset', 'report', 'progress'] as const).every((file) => paths[file] === expected[file]);
+}
+
+export function selectRunnableProfile(
+  environment: Readonly<Record<string, string | undefined>>,
+  registry: ProfileRegistry = SYNC_PROFILES,
+): ProfileSelection {
+  const parsed = parseSyncProfileName(environment);
+  if (!parsed.ok) {
+    return parsed;
+  }
+  const { name } = parsed;
+  const profile = registry[name];
+  if (profile === undefined) {
+    return { ok: false, message: `${SYNC_PROFILE_ENV_VAR} selects ${name}, which this build cannot sync.` };
+  }
+  // Other paths could write the files of another profile (INV-13) or hide its pause (INV-7).
+  return hasPathsOf(profile.files, name)
+    ? { ok: true, profile }
+    : { ok: false, message: `${SYNC_PROFILE_ENV_VAR} selects ${name}, whose descriptor has the wrong data paths.` };
 }
