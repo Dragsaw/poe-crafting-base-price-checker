@@ -1,12 +1,12 @@
 {
   "schemaVersion": "1.0.0",
   "rates": [
-    { "currencyId": "divine", "rate": 1, "source": "measured", "league": "Conquerors of Wraeclast", "asOf": "2026-12-30T23:00:08Z" },
-    { "currencyId": "exalted", "rate": 0.00284, "source": "measured", "league": "Conquerors of Wraeclast", "asOf": "2026-12-30T23:00:08Z" },
-    { "currencyId": "chaos", "rate": 0.0642, "source": "measured", "league": "Conquerors of Wraeclast", "asOf": "2026-12-30T23:00:08Z" },
-    { "currencyId": "greater-orb-of-transmutation", "rate": 0.00103, "source": "measured", "league": "Conquerors of Wraeclast", "asOf": "2026-12-30T23:00:08Z" },
-    { "currencyId": "greater-orb-of-augmentation", "rate": 0.00101, "source": "measured", "league": "Conquerors of Wraeclast", "asOf": "2026-12-30T23:00:08Z" },
-    { "currencyId": "perfect-orb-of-transmutation", "rate": 0.0453, "source": "measured", "league": "Conquerors of Wraeclast", "asOf": "2026-12-30T23:00:08Z" },
-    { "currencyId": "perfect-orb-of-augmentation", "rate": 0.192, "source": "measured", "league": "Conquerors of Wraeclast", "asOf": "2026-12-30T23:00:08Z" }
+    { "currencyId": "divine", "rate": 1, "source": "measured", "league": "Conquerors of Wraeclast", "asOf": "2026-12-31T03:00:08Z" },
+    { "currencyId": "exalted", "rate": 0.00275, "source": "measured", "league": "Conquerors of Wraeclast", "asOf": "2026-12-31T03:00:08Z" },
+    { "currencyId": "chaos", "rate": 0.0634, "source": "measured", "league": "Conquerors of Wraeclast", "asOf": "2026-12-31T03:00:08Z" },
+    { "currencyId": "greater-orb-of-transmutation", "rate": 0.000938, "source": "measured", "league": "Conquerors of Wraeclast", "asOf": "2026-12-31T03:00:08Z" },
+    { "currencyId": "greater-orb-of-augmentation", "rate": 0.00104, "source": "measured", "league": "Conquerors of Wraeclast", "asOf": "2026-12-31T03:00:08Z" },
+    { "currencyId": "perfect-orb-of-transmutation", "rate": 0.0432, "source": "measured", "league": "Conquerors of Wraeclast", "asOf": "2026-12-31T03:00:08Z" },
+    { "currencyId": "perfect-orb-of-augmentation", "rate": 0.208, "source": "measured", "league": "Conquerors of Wraeclast", "asOf": "2026-12-31T03:00:08Z" }
   ]
 }
