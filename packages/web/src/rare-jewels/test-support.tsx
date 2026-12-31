@@ -27,7 +27,7 @@ export interface Triple {
   readonly published?: DatasetEntry;
 }
 
-/** `p1` is a prefix and `s1` a suffix: the letter gives the slot. */
+/** `p1` is a prefix and `s1` a suffix: the letter gives the slot. A suffix `S1` sorts before each prefix. */
 export const statId = (name: string): string => `explicit.stat_${name}`;
 
 const tradeTextOf = (name: string): string => `#% to increased ${name}`;
@@ -73,6 +73,37 @@ export function around(shared: string, count: number, priceOf: (index: number) =
   );
 }
 
+type OfFour<T> = readonly [T, T, T, T];
+
+export interface SetOptions {
+  /** Sets with different ids share no modifier. */
+  readonly id?: string;
+  /** What the entry of one triple changes, in the order of the prices. */
+  readonly over?: readonly (Partial<RareJewelTrackedEntry> | undefined)[];
+  readonly search?: readonly (Partial<DatasetEntry> | undefined)[];
+}
+
+/** The names of a set in the order of `core`: p1, p2, s1, s2. */
+export const setNames = (id = ''): OfFour<string> => [`p1${id}`, `p2${id}`, `s1${id}`, `s2${id}`];
+
+/** The four triples of a set. The price at an index is that of the triple WITHOUT the modifier at that index; none means no search yet. */
+export function setOf(prices: OfFour<PriceState | undefined>, { id, over = [], search = [] }: SetOptions = {}): Triple[] {
+  const [p1, p2, s1, s2] = setNames(id);
+  const members = [[p2, s1, s2], [p1, s1, s2], [p1, p2, s2], [p1, p2, s1]] as const;
+  return members.map((names, index) => {
+    const entry = triple(names, over[index]);
+    const price = prices[index];
+    return price === undefined ? { entry } : published(entry, price, search[index]);
+  });
+}
+
+/** A set with four current prices, or with `options` at some of them. */
+export function pricedSet(prices: OfFour<number>, options: SetOptions & { readonly priceOptions?: readonly (PriceOptions | undefined)[] } = {}): Triple[] {
+  const [a, b, c, d] = prices;
+  const at = (price: number, index: number): PriceState => pricedAt(price, options.priceOptions?.[index]);
+  return setOf([at(a, 0), at(b, 1), at(c, 2), at(d, 3)], options);
+}
+
 /** Pools that hold every triple of a tag, so that the file passes its load checks (AD-47). */
 function trackedFile(triples: readonly Triple[]): RareJewelTrackedFile {
   const entries = triples.map(({ entry }) => entry);
@@ -86,7 +117,7 @@ function trackedFile(triples: readonly Triple[]): RareJewelTrackedFile {
       jewelType: tagged[0]?.jewelType ?? 'Ruby',
       summary: '',
       prefixStatIds: statIds.filter((id_) => id_.startsWith(statId('p'))),
-      suffixStatIds: statIds.filter((id_) => id_.startsWith(statId('s'))),
+      suffixStatIds: statIds.filter((id_) => id_.toLowerCase().startsWith(statId('s'))),
     };
   });
   return { schemaVersion: '1.0.0', archetypes, entries };
@@ -117,6 +148,15 @@ export async function openMode(triples: readonly Triple[], datasetLeague = TEST_
   openPage('/?mode=rare-jewels', <PageRouter />);
   await settleTo('ready');
 }
+
+export async function openJackpots(triples: readonly Triple[], datasetLeague = TEST_LEAGUE): Promise<void> {
+  await openMode(triples, datasetLeague);
+  choose('view', 'jackpots');
+}
+
+export const jackpotRows = (): HTMLElement[] => all('[data-jackpot-row]');
+
+export const scarceControl = (): HTMLInputElement | undefined => find('[data-option="scarce"]') as HTMLInputElement | undefined;
 
 export function all(selector: string): HTMLElement[] {
   return [...(mountedContainer()?.querySelectorAll<HTMLElement>(selector) ?? [])];

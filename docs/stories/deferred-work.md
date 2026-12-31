@@ -604,3 +604,37 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   evidence: Finding 6c of the review of PR #327. UX-DR42 and Story 2.7 still describe the honest-empty page after a league reset.
     FR-31 now shows the previous league's prices under a label, and state 23 needs a dataset with no price that counts.
   retry_when: never — needs a human
+
+## Deferred from: rare jewels story 5.3 (2026-12-31)
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-show-inferred-jackpots-and-check-both-modes-on-the-built-page-result.md`
+  summary: [NOTE FOR UX] Confirm the choices of the Jackpots view that the owner did not make.
+  evidence: (1) The strings of states 63 and 64, the end of the statement of state 62, the count of scarce sets, the low-lift words
+    `typical price less than half with this modifier`, and the hover words of `lift` and `coherence` are defaults of the coordinator.
+    (2) The scarce string stands under the figures of a row. (3) Scarce rows follow all full rows, as the PRD says. (4) The view has
+    no column labels. (5) The four triples and the four lifts of an open row have no headings. (6) State 55 also shows when only the
+    scarce control hides the sets. (7) The mark tooltip reads `1 of 4 prices are old or thin`. (8) `DESIGN.md` says nothing on the
+    figures, the scarce line and the lift lines of this view. (9) `DESIGN.md` asks for expansion lines of one line and one height.
+    The triple lines wrap to two or three lines (41px and 58px), because a name has no other place to show in full. (10) `score`
+    looks like a price once the statement above the list has scrolled away.
+  retry_when: never — needs a human
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-show-inferred-jackpots-and-check-both-modes-on-the-built-page-result.md`
+  summary: [OWNER DECISION] Count the low-lift warnings and the rough marks of Jackpots again on published prices, then ask the owner if the bound of 0.5 stays.
+  evidence: Only invented prices exist now. One set of them gives 855 full rows at 0.25 Divine. 579 (68%) have a lift below 0.5 and
+    443 (52%) carry the rough mark, with 15% of the prices old or thin. The set of the review of PR #331 gives 686 full rows, 556
+    (81%) with a warning, but only 8 of the first 20. A warning on most rows says little. The owner set the bound of 0.5, and the
+    mark on a closed row is an open default (PA-10).
+  retry_when: never — needs a human
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-show-inferred-jackpots-and-check-both-modes-on-the-built-page-result.md`
+  summary: Share the open row of Rare Jewels with that of Crafting Bases.
+  evidence: Finding 6 of the review of PR #331. `opening-row.tsx` repeats the open bar, the panel box and the toggle helper of
+    `packages/web/src/list/`. The link of a triple line stands 16px further right than that of an expansion line, whose grid has a
+    padding at the right. No figure is wrong.
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-label-the-frozen-crafting-bases-prices-after-a-league-change-result.md`
+  summary: Fix the clock of `packages/web/src/App/frozen-prices.test.tsx`, which can fail once a day.
+  evidence: Seen in the pre-push check of PR #331 on 2026-12-31. The test `keeps the label and the old prices beside a new price of
+    a pruned entry` renders two pages with the real clock and compares their HTML. The sync age of the fixture went from
+    `Synced 95d ago` to `Synced 96d ago` between the two. Alone, the file passed three times out of three. The page is right.

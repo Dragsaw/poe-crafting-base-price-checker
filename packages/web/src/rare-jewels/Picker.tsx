@@ -1,4 +1,4 @@
-import { useState, type CSSProperties, type JSX } from 'react';
+import { useState, type CSSProperties, type JSX, type ReactNode } from 'react';
 
 import { OpenSignMark } from '../marks/marks';
 import { ShowMore } from '../shared/ShowMore';
@@ -75,6 +75,21 @@ const HEAD_HEIGHT = 32;
 
 const COLUMN_COUNT: Readonly<Record<PickerName, number>> = { archetype: 3, modifiers: 2 };
 
+export function CheckOption({ id, isChecked, onToggle, children }: { readonly id: string; readonly isChecked: boolean; readonly onToggle: () => void; readonly children: ReactNode }): JSX.Element {
+  return (
+    <label style={{ display: 'flex', alignItems: 'baseline', gap: px(layout.s2), padding: `${px(layout.s1)} 0`, breakInside: 'avoid', cursor: 'pointer' }}>
+      <input
+        type="checkbox"
+        data-option={id}
+        checked={isChecked}
+        onChange={onToggle}
+        style={{ margin: 0, accentColor: colors.accent, cursor: 'pointer', transform: 'translateY(2px)' }}
+      />
+      {children}
+    </label>
+  );
+}
+
 function Options({ group, picker, columns }: { readonly group: PickerGroup; readonly picker: PickerView; readonly columns: number }): JSX.Element {
   return (
     <div data-picker-group={group.heading ?? ''} style={{ columnCount: columns, columnGap: px(layout.syncReportColumnGap) }}>
@@ -82,18 +97,16 @@ function Options({ group, picker, columns }: { readonly group: PickerGroup; read
         <div style={{ ...typeStyle('column-header'), color: colors['text-tertiary'], textTransform: 'uppercase', paddingBottom: px(layout.s1) }}>{group.heading}</div>
       )}
       {group.options.map(({ id, text, isVerbatim }) => (
-        <label key={id} style={{ display: 'flex', alignItems: 'baseline', gap: px(layout.s2), padding: `${px(layout.s1)} 0`, breakInside: 'avoid', cursor: 'pointer' }}>
-          <input
-            type="checkbox"
-            data-option={id}
-            checked={picker.chosen.includes(id)}
-            onChange={() => {
-              picker.onPick(id);
-            }}
-            style={{ margin: 0, accentColor: colors.accent, cursor: 'pointer', transform: 'translateY(2px)' }}
-          />
+        <CheckOption
+          key={id}
+          id={id}
+          isChecked={picker.chosen.includes(id)}
+          onToggle={() => {
+            picker.onPick(id);
+          }}
+        >
           <span style={isVerbatim === true ? { fontFamily: stacks.mono } : undefined}>{text}</span>
-        </label>
+        </CheckOption>
       ))}
     </div>
   );
