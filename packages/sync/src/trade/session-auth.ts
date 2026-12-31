@@ -1,6 +1,6 @@
 // The process auth holder, sole owner of the cookie value (AD-30).
 // The value never leaves it: `redact` scrubs errors in place, so classifiers still work.
-// The holder outlives a chunk's governor, so it keeps the state, baseline and pending hold-off.
+// The holder outlives a chunk's governor, so it keeps the state, live policy and pending hold-off.
 
 import { Buffer } from 'node:buffer';
 import { inspect } from 'node:util';
@@ -96,12 +96,8 @@ export class SessionAuth {
   /** Changed by `settle` only from `unsettled`, and by `expire` only from `authenticated`. */
   #state: SessionAuthState;
   readonly #onSettle: SettleListener | undefined;
-  /** The baseline's rule-name count, kept from the probe for the whole process. */
-  #baselineRuleCount: number | undefined;
-  /** The baseline's rule names, kept for the evidence of a later downgrade only. */
-  #baselineRuleNames: readonly string[] | undefined;
-  /** The baseline's `policy(X-Rate-Limit-Policy)`, kept with the count. */
-  #baselinePolicy: string | undefined;
+  /** The settling answer's `policy(X-Rate-Limit-Policy)`, kept for the whole process. */
+  #livePolicy: string | undefined;
   /** The hold-off action no progress write has applied yet. */
   #pendingHoldOff: HoldOffAction | undefined;
 
@@ -135,12 +131,12 @@ export class SessionAuth {
     return this.#state;
   }
 
-  /** The holder is unsettled and keeps a value: the governor may probe. */
+  /** The holder is unsettled and keeps a value: the next search carries it. */
   get canProbe(): boolean {
     return this.#state.kind === 'unsettled' && this.#value !== undefined;
   }
 
-  /** The probe was live: the governor attaches the cookie to pricing requests. */
+  /** The settling search was live: the governor attaches the cookie to pricing requests. */
   get isAuthenticated(): boolean {
     return this.#state.kind === 'authenticated' && this.#value !== undefined;
   }
@@ -150,26 +146,13 @@ export class SessionAuth {
     return this.#value === undefined ? { ...headers } : { ...headers, [COOKIE_HEADER]: `${SESSION_COOKIE_ENV_VAR}=${this.#value}` };
   }
 
-  /** The baseline's rule-name count; `undefined` until the governor probed. */
-  get baselineRuleCount(): number | undefined {
-    return this.#baselineRuleCount;
-  }
-
   /** Only a later cookie answer under this policy is held to the rule-count test. */
-  get baselinePolicy(): string | undefined {
-    return this.#baselinePolicy;
+  get livePolicy(): string | undefined {
+    return this.#livePolicy;
   }
 
-  /** The baseline's rule names; `undefined` until the governor probed on a 2xx. */
-  get baselineRuleNames(): readonly string[] | undefined {
-    return this.#baselineRuleNames;
-  }
-
-  /** Called once, at the probe, before settling. The test reads the count; the names are evidence. */
-  rememberBaseline(ruleCount: number, policy: string | undefined, ruleNames: readonly string[] = []): void {
-    this.#baselineRuleCount = ruleCount;
-    this.#baselinePolicy = policy;
-    this.#baselineRuleNames = ruleNames;
+  rememberLivePolicy(policy: string | undefined): void {
+    this.#livePolicy = policy;
   }
 
   /** Settles by a reason row. A no-op unless `unsettled`, so no line prints twice. */

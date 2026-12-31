@@ -2,6 +2,7 @@ import { createFakeClockPort, createFakeHttpPort } from '@poe/contracts';
 import type { HttpPort, HttpRequest, HttpResponse } from '@poe/contracts';
 
 import { createTradeClient, createTradeGovernor } from '../client.ts';
+import { FETCH_LANE, SEARCH_LANE } from '../endpoints.ts';
 
 export const SEARCH_URL = 'https://trade.test/api/trade2/search/poe2/Some%20League';
 export const FETCH_URL = 'https://trade.test/api/trade2/fetch/abc';
@@ -44,7 +45,7 @@ export function harness(fixtures: Readonly<Record<string, HttpResponse>> = {}): 
 }
 
 export const BODY = '{"query":{"status":{"option":"securable"}}}';
-export const BASELINE_BODY = JSON.stringify({ id: 'BASELINE', result: ['r1'] });
+export const PLAIN_BODY = JSON.stringify({ id: 'PLAIN', result: ['r1'] });
 export const PROBE_BODY = JSON.stringify({ id: 'PROBE', result: ['r1'] });
 
 type Auth = NonNullable<Parameters<typeof createTradeGovernor>[0]['auth']>;
@@ -66,10 +67,12 @@ export interface Sent {
 type ProbeAnswer = HttpResponse | ((request: HttpRequest) => Promise<HttpResponse>);
 
 export interface ProbeOptions {
-  readonly baseline?: HttpResponse;
+  /** The answer to a search without the cookie. */
+  readonly plain?: HttpResponse;
+  /** The answer to the settling search. */
   readonly probe?: ProbeAnswer;
   readonly value?: string;
-  /** The answer to a request that carries the cookie. Defaults to a live 2xx. */
+  /** The answer to a later request that carries the cookie. Defaults to a live 2xx. */
   readonly cookieAnswer?: (request: HttpRequest) => HttpResponse;
 }
 
@@ -85,14 +88,14 @@ function probePorts(headers: Pick<ProbeFixtures<Auth['holder']>, 'clear' | 'live
     });
   };
   const fake = createFakeHttpPort({
-    [`POST ${SEARCH_URL}`]: options.baseline ?? response(200, headers.clear, BASELINE_BODY),
+    [`POST ${SEARCH_URL}`]: options.plain ?? response(200, headers.clear, PLAIN_BODY),
     [`GET ${FETCH_URL}`]: response(200, {}, '{"result":[]}'),
     [`GET ${DATA_URL}`]: response(200, {}, '[]'),
   });
   const cookieAnswer =
     options.cookieAnswer ??
     ((request: HttpRequest) =>
-      response(200, headers.live, request.method === 'POST' ? BASELINE_BODY : '{"result":[]}'));
+      response(200, headers.live, request.method === 'POST' ? PLAIN_BODY : '{"result":[]}'));
   const http: HttpPort = {
     send(request) {
       record('http', request);
@@ -135,8 +138,8 @@ export function createProbeHarness<Holder extends Auth['holder']>(
   });
   const { pricing, league } = governor.clients;
   const search = () =>
-    pricing.send({ method: 'POST', url: SEARCH_URL, body: BODY, lane: 'search', cookieEligible: true });
-  const fetch = () => pricing.send({ method: 'GET', url: FETCH_URL, lane: 'fetch', cookieEligible: true });
+    pricing.send({ method: 'POST', url: SEARCH_URL, body: BODY, lane: SEARCH_LANE, cookieEligible: true });
+  const fetch = () => pricing.send({ method: 'GET', url: FETCH_URL, lane: FETCH_LANE, cookieEligible: true });
   const leagues = () => league.send({ method: 'GET', url: DATA_URL, lane: 'data' });
   return { sent, lines, logs, holder, waits, governor, probe, search, fetch, leagues };
 }

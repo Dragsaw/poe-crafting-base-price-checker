@@ -3,17 +3,15 @@ import type { HttpPort } from '@poe/contracts';
 import type { TradeRequest, TradeResult, TradeYieldResult } from '../client.ts';
 import { countInvalidRequest, invalidRequestsFor, isInvalidRequest, isThresholdReached } from '../invalid-requests.ts';
 import { describe429 } from './describe-429.ts';
-import { fold, paceLane, readingFor } from './governor-context.ts';
+import { fold, logRedacted, paceLane, readingFor } from './governor-context.ts';
 import type { GovernorContext, IssuedExchange } from './governor-context.ts';
 import { remainingAllowance } from './remaining-allowance.ts';
 import { laneOf } from './request-shape.ts';
 import {
-  expireSession,
-  isDowngrade,
+  isSettlingSearch,
   outboundHeaders,
-  probe,
+  sessionYield,
   shouldCarryCookie,
-  shouldProbe,
 } from './session-cookie.ts';
 import { penaltyOf, TOO_MANY_REQUESTS } from './yield-penalty.ts';
 import type { YieldPenalty } from './yield-penalty.ts';
@@ -52,11 +50,12 @@ function refusalYield(
 
 /** Folds the answer into the ledger, then makes a downgrade yield, a `429` yield or a response. */
 function settleAnswer(context: GovernorContext, issued: IssuedExchange): TradeResult {
-  const { lane, knownPolicy, waitedMs, pacedOn, isWithCookie, response } = issued;
+  const { lane, knownPolicy, waitedMs, pacedOn, response } = issued;
   const folded = fold(context, lane, knownPolicy, response);
   const { parsed, respondedAt, policy } = folded;
-  if (isWithCookie && context.auth !== undefined && isDowngrade(context.auth.holder, response)) {
-    return expireSession(context, context.auth, issued, folded);
+  const ended = sessionYield(context, issued, folded);
+  if (ended !== undefined) {
+    return ended;
   }
   if (isInvalidRequest(response.status)) {
     context.invalidRequests = countInvalidRequest(context.invalidRequests, policy);
@@ -73,7 +72,7 @@ function settleAnswer(context: GovernorContext, issued: IssuedExchange): TradeRe
   if (response.status !== TOO_MANY_REQUESTS) {
     return { kind: 'response', ...common, response };
   }
-  context.log?.(describe429({ at: respondedAt, lane, policy, waitedMs }, response.headers, pacedOn));
+  logRedacted(context, describe429({ at: respondedAt, lane, policy, waitedMs }, response.headers, pacedOn));
   return { kind: 'yield', ...common, response, ...penaltyOf(context.pacing.ledger, response, parsed, policy) };
 }
 
@@ -87,17 +86,16 @@ export async function runExchange(context: GovernorContext, http: HttpPort, requ
 
   const waitedMs = await paceLane(context, lane);
   const pacedOn = readingFor(context.pacing, knownPolicy);
-  const isWithCookie = shouldCarryCookie(context, request);
-  const response = await http.send({
+  const isSettling = isSettlingSearch(context, request);
+  const isWithCookie = isSettling || shouldCarryCookie(context, request);
+  // Its own counted port: the report's `session-probe` figure is the one trace (AD-12).
+  const port = isSettling && context.auth !== undefined ? context.auth.probe : http;
+  const response = await port.send({
     method: request.method,
     url: request.url,
     headers: outboundHeaders(context, request, isWithCookie),
     body: request.body,
   });
 
-  const result = settleAnswer(context, { lane, knownPolicy, waitedMs, pacedOn, isWithCookie, response });
-  if (result.kind === 'response' && shouldProbe(context.auth, request, response)) {
-    await probe(context, context.auth, { request, lane, response });
-  }
-  return result;
+  return settleAnswer(context, { lane, knownPolicy, waitedMs, pacedOn, isWithCookie, isSettling, response });
 }

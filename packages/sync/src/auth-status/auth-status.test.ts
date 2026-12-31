@@ -23,9 +23,9 @@ function progressWith(authHoldOffUntil?: string): string {
 const STATUS = JSON.stringify({
   at: WRITTEN,
   command: 'pnpm sync',
-  line: 'unauthenticated (expired): leg=fetch status=403 policy=- rules=- baseline=Ip',
+  line: 'unauthenticated (expired): leg=fetch status=403 policy=- rules=-',
   outcome: 'expired',
-  evidence: 'leg=fetch status=403 policy=- rules=- baseline=Ip',
+  evidence: 'leg=fetch status=403 policy=- rules=-',
 });
 
 async function statusLines(
@@ -56,7 +56,7 @@ describe('pnpm sync:auth-status (E6)', () => {
     expect(lines).toEqual([
       'pnpm sync:auth-status: cookie: present, valid',
       `pnpm sync:auth-status: hold-off: until ${UNTIL} (written ${WRITTEN}), active`,
-      `pnpm sync:auth-status: last outcome: ${WRITTEN} pnpm sync: unauthenticated (expired): leg=fetch status=403 policy=- rules=- baseline=Ip`,
+      `pnpm sync:auth-status: last outcome: ${WRITTEN} pnpm sync: unauthenticated (expired): leg=fetch status=403 policy=- rules=-`,
       'pnpm sync:auth-status: profile: crafting-bases',
       'pnpm sync:auth-status: search limits: none recorded',
     ]);
@@ -228,7 +228,7 @@ describe('the held-off reason', () => {
   it('follows the held-off line with the recorded outcome and its time', async () => {
     expect(await heldOffLines({ [AUTH_STATUS_PATH]: STATUS })).toEqual([
       `pnpm sync: unauthenticated (held-off): until ${UNTIL}, written ${WRITTEN}`,
-      `pnpm sync: hold-off reason: unauthenticated (expired): leg=fetch status=403 policy=- rules=- baseline=Ip (recorded ${WRITTEN})`,
+      `pnpm sync: hold-off reason: unauthenticated (expired): leg=fetch status=403 policy=- rules=- (recorded ${WRITTEN})`,
     ]);
   });
 

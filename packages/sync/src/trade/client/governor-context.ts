@@ -6,7 +6,8 @@ import type { PolicyObservation } from '../ledger.ts';
 import { recordObservation } from '../ledger.ts';
 import { parseRateLimitHeaders } from '../rate-limit-headers.ts';
 import type { RateLimitHeaders } from '../rate-limit-headers.ts';
-import { laneDelayMs } from './pacing-state.ts';
+import { describePace, LONG_WAIT_MS } from './describe-pace.ts';
+import { laneDecision } from './pacing-state.ts';
 import type { PacingState } from './pacing-state.ts';
 import type { YieldPenalty } from './yield-penalty.ts';
 
@@ -39,6 +40,8 @@ export interface IssuedExchange {
   /** The reading the wait was paced on, kept for a `429`'s operator line. */
   readonly pacedOn: PolicyObservation | undefined;
   readonly isWithCookie: boolean;
+  /** Its answer settles the auth holder (AD-30). */
+  readonly isSettling: boolean;
   readonly response: HttpResponse;
 }
 
@@ -63,12 +66,23 @@ function rememberPolicy(pacing: PacingState, lane: string, policy: string): void
   }
 }
 
+/** For a line with server text, such as a rule name or a header: it can echo the cookie. */
+export function logRedacted({ log, auth }: GovernorContext, line: string): void {
+  log?.(auth === undefined ? line : auth.holder.redact(line));
+}
+
 // Computed once and waited once: recomputing after the wait would not terminate under a fixed test
 // clock, and `send` queues, so only this call's own responses move the ledger.
 export async function paceLane(context: GovernorContext, lane: string): Promise<number> {
-  const delayMs = laneDelayMs(context.pacing, lane, context.clock.now(), context.isSpread);
+  const now = context.clock.now();
+  const decision = laneDecision(context.pacing, lane, now, context.isSpread);
+  const { delayMs } = decision;
   if (delayMs <= 0) {
     return 0;
+  }
+  if (delayMs > LONG_WAIT_MS) {
+    const until = new Date(Date.parse(now) + delayMs).toISOString();
+    logRedacted(context, `sync: waiting until ${until} on lane ${lane} (${describePace(decision)})`);
   }
   await context.wait(delayMs);
   return delayMs;
