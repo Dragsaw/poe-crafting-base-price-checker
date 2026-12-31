@@ -38,7 +38,7 @@ describe('createService', () => {
         body: JSON.stringify({ model: 'jev-1.16.0', state: ask.state, questions: ask.questions }),
       },
     ]);
-    expect(result).toEqual({ ok: true, value: new Map([[triple.key, { no_clash: 0.99, single_build_synergy: 0.98 }]]) });
+    expect(result).toEqual({ ok: true, value: { scores: new Map([[triple.key, { no_clash: 0.99, single_build_synergy: 0.98 }]]), problem: undefined } });
     expect(spent).toEqual({ requests: 1, inputTokens: 10 });
   });
 
@@ -81,11 +81,29 @@ describe('createService', () => {
     ['of another type', withAnswer(synergy, { type: 'score', noul: 0.5 }), `the answer to ${synergy} is malformed`],
     ['that is text', withAnswer(noClash, { type: 'noul', noul: '0.9' }), `the answer to ${noClash} is malformed`],
     ['that is absent', (request: HttpRequest) => answer({ ...bodyFor(request), answers: {} }), `the answer to ${noClash} is missing`],
-    ['without usage', (request: HttpRequest) => answer({ ...bodyFor(request), usage: undefined }), 'the answer does not have the response format of AD-52'],
-  ])('refuses an answer %s', async (_name, respond, error) => {
+  ])('gives no scores for an answer %s, and names it', async (_name, respond, problem) => {
     const { result, requests } = await run(respond);
-    expect(result).toEqual({ ok: false, error });
+    expect(result).toEqual({ ok: true, value: { scores: new Map(), problem } });
     expect(requests).toHaveLength(1);
+  });
+
+  it('refuses a response without usage', async () => {
+    const { result } = await run((request) => answer({ ...bodyFor(request), usage: undefined }));
+    expect(result).toEqual({ ok: false, error: 'the answer does not have the response format of AD-52' });
+  });
+
+  it.each([
+    [{ code: 'max_tokens_exceeded', message: KEY }, ' (max_tokens_exceeded: the request is too large)'],
+    [`max_tokens_exceeded: ${KEY}`, ' (max_tokens_exceeded: the request is too large)'],
+    [{ code: 'another_code', message: KEY }, ''],
+  ])('names the documented code of HTTP 400 and quotes nothing else, for %j', async (detail, words) => {
+    const { result } = await run(() => answer({ detail }, 400));
+    expect(result).toEqual({ ok: false, error: `the service answered HTTP 400 on attempt 1${words}` });
+  });
+
+  it('reports HTTP 400 with an unreadable body', async () => {
+    const { result } = await run(() => ({ status: 400, retryAfter: undefined, json: () => Promise.reject(new SyntaxError(KEY)) }));
+    expect(result).toEqual({ ok: false, error: 'the service answered HTTP 400 on attempt 1' });
   });
 
   it('refuses a body that is not JSON, without quoting it', async () => {

@@ -74,6 +74,7 @@ const TARGETS: readonly Target[] = [
   directoryTarget('tools/entry-guard'),
   directoryTarget('tools/eslint-rules'),
   directoryTarget('tools/jewels-curate'),
+  directoryTarget('tools/json-files'),
   directoryTarget('tools/lint-on-edit'),
   // Only `tsconfig.tools.json` lists it: its test lives in `test/`, and no
   // ESLint `files` glob names `.mjs` under `tools/`.

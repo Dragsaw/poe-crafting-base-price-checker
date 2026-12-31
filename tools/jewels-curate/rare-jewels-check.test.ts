@@ -1,9 +1,11 @@
+import { copyFileSync, mkdirSync } from 'node:fs';
+
 import type { RareJewelTrackedEntry } from '@poe/contracts';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { tripleOf } from './candidates.ts';
 import { readSeed, readSeedArchetypes, sandboxPool, textSink, WEIGHTS_PATH } from './fixture.ts';
-import { checkList, parseListPath } from './rare-jewels-check.ts';
+import { checkList, main, parseListPath } from './rare-jewels-check.ts';
 
 const SWORDS = 'explicit.stat_83050999';
 const MACES = 'explicit.stat_1181419800';
@@ -126,9 +128,27 @@ describe('checkList', () => {
 
 describe('parseListPath', () => {
   it('takes one optional path', () => {
-    expect(parseListPath([])?.replaceAll('\\', '/')).toMatch(/\/data\/rare-jewels\/tracked\.json$/);
-    expect(parseListPath(['other.json'])).toBe('other.json');
-    expect(parseListPath(['a', 'b'])).toBeUndefined();
-    expect(parseListPath(['--fix'])).toBeUndefined();
+    expect(parseListPath([], 'root')?.replaceAll('\\', '/')).toBe('root/data/rare-jewels/tracked.json');
+    expect(parseListPath(['other.json'], 'root')).toBe('other.json');
+    expect(parseListPath(['a', 'b'], 'root')).toBeUndefined();
+    expect(parseListPath(['--fix'], 'root')).toBeUndefined();
+  });
+});
+
+describe('main', () => {
+  it('judges the list of the repository by the Weights File of the repository', () => {
+    const { directory, write } = open();
+    mkdirSync(`${directory}/data/rare-jewels`, { recursive: true });
+    copyFileSync(WEIGHTS_PATH, `${directory}/data/weights.json`);
+    write(`${directory}/data/rare-jewels/tracked.json`, { schemaVersion: '1.0.0', archetypes, entries: [ILLEGAL] });
+    const out = textSink();
+    expect(main([], directory, { out, error: textSink() })).toBe(1);
+    expect(out.read()).toContain('rare-jewel-mod-group');
+  });
+
+  it('prints the usage for a wrong argument', () => {
+    const error = textSink();
+    expect(main(['--fix'], 'root', { out: textSink(), error })).toBe(1);
+    expect(error.read()).toBe('usage: pnpm rare-jewels:check [path of a list]\n');
   });
 });

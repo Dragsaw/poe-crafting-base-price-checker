@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import type { Scores } from './decision.ts';
 import { type Ask, MODEL_ID, questionKey } from './questions.ts';
-import type { Result } from './result.ts';
+import type { Result } from '../json-files/result.ts';
 
 /** One request to the AI service at a time, with retry and spend limits (AD-52, *HTTP contract* and *Limits*). */
 
@@ -97,11 +97,16 @@ async function readResponse(answer: HttpAnswer): Promise<Result<ServiceResponse>
 
 const noulOf = (answer: unknown): number | undefined => AnswerSchema.safeParse(answer).data?.noul;
 
-type AnswerScores = Result<ReadonlyMap<string, Scores>>;
+/** The scores of the triples with two good answers, and the first bad answer if there is one. */
+export interface BatchAnswer {
+  readonly scores: ReadonlyMap<string, Scores>;
+  readonly problem: string | undefined;
+}
 
-/** A missing or malformed answer is an error, never a "no". The error names the question, which this tool wrote. */
-function scoresOf(asks: readonly Ask[], answers: ServiceResponse['answers']): AnswerScores {
+/** A missing or malformed answer is a problem, never a "no". The text names the question, which this tool wrote. */
+function scoresOf(asks: readonly Ask[], answers: ServiceResponse['answers']): BatchAnswer {
   const scores = new Map<string, Scores>();
+  let problem: string | undefined;
   for (const { triple } of asks) {
     const clashKey = questionKey(triple.key, 'no_clash');
     const synergyKey = questionKey(triple.key, 'single_build_synergy');
@@ -109,11 +114,27 @@ function scoresOf(asks: readonly Ask[], answers: ServiceResponse['answers']): An
     const synergy = noulOf(answers[synergyKey]);
     if (noClash === undefined || synergy === undefined) {
       const bad = noClash === undefined ? clashKey : synergyKey;
-      return { ok: false, error: `the answer to ${bad} is ${Object.hasOwn(answers, bad) ? 'malformed' : 'missing'}` };
+      problem ??= `the answer to ${bad} is ${Object.hasOwn(answers, bad) ? 'malformed' : 'missing'}`;
+    } else {
+      scores.set(triple.key, { no_clash: noClash, single_build_synergy: synergy });
     }
-    scores.set(triple.key, { no_clash: noClash, single_build_synergy: synergy });
   }
-  return { ok: true, value: scores };
+  return { scores, problem };
+}
+
+/** The one error code that the service documents. The documentation does not say which field holds it. */
+const TOO_LARGE = 'max_tokens_exceeded';
+
+/** Prints this tool's own word only, because an error body can quote the request. */
+async function describeRefusal(answer: HttpAnswer): Promise<string> {
+  if (answer.status !== 400) {
+    return '';
+  }
+  try {
+    return JSON.stringify(await answer.json()).includes(TOO_LARGE) ? ` (${TOO_LARGE}: the request is too large)` : '';
+  } catch {
+    return '';
+  }
 }
 
 /** What a run has spent. A failed attempt counts as a request. */
@@ -133,8 +154,14 @@ function limitReached({ requests, inputTokens }: Spent): string | undefined {
 
 export interface Service {
   /** Asks about up to one batch of triples of one jewel type. */
-  readonly ask: (asks: readonly [Ask, ...Ask[]]) => Promise<AnswerScores>;
+  readonly ask: (asks: readonly [Ask, ...Ask[]]) => Promise<Result<BatchAnswer>>;
   readonly spent: () => Spent;
+}
+
+/** The triples of one request share the state of the first one. */
+export function bodyOf(asks: readonly [Ask, ...Ask[]]): string {
+  const questions: Ask['questions'] = Object.fromEntries(asks.flatMap((one) => Object.entries(one.questions)));
+  return JSON.stringify({ model: MODEL_ID, state: asks[0].state, questions });
 }
 
 export function createService(apiKey: string, ports: ServicePorts): Service {
@@ -158,7 +185,7 @@ export function createService(apiKey: string, ports: ServicePorts): Service {
       return { ok: true, value: answer };
     }
     if (!isRetried(status) || attempt >= MAX_ATTEMPTS) {
-      return { ok: false, error: `the service answered HTTP ${String(status)} on attempt ${String(attempt)}` };
+      return { ok: false, error: `the service answered HTTP ${String(status)} on attempt ${String(attempt)}${await describeRefusal(answer)}` };
     }
     const wait = retryWaitMs(attempt, answer.retryAfter, ports.now());
     ports.notify(`HTTP ${String(status)}; the next attempt starts in ${String(Math.ceil(wait / 1000))} s`);
@@ -167,8 +194,7 @@ export function createService(apiKey: string, ports: ServicePorts): Service {
   };
 
   const ask: Service['ask'] = async (asks) => {
-    const questions: Ask['questions'] = Object.fromEntries(asks.flatMap((one) => Object.entries(one.questions)));
-    const sent = await send(JSON.stringify({ model: MODEL_ID, state: asks[0].state, questions }));
+    const sent = await send(bodyOf(asks));
     const response = sent.ok ? await readResponse(sent.value) : sent;
     if (!response.ok) {
       return response;
@@ -180,7 +206,7 @@ export function createService(apiKey: string, ports: ServicePorts): Service {
       const name = SAFE_MODEL.test(model) && !model.includes(apiKey) ? model : 'another model';
       return { ok: false, error: `the service answered with ${name}, not with ${MODEL_ID}` };
     }
-    return scoresOf(asks, answers);
+    return { ok: true, value: scoresOf(asks, answers) };
   };
 
   return { ask, spent: () => spent };

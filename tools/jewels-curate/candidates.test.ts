@@ -2,8 +2,9 @@ import { compareByCodeUnit } from '@poe/contracts';
 import { describe, expect, it } from 'vitest';
 
 import { formCandidates, trackedEntryOf, tripleOf } from './candidates.ts';
-import { EXCEPTIONS_PATH, POOLS_PATH, readData, readJewelWeights, readSeed, readSeedArchetypes, SMALL_ARCHETYPE } from './fixture.ts';
-import { readPools } from './input-files.ts';
+import { exceptionProblems } from './decision.ts';
+import { EXCEPTIONS_PATH, POOLS_PATH, readJewelWeights, readSeed, readSeedArchetypes, SMALL_ARCHETYPE } from './fixture.ts';
+import { readExceptions, readPools } from './input-files.ts';
 
 const weights = readJewelWeights();
 
@@ -44,6 +45,8 @@ describe('formCandidates', () => {
     const outside = formCandidates([{ ...SMALL_ARCHETYPE, prefixStatIds: [...SMALL_ARCHETYPE.prefixStatIds, 'explicit.stat_1'] }], weights);
     expect(outside.dropped.keys().toArray()).toEqual(['rare-jewel-slot-pool']);
     expect(outside.candidates).toHaveLength(4);
+    expect(outside.misplaced).toEqual(['archetype ruby-small: explicit.stat_1 is not in the complete prefix pool']);
+    expect(apart.misplaced).toEqual([]);
   });
 
   it('forms both splits, and a triple of two archetypes once with both tags sorted', () => {
@@ -72,11 +75,23 @@ describe('trackedEntryOf', () => {
   });
 });
 
-// The start state of E02-REQ-14. The first operator edit of a file removes its test; no other test reads either file.
-it('commits the pools of the seed', () => {
-  expect(readPools(POOLS_PATH)).toEqual({ ok: true, value: readSeedArchetypes() });
-});
+/** These hold for every valid edit of the two committed files. */
+describe('the committed operator files', () => {
+  const pools = readPools(POOLS_PATH);
+  const exceptions = readExceptions(EXCEPTIONS_PATH);
 
-it('commits an empty exceptions file', () => {
-  expect(readData(EXCEPTIONS_PATH)).toEqual({ active: [], pruned: [] });
+  it('are both readable', () => {
+    expect(pools).toMatchObject({ ok: true });
+    expect(exceptions).toMatchObject({ ok: true });
+  });
+
+  it('put each stat in its slot, and form each key of an exception', () => {
+    if (!pools.ok || !exceptions.ok) {
+      throw new Error('a committed file is refused');
+    }
+    const { candidates, misplaced } = formCandidates(pools.value, weights);
+    expect(candidates.length).toBeGreaterThan(0);
+    expect(misplaced).toEqual([]);
+    expect(exceptionProblems(exceptions.value, new Set(candidates.map(({ key }) => key)))).toEqual([]);
+  });
 });

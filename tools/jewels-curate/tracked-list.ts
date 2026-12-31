@@ -30,9 +30,20 @@ const byKey = (entries: readonly RareJewelTrackedEntry[]): Map<string, RareJewel
 const section = (title: string, lines: readonly string[]): string =>
   [`${title}: ${String(lines.length)}`, ...lines.toSorted(compareByCodeUnit), ''].join('\n');
 
-export function describeDifference(before: readonly RareJewelTrackedEntry[], after: readonly RareJewelTrackedEntry[]): string {
-  const old = byKey(before);
-  const current = byKey(after);
+const archetypeTexts = (file: RareJewelTrackedFile | undefined): Map<string, string> =>
+  new Map((file?.archetypes ?? []).map((archetype) => [archetype.id, JSON.stringify(archetype)]));
+
+/** The archetypes that a file adds, removes or edits: the list holds them too. */
+function changedArchetypes(before: RareJewelTrackedFile | undefined, after: RareJewelTrackedFile): string[] {
+  const old = archetypeTexts(before);
+  const current = archetypeTexts(after);
+  return [...new Set([...old.keys(), ...current.keys()])].filter((id) => old.get(id) !== current.get(id)).map((id) => `* ${id}`);
+}
+
+/** An absent list reads as an empty one. */
+export function describeDifference(before: RareJewelTrackedFile | undefined, after: RareJewelTrackedFile): string {
+  const old = byKey(before?.entries ?? []);
+  const current = byKey(after.entries);
   const added = [...current].filter(([key]) => !old.has(key)).map(([key, entry]) => `+ ${key} ${stateText(entry)}`);
   const removed = [...old].filter(([key]) => !current.has(key)).map(([key, entry]) => `- ${key} ${stateText(entry)}`);
   const changed: string[] = [];
@@ -42,5 +53,14 @@ export function describeDifference(before: readonly RareJewelTrackedEntry[], aft
       changed.push(`~ ${key} ${stateText(previous)} -> ${stateText(entry)}`);
     }
   }
-  return [section('added', added), section('removed', removed), section('changed', changed)].join('');
+  return [
+    section('added', added),
+    section('removed', removed),
+    section('changed', changed),
+    section('archetypes added, removed or changed', changedArchetypes(before, after)),
+  ].join('');
 }
+
+/** Whether two lists hold the same data, whatever their line endings are. */
+export const isSameList = (left: RareJewelTrackedFile | undefined, right: RareJewelTrackedFile | undefined): boolean =>
+  JSON.stringify(left) === JSON.stringify(right);

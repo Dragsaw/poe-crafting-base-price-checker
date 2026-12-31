@@ -40,6 +40,7 @@ export default defineConfig({
             'tools/entry-guard/*.test.ts',
             'tools/eslint-rules/*.test.ts',
             'tools/jewels-curate/*.test.ts',
+            'tools/json-files/*.test.ts',
             'tools/lint-on-edit/*.test.ts',
             '.claude/skills/tracked-json/scripts/*.test.ts',
           ],

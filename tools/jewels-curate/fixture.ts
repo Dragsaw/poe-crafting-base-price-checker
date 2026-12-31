@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import nodePath from 'node:path';
 
@@ -9,6 +9,7 @@ import { z } from 'zod';
 import { CALIBRATION_CASES } from './calibration.ts';
 import type { Scores } from './decision.ts';
 import type { CuratePaths } from './inputs.ts';
+import { curate, type CurateOptions } from './jewels-curate.ts';
 import type { HttpAnswer, HttpRequest, ServicePorts } from './service-client.ts';
 
 /** The approved seed as an oracle, and a sandbox for a whole run. No test reads `data/` or writes outside a temporary directory. */
@@ -103,6 +104,7 @@ function createSandbox(archetypes: readonly RareJewelArchetype[]): Sandbox {
     weights: WEIGHTS_PATH,
     list: at('rare-jewels/tracked.json'),
     checkpoint: at('checkpoint.json'),
+    lock: at('run.lock'),
   };
   writeData(paths.pools, { schemaVersion: '1.0.0', archetypes });
   writeData(paths.exceptions, { active: [], pruned: [] });
@@ -206,3 +208,26 @@ export function fakePorts(respond: (request: HttpRequest, count: number) => Http
   };
   return { ports, requests, waits };
 }
+
+export type Respond = NonNullable<Parameters<typeof fakePorts>[0]>;
+
+export const KEY = 'sentinel-key-4711';
+
+export const PASS: Respond = (request) => answer(bodyFor(request));
+
+export const noCommittedList = () => ({ ok: true, value: undefined }) as const;
+
+/** A whole run in a sandbox. `HEAD` has no list unless `over` gives one. */
+export async function runCurate(sandbox: Sandbox, respond: Respond = PASS, over: Partial<CurateOptions> = {}) {
+  const { ports, requests, waits } = fakePorts(respond);
+  const out = textSink();
+  const error = textSink();
+  const code = await curate({ paths: sandbox.paths, dryRun: false, readCommitted: noCommittedList, readKey: () => KEY, ports, out, error, ...over });
+  return { code, requests, waits, out: out.read(), error: error.read(), hasList: existsSync(sandbox.paths.list) };
+}
+
+export const scored = (scores: (key: string) => Scores | undefined): Respond => (request) =>
+  answer(bodyFor(request, { scores: (key) => scores(key) ?? goodScores(key) }));
+
+/** The triple keys of a request, in its order. */
+export const triplesOf = (request: HttpRequest): string[] => [...new Set(questionKeysOf(request).map((key) => key.split('__', 1)[0] ?? ''))];

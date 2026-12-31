@@ -1,4 +1,3 @@
-import { readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import nodePath from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -7,6 +6,8 @@ import { ConfigFileSchema, CurrenciesFileSchema, parseEnvelope } from '@poe/cont
 import type { z } from 'zod';
 
 import { isInvokedDirectly } from '../entry-guard/is-invoked-directly.ts';
+import { describeIssues, readEnvelope, required, writeAtomically } from '../json-files/json-files.ts';
+import type { Output, Result } from '../json-files/result.ts';
 import {
   currenciesUrl,
   LEAGUES_URL,
@@ -25,36 +26,11 @@ const USAGE = `usage: pnpm ${PROGRAM}\n`;
 const MAX_PAGES = 50;
 const FETCH_TIMEOUT_MS = 30_000;
 
-export interface Output {
-  write(text: string): unknown;
-}
-
 export interface RefreshOptions {
   readonly dataDirectory: string;
   readonly now: () => Date;
   readonly out: Output;
   readonly error: Output;
-}
-
-type Result<T> = { readonly ok: true; readonly value: T } | { readonly ok: false; readonly error: string };
-
-function describeIssues(issues: readonly z.core.$ZodIssue[]): string {
-  return issues.map((issue) => `${issue.path.join('.') || '(root)'}: ${issue.message}`).join('; ');
-}
-
-function readEnvelope<S extends z.ZodType>(schema: S, path: string): Result<z.infer<S>> {
-  let data: unknown;
-  try {
-    data = JSON.parse(readFileSync(path, 'utf8'));
-  } catch (error) {
-    return { ok: false, error: `cannot read ${path}: ${String(error)}` };
-  }
-  const parsed = parseEnvelope(schema, data);
-  if (parsed.ok) {
-    return { ok: true, value: parsed.value };
-  }
-  const detail = parsed.reason === 'invalid' ? describeIssues(parsed.issues) : `${parsed.reason} schemaVersion`;
-  return { ok: false, error: `${path} is invalid: ${detail}` };
 }
 
 type Page = z.infer<typeof Poe2ScoutPageSchema>;
@@ -125,12 +101,13 @@ export async function refreshCurrencies(options: RefreshOptions): Promise<number
     return 1;
   };
 
-  const config = readEnvelope(ConfigFileSchema, nodePath.join(dataDirectory, 'config.json'));
+  const configPath = nodePath.join(dataDirectory, 'config.json');
+  const config = required(configPath, readEnvelope(configPath, { schema: ConfigFileSchema }));
   if (!config.ok) {
     return fail(config.error);
   }
   const currenciesPath = nodePath.join(dataDirectory, 'currencies.json');
-  const currencies = readEnvelope(CurrenciesFileSchema, currenciesPath);
+  const currencies = required(currenciesPath, readEnvelope(currenciesPath, { schema: CurrenciesFileSchema }));
   if (!currencies.ok) {
     return fail(currencies.error);
   }
@@ -151,14 +128,9 @@ export async function refreshCurrencies(options: RefreshOptions): Promise<number
     return fail(`the planned file fails CurrenciesFileSchema: ${detail}`);
   }
 
-  // A sibling temp file renamed into place: a failed write never leaves a truncated target.
-  const temporaryPath = `${currenciesPath}.tmp`;
-  try {
-    writeFileSync(temporaryPath, serialiseCurrencies(checked.value));
-    renameSync(temporaryPath, currenciesPath);
-  } catch (error) {
-    rmSync(temporaryPath, { force: true });
-    return fail(`cannot write ${currenciesPath}: ${String(error)}`);
+  const written = await writeAtomically(currenciesPath, serialiseCurrencies(checked.value));
+  if (!written.ok) {
+    return fail(written.error);
   }
   for (const warning of plan.warnings) {
     error_.write(`${PROGRAM}: warning: ${warning}\n`);

@@ -24,8 +24,8 @@ export const QUESTIONS: QuestionTexts = {
   no_clash: {
     question: 'Are these three jewel modifiers mechanically compatible on one build per `poe2_mechanical_rules`?',
     criteria: {
-      true: 'One character benefits from all three at the same time.',
-      false: 'A rule splits them over different builds or makes one of them useless.',
+      true: 'No rule stops one character from using all three.',
+      false: 'A rule splits them over different builds.',
     },
   },
   single_build_synergy: {
@@ -43,18 +43,18 @@ const SHARED_RULES = [
   'Generic modifiers (attack damage, area of effect, critical damage bonus, attack, cast or movement speed, maximum resistances) fit every build that deals that kind of damage.',
 ];
 
-/** Prompt text from the seed report (§4.1, §4.2 and §5), not game facts for `game-mechanics.md`. */
+/** Prompt text that the builder of this tool wrote from the seed's results and its report (§4.1, §4.2, §5). Not game facts. */
 const MECHANICAL_RULES: Readonly<Record<RareJewelType, readonly string[]>> = {
   Ruby: [
     ...SHARED_RULES,
     'A build attacks with swords or with maces, not with both.',
     'Fire hit builds and ignite builds are different. Fire penetration improves hits only. Ignite magnitude and flammability magnitude improve ignite only.',
-    'Totem damage improves totems only, and warcry damage improves the damage of warcries only. A build scales one of the two.',
+    'A build scales totems or warcries, not both. Totem damage does not fit beside warcry damage, warcry speed or warcry cooldown recovery.',
     'Rage, life leech, life regeneration and maximum fire resistance fit every melee build.',
     'Block chance and armour, evasion and energy shield from the equipped shield fit shield builds.',
-    'A Knight uses banners. Banner area of effect and banner glory generation are a core pair, and they fit beside one damage modifier such as sword damage.',
+    'A Knight uses banners. Banner area of effect and banner glory generation are a core pair. They fit beside sword, physical, melee or attack damage, life leech, life regeneration, maximum fire resistance or rage. They are weak beside area of effect or critical damage bonus.',
     'A Master at Arms or a Knight uses Sand Stance. Sand Disk area of effect fits beside sword, attack and physical damage.',
-    'Banner area of effect, banner glory generation and Sand Disk area of effect together are three utility modifiers with no damage. No build wants that jewel.',
+    'A build invests in banners or in Sand Disks, not in both. Sand Disk area of effect does not fit beside banner area of effect or banner glory generation.',
   ],
   Emerald: [
     ...SHARED_RULES,
@@ -64,7 +64,7 @@ const MECHANICAL_RULES: Readonly<Record<RareJewelType, readonly string[]>> = {
     'Impale magnitude, additional impales and maximum impales work together on physical attack builds. A Master at Arms or a Knight also uses Sand Disks there.',
     'A companion build can also attack with a spear, so companion damage and spear or attack modifiers fit one build.',
     'An Infiltrator uses traps, hazards and ambushing skills, and also Shadow Clones, which shade duration improves.',
-    'Evasion rating is a defence that fits every evasion build, but a jewel with only defence and utility modifiers is weak.',
+    'Evasion rating is a defence that fits every evasion build, but a jewel with only defence and utility modifiers is weak. Evasion rating beside shade duration is weak too.',
   ],
   Sapphire: [
     ...SHARED_RULES,
@@ -72,9 +72,10 @@ const MECHANICAL_RULES: Readonly<Record<RareJewelType, readonly string[]>> = {
     'Cold and elemental trap builds and chaos trap builds are different builds.',
     'Minion damage and the other minion modifiers do not improve the damage of the player, and damage of the player does not improve minions.',
     'A build with Chaos Inoculation has 1 life. It takes its stun threshold and its ailment threshold from maximum energy shield, so those modifiers fit beside energy shield modifiers.',
-    'Life recovered on kill and damage recouped as life do nothing for a build with Chaos Inoculation. A caster that uses recoup keeps its life, and energy shield still fits that caster.',
+    'Life recovered on kill does nothing with Chaos Inoculation, so it does not fit beside a stun or ailment threshold from energy shield.',
+    'Other energy shield builds keep their life. Energy shield without such a threshold modifier fits beside life recovered on kill or damage recouped as life.',
     'Energy shield with damage taken from mana before life is a valid hybrid defence, and mana regeneration supports it.',
-    'Energy shield from the equipped focus fits spell casters that hold a focus.',
+    'Energy shield from the equipped focus fits spell casters and minion builds that hold a focus.',
     'An Infiltrator uses traps, hazards and daggers, and also Shadow Clones, which shade duration improves.',
   ],
 };

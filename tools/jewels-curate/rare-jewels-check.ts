@@ -4,8 +4,9 @@ import { parseArgs } from 'node:util';
 import { rareJewelLegality } from '@poe/core';
 
 import { isInvokedDirectly } from '../entry-guard/is-invoked-directly.ts';
-import { readTrackedList, readWeights, required } from './input-files.ts';
-import type { Output } from './result.ts';
+import { required } from '../json-files/json-files.ts';
+import type { Output } from '../json-files/result.ts';
+import { readTrackedList, readWeights } from './input-files.ts';
 
 /** `pnpm rare-jewels:check`: the legality check of a list, offline (AD-47, *Check command*). */
 
@@ -44,25 +45,26 @@ export function checkList({ list, weights, out, error }: CheckOptions): number {
   return violations.length === 0 ? 0 : 1;
 }
 
-const REPO_ROOT = nodePath.resolve(import.meta.dirname, '../..');
-
 /** The list to check, or `undefined` on a usage error. */
-export function parseListPath(argv: readonly string[]): string | undefined {
+export function parseListPath(argv: readonly string[], repositoryRoot: string): string | undefined {
   try {
     const { positionals } = parseArgs({ args: [...argv], options: {}, strict: true, allowPositionals: true });
-    const [path = nodePath.join(REPO_ROOT, 'data/rare-jewels/tracked.json'), ...rest] = positionals;
+    const [path = nodePath.join(repositoryRoot, 'data/rare-jewels/tracked.json'), ...rest] = positionals;
     return rest.length === 0 ? path : undefined;
   } catch {
     return undefined;
   }
 }
 
-if (isInvokedDirectly(import.meta.url)) {
-  const list = parseListPath(process.argv.slice(2));
+export function main(argv: readonly string[], repositoryRoot: string, { out, error }: Pick<CheckOptions, 'out' | 'error'>): number {
+  const list = parseListPath(argv, repositoryRoot);
   if (list === undefined) {
-    process.stderr.write(USAGE);
-    process.exitCode = 1;
-  } else {
-    process.exitCode = checkList({ list, weights: nodePath.join(REPO_ROOT, 'data/weights.json'), out: process.stdout, error: process.stderr });
+    error.write(USAGE);
+    return 1;
   }
+  return checkList({ list, weights: nodePath.join(repositoryRoot, 'data/weights.json'), out, error });
+}
+
+if (isInvokedDirectly(import.meta.url)) {
+  process.exitCode = main(process.argv.slice(2), nodePath.resolve(import.meta.dirname, '../..'), { out: process.stdout, error: process.stderr });
 }

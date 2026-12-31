@@ -1,6 +1,6 @@
 import { compareByCodeUnit, rareJewelCanonicalKey } from '@poe/contracts';
 import type { RareJewelArchetype, RareJewelSplit, RareJewelTrackedEntry, RareJewelType, WeightsFile } from '@poe/contracts';
-import { type RareJewelCheck, rareJewelLegality } from '@poe/core';
+import { type RareJewelCheck, rareJewelLegality, type RareJewelViolation } from '@poe/core';
 
 /** The triples that the archetype pools form (AD-52, *Candidates* and *Tags*). */
 
@@ -21,6 +21,8 @@ export interface CandidateSet {
   readonly candidates: readonly Candidate[];
   /** How many triples each legality check dropped. A triple that fails two checks counts in both. */
   readonly dropped: ReadonlyMap<RareJewelCheck, number>;
+  /** Each pool stat that its slot does not have, with its archetypes. An operator mistake, not a normal drop. */
+  readonly misplaced: readonly string[];
   /** How many candidates the Weights File cannot judge. */
   readonly unvalidated: number;
 }
@@ -76,6 +78,20 @@ export function trackedEntryOf(candidate: Candidate, prunedReason?: string): Rar
   };
 }
 
+function misplacedStats(archetypes: readonly RareJewelArchetype[], violations: readonly RareJewelViolation[]): string[] {
+  const inSlotPool = violations.filter(({ check }) => check === 'rare-jewel-slot-pool');
+  const lines = inSlotPool.flatMap(({ jewelType, detail }) =>
+    // One violation joins the faults of its stats, and each fault starts with its stat id.
+    detail.split('; ').flatMap((fault) => {
+      const hasFaulty = (statIds: readonly string[]): boolean => statIds.some((statId) => fault.startsWith(`${statId} `));
+      return archetypes
+        .filter((archetype) => archetype.jewelType === jewelType && (hasFaulty(archetype.prefixStatIds) || hasFaulty(archetype.suffixStatIds)))
+        .map(({ id }) => `archetype ${id}: ${fault}`);
+    }),
+  );
+  return [...new Set(lines)];
+}
+
 /** Every legal triple once over all archetypes. An unvalidated triple stays: only a violation drops one (AD-47). */
 export function formCandidates(archetypes: readonly RareJewelArchetype[], weights: WeightsFile): CandidateSet {
   const formed = formAll(archetypes);
@@ -86,5 +102,5 @@ export function formCandidates(archetypes: readonly RareJewelArchetype[], weight
   for (const { check } of violations) {
     dropped.set(check, (dropped.get(check) ?? 0) + 1);
   }
-  return { candidates: formed.filter(({ key }) => !illegal.has(key)), dropped, unvalidated: unvalidated.length };
+  return { candidates: formed.filter(({ key }) => !illegal.has(key)), dropped, misplaced: misplacedStats(archetypes, violations), unvalidated: unvalidated.length };
 }

@@ -23,11 +23,11 @@ function load(path: string) {
   return checkpoint.value;
 }
 
-it('starts empty without a file, and gives a saved answer to the next load', () => {
+it('starts empty without a file, and gives a saved answer to the next load', async () => {
   const { checkpoint } = open().paths;
   const first = load(checkpoint);
   expect(first.find(ask)).toBeUndefined();
-  expect(first.save([ask], new Map([[ask.triple.key, SCORES]]))).toEqual({ ok: true, value: undefined });
+  expect(await first.save([ask], new Map([[ask.triple.key, SCORES]]))).toEqual({ ok: true, value: undefined });
   expect(first.find(ask)).toEqual(SCORES);
   expect(load(checkpoint).find(ask)).toEqual(SCORES);
   expect(load(checkpoint).find({ ...ask, checkpointKey: 'another' })).toBeUndefined();

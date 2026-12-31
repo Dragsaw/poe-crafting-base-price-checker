@@ -1,9 +1,9 @@
 import { z } from 'zod';
 
+import { readJson, writeAtomically } from '../json-files/json-files.ts';
+import type { Result } from '../json-files/result.ts';
 import type { Scores } from './decision.ts';
-import { readJson, writeAtomically } from './input-files.ts';
 import type { Ask } from './questions.ts';
-import type { Result } from './result.ts';
 
 /** The finished answers of earlier runs, so that a new run repeats no request (AD-52, *Limits*). */
 
@@ -15,8 +15,8 @@ const CheckpointSchema = z.strictObject({
 
 export interface Checkpoint {
   readonly find: (ask: Ask) => Scores | undefined;
-  /** Adds the answers of one request and writes the file. */
-  readonly save: (asks: readonly Ask[], scores: ReadonlyMap<string, Scores>) => Result<undefined>;
+  /** Adds the answers of one request and writes the file. A triple without scores stays unanswered. */
+  readonly save: (asks: readonly Ask[], scores: ReadonlyMap<string, Scores>) => Promise<Result<undefined>>;
 }
 
 export function loadCheckpoint(path: string): Result<Checkpoint> {

@@ -3,13 +3,18 @@ import type { RareJewelType } from '@poe/contracts';
 import { type Triple, tripleOf } from './candidates.ts';
 import { firstGate, type Scores } from './decision.ts';
 
-/** The committed test set of the quality gate (AD-52). `expected` is the *Expected* column of the seed report, §4.2. */
+/**
+ * The committed test set of the quality gate (AD-52). `expected` is the *Expected* column of the seed report, §4.2.
+ * A case whose build no longer exists stays here with a `retired` reason, and a new case can join it.
+ */
 
 export interface CalibrationCase {
   readonly id: string;
   /** An `edge` case is shown to the operator and does not gate. */
   readonly expected: 'active' | 'pruned' | 'edge';
   readonly triple: Triple;
+  /** Why the case no longer describes a real build. A retired case is not asked and does not gate. */
+  readonly retired?: string;
 }
 
 type StatNumbers = readonly [string, string, string];
@@ -23,7 +28,10 @@ const calibrationCase = (
   [a, b, c]: StatNumbers,
 ): CalibrationCase => ({ id, expected, triple: tripleOf(jewelType, [statId(a), statId(b), statId(c)]) });
 
-export const CALIBRATION_CASES: readonly CalibrationCase[] = [
+/** Example: `retired(calibrationCase('…', …), 'Patch 0.6 removed this build')`. */
+export const retired = (one: CalibrationCase, reason: string): CalibrationCase => ({ ...one, retired: reason });
+
+export const ALL_CASES: readonly CalibrationCase[] = [
   calibrationCase('R_POS_sword_rage', 'active', 'Ruby', ['1181501418', '83050999', '2709367754']),
   calibrationCase('R_POS_block_shield_maxfire', 'active', 'Ruby', ['2523933828', '4147897060', '4095671657']),
   calibrationCase('R_POS_knight_banner_sword', 'active', 'Ruby', ['429143663', '83050999', '1869147066']),
@@ -50,6 +58,26 @@ export const CALIBRATION_CASES: readonly CalibrationCase[] = [
   calibrationCase('S_NEG_cold_shock_clash', 'pruned', 'Sapphire', ['2527686725', '3291658075', '293638271']),
   calibrationCase('S_NEG_ci_es_thresh_lifeonkill', 'pruned', 'Sapphire', ['2482852589', '2023107756', '3102607795']),
 ];
+
+/** The cases that a run asks. */
+export const CALIBRATION_CASES: readonly CalibrationCase[] = ALL_CASES.filter((one) => one.retired === undefined);
+
+/** The least that must still gate, so that retiring cases cannot empty the gate (AD-52). */
+export const MIN_GATING = { active: 10, pruned: 5 } as const;
+
+const JEWEL_TYPES: readonly RareJewelType[] = ['Ruby', 'Emerald', 'Sapphire'];
+
+/** What makes a set of cases too weak to gate a run. */
+export function caseProblems(cases: readonly CalibrationCase[]): string[] {
+  const unexplained = cases.filter((one) => one.retired?.trim() === '').map(({ id }) => `calibration case ${id} is retired without a reason`);
+  const used = cases.filter((one) => one.retired === undefined);
+  const tooFew = (['active', 'pruned'] as const)
+    .map((expected) => ({ expected, least: MIN_GATING[expected], count: used.filter((one) => one.expected === expected).length }))
+    .filter(({ count, least }) => count < least)
+    .map(({ expected, count, least }) => `only ${String(count)} calibration cases expect ${expected}; ${String(least)} must remain, so add a new case for a retired one`);
+  const missing = JEWEL_TYPES.filter((jewelType) => used.every(({ expected, triple }) => !(expected === 'active' && triple.jewelType === jewelType)));
+  return [...unexplained, ...tooFew, ...missing.map((jewelType) => `no calibration case expects an active ${jewelType} triple`)];
+}
 
 export interface CalibrationReport {
   /** One line per edge case. */

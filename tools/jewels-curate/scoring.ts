@@ -2,7 +2,7 @@ import type { Triple } from './candidates.ts';
 import type { Checkpoint } from './checkpoint.ts';
 import type { Scores } from './decision.ts';
 import type { Ask } from './questions.ts';
-import type { Result } from './result.ts';
+import type { Result } from '../json-files/result.ts';
 import type { Service } from './service-client.ts';
 
 /** Batches of triples, asked one after another, each saved before the next (AD-52, *Request* and *Limits*). */
@@ -25,16 +25,21 @@ export interface ScoringPorts {
   readonly checkpoint: Checkpoint;
 }
 
+/** A bad answer stops the run after the complete answers of its batch are saved. */
 export async function askBatches([batch, ...rest]: readonly Batch[], ports: ScoringPorts): Promise<Result<undefined>> {
   if (batch === undefined) {
     return { ok: true, value: undefined };
   }
-  const scores = await ports.service.ask(batch);
-  if (!scores.ok) {
-    return scores;
+  const answered = await ports.service.ask(batch);
+  if (!answered.ok) {
+    return answered;
   }
-  const saved = ports.checkpoint.save(batch, scores.value);
-  return saved.ok ? askBatches(rest, ports) : saved;
+  const { scores, problem } = answered.value;
+  const saved = await ports.checkpoint.save(batch, scores);
+  if (!saved.ok) {
+    return saved;
+  }
+  return problem === undefined ? askBatches(rest, ports) : { ok: false, error: problem };
 }
 
 /** Throws on an unanswered triple: every batch is finished when this runs. */
