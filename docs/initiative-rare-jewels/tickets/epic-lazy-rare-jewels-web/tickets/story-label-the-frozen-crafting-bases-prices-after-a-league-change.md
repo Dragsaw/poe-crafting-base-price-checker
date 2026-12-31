@@ -79,7 +79,7 @@ Set the next revision, and change the pin in `trust-words.test.ts` in the same c
 2. In *Rare Jewels mode*, *States*, replace the row of state 51 with this row:
 
    ```text
-   | 51 | Prices of the previous league, no price from the active league yet | Crafting Bases | The frozen label takes the place of the league. Prices, order and links stay those of the previous league. Age marks still apply, so old prices read `rough`. The first price of the active league ends this state for the whole page: the league name returns, only prices of that league rank, and each entry with only an old price reads as not yet synced (FR-31, AD-19) |
+   | 51 | Prices of the previous league, no price from the active league yet | Crafting Bases | The frozen label takes the place of the league. Prices, order and links stay those of the previous league. Age marks still apply, so a price of 3 days or older reads `rough`. The first price of the active league ends this state for the whole page: the league name returns, only prices of that league rank, and each entry with only an old price reads as not yet synced (FR-31, AD-19) |
    ```
 
 3. In *Rare Jewels mode*, *Flows*, replace the first sentence of the UJ-16 item with this text:
@@ -109,7 +109,7 @@ Set the next revision, and change the pin in `trust-words.test.ts` in the same c
 7. In *UJ-6 — The league reset*, replace steps 2 to 7 with these steps. Keep step 1 and the failure path:
 
    ```text
-   2. They open the page. The league row reads `Frozen prices · <previous league> · <date>`. The list, the order and the links are those of the previous league, and old prices read `rough` (state 51).
+   2. They open the page. The league row reads `Frozen prices · <previous league> · <date>`. The list, the order and the links are those of the previous league, and a price of 3 days or older reads `rough` (state 51).
    3. Their bases now drop at item level 79, so they click `79` in `{components.level-toggle}` (FR-38). The list re-ranks at once, still on the old prices.
    4. The first price of the new league is published. The label goes, and all old prices go with it. The list is almost empty: one priced entry, and most other rows read ○ pending (state 24).
    5. Over the next day and a half (longer without the session cookie), rows lose their ○ as the sync rotation reaches them. The ranking takes shape row by row.

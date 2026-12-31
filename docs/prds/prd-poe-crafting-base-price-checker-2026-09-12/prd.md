@@ -550,6 +550,7 @@ The ranking shows the prices of one league at a time, and never presents a price
 - The page labels these old prices with their league and the date of the newest one.
 - The first new price ends the old prices at once for the list, the Craft Cost, the trade links and the Pick-up Filter. From then on, an observation from another league is valued as `not-yet-synced` because of the league mismatch (AD-19, FR-9).
 - The list is therefore almost empty after the first new price. It refills without anyone rewriting or purging the Dataset (AD-19).
+- The labelled old prices are for Crafting Bases only. The Augment Advisor and Rare Jewels treat an observation from any league but the active one as absent.
 - When no entry that is not pruned has a price from any league, the ranking is honestly empty and carries no label.
 - League filtering happens once, at ranking time; `sync` does not filter the Dataset on write, so the site is not blanked while a re-sync runs (AD-19).
 - The rule is the same at every league change, also while the crafting-base prices are frozen for Rare Jewels ([Rare Jewels PRD](../../initiative-rare-jewels/prd-rare-jewels/prd-rare-jewels.md), INV-22).
