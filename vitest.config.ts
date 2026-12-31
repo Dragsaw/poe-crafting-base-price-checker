@@ -39,6 +39,7 @@ export default defineConfig({
             'tools/dts-specifiers/*.test.ts',
             'tools/entry-guard/*.test.ts',
             'tools/eslint-rules/*.test.ts',
+            'tools/jewels-curate/*.test.ts',
             'tools/lint-on-edit/*.test.ts',
             '.claude/skills/tracked-json/scripts/*.test.ts',
           ],

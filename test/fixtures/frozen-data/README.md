@@ -7,3 +7,7 @@ One change to the snapshot: `weights.json` declares `schemaVersion` `7.0.0`, and
 ## `test/fixtures/wands-weights.json`
 
 The `weapon.wand` `Wands` pools of `data/weights.json` at commit fe9dd45779d826fd9ee34af8cdaa4a564bcb3eca, copied verbatim with that file's `schemaVersion`, `gamePatch` and `producer`. It is the real-data fixture of the recipe floor per modifier (AD-17, FR-26, NFR-2). Tests never write to it.
+
+## `test/fixtures/jewel-weights.json`
+
+The `jewel` pools `Ruby`, `Emerald` and `Sapphire` of `data/weights.json` at commit efe312a614b09db1897e33f8909220b36fd90da3, copied verbatim with that file's `schemaVersion`, `gamePatch` and `producer`. It is the real-data fixture of the jewel curation tool and the list check (AD-47, AD-52). Tests never write to it.

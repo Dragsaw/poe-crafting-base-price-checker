@@ -1,0 +1,555 @@
+{
+  "schemaVersion": "1.0.0",
+  "archetypes": [
+    {
+      "id": "ruby-sword-phys-bleed",
+      "name": "Sword Physical / Bleed Melee",
+      "jewelType": "Ruby",
+      "summary": "Master at Arms (22.9% SC), Knight (8.7% SC)",
+      "prefixStatIds": [
+        "explicit.stat_2843214518",
+        "explicit.stat_1002362373",
+        "explicit.stat_1310194496",
+        "explicit.stat_83050999",
+        "explicit.stat_1181501418",
+        "explicit.stat_280731498",
+        "explicit.stat_3166958180",
+        "explicit.stat_2301718443"
+      ],
+      "suffixStatIds": [
+        "explicit.stat_2709367754",
+        "explicit.stat_3556824919",
+        "explicit.stat_2112395885",
+        "explicit.stat_44972811",
+        "explicit.stat_4095671657",
+        "explicit.stat_1459321413"
+      ]
+    },
+    {
+      "id": "ruby-mace-slam-warcry",
+      "name": "Mace Slam / Warcry / Fissure",
+      "jewelType": "Ruby",
+      "summary": "Titan (4.0% SC / 8.8% HC / 11.8% SSF), Smith of Kitava (4.2% HC), Warbringer",
+      "prefixStatIds": [
+        "explicit.stat_2843214518",
+        "explicit.stat_1002362373",
+        "explicit.stat_1310194496",
+        "explicit.stat_1181419800",
+        "explicit.stat_1181501418",
+        "explicit.stat_280731498",
+        "explicit.stat_1569101201"
+      ],
+      "suffixStatIds": [
+        "explicit.stat_2709367754",
+        "explicit.stat_202130147",
+        "explicit.stat_4159248054",
+        "explicit.stat_1316278494",
+        "explicit.stat_872504239",
+        "explicit.stat_4095671657",
+        "explicit.stat_239367161"
+      ]
+    },
+    {
+      "id": "ruby-fire-ignite-melee",
+      "name": "Fire Attack / Ignite Melee",
+      "jewelType": "Ruby",
+      "summary": "Smith of Kitava, Fire Slam Titan, Fire Sword, Infernalist Fire",
+      "prefixStatIds": [
+        "explicit.stat_3141070085",
+        "explicit.stat_3962278098",
+        "explicit.stat_2653955271",
+        "explicit.stat_3791899485",
+        "explicit.stat_280731498",
+        "explicit.stat_2843214518",
+        "explicit.stat_440490623"
+      ],
+      "suffixStatIds": [
+        "explicit.stat_3556824919",
+        "explicit.stat_2968503605",
+        "explicit.stat_4095671657",
+        "explicit.stat_44972811",
+        "explicit.stat_2709367754",
+        "explicit.stat_2480498143"
+      ]
+    },
+    {
+      "id": "ruby-block-armour-tank",
+      "name": "Shield Block / Armour Tank",
+      "jewelType": "Ruby",
+      "summary": "Sword+Shield Knight, Shield Wall Titan, Smith of Kitava",
+      "prefixStatIds": [
+        "explicit.stat_4147897060",
+        "explicit.stat_2866361420",
+        "explicit.stat_2523933828",
+        "explicit.stat_1002362373",
+        "explicit.stat_2843214518",
+        "explicit.stat_83050999",
+        "explicit.stat_1181419800"
+      ],
+      "suffixStatIds": [
+        "explicit.stat_4095671657",
+        "explicit.stat_44972811",
+        "explicit.stat_2112395885",
+        "explicit.stat_2709367754",
+        "explicit.stat_3292710273"
+      ]
+    },
+    {
+      "id": "ruby-totem-warcry",
+      "name": "Totem / Warcry Warrior",
+      "jewelType": "Ruby",
+      "summary": "Ancestral / Shockwave Totem Titan & Warbringer",
+      "prefixStatIds": [
+        "explicit.stat_3851254963",
+        "explicit.stat_280731498",
+        "explicit.stat_1310194496",
+        "explicit.stat_1594812856",
+        "explicit.stat_2866361420"
+      ],
+      "suffixStatIds": [
+        "explicit.stat_3374165039",
+        "explicit.stat_4095671657",
+        "explicit.stat_44972811",
+        "explicit.stat_4159248054",
+        "explicit.stat_3377888098"
+      ]
+    },
+    {
+      "id": "ruby-shapeshift-melee",
+      "name": "Shapeshift Melee (Talisman)",
+      "jewelType": "Ruby",
+      "summary": "Druid / Talisman Shapeshift (23 active Talisman entries)",
+      "prefixStatIds": [
+        "explicit.stat_2440073079",
+        "explicit.stat_2843214518",
+        "explicit.stat_1002362373",
+        "explicit.stat_1181501418",
+        "explicit.stat_280731498"
+      ],
+      "suffixStatIds": [
+        "explicit.stat_2709367754",
+        "explicit.stat_3556824919",
+        "explicit.stat_2112395885",
+        "explicit.stat_44972811",
+        "explicit.stat_4095671657"
+      ]
+    },
+    {
+      "id": "ruby-duelist-banner-sand",
+      "name": "Duelist Banner / Sand Stance (Master at Arms, Knight)",
+      "jewelType": "Ruby",
+      "summary": "Knight (8.7% SC) Banners & Sand Stance, Master at Arms (22.9% SC) Sand Stance",
+      "prefixStatIds": [
+        "explicit.stat_429143663",
+        "explicit.stat_83050999",
+        "explicit.stat_2843214518",
+        "explicit.stat_1002362373",
+        "explicit.stat_1310194496",
+        "explicit.stat_1181501418",
+        "explicit.stat_280731498",
+        "explicit.stat_4147897060"
+      ],
+      "suffixStatIds": [
+        "explicit.stat_1869147066",
+        "explicit.stat_1876670776",
+        "explicit.stat_2709367754",
+        "explicit.stat_2112395885",
+        "explicit.stat_44972811",
+        "explicit.stat_4095671657",
+        "explicit.stat_3556824919"
+      ]
+    },
+    {
+      "id": "emerald-bow-quiver",
+      "name": "Bow / Quiver Elemental Projectile",
+      "jewelType": "Emerald",
+      "summary": "Deadeye (5.0% SC), Amazon (69 active Bow entries)",
+      "prefixStatIds": [
+        "explicit.stat_4188894176",
+        "explicit.stat_1200678966",
+        "explicit.stat_2843214518",
+        "explicit.stat_1839076647",
+        "explicit.stat_3141070085",
+        "explicit.stat_2231156303",
+        "explicit.stat_1852872083"
+      ],
+      "suffixStatIds": [
+        "explicit.stat_681332047",
+        "explicit.stat_2250533757",
+        "explicit.stat_3556824919",
+        "explicit.stat_1011760251",
+        "explicit.stat_1004011302",
+        "explicit.stat_2321178454"
+      ]
+    },
+    {
+      "id": "emerald-crossbow",
+      "name": "Crossbow Projectile",
+      "jewelType": "Emerald",
+      "summary": "Gemling Legionnaire (4.1% SC), Witchhunter (46 active Crossbow entries)",
+      "prefixStatIds": [
+        "explicit.stat_427684353",
+        "explicit.stat_2843214518",
+        "explicit.stat_1839076647",
+        "explicit.stat_3141070085",
+        "explicit.stat_2231156303",
+        "explicit.stat_1852872083",
+        "explicit.stat_818778753"
+      ],
+      "suffixStatIds": [
+        "explicit.stat_3192728503",
+        "explicit.stat_681332047",
+        "explicit.stat_2250533757",
+        "explicit.stat_3556824919",
+        "explicit.stat_1011760251",
+        "explicit.stat_293638271"
+      ]
+    },
+    {
+      "id": "emerald-quarterstaff-monk",
+      "name": "Quarterstaff Monk",
+      "jewelType": "Emerald",
+      "summary": "Acolyte of Chayula (10.7% SC #2 / 12.5% HC), Invoker (46 active Quarterstaves)",
+      "prefixStatIds": [
+        "explicit.stat_4045894391",
+        "explicit.stat_2843214518",
+        "explicit.stat_3141070085",
+        "explicit.stat_2231156303",
+        "explicit.stat_1852872083",
+        "explicit.stat_2106365538",
+        "explicit.stat_21071013",
+        "explicit.stat_2527686725"
+      ],
+      "suffixStatIds": [
+        "explicit.stat_681332047",
+        "explicit.stat_2250533757",
+        "explicit.stat_3556824919",
+        "explicit.stat_1011760251",
+        "explicit.stat_1004011302",
+        "explicit.stat_1697447343"
+      ]
+    },
+    {
+      "id": "emerald-spear-huntress",
+      "name": "Spear / Projectile-Ailment Huntress",
+      "jewelType": "Emerald",
+      "summary": "Ritualist (6.0% SC), Spirit Walker (3.6% HC), Amazon (53 active Spears)",
+      "prefixStatIds": [
+        "explicit.stat_2696027455",
+        "explicit.stat_2843214518",
+        "explicit.stat_1839076647",
+        "explicit.stat_3141070085",
+        "explicit.stat_1852872083",
+        "explicit.stat_1303248024",
+        "explicit.stat_3596695232"
+      ],
+      "suffixStatIds": [
+        "explicit.stat_681332047",
+        "explicit.stat_2250533757",
+        "explicit.stat_538241406",
+        "explicit.stat_3556824919",
+        "explicit.stat_1011760251",
+        "explicit.stat_1772247089"
+      ]
+    },
+    {
+      "id": "emerald-poison-ambush-shadow",
+      "name": "Poison / Ambush Shadow",
+      "jewelType": "Emerald",
+      "summary": "Assassin (5.3% SC), Infiltrator (6.6% SC), Pathfinder",
+      "prefixStatIds": [
+        "explicit.stat_2487305362",
+        "explicit.stat_1303248024",
+        "explicit.stat_4245807640",
+        "explicit.stat_2843214518",
+        "explicit.stat_1852872083",
+        "explicit.stat_2106365538",
+        "explicit.stat_440490623"
+      ],
+      "suffixStatIds": [
+        "explicit.stat_538241406",
+        "explicit.stat_2011656677",
+        "explicit.stat_1829102168",
+        "explicit.stat_2250533757",
+        "explicit.stat_3556824919",
+        "explicit.stat_681332047"
+      ]
+    },
+    {
+      "id": "emerald-impale-phys",
+      "name": "Physical Impale / Sand Stance Attacker",
+      "jewelType": "Emerald",
+      "summary": "Master at Arms (22.9% SC), Knight (8.7% SC)",
+      "prefixStatIds": [
+        "explicit.stat_859094198",
+        "explicit.stat_2158964500",
+        "explicit.stat_2843214518",
+        "explicit.stat_1852872083",
+        "explicit.stat_1303248024",
+        "explicit.stat_2106365538"
+      ],
+      "suffixStatIds": [
+        "explicit.stat_3379340589",
+        "explicit.stat_681332047",
+        "explicit.stat_2250533757",
+        "explicit.stat_538241406",
+        "explicit.stat_3556824919",
+        "explicit.stat_1876670776"
+      ]
+    },
+    {
+      "id": "emerald-trap-hazard",
+      "name": "Trap / Hazard Shadow",
+      "jewelType": "Emerald",
+      "summary": "Infiltrator (6.6% SC)",
+      "prefixStatIds": [
+        "explicit.stat_4245807640",
+        "explicit.stat_1697951953",
+        "explicit.stat_1303248024",
+        "explicit.stat_2106365538",
+        "explicit.stat_1852872083"
+      ],
+      "suffixStatIds": [
+        "explicit.stat_3417757416",
+        "explicit.stat_1004011302",
+        "explicit.stat_2250533757",
+        "explicit.stat_3556824919",
+        "explicit.stat_3459470913",
+        "explicit.stat_2401517567"
+      ]
+    },
+    {
+      "id": "emerald-parry-buckler",
+      "name": "Parry / Buckler Huntress & Duelist",
+      "jewelType": "Emerald",
+      "summary": "Ritualist / Huntress Buckler Parry (survived 1.0 pruning in tracked.json)",
+      "prefixStatIds": [
+        "explicit.stat_1569159338",
+        "explicit.stat_2696027455",
+        "explicit.stat_2843214518",
+        "explicit.stat_1303248024"
+      ],
+      "suffixStatIds": [
+        "explicit.stat_538241406",
+        "explicit.stat_681332047",
+        "explicit.stat_2250533757",
+        "explicit.stat_3556824919"
+      ]
+    },
+    {
+      "id": "emerald-companion",
+      "name": "Companion / Beast Master",
+      "jewelType": "Emerald",
+      "summary": "Spirit Walker (3.6% HC), Knight Squire, Ritualist Companion",
+      "prefixStatIds": [
+        "explicit.stat_234296660",
+        "explicit.stat_2843214518",
+        "explicit.stat_2106365538",
+        "explicit.stat_2696027455"
+      ],
+      "suffixStatIds": [
+        "explicit.stat_2250533757",
+        "explicit.stat_681332047",
+        "explicit.stat_1004011302",
+        "explicit.stat_1011760251"
+      ]
+    },
+    {
+      "id": "sapphire-es-mom-caster",
+      "name": "ES / MoM / Elemental Spell Caster",
+      "jewelType": "Sapphire",
+      "summary": "Chronomancer (4.0% HC), Blood Mage (3.4% SSF), Stormweaver, Gemling Spark",
+      "prefixStatIds": [
+        "explicit.stat_2482852589",
+        "explicit.stat_3174700878",
+        "explicit.stat_1782086450",
+        "explicit.stat_2974417149",
+        "explicit.stat_3141070085",
+        "explicit.stat_3291658075",
+        "explicit.stat_280731498"
+      ],
+      "suffixStatIds": [
+        "explicit.stat_458438597",
+        "explicit.stat_2891184298",
+        "explicit.stat_3556824919",
+        "explicit.stat_789117908",
+        "explicit.stat_1030153674",
+        "explicit.stat_3248607513",
+        "explicit.stat_3102607795",
+        "explicit.stat_3676141501"
+      ]
+    },
+    {
+      "id": "sapphire-chaos-wither-es",
+      "name": "Chaos / Wither / Curse ES",
+      "jewelType": "Sapphire",
+      "summary": "Acolyte of Chayula (10.7% SC), Lich (5.1% HC / 5.2% HCSSF), Blackflame Infernalist",
+      "prefixStatIds": [
+        "explicit.stat_736967255",
+        "explicit.stat_3973629633",
+        "explicit.stat_2482852589",
+        "explicit.stat_3174700878",
+        "explicit.stat_2974417149",
+        "explicit.stat_2353576063"
+      ],
+      "suffixStatIds": [
+        "explicit.stat_2891184298",
+        "explicit.stat_3377888098",
+        "explicit.stat_458438597",
+        "explicit.stat_3248607513",
+        "explicit.stat_3102607795",
+        "explicit.stat_3676141501",
+        "explicit.stat_789117908"
+      ]
+    },
+    {
+      "id": "sapphire-minion-es",
+      "name": "Minion Army ES",
+      "jewelType": "Sapphire",
+      "summary": "Infernalist (6.3% SC / 7.0% HC), Lich, Disciple of Varashta (4.6% HCSSF), Spirit Walker",
+      "prefixStatIds": [
+        "explicit.stat_1589917703",
+        "explicit.stat_2482852589",
+        "explicit.stat_3174700878",
+        "explicit.stat_1782086450",
+        "explicit.stat_2118708619"
+      ],
+      "suffixStatIds": [
+        "explicit.stat_3091578504",
+        "explicit.stat_1854213750",
+        "explicit.stat_1423639565",
+        "explicit.stat_3248607513",
+        "explicit.stat_3102607795",
+        "explicit.stat_3676141501"
+      ]
+    },
+    {
+      "id": "sapphire-trap-shadow",
+      "name": "Trap Shadow / Chaos Trapper",
+      "jewelType": "Sapphire",
+      "summary": "Infiltrator (6.6% SC), Acolyte of Chayula Chaos Trapper (17 active Traps)",
+      "prefixStatIds": [
+        "explicit.stat_2941585404",
+        "explicit.stat_2482852589",
+        "explicit.stat_736967255",
+        "explicit.stat_3291658075",
+        "explicit.stat_3141070085",
+        "explicit.stat_280731498"
+      ],
+      "suffixStatIds": [
+        "explicit.stat_3417757416",
+        "explicit.stat_3556824919",
+        "explicit.stat_538241406",
+        "explicit.stat_473429811",
+        "explicit.stat_3248607513",
+        "explicit.stat_3102607795",
+        "explicit.stat_3459470913"
+      ]
+    },
+    {
+      "id": "sapphire-dagger-shadow",
+      "name": "Dagger / Ailment / Crit ES Shadow",
+      "jewelType": "Sapphire",
+      "summary": "Assassin (5.3% SC), Infiltrator (6.6% SC) (64 active Daggers)",
+      "prefixStatIds": [
+        "explicit.stat_3586984690",
+        "explicit.stat_2482852589",
+        "explicit.stat_1782086450",
+        "explicit.stat_1303248024",
+        "explicit.stat_736967255",
+        "explicit.stat_440490623"
+      ],
+      "suffixStatIds": [
+        "explicit.stat_3556824919",
+        "explicit.stat_538241406",
+        "explicit.stat_3248607513",
+        "explicit.stat_3102607795",
+        "explicit.stat_3676141501",
+        "explicit.stat_2023107756",
+        "explicit.stat_2401517567"
+      ]
+    },
+    {
+      "id": "sapphire-triggered-meta",
+      "name": "Triggered / Meta Spell",
+      "jewelType": "Sapphire",
+      "summary": "CoF / CoS / CoC Chronomancer, Stormweaver, Archon Disciple of Varashta",
+      "prefixStatIds": [
+        "explicit.stat_3067892458",
+        "explicit.stat_2974417149",
+        "explicit.stat_3141070085",
+        "explicit.stat_2482852589",
+        "explicit.stat_3291658075",
+        "explicit.stat_2527686725"
+      ],
+      "suffixStatIds": [
+        "explicit.stat_4236566306",
+        "explicit.stat_3556824919",
+        "explicit.stat_473429811",
+        "explicit.stat_458438597",
+        "explicit.stat_789117908",
+        "explicit.stat_293638271"
+      ]
+    },
+    {
+      "id": "sapphire-cold-recoup-caster",
+      "name": "Cold Pen / Chronomancer Recoup Caster",
+      "jewelType": "Sapphire",
+      "summary": "Snap Ice Nova Chronomancer (4.0% HC), Cold Blood Mage",
+      "prefixStatIds": [
+        "explicit.stat_3291658075",
+        "explicit.stat_3417711605",
+        "explicit.stat_2974417149",
+        "explicit.stat_280731498",
+        "explicit.stat_2482852589"
+      ],
+      "suffixStatIds": [
+        "explicit.stat_2891184298",
+        "explicit.stat_3556824919",
+        "explicit.stat_473429811",
+        "explicit.stat_1444556985",
+        "explicit.stat_458438597"
+      ]
+    },
+    {
+      "id": "sapphire-plant-caster",
+      "name": "Plant Skills Caster",
+      "jewelType": "Sapphire",
+      "summary": "Plants Oracle, Entangle / Thrashing Vines Sorceress (active in tracked.json)",
+      "prefixStatIds": [
+        "explicit.stat_2518900926",
+        "explicit.stat_2974417149",
+        "explicit.stat_280731498",
+        "explicit.stat_2482852589",
+        "explicit.stat_3174700878"
+      ],
+      "suffixStatIds": [
+        "explicit.stat_2891184298",
+        "explicit.stat_3377888098",
+        "explicit.stat_458438597",
+        "explicit.stat_789117908",
+        "explicit.stat_3556824919"
+      ]
+    },
+    {
+      "id": "sapphire-ignite-caster",
+      "name": "Fire / Ignite / Blackflame Caster",
+      "jewelType": "Sapphire",
+      "summary": "Infernalist Demon Form / Blackflame Chaos-Ignite",
+      "prefixStatIds": [
+        "explicit.stat_3791899485",
+        "explicit.stat_1303248024",
+        "explicit.stat_2974417149",
+        "explicit.stat_3141070085",
+        "explicit.stat_2482852589"
+      ],
+      "suffixStatIds": [
+        "explicit.stat_538241406",
+        "explicit.stat_1829102168",
+        "explicit.stat_1772247089",
+        "explicit.stat_2891184298",
+        "explicit.stat_458438597"
+      ]
+    }
+  ]
+}
