@@ -3,7 +3,7 @@ title: 'Price a triple from jewels with at least its three modifiers'
 type: feature
 ticket: '4'
 created: '2026-12-31'
-status: in-review
+status: built
 baseline_revision: '8c0b5d605f83298f177fb7d1540085208273a588'
 route: full
 route_source: auto
@@ -70,15 +70,15 @@ deferred: []
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `packages/contracts/src/rare-jewels/canonical-key.ts` + test -- start the key with `rare-jewel-min3`; comment cites AD-47 and INV-23; pin the literal -- no old result is found under a present key.
-- [ ] `packages/contracts/src/rare-jewels/tracked-file.ts` -- describe the three named modifiers -- the old words are false.
-- [ ] `packages/sync/src/rare-jewels/search-body.ts` + test -- remove the filter and its constants; the expected `AD-48` text has three stat filters -- E03-REQ-01.
-- [ ] `run-start.ts`, `profile.ts`, `index.ts` -- remove the error class, the gate, the refusal entry and the export -- E03-REQ-08.
-- [ ] `captured-fixtures.ts` + test -- move the digest name; correct the comments to the origin that `fixtures/README.md` states.
-- [ ] `run-start.test.ts`, `session-after-refusal.test.ts`, `profile-run.test.ts`, `triples.test-support.ts`, `fixtures-record/stale-fixtures.test.ts` -- remove the count-stat cases. Where such a case also tested another rule (the order of faults, the entry records in the report of a refusal), keep that rule with the illegal triple as the fault.
-- [ ] `packages/sync/src/rare-jewels/earlier-search.test.ts` (new) -- the three old-data rows of the matrix, with old keys written as literals.
-- [ ] `published.data.test.ts` -- accept both key generations by two literals; add an old-key sample of each file.
-- [ ] `mode-copy.ts`, `row-cells.tsx` + `mode-states.test.tsx`, `leaderboard.test.tsx`, `jackpot-rows.test.tsx`, `jackpots.test.tsx` -- the words of `EXPERIENCE.md`; the footer in each view; the old-key page row.
+- [x] `packages/contracts/src/rare-jewels/canonical-key.ts` + test -- start the key with `rare-jewel-min3`; comment cites AD-47 and INV-23; pin the literal -- no old result is found under a present key.
+- [x] `packages/contracts/src/rare-jewels/tracked-file.ts` -- describe the three named modifiers -- the old words are false.
+- [x] `packages/sync/src/rare-jewels/search-body.ts` + test -- remove the filter and its constants; the expected `AD-48` text has three stat filters -- E03-REQ-01.
+- [x] `run-start.ts`, `profile.ts`, `index.ts` -- remove the error class, the gate, the refusal entry and the export -- E03-REQ-08.
+- [x] `captured-fixtures.ts` + test -- move the digest name; correct the comments to the origin that `fixtures/README.md` states.
+- [x] `run-start.test.ts`, `session-after-refusal.test.ts`, `profile-run.test.ts`, `triples.test-support.ts`, `fixtures-record/stale-fixtures.test.ts` -- remove the count-stat cases. Where such a case also tested another rule (the order of faults, the entry records in the report of a refusal), keep that rule with the illegal triple as the fault.
+- [x] `packages/sync/src/rare-jewels/earlier-search.test.ts` (new) -- the three old-data rows of the matrix, with old keys written as literals.
+- [x] `published.data.test.ts` -- accept both key generations by two literals; add an old-key sample of each file.
+- [x] `mode-copy.ts`, `row-cells.tsx` + `mode-states.test.tsx`, `leaderboard.test.tsx`, `jackpot-rows.test.tsx`, `jackpots.test.tsx` -- the words of `EXPERIENCE.md`; the footer in each view; the old-key page row.
 
 **Acceptance Criteria:**
 - E03-REQ-01: WHEN `git grep` searches `packages/`, `test/` and `tools/` for `affix_mods`, `EXACT_COUNT` and `MissingCountStat`, the system shall give only the frozen catalogue.
@@ -87,9 +87,58 @@ deferred: []
 
 ## Implementation Notes
 
+- No production code for old keys was necessary. The runner builds the dataset from the present keys and filters `completed` by them. The page looks up by key.
+- The runner writes the dataset once, at the end of a run. The report carries each earlier record with no end, as it does for an entry that left the list. Such a record holds no price, and this mode shows only the age of the report.
+- `packages/web/src/list/row/trust-words.test.ts` pins the revision of `EXPERIENCE.md`, so its number moved to 52. No other file of Crafting Bases changed.
+- The footer sentence changed in review. "These three modifiers" pointed at nothing in Synergy and Jackpots.
+
+Each guard, broken once:
+
+| Broken guard | Test that failed |
+| --- | --- |
+| The old key literal put back | `canonical-key.test.ts`; both new-pass tests and the hold-off test of `earlier-search.test.ts`; the two old-result tests of `mode-states.test.tsx` |
+| One key start removed, or each key accepted | The matching case of `published.data.test.ts` |
+| Old completed keys kept, pause ignored, hold-off dropped | The matching test of `earlier-search.test.ts` |
+| Footer sentence removed | The footer test of `mode-states.test.tsx` |
+| A check for one more stat added | The complete-pass test of `profile-run.test.ts` |
+
+### Agent browser checks (after review)
+
+- Session `poe-355bd14dd940`, 2026-12-31 19:39 local time, HEAD `c16f73da97a5915799ab118214d59c9d2aec653a`, clean tree. No code changed after it.
+- The built and pruned page, copied outside the repository, with invented prices for the 2,982 active triples. Each screenshot was looked at.
+- Present keys, 1080 by 900 and 600 by 900: the footer sentence in each view, the jackpot statement, the hover words of `lift`, the ↗ label, state 62 with four and with five modifiers. No footer item is cut.
+- Old keys: state 53 in each view. The no-price group has 2,982 rows, each `pending · not checked yet`, with no figure and no link.
+- Crafting Bases: the text, the links and the boxes equal those of a build of the baseline. The screenshots are identical byte for byte.
+- No page error. Screenshots: `C:/Users/ilyal/AppData/Roaming/orca/chat-scratch/1ce42d72270b01c7554e3eaf0e9df756/min3/shots-final/`.
+
 ## Plan Change Log
 
 ## Review Triage Log
+
+### 2026-12-31 — Review pass
+
+- verdicts: 18 findings — high 0, medium 1, low 10, false 7, maybe-false 0
+- The verification-gap, deferred-ledger, impeccable and OCR lenses reported no finding. The must-discharge lens did not run: the plan is not under `docs/stories/`.
+- The main session applied the patches, not the implementing subagent.
+- findings:
+  - `[low]` `[patch]` blind: the page test cannot fail for Jackpots — three triples made no set. A test with a full set was added
+  - `[low]` `[patch]` blind: an old empty result is not tested with the scarce control — the same new test has a scarce set and turns the control on
+  - `[low]` `[patch]` blind: the first dataset write is not tested — the runner writes it once in a run; the test now asserts one write
+  - `[low]` `[patch]` blind: the old report is not seeded or checked — an old report is seeded, and the carried record is asserted
+  - `[low]` `[patch]` blind: no resume after an expired pause — one more case
+  - `[false]` `[reject]` blind: old keys accepted with no end, mixed files accepted — a report carries old records with no end, so a mixed report is correct and the start must stay. The comment now says so
+  - `[false]` `[reject]` blind: no listing with a fourth modifier is priced offline — `listingOf` reads only the price of a listing and never its modifiers
+  - `[false]` `[reject]` blind: E03-REQ-08 has no own test — each run test uses a catalogue without the stat, and an added check failed them
+  - `[low]` `[patch]` blind: the comment on `statsText` is hard to read — reworded
+  - `[medium]` `[patch]` blind: "these three modifiers" has no referent in two views — the sentence is reworded in `EXPERIENCE.md`, the code and the test
+  - `[low]` `[reject]` blind: the bundle guard does not know the new literal — the key builder is in a `rare-jewels/` folder, which the guard already finds by its path
+  - `[false]` `[reject]` blind: the result file is empty — a finding about the plan file; it was filled in after the review
+  - `[low]` `[reject]` edge: a triple can be reported twice in the report — a shared rule that Crafting Bases uses too (INV-15). The page of this mode does not show records
+  - `[low]` `[patch]` edge: the data test would fail if the old start is removed — the comment gives the lasting reason
+  - `[low]` `[patch]` edge: the old report is not specified in a test — as above
+  - `[false]` `[reject]` intent: the built page has no evidence — recorded above, after the review
+  - `[false]` `[reject]` intent: a progress write before the dataset write can keep old keys — allowed: the next run filters them, and the requirement is about the dataset
+  - `[false]` `[reject]` intent: `tick.sh` and the live site are not exercised — the intent forbids access to the sync host and live calls. A-12 holds the live check
 
 ## Design Notes
 
@@ -101,6 +150,17 @@ new  ["rare-jewel-min3","Ruby","explicit.stat_1","explicit.stat_2","explicit.sta
 ```
 
 The data tests accept old keys, because the first tick after the merge publishes the last old files on top of the new code.
+
+## Auto Run Result
+
+Status: built
+
+- **Summary:** Rare Jewels searches for jewels with at least the three modifiers. Results of the earlier search count as not yet tried. The page says what a price means.
+- **Files:** the key (`contracts`), the search body, the run-start check, the capture name and the data test (`sync`), the words (`web`), and their tests. `EXPERIENCE.md`, the PRD and the initiative ticket have small word changes.
+- **Review:** 18 findings, 9 patched (1 medium, 8 low), 9 rejected with the reasons in the log, none deferred.
+- **Follow-up review:** false. No high finding, and one medium.
+- **Verification:** the tests of the three packages, `pnpm test:data`, typecheck, lint and the browser list pass. `pnpm check` runs in the pre-push hook.
+- **Residual risk:** what the present search returns is not measured (A-12). The coordinator checks it live after the merge.
 
 ## Verification
 
