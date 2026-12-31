@@ -129,7 +129,6 @@ describe('the requests of each mode', () => {
       'rare-jewels/dataset.json',
       'rare-jewels/sync-report.json',
       'rare-jewels/tracked.json',
-      'weights.json',
     ]);
   });
 

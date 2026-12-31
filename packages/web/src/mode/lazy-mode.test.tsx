@@ -6,7 +6,8 @@ import { ROW_SLOT_COUNT } from '../frame/RowSlots';
 import { sharedServer } from '../test-support/artifact-server';
 import { flush, mountedContainer, settleTo } from '../test-support/dom';
 import { serveBothModes } from '../test-support/rare-jewels-server';
-import { MODE_NOT_LOADED, RELOAD } from './ModeBoundary';
+import { MODE_FAILED, RELOAD } from './ModeBoundary';
+import { MODE_LABEL } from './ModeSwitch';
 import { activeMode, click, closePage, find, isSwitchAboveFrame, openPage, selectMode } from './test-support';
 
 const server = await sharedServer();
@@ -74,6 +75,15 @@ function BrokenMode(): JSX.Element {
   throw new Error('a defect of the mode');
 }
 
+describe('the switch', () => {
+  it('takes its accessibility label from EXPERIENCE.md', async () => {
+    serveBothModes(server);
+    await openWith('/', () => ({}));
+    expect(find('[data-mode-options]')?.getAttribute('aria-label')).toBe(MODE_LABEL);
+    expect(experience).toContain(`accessibility label, not on screen: \`${MODE_LABEL}\``);
+  });
+});
+
 describe('state 57', () => {
   it.each([
     ['the lazy import rejects', () => Promise.reject(new Error('no such chunk'))],
@@ -85,7 +95,7 @@ describe('state 57', () => {
     await settleTo('failed');
     expect(isSwitchAboveFrame()).toBe(true);
     expect(activeMode()).toBe('rare-jewels');
-    expect(find('[role="alert"]')?.textContent).toBe(`${MODE_NOT_LOADED}${RELOAD}`);
+    expect(find('[role="alert"]')?.textContent).toBe(`${MODE_FAILED}${RELOAD}`);
     expect(mountedContainer()?.textContent).not.toContain(FETCH_FAILURE_TITLE);
     expect(mountedContainer()?.textContent).not.toContain(REFUSAL_TITLE);
     expect(reload).toHaveBeenCalledTimes(0);
@@ -97,7 +107,7 @@ describe('state 57', () => {
   });
 
   it('prints the words of EXPERIENCE.md', () => {
-    expect(experience).toContain(`\`${MODE_NOT_LOADED}\` · action \`${RELOAD}\``);
+    expect(experience).toContain(`\`${MODE_FAILED}\` · action \`${RELOAD}\``);
   });
 
   it('reloads the page when nothing replaces the action', async () => {

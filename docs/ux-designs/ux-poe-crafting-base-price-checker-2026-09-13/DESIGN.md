@@ -6,7 +6,7 @@ description: >-
   The game's rarity colours say what each row is, bronze marks what the player
   can operate, and every other colour appears only when a price needs attention.
 status: final
-revision: 31
+revision: 32
 created: 2026-09-13
 updated: 2026-12-31
 sources:
@@ -397,7 +397,7 @@ components:
     typography: '{typography.label} in {colors.text-secondary}'
   mode-switch:
     placement: 'its own bar above {components.header-bar}, in the page flow, never sticky'
-    height: '32px'
+    height: '40px'
     width: 'the page frame: its width, minimum width and gutters'
     background: '{colors.ground}'
     borderBottom: '1px solid {colors.line}'
@@ -423,10 +423,10 @@ ground made the text burn.
 The page speaks the game's language. A crafted Item Class prints in magic blue,
 `{colors.rarity-magic}`. A Raw Base prints in normal grey,
 `{colors.rarity-normal}`. The game and the trade site print magic and normal
-items in the same way. That pair is the page's identity, and every
+items in the same way. That pair is the identity of Crafting Bases, and every
 other colour serves it. The neutrals are greys with no warm cast. One bronze,
 `{colors.accent}`, comes from the game's UI frame and marks what the player can
-operate. Bronze stays apart from both rarity colours, so a control never reads as
+operate. Bronze stays apart from every rarity colour, so a control never reads as
 an item.
 
 **Silence means healthy** (EXPERIENCE.md, Epistemics). Colour other than identity
@@ -453,7 +453,9 @@ follow the OS colour scheme.
 
 Colour has three jobs on this page, and each colour has exactly one of them.
 
-**Identity: the rarity pair**. These colours say what a row is. They
+**Identity: the rarity colours**. `{colors.rarity-magic}` and `{colors.rarity-normal}` name
+the rows of Crafting Bases, and `{colors.rarity-rare}` prints the Jewel Type in
+*Rare Jewels mode*. These colours say what a row is. They
 never say whether its figure is sound. `{colors.rarity-magic-dim}` prints mod text
 in a ranked row one step quieter than the name beside it, so the name leads.
 
@@ -925,9 +927,10 @@ item. It prints the Jewel Type on a row, and nothing else. It measures 16.39 on 
 14.96 on surface and 13.11 on surface-raised, so it clears the floor.
 
 **The mode switch.** It borrows the segmented look of `{components.level-toggle}`. It sits
-in its own bar above `{components.header-bar}`: the width of the frame, 32px high, on
-`{colors.ground}`, with `{colors.line}` below it. The bar is not sticky, so
-`{spacing.header-height}` and the header's width budget do not change.
+in its own bar above `{components.header-bar}`: the width of the frame, 40px high, on
+`{colors.ground}`, with `{colors.line}` below it. The height leaves clear ground above
+and below the control, so it does not touch the edge of the window. The bar is not
+sticky, so `{spacing.header-height}` and the header's width budget do not change.
 
 **Rows.** They keep `{spacing.row-height}`, the mark slot and the open-row bar. Modifiers
 print in `{colors.rarity-magic-dim}`, as mod text does elsewhere. The word `inferred` and
@@ -939,7 +942,7 @@ the count `k/4` print as plain text in `{colors.text-secondary}`, with no badge 
 |---|---|
 | Leave the mark slot empty, but reserved, on a healthy row | Add a green tick, a success colour, a status dot or any "all good" mark |
 | Raise the problem count on the sync button while a problem holds | Let a broken list render as a clean page |
-| Use the rarity pair for identity: magic for a crafted Item Class, normal for a Raw Base | Use a rarity colour on a control, a mark or a state |
+| Use the rarity colours for identity: magic for a crafted Item Class, normal for a Raw Base, rare for a Jewel Type | Use a rarity colour on a control, a mark or a state |
 | Keep `{colors.accent}` for what the player operates | Let bronze mark a data state or a label, or put it near a name where it reads as an item |
 | Keep `{colors.trust-broken}` for broken things | Use red for age, estimated odds, a missing price or the appendix count |
 | Pair every attention colour with its mark | Tell two states apart by hue alone |

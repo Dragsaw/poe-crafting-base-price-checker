@@ -13,7 +13,7 @@ import {
 } from '@poe/contracts';
 import type { parseEnvelope } from '@poe/contracts';
 
-/** The seven artifacts `web` fetches (AD-24): `required` ones refuse the render when absent. */
+/** The seven artifacts Crafting Bases fetches (AD-24): `required` ones refuse the render when absent. */
 
 /** The weights contract major the page reads (WEIGHTS-FILE-SCHEMA.md), defined once in `contracts`; only the major is compared. */
 const WEIGHTS_EXPECTED_VERSION = WEIGHTS_SCHEMA_VERSION;

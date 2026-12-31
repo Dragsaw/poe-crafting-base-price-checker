@@ -362,12 +362,35 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
 ## Deferred from: rare jewels story 5.1 (2026-12-31)
 
 - source_spec: `docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-publish-the-rare-jewels-files-and-open-the-mode-from-the-page-address-result.md`
-  summary: [NOTE FOR UX] Name the mode switch and the third rarity colour in the parts of EXPERIENCE.md and DESIGN.md that
-    list every component and every rarity colour.
-  evidence: Story 5.1 put `mode-switch` and `rarity-rare` in the DESIGN.md frontmatter, and its scope allowed no other prose.
-    EXPERIENCE.md, *Component coverage*, says that each component has a row in the Component Patterns index, and
-    `mode-switch` has none. DESIGN.md, *Colors* and the *Do* table, still say "the rarity pair".
+  summary: Keep the mode switch on screen when Crafting Bases fails while it draws.
+  evidence: `packages/web/src/mode/PageRouter.tsx` puts `ModeBoundary` around Rare Jewels only, so a drawing error in `App`
+    removes the whole page. EXPERIENCE.md, *The mode switch*, says that the bar shows in every state of both modes. AD-51
+    asks for a boundary around the lazy mode only. UX must write the string first. No published data is known to cause it.
   retry_when: never — needs a human
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-publish-the-rare-jewels-files-and-open-the-mode-from-the-page-address-result.md`
+  summary: Decide if a return to Crafting Bases may load and rank everything again.
+  evidence: `packages/web/src/mode/PageRouter.tsx` unmounts `App` in Rare Jewels, as AD-51 asks. The review of PR #313 saw seven
+    requests on each return, mostly `304`. Open rows and the unit control reset, and a network fault at that moment replaces
+    the ranking with the failure screen. Accept this in AD-51, or keep the last good set outside `App`.
+  retry_when: never — needs a human
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-publish-the-rare-jewels-files-and-open-the-mode-from-the-page-address-result.md`
+  summary: Make the Pages prune refuse each file of the build output that is not on its list.
+  evidence: `prunePages` in `tools/prune-pages.mjs` walks `data/` and not the build output, so a file that is only in the output
+    stays and is not reported. CI cannot reach this today: its checkout is fresh, and Vite empties the output first. Allow
+    only `ALLOWLIST`, `index.html` and `assets/`. The code is older than PR #313.
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-publish-the-rare-jewels-files-and-open-the-mode-from-the-page-address-result.md`
+  summary: Remove the paths of the sync host from the failure message of a sync report.
+  evidence: `failureRecord` in `packages/sync/src/chunk/run-chunk/failure-records.ts` copies `error.message`. A file error such as
+    `EACCES` holds an absolute path, and the site publishes the sync reports of both profiles. Found by reading, not
+    reproduced. The code is older than PR #313.
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-publish-the-rare-jewels-files-and-open-the-mode-from-the-page-address-result.md`
+  summary: Share one load hook between the two page modes.
+  evidence: `useRareJewelFiles` in `packages/web/src/rare-jewels/RareJewels.tsx` repeats the attempt, abort and retry logic of
+    `useLoadedView` in `packages/web/src/App.tsx`. Story 5.1 was not allowed to change `App.tsx`.
 
 ## Deferred from: rare jewels epic E01 retrospective (2026-12-31)
 

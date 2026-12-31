@@ -353,7 +353,7 @@ One probabilistic model is in use: TypeSafe Jev, in the offline curation tool (A
   - **Router:** a thin component above the present `App` reads `?mode`. `rare-jewels` opens Rare Jewels. An absent or unknown value opens Crafting Bases.
   - **Address:** a mode change calls `history.replaceState`. It adds no history entry and does not reload the page.
   - **Isolation:** the present `App` mounts only in Crafting Bases. Rare Jewels code loads through `React.lazy`, and its data loads when it mounts.
-  - **Data of the mode:** its three artifacts, `config.json`, `catalogue/stats.json` and optionally `weights.json`. It never fetches the root `tracked.json` or `dataset.json`.
+  - **Data of the mode:** its three artifacts, `config.json` and `catalogue/stats.json`. The first view that reads `weights.json` adds it as optional. The mode never fetches the root `tracked.json` or `dataset.json`.
   - **Failure:** a refused or failed file shows a failure state in this mode only, with a retry. An error boundary catches a lazy chunk that fails to load, for example after a new deployment, and offers a reload.
   - **Absent data:** an absent `tracked.json` or `dataset.json` is the empty state, not a failure.
   - **Mode switch:** it sits above the header bar, outside `[data-header-bar]`.

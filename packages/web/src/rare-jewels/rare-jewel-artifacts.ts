@@ -9,7 +9,6 @@ export const RARE_JEWEL_ARTIFACTS = {
   syncReport: artifact('rare-jewels/sync-report.json', 'tolerable', ARTIFACTS.syncReport.schema, ARTIFACTS.syncReport.expected),
   config: ARTIFACTS.config,
   catalogueStats: ARTIFACTS.catalogueStats,
-  weights: ARTIFACTS.weights,
 } as const;
 
 /** AD-51 order. When several files fail, the screen names the first of them in this order. */
@@ -19,5 +18,4 @@ export const RARE_JEWEL_ARTIFACT_ORDER = [
   'syncReport',
   'config',
   'catalogueStats',
-  'weights',
 ] as const satisfies readonly (keyof typeof RARE_JEWEL_ARTIFACTS)[];

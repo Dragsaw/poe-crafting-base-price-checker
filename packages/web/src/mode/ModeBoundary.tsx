@@ -4,8 +4,8 @@ import { Frame } from '../frame/Frame';
 import { ShowMore } from '../shared/ShowMore';
 import { StatementLine } from '../shared/StatementLine';
 
-/** EXPERIENCE.md, *Rare Jewels mode*, *Strings*: chunk failure (state 57). */
-export const MODE_NOT_LOADED = 'This mode did not load. Reload the page.';
+/** EXPERIENCE.md, *Rare Jewels mode*, *Strings*: mode failure (state 57). */
+export const MODE_FAILED = 'Rare Jewels cannot be shown. Reload the page, or use Crafting Bases.';
 export const RELOAD = 'Reload';
 
 interface ModeBoundaryProperties {
@@ -22,15 +22,15 @@ export class ModeBoundary extends Component<ModeBoundaryProperties, { readonly h
   override state = { hasFailed: false };
 
   override render(): JSX.Element {
-    return this.state.hasFailed ? <ModeNotLoaded onReload={this.props.onReload} /> : <>{this.props.children}</>;
+    return this.state.hasFailed ? <ModeFailed onReload={this.props.onReload} /> : <>{this.props.children}</>;
   }
 }
 
-function ModeNotLoaded({ onReload }: Pick<ModeBoundaryProperties, 'onReload'>): JSX.Element {
+function ModeFailed({ onReload }: Pick<ModeBoundaryProperties, 'onReload'>): JSX.Element {
   return (
     <Frame state="failed">
       <div role="alert">
-        <StatementLine kind="mode-not-loaded">{MODE_NOT_LOADED}</StatementLine>
+        <StatementLine kind="mode-failed">{MODE_FAILED}</StatementLine>
         <ShowMore name="reload" onToggle={onReload}>
           {RELOAD}
         </ShowMore>

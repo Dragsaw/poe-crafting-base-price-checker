@@ -1,29 +1,51 @@
 import nodePath from 'node:path';
 
-import { build, type Rolldown } from 'vite';
+import { build, type Plugin, type Rolldown } from 'vite';
 import { afterEach, expect, it, vi } from 'vitest';
 
 const CONFIG = nodePath.resolve(import.meta.dirname, '../../packages/web/vite.config.ts');
 const RARE_JEWELS_LITERAL = 'rare-jewel-3mod';
 /** The Rare Jewels folder of any package: `contracts` and `core` have one too (AD-44). */
-const RARE_JEWELS_SOURCE = /\/packages\/[^/]+\/src\/rare-jewels\//;
+const RARE_JEWELS_SOURCE = /\/packages\/([^/]+)\/src\/rare-jewels\//;
+/** The mode itself. Its styles count too: they leave no code in a chunk, so only the import shows them. */
+const MODE_SOURCE = /\/packages\/web\/src\/rare-jewels\//;
+/** The start of the path of each published file of the mode (AD-50). */
+const RARE_JEWELS_PATH = 'rare-jewels/';
 
 interface Built {
   readonly chunks: readonly Rolldown.OutputChunk[];
   readonly html: string;
+  /** Each module outside the mode that imports a module of it, statically or not, under `packages/web/src/`. */
+  readonly modeImporters: readonly string[];
 }
 
 afterEach(() => {
   vi.unstubAllEnvs();
 });
 
+const slashed = (id: string): string => id.replaceAll('\\', '/');
+const isMode = (id: string): boolean => MODE_SOURCE.test(slashed(id));
+
 /** The build of `pnpm build`, in memory. Vitest sets `NODE_ENV` to `test`, which Vite would keep. */
 async function builtPage(): Promise<Built> {
   vi.stubEnv('NODE_ENV', 'production');
-  const output = await build({ configFile: CONFIG, logLevel: 'silent', build: { write: false } });
+  const modeImporters = new Set<string>();
+  const readImporters: Plugin = {
+    name: 'read-mode-importers',
+    moduleParsed({ id, importedIds, dynamicallyImportedIds }) {
+      if (!isMode(id) && [...importedIds, ...dynamicallyImportedIds].some((other) => isMode(other))) {
+        modeImporters.add(slashed(id).replace(/^.*\/packages\/web\/src\//, ''));
+      }
+    },
+  };
+  const output = await build({ configFile: CONFIG, logLevel: 'silent', build: { write: false }, plugins: [readImporters] });
   const files = (Array.isArray(output) ? output : [output]).flatMap((result) => ('output' in result ? result.output : []));
   const page = files.find((file) => file.fileName === 'index.html');
-  return { chunks: files.filter((file) => file.type === 'chunk'), html: page?.type === 'asset' ? String(page.source) : '' };
+  return {
+    chunks: files.filter((file) => file.type === 'chunk'),
+    html: page?.type === 'asset' ? String(page.source) : '',
+    modeImporters: [...modeImporters],
+  };
 }
 
 /** The entry chunk and every chunk it reaches through static imports: what the page loads at `/`. */
@@ -48,19 +70,26 @@ function staticScript(chunks: readonly Rolldown.OutputChunk[]): Set<Rolldown.Out
   return reached;
 }
 
-const hasRareJewels = (chunk: Rolldown.OutputChunk): boolean =>
-  chunk.code.includes(RARE_JEWELS_LITERAL) ||
-  // The package indexes name every module, so only one that left code in the chunk counts.
-  Object.entries(chunk.modules).some(([id, { renderedLength }]) => renderedLength > 0 && RARE_JEWELS_SOURCE.test(id.replaceAll('\\', '/')));
+/** The packages whose `rare-jewels/` folder left code in the chunk. The package indexes name every module, so a name alone does not count. */
+const rareJewelsPackages = (chunk: Rolldown.OutputChunk): string[] =>
+  Object.entries(chunk.modules).flatMap(([id, { renderedLength }]) => (renderedLength > 0 ? (RARE_JEWELS_SOURCE.exec(slashed(id))?.[1] ?? []) : []));
 
-it('keeps Rare Jewels out of the script that Crafting Bases loads (INV-16)', async () => {
-  const { chunks, html } = await builtPage();
+const hasRareJewels = (chunk: Rolldown.OutputChunk): boolean =>
+  chunk.code.includes(RARE_JEWELS_LITERAL) || chunk.code.includes(RARE_JEWELS_PATH) || rareJewelsPackages(chunk).length > 0;
+
+it('keeps Rare Jewels out of what Crafting Bases loads (INV-16)', async () => {
+  const { chunks, html, modeImporters } = await builtPage();
   const loaded = staticScript(chunks);
   expect(loaded.size).toBeGreaterThan(0);
   expect(chunks.filter((chunk) => loaded.has(chunk) && hasRareJewels(chunk)).map((chunk) => chunk.fileName)).toEqual([]);
   const entry = chunks.find((chunk) => chunk.isEntry);
   expect(html).toContain(entry?.fileName);
+  expect(html).not.toContain(RARE_JEWELS_PATH);
   expect(chunks.filter((chunk) => !loaded.has(chunk) && html.includes(chunk.fileName)).map((chunk) => chunk.fileName)).toEqual([]);
-  // Without this the search above could pass on a literal that no chunk holds.
-  expect(chunks.some((chunk) => !loaded.has(chunk) && chunk.code.includes(RARE_JEWELS_LITERAL))).toBe(true);
+  expect(modeImporters).toEqual(['mode/PageRouter.tsx']);
+  // Without these, each search above could pass on something that no chunk holds.
+  const lazy = chunks.filter((chunk) => !loaded.has(chunk));
+  expect(lazy.some((chunk) => chunk.code.includes(RARE_JEWELS_LITERAL))).toBe(true);
+  expect(lazy.some((chunk) => chunk.code.includes(RARE_JEWELS_PATH))).toBe(true);
+  expect(new Set(lazy.flatMap((chunk) => rareJewelsPackages(chunk)))).toEqual(new Set(['contracts', 'web']));
 }, 120_000);

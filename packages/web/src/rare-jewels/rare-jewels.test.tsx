@@ -51,8 +51,8 @@ describe('the ready mode', () => {
     expect(isSwitchAboveFrame()).toBe(true);
   });
 
-  it('opens with no sync report and no weights file', async () => {
-    open({ rare: { 'rare-jewels/sync-report.json': ABSENT }, root: { weights: ABSENT } });
+  it('opens with no sync report, and does not need the weights file', async () => {
+    open({ rare: { 'rare-jewels/sync-report.json': ABSENT }, root: { weights: { kind: 'status', status: 500 } } });
     await settleTo('ready');
     expect(header()).toEqual([TEST_LEAGUE, NOT_SYNCED_YET, undefined]);
   });
@@ -64,9 +64,9 @@ describe('a pending file', () => {
     const requested = open({ rare: { 'rare-jewels/dataset.json': { kind: 'gated', gate: held.promise } } });
     await vi.waitFor(async () => {
       await flush();
-      expect(requested()).toHaveLength(6);
+      expect(requested()).toHaveLength(5);
     });
-    // The five other answers arrive in these turns.
+    // The four other answers arrive in these turns.
     await flush();
     await flush();
     expect(find('[data-frame]')?.dataset['state']).toBe('pending');
@@ -89,7 +89,7 @@ describe('a pending file', () => {
     );
     await vi.waitFor(async () => {
       await flush();
-      expect(requested().length).toBeGreaterThanOrEqual(6);
+      expect(requested().length).toBeGreaterThanOrEqual(5);
     });
     await flush();
     expect(find('[data-frame]')?.dataset['state']).toBe('pending');

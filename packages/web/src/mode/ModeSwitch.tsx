@@ -10,6 +10,9 @@ export const MODE_SEGMENTS = [
   { id: 'rare-jewels', word: 'Rare Jewels' },
 ] as const satisfies readonly { readonly id: PageMode; readonly word: string }[];
 
+/** EXPERIENCE.md, *Rare Jewels mode*, *Strings*: the accessibility label. */
+export const MODE_LABEL = 'Mode';
+
 /** `{components.mode-switch}`: above the header bar and not sticky. It takes the box of the frame, so both lines meet. */
 export function ModeSwitch({ mode, onChange }: { readonly mode: PageMode; readonly onChange: (mode: PageMode) => void }): JSX.Element {
   return (
@@ -35,7 +38,7 @@ export function ModeSwitch({ mode, onChange }: { readonly mode: PageMode; readon
       >
         <SegmentedGroup
           name="mode"
-          label="Mode"
+          label={MODE_LABEL}
           segments={MODE_SEGMENTS}
           activeId={mode}
           onChange={(id) => {

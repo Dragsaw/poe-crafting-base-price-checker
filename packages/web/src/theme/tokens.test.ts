@@ -68,8 +68,8 @@ const byName = (a: string, b: string): number => a.localeCompare(b);
 const RETIRED = /^(surround|paper|ink|rule|edge|sepia|ochre|rust)(-|$)/;
 
 describe('the DESIGN.md transcription', () => {
-  it('reads DESIGN.md revision 31', () => {
-    expect(design).toMatch(/^revision: 31$/m);
+  it('reads DESIGN.md revision 32', () => {
+    expect(design).toMatch(/^revision: 32$/m);
   });
 
   it('transcribes every colour exactly, and nothing else', () => {

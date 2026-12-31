@@ -103,7 +103,7 @@ export function px(value: number): string {
 export const footerLegend = { marginTop: 28, paddingTop: 14, gap: 22 } as const;
 
 /** DESIGN.md `mode-switch`: the bar's height in px, its line included. */
-export const modeSwitch = { height: 32 } as const;
+export const modeSwitch = { height: 40 } as const;
 
 /** The px values DESIGN.md `failure-screen` writes inline. */
 export const failureScreen = { paddingTop: 24, bodyMaxWidth: 640 } as const;
