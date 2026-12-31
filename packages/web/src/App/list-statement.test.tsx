@@ -28,6 +28,10 @@ function statement(): HTMLElement | null {
   return frame().querySelector<HTMLElement>('[data-list-statement]');
 }
 
+function leagueRow(): string | undefined {
+  return frame().querySelector('[data-header-bar] [data-league]')?.textContent ?? undefined;
+}
+
 function numerals(): string[] {
   return Array.from(frame().querySelectorAll('[data-ranked-row] [data-cell="rank"]'), (node) => node.textContent ?? '');
 }
@@ -47,9 +51,8 @@ describe('the list statement', () => {
     localStorage.clear();
   });
 
-  // Matrix: league reset.
-  it('lists a league reset in canonical order, with no numerals, a dash in every EV cell and the canonical statement', async () => {
-    const now = Date.now();
+  // Matrix: league reset, state 51.
+  it('ranks a league reset on the old prices under the frozen label, with no statement', async () => {
     const belt = rawEntry('Wide Belt');
     const ring = rawEntry('Coral Ring');
     const amulet = rawEntry('Gold Amulet');
@@ -57,14 +60,28 @@ describe('the list statement', () => {
       bodiesWith(
         [belt, ring, amulet],
         [
-          priced(belt, 1.5, hoursBefore(now, 30 * 24), { league: 'Standard' }),
-          priced(ring, 0.8, hoursBefore(now, 30 * 24), { league: 'Standard' }),
-          priced(amulet, 2, hoursBefore(now, 30 * 24), { league: 'Standard' }),
+          priced(belt, 1.5, '2026-09-01T10:00:00Z', { league: 'Standard' }),
+          priced(ring, 0.8, '2026-09-03T10:00:00Z', { league: 'Standard' }),
+          priced(amulet, 2, '2026-09-02T10:00:00Z', { league: 'Standard' }),
         ],
       ),
     );
     mount();
     await settleTo('ready');
+    expect(leagueRow()).toBe('Frozen prices · Standard · 3 Sep 2026');
+    expect(statement()).toBeNull();
+    expect(unitNames()).toEqual(['Gold Amulet', 'Wide Belt', 'Coral Ring']);
+    expect(numerals()).toEqual(['1', '2', '3']);
+    expect(eventCells()).toEqual(['2.00', '1.50', '0.80']);
+    expectChromeAround();
+  });
+
+  // Matrix: no price in any league, state 23.
+  it('lists a dataset with no price in canonical order, with no numerals, a dash in every EV cell and the canonical statement', async () => {
+    serveBodies(bodiesWith([rawEntry('Wide Belt'), rawEntry('Coral Ring'), rawEntry('Gold Amulet')], []));
+    mount();
+    await settleTo('ready');
+    expect(leagueRow()).toBe(TEST_LEAGUE);
     expect(statement()?.dataset['listStatement']).toBe('honest-empty');
     expect(statement()?.textContent).toBe(honestEmptyCopy(TEST_LEAGUE));
     // One line under the header bar, above the column header, in the label role and text-secondary.
@@ -79,7 +96,7 @@ describe('the list statement', () => {
     expect(unitNames()).toEqual(['Coral Ring', 'Gold Amulet', 'Wide Belt']);
     expect(numerals()).toEqual(['', '', '']);
     expect(eventCells()).toEqual([MISSING_FIGURE, MISSING_FIGURE, MISSING_FIGURE]);
-    // None of last league's figures, anywhere on the list.
+    // No figure, anywhere on the list.
     expect(frame().querySelector('[data-ranked-list]')?.textContent).not.toMatch(/\d\.\d\d/);
 
     const first = frame().querySelector<HTMLElement>('[data-ranked-row]');
@@ -87,13 +104,37 @@ describe('the list statement', () => {
       first?.click();
     });
     expect(frame().querySelector('[data-expansion-panel] [data-cell="trust"]')?.textContent).toBe(
-      [VERDICT_WORDS.pending, FIXED_ROW_REASONS['league-mismatch']].join(JOINER),
+      [VERDICT_WORDS.pending, FIXED_ROW_REASONS['never-synced']].join(JOINER),
     );
     expectChromeAround();
   });
 
-  // Matrix: mixed reset. A league reset mid-refill, where one entry already reads no-listings.
-  it('lists a mixed reset in canonical order across both unpriced groups, a dash in every EV cell', async () => {
+  // Matrix: mixed reset, state 51. A `no-listings` result of the active league does not end the old prices.
+  it('ranks a mixed reset on the old prices under the frozen label, the no-listings row after them', async () => {
+    const belt = rawEntry('Wide Belt');
+    const ring = rawEntry('Coral Ring');
+    const amulet = rawEntry('Gold Amulet');
+    serveBodies(
+      bodiesWith(
+        [belt, ring, amulet],
+        [
+          priced(belt, 1.5, '2026-09-03T10:00:00Z', { league: 'Standard' }),
+          priced(ring, 0.8, '2026-09-01T10:00:00Z', { league: 'Standard' }),
+          unpriced(amulet, { state: 'no-listings' }, hoursBefore(Date.now(), 2)),
+        ],
+      ),
+    );
+    mount();
+    await settleTo('ready');
+    expect(leagueRow()).toBe('Frozen prices · Standard · 3 Sep 2026');
+    expect(statement()).toBeNull();
+    expect(unitNames()).toEqual(['Wide Belt', 'Coral Ring', 'Gold Amulet']);
+    expect(numerals()).toEqual(['1', '2', '']);
+    expect(eventCells()).toEqual(['1.50', '0.80', MISSING_FIGURE]);
+  });
+
+  // Matrix: no price in any league, one entry already tried.
+  it('lists no-listings and never-synced entries in canonical order across both unpriced groups, a dash in every EV cell', async () => {
     const now = Date.now();
     const belt = rawEntry('Wide Belt');
     const ring = rawEntry('Coral Ring');
@@ -102,8 +143,6 @@ describe('the list statement', () => {
       bodiesWith(
         [belt, ring, amulet],
         [
-          priced(belt, 1.5, hoursBefore(now, 30 * 24), { league: 'Standard' }),
-          priced(ring, 0.8, hoursBefore(now, 30 * 24), { league: 'Standard' }),
           unpriced(amulet, { state: 'no-listings' }, hoursBefore(now, 2)),
         ],
       ),

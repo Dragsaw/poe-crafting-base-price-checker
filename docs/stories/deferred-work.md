@@ -513,3 +513,12 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     `sync:batch` with a refused first search now ends with 0 entries completed. `packages/web/src/frame/panel-columns.ts` hides
     `session-probe`, which is now a real pricing search.
   retry_when: never — needs a human
+
+## Deferred from: rare jewels story 5.4 (2026-12-31)
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-label-the-frozen-crafting-bases-prices-after-a-league-change-result.md`
+  summary: [NOTE FOR UX] Decide the words of the reason for a price that is older than the last league.
+  evidence: `league-mismatch` in `packages/web/src/list/row/trust-words.ts` reads `price from last league` (`EXPERIENCE.md`, *Price
+    trust*). After two league changes, an entry can hold a price of an older league than the one on the frozen label. On
+    2026-12-31 no tracked entry that is not pruned has such a price.
+  retry_when: never — needs a human

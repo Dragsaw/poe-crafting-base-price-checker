@@ -46,3 +46,11 @@ export function compactAge(ageMs: number): string {
   const step = ageStep(ageMs);
   return step === undefined ? 'just now' : `${String(step.count)}${COMPACT_UNITS[step.unit]} ago`;
 }
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const;
+
+/** An instant's day as `20 Dec 2026`, in UTC and with no locale data, so each computer prints the same text. */
+export function calendarDate(iso: string): string {
+  const date = new Date(iso);
+  return `${String(date.getUTCDate())} ${MONTHS[date.getUTCMonth()] ?? ''} ${String(date.getUTCFullYear())}`;
+}

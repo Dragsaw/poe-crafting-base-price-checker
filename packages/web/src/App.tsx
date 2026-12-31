@@ -19,6 +19,7 @@ import { appendixClassKey, UnrankableAppendix } from './list/UnrankableAppendix'
 import { isRowShown, type UnitView } from './list/ranked-list/unit-view';
 import type { ArtifactSet } from './load/artifacts';
 import { loadArtifacts, type LoadOutcome } from './load/load-artifacts';
+import { leagueRowText, shownLeague, type ShownLeague } from './load/shown-league';
 import { readStoredRecipe, writeStoredRecipe } from './recipe/recipe-storage';
 import { expectedValueCost } from './recipe/recipe-view';
 import type { ExpectedValueNote } from './list/ColumnHeader';
@@ -26,9 +27,14 @@ import { readStoredThreshold, writeStoredThreshold } from './threshold/threshold
 
 type ReadyOutcome = Extract<LoadOutcome, { readonly kind: 'ready' }>;
 
-/** A ready outcome holds the "now" its ages read against and the cross-file failures (AD-17). */
-type ViewState =
-  Exclude<LoadOutcome, ReadyOutcome> | (ReadyOutcome & { readonly now: number; readonly crossFileFailures: readonly CrossFileFailure[] }) | { readonly kind: 'pending' };
+/** A ready outcome holds the "now" its ages read against, the cross-file failures (AD-17) and the shown league (AD-19). */
+type ReadyView = ReadyOutcome & {
+  readonly now: number;
+  readonly crossFileFailures: readonly CrossFileFailure[];
+  readonly shown: ShownLeague;
+};
+
+type ViewState = Exclude<LoadOutcome, ReadyOutcome> | ReadyView | { readonly kind: 'pending' };
 
 /** One transition from skeleton to one outcome, never row by row (AD-24, FR-33). */
 export function App(): JSX.Element {
@@ -88,6 +94,7 @@ function resolveView(outcome: LoadOutcome): ViewState {
         ...outcome,
         now: Date.now(),
         crossFileFailures: crossFileChecks(outcome.set.tracked.entries, outcome.set.weights).failures,
+        shown: shownLeague(outcome.set),
       }
     : outcome;
 }
@@ -152,15 +159,16 @@ function useRanking(view: ViewState, threshold: number, level: CraftingItemLevel
   const readySet = view.kind === 'ready' ? view.set : undefined;
   const readyFailures = view.kind === 'ready' ? view.crossFileFailures : undefined;
   const readyNow = view.kind === 'ready' ? view.now : undefined;
+  const readyLeague = view.kind === 'ready' ? view.shown.league : undefined;
   return useMemo(
     () =>
-      readySet === undefined || readyNow === undefined
+      readySet === undefined || readyNow === undefined || readyLeague === undefined
         ? undefined
         : rank({
             now: new Date(readyNow).toISOString(),
             tracked: readySet.tracked.entries,
             dataset: readySet.dataset.entries,
-            activeLeague: readySet.config.league,
+            activeLeague: readyLeague,
             threshold,
             weights: readySet.weights,
             crossFileFailures: readyFailures,
@@ -168,7 +176,7 @@ function useRanking(view: ViewState, threshold: number, level: CraftingItemLevel
             currencyRates: readySet.dataset.currencyRates,
             craftingItemLevel: level,
           }),
-    [readySet, readyFailures, readyNow, threshold, level],
+    [readySet, readyFailures, readyNow, readyLeague, threshold, level],
   );
 }
 
@@ -186,23 +194,25 @@ function renderPending(dials: PendingControlsInput): JSX.Element {
 function renderReady({
   view,
   ...rest
-}: Omit<ReadyControlsInput, 'set' | 'absent' | 'now' | 'crossFileFailures'> & {
-  readonly view: Extract<ViewState, { readonly kind: 'ready' }>;
+}: Omit<ReadyControlsInput, 'set' | 'league' | 'absent' | 'now' | 'crossFileFailures'> & {
+  readonly view: ReadyView;
 }): JSX.Element {
-  const { set } = view;
+  const { set, shown } = view;
   const { controls, panel, active, cost } = readyControls({
     ...rest,
     set,
+    league: shown.league,
     absent: view.absent,
     now: view.now,
     crossFileFailures: view.crossFileFailures,
   });
   return (
     <Frame state="ready">
-      <HeaderBar league={set.config.league} controls={controls} />
+      <HeaderBar league={leagueRowText(shown)} controls={controls} />
       {panel}
       <ReadyBody
         set={set}
+        league={shown.league}
         threshold={rest.threshold}
         level={rest.level}
         ranking={rest.ranking}
@@ -216,6 +226,7 @@ function renderReady({
 /** `web` renders the one ranking and orders nothing (AD-4); a recipe click narrows it. */
 function ReadyBody({
   set,
+  league,
   threshold,
   level,
   ranking,
@@ -223,6 +234,7 @@ function ReadyBody({
   note,
 }: {
   readonly set: ArtifactSet;
+  readonly league: string;
   readonly threshold: number;
   readonly level: CraftingItemLevel;
   readonly ranking: Ranking;
@@ -238,11 +250,11 @@ function ReadyBody({
     const active = forRecipe(ranking, recipe);
     return {
       branches: toListBranches(active, set.dataset.entries, { tracked: set.tracked.entries, stats, itemLevel: level, recipeWord: recipe?.word }),
-      statement: listStatement(active, threshold, set.config.league),
+      statement: listStatement(active, threshold, league),
       unrankable: active.unrankable,
       rawRanks: new Set(active.ordering.filter((row) => row.kind === 'raw').map((row) => appendixClassKey(row))),
     };
-  }, [ranking, recipe, set, threshold, stats, level]);
+  }, [ranking, recipe, set, league, threshold, stats, level]);
   const statement =
     unit !== 'all' && branches.every((branch) => branch.every((row) => !isRowShown(unit, row)))
       ? ({ kind: 'unit-empty', text: unitEmptyCopy(unit, threshold, level) } as const)
@@ -252,7 +264,7 @@ function ReadyBody({
       <ListStatement statement={statement} />
       <RankedList
         branches={branches}
-        activeLeague={set.config.league}
+        activeLeague={league}
         note={note}
         control={{ unit, onUnitChange: setUnit }}
       />

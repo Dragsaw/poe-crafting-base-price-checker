@@ -1,7 +1,7 @@
 import { DAY_MS, HOUR_MS, MINUTE_MS } from '@poe/core';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { compactAge, reasonAge, relativeAge } from './time';
+import { calendarDate, compactAge, reasonAge, relativeAge } from './time';
 
 describe('relativeAge', () => {
   it('steps the relative age through minutes, hours and days, singular at one', () => {
@@ -42,5 +42,28 @@ describe('compactAge', () => {
     expect(compactAge(DAY_MS - 1)).toBe('23h ago');
     expect(compactAge(DAY_MS)).toBe('1d ago');
     expect(compactAge(9 * DAY_MS + HOUR_MS)).toBe('9d ago');
+  });
+});
+
+describe('calendarDate', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it.each([
+    ['2026-12-20T09:30:00Z', '20 Dec 2026'],
+    ['2026-09-26T10:00:08.500Z', '26 Sep 2026'],
+    // One digit, no leading zero.
+    ['2027-01-05T12:00:00Z', '5 Jan 2027'],
+  ])('prints %s as %s', (iso, text) => {
+    expect(calendarDate(iso)).toBe(text);
+  });
+
+  it.each(['Pacific/Kiritimati', 'America/Los_Angeles'])('keeps the UTC day near midnight on a computer in %s', (zone) => {
+    vi.stubEnv('TZ', zone);
+    // CI runs in UTC, where a local date would pass unseen.
+    expect(new Date('2026-06-01T00:00:00Z').getTimezoneOffset()).not.toBe(0);
+    expect(calendarDate('2026-05-31T23:59:59.999Z')).toBe('31 May 2026');
+    expect(calendarDate('2026-06-01T00:00:00Z')).toBe('1 Jun 2026');
   });
 });
