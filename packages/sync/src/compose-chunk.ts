@@ -17,6 +17,7 @@ import { outputRates, resolveRates } from './pricing/normalise.ts';
 import type { ItemTypes } from './pricing/search-body.ts';
 import { parseSyncProfileName, SYNC_PROFILE_ENV_VAR, SYNC_PROFILE_PATHS } from './rare-jewels/profile-selection.ts';
 import type { SyncProfileName } from './rare-jewels/profile-selection.ts';
+import { RARE_JEWELS_PROFILE } from './rare-jewels/profile.ts';
 import { createRequestCounter } from './request-counter.ts';
 import type { RequestCounter } from './request-counter.ts';
 import { createTradeGovernor } from './trade/client.ts';
@@ -191,15 +192,17 @@ export interface RunnableProfile {
   readonly compose: (options: Omit<ComposeChunkPorts, 'wrapStep'>) => Pick<ComposedChunk, 'run' | 'pacing'>;
 }
 
+/** A valid name can be absent: the command then refuses. */
 export type ProfileRegistry = Readonly<Partial<Record<SyncProfileName, RunnableProfile>>>;
 
 export function bindProfile<Entry extends CuratedEntry>(profile: SyncProfile<Entry>): RunnableProfile {
   return { files: profile, compose: (options) => composeProfileChunk(options, profile) };
 }
 
-/** The profiles this build can sync. A valid name can be absent: the command then refuses. */
+/** The profiles this build can sync. */
 export const SYNC_PROFILES = {
   'crafting-bases': bindProfile(CRAFTING_BASES_PROFILE),
+  'rare-jewels': bindProfile(RARE_JEWELS_PROFILE),
 } as const satisfies ProfileRegistry;
 
 export type ProfileSelection =

@@ -1,5 +1,4 @@
 import { createFakeClockPort, createFakeFilesystemPort } from '@poe/contracts';
-import type { FakeFilesystemPort, FilesystemPort } from '@poe/contracts';
 import { describe, expect, it } from 'vitest';
 
 import { authStatusCommand } from '../auth-status/auth-status.ts';
@@ -16,30 +15,7 @@ import {
   SYNC_PROFILE_ENV_VAR,
   SYNC_PROFILE_PATHS,
 } from './profile-selection.ts';
-import { CRAFTING_PATHS, environmentFor, RARE_PATHS, rareProfile, registryWith } from './test-support.ts';
-
-/** Records each call that changes the filesystem, the lock's exclusive create included. */
-function recordingChanges(fs: FakeFilesystemPort): { readonly fs: FilesystemPort; readonly changes: string[] } {
-  const changes: string[] = [];
-  return {
-    changes,
-    fs: {
-      ...fs,
-      writeTextFile: (path, contents) => {
-        changes.push(path);
-        return fs.writeTextFile(path, contents);
-      },
-      createExclusive: (path, contents) => {
-        changes.push(path);
-        return fs.createExclusive(path, contents);
-      },
-      deleteFile: (path) => {
-        changes.push(path);
-        return fs.deleteFile(path);
-      },
-    },
-  };
-}
+import { CRAFTING_PATHS, environmentFor, RARE_PATHS, rareProfile, recordingChanges, registryWith } from './test-support.ts';
 
 interface Refused {
   readonly code: number;
@@ -121,13 +97,10 @@ describe('the path map (E01-REQ-05, INV-13, INV-14)', () => {
     expect([craftingLock, rareLock]).toEqual(['data/sync.lock', 'data/sync.lock']);
   });
 
-  it('each registered descriptor has the paths of its name', () => {
-    const registry: ProfileRegistry = SYNC_PROFILES;
-    const registered = (['crafting-bases', 'rare-jewels'] as const).filter((name) => registry[name] !== undefined);
-
-    expect(registered).toContain('crafting-bases');
-    for (const name of registered) {
-      expect(SYNC_PROFILE_PATHS[name]).toEqual({ ...registry[name]?.files.paths, lock: 'data/sync.lock' });
+  it('both profiles are registered, each with the paths of its name (E03-REQ-04)', () => {
+    expect(Object.keys(SYNC_PROFILES)).toEqual(['crafting-bases', 'rare-jewels']);
+    for (const name of ['crafting-bases', 'rare-jewels'] as const) {
+      expect(SYNC_PROFILE_PATHS[name]).toEqual({ ...SYNC_PROFILES[name].files.paths, lock: 'data/sync.lock' });
     }
   });
 
@@ -158,7 +131,9 @@ describe('a refused profile (E01-REQ-04, INV-13)', () => {
     ['sync', sessionUnder],
     ['sync:batch', batchCommandUnder],
   ])('a profile with no descriptor on %s: exit 1, the profile named, nothing touched', async (_command, runUnder) => {
-    const { code, err, requests, changes } = await runUnder('rare-jewels');
+    const { code, err, requests, changes } = await runUnder('rare-jewels', {
+      'crafting-bases': SYNC_PROFILES['crafting-bases'],
+    });
 
     expect(code).toBe(1);
     expect(err).toEqual([expect.stringContaining('selects rare-jewels')]);

@@ -105,7 +105,8 @@ A script compared each file path in the tickets of E03 to E05 with `master`. The
 
 - Everything exists except `data/rare-jewels/dataset.json`, which the first live pass creates.
 - Story 3.3: the journal text `the trade API answered 429` and the switch procedure match the code and the runbook. Notes added, no requirement changed.
-- Story 3.2 is in review (#309) and corrects its own file list.
+- Story 3.2 merged as #309 while this document was written, and corrected its own file list. It also gave story 3.3 an ordered list of checks. The notes of this retrospective fit beside that list.
+- Before story 3.3, the ledger entry of story 3.2 on the lost pause of a `429` must land, as that ticket now says.
 - Stories 4.1, 4.2 and 5.1 to 5.4 need no change from E01.
 
 ## Optional code follow-ups

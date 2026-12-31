@@ -1,7 +1,7 @@
 import type { ClockPort, FilesystemPort } from '@poe/contracts';
 
 import type { ProfileFiles } from '../chunk/sync-profile.ts';
-import { inputSignature, isLockFree } from './session-inputs.ts';
+import { inputSignature, isLockFree, withoutOtherProgress } from './session-inputs.ts';
 import type { SessionWait } from './session-state.ts';
 
 /** How often a wait polls the local input or lock file: a local read, never a request. */
@@ -19,6 +19,17 @@ export interface WaitPorts {
 
 function remainingMs(until: string, clock: ClockPort): number {
   return Date.parse(until) - Date.parse(clock.now());
+}
+
+async function isInputChanged(
+  { fs, profile }: WaitPorts,
+  signature: string,
+  isTimed: boolean,
+): Promise<boolean> {
+  const now = await inputSignature(fs, profile);
+  return isTimed
+    ? withoutOtherProgress(now, profile) !== withoutOtherProgress(signature, profile)
+    : now !== signature;
 }
 
 /** Spends one wait; returns early on an abort. `signature` is what the wait compares against. */
@@ -44,7 +55,7 @@ async function waitUntil(
   ports: WaitPorts,
   signature: string,
 ): Promise<void> {
-  const { fs, clock, sleep: pause, signal } = ports;
+  const { clock, sleep: pause, signal } = ports;
   /* eslint-disable no-await-in-loop -- polling loop: each pause or probe decides whether the next iteration runs */
   for (;;) {
     const left = remainingMs(wait.until, clock);
@@ -55,7 +66,7 @@ async function waitUntil(
     if (signal.aborted) {
       return;
     }
-    if (wait.orInputChange && (await inputSignature(fs, ports.profile)) !== signature) {
+    if (wait.orInputChange && (await isInputChanged(ports, signature, true))) {
       return;
     }
   }
@@ -67,7 +78,7 @@ async function waitForInputChange(
   ports: WaitPorts,
   signature: string,
 ): Promise<void> {
-  const { fs, clock, sleep: pause, signal } = ports;
+  const { clock, sleep: pause, signal } = ports;
   /* eslint-disable no-await-in-loop -- polling loop: each pause or probe decides whether the next iteration runs */
   for (;;) {
     const left = wait.until === undefined ? LOCAL_POLL_MS : remainingMs(wait.until, clock);
@@ -75,7 +86,7 @@ async function waitForInputChange(
       return;
     }
     await pause(Math.min(left, LOCAL_POLL_MS), signal);
-    if (signal.aborted || (await inputSignature(fs, ports.profile)) !== signature) {
+    if (signal.aborted || (await isInputChanged(ports, signature, wait.until !== undefined))) {
       return;
     }
   }

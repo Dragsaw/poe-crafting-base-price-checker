@@ -303,12 +303,6 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     or `test/fixtures/`, and not `.npmrc`. The CSS lint test, the build and the fixture tests read them.
 
 - source_spec: `docs/initiative-rare-jewels/tickets/epic-pacer-and-sync-profiles/tickets/story-publish-only-the-active-profile-from-the-sync-host-result.md`
-  summary: Check `data/rare-jewels/dataset.json` and its report and progress file in `pnpm test:data`.
-  evidence: The tick commits these files under the rare-jewels profile. The only live-data test of that directory is
-    `packages/sync/src/rare-jewels/tracked.data.test.ts`, so a file that a power cut truncated passes the deploy gate.
-    The files do not exist until the first rare-jewels sync, so the check must accept their absence.
-
-- source_spec: `docs/initiative-rare-jewels/tickets/epic-pacer-and-sync-profiles/tickets/story-publish-only-the-active-profile-from-the-sync-host-result.md`
   summary: Keep the prices that sync wrote after a half-done rebase when the tick aborts that rebase.
   evidence: High. `clear_leftovers` in `ops/pi/tick.sh` runs `git rebase --abort` before anything saves the work tree. When a
     power cut or a timeout ends a tick inside its rebase, `poe-sync` starts and writes new prices. The next tick drops
@@ -325,6 +319,21 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     `deactivating` while `ExecStopPost` runs, and that command starts `poe-sync` again, so it can run after the pause.
     Nobody has shown this state on a systemd host. The check needs one.
   retry_when: never — needs a human
+
+## Deferred from: rare jewels story 3.2 (2026-12-31)
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-exact3-trade-sync/tickets/story-run-the-rare-jewels-profile-through-the-sync-commands-result.md`
+  summary: Keep the pause of a 429 when the dataset write fails. Do this before rare jewels story 3.3.
+  evidence: `publish` in `packages/sync/src/chunk/run-chunk/publish-artifacts.ts` writes the dataset before the progress
+    file, so a failed dataset write loses `notBefore`, for both profiles. The code is older than PR #309. The review of
+    that PR reproduced it: with a `retry-after` of 3,600 s and one failed dataset write, the next request came after 36 s.
+    Progress must still never record a completion that the dataset does not hold.
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-exact3-trade-sync/tickets/story-run-the-rare-jewels-profile-through-the-sync-commands-result.md`
+  summary: Share the marking and recovery rules of the catalogue check between the two sync profiles.
+  evidence: `checkEntryStats` in `packages/sync/src/rare-jewels/run-start.ts` repeats rules of `checkCatalogue` in
+    `packages/sync/src/chunk/catalogue-check.ts`. A change of AD-7 or AD-9 in one file leaves the other profile on the
+    old rule.
 
 ## Deferred from: rare jewels epic E01 retrospective (2026-12-31)
 
