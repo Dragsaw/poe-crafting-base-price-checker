@@ -329,17 +329,20 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   retry_when: never — needs a human
 
 - source_spec: `docs/initiative-rare-jewels/tickets/epic-pure-valuation-core/tickets/story-rank-priced-triples-and-summarise-modifier-synergy-result.md`
-  summary: Stop a failed fetch after a league change from leaving an old `no-listings` under the new `lastSearchLeague`.
+  summary: [NOTE FOR ARCHITECT] Stop a failed fetch after a league change from leaving an old `no-listings` under the new `lastSearchLeague`.
   evidence: `runSearch` in `packages/sync/src/pricing/price-entry.ts` stamps `lastSearchLeague` when the search is answered.
     When the fetch then fails, the entry keeps the old `no-listings` with the new league. `core` then reads an empty search in
     the active league that never happened, and story 4.2 can make a scarce row from it. The next successful search of the
-    entry repairs it. One safe fix is to write `not-yet-synced` with `league-mismatch` when the kept state is of another league.
+    entry repairs it. A fix can write
+    `not-yet-synced` with `league-mismatch`, but AD-9 says that a failed fetch keeps the price state, so AD-9 must change first.
+  retry_when: never — needs a human
 
 - source_spec: `docs/initiative-rare-jewels/tickets/epic-pure-valuation-core/tickets/story-rank-priced-triples-and-summarise-modifier-synergy-result.md`
   summary: Decide if the Crafting Bases ranking must read an old `no-listings` of another league as `league-mismatch`.
   evidence: `resolvedPrice` in `packages/core/src/price-trust.ts` checks the league of a `priced` observation only, so after a
     league change an old empty search still reads as empty in the new league. Rare Jewels has its own check (story 4.1).
     The frozen snapshot of AD-19 hides the case, because Crafting Bases then ranks in the league of its snapshot.
+  retry_when: never — needs a human
 
 ## Deferred from: rare jewels story 3.2 (2026-12-31)
 

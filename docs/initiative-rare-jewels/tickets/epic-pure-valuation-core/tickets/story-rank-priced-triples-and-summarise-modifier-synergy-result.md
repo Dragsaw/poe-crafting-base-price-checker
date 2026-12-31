@@ -35,7 +35,7 @@ deferred:
   - summary: >-
       A failed fetch after a league change keeps an old no-listings under the new lastSearchLeague.
     evidence: |-
-      runSearch stamps the league before the fetch. The file belongs to the running story 3.2. See the ledger.
+      runSearch stamps the league before the fetch. AD-9 keeps the price state after a failed fetch, so the architect decides. See the ledger.
     location: >-
       packages/sync/src/pricing/price-entry.ts:213
     severity: medium
@@ -134,6 +134,7 @@ deferred:
 - `DivineAmountSchema` refuses a price of 0, so a published file cannot hold one. The functions accept it, as the story and AD-49 state.
 - `no-listings` with no `lastSearchLeague` reads `league-mismatch`. The story names only another league. Sync always writes the field after an answered search, so the case has no present source.
 - A note in the file of story 4.2 names the shared helpers.
+- The parent session applied the review patches itself, not the implementing subagent. The host resumes a subagent only in the background, and the workflow forbids that.
 - Story acceptance does not apply: the `4-1-` key of `sprint-status.yaml` belongs to an older crafting-base story.
 - Each guard was disabled once: threshold, clock and old empty search. The pair order and the archetype filter were broken once. A test failed each time, and every change was restored.
 
