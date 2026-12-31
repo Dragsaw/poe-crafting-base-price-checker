@@ -58,17 +58,22 @@ unauthenticated live captures recorded on 2026-12-30 in `Conquerors of Wraeclast
 uncorrupted rare `Sapphire` (`category: "jewel"`, `rarity: "rare"`, `corrupted: "false"`)
 matching three unbounded explicit modifiers (`explicit.stat_2482852589`,
 `explicit.stat_2974417149`, `explicit.stat_3556824919` with `value: {}`) plus
-`pseudo.pseudo_number_of_affix_mods` `{ min: 3, max: 3 }`. Personal identifiers were
+`pseudo.pseudo_number_of_affix_mods` `{ min: 3, max: 3 }`. Rare Jewels no longer sends that last
+filter (AD-48), so these are not captures of the present search. Each listing in them has the three
+modifiers and would also be a result of the present search, but the present search can find more
+and cheaper jewels, also with a fourth modifier. The search id and the total belong to the old
+search. The files therefore prove how a price is made from an answer, and nothing about what the
+present search returns. Personal identifiers were
 stripped with `stripPersonalIdentifiers` from `packages/sync/src/fixtures-record.ts`.
 They are named outside the `trade-(search|fetch)-<digest>.json` pattern so crafting-base
 re-recordings do not remove them, and they ground GM-68 and GM-69
-(`docs/domain/game-mechanics.md`). `POE_SYNC_PROFILE=rare-jewels pnpm sync:dry` reads
-both files and prices that one triple from them, in the league of the capture only.
+(`docs/domain/game-mechanics.md`). `POE_SYNC_PROFILE=rare-jewels pnpm sync:dry` serves
+both files as the answer to the present search of that one triple, in the league of the capture only.
 `pnpm fixtures:record` does not record them. After a league switch the triple is
 `unrecorded` until a new manual capture replaces both files. Change `CAPTURED_LEAGUE` and
 `CAPTURED_SEARCH_NAME` in `packages/sync/src/rare-jewels/captured-fixtures.ts` only with that
 capture. `captured-fixtures.test.ts` prints the new name. A changed search body also needs a new
-capture. The tests calculate the expected price from the capture.
+capture, unless each captured listing still satisfies the new body, as here. The tests calculate the expected price from the capture.
 
 `poe2scout-currencies.json` is the `pnpm currencies:refresh` response for the league
 Forbidden Rites (slug `forbiddenrites`), captured 2026-10-11. No command records it.

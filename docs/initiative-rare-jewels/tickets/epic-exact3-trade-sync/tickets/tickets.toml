@@ -1,4 +1,4 @@
-# E03 build order. 3.1 needs 1.3 and 2.1. 3.2 joins 3.1, 1.2 and 2.3. 3.3 needs the owner, and no entry waits for it.
+# E03 build order. 3.1 needs 1.3 and 2.1. 3.2 joins 3.1, 1.2 and 2.3. 3.4 changes the search of 3.1. 3.3 needs 3.4 and the owner, and no entry waits for it.
 
 [[entry]]
 id = 1
@@ -57,14 +57,40 @@ risk = "high"
 refine = true
 
 [[entry]]
+id = 4
+type = "story"
+title = "Price a triple from jewels with at least its three modifiers"
+description = "The sync finds each jewel that has the three modifiers of a triple, also with a fourth. Prices of the earlier search never show, and the page says what a price means."
+verify = "The search body has no filter on the number of modifiers, a run over a copy of old data prices each triple again, and the built page shows no old price."
+covers = ["E03-REQ-01", "E03-REQ-08", "E03-REQ-13", "E03-REQ-14"]
+okrs = ["OKR-2"]
+invariants = ["INV-5", "INV-7", "INV-8", "INV-13", "INV-15", "INV-23"]
+context = [
+  "docs/initiative-rare-jewels/arch-spine-rare-jewels/arch-spine-rare-jewels.md",
+  "docs/initiative-rare-jewels/prd-rare-jewels/prd-rare-jewels.md",
+  "docs/ux-designs/ux-poe-crafting-base-price-checker-2026-09-13/EXPERIENCE.md",
+  "docs/domain/game-mechanics.md",
+  "packages/contracts/src/rare-jewels/canonical-key.ts",
+  "packages/sync/src/rare-jewels/search-body.ts",
+  "packages/sync/src/rare-jewels/run-start.ts",
+  "packages/web/src/rare-jewels/mode-copy.ts",
+  "ops/pi/README.md",
+  "fixtures/README.md",
+]
+after = [2]
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
 id = 3
 type = "story"
 title = "Complete the first live rare-jewels pass on the sync host"
 description = "The operator switches the sync host to rare jewels and lets one full pass finish. The published prices give the first real numbers for pass time and yield."
-verify = "The published dataset holds one attempt for every active triple, and the story record states OKR-1, OKR-2, CM-1, the search allowance and the result for Ruby and Emerald."
+verify = "The published dataset holds one attempt for every active triple, and the story record states OKR-1, OKR-2, CM-1, the search allowance and what the search returns for each jewel type."
 covers = ["E03-REQ-10", "E03-REQ-11"]
 okrs = ["OKR-1", "OKR-2"]
-invariants = ["INV-5", "INV-7", "INV-13", "INV-14"]
+invariants = ["INV-5", "INV-7", "INV-13", "INV-14", "INV-23"]
 context = [
   "docs/initiative-rare-jewels/arch-spine-rare-jewels/arch-spine-rare-jewels.md",
   "docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md",
@@ -72,7 +98,7 @@ context = [
   "ops/pi/tick.sh",
   "packages/sync/src/auth-status/auth-status.ts",
 ]
-after = [2, "1.1", "1.4"]
+after = [2, 4, "1.1", "1.4"]
 hitl = true
 risk = "medium"
 refine = true

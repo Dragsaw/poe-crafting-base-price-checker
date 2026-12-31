@@ -5,14 +5,14 @@ title: "Complete the first live rare-jewels pass on the sync host"
 parent: epic-exact3-trade-sync
 covers: [E03-REQ-10, E03-REQ-11]
 okrs: [OKR-1, OKR-2]
-invariants: [INV-5, INV-7, INV-13, INV-14]
+invariants: [INV-5, INV-7, INV-13, INV-14, INV-23]
 context:
   - docs/initiative-rare-jewels/arch-spine-rare-jewels/arch-spine-rare-jewels.md
   - docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md
   - ops/pi/README.md
   - ops/pi/tick.sh
   - packages/sync/src/auth-status/auth-status.ts
-after: [2, "1.1", "1.4"]
+after: [2, 4, "1.1", "1.4"]
 refined: true
 hitl: true
 risk: medium
@@ -30,6 +30,8 @@ Everything before this story runs offline. This story proves the product on the 
 
 An unattended build stops at this story. No other story waits for it.
 
+**The pass starts again.** The host was switched and its pass was running when story 3.4 changed the search. The results until then belong to the earlier search and do not count (INV-23). The host takes the new search at its next tick, with no step by hand. The steps for the switch are done and stay as a record. Do *After the change of the search* below, and read every measure from the new pass only.
+
 ## Requirements
 
 - **E03-REQ-10 — Switch (coordinator, owner):** The coordinator and the owner shall switch the host by the switch procedure of `ops/pi/README.md`.
@@ -39,17 +41,18 @@ An unattended build stops at this story. No other story waits for it.
 - **E03-REQ-10 — Frozen files (agent):** The record shall show that no root tracked, dataset, report or progress file changed during the pass.
 - **E03-REQ-11 — Allowance (agent):** The agent shall read the search limits that `pnpm sync:auth-status` prints after an authenticated search.
 - **E03-REQ-11 — Closed question (agent):** The agent shall write the allowance into OQ-49 of the PRD and of the spine.
-- **E03-REQ-11 — Other jewel types (agent):** The agent shall test GM-69 on published `Ruby` and `Emerald` prices and record the result for A-9.
-- **E03-REQ-10 — Failed gate:** IF OKR-1, OKR-2, CM-1 or the A-9 test fails, THEN the agent shall first report it to the owner.
+- **E03-REQ-11 — Other jewel types (agent):** The agent shall record for A-12 what the search returns on each jewel type.
+- **E03-REQ-10 — Failed gate:** IF OKR-1, OKR-2, CM-1 or the A-12 test fails, THEN the agent shall first report it to the owner.
 
 ## Invariants & Boundaries
 
 - Binding invariants:
-  - `INV-5` (Exactly three modifiers)
+  - `INV-5` (At least the three modifiers)
   - `INV-7` (Trade limits hold across a switch)
   - `INV-13` (Frozen crafting-base snapshot)
   - `INV-14` (One sync at a time)
-- Touched files: the record (`story-complete-the-first-live-rare-jewels-pass-on-the-sync-host-result.md`, beside this ticket), OQ-49 in the PRD and in the spine, and GM-69 in `docs/domain/game-mechanics.md` with source and date.
+  - `INV-23` (Results of the present search only)
+- Touched files: the record (`story-complete-the-first-live-rare-jewels-pass-on-the-sync-host-result.md`, beside this ticket), OQ-49 in the PRD and in the spine, A-12 in the spine, and a new fact in `docs/domain/game-mechanics.md` with source and date.
 - `data/rare-jewels/` changes only through the publish tick of the host.
 - Must not change: code, `ops/pi/`, root `data/*.json`.
 - Secret rule: nobody copies `.env`, the cookie or a journal line with a header into the record or a chat.
@@ -60,15 +63,25 @@ An unattended build stops at this story. No other story waits for it.
 | Case / ID | Input / Condition | Expected Observable Output | Check Method |
 | --- | --- | --- | --- |
 | E03-REQ-10, INV-14 | The host after the switch | `pnpm sync:auth-status` names the rare-jewels profile, `systemctl is-active poe-sync poe-sync-tick.timer` prints `active` two times, and no sync runs on the PC | Coordinator, on the host |
-| E03-REQ-10 | The published `data/rare-jewels/dataset.json` | Each active key has the active league as `lastSearchLeague`, or the state `unresolvable`. The record lists the second group | Agent, script over the published file |
+| E03-REQ-10 | The published `data/rare-jewels/dataset.json` | Each active key starts with `["rare-jewel-min3",`. Each has the active league as `lastSearchLeague`, or the state `unresolvable`. The record lists the second group | Agent, script over the published file |
 | E03-REQ-10 | OKR-1 and OKR-2 | A number for each, with the band of the PRD | Agent, same script |
 | E03-REQ-10, INV-7 | The journal of 24 hours | The number of lines with `the trade API answered 429`. The target is 0 | Coordinator, on the host |
-| E03-REQ-10 | A result of OKR-1, OKR-2, CM-1 or A-9 that fails | The owner has the report first, and the record names the failed gate. If none fails, the record says so | Agent |
+| E03-REQ-10 | A result of OKR-1, OKR-2, CM-1 or A-12 that fails | The owner has the report first, and the record names the failed gate. If none fails, the record says so | Agent |
 | E03-REQ-10, INV-13 | `git log` of the four root files over the pass | No commit from the switch to the switch back. *Notes* names one exception | Agent |
 | E03-REQ-11 | OQ-49 | The limits, the date and the band that is in reach | Agent, from `pnpm sync:auth-status` |
-| E03-REQ-11, INV-5 | One `Ruby` and one `Emerald` link from the published data | Each listing on the trade page has exactly three modifiers | Owner, on the trade site |
+| E03-REQ-11, INV-5 | One link for each jewel type from the published data | Each listing on the trade page is an uncorrupted rare jewel of that type with the three modifiers of the row. Some can have a fourth. The record states how many do | Owner, on the trade site |
 
 Verify: the record holds a value for each row above.
+
+### After the change of the search
+
+The first tick after the merge publishes the last results of the earlier search, takes the new code and starts sync again. The page then shows `No triple has a price from <league> yet.` until the next tick, about four hours later. That tick brings the first new prices.
+
+1. After the first tick after the merge (coordinator): in the session log, a line with ` completed: ` has `rare-jewel-min3`. Note the time of the first one. It is `<start>`.
+2. After the second tick (coordinator): the published `data/rare-jewels/dataset.json` has no key with `rare-jewel-3mod`, and the page shows `N of M triples have a price from <league> so far.` The report can still hold records of the earlier search, for example its count of listings in a currency with no rate.
+3. The `INV-5` row (**owner** or coordinator), once for each jewel type.
+4. Count the prices at the published minimum of 0.0001 Divine. A wider search can bring more listings in a currency with no rate, which count as 0 (AD-20). When many triples have such a price, tell the owner.
+5. For CM-1, count 24 hours from `<start>`.
 
 ### Before the switch
 
@@ -118,7 +131,7 @@ A step that names a row above adds only its time or its extra check.
 1. Before the switch (coordinator): do the table *Before the switch*, and note the output of row 5 for the record.
 2. The switch (coordinator, and the owner for one line): follow *Switch the profile*. After *Pause syncing*, `systemctl is-active poe-sync poe-sync-tick.service` prints no `active`, `activating` or `deactivating`. If it does, pause again. After the tick by hand gives `status 0`, the **owner** writes `POE_SYNC_PROFILE=rare-jewels` in `.env`. After *Resume syncing*, do the row *The host after the switch*, and note the time.
 3. First requests (coordinator), after about 10 minutes: the session log has `pnpm sync: authenticated` and `, 1 completed`. Then read the limits for the row *OQ-49*. Their `(at <time>)` must be later than the switch, because the host keeps the limits of the old profile until the first search.
-4. The `INV-5` row (**owner**), two times. Sync prices the types one after the other: 1,162 `Emerald`, then 858 `Ruby`, then 962 `Sapphire` entries. So the first `Emerald` price comes with the first tick, and the first `Ruby` price about 19 hours after the switch, or two times as long without a login. The coordinator gives the link of a priced entry each time. Do not wait for the full pass. If a listing does not have exactly three modifiers, the owner decides whether to switch back.
+4. The `INV-5` row (**owner**), once for each jewel type. Sync prices the types one after the other: 1,162 `Emerald`, then 858 `Ruby`, then 962 `Sapphire` entries. So the first `Emerald` price comes with the first tick, and the first `Ruby` price about 19 hours after the switch, or two times as long without a login. The coordinator gives the link of a priced entry each time. Do not wait for the full pass. If a listing lacks one of the three modifiers, the owner decides whether to switch back.
 5. First published report (coordinator): read the `unrated-listing-currency` records. The **owner** compares some prices with the trade page. A listing in a currency with no rate counts as 0 (AD-20).
 6. First tick (coordinator): its commit holds only the three rare-jewels output files and `data/currencies.json`, and the page deploys. The Rare Jewels page then shows `N of M triples have a price from <league> so far.`, and N agrees with the published file. With no price in the file it shows `No triple has a price from <league> yet.`, and with no row at the threshold `Nothing matches these filters at N.NN div.` With the filter on `Ruby` or `Sapphire` this last text is normal until sync reaches that type. Jackpots can still be empty and say that no set has four usable prices yet.
 7. After 24 hours (coordinator): do row 9 of *Before the switch* again, and then the row *The journal of 24 hours*. Also do *Measure CPU and memory after the first pass*.
@@ -140,10 +153,10 @@ The link of an entry is `https://www.pathofexile.com/trade2/search/poe2/<league>
 ## References
 
 - parent — docs/initiative-rare-jewels/tickets/epic-exact3-trade-sync/epic-exact3-trade-sync.md, Requirements
-- architecture — docs/initiative-rare-jewels/arch-spine-rare-jewels/arch-spine-rare-jewels.md, AD-45, AD-46, A-9, OQ-49, Telemetry
+- architecture — docs/initiative-rare-jewels/arch-spine-rare-jewels/arch-spine-rare-jewels.md, AD-45, AD-46, AD-47, A-12, OQ-49, Telemetry
 - prd — docs/initiative-rare-jewels/prd-rare-jewels/prd-rare-jewels.md, OKR-1, OKR-2, CM-1, UJ-15, R-21, R-25
 - ops — ops/pi/README.md, 3. Operate
-- domain — docs/domain/game-mechanics.md, GM-69
+- domain — docs/domain/game-mechanics.md, GM-67
 
 ## Notes
 
@@ -151,8 +164,10 @@ The link of an entry is `https://www.pathofexile.com/trade2/search/poe2/<league>
 - Decision: 2026-12-31, the story is `hitl: true`, because only the owner may open `.env` and decide a failed gate. It is the only such story. The coordinator does the other steps over `ssh`; that is a decision of the coordinator from the same day, and `ops/pi/README.md` allows it.
 - Assumption: PA-1. The bands of OKR-1 and OKR-2 are proposals. If the owner changes them, only the reading of this record changes.
 - Open question: OQ-49, the search allowance with the session cookie. This story closes it.
-- Method for OKR-1: the start is the earliest `lastAttemptedAt` in the first tick commit after the switch. The end is the latest first attempt over the tick commits, up to the first commit in which every active key is complete. A key is complete when its `lastSearchLeague` is the active league or its state is `unresolvable`. The record names both commits. A later commit alone reads too short, because the next pass overwrites early times.
-- If `Ruby` or `Emerald` fails the A-9 test, their prices are wrong. The owner then decides whether to switch the profile back.
+- Method for OKR-1: the start is the earliest `lastAttemptedAt` in the first tick commit whose keys start with `["rare-jewel-min3",`. The end is the latest first attempt over the tick commits, up to the first commit in which every active key is complete. A key is complete when its `lastSearchLeague` is the active league or its state is `unresolvable`. The record names both commits. A later commit alone reads too short, because the next pass overwrites early times.
+- If a jewel type fails the A-12 test, its prices are wrong. The owner then decides whether to switch the profile back.
+- Decision: 2026-12-31, the owner changed the search while the first pass ran. Of its first 77 triples, 44 had no listing, and 22 of the 33 prices rested on one listing. These numbers belong to the earlier search. The record can name them beside OKR-2, and not as a result of this pass.
+- From story 3.4, for the owner: after the pass, count the full jackpots whose four prices are equal and rest on one listing each. One listed jewel can be behind all four (PA-12).
 - A pass takes about 46 h with the session cookie and about 92 h without it, at the modelled rates of `AD-45`, plus the stops for each publish tick. Only the first is inside the Passable band of OKR-1, so the pass needs the cookie.
 - The owner's own searches on the trade site share the limit of the home address with the host. During the pass, the owner notes the time of each larger set of price checks, so that a `429` can be compared with it.
 - Decision: 2026-12-31, the owner lowered the target share of the trade pace from 88% to 65%. `AD-45` holds the reason and the rates.
