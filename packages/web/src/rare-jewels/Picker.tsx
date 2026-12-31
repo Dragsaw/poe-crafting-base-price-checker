@@ -75,7 +75,6 @@ const HEAD_HEIGHT = 32;
 
 const COLUMN_COUNT: Readonly<Record<PickerName, number>> = { archetype: 3, modifiers: 2 };
 
-/** One native checkbox with its label. */
 export function CheckOption({ id, isChecked, onToggle, children }: { readonly id: string; readonly isChecked: boolean; readonly onToggle: () => void; readonly children: ReactNode }): JSX.Element {
   return (
     <label style={{ display: 'flex', alignItems: 'baseline', gap: px(layout.s2), padding: `${px(layout.s1)} 0`, breakInside: 'avoid', cursor: 'pointer' }}>

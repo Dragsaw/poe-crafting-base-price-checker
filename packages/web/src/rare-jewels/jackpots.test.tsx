@@ -3,17 +3,22 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { COLLAPSE_COPY, expandCopy } from '../list/RankedList';
 import { closePage, find } from '../mode/test-support';
 import { TEST_LEAGUE } from '../test-support/artifact-server';
+import { blur, typeInto } from '../test-support/threshold-input';
 import {
   chosenModifiersText,
+  COHERENCE_MEANING,
   coherenceText,
   inferredText,
   JACKPOT_STATEMENT,
+  LIFT_MEANING,
   liftText,
+  LOW_LIFT_WARNING,
   modeStatement,
   NO_LIFT,
   roughPricesReason,
   SCARCE_CONTROL,
   SCARCE_WARNING,
+  scarceCountText,
   scoreText,
 } from './mode-copy';
 import {
@@ -63,6 +68,10 @@ const ofKind = (kind: string): string | undefined => find(`[data-list-statement=
 const expandControl = (): HTMLElement | undefined => find('[data-expand-affordance="jackpots"]');
 const coverage = (): (string | undefined)[] => jackpotRows().map((row) => cellOf(row, 'inferred')?.slice(0, 'inferred 4/4'.length));
 
+const parts = (): boolean[] => ['[data-triple-row]', '[data-anchor-row]', '[data-jackpot-row]', '[data-option="scarce"]'].map((part) => find(part) !== undefined);
+const scarceSets = (count: number): Triple[] => Array.from({ length: count }, (_, index) => setOf([pricedAt(9), pricedAt(9), UNLISTED, pricedAt(9)], { id: `q${String(index)}` })).flat();
+const fullSets = (count: number): Triple[] => Array.from({ length: count }, (_, index) => pricedSet([1, 1, 1, 1], { id: `f${String(index)}` })).flat();
+
 /** `N of M` in the words of state 63. */
 const withoutSets = (priced: number, active: number): string =>
   `${String(priced)} of ${String(active)} triples have a price from ${TEST_LEAGUE} so far. No set has four usable prices yet.`;
@@ -88,7 +97,55 @@ describe('the statement above the rows (INV-10)', () => {
   });
 });
 
+describe('the parts of each view', () => {
+  it('shows one list, and the scarce control in Jackpots alone', async () => {
+    await openMode(FULL);
+    expect(parts()).toEqual([true, false, false, false]);
+    choose('view', 'synergy');
+    expect(parts()).toEqual([false, true, false, false]);
+    choose('view', 'jackpots');
+    expect(parts()).toEqual([false, false, true, true]);
+  });
+});
+
+describe('the count of scarce sets', () => {
+  it.each([
+    [2, 2, '2 sets with one unlisted triple follow the 2 full sets.'],
+    [1, 2, '1 set with one unlisted triple follows the 2 full sets.'],
+    [2, 1, '2 sets with one unlisted triple follow the 1 full set.'],
+    [0, 2, 'No set with one unlisted triple follows the 2 full sets.'],
+    [0, 1, 'No set with one unlisted triple follows the 1 full set.'],
+    [2, 0, '2 sets with one unlisted triple, and no full set.'],
+    [1, 0, '1 set with one unlisted triple, and no full set.'],
+  ])('counts %i scarce and %i full sets, directly above the rows', async (scarce, full, words) => {
+    await openJackpots([...scarceSets(scarce), ...fullSets(full)]);
+    expect(ofKind('scarce-count')).toBeUndefined();
+    clickOn(scarceControl());
+    expect(kinds()).toEqual(['inferred', 'scarce-count']);
+    expect(ofKind('scarce-count')).toBe(words);
+  });
+
+  it('counts past the 20 rows on screen, follows the filters, and goes with the last row', async () => {
+    await openJackpots([...scarceSets(3), ...fullSets(25)]);
+    clickOn(scarceControl());
+    expect(jackpotRows()).toHaveLength(20);
+    expect(ofKind('scarce-count')).toBe('3 sets with one unlisted triple follow the 25 full sets.');
+    pick('modifiers', statId('p1q0'));
+    expect(ofKind('scarce-count')).toBe('1 set with one unlisted triple, and no full set.');
+    pick('modifiers', statId('p1f0'));
+    expect(kinds()).toEqual(['no-match']);
+  });
+});
+
 describe('the scarce control', () => {
+  it('shows its tick, and hides the scarce rows again on a second click', async () => {
+    await openJackpots([...FULL, ...SCARCE]);
+    clickOn(scarceControl());
+    expect([scarceControl()?.checked, jackpotRows().length]).toEqual([true, 2]);
+    clickOn(scarceControl());
+    expect([scarceControl()?.checked, jackpotRows().length]).toEqual([false, 1]);
+  });
+
   it('is off at first, adds the scarce rows after the full ones, and is off again after a reload (INV-8)', async () => {
     const triples = [...FULL, ...SCARCE];
     await openJackpots(triples);
@@ -185,6 +242,26 @@ describe('state 63', () => {
     expect(statement()).toBe(NO_MATCH);
   });
 
+  it('gives way to state 55 when the archetype hides a complete mixed set', async () => {
+    const [fire, cold] = [{ archetypeTags: ['fire'] }, { archetypeTags: ['cold'] }];
+    await openJackpots([...pricedSet([1, 1, 1, 1], { over: [fire, cold, fire, cold] }), UNSEARCHED]);
+    pick('archetype', 'fire');
+    expect(statement()).toBe(NO_MATCH);
+  });
+
+  it('gives way to state 55 when the threshold hides a set of very low prices', async () => {
+    await openJackpots([...pricedSet([0.01, 0.01, 0.01, 0.01]), UNSEARCHED]);
+    expect(statement()).toBe(NO_MATCH);
+  });
+
+  it('goes before state 55 at the highest threshold too', async () => {
+    await openJackpots(PARTIAL);
+    const field = find('[data-threshold-figure] input') as HTMLInputElement;
+    typeInto(field, '2');
+    blur(field);
+    expect(statement()).toBe(withoutSets(2, 4));
+  });
+
   it('reads the sets under the same scarce choice', async () => {
     await openJackpots([...SCARCE, UNSEARCHED]);
     pick('modifiers', statId('p7'));
@@ -201,14 +278,14 @@ describe('state 64', () => {
     expect(ofKind('chosen-modifiers')).toBeUndefined();
     pick('modifiers', String(S1));
     expect(kinds()).toEqual(['chosen-modifiers', 'inferred']);
-    expect(ofKind('chosen-modifiers')).toBe('Shows the sets that hold all 3 chosen modifiers. A set has four.');
+    expect(ofKind('chosen-modifiers')).toBe('Shows the sets that hold all 3 chosen modifiers. A set has two prefixes and two suffixes.');
     pick('modifiers', String(S2));
     expect(jackpotRows()).toHaveLength(1);
     expect(kinds()).toEqual(['chosen-modifiers', 'inferred']);
     pick('modifiers', statId('p1b'));
     expect(jackpotRows()).toEqual([]);
     expect(kinds()).toEqual(['no-match', 'chosen-modifiers']);
-    expect(ofKind('chosen-modifiers')).toBe('Shows the sets that hold all 5 chosen modifiers. A set has four.');
+    expect(ofKind('chosen-modifiers')).toBe('Shows the sets that hold all 5 chosen modifiers. A set has two prefixes and two suffixes.');
     choose('view', 'leaderboard');
     expect(ofKind('chosen-modifiers')).toBeUndefined();
   });
@@ -229,8 +306,15 @@ describe('the words', () => {
       inferredText(3),
       `rough · ${roughPricesReason(2, 4).replace('2', 'N')}`,
       roughPricesReason(2, 3).replace('2', 'N').replace(' prices are old or thin', ''),
-      liftText(1.23, false).replace('1.23', 'N.NN'),
-      liftText(0.12, true).replace('12', 'NN'),
+      liftText(1.23).replace('1.23', 'N.NN'),
+      `${liftText(0.12).replace('12', 'NN')} · ${LOW_LIFT_WARNING}`,
+      COHERENCE_MEANING,
+      LIFT_MEANING,
+      scarceCountText(7, 8).replace('7', 'N').replace('8', 'M'),
+      scarceCountText(1, 8).replace('8', 'M'),
+      scarceCountText(7, 1).replace('7', 'N'),
+      scarceCountText(0, 8).replace('8', 'M'),
+      scarceCountText(7, 0).replace('7', 'N'),
       chosenModifiersText(3).replace('3', 'N'),
       modeStatement(counts, '<league>', view)?.text.replace('7 of 8', 'N of M'),
     ];

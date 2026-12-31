@@ -9,7 +9,7 @@ import type { TrustParts } from '../list/row/trust-words';
 import { colors, spacing, typeStyle } from '../theme/tokens';
 import { ROW_TONES, rowStyle, statParts, TABULAR } from './row-cells';
 
-/** Room above and below a name that wraps. The page sizes by `border-box`, so a line of one row stays at the minimum. */
+/** On the name alone, so only a name that wraps makes its line higher. */
 const LINE_PAD = '4px';
 
 export const FIGURE: CSSProperties = { ...typeStyle('line-text'), ...TABULAR, whiteSpace: 'nowrap' };
@@ -26,7 +26,6 @@ export function MarkedFigure({ name, color, parts, children }: { readonly name: 
 
 const OPEN_BAR = `inset ${spacing['open-row-bar']} 0 0 ${colors.accent}`;
 
-/** `rowStyle` for a row that opens. */
 export function openingRowStyle(columns: string, isLast: boolean, isOpen: boolean): CSSProperties {
   // The shorthand, as `rowStyle` sets it: React clears a lone `borderBottomColor` to the text colour.
   return { ...rowStyle(columns, isLast), ...(isOpen && { borderBottom: '1px solid transparent', boxShadow: OPEN_BAR }) };
@@ -66,11 +65,10 @@ export function PanelLine({ name, columns, statIds, stats, children }: {
         columnGap: spacing['col-gap'],
         alignItems: 'center',
         minHeight: spacing['line-height-expansion'],
-        padding: `${LINE_PAD} 0`,
         borderTop: `1px solid ${colors.line}`,
       }}
     >
-      <div data-cell="combination" style={{ ...typeStyle('line-text'), color: colors['rarity-magic'] }}>
+      <div data-cell="combination" style={{ ...typeStyle('line-text'), color: colors['rarity-magic'], padding: `${LINE_PAD} 0` }}>
         <CombinationText parts={statParts(statIds, stats)} tones={ROW_TONES} />
       </div>
       {children}

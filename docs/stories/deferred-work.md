@@ -609,19 +609,26 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
 
 - source_spec: `docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-show-inferred-jackpots-and-check-both-modes-on-the-built-page-result.md`
   summary: [NOTE FOR UX] Confirm the choices of the Jackpots view that the owner did not make.
-  evidence: (1) The strings of states 63 and 64, and the end of the statement of state 62, are defaults. (2) The scarce string
-    stands under the figures of a row. (3) Scarce rows follow all full rows, as the PRD says, so with more than 20 full rows
-    the scarce control changes nothing on screen until the player shows the rest. With invented prices, the first scarce row
-    was number 856. A count beside the control could help. (4) The view has no column labels. (5) The four triples and the four
-    lifts of an open row have no headings. (6) State 55 also shows when only the scarce control hides the sets. (7) The mark
-    tooltip reads `1 of 4 prices are old or thin`. (8) `DESIGN.md` says nothing on the figures, the scarce line and the lift
-    lines of this view. (9) The lift warning of the story says `worth less with this modifier`, and *Voice and Tone* kept `worth`
-    for the threshold. The rule now names this one exception.
+  evidence: (1) The strings of states 63 and 64, the end of the statement of state 62, the count of scarce sets, the low-lift words
+    `typical price less than half with this modifier`, and the hover words of `lift` and `coherence` are defaults of the coordinator.
+    (2) The scarce string stands under the figures of a row. (3) Scarce rows follow all full rows, as the PRD says. (4) The view has
+    no column labels. (5) The four triples and the four lifts of an open row have no headings. (6) State 55 also shows when only the
+    scarce control hides the sets. (7) The mark tooltip reads `1 of 4 prices are old or thin`. (8) `DESIGN.md` says nothing on the
+    figures, the scarce line and the lift lines of this view. (9) `DESIGN.md` asks for expansion lines of one line and one height.
+    The triple lines wrap to two or three lines (41px and 58px), because a name has no other place to show in full. (10) `score`
+    looks like a price once the statement above the list has scrolled away.
   retry_when: never — needs a human
 
 - source_spec: `docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-show-inferred-jackpots-and-check-both-modes-on-the-built-page-result.md`
-  summary: [OWNER DECISION] Count the Jackpots rows with a lift below 0.5 and with the rough mark on published prices.
-  evidence: Only invented prices exist now. Of 855 full rows at 0.25 Divine, 579 (68%) have a lift below 0.5 and 443 (52%) carry
-    the rough mark, with 15% of the prices old or thin. A warning on most rows says little. The owner set the bound of 0.5, and
-    the mark on a closed row is an open default (PA-10).
+  summary: [OWNER DECISION] Count the low-lift warnings and the rough marks of Jackpots again on published prices, then ask the owner if the bound of 0.5 stays.
+  evidence: Only invented prices exist now. One set of them gives 855 full rows at 0.25 Divine. 579 (68%) have a lift below 0.5 and
+    443 (52%) carry the rough mark, with 15% of the prices old or thin. The set of the review of PR #331 gives 686 full rows, 556
+    (81%) with a warning, but only 8 of the first 20. A warning on most rows says little. The owner set the bound of 0.5, and the
+    mark on a closed row is an open default (PA-10).
   retry_when: never — needs a human
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-show-inferred-jackpots-and-check-both-modes-on-the-built-page-result.md`
+  summary: Share the open row of Rare Jewels with that of Crafting Bases.
+  evidence: Finding 6 of the review of PR #331. `opening-row.tsx` repeats the open bar, the panel box and the toggle helper of
+    `packages/web/src/list/`. The link of a triple line stands 16px further right than that of an expansion line, whose grid has a
+    padding at the right. No figure is wrong.

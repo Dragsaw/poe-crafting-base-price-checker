@@ -300,13 +300,13 @@ describe('the copy', () => {
     });
     expect(Object.keys(sources).length).toBeGreaterThan(10);
     for (const [path, text] of Object.entries(sources)) {
-      // The owned uses (EXPERIENCE.md, *Voice and Tone*). The EV tooltip's count is one. The threshold label, the lead of
-      // the filter modal and the low-lift warning are the others, each in its own source only.
+      // The EV tooltip's count of outcomes worth at least the threshold is one owned use (EXPERIENCE.md, Voice and Tone).
+      // The threshold label is another (Copy Deck, *Threshold*), in its control's source only.
+      // The filter modal's lead is the last (Copy Deck, *Pick-up Filter*), in its copy module only.
       const owned = text.replaceAll(EXPECTED_VALUE_TOOLTIP_COPY.what, '');
       const scopedOwned: Readonly<Record<string, string>> = {
         './threshold/PayoutThreshold.tsx': `'${THRESHOLD_WORD}'`,
         './pick-up-filter/filter-copy.ts': LEAD_OPENING,
-        './rare-jewels/mode-copy.ts': 'worth less with this modifier',
       };
       const scoped = scopedOwned[path];
       const scanned = scoped === undefined ? owned : owned.replaceAll(scoped, '');

@@ -54,7 +54,6 @@ function AnchorRow({ anchor, index, isLast, stats, toggle }: AnchorRowProperties
 
 const COMPLETION_COLUMNS = `minmax(0, 1fr) ${expansionLineWidths.price} ${spacing['expansion-trust-cell']}`;
 
-/** One third modifier. */
 function CompletionLine({ completion, stats }: { readonly completion: RareJewelCompletion; readonly stats: StatTexts }): JSX.Element {
   const { statId, priceDivine, trust } = completion;
   return (

@@ -27,7 +27,7 @@ export interface Triple {
   readonly published?: DatasetEntry;
 }
 
-/** `p1` is a prefix and `s1` a suffix: the letter gives the slot. */
+/** `p1` is a prefix and `s1` a suffix: the letter gives the slot. A suffix `S1` sorts before each prefix. */
 export const statId = (name: string): string => `explicit.stat_${name}`;
 
 const tradeTextOf = (name: string): string => `#% to increased ${name}`;
@@ -117,7 +117,7 @@ function trackedFile(triples: readonly Triple[]): RareJewelTrackedFile {
       jewelType: tagged[0]?.jewelType ?? 'Ruby',
       summary: '',
       prefixStatIds: statIds.filter((id_) => id_.startsWith(statId('p'))),
-      suffixStatIds: statIds.filter((id_) => id_.startsWith(statId('s'))),
+      suffixStatIds: statIds.filter((id_) => id_.toLowerCase().startsWith(statId('s'))),
     };
   });
   return { schemaVersion: '1.0.0', archetypes, entries };
@@ -149,8 +149,8 @@ export async function openMode(triples: readonly Triple[], datasetLeague = TEST_
   await settleTo('ready');
 }
 
-export async function openJackpots(triples: readonly Triple[]): Promise<void> {
-  await openMode(triples);
+export async function openJackpots(triples: readonly Triple[], datasetLeague = TEST_LEAGUE): Promise<void> {
+  await openMode(triples, datasetLeague);
   choose('view', 'jackpots');
 }
 

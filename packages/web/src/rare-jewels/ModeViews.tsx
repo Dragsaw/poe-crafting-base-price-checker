@@ -236,7 +236,7 @@ export function ModeViews({ set, now, age }: { readonly set: ReadySet; readonly 
       {statement === undefined ? undefined : <StatementLine kind={statement.kind}>{statement.text}</StatementLine>}
       {view === 'leaderboard' ? <Leaderboard board={board} context={{ stats, archetypeNames, activeLeague: league }} /> : undefined}
       {synergy === undefined ? undefined : <Synergy synergy={synergy} stats={stats} />}
-      {jackpots === undefined ? undefined : <Jackpots jackpots={jackpots} chosenCount={filter.statIds.length} context={{ stats, activeLeague: league }} />}
+      {jackpots === undefined ? undefined : <Jackpots jackpots={jackpots} chosenCount={filter.statIds.length} isScarceShown={isScarceShown} context={{ stats, activeLeague: league }} />}
       <FooterLegend items={RARE_JEWELS_LEGEND} />
     </>
   );

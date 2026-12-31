@@ -78,15 +78,35 @@ export const scoreText = (score: number): string => `score ${formatDivine(score)
 /** A ratio prints as each figure of the page does, so a tiny one reads `< 0.01`. */
 export const coherenceText = (ratio: number): string => `coherence ${formatDivine(ratio)}`;
 
+export const COHERENCE_MEANING = 'The lowest triple price divided by the highest. The closer to 1, the more the prices agree.';
+
 export const inferredText = (coverage: number): string => `inferred ${String(coverage)}/4`;
 
 /** The hover words of the mark beside a Jackpot Score. */
 export const roughPricesReason = (rough: number, coverage: number): string => `${String(rough)} of ${String(coverage)} prices are old or thin`;
 
-export const liftText = (lift: number, isLow: boolean): string => `lift ${formatDivine(lift)}${isLow ? ' · worth less with this modifier' : ''}`;
+export const liftText = (lift: number): string => `lift ${formatDivine(lift)}`;
+
+/** True only with `typical` as `LIFT_MEANING` defines it: one of the three triples can still cost more than half. */
+export const LOW_LIFT_WARNING = 'typical price less than half with this modifier';
+
+export const LIFT_MEANING = 'The typical price of the three triples with this modifier, divided by the price of the triple without it. Typical means the geometric mean.';
+
+const setsText = (count: number, kind = ''): string => `${String(count)} ${kind}${count === 1 ? 'set' : 'sets'}`;
+
+/** Shows only above a list with a row, so the two counts are never both 0. */
+export function scarceCountText(scarce: number, full: number): string {
+  if (full === 0) {
+    return `${setsText(scarce)} with one unlisted triple, and no full set.`;
+  }
+  if (scarce === 0) {
+    return `No set with one unlisted triple follows the ${setsText(full, 'full ')}.`;
+  }
+  return `${setsText(scarce)} with one unlisted triple ${scarce === 1 ? 'follows' : 'follow'} the ${setsText(full, 'full ')}.`;
+}
 
 /** State 64. */
-export const chosenModifiersText = (count: number): string => `Shows the sets that hold all ${String(count)} chosen modifiers. A set has four.`;
+export const chosenModifiersText = (count: number): string => `Shows the sets that hold all ${String(count)} chosen modifiers. A set has two prefixes and two suffixes.`;
 
 export interface ModeStatement {
   readonly kind: 'league-reset' | 'past-pairs' | 'past-triples' | 'no-complete-set' | 'no-match' | 'first-pass';

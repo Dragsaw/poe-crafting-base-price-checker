@@ -1,7 +1,7 @@
 ---
 title: PoE2 Crafting Base Price Checker — Experience
 status: final
-revision: 50
+revision: 51
 created: 2026-09-13
 updated: 2026-12-31
 sources:
@@ -436,8 +436,7 @@ Tracked List edit date says whether it came from a commit (Copy Deck).
 **`worth` carries the threshold's meaning only**. It
 appears in the threshold label, in the filter modal's lead, and in the EV
 tooltip's count of outcomes worth at least the threshold. No copy says that a figure *is worth* an
-amount or *sells for* it. The one exception is the lift warning of *Rare Jewels mode*, which compares
-and names no amount.
+amount or *sells for* it.
 
 **FR-13's asking-price framing prints twice**: as the
 footer sentence and as a sentence in the EV tooltip (Copy Deck). The footer sits at
@@ -1476,7 +1475,7 @@ state of both modes, failure screens included, so a failure in one mode never bl
 |---|---|
 | Mode header | The active league, the sync age, and the filters: Jewel Type, Archetype, modifiers and `Items worth ≥` |
 | View tabs | `Leaderboard` · `Synergy` · `Jackpots` |
-| Statement line | One plain sentence when a state below calls for it |
+| Statement line | One plain sentence when a state below calls for it. Jackpots stack up to four, in this order: a state, state 64, the jackpot statement, the count of scarce sets |
 | List | The rows of the active view, 20 at first, then the `show-more` control |
 | No-price group | Leaderboard only: the triples without a price, closed at first |
 | Footer | The mark legend and the asking-price sentence |
@@ -1525,7 +1524,10 @@ taken Recouped as Life`. Without its value it would speak of all damage. No two 
 | Scarce row, under its figures | `score leaves out the unlisted triple · can be much too high` |
 | Jackpot statement | `Inferred from the prices of three-modifier jewels. No jewel with all four was priced.` |
 | Scarce rows control | `Show sets with one unlisted triple` |
-| Lift, on an open row | `lift N.NN` · below 0.5: `lift 0.NN · worth less with this modifier` · on a `3/4` row: `no lift: one triple has no listing` |
+| Lift, on an open row | `lift N.NN` · below 0.5: `lift 0.NN · typical price less than half with this modifier` · on a `3/4` row: `no lift: one triple has no listing` |
+| Hover words of `lift N.NN` | `The typical price of the three triples with this modifier, divided by the price of the triple without it. Typical means the geometric mean.` |
+| Hover words of `coherence 0.NN` | `The lowest triple price divided by the highest. The closer to 1, the more the prices agree.` |
+| Count of scarce sets, while their control is on | `N sets with one unlisted triple follow the M full sets.` · one scarce: `1 set with one unlisted triple follows the M full sets.` · one full: `N sets with one unlisted triple follow the 1 full set.` · no scarce: `No set with one unlisted triple follows the M full sets.` · no full: `N sets with one unlisted triple, and no full set.` |
 | No-price group | `+ N without a price` |
 | Statement, state 52 | `No rare-jewel prices are published yet.` |
 | Statement, state 53 | `No triple has a price from <league> yet.` |
@@ -1534,7 +1536,7 @@ taken Recouped as Life`. Without its value it would speak of all damage. No two 
 | Statement, state 61 | `Synergy compares one or two modifiers. For three, see the Leaderboard.` |
 | Statement, state 62 | With four: `The Leaderboard and Synergy hold jewels with three modifiers. For four, see Jackpots.` · with more: `The Leaderboard and Synergy hold jewels with three modifiers. None can have all of these.` |
 | Statement, state 63 | `N of M triples have a price from <league> so far. No set has four usable prices yet.` |
-| Statement, state 64 | `Shows the sets that hold all N chosen modifiers. A set has four.` |
+| Statement, state 64 | `Shows the sets that hold all N chosen modifiers. A set has two prefixes and two suffixes.` |
 | Mode failure, state 57 | `Rare Jewels cannot be shown. Reload the page, or use Crafting Bases.` · action `Reload` |
 
 A slot split prints as `2 prefixes, 1 suffix` or `1 prefix, 2 suffixes`.
@@ -1558,7 +1560,7 @@ The numbers continue *State Patterns*.
 | 61 | Three modifiers chosen | Synergy | The statement shows in place of state 55, and no list. State 53 goes before it. The choices stay as they are |
 | 62 | More than three modifiers chosen | Leaderboard and Synergy | As state 61, with its own statement. Jackpots hold sets of four, so there state 64 shows |
 | 63 | First pass, and no set has enough prices | Jackpots | Some triples have no search in the active league yet, and no set makes a row even with no filter. The statement shows in place of state 55, and no list. State 53 goes before it |
-| 64 | Three or more modifiers chosen | Jackpots | The statement shows on its own line, with or without a row. It says what the filter does, so it also explains the empty list of five choices |
+| 64 | Three or more modifiers chosen | Jackpots | The statement shows on its own line, with or without a row. It says what the filter does, so it also explains the empty list of five choices, or of three prefixes |
 
 ### Interactions
 
@@ -1576,7 +1578,13 @@ The numbers continue *Interaction Primitives*.
     choice. It also removes the choices that the search hides.
 13. **Change the view or the order.** Tabs and the synergy order are reading state. They
     start at `Leaderboard` and `Median price`.
-14. **Show scarce rows.** Off at first, on each load.
+14. **Show scarce rows.** Off at first, on each load. While it is on and the list has a
+    row, one line directly above the list counts the scarce and the full sets that match the
+    filters. The scarce rows can start far below the first 20 rows.
+15. **Read what `lift` and `coherence` mean.** `[ASSUMPTION]` Each figure has the dotted
+    underline and the help cursor. On hover its words open above it, as the odds of an
+    expansion line do. A row still opens on a click there. No keyboard path exists, as for
+    each tooltip of the page (Accessibility Floor).
 
 **What survives a reload:** the mode, through the address, and this mode's own Payout
 Threshold. Every other control starts over. The two modes never share a threshold.
@@ -1584,7 +1592,8 @@ Threshold. Every other control starts over. The two modes never share a threshol
 ### Flows
 
 - **UJ-11, UJ-12, UJ-13:** pick a Jewel Type, open the tab, read the first rows, open one
-  row or its ↗. **Failure path:** state 54 or 55 says why the list is short.
+  row or its ↗. **Failure path:** state 54, 55 or 63 says why the list is
+  short, and state 64 what the choice of modifiers asks for.
 - **UJ-16:** after a league change, the mode shows state 53, then state 54. Crafting Bases
   shows state 51 until its first price of the new league arrives. **Failure path:** the
   league setting is still old, and the league in the header is the signal.
@@ -1595,7 +1604,7 @@ Threshold. Every other control starts over. The two modes never share a threshol
   with numbered steps, a climax beat and a failure path. UJ-5's
   partial support and UJ-6's labelled old prices are stated as such. The
   protagonist is "the player" by override.
-- **Rare Jewels coverage: provisional.** States 51–64, interactions 11–14 and the
+- **Rare Jewels coverage: provisional.** States 51–64, interactions 11–15 and the
   journeys UJ-11 to UJ-13 and UJ-16 live in *Rare Jewels mode*. UJ-14 and UJ-15 have no
   screen.
 - **State coverage of Crafting Bases: 52 numbered rows, 50 live.** States 1–50 plus 12a and 15a.
