@@ -26,9 +26,8 @@ import {
 } from './test-support.ts';
 import { A, B, C, key, noListingsEntry, NOW, progressOf, run, scriptedStep } from '../test-support.ts';
 
-/** The writes of one run in which every write is tried: with the pause file and the retries. */
-const MOST_WRITES = 7;
-const WRITES = Array.from({ length: MOST_WRITES }, (_, index) => index + 1);
+/** Progress, the dataset, progress, the report: a retry comes only after the one fault. */
+const WRITES = [1, 2, 3, 4];
 
 const rejected = new MalformedRequestError(key(B), 'search', 400, noListingsEntry(B));
 const ENDINGS = [
@@ -52,8 +51,9 @@ async function filesAfter(
   pending?: 'write',
 ): Promise<readonly FakeFiles[]> {
   const { auth } = holder(pending);
-  const { fs, states, chunk } = processOn(STARTED, { isFailing: (write) => write === failing, leaves }, { auth });
+  const { fs, states, failed, chunk } = processOn(STARTED, { isFailing: (write) => write === failing, leaves }, { auth });
   await endOf(chunk(script).done);
+  expect(failed).toHaveLength(1);
   // The first write left the old file: a cut before the next one loses the pause, as a crash does.
   return [...(failing === 1 && leaves === 'old' ? states.slice(1) : states), await filesOf(fs)];
 }

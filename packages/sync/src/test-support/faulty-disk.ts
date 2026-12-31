@@ -26,6 +26,7 @@ export async function filesOf(fs: FakeFilesystemPort): Promise<FakeFiles> {
 /** Fails the chosen writes, stamps file times, and keeps the files as each change left them. */
 export function faultyDisk(fs: FakeFilesystemPort, clock: ClockPort, fault: DiskFault) {
   const tried: string[] = [];
+  const failed: string[] = [];
   const states: FakeFiles[] = [];
   const disk: FakeFilesystemPort = {
     ...fs,
@@ -38,14 +39,16 @@ export function faultyDisk(fs: FakeFilesystemPort, clock: ClockPort, fault: Disk
         fs.setFile(path, { contents: isFailing ? cut : contents, modifiedAt: clock.now() });
       }
       states.push(await filesOf(fs));
-      if (isFailing) {
-        throw new Error(`disk full: ${path}`);
+      if (!isFailing) {
+        return;
       }
+      failed.push(path);
+      throw new Error(`disk full: ${path}`);
     },
     async deleteFile(path) {
       await fs.deleteFile(path);
       states.push(await filesOf(fs));
     },
   };
-  return { fs: disk, tried, states };
+  return { fs: disk, tried, failed, states };
 }

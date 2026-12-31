@@ -11,6 +11,7 @@ import type { ChunkOrder } from '@poe/core';
 import type { RequestsBySource } from '../../request-counter.ts';
 import type { ChunkPorts, ChunkSetup, ChunkStarvation } from '../run-chunk.ts';
 import type { CuratedEntry, SyncProfile } from '../sync-profile.ts';
+import { forgetUnsaved } from './pause-store.ts';
 import type { PauseFile, UnsavedPause } from './pause-store.ts';
 
 /** Both fields or neither (AD-27); set by the run-start checks. */
@@ -82,7 +83,7 @@ export function carriedCoverage(previous: SyncReportFile | undefined): CoverageF
 
 /** The lock was taken over: the run writes nothing more, and its unsaved pause goes with it. */
 export function abandonRun<Entry extends CuratedEntry>(state: RunState<Entry>): void {
-  state.unsaved.times = {};
+  forgetUnsaved(state.unsaved);
   state.log('sync: the lock was taken over during this chunk; writing nothing');
 }
 

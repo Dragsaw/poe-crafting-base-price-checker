@@ -1,5 +1,5 @@
 import { parseEnvelope, SYNC_PROGRESS_SCHEMA_VERSION, SyncProgressFileSchema } from '@poe/contracts';
-import type { ClockPort, FilesystemPort } from '@poe/contracts';
+import type { ClockPort, FilesystemPort, SyncProgressFile } from '@poe/contracts';
 
 import { DataFileError } from '../../load-data-file.ts';
 import { AUTH_HOLD_OFF_MS } from '../../trade/auth-settle.ts';
@@ -20,10 +20,18 @@ export interface PauseTimes {
 /** The times that no file holds yet. A session owns one object for all its chunks. */
 export interface UnsavedPause {
   times: PauseTimes;
+  /** A failed write of this process can have cut the pause file off: `times` then replace its stand-ins. */
+  isPauseFileCut: boolean;
 }
 
 export function createUnsavedPause(): UnsavedPause {
-  return { times: {} };
+  return { times: {}, isPauseFileCut: false };
+}
+
+/** After a save, or when the run lost its lock. */
+export function forgetUnsaved(unsaved: UnsavedPause): void {
+  unsaved.times = {};
+  unsaved.isPauseFileCut = false;
 }
 
 /** The pause file as this run found it, and what the run did to it since. */
@@ -83,7 +91,8 @@ async function timesOfUnreadable(fs: FilesystemPort, error: DataFileError): Prom
   return pauseTimes(after(modifiedAt, STALE_LOCK_AFTER_MS), after(modifiedAt, AUTH_HOLD_OFF_MS));
 }
 
-export async function loadPauseFile(fs: FilesystemPort): Promise<PauseFile> {
+/** With `isCutKnown` the memory holds the exact times, so an unreadable file gives none. */
+export async function loadPauseFile(fs: FilesystemPort, isCutKnown: boolean): Promise<PauseFile> {
   try {
     const file = await loadEnvelope(fs, PAUSE_PATH, (data) => parseEnvelope(SyncProgressFileSchema, data));
     return {
@@ -93,16 +102,37 @@ export async function loadPauseFile(fs: FilesystemPort): Promise<PauseFile> {
     };
   } catch (error) {
     if (error instanceof DataFileError) {
-      return { times: await timesOfUnreadable(fs, error), isPresent: true, isCurrent: false };
+      const times = isCutKnown ? {} : await timesOfUnreadable(fs, error);
+      return { times, isPresent: true, isCurrent: false };
     }
     throw error;
   }
 }
 
-/** Never throws: after a fault the times stay in memory. */
+/** `true` when the progress file at `path` took the pause. Never throws. */
+export async function isProgressWritten(
+  { ports, log }: Pick<PauseSaveContext, 'ports' | 'log'>,
+  path: string,
+  progress: SyncProgressFile,
+): Promise<boolean> {
+  try {
+    await writeArtifact(ports.fs, path, SyncProgressFileSchema, progress);
+    return true;
+  } catch (error) {
+    log(`sync: saving the pause in ${path} failed: ${String(error)}`);
+    return false;
+  }
+}
+
+/** The fallback after a failed progress write. Never throws: after a fault the times stay in memory. */
 export async function saveInPauseFile(context: PauseSaveContext, times: PauseTimes): Promise<void> {
   const { ports, log, unsaved, pauseFile } = context;
-  if (pauseFile === undefined || pauseFile.isCurrent || !hasLiveTime(times, ports.clock.now())) {
+  if (pauseFile?.isCurrent === true || !hasLiveTime(times, ports.clock.now())) {
+    return;
+  }
+  // Both files can be damaged from here on, so the memory needs the times that they carried too.
+  unsaved.times = laterTimes(pauseFile?.times ?? {}, times);
+  if (pauseFile === undefined) {
     return;
   }
   pauseFile.isPresent = true;
@@ -110,18 +140,19 @@ export async function saveInPauseFile(context: PauseSaveContext, times: PauseTim
     await writeArtifact(ports.fs, PAUSE_PATH, SyncProgressFileSchema, {
       schemaVersion: SYNC_PROGRESS_SCHEMA_VERSION,
       completed: [],
-      ...laterTimes(pauseFile.times, times),
+      ...unsaved.times,
     });
     pauseFile.isCurrent = true;
-    unsaved.times = {};
+    forgetUnsaved(unsaved);
   } catch (error) {
+    unsaved.isPauseFileCut = true;
     log(`sync: saving the pause in ${PAUSE_PATH} failed: ${String(error)}`);
   }
 }
 
 /** After a progress write that carries both times. A file that stays only repeats them. */
 export async function dropSavedPause({ ports, log, unsaved, pauseFile }: PauseSaveContext): Promise<void> {
-  unsaved.times = {};
+  forgetUnsaved(unsaved);
   if (pauseFile?.isPresent !== true) {
     return;
   }

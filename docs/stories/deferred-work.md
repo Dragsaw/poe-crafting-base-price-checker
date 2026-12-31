@@ -335,3 +335,5 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     progress write, `data/sync.pause.lock` can hold a later `notBefore` or `authHoldOffUntil`. A cut-off one pauses
     for 6 h and holds the cookie off for 24 h from its file time (`packages/sync/src/chunk/run-chunk/pause-store.ts`).
     The `hold-off:` line of `pnpm sync:auth-status` also reads this file, and the runbook names only the progress files.
+    `pnpm sync:dry` prints only the `notBefore` of the progress file, and the list of sync outputs in
+    `AGENT-WORKFLOW.md` (AD-3) does not name the file either.

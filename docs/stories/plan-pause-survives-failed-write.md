@@ -22,7 +22,12 @@ context:
   - packages/sync/src/compose-chunk.ts
   - packages/sync/src/sync.ts
 warnings: [oversized]
-deferred: []
+deferred:
+  - summary: >-
+      The dry run, the runbook and the list of sync outputs do not name the pause file.
+    evidence: |-
+      Recorded in docs/stories/deferred-work.md, "Name the pause file in the pause times of the sync host runbook".
+    severity: low
 ---
 
 <intent-contract>
@@ -101,6 +106,50 @@ Paths are in `packages/sync/src/`.
 ## Plan Change Log
 
 ## Review Triage Log
+
+### 2026-12-31 — Review pass
+- verdicts: 34 findings — high 0, medium 9, low 16, false 9, maybe-false 0
+- findings:
+  - Blind hunter
+    - `[low]` `[reject]` The session prints "a rejected request" after a `429` and a failed dataset write — the wait time is correct and only the reason text is general. A fix adds a branch to `waitAfterError` for a disk fault only.
+    - `[low]` `[reject]` A full disk now damages progress before the dataset — true, but before this change the same disk damaged the dataset first, with the same refusal. A single failed write is repaired by the retry. Atomic writes are outside this plan.
+    - `[low]` `[reject]` The hold-off instant moves when progress keeps failing — as before the change: the action stays pending and the next chunk computes a new instant. It errs to a longer hold-off.
+    - `[false]` `[reject]` A latched probe `429` can shorten a longer step `429` — `trade/client/exchange.ts` sends nothing after the latch, and a step `429` ends the chunk, so one chunk cannot hold both.
+    - `[false]` `[reject]` A lock takeover discards a known pause — a live pause of an earlier chunk defers the run before a takeover can clear it. For the pause of the same chunk, the plan keeps the earlier behaviour.
+    - `[low]` `[reject]` `pendingNotBefore` does not know the memory — the next chunk is `deferred` with the exact time and sends nothing. The short wait before it costs no request.
+    - `[low]` `[defer]` `pnpm sync:dry` does not show a pause that only the pause file holds — added to the ledger entry of the runbook.
+    - `[low]` `[patch]` The `.gitignore` comment and the list of sync outputs do not name the pause file — comment corrected. The list in `AGENT-WORKFLOW.md` is in the ledger entry.
+    - `[false]` `[reject]` A file time in the future has no upper limit — the lock has the same rule, and a clock correction ends it. It errs to waiting.
+    - `[medium]` `[patch]` Some indexes of the fault loop inject no fault — the loop uses the real range and asserts that the fault fired.
+    - `[low]` `[patch]` `completionsNotInDataset` hides an unreadable dataset — it now reports the new completions in that case.
+    - `[low]` `[patch]` `auth-status` has no test for the pause file as the source — test added.
+    - `[low]` `[patch]` Two predicates hold the same write, catch and log — one helper. The names stay, because the lint rule wants an `is` prefix on a boolean.
+    - `[false]` `[reject]` The plan has no evidence for its criteria — it was written before the results. They are in *Implementation Notes*.
+    - `[low]` `[patch]` AD-8 leaves out the memory and the damaged file — one sentence added.
+  - Edge case hunter
+    - `[medium]` `[patch]` A pause file that this process cut off counts for 6 h and 24 h although the memory has the exact times — the memory now wins in that case only.
+    - `[low]` `[reject]` A cut-off pause file that also cannot be deleted counts for 6 h — two faults, and it errs to waiting.
+    - `[medium]` `[patch]` A damaged progress file plus a failed pause file loses a carried hold-off — the memory now takes both times.
+    - `[low]` `[reject]` One try to save for each deferral, and none at the exit of a session — the requirement covers a restart after an accepted later write. Here the disk accepted none.
+  - Verification gap
+    - `[medium]` `[patch]` No test for the completions when a failure before the order saves a hold-off — test added.
+    - `[medium]` `[patch]` No test for a remembered pause with an unreadable progress file — two tests added.
+    - `[medium]` `[patch]` No test that a deferred save keeps a hold-off that is on disk — two tests added.
+    - `[medium]` `[patch]` No test for a deferred run that lost its lock or cannot read it — two tests added.
+  - Intent alignment
+    - `[low]` `[reject]` A cut after the failed first progress write and before the pause file loses the pause — two faults: a failed write and a crash. Listed under residual risks.
+    - `[low]` `[reject]` The fake disk does not model reordered or unflushed writes — true for each artifact of sync before this change too.
+    - `[false]` `[reject]` A death between the `429` and the first write loses the pause — outside the intent, as the auditor says.
+    - `[false]` `[reject]` A full disk can leave an empty lock file — the session then waits for the lock and sends nothing.
+    - `[medium]` `[patch]` The assertions count a refused file as success, and hide disagreement — same root as the two loop findings above. A refusal does meet "no request".
+    - `[false]` `[reject]` The equality claim has no evidence in the patch — see *Implementation Notes*.
+    - `[false]` `[reject]` A lock takeover is an exception — as above.
+    - `[false]` `[reject]` `catalogue-refresh` and `fixtures-record` do not read `notBefore` — not changed here, and no write failure is involved.
+    - `[low]` `[defer]` The dry run and the runbook do not know the pause file — in the ledger entry.
+  - Deferred ledger audit, must-discharge audit: no findings.
+  - OCR delegate
+    - `[medium]` `[patch]` 27 of 63 fault cases inject no fault — as above.
+    - `[low]` `[patch]` The save in progress is written twice, with two log forms — as above.
 
 ## Design Notes
 

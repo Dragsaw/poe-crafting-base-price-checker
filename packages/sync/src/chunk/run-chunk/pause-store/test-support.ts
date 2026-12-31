@@ -109,16 +109,26 @@ export async function pricedInDataset(fs: FakeFilesystemPort): Promise<string[]>
   return dataset.entries.filter(({ price }) => price.state === 'no-listings').map(({ entryKey }) => entryKey);
 }
 
-/** The completions in progress that the dataset lacks. An unreadable file names none. */
-export async function completionsNotInDataset(files: FakeFiles): Promise<readonly string[]> {
-  const fs = createFakeFilesystemPort(files);
+async function completedIn(fs: FakeFilesystemPort): Promise<readonly string[]> {
   try {
-    const progress = SyncProgressFileSchema.parse(JSON.parse(await textOf(fs, PROGRESS_PATH)));
-    const priced = await pricedInDataset(fs);
-    return progress.completed.filter((entryKey) => !priced.includes(entryKey));
+    return SyncProgressFileSchema.parse(JSON.parse(await textOf(fs, PROGRESS_PATH))).completed;
   } catch {
+    // A run refuses this file, so it names no completion.
     return [];
   }
+}
+
+/** The completions in progress that the dataset lacks: with a damaged dataset, all but those of `STARTED`. */
+export async function completionsNotInDataset(files: FakeFiles): Promise<readonly string[]> {
+  const fs = createFakeFilesystemPort(files);
+  const completed = await completedIn(fs);
+  let known = [key(C)];
+  try {
+    known = await pricedInDataset(fs);
+  } catch {
+    // The failed dataset write lost C too, and no write order can prevent that.
+  }
+  return completed.filter((entryKey) => !known.includes(entryKey));
 }
 
 export const failingOn = (...paths: string[]): DiskFault => ({ isFailing: (_write, path) => paths.includes(path) });

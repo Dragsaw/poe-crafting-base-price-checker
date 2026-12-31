@@ -58,7 +58,9 @@ const FAULTS = DIRECTIONS.flatMap(([name]) =>
 
 describe('a pnpm sync session and a 429 of one hour', () => {
   it.each(FAULTS)('$name: write $failing fails and leaves the $leaves file', async ({ name, leaves, failing }) => {
-    const { early } = await sessionWith(name, { isFailing: (write) => write === failing, leaves }).finish();
+    const session = sessionWith(name, { isFailing: (write) => write === failing, leaves });
+    const { early } = await session.finish();
+    expect(session.failed).toHaveLength(1);
     expect(early).toEqual([]);
   });
 

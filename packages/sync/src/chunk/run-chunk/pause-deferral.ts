@@ -17,12 +17,13 @@ import { loadEnvelope } from './load-envelope.ts';
 import {
   dropSavedPause,
   hasLiveTime,
+  isProgressWritten,
   laterTimes,
   loadPauseFile,
   PAUSE_PATH,
   saveInPauseFile,
 } from './pause-store.ts';
-import type { PauseFile, PauseTimes } from './pause-store.ts';
+import type { PauseFile, PauseTimes, UnsavedPause } from './pause-store.ts';
 import { carriedCoverage } from './run-state.ts';
 import type { RunContext } from './run-state.ts';
 
@@ -66,7 +67,6 @@ interface PauseFileLoad extends TimesLoad {
   readonly file: PauseFile | undefined;
 }
 
-
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
@@ -85,10 +85,10 @@ async function loadProgress(fs: FilesystemPort, path: string): Promise<ProgressL
   }
 }
 
-async function loadPause(fs: FilesystemPort): Promise<PauseFileLoad> {
+async function loadPause(fs: FilesystemPort, isCutKnown: boolean): Promise<PauseFileLoad> {
   const path = PAUSE_PATH;
   try {
-    const file = await loadPauseFile(fs);
+    const file = await loadPauseFile(fs, isCutKnown);
     return { path, times: file.times, file };
   } catch (error) {
     return { path, times: undefined, file: undefined, fault: { path, error: namedError(path, error) } };
@@ -111,12 +111,13 @@ function latestOf(loads: readonly TimesLoad[], field: 'notBefore' | 'authHoldOff
 export async function loadPenaltyMemory(
   fs: FilesystemPort,
   ownPath: string,
-  unsaved: PauseTimes = {},
+  memory?: { readonly unsaved: UnsavedPause; readonly now: string },
 ): Promise<PenaltyMemory> {
   const own = await loadProgress(fs, ownPath);
   const others = await Promise.all(otherProgressPaths(ownPath).map((path) => loadProgress(fs, path)));
-  const pause = await loadPause(fs);
-  const loads: readonly TimesLoad[] = [own, ...others, pause, { path: UNSAVED_SOURCE, times: unsaved }];
+  const { times = {}, isPauseFileCut = false } = memory?.unsaved ?? {};
+  const pause = await loadPause(fs, isPauseFileCut && memory !== undefined && hasLiveTime(times, memory.now));
+  const loads: readonly TimesLoad[] = [own, ...others, pause, { path: UNSAVED_SOURCE, times }];
   return {
     progress: own.times,
     isProgressReadable: own.fault === undefined,
@@ -166,21 +167,15 @@ async function isTakenByProgress<Entry extends CuratedEntry>(
   if (!isProgressReadable) {
     return false;
   }
-  const { progress: path } = profile.paths;
-  try {
-    await writeArtifact(ports.fs, path, SyncProgressFileSchema, {
-      schemaVersion: SYNC_PROGRESS_SCHEMA_VERSION,
-      completed: progress?.completed ?? [],
-      ...times,
-    });
-  } catch (error) {
-    log(`sync: saving the pause in ${path} failed: ${messageOf(error)}`);
-    return false;
-  }
-  if (unsaved.times.authHoldOffUntil !== undefined && ports.auth?.pendingHoldOff() === 'write') {
+  const isWritten = await isProgressWritten({ ports, log }, profile.paths.progress, {
+    schemaVersion: SYNC_PROGRESS_SCHEMA_VERSION,
+    completed: progress?.completed ?? [],
+    ...times,
+  });
+  if (isWritten && unsaved.times.authHoldOffUntil !== undefined && ports.auth?.pendingHoldOff() === 'write') {
     ports.auth.holdOffApplied('write');
   }
-  return true;
+  return isWritten;
 }
 
 /** `false` too when the lock cannot be read: the pause then stays in memory. */

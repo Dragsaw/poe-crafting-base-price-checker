@@ -485,7 +485,9 @@ its own spine (AD-32 to AD-43) governs its inside.
   before the dataset, and the completions of the chunk after it**, so no single failed write loses the
   pause or records an unpublished completion. A pause or a cookie hold-off (AD-30) that
   `sync-progress.json` does not take goes to the git-ignored `data/sync.pause.lock`, which each
-  profile reads and the next good progress write replaces.
+  profile reads and the next good progress write replaces. When nothing can be written, a session keeps
+  both times in memory. An unreadable pause file counts as the longest pause and hold-off from its
+  file time.
 
   **Spread pacing, under the session.** The session paces every request with the **even
   spread**: before a request on a policy it waits the larger of the batch pacer's delay (a

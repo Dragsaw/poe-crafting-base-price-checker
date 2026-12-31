@@ -10,7 +10,15 @@ import { writeArtifact } from '../../write-artifact.ts';
 import { buildDatasetFile } from '../publish-dataset.ts';
 import type { ChunkPublication } from '../run-chunk.ts';
 import type { CuratedEntry } from '../sync-profile.ts';
-import { dropSavedPause, hasLiveTime, laterInstant, pauseTimes, saveInPauseFile } from './pause-store.ts';
+import {
+  dropSavedPause,
+  forgetUnsaved,
+  hasLiveTime,
+  isProgressWritten,
+  laterInstant,
+  pauseTimes,
+  saveInPauseFile,
+} from './pause-store.ts';
 import type { PauseTimes } from './pause-store.ts';
 import type { RunState } from './run-state.ts';
 
@@ -44,27 +52,17 @@ function progressFileOf<Entry extends CuratedEntry>(state: RunState<Entry>, time
   };
 }
 
-async function writeProgress<Entry extends CuratedEntry>(
-  state: RunState<Entry>,
-  progress: SyncProgressFile,
-): Promise<void> {
-  await writeArtifact(state.ports.fs, state.profile.paths.progress, SyncProgressFileSchema, progress);
-}
-
 /** `true` when the progress file took the pause. Never throws: the pause file is the fallback. */
 async function isPauseInProgress<Entry extends CuratedEntry>(
   state: RunState<Entry>,
   times: PauseTimes,
 ): Promise<boolean> {
-  try {
-    await writeProgress(state, progressFileOf(state, times));
-    state.unsaved.times = {};
+  if (await isProgressWritten(state, state.profile.paths.progress, progressFileOf(state, times))) {
+    forgetUnsaved(state.unsaved);
     return true;
-  } catch (error) {
-    state.log(`sync: saving the pause in ${state.profile.paths.progress} failed: ${String(error)}`);
-    await saveInPauseFile(state, times);
-    return false;
   }
+  await saveInPauseFile(state, times);
+  return false;
 }
 
 /** After the last progress write of the run. */
@@ -109,14 +107,12 @@ async function writeFinalProgress<Entry extends CuratedEntry>(
   state: RunState<Entry>,
   times: PauseTimes,
 ): Promise<void> {
+  const progress = progressFileOf(state, times);
   try {
-    await writeProgress(state, progressFileOf(state, times));
+    await writeArtifact(state.ports.fs, state.profile.paths.progress, SyncProgressFileSchema, progress);
   } catch (error) {
     // The failed write can have damaged the file that held the times.
-    if (state.pauseFile?.isCurrent !== true) {
-      state.unsaved.times = times;
-      await saveInPauseFile(state, times);
-    }
+    await saveInPauseFile(state, times);
     throw error;
   }
 }
