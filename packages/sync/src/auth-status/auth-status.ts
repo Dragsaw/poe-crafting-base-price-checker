@@ -40,8 +40,9 @@ function describeHoldOff({ authHoldOffUntil: until, faults }: PenaltyMemory, now
   const parts: string[] = [];
   if (until !== undefined) {
     const untilMs = Date.parse(until);
+    // A past time can be the record of a challenge, which was not written 24 h before (AD-30).
     const written = new Date(untilMs - AUTH_HOLD_OFF_MS).toISOString();
-    parts.push(`until ${until} (written ${written}), ${Date.parse(now) < untilMs ? 'active' : 'past'}`);
+    parts.push(Date.parse(now) < untilMs ? `until ${until} (written ${written}), active` : `until ${until}, past`);
   }
   // A sync refuses such a file, so the hold-off in it is unknown, not absent.
   parts.push(...faults.map(({ path }) => `unreadable ${path}`));

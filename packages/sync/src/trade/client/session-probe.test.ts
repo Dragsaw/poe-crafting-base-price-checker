@@ -213,9 +213,9 @@ describe('the session probe (AD-30)', () => {
     });
 
     it.each([
-      ['6 h ago, in an earlier process', '2026-09-20T06:00:00.000Z', 'write'],
-      ['24 h ago: too old to be in a row', '2026-09-19T12:00:00.000Z', 'mark'],
-    ])('after a failed login %s', async (_label, holdOffUntil, action) => {
+      ['6 h old, from an earlier process', '2026-09-20T06:00:00.000Z', 'write'],
+      ['24 h old: too old to count', '2026-09-19T12:00:00.000Z', 'mark'],
+    ])('after a time on disk that is %s', async (_label, holdOffUntil, action) => {
       const h = probeHarness({ probe: CHALLENGE });
       h.holder.settleHeldOffIfDue(holdOffUntil, NOW);
 

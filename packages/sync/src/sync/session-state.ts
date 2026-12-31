@@ -9,6 +9,7 @@ import { DataFileError } from '../load-data-file.ts';
 import { PinnedCapExceededError } from '../pinned-cap.ts';
 import { MalformedRequestError } from '../pricing/price-entry.ts';
 import type { RequestsBySource } from '../request-counter.ts';
+import { COLD_EVEN_INTERVAL_MS } from '../trade/ledger.ts';
 import { inputPathsOf } from './session-inputs.ts';
 
 /** What one iteration's chunk ended with. */
@@ -157,8 +158,8 @@ function waitAfterYield(
     return { kind: 'until', until: context.notBefore, reason: 'a 429', orInputChange: false };
   }
   if (context.freshReading) {
-    // A 5xx or a timeout that still carried headers: the spread paces the retry.
-    return NO_WAIT;
+    // The headers of a refused answer can ask for no wait at all, so the spread alone is not enough.
+    return { kind: 'until', until: plus(context.now, COLD_EVEN_INTERVAL_MS), reason: 'no answer', orInputChange: false };
   }
   return { kind: 'until', until: backoffUntil(), reason: 'no answer', orInputChange: false };
 }

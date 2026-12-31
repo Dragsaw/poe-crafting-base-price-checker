@@ -59,7 +59,7 @@ describe('a Cloudflare challenge after a live login (AD-30)', () => {
     expect(h.sent.map(({ port }) => port)).toEqual(['probe', 'http', 'probe']);
     expect(h.sent.every(({ cookie }) => cookie !== undefined)).toBe(true);
     expect(h.lines).toEqual([withEvidence('authenticated'), withEvidence('authenticated')]);
-    expect(h.holder.pendingHoldOff()).toBe('clear');
+    expect(h.holder.pendingHoldOff()).toBe('mark');
   });
 
   it('the next one in a row is the refusal', async () => {
@@ -73,16 +73,15 @@ describe('a Cloudflare challenge after a live login (AD-30)', () => {
     expect(h.holder.pendingHoldOff()).toBe('write');
   });
 
-  it('a live login between two challenges makes the second one a first one', async () => {
+  it('a live login between two challenges does not make the second one a first one', async () => {
     const h = harness({ probe: probing(CHALLENGE, LIVE_ANSWER), cookieAnswer: () => CHALLENGE });
 
     await h.search();
     await h.search();
     expect(await h.fetch()).toMatchObject(PAUSE);
 
-    expect(h.lines).toEqual([withEvidence('authenticated')]);
-    expect(h.holder.state).toEqual({ kind: 'unsettled' });
-    expect(h.holder.pendingHoldOff()).toBe('mark');
+    expect(h.lines).toEqual([withEvidence('authenticated'), withEvidence('unauthenticated (expired)')]);
+    expect(h.holder.pendingHoldOff()).toBe('write');
   });
 });
 
@@ -121,11 +120,12 @@ describe('what is no challenge (AD-30)', () => {
   });
 });
 
-describe('challenges in a row (AD-30)', () => {
+describe('one challenge in 24 h (AD-30)', () => {
   it.each([
+    ['1 h (an ended hold-off)', '2026-09-20T11:00:00.000Z', 'write'],
     ['23 h 59 min', '2026-09-19T12:01:00.000Z', 'write'],
     ['24 h', '2026-09-19T12:00:00.000Z', 'mark'],
-  ])('a failed login that ended %s ago', async (_label, holdOffUntil, action) => {
+  ])('a time on disk that is %s old, and then a challenge', async (_label, holdOffUntil, action) => {
     const h = harness({ probe: CHALLENGE });
     h.holder.settleHeldOffIfDue(holdOffUntil, NOW);
 
@@ -143,4 +143,92 @@ describe('challenges in a row (AD-30)', () => {
 
     expect(h.holder.pendingHoldOff()).toBe('write');
   });
+
+  it.each([
+    ['24 h less 1 ms', '2026-09-21T11:59:59.999Z', false],
+    ['24 h', '2026-09-21T12:00:00.000Z', true],
+  ])('in one process, the next challenge after %s', (_label, later, isForgiven) => {
+    const { holder } = harness({});
+
+    expect(holder.isFirstChallenge(NOW)).toBe(true);
+    holder.settle('authenticated');
+    holder.settleHeldOffIfDue(NOW, later);
+
+    expect(holder.isFirstChallenge(later)).toBe(isForgiven);
+  });
+
+  it('a later forgiven challenge starts its own 24 h', () => {
+    const { holder } = harness({});
+
+    expect(holder.isFirstChallenge(NOW)).toBe(true);
+    expect(holder.isFirstChallenge('2026-09-21T13:00:00.000Z')).toBe(true);
+    expect(holder.isFirstChallenge('2026-09-22T12:00:00.000Z')).toBe(false);
+  });
+
+  it('an older time on disk does not replace a challenge that no write took', () => {
+    const { holder } = harness({});
+    holder.settleHeldOffIfDue('2026-09-20T07:00:00.000Z', NOW);
+    holder.settle('authenticated');
+    expect(holder.isFirstChallenge(NOW)).toBe(true);
+
+    holder.settleHeldOffIfDue('2026-09-20T07:00:00.000Z', '2026-09-20T19:00:00.000Z');
+    holder.settle('authenticated');
+
+    expect(holder.isFirstChallenge('2026-09-21T08:00:00.000Z')).toBe(false);
+  });
+
+  it('a live login 24 h after the challenge removes the record', () => {
+    const { holder } = harness({});
+    holder.isFirstChallenge(NOW);
+    holder.holdOffApplied('mark');
+
+    holder.settleHeldOffIfDue(NOW, '2026-09-21T12:00:00.000Z');
+    holder.settle('authenticated');
+
+    expect(holder.pendingHoldOff()).toBe('clear');
+  });
+
+  it.each([
+    ['5 h 59 min less 1 ms: an ended hold-off, which a live login ends', '2026-09-20T06:01:00.001Z', 'clear', true],
+    ['5 h 59 min: a challenge, which it does not end', '2026-09-20T06:01:00.000Z', undefined, false],
+    ['23 h: a challenge', '2026-09-19T13:00:00.000Z', undefined, false],
+    ['24 h: too old to count', '2026-09-19T12:00:00.000Z', 'clear', true],
+  ])('a record on disk of the age %s', (_label, holdOffUntil, action, isForgiven) => {
+    const { holder } = harness({});
+    holder.settleHeldOffIfDue(holdOffUntil, NOW);
+
+    holder.settle('authenticated');
+
+    expect(holder.pendingHoldOff()).toBe(action);
+    expect(holder.isFirstChallenge(NOW)).toBe(isForgiven);
+  });
+
+  it('an ended hold-off stays one when the same process reads it again later', () => {
+    const { holder } = harness({});
+    holder.settleHeldOffIfDue('2026-09-20T11:00:00.000Z', NOW);
+    holder.settleHeldOffIfDue('2026-09-20T11:00:00.000Z', '2026-09-20T20:00:00.000Z');
+
+    holder.settle('authenticated');
+
+    expect(holder.pendingHoldOff()).toBe('clear');
+  });
+
+  it('a new process with no record, as after the recovery, forgives its first challenge', () => {
+    const { holder } = harness({});
+    holder.settleHeldOffIfDue(undefined, NOW);
+
+    expect(holder.isFirstChallenge(NOW)).toBe(true);
+  });
+});
+
+it('a 2xx that ends the login also ends the count of refusals that named no wait (AD-8)', async () => {
+  const REFUSED = response(429, {}, '');
+  const answers = [REFUSED, response(200, CLEAR, PLAIN_BODY)];
+  const h = harness({ cookieAnswer: () => answers.shift() ?? REFUSED, plain: REFUSED, invalidRequestThreshold: 9 });
+  await h.search();
+
+  expect(await h.search()).toMatchObject({ kind: 'yield', retryAfterMs: 3_600_000 });
+  expect(await h.search()).toMatchObject({ kind: 'yield', reason: 'session-expired' });
+  expect(await h.search()).toMatchObject({ kind: 'yield', retryAfterMs: 3_600_000 });
+  expect(h.sent.at(-1)?.cookie).toBeUndefined();
 });

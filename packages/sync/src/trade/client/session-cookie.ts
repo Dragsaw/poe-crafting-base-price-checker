@@ -144,7 +144,7 @@ function settleSession(
   return undefined;
 }
 
-/** The yield of an answer that ends the session's login, or of the first challenge in a row (AD-30). */
+/** The yield of an answer that ends the session's login, or of a forgiven challenge (AD-30). */
 export function sessionYield(
   context: GovernorContext,
   issued: IssuedExchange,
@@ -154,7 +154,7 @@ export function sessionYield(
   if (auth === undefined || !issued.isWithCookie) {
     return undefined;
   }
-  if (isChallenge(issued.response) && auth.holder.isFirstChallenge()) {
+  if (isChallenge(issued.response) && auth.holder.isFirstChallenge(context.clock.now())) {
     noteOpenLogin(context, evidenceOf(auth.holder, issued.isSettling ? 'probe' : legOf(issued.lane), issued.response));
     return sessionExpiredYield(context, issued, folded, LOST_LOGIN_PAUSE_MS);
   }

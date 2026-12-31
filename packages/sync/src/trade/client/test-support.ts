@@ -74,6 +74,8 @@ export interface ProbeOptions {
   readonly value?: string;
   /** The answer to a later request that carries the cookie. Defaults to a live 2xx. */
   readonly cookieAnswer?: (request: HttpRequest) => HttpResponse;
+  /** Defaults to 1. */
+  readonly invalidRequestThreshold?: number;
 }
 
 function probePorts(headers: Pick<ProbeFixtures<Auth['holder']>, 'clear' | 'live'>, options: ProbeOptions) {
@@ -130,7 +132,7 @@ export function createProbeHarness<Holder extends Auth['holder']>(
     clock: createFakeClockPort(NOW),
     wait,
     userAgent: CONTACT,
-    invalidRequestThreshold: 1,
+    invalidRequestThreshold: options.invalidRequestThreshold ?? 1,
     log: (line) => {
       logs.push(line);
     },
