@@ -80,6 +80,7 @@ The last view shows jackpots: sets of four modifiers whose value comes from thei
 | E05-REQ-08, INV-12, INV-21 | A triple with a search from another league | No link and no price of that league | Vitest, `web` project |
 | E05-REQ-08 | 45 rows, a filter with no match | The 20-row limit, and state 55 | Vitest, `web` project |
 | E05-REQ-09, INV-16 | `pnpm build`, then the built page at `/` | No request with `rare-jewels` in its path | `agent-browser` on the built output |
+| E05-REQ-09, INV-16 | The script that the built `index.html` names, with each chunk it imports statically | No `rare-jewel-3mod` and no `rare-jewel-4mod` in the text | A text search of the build output |
 | E05-REQ-09 | UJ-11, UJ-12, UJ-13 and the mode switch on the built page | Each flow completes with no console error | `agent-browser` on the built output |
 | E05-REQ-09, INV-15 | Crafting Bases on the built page: list, Pick-up Filter, Settings Line, frozen label with another league | The same behaviour as before the initiative, apart from the switch bar and the label | `agent-browser` on the built output |
 | INV-15 | The Crafting Bases and Advisor suites | Pass | `pnpm check` |

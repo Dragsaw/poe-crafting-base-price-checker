@@ -64,6 +64,7 @@ const MECHANICAL_RULES: Readonly<Record<RareJewelType, readonly string[]>> = {
     'Impale magnitude, additional impales and maximum impales work together on physical attack builds. A Master at Arms or a Knight also uses Sand Disks there.',
     'A companion build can also attack with a spear, so companion damage and spear or attack modifiers fit one build.',
     'An Infiltrator uses traps, hazards and ambushing skills, and also Shadow Clones, which shade duration improves.',
+    'Cooldown recovery rate fits quarterstaff, companion, trap, hazard and ambushing builds. It is weak beside damage with bows, bonuses from the equipped quiver, pierce chance or shade duration.',
     'Evasion rating is a defence that fits every evasion build, but a jewel with only defence and utility modifiers is weak. Evasion rating beside shade duration is weak too.',
   ],
   Sapphire: [

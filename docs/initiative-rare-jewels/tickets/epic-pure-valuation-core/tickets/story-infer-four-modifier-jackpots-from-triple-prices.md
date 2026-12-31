@@ -116,4 +116,5 @@ Verify: `pnpm exec vitest run --project core`, `pnpm test:budget`, then `pnpm ch
 - Assumption: PA-6. The filter meaning is a working default that the owner can change.
 - The timed case reads `RANK_BUDGET_TIMING`, so it must live in a file with the name `budget.data.test.ts`.
 - Risk check: high risk, because a wrong formula or a wrong scarce row misleads a purchase. The builder adds one independent code review.
+- Names from story 2.1: `rareJewelStatSlots(archetypes)` in `@poe/contracts` gives the slot lookup. `rareJewelPairLegality` in `packages/core/src/rare-jewels/legality.ts` checks GM-15 and GM-16 for one pair. Keep a set when a pair is `legal` or `unknown`. `poolOf(weights, 'jewel', jewelType)` gives its pools.
 - No browser check applies. No page imports the function before story 5.3.
