@@ -3,7 +3,7 @@ title: 'Keep the prices that sync wrote after a half-done rebase'
 type: bugfix
 ticket: ''
 created: '2026-12-31'
-status: in-review
+status: built
 baseline_revision: '1fe175b78a6e1588606aba3a54f0fc64740f43fa'
 route: full
 route_source: auto
@@ -12,7 +12,7 @@ review: thorough
 review_source: auto
 lenses_ran: [blind-hunter, edge-case-hunter, verification-gap, intent-alignment, deferred-ledger-audit, must-discharge-audit, ocr-delegate]
 review_loop_iteration: 0
-followup_review_recommended: false
+followup_review_recommended: true
 context: ['ops/pi/tick.sh', 'ops/pi/README.md', 'test/pi-tick-sandbox.ts', 'test/pi-tick/pi-tick-profiles.test.ts', 'docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/AGENT-WORKFLOW.md']
 warnings: [oversized]
 deferred: []
@@ -109,7 +109,13 @@ Each guard was disabled once in `ops/pi/tick.sh`, and the tests ran without the 
 | Restore of the other files | E2 |
 | Removal of a file that only the remote has | "removes a sync file that only the remote has" |
 
+Second round, after the review. Each of these was disabled once too, and a test failed each time: the `git am` refusal, the unreadable `master`, the comparison of the content of an object, the lookup that keeps a lost object from looking like an absent file, the progress and report beside a fresh dataset, the diff of edited files, the warning for an empty file.
+
+Runbook procedures (review rule 5): *Unreadable progress file in a half-done rebase*, step 1 of *Restore a sync file*, and *Damaged file of the other profile* ran as they stand in the text, in throwaway repositories under Git Bash, with a good commit, with none, and with a remote that moved before the push. Each block that changes a file was stopped before the change and run again. Not tested: the *Pause syncing* and resume commands (`systemctl`), `journalctl`, `pnpm test:data` on real damaged files (a fake `pnpm` stood in), and anything on the Pi.
+
 ## Plan Change Log
+
+- After the review: a fresh dataset keeps its progress and report. With the progress of `master`, sync would skip entries that this dataset lacks. E6 now expects the files of the first commit, and E9 the fresh pair.
 
 - Design Notes steps 3 and 4 changed places, and an index reset of the six sync files comes between them. `git restore` refuses an unmerged path also when the pathspec excludes it, so E3 failed. The reset comes after the replacement, because a next tick needs the unmerged entry.
 - The acceptance criterion says that an absent file passes the gate. This is true only for `data/rare-jewels`: without `data/dataset.json`, `pnpm test:data` fails. The runbook limits the `git rm` to `rare-jewels`.
@@ -118,22 +124,63 @@ Each guard was disabled once in `ops/pi/tick.sh`, and the tests ran without the 
 
 ## Review Triage Log
 
+### 2026-12-31 — Review pass
+- lenses: seven, thorough set. Not run: `impeccable-design-review` (no web file). The must-discharge audit has zero findings. The intent auditor describes and does not judge; its divergences are in the rows of the other lenses.
+- verdicts, by row: medium 9, low 24, false 1
+- findings:
+  - `[medium]` `[patch]` blind: a fresh dataset with the progress of `master` — the three files stay together.
+  - `[low]` `[patch]` blind: the logged ids have no use in the runbook — *What a tick does* says when prices are only in that commit.
+  - `[medium]` `[defer]` blind: a pause can be lost (E12) — ledger, for the owner.
+  - `[medium]` `[patch]` blind: *Restore a sync file* step 1 has no pause check — added, with the copy aside.
+  - `[low]` `[patch]` blind: edits of other files vanish without a trace — their diff is saved and named.
+  - `[medium]` `[patch]` blind: an empty file is replaced without a message — a warning.
+  - `[low]` `[patch]` blind: the copies stay in `.git` — the runbook says when to delete them. A tick never deletes one.
+  - `[low]` `[reject]` blind: more disk work than needed — at most six small files after a power cut, and a flush of each is the point.
+  - `[low]` `[reject]` blind: the version of `master` can be damaged too — a damaged commit is the case of *Restore a sync file*, and the deploy gate names it. The bad checkout copy is saved.
+  - `[low]` `[patch]` blind: the restore on the PC checks one of three files — the check block of all six runs after it.
+  - `[low]` `[patch]` blind: 20 commits can be too few — the text says to list more.
+  - `[low]` `[patch]` blind: no way out for `crafting-bases` — undo command and the state to leave.
+  - `[low]` `[patch]` blind: the exit 2 row is incomplete — completed. An unreadable `HEAD` is no refusal any more.
+  - `[low]` `[patch]` blind: no test of the apply backend — added.
+  - `[medium]` `[patch]` blind: the stop cases have one start state — the full list also runs in a conflict.
+  - `[low]` `[patch]` blind: the plan contradicts the code — Design Notes corrected.
+  - `[low]` `[patch]` blind: one ledger entry for two defects — split.
+  - `[medium]` `[patch]` edge: new progress equal to an old blob is replaced — the first row covers it when the dataset is fresh.
+  - `[medium]` `[patch]` edge: files of different versions — as the first row.
+  - `[low]` `[patch]` edge: an empty file has no warning — as above.
+  - `[low]` `[defer]` edge: an unmerged entry left by a stopped tick skips the refusal — needs three events in a row; in the ledger entry of the pause.
+  - `[low]` `[defer]` edge: a tick by hand while sync runs — ledger.
+  - `[low]` `[patch]` edge: `git am` on `master` — exit 2 before any change.
+  - `[low]` `[patch]` edge: `git status` does not show the state directory when `HEAD` is on `master` — the runbook lists the directory.
+  - `[low]` `[patch]` edge: no next step when the file is still bad — added.
+  - `[low]` `[patch]` edge: no next step when the gate names another file — added.
+  - `[low]` `[patch]` edge: guards with no test — tests added, or the guard removed.
+  - `[low]` `[patch]` edge: claim about copy and warning is untrue for an empty file — as above.
+  - `[medium]` `[patch]` gap: a lost object must stop the tick and not delete the file — test added.
+  - `[low]` `[patch]` gap: no test ends a rebase with an empty file — three cases added.
+  - `[medium]` `[patch]` gap: no test keeps fresh JSON in an unmerged path — added.
+  - `[low]` `[patch]` gap, other: a damaged object counts as saved data — the content is compared. The normal steps have an older problem with such an object: ledger, high.
+  - `[false]` `[reject]` gap, other: a blob that was only staged counts as saved — the next tick commits what a killed tick staged before it starts a rebase, so no rebase is in progress with such a blob.
+  - `[low]` `[patch]` OCR, three findings: pause check, empty file, guards with no test — as above. The ledger audit asked for the entry of the pause: added.
+
 ## Design Notes
 
 A blob that is in the object database is not new data: `git cat-file -e "$(git hash-object -- "$file")"`. Compare with the database and not with the index, because an interrupted checkout writes files before the index.
 
 `leave_rebase`, called from `clear_leftovers` in place of the abort. Each step can run again, and none changes a kept file:
 
-1. Read `head-name` of the state directory. A value other than empty or `refs/heads/master`: exit 2. Log the full ids of `master` and `HEAD`.
-2. Classify each of the six files, before any change: absent; in git; unreadable (node `JSON.parse`; when node itself cannot answer, exit 2); fresh. An unreadable progress file that is not unmerged, while a fresh file exists: exit 2.
-3. `git restore --source=refs/heads/master --staged --worktree -- . ':(exclude)<each of the six>'`. It also removes the files that only the remote's side has.
-4. Each file that is not fresh: copy (not move, because sync starts from nothing when a file is absent) an unreadable non-empty one to a `mktemp` path in `.git`, then write the version of `master` through a temp file in `.git`, `sync`, and `mv`, so that a stop leaves no half file. When `master` does not have it, remove it.
-5. `git symbolic-ref HEAD refs/heads/master`, then `git reset --quiet` (index only; it also clears the state of a cherry-pick).
-6. `sync`, then `git rebase --quit`, which only removes the state directory. It is last, so an earlier stop repeats all steps.
+1. Refuse a `git am` and a rebase of another branch (exit 2). An empty or absent `head-name` is no refusal. Log the full ids of `master` and `HEAD`.
+2. Classify each of the six files, before any change: absent, in git, unreadable, fresh. A fresh dataset keeps the readable progress and report beside it. An unreadable progress file that is not unmerged, while a fresh file exists: exit 2.
+3. Copy an unreadable, non-empty file to a `mktemp` path in `.git`. Copy and not move, because sync starts from nothing when a file is absent.
+4. Replace each file that is not kept by the version of `master`, through a temp file in `.git`, `sync` and `mv`. When `master` does not have it, remove it.
+5. `git reset --quiet refs/heads/master -- <the six>`: `git restore` refuses an unmerged path, also an excluded one.
+6. Save the diff of other edited files in `.git`. Then `git restore --source=refs/heads/master --staged --worktree` for all but the six.
+7. `git symbolic-ref HEAD refs/heads/master`, then `git reset --quiet` (index only; it also clears the state of a cherry-pick).
+8. `sync`, then `git rebase --quit`, which only removes the state directory. It is last, so an earlier stop repeats all steps.
 
-Verified in a throwaway repository with git 2.45: steps 3, 5 and 6 leave fresh files as they are, also with an unmerged index and with an empty state directory.
+Verified in a throwaway repository with git 2.45: steps 6 to 8 leave fresh files as they are, also with an unmerged index and with an empty state directory.
 
-Residual: when a 429 write of the progress file alone is cut off, E12 applies and the pause can be lost. The present abort does the same.
+Residual: when a 429 write of the progress file alone is cut off, E12 applies and the pause can be lost. The former abort did the same. The ledger has it.
 
 No agent browser list: no web, core, contracts or `data/` change, so the page cannot change.
 
@@ -143,3 +190,17 @@ No agent browser list: no web, core, contracts or `data/` change, so the page ca
 - `pnpm exec vitest run --project root pi-tick` -- expected: pass (Windows skips the tick cases; run them in a temporary copy without the skip under Git Bash, then delete it)
 - `pnpm exec eslint --max-warnings=0 test/pi-tick test/pi-tick.test.ts` -- expected: no finding
 - `pnpm check` -- expected: pass
+
+## Auto Run Result
+
+Status: built
+
+**Summary:** A tick that finds a half-done rebase moves git back to `master` around the sync files. A file whose content git does not have never leaves the checkout, so there is no save that a stop can strand, and each later tick can do the steps again.
+
+**Files changed:** `ops/pi/tick.sh` (the fix), `test/pi-tick/` (two test files and their setup), `test/pi-tick.test.ts` (one case), `ops/pi/README.md` (one manual step removed, two recoveries added), `docs/stories/deferred-work.md` (one entry removed, five added).
+
+**Review:** the triage log holds each finding. No high finding was patched.
+
+**Follow-up review:** recommended, and planned: an independent review comes before the merge. The unverified risk is the behaviour on the Pi with its own git version.
+
+**Verification:** `pnpm check`, and the tick tests on Linux in the `Tests` run that the pull request names.

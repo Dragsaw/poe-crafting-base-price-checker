@@ -290,11 +290,11 @@ async function writeCaptured(
 }
 
 /** Pricing fixtures are named by request digest, so a changed list or builder strands old names. */
-async function removeStalePricingFixtures(writtenPaths: readonly string[]): Promise<void> {
+export async function removeStalePricingFixtures(directory: string, writtenPaths: readonly string[]): Promise<void> {
   const written = new Set(writtenPaths.map((path) => nodePath.resolve(path)));
-  const names = await readdir(FIXTURES_DIR);
+  const names = await readdir(directory);
   for (const name of names) {
-    const path = nodePath.resolve(nodePath.join(FIXTURES_DIR, name));
+    const path = nodePath.resolve(nodePath.join(directory, name));
     if (!PRICING_FIXTURE_FILE.test(name) || written.has(path)) {
       continue;
     }
@@ -348,7 +348,7 @@ async function main(): Promise<void> {
     process.stdout.write(`recorded ${path}\n`);
   }
 
-  await removeStalePricingFixtures(outcome.written);
+  await removeStalePricingFixtures(FIXTURES_DIR, outcome.written);
 }
 
 // Importing the module, as the co-located test does, runs nothing.

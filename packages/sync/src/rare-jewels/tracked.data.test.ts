@@ -67,7 +67,7 @@ describe(`the live ${LIST}`, () => {
     const { violations } = rareJewelLegality(readList(), readWeights());
     const message = [
       `${LIST} has ${String(violations.length)} violation(s) against ${WEIGHTS}. ${NO_DEPLOY}`,
-      'A change of either file can cause this. Run pnpm rare-jewels:check for the full list, then correct the list or the Weights File.',
+      'A change of either file can cause this. Run pnpm rare-jewels:check for the full list, then follow "A new Weights File" in AGENT-WORKFLOW.md.',
       capped(violations.map(({ entryKey, check, detail }) => `${entryKey} ${check}: ${detail}`)),
     ].join('\n');
     expect(violations.length, message).toBe(0);

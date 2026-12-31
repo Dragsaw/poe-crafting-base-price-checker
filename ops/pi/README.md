@@ -743,8 +743,8 @@ Expected: the last line starts with `HEAD is now at`. Go on with step 3.
 
 **Truncated `dataset.json`.** A power cut during a write can leave the `dataset.json` of a profile
 empty or cut off, because sync rewrites the file in place. The same can happen to its
-`sync-progress.json` and `sync-report.json`. The deploy gate keeps a bad `data/dataset.json` off the
-site. Check the six sync files of both profiles:
+`sync-progress.json` and `sync-report.json`. The deploy gate stops the deploy for a bad
+`data/dataset.json` and for each bad file in `data/rare-jewels`. Check the six sync files of both profiles:
 
 ```sh
 cd <repo-dir>
@@ -755,7 +755,9 @@ for file in data/dataset.json data/sync-progress.json data/sync-report.json \
 done
 ```
 
-Expected: nothing. For each `BAD:` line, follow *Restore a sync file*.
+Expected: nothing. For each `BAD:` line, follow *Restore a sync file*. A file that the deploy gate refuses
+can also be valid JSON, and then no line shows it. When it belongs to the profile that is not active, no sync
+rewrites it: follow *Damaged file of the other profile*.
 
 **Broken progress file.** A sync reads the progress files of both profiles, so a broken one of either
 profile stops the sync of both. `pnpm sync:auth-status` shows `unreadable <path>` for it. Follow
@@ -872,14 +874,14 @@ PC.
 To find the file, use one of these:
 
 - The deploy gate names it: read the failed `pnpm check` step of the `deploy.yml` run. The gate reads
-  `data/dataset.json`. From rare-jewels story 3.2 on, it also reads the three files in
-  `data/rare-jewels`. A damaged one then stops the deploy of the page for both profiles.
+  `data/dataset.json` and the three files in `data/rare-jewels`. A damaged one stops the deploy of the page
+  for both profiles, whichever is active.
 - The check block of *Truncated `dataset.json`* prints `BAD:` and the path. It reads all six files.
 
 `<path>` is the damaged file, and `<sync-dir>` is the directory of its profile.
 
-1. On the Pi, run the *Pause syncing* block, and do *Check the pause times*. An older progress file can lack
-   a pause.
+1. On the Pi, run the *Pause syncing* block, and do *Check the pause times* and *Copy the sync files aside*.
+   An older progress file can lack a pause.
 2. On the PC, start with a clean `master` in the repository root, in Git Bash:
 
    ```sh
@@ -944,7 +946,8 @@ To find the file, use one of these:
    git push
    ```
 
-   Expected: the push ends with no error.
+   Expected: the push ends with no error. If the remote has a newer commit, git refuses the push. Then run
+   `git pull --rebase` and `git push`.
 8. When you came here from *Restore a sync file*, go on with its step 8. Otherwise run *Tick by hand* on the
    Pi. Expected: status 0. The tick pulls the restore. Then resume syncing.
 

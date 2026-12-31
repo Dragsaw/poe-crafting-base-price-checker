@@ -70,6 +70,19 @@ An unattended build stops at this story. No other story waits for it.
 
 Verify: the record holds a value for each row above.
 
+### Checks by hand, in this order
+
+A step that names a row above adds only its time or its extra check.
+
+1. Before the switch (owner): story 1.4 is on the host, and one tick under the old profile exits 0.
+2. After the switch (owner): do the row *The host after the switch*. No old pause is active.
+3. First requests (owner): the first league check and the first search succeed. Then read the limits for the row *OQ-49*.
+4. As soon as one `Ruby` and one `Emerald` price is published: do the `INV-5` row. Do not wait for the full pass. If a listing does not have exactly three modifiers, the owner switches back.
+5. First published report (agent): read the `unrated-listing-currency` records, and compare some prices with the trade page. A listing in a currency with no rate counts as 0 (AD-20).
+6. First tick (agent): its commit holds only the three rare-jewels output files and `data/currencies.json`, and the page deploys.
+7. After 24 hours (owner): do the row *The journal of 24 hours*. Also check how long the journal is kept, and the CPU and memory use of the host.
+8. After the pass (owner): switch back once. Then the agent does the row *`git log` of the four root files*.
+
 ## References
 
 - parent — docs/initiative-rare-jewels/tickets/epic-exact3-trade-sync/epic-exact3-trade-sync.md, Requirements
@@ -80,10 +93,16 @@ Verify: the record holds a value for each row above.
 
 ## Notes
 
-- Before the switch: `pnpm test:data` must check `data/rare-jewels/dataset.json`, its report and its progress file. Until then, a file that a power cut truncated passes the deploy gate. The entry is in `docs/stories/deferred-work.md` (rare jewels story 1.4). Do not start the live pass before it lands.
+- Before the switch: the change for the lost pause of a `429` must be on the host. The entry is in `docs/stories/deferred-work.md` (rare jewels story 3.2).
+- `pnpm test:data` checks the three published files (`packages/sync/src/rare-jewels/published.data.test.ts`).
 - Decision: 2026-12-31, the story is `hitl: true`, because an agent has no access to the host or its secrets. It is the only such story.
 - Assumption: PA-1. The bands of OKR-1 and OKR-2 are proposals. If the owner changes them, only the reading of this record changes.
 - Open question: OQ-49, the search allowance with the session cookie. This story closes it.
 - Method for OKR-1: the start is the earliest `lastAttemptedAt` in the first tick commit after the switch. The end is the latest first attempt over the tick commits, up to the first commit in which every active key is complete. A key is complete when its `lastSearchLeague` is the active league or its state is `unresolvable`. The record names both commits. A later commit alone reads too short, because the next pass overwrites early times.
 - If `Ruby` or `Emerald` fails the A-9 test, their prices are wrong. The owner then decides whether to switch the profile back.
 - A pass takes between one and three days at the modelled rates of `AD-45`, plus the stops for each publish tick.
+- Live pace of story 1.1: OKR-1 alone does not test the pacer. For each tick window of the pass, also count the entries whose `lastAttemptedAt` is after the previous tick commit, and divide by the hours. Compare that rate with the modelled rate of `AD-45` for the limits that were in force.
+- The limits can change during the pass, because a refused cookie starts a hold-off of 24 h. The owner therefore gives the output of `pnpm sync:auth-status` at the start and at the end, and the time and the outcome word of each cookie outcome in the journal, for example `unauthenticated (expired)`. The owner does not copy the rest of the line, because it holds header values. State which windows ran with the cookie.
+- Before the count for CM-1, the owner checks that the oldest line of `journalctl -u poe-sync` is older than the 24 hours. A log in memory ends at a reboot, and a count of 0 would then prove nothing.
+- Pace before the pass: the crafting-base ticks after 2026-12-31 04:00 (+01:00) already use the new pacer, so the same count over `data/dataset.json` gives a first live rate with no work on the host. The retrospective of E01 holds the rates before that.
+- Cookie: OQ-49 needs an authenticated search. Before the switch, the owner reads the `hold-off:` line of `pnpm sync:auth-status`. During a hold-off no search uses the cookie, also after a rotation, so the first authenticated search is possible only when that time is past.

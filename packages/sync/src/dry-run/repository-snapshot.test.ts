@@ -5,25 +5,12 @@ import { canonicalKey, compareCanonicalKeys, DatasetFileSchema } from '@poe/cont
 import type { TrackedEntry } from '@poe/contracts';
 import { describe, expect, it } from 'vitest';
 
-import { dryRun, readRepositorySnapshot } from '../dry-run.ts';
+import { dryRun } from '../dry-run.ts';
 import type { DryRunSnapshot } from '../dry-run.ts';
 import { FIXTURE_WORKLOAD_PATH } from '../pricing/fixture-names.ts';
-import { RECORDED_LEAGUE } from '../test-support/recorded-league.ts';
+import { frozenSnapshot } from './frozen-snapshot.test-support.ts';
 
 const REPO_ROOT = fileURLToPath(new URL('../../../../', import.meta.url));
-const FROZEN_DATA_DIR = fileURLToPath(new URL('../../../../test/fixtures/frozen-data', import.meta.url));
-
-/** The frozen snapshot, moved to the league `fixtures/` was recorded in, so the league gate and the rates apply. */
-async function frozenSnapshot(): Promise<DryRunSnapshot> {
-  const snapshot = await readRepositorySnapshot(FROZEN_DATA_DIR);
-  const config = JSON.parse(snapshot.config ?? '{}') as Record<string, unknown>;
-  const currencies = JSON.parse(snapshot.currencies ?? '{"rates":[]}') as { rates: Record<string, unknown>[] };
-  return {
-    ...snapshot,
-    config: JSON.stringify({ ...config, league: RECORDED_LEAGUE }),
-    currencies: JSON.stringify({ ...currencies, rates: currencies.rates.map((rate) => ({ ...rate, league: RECORDED_LEAGUE })) }),
-  };
-}
 
 describe('dryRun: the repository snapshot and its recorded fixtures', () => {
   it('prices every non-pruned entry of the fixture workload from the recorded captures', async () => {

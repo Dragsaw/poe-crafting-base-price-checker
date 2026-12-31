@@ -48,6 +48,19 @@ export async function inputSignature(
   return JSON.stringify(parts);
 }
 
+/**
+ * `signature` without the progress of the other profiles: a session under one of them writes that
+ * file in each chunk, so it must not end a wait that has an end time (AD-46).
+ */
+export function withoutOtherProgress(
+  signature: string,
+  profile: ProfileFiles = CRAFTING_BASES_PROFILE,
+): string {
+  const others = new Set(otherProgressPaths(profile.paths.progress));
+  const parts = JSON.parse(signature) as readonly (readonly [string, ...unknown[]])[];
+  return JSON.stringify(parts.filter(([path]) => !others.has(path)));
+}
+
 /** `true` when the lock file is absent or stale; a read that throws is `false`: poll on. */
 export async function isLockFree(fs: FilesystemPort, clock: ClockPort): Promise<boolean> {
   try {
