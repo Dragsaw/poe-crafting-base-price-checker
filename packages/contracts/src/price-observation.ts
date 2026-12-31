@@ -17,7 +17,7 @@ export const PriceObservationSchema = z
       .int()
       .min(1)
       .describe(
-        'The number of readable listings fetched, not the number requested; a listing whose currency has no current rate is counted (AD-20). Fewer than 10 is valid and records the true count; zero is `no-listings`, never an observation (AD-16).',
+        'The number of readable listings fetched, not the number requested; a listing whose currency has no current rate is counted (AD-20). Fewer than 10 is valid and records the true count; zero gives no observation, and AD-9 gives the state (AD-16).',
       ),
     exchangeObservation: CurrencyRateSchema.describe(
       'The exchange observation used to normalise this price — rate, source, league and timestamp. It participates in AD-10’s propagation like any other input (AD-20).',

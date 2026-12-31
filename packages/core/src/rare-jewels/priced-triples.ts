@@ -9,7 +9,7 @@ import type {
   WeightsFile,
 } from '@poe/contracts';
 
-import { assertClock, entryTrust, resolvedPrice } from '../price-trust.ts';
+import { assertClock, emptySearchInLeague, entryTrust, resolvedPrice } from '../price-trust.ts';
 
 /** The one reading of the input, the filters and the price state for every rare-jewels view (AD-49). */
 
@@ -52,12 +52,8 @@ function isActive(entry: RareJewelTrackedEntry): entry is ActiveRareJewelEntry {
   return entry.status === 'active';
 }
 
-/** An empty search proves nothing about a league that it did not run in (AD-49). */
 function priceInLeague(published: DatasetEntry | undefined, activeLeague: string): PriceState {
-  const price = resolvedPrice(published, activeLeague);
-  return price.state === 'no-listings' && published?.lastSearchLeague !== activeLeague
-    ? { state: 'not-yet-synced', reason: 'league-mismatch' }
-    : price;
+  return resolvedPrice(published && { ...published, price: emptySearchInLeague(published, activeLeague) }, activeLeague);
 }
 
 /** `rank`'s own rule: a `NaN` threshold would empty every view without a word. */

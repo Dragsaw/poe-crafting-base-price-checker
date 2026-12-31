@@ -33,6 +33,13 @@ export function resolvedPrice(published: DatasetEntry | undefined, activeLeague:
     : price;
 }
 
+/** An empty search proves nothing about a league that it did not run in (AD-9, AD-49). */
+export function emptySearchInLeague({ price, lastSearchLeague }: DatasetEntry, league: string): PriceState {
+  return lastSearchLeague !== league && price.state === 'no-listings'
+    ? { state: 'not-yet-synced', reason: 'league-mismatch' }
+    : price;
+}
+
 function ageMs(at: string, now: number): number {
   return Math.max(0, now - Date.parse(at));
 }

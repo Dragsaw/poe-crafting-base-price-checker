@@ -233,3 +233,28 @@ describe('runChunk: the published dataset', () => {
     expect(await fs.exists(LOCK_PATH)).toBe(false);
   });
 });
+
+describe('runChunk: answered fetches with no readable listing', () => {
+  const unreadable = { kind: 'completed', hasNoReadableListing: true } as const;
+
+  it('logs one line for the chunk, with each such entry and no other', async () => {
+    const { ports, logs } = harness();
+    await run(ports, scriptedStep((entry) => (key(entry) === key(B) ? { kind: 'completed' } : unreadable)).step);
+    expect(logs).toEqual([`sync: the fetch was answered with no readable listing (2): ${key(A)}, ${key(C)}`]);
+  });
+
+  it('logs the line also when a later step throws', async () => {
+    const { ports, logs } = harness();
+    const failure = run(ports, (entry) =>
+      key(entry) === key(B) ? Promise.reject(new Error('step exploded')) : Promise.resolve(unreadable),
+    );
+    await expect(failure).rejects.toThrow('step exploded');
+    expect(logs).toEqual([`sync: the fetch was answered with no readable listing (1): ${key(A)}`]);
+  });
+
+  it('logs nothing when each fetch gave a listing', async () => {
+    const { ports, logs } = harness();
+    await run(ports, scriptedStep().step);
+    expect(logs).toEqual([]);
+  });
+});
