@@ -23,11 +23,11 @@ headless: true
 
 | *Done when* | Result on 2026-12-31 |
 | --- | --- |
-| Tests reproduce both worked examples of the PRD | The rare-jewels tests of `core` pass |
-| An equal result for shuffled input and for a changed `weight` | The same run |
-| All rules work with no Weights File | The same run. The committed list gives 3,628 jackpots without it |
+| Tests reproduce both worked examples of the PRD | `synergy.test.ts` (*the PRD example*) and `jackpots.test.ts` (*figures*) pass |
+| An equal result for shuffled input and for a changed `weight` | *one result for any order* in the tests of all three functions, and the INV-11 cases of `synergy.test.ts` and `jackpot-sets.test.ts`, pass |
+| All rules work with no Weights File | *equal rows with and without a Weights File* in `jackpot-sets.test.ts`, and the same case in `synergy.test.ts`, pass. The committed list gives 3,628 jackpots without it |
 | The timed gate passes in `pnpm test:budget` | CI run 52943248518: 84 to 99 ms against 250 ms |
-| No jackpot holds 0.0001 Divine, and a mixed set matches no chosen archetype | The same run of `core`, at each position since PR #321 |
+| No jackpot holds 0.0001 Divine, and a mixed set matches no chosen archetype | The E04-REQ-10 cases of `jackpots.test.ts` and the E04-REQ-11 cases of `jackpot-sets.test.ts` pass, at each position since PR #321 |
 | The crafting-bases profile publishes the same with and without a `mirror` rate | `mirror-rate.test.ts` passes |
 
 ## Lessons
@@ -69,6 +69,8 @@ Story 5.4 has no new open rule. Its two known limits are written in the ticket. 
 | Rough mark, a pass of 46 h (with the cookie) | 0% |
 | Rough mark, a pass of 92 h (without it) | 26% to 63%, by the order of the pass |
 
+After the host goes back to crafting bases (story 3.3, step 8), no rare-jewel price is renewed, so within three days every row carries the rough mark.
+
 Real prices do not exist yet. The trial shows only that both marks can lose their meaning.
 
 ### 4. The hook failed on time limits, not on code
@@ -80,7 +82,7 @@ Today at 82% load, these tests took 1 to 6 s, so 5 s left almost no room. Earlie
 ### 5. The timed gate stays in the hook and measures better
 
 - **Cause:** the gate takes the fastest of five passes. Load only adds time, and five passes were not enough: 769, 337, 422, 266 and 340 ms on code that needs 60 to 100.
-- **Change:** the case now adds passes, up to 40, while none is under 250 ms. The limit is the same. A trial with a limit of 40 ms failed after 40 passes, and its fastest pass went from 332 ms to 112 ms.
+- **Change:** the case now adds passes, up to 40, while none is under 250 ms. The limit is the same. A trial with a limit of 40 ms failed after 40 passes, and more passes helped: the fastest of the first five took 181 ms, and the fastest of all 40 took 112 ms.
 - **Not taken, timing off in the hook:** it drops a local check that exists on purpose, and it would not have worked. Git runs the hook file of the main checkout, which is 248 commits behind (lesson 6).
 - **Not taken, a ratio to a reference task:** the measured gap is narrow, 5.8 against 6.4, and comes from one computer.
 - **What it does not find:** a slowdown of about two times passes under 250 ms, as before. The samples in the log of `pnpm test:budget` show it.
@@ -124,8 +126,9 @@ Accepted with open items. Every declared criterion holds. The open items are the
 ## Owner questions
 
 1. When the first live prices exist, should the warning stay at a lift below 0.5 if it marks a large part of the rows? Recommended: count first, then decide.
-2. Should the closed jackpot row show the rough mark (PA-10) also while the sync runs without the session cookie, when up to 63% of the rows can carry it? Recommended: yes, because the prices are then really old.
+2. Should the closed jackpot row show the rough mark (PA-10) also when most rows carry it? That is up to 63% while the sync runs without the session cookie, and every row three days after the host goes back to crafting bases. Recommended: yes, because the prices are then really old.
 3. May `core.hooksPath` become the relative `.githooks`, so that each worktree runs its own hook? Recommended: yes. Until then, a change of the hook needs a pull in the main checkout.
+4. Is the new form of the timed gate acceptable? The review of #316 recommended to turn the timed cases off in the hook and to compare with a reference task. This retrospective kept them on and added passes. Recommended: keep it, and look again if the gate fails at random once more.
 
 ## Assumptions
 
@@ -134,6 +137,7 @@ The owner has not decided any of these.
 - The skill lets a headless run propose only. The task of the coordinator approves small, clear fixes, so they followed as a second step in the same pull request.
 - That task also covers the edits of `AGENT-WORKFLOW.md`, which the architect owns.
 - Rule 4 now binds stories of medium risk. Both medium stories of this initiative that the E01 retrospective checked had followed it by choice.
+- The timed gate repeats passes until one is under the limit. The review of #316 left this choice to a decision (its decision 5) and recommended another form.
 - 30 s is the limit that the repository already gave its slowest tests. It is not a target for speed.
 - The working defaults in story 5.3 are not decisions. The architect and UX answer the first two questions.
 - The price trials use invented prices on the committed list. They say nothing about real prices.
