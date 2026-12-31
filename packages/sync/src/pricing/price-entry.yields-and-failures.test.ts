@@ -59,8 +59,8 @@ describe('createPricingStep: unanswered and refused requests', () => {
   });
 
   it.each([
-    // No Retry-After: the client derives the floor from the same response.
-    ['a 429', { status: 429, headers: {}, body: '' }, false, { retryAfterMs: 1000 }],
+    // It names no wait: the pause of AD-8.
+    ['a 429', { status: 429, headers: {}, body: '' }, false, { retryAfterMs: 3_600_000 }],
     ['a 502', status(502), false, {}],
     ['a timeout', undefined, true, {}],
   ])('%s on the fetch keeps the answered search fields and the price state, and yields', async (_label, response, rejectFetch, penalty) => {

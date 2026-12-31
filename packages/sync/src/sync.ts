@@ -36,7 +36,7 @@ import { createSessionAuth } from './trade/session-auth.ts';
 import type { SessionAuth } from './trade/session-auth.ts';
 import { resolveUserAgent } from './trade/user-agent.ts';
 
-export { COLD_EVEN_INTERVAL_MS } from './sync/session-pacing.ts';
+export { COLD_EVEN_INTERVAL_MS } from './trade/ledger.ts';
 export { INPUT_PATHS, inputSignature, isLockFree } from './sync/session-inputs.ts';
 export { backoffMs, INITIAL_SESSION_STATE, isGateDue, isSessionExpired, nextState, nextWait } from './sync/session-state.ts';
 export type { ChunkContext, ChunkResult, SessionState, SessionWait } from './sync/session-state.ts';

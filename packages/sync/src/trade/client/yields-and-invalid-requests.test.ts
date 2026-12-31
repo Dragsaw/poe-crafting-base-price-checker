@@ -225,7 +225,7 @@ it('treats Retry-After: 0 as absent rather than as an instant re-entry', async (
 it('never yields zero, even when the ledger holds nothing for the policy', async () => {
   const { client } = harness({
     // A 429 whose only named rule is unreadable: nothing reaches the ledger,
-    // so the yield floor has to come from the response itself.
+    // so the answer names no wait.
     [`POST ${SEARCH_URL}`]: response(429, {
       'x-rate-limit-policy': SEARCH_POLICY,
       'x-rate-limit-rules': 'Ip',
