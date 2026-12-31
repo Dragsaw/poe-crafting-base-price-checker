@@ -52,7 +52,7 @@ const MECHANICAL_RULES: Readonly<Record<RareJewelType, readonly string[]>> = {
     'A build scales totems or warcries, not both. Totem damage does not fit beside warcry damage, warcry speed or warcry cooldown recovery.',
     'Rage, life leech, life regeneration and maximum fire resistance fit every melee build.',
     'Block chance and armour, evasion and energy shield from the equipped shield fit shield builds.',
-    'A Knight uses banners. Banner area of effect and banner glory generation are a core pair. They fit beside sword, physical, melee or attack damage, life leech, life regeneration, maximum fire resistance or rage. They are weak beside area of effect or critical damage bonus.',
+    'A Knight uses banners. Banner area of effect and banner glory generation are a core pair. They fit beside sword, physical, melee or attack damage, life leech, life regeneration, maximum fire resistance or rage on melee hit. They are weak beside area of effect or critical damage bonus.',
     'A Master at Arms or a Knight uses Sand Stance. Sand Disk area of effect fits beside sword, attack and physical damage.',
     'A build invests in banners or in Sand Disks, not in both. Sand Disk area of effect does not fit beside banner area of effect or banner glory generation.',
   ],

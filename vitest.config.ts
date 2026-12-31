@@ -20,7 +20,7 @@ export default defineConfig({
         test: {
           name: 'data',
           root: import.meta.dirname,
-          include: ['packages/*/src/**/*.data.test.{ts,tsx}'],
+          include: ['packages/*/src/**/*.data.test.{ts,tsx}', 'tools/jewels-curate/*.data.test.ts'],
           setupFiles: ['./test/setup.ts'],
           globalSetup: ['./test/global-setup.ts'],
         },
@@ -44,7 +44,7 @@ export default defineConfig({
             'tools/lint-on-edit/*.test.ts',
             '.claude/skills/tracked-json/scripts/*.test.ts',
           ],
-          exclude: ESLINT_CONFIG_TESTS,
+          exclude: [...ESLINT_CONFIG_TESTS, '**/*.data.test.ts'],
           setupFiles: ['./test/setup.ts'],
           globalSetup: ['./test/global-setup.ts'],
         },

@@ -19,6 +19,8 @@ function reportRows() {
     });
 }
 
+const JEWEL_TYPES = ['Ruby', 'Emerald', 'Sapphire'] as const;
+
 const countOf = (expected: string): number => CALIBRATION_CASES.filter((one) => one.expected === expected).length;
 
 describe('ALL_CASES', () => {
@@ -32,6 +34,7 @@ describe('ALL_CASES', () => {
     const rows = reportRows();
     expect(rows).toHaveLength(25);
     expect(cases).toEqual(expect.arrayContaining(rows));
+    expect(new Set(ALL_CASES.map(({ triple }) => triple.key)).size).toBe(ALL_CASES.length);
     expect(ALL_CASES.every(({ id, triple }) => triple.jewelType.startsWith(id.charAt(0)))).toBe(true);
   });
 
@@ -48,9 +51,18 @@ describe('caseProblems', () => {
     expect(caseProblems(retireAll(expected)).join('\n')).toContain(`only 0 calibration cases expect ${expected}`);
   });
 
-  it('refuses a jewel type without an active case, and a retired case without a reason', () => {
-    const noEmerald = ALL_CASES.filter(({ expected, triple }) => triple.jewelType !== 'Emerald' || expected !== 'active');
-    expect(caseProblems(noEmerald)).toContain('no calibration case expects an active Emerald triple');
+  it.each(JEWEL_TYPES)('keeps one active and two pruned %s cases', (jewelType) => {
+    const without = (expected: string, left: number) => {
+      const extra = new Set(CALIBRATION_CASES.filter((one) => one.expected === expected && one.triple.jewelType === jewelType).slice(left));
+      return caseProblems(ALL_CASES.map((one) => (extra.has(one) ? retired(one, 'the build is gone') : one))).join('\n');
+    };
+    expect(without('active', 0)).toContain(`only 0 ${jewelType} calibration cases expect active`);
+    expect(without('pruned', 1)).toContain(`only 1 ${jewelType} calibration cases expect pruned`);
+    expect(without('active', 1)).not.toContain(jewelType);
+    expect(without('pruned', 2)).not.toContain(jewelType);
+  });
+
+  it('refuses a retired case without a reason', () => {
     const [first, ...rest] = ALL_CASES;
     expect(first && caseProblems([retired(first, ' '), ...rest])).toContain(`calibration case ${first?.id ?? ''} is retired without a reason`);
   });
@@ -72,5 +84,11 @@ describe('judgeCalibration', () => {
     expect(wrong).toHaveLength(countOf('active'));
     expect(wrong[0]).toContain(first?.id);
     expect(wrong[0]).toContain('expected active');
+  });
+
+  it.each(JEWEL_TYPES)('fails a model that approves every %s triple and is right about the others', (jewelType) => {
+    const { wrong } = judgeCalibration(({ key, jewelType: type }) => (type === jewelType ? always(1)() : goodScores(key)));
+    expect(wrong.length).toBeGreaterThanOrEqual(2);
+    expect(wrong.every((line) => line.startsWith(`${jewelType.charAt(0)}_`) && line.endsWith('expected pruned'))).toBe(true);
   });
 });

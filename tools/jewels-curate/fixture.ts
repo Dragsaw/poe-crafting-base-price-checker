@@ -6,7 +6,7 @@ import { WeightsFileSchema } from '@poe/contracts';
 import type { RareJewelArchetype, WeightsFile } from '@poe/contracts';
 import { z } from 'zod';
 
-import { CALIBRATION_CASES } from './calibration.ts';
+import { CALIBRATION_CASES, type CalibrationCase } from './calibration.ts';
 import type { Scores } from './decision.ts';
 import type { CuratePaths } from './inputs.ts';
 import { curate, type CurateOptions } from './jewels-curate.ts';
@@ -73,14 +73,19 @@ export const SMALL_ARCHETYPE: RareJewelArchetype = {
   suffixStatIds: ['explicit.stat_2112395885', 'explicit.stat_44972811'],
 };
 
-/** The catalogue form of the seed's modifier texts, which are the texts of `data/catalogue/stats.json`. */
-function catalogueOf(entries: readonly SeedEntry[]): unknown {
-  const texts = new Map(entries.flatMap(({ modTexts }) => modTexts.map((modifier) => [modifier.statId, modifier.text] as const)));
-  return {
-    schemaVersion: '1.0.0',
-    result: [{ id: 'explicit', label: 'Explicit', entries: [...texts].map(([id, value]) => ({ id, text: value })) }],
-  };
+/** The seed's modifier texts, and a stand-in for a stat that only a later calibration case has. */
+export function readTexts(cases: readonly CalibrationCase[] = CALIBRATION_CASES): Map<string, string> {
+  return new Map([
+    ...cases.flatMap(({ triple }) => triple.statIds.map((statId) => [statId, `text of ${statId}`] as const)),
+    ...readSeed().flatMap(({ modTexts }) => modTexts.map((modifier) => [modifier.statId, modifier.text] as const)),
+  ]);
 }
+
+/** The form of `data/catalogue/stats.json`. */
+const catalogueOf = (texts: ReadonlyMap<string, string>): unknown => ({
+  schemaVersion: '1.0.0',
+  result: [{ id: 'explicit', label: 'Explicit', entries: [...texts].map(([id, value]) => ({ id, text: value })) }],
+});
 
 export interface Sandbox {
   readonly directory: string;
@@ -108,7 +113,7 @@ function createSandbox(archetypes: readonly RareJewelArchetype[]): Sandbox {
   };
   writeData(paths.pools, { schemaVersion: '1.0.0', archetypes });
   writeData(paths.exceptions, { active: [], pruned: [] });
-  writeData(paths.catalogue, catalogueOf(readSeed()));
+  writeData(paths.catalogue, catalogueOf(readTexts()));
   return {
     directory,
     paths,

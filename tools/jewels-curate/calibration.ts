@@ -57,6 +57,11 @@ export const ALL_CASES: readonly CalibrationCase[] = [
   calibrationCase('S_NEG_chaos_ele_trap', 'pruned', 'Sapphire', ['3141070085', '736967255', '3417757416']),
   calibrationCase('S_NEG_cold_shock_clash', 'pruned', 'Sapphire', ['2527686725', '3291658075', '293638271']),
   calibrationCase('S_NEG_ci_es_thresh_lifeonkill', 'pruned', 'Sapphire', ['2482852589', '2023107756', '3102607795']),
+  // Not in §4.2: clear prunes of the seed, so that each jewel type has a spare negative case.
+  calibrationCase('R_NEG_banner_sand_leech', 'pruned', 'Ruby', ['429143663', '1876670776', '2112395885']),
+  calibrationCase('E_NEG_bow_projectile_cooldown', 'pruned', 'Emerald', ['1839076647', '4188894176', '1004011302']),
+  calibrationCase('E_NEG_bow_attack_cooldown', 'pruned', 'Emerald', ['2843214518', '4188894176', '1004011302']),
+  calibrationCase('E_NEG_evasion_shade_cooldown', 'pruned', 'Emerald', ['2106365538', '2401517567', '1004011302']),
 ];
 
 /** The cases that a run asks. */
@@ -65,18 +70,32 @@ export const CALIBRATION_CASES: readonly CalibrationCase[] = ALL_CASES.filter((o
 /** The least that must still gate, so that retiring cases cannot empty the gate (AD-52). */
 export const MIN_GATING = { active: 10, pruned: 5 } as const;
 
+/** The same for each jewel type: without a negative case, a prompt that approves every triple of the type passes. */
+export const MIN_GATING_PER_TYPE = { active: 1, pruned: 2 } as const;
+
+const EXPECTATIONS = ['active', 'pruned'] as const;
+
 const JEWEL_TYPES: readonly RareJewelType[] = ['Ruby', 'Emerald', 'Sapphire'];
 
 /** What makes a set of cases too weak to gate a run. */
 export function caseProblems(cases: readonly CalibrationCase[]): string[] {
   const unexplained = cases.filter((one) => one.retired?.trim() === '').map(({ id }) => `calibration case ${id} is retired without a reason`);
   const used = cases.filter((one) => one.retired === undefined);
-  const tooFew = (['active', 'pruned'] as const)
+  const tooFew = EXPECTATIONS
     .map((expected) => ({ expected, least: MIN_GATING[expected], count: used.filter((one) => one.expected === expected).length }))
     .filter(({ count, least }) => count < least)
     .map(({ expected, count, least }) => `only ${String(count)} calibration cases expect ${expected}; ${String(least)} must remain, so add a new case for a retired one`);
-  const missing = JEWEL_TYPES.filter((jewelType) => used.every(({ expected, triple }) => !(expected === 'active' && triple.jewelType === jewelType)));
-  return [...unexplained, ...tooFew, ...missing.map((jewelType) => `no calibration case expects an active ${jewelType} triple`)];
+  const tooFewOfType = JEWEL_TYPES.flatMap((jewelType) =>
+    EXPECTATIONS.map((expected) => ({
+      least: MIN_GATING_PER_TYPE[expected],
+      count: used.filter((one) => one.expected === expected && one.triple.jewelType === jewelType).length,
+      expected,
+      jewelType,
+    })),
+  )
+    .filter(({ count, least }) => count < least)
+    .map(({ jewelType, expected, count, least }) => `only ${String(count)} ${jewelType} calibration cases expect ${expected}; ${String(least)} must remain, so add a new case for a retired one`);
+  return [...unexplained, ...tooFew, ...tooFewOfType];
 }
 
 export interface CalibrationReport {

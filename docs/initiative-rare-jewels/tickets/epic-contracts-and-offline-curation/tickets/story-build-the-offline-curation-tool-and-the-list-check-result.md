@@ -104,20 +104,20 @@ deferred: []
 
 ## Implementation Notes
 
-- The tool is flat: 24 TypeScript files in `tools/jewels-curate/`, below the cap of 25.
+- The tool is flat: 25 TypeScript files in `tools/jewels-curate/`, which is the cap.
 - **Oracle:** the 3,892 keys, tags, statuses and reasons equal the seed's, with 24 heals. The list check gives 0 violations and 48 unvalidated entries for the seed.
 - **Correction to the story's file list:** `test/fixtures/jewel-weights.json` is new. A root test must not read `data/` (AGENT-WORKFLOW.md, *Parallel worktrees*), and the frozen snapshot predates these pools.
 - **Risk check of the story:** a separate agent wrote its own candidates and gates from `AD-52` and compared all 3,892 decisions. It found no defect and four test gaps, now closed.
 - **`.env`:** the entry point loads it only for a live run. No run of this build read it, and none called the service.
 - **Patches by the parent session:** the parent session applied the review patches.
 - **Shared module:** `tools/json-files/` holds the JSON reads, the atomic write and the read of a file at `HEAD`. `tools/currencies-refresh/` uses it too.
-- **Lock:** a killed live run leaves `tools/jewels-curate/.run.lock`. The next run names the file, and the operator deletes it.
+- **Lock:** a killed live run leaves `tools/jewels-curate/.run.lock`, but Ctrl+C removes it. The next run names the file and its process, and the operator deletes it.
 
 ## Plan Change Log
 
 - 2026-12-31, review: *Returned model* said "warn and continue". Answers of another model would then be stored under the pinned model, and a resumed run would skip the quality gate for them. The note now refuses them. KEEP: the rest of the client.
 - 2026-12-31, independent review of PR #302, three open decisions. The coordinator set these working defaults. The owner has not decided them. The same task authorised the edits of the spine and AGENT-WORKFLOW.md, which the intent contract excludes.
-  - **A, retirement:** a calibration case can be retired with a stated reason. AD-52 and A-11 hold the rule. The builder chose the minimum of 10 active and 5 pruned cases.
+  - **A, retirement:** a calibration case can be retired with a stated reason. AD-52 and A-11 hold the rule. The builder chose the minimum of 10 active and 5 pruned cases. The recheck added a minimum of two pruned cases for each jewel type, and four new pruned cases from the seed.
   - **B, prompt texts:** the `no_clash` criteria ask only about compatibility. The rules now state the boundaries that the seed's results show: Sand Disk and banner modifiers, totems and warcries, life recovered on kill and thresholds from energy shield, and the focus on minion builds.
   - **C, unattended runs:** AGENT-WORKFLOW.md lists `pnpm jewels:curate` with the commands that no agent runs unattended.
 
@@ -186,6 +186,14 @@ deferred: []
   - `[low]` `[patch]` 6. Overlapping runs and locked files lose answers — a lock file, three more attempts at a rename, and a temporary file that stays.
   - `[low]` `[patch]` 7. The dry run states no limits — it prints them and a size estimate.
   - `[low]` `[patch]` 8. Smaller items — the source of the rules, the shared helpers, the ignored temporary file, the code `max_tokens_exceeded`, and pools that form no triple.
+
+### 2026-12-31 — Recheck of PR #302 at cde1cd4
+- verdict: merge. 5 last points, all confirmed and patched.
+  - `[medium]` `[patch]` 1. The gate passes a model that approves every Emerald triple — each jewel type now keeps two negative cases. One proposed Emerald triple is already the edge case `E_NEG_trap_ailment_ev_shade` of the report, so the same pair with Cooldown Recovery Rate gates instead.
+  - `[low]` `[patch]` 2. Two valid edits fail `pnpm check` — `operator-files.data.test.ts` checks the pools, exceptions and cases against the live `data/`, and the fixture gives a text to a stat outside the seed.
+  - `[low]` `[patch]` 3. The lock message has no process id — it has one now, and Ctrl+C removes the lock.
+  - `[low]` `[patch]` 4. The banner rule says "rage" — it says "rage on melee hit".
+  - `[low]` `[patch]` 5. The contents line of the spine ends at A-10 — it ends at A-11.
 
 ## Design Notes
 

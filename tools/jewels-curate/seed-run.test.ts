@@ -1,11 +1,11 @@
 import { readdirSync, readFileSync } from 'node:fs';
 
-import { compareByCodeUnit, type RareJewelType, RareJewelTrackedFileSchema } from '@poe/contracts';
+import { compareByCodeUnit, RareJewelTrackedFileSchema } from '@poe/contracts';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { CALIBRATION_CASES } from './calibration.ts';
 import { tripleOf } from './candidates.ts';
-import { fakePorts, KEY, PASS, readSeed, readSeedArchetypes, RequestSchema, runCurate, sandboxPool, scored, triplesOf } from './fixture.ts';
+import { fakePorts, KEY, PASS, readSeed, readSeedArchetypes, readTexts, RequestSchema, runCurate, sandboxPool, scored, triplesOf } from './fixture.ts';
 import { MAX_INPUT_TOKENS } from './service-client.ts';
 
 /** Whole runs with the pools and the scores of the approved seed. */
@@ -18,16 +18,22 @@ const seedByKey = new Map(seed.map((entry) => [entry.key, entry]));
 const archetypes = readSeedArchetypes();
 const CALIBRATION_KEYS = new Set(CALIBRATION_CASES.map(({ triple }) => triple.key));
 
+const typeOf = (key: string): string => (JSON.parse(key) as string[])[1] ?? '';
+
 const batchesOf = (keys: readonly string[]): number =>
-  Map.groupBy(keys, (key) => seedByKey.get(key)?.className)
+  Map.groupBy(keys, (key) => typeOf(key))
     .values()
     .reduce((sum, group) => sum + Math.ceil(group.length / 100), 0);
 
-const CALIBRATION_BATCHES = batchesOf([...CALIBRATION_KEYS]);
-/** From the cases, so that a retired case changes no expectation here. */
-const BATCHES = CALIBRATION_BATCHES + batchesOf(seed.map(({ key }) => key).filter((key) => !CALIBRATION_KEYS.has(key)));
+const statIdsOf = (key: string): string[] => (JSON.parse(key) as string[]).filter((part) => part.startsWith('explicit.'));
 
-const stateBuilds = (jewelType: RareJewelType | undefined) =>
+/** A later calibration case can be outside the seed. */
+const ASKED = new Set([...CALIBRATION_KEYS, ...seedByKey.keys()]);
+const CALIBRATION_BATCHES = batchesOf([...CALIBRATION_KEYS]);
+/** From the cases, so that a new or retired case changes no expectation here. */
+const BATCHES = CALIBRATION_BATCHES + batchesOf([...ASKED].filter((key) => !CALIBRATION_KEYS.has(key)));
+
+const stateBuilds = (jewelType: string | undefined) =>
   archetypes.filter((archetype) => archetype.jewelType === jewelType).map(({ name, summary }) => ({ name, builds: summary }));
 
 describe('a run with the pools of the seed', () => {
@@ -53,8 +59,8 @@ describe('a run with the pools of the seed', () => {
     const keys = requests.map((request) => triplesOf(request));
     expect(keys.every((batch) => batch.length <= 100)).toBe(true);
     expect(new Set(keys.slice(0, CALIBRATION_BATCHES).flat())).toEqual(CALIBRATION_KEYS);
-    expect(keys.flat()).toHaveLength(3892);
-    expect(new Set(keys.flat()).size).toBe(3892);
+    expect(keys.flat()).toHaveLength(ASKED.size);
+    expect(new Set(keys.flat())).toEqual(ASKED);
 
     // A-10: one full run fits the token limit, even at three characters per token.
     expect(requests.reduce((sum, { body }) => sum + body.length, 0) / 3).toBeLessThan(MAX_INPUT_TOKENS);
@@ -75,13 +81,14 @@ describe('a run with the pools of the seed', () => {
   it('sends the builds of the jewel type and the modifier texts of each triple', async () => {
     const { requests } = await runCurate(open(archetypes));
     expect(requests).toHaveLength(BATCHES);
+    const texts = readTexts();
     for (const request of requests) {
       const { state, questions } = RequestSchema.parse(JSON.parse(request.body));
-      const types = new Set(triplesOf(request).map((key) => seedByKey.get(key)?.className));
+      const types = new Set(triplesOf(request).map((key) => typeOf(key)));
       expect(types.size).toBe(1);
       expect(state.active_1_0_archetypes).toEqual(stateBuilds([...types][0]));
       const sent = Object.entries(questions).map(([key, { instructions }]) => [key, instructions.modifiers.toSorted(compareByCodeUnit)]);
-      const expected = Object.keys(questions).map((key) => [key, seedByKey.get(key.split('__', 1)[0] ?? '')?.modTexts.map(({ text }) => text).toSorted(compareByCodeUnit)]);
+      const expected = Object.keys(questions).map((key) => [key, statIdsOf(key.split('__', 1)[0] ?? '').map((statId) => texts.get(statId) ?? '').toSorted(compareByCodeUnit)]);
       expect(sent).toEqual(expected);
     }
   });

@@ -1,8 +1,10 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import nodePath from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { run as runCommand } from '../deferred-issues/deferred-issues.ts';
 import { tripleOf } from './candidates.ts';
 import { answer, bodyFor, fakePorts, PASS, type Respond, runCurate, type Sandbox, sandboxPool, SMALL_ARCHETYPE, triplesOf } from './fixture.ts';
 import { createAsker, QUESTIONS } from './questions.ts';
@@ -156,6 +158,7 @@ describe('paid answers', () => {
 describe('the lock', () => {
   it('stops a second live run before it reads or asks anything, and leaves the lock', async () => {
     const sandbox = open();
+    const listeners = process.listenerCount('SIGINT');
     let second: Awaited<ReturnType<typeof runCurate>> | undefined;
     const { ports } = fakePorts();
     const http: typeof ports.http = async (request) => {
@@ -166,7 +169,8 @@ describe('the lock', () => {
     const first = await runCurate(sandbox, PASS, { ports: { ...ports, http } });
     expect(first).toMatchObject({ code: 0, hasList: true });
     expect(second).toMatchObject({ code: 1, requests: [], out: '' });
-    expect(second?.error).toContain(`${sandbox.paths.lock} exists: another run is active`);
+    expect(second?.error).toContain(`${sandbox.paths.lock} exists: process ${String(process.pid)} has an active run`);
+    expect(process.listenerCount('SIGINT')).toBe(listeners);
     expect(existsSync(sandbox.paths.lock)).toBe(false);
   });
 
@@ -177,5 +181,15 @@ describe('the lock', () => {
     writeFileSync(sandbox.paths.lock, '1');
     expect(await runCurate(sandbox, PASS, { dryRun: true })).toMatchObject({ code: 0 });
     expect(existsSync(sandbox.paths.lock)).toBe(true);
+  });
+
+  it('goes away on Ctrl+C, which ends the run', () => {
+    const { lock } = open().paths;
+    const module = pathToFileURL(nodePath.join(import.meta.dirname, 'run-lock.ts')).href;
+    const script = `const { takeLock } = await import(${JSON.stringify(module)}); const lock = takeLock(${JSON.stringify(lock)}); process.stdout.write(String(lock.ok)); process.emit('SIGINT'); await new Promise((resolve) => setTimeout(resolve, 5000)); process.stdout.write('still here');`;
+    const { status, stdout } = runCommand(process.execPath, ['--input-type=module', '-e', script]);
+    expect(stdout).toBe('true');
+    expect(status).not.toBe(0);
+    expect(existsSync(lock)).toBe(false);
   });
 });

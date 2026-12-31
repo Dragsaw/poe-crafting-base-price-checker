@@ -2,7 +2,6 @@ import { compareByCodeUnit } from '@poe/contracts';
 import { describe, expect, it } from 'vitest';
 
 import { formCandidates, trackedEntryOf, tripleOf } from './candidates.ts';
-import { exceptionProblems } from './decision.ts';
 import { EXCEPTIONS_PATH, POOLS_PATH, readJewelWeights, readSeed, readSeedArchetypes, SMALL_ARCHETYPE } from './fixture.ts';
 import { readExceptions, readPools } from './input-files.ts';
 
@@ -75,23 +74,8 @@ describe('trackedEntryOf', () => {
   });
 });
 
-/** These hold for every valid edit of the two committed files. */
-describe('the committed operator files', () => {
-  const pools = readPools(POOLS_PATH);
-  const exceptions = readExceptions(EXCEPTIONS_PATH);
-
-  it('are both readable', () => {
-    expect(pools).toMatchObject({ ok: true });
-    expect(exceptions).toMatchObject({ ok: true });
-  });
-
-  it('put each stat in its slot, and form each key of an exception', () => {
-    if (!pools.ok || !exceptions.ok) {
-      throw new Error('a committed file is refused');
-    }
-    const { candidates, misplaced } = formCandidates(pools.value, weights);
-    expect(candidates.length).toBeGreaterThan(0);
-    expect(misplaced).toEqual([]);
-    expect(exceptionProblems(exceptions.value, new Set(candidates.map(({ key }) => key)))).toEqual([]);
-  });
+/** `operator-files.data.test.ts` checks both against the live `data/`. */
+it('can read both committed operator files', () => {
+  expect(readPools(POOLS_PATH)).toMatchObject({ ok: true });
+  expect(readExceptions(EXCEPTIONS_PATH)).toMatchObject({ ok: true });
 });
