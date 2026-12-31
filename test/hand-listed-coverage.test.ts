@@ -220,6 +220,14 @@ describe('tsconfig.json references tsconfig.tools.json', () => {
 const handListed = (entries: readonly string[]): string[] =>
   entries.filter((entry) => entry.startsWith('tools/') || entry.startsWith('.claude/'));
 
+it('TARGETS holds each directory of tools/, so a new or split one cannot lose its tests', () => {
+  const sources = readdirSync(abs('tools'), { recursive: true, encoding: 'utf8' }).filter((path) => path.endsWith('.ts'));
+  const directories = new Set(sources.map((path) => nodePath.posix.dirname(`tools/${path.replaceAll('\\', '/')}`)));
+  const known = new Set(TARGETS.map((target) => target.path));
+  const missing = [...directories].filter((directory) => !known.has(directory) && !directory.includes('/fixture/'));
+  expect(missing, 'add these to TARGETS, tsconfig.tools.json and vitest.config.ts').toEqual([]);
+});
+
 describe('TARGETS lists every hand-listed tools/ and .claude/ entry', () => {
   it('each tsconfig.tools.json include entry under tools/ or .claude/ is some target tsInclude', () => {
     const include = readJsonConfig(TOOLS_TSCONFIG)['include'] as string[];

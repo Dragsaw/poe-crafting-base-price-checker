@@ -18,5 +18,6 @@ it('accepts pools.json, exceptions.json and the calibration cases with the live 
   // The operator's own checkpoint is no invariant of the repository.
   const paths = { ...DEFAULT_PATHS, checkpoint: nodePath.join(directory, 'checkpoint.json') };
   const inputs = prepare(paths, QUESTIONS, () => ({ ok: true, value: undefined }));
-  expect(inputs.ok ? '' : inputs.error).toBe('');
+  const message = 'The curation inputs do not fit the live data/. The page does not deploy until this is corrected: AGENT-WORKFLOW.md, A new Weights File.';
+  expect(inputs.ok ? '' : inputs.error, message).toBe('');
 });
