@@ -141,6 +141,8 @@ const MEASURED_SEARCH_HEADERS = {
   'x-rate-limit-ip': '5:10:60,30:300:1800,600:21600:3600',
   'x-rate-limit-ip-state': '1:10:0,20:300:0,100:21600:0',
 };
+const TARGET_SHARE = 0.88;
+const MEASURED_GAP_MS = 21_600_000 / (TARGET_SHARE * 600);
 
 it('spreads the next search evenly when asked to, and never without', async () => {
   const fixtures = { [`POST ${SEARCH_URL}`]: response(200, MEASURED_SEARCH_HEADERS) };
@@ -166,8 +168,7 @@ it('spreads the next search evenly when asked to, and never without', async () =
   };
   await Promise.all([sendTwice(spreadGovernor.clients.only), sendTwice(batchClients.only)]);
 
-  // Cold first, then max(300 000 / 10, 21 600 000 / 500).
-  expect(spread.waits).toEqual([43_200]);
+  expect(spread.waits).toEqual([Math.ceil(MEASURED_GAP_MS)]);
   expect(batch.waits).toEqual([]);
 });
 
@@ -195,8 +196,8 @@ it('shares one pacing state across governors, so a fresh governor starts warm', 
     spread: true,
   });
   expect(second.pacing).toBe(pacing);
-  expect(second.delayBeforeMs('search')).toBe(43_200);
-  expect(laneDelayMs(pacing, 'search', NOW, true)).toBe(43_200);
+  expect(second.delayBeforeMs('search')).toBe(Math.ceil(MEASURED_GAP_MS));
+  expect(laneDelayMs(pacing, 'search', NOW, true)).toBe(Math.ceil(MEASURED_GAP_MS));
   // The batch pacer on the same reading sees every bucket satisfied.
   expect(laneDelayMs(pacing, 'search', NOW, false)).toBe(0);
   // A lane with no known policy goes out cold.
@@ -204,7 +205,7 @@ it('shares one pacing state across governors, so a fresh governor starts warm', 
 
   clock.set('2026-09-20T12:00:10.000Z');
   await second.clients.only.send({ method: 'POST', url: SEARCH_URL, lane: 'search' });
-  expect(waits).toEqual([33_200]);
+  expect(waits).toEqual([Math.ceil(MEASURED_GAP_MS - 10_000)]);
 });
 
 it('keeps invalid-request counts per governor, so one 4xx does not close a policy for the next', async () => {

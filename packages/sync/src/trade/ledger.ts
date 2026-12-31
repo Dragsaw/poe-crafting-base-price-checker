@@ -6,6 +6,9 @@ import type { RateLimitBucket, RateLimitHeaders, RateLimitRule } from './rate-li
 
 const MS_PER_SECOND = 1000;
 
+/** The share of each limit that the spread pacer aims for (AD-45). */
+const TARGET_UTILIZATION = 0.88;
+
 /** Carries its own instant: a rule kept from an older response must age from when it was seen. */
 interface ObservedRule extends RateLimitRule {
   readonly observedAt: string;
@@ -24,7 +27,7 @@ export type RateLimitLedger = Readonly<Record<string, PolicyObservation>>;
 
 export const EMPTY_LEDGER: RateLimitLedger = {};
 
-/** `spread` only comes from `spreadBeforeNext`: a satisfied bucket still asking for an even gap. */
+/** `spread` only comes from `spreadBeforeNext`: a satisfied bucket still asking for a gap. */
 type PaceCause = 'penalty' | 'window' | 'spread';
 
 export interface PaceDecision {
@@ -134,8 +137,8 @@ export function paceBeforeNext(
   return decision;
 }
 
-// The larger of `paceBeforeNext` and the even spread of each bucket's remaining capacity over its
-// period, so no bucket fills in normal use (AD-8).
+// Never shorter than the delay of `paceBeforeNext`: the largest delay over all buckets wins.
+// The step up at the threshold is on purpose (AD-45).
 export function spreadBeforeNext(
   ledger: RateLimitLedger,
   policy: string | undefined,
@@ -157,7 +160,9 @@ export function spreadBeforeNext(
         // A full bucket is `paceBeforeNext`'s window, already in `decision`.
         continue;
       }
-      const spreadMs = (limit.seconds * MS_PER_SECOND) / (limit.hits - used.hits) - elapsedMs;
+      const targetHits = TARGET_UTILIZATION * limit.hits;
+      const slots = used.hits < Math.floor(targetHits) ? targetHits : limit.hits - used.hits;
+      const spreadMs = (limit.seconds * MS_PER_SECOND) / slots - elapsedMs;
       if (spreadMs > decision.delayMs) {
         decision = { delayMs: spreadMs, policy, rule: rule.name, bucket: limit, cause: 'spread' };
       }

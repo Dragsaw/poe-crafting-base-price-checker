@@ -1,46 +1,12 @@
 [workflow]
 
+# The lenses are a fact because no lens key exists in both 7.2.1 (Antigravity: quick_lenses,
+# thorough_lenses) and 7.3.0 (medium_lenses, high_lenses), and an undeclared key halts the skill.
 persistent_facts = [
   "Before you triage, reject or fix any review finding, read the Review brief section of {project-root}/docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/AGENT-WORKFLOW.md and apply it. It covers the Accessibility Floor ruling and the rule that a reviewer does not edit an owner document.",
   "Each entry you append to docs/stories/deferred-work.md uses the format in the comment at the top of that file: the bullet starts with `- source_spec:` (never `source_plan:`) naming the plan or spec, then `summary:` and `evidence:`. pnpm deferred:issues skips an entry without these three fields.",
+  """Two project lenses run in the review step of every code change or pull request review at quick, thorough, medium or high; not at low, and not in an audit that has no diff file. Add them to the lenses the level lists. Launch, gate, collect, triage and record a failure for each like a listed lens, and tag its findings with its id.
+- id `impeccable-design-review`, name "Impeccable Design Reviewer". Run only when: The diff changes a file under packages/web/src/ or a UX mockup. Launch a context-free subagent with this prompt: "Read `{project-root}/_bmad/custom/prompts/impeccable-design-review.md` and follow it. The diff is at `{diff_file}`. The plan is at `{plan_file}`. If the plan path is empty, there is no plan."
+- id `ocr-delegate`, name "OCR Delegate Reviewer". Launch a context-free subagent with this prompt: "Read `{project-root}/_bmad/custom/prompts/ocr-delegate-review.md` and follow it. The diff is at `{diff_file}`. The plan is at `{plan_file}`. If the plan path is empty, there is no plan."
+""",
 ]
-
-# Each custom lens is in both sets, so it runs whatever review selection the run resolves.
-
-[[workflow.quick_lenses]]
-id = "impeccable-design-review"
-name = "Impeccable Design Reviewer"
-when = "The diff changes a file under packages/web/src/ or a UX mockup."
-instruction = """
-Launch a context-free subagent with this prompt:
-
-Read `{project-root}/_bmad/custom/prompts/impeccable-design-review.md` and follow it. The diff is at `{diff_file}`. The plan is at `{plan_file}`. If the plan path is empty, there is no plan.
-"""
-
-[[workflow.thorough_lenses]]
-id = "impeccable-design-review"
-name = "Impeccable Design Reviewer"
-when = "The diff changes a file under packages/web/src/ or a UX mockup."
-instruction = """
-Launch a context-free subagent with this prompt:
-
-Read `{project-root}/_bmad/custom/prompts/impeccable-design-review.md` and follow it. The diff is at `{diff_file}`. The plan is at `{plan_file}`. If the plan path is empty, there is no plan.
-"""
-
-[[workflow.quick_lenses]]
-id = "ocr-delegate"
-name = "OCR Delegate Reviewer"
-instruction = """
-Launch a context-free subagent with this prompt:
-
-Read `{project-root}/_bmad/custom/prompts/ocr-delegate-review.md` and follow it. The diff is at `{diff_file}`. The plan is at `{plan_file}`. If the plan path is empty, there is no plan.
-"""
-
-[[workflow.thorough_lenses]]
-id = "ocr-delegate"
-name = "OCR Delegate Reviewer"
-instruction = """
-Launch a context-free subagent with this prompt:
-
-Read `{project-root}/_bmad/custom/prompts/ocr-delegate-review.md` and follow it. The diff is at `{diff_file}`. The plan is at `{plan_file}`. If the plan path is empty, there is no plan.
-"""
