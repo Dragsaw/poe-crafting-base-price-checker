@@ -313,7 +313,10 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     power cut or a timeout ends a tick inside its rebase, `poe-sync` starts and writes new prices. The next tick drops
     them and exits 0. The review of PR #307 reproduced it, and it is older than that PR. The case "aborts a half-done
     rebase, then ticks normally" in `test/pi-tick.test.ts` writes fresh data in this state and does not check that it was
-    published. The *Rebase conflict* block of `ops/pi/README.md` has the safe order.
+    published. The *Rebase conflict* block of `ops/pi/README.md` has the safe order. Two more cases of the same
+    abort: when sync wrote untracked files that a later local commit also has, git refuses the abort, and every tick
+    fails until somebody helps. When the rebase stopped at the first of several local commits, sync goes on from that
+    older dataset, and the prices of the later commits stay only in the old commits. The tick does not log their id.
 
 - source_spec: `docs/initiative-rare-jewels/tickets/epic-pacer-and-sync-profiles/tickets/story-publish-only-the-active-profile-from-the-sync-host-result.md`
   summary: Make the *Pause syncing* loop of the sync host runbook wait for a tick that is `deactivating`.

@@ -146,7 +146,9 @@ Read it before a step that uses a placeholder. The units in this directory keep 
 
     1. Ask git which profile the Pi published last. The path in the output shows it:
        `data/dataset.json` is `crafting-bases`, and `data/rare-jewels/dataset.json` is `rare-jewels`.
-       No output means that the Pi never published.
+       No output means that the Pi never published. A later switch of the profile wins over this
+       answer: when the card died after a switch and before the first publish, git still names the old
+       profile.
 
        ```sh
        cd <repo-dir>
@@ -160,7 +162,7 @@ Read it before a step that uses a placeholder. The units in this directory keep 
        ```
 
        Expected: the `profile:` line names the profile that you want the Pi to sync. After a rebuild,
-       that is the profile of step 1.
+       that is the profile of step 1, or the profile of a later switch.
     3. If it names the other profile, stop. **HUMAN:** correct the `POE_SYNC_PROFILE=` line in `.env`.
        Then do step 2 again.
 
@@ -217,6 +219,15 @@ sudo systemctl disable --now poe-sync
 A running tick is `activating`, and its `ExecStopPost` starts `poe-sync` again when it ends. The
 wait lets that start happen before the last line stops `poe-sync` for good. `disable --now` keeps
 both units off after a reboot.
+
+Then look for a half-done rebase, which a power cut or a timeout of a tick can leave:
+
+```sh
+git -C <repo-dir> status | grep 'rebase in progress'
+```
+
+Expected: nothing. If it prints a line, do not run a tick, because the tick aborts the rebase and drops
+what sync wrote since. Do steps 2 to 4 of *Rebase conflict* (*4. Recovery*) first.
 
 The agent may stop and start `poe-sync` and the timer.
 
@@ -285,8 +296,8 @@ changes frozen data on the site. Syncing must be paused.
 
 1. Read the paths after `dirty path outside the tick-owned list:`. Go on only with sync files of the
    other profile (*Sync profiles*). Clean each other path by hand first.
-2. Find when the Pi last published the `dataset.json` of that profile. The Pi commits as `pi sync`. `<sync-dir>` is `data` for
-   `crafting-bases` and `data/rare-jewels` for `rare-jewels`:
+2. Find when the Pi last published the `dataset.json` of that profile. The Pi commits as `pi sync`.
+   `<sync-dir>` is `data` for `crafting-bases` and `data/rare-jewels` for `rare-jewels`:
 
    ```sh
    cd <repo-dir>
@@ -294,19 +305,34 @@ changes frozen data on the site. Syncing must be paused.
    ```
 
    Expected: one time, or nothing when it was never published.
-3. List what the Pi priced since then. Put the time of step 2 in the command. When step 2 printed
-   nothing, leave out `--since '<time>'`:
+3. Find how far back the session log goes. It can be shorter, because old lines are removed, and a log
+   that is only in memory ends at a reboot:
 
    ```sh
-   journalctl -u poe-sync --since '<time>' | grep ' completed: '
+   journalctl -q -u poe-sync -o short-iso | head -n 1
    ```
 
-   A line of `rare-jewels` contains `rare-jewel-3mod`. A line of `crafting-bases` does not.
-4. Decide:
-   - At least one line belongs to the other profile: the files are its unpublished output. Do step 5.
-   - No line belongs to it: this is a wrong write. Do step 6.
-   - You are not sure: change nothing, leave syncing paused, and ask.
-5. Commit the unpublished output, with each path that the tick named. Then this procedure is done:
+   Expected: a line with a time before the time of step 2. The log is then complete. In each other case
+   it is not complete: a later time, no line, or no time in step 2.
+4. List the runs since then that can have written files. Put the time of step 2 in the command. When
+   step 2 printed nothing, leave out `--since '<time>'`:
+
+   ```sh
+   journalctl -q -u poe-sync --since '<time>' | grep 'pnpm sync: ' \
+     | grep -vE 'pnpm sync: (waiting|deferred until|busy,|stopped|authenticated|unauthenticated|hold-off reason)'
+   ```
+
+   A line with ` completed: ` names what the run priced. A line of `rare-jewels` contains
+   `rare-jewel-3mod`. A line of `crafting-bases` does not. Each other line, such as
+   `yielded, 0 completed` after a 429 or an error message, is a run that can also have written files. It
+   does not name its profile.
+5. Decide. Use the first line that applies:
+   - A line with ` completed: ` belongs to the other profile: the files are its unpublished output. Do
+     step 6.
+   - The log is not complete, or a line has no ` completed: `: you are not sure. Do step 8.
+   - The log is complete, and there is no line, or each line belongs to the active profile: this is a wrong
+     write. Do step 7.
+6. Commit the unpublished output, with each path that the tick named. Then this procedure is done:
 
    ```sh
    cd <repo-dir>
@@ -315,8 +341,8 @@ changes frozen data on the site. Syncing must be paused.
    ```
 
    Expected: `git status --short` no longer lists these paths.
-6. Undo the wrong write. When a named path is a `sync-progress.json`, first do *Check the pause times*
-   (*4. Recovery*). Then, for each named path:
+7. Undo the wrong write. First do *Copy the sync files aside* (*4. Recovery*). When a named path is a
+   `sync-progress.json`, also do *Check the pause times* (*4. Recovery*). Then, for each named path:
 
    ```sh
    cd <repo-dir>
@@ -325,7 +351,16 @@ changes frozen data on the site. Syncing must be paused.
 
    Expected: `git status --short` no longer lists the path. If git answers `did not match any file(s)`,
    git has no copy: follow *Untracked sync file* (*4. Recovery*). Report the wrong write, because it is
-   a defect.
+   a defect. Then this procedure is done.
+8. When you are not sure, delete nothing and commit nothing. Do *Copy the sync files aside*
+   (*4. Recovery*), and leave syncing paused. Send the owner the output of steps 2 to 4 and of this
+   command, and ask if the files are unpublished output or a wrong write:
+
+   ```sh
+   git -C <repo-dir> diff --stat
+   ```
+
+   After the answer, do step 6 for unpublished output, or step 7 for a wrong write.
 
 **One syncer at a time.** The sync lock is per checkout: `data/sync.lock` is git-ignored and local,
 so a sync on the PC does not see the lock of the Pi. `poe-sync.service` removes the lock before
@@ -339,7 +374,7 @@ status 4.
 **PC hand-off.** To sync on the PC:
 
 1. Run the *Pause syncing* block on the Pi.
-2. Run *Tick by hand* on the Pi. It publishes the data of the Pi.
+2. Run *Tick by hand* on the Pi. It publishes the data of the Pi. Go on only when it exits with status 0.
 3. On the PC, pull and sync. Run `pnpm currencies:refresh` when the rates matter for the run,
    because the paused Pi does not refresh them. The PC syncs the profile of its own `.env`. Commit
    the three sync files of that profile (*Sync profiles*), and `data/currencies.json` when you
@@ -359,7 +394,7 @@ on the PC and push. The next tick pulls the change, and a code deploy rides the 
 refuses to commit when a path other than the four tick-owned files of the active profile
 (*Sync profiles*) is dirty or untracked. It logs each such path and exits with status 3. Clean the
 path by hand. When a path is a sync file of the other profile, follow *Files of the other profile*
-below instead: it can hold data that no tick published.
+above instead: it can hold data that no tick published.
 Git-ignored files, such as `.env` and the sync lock, are not drift.
 
 **What a tick does.** It reads `POE_SYNC_PROFILE` from `.env` with the parser of Node, and does not
@@ -526,6 +561,25 @@ is paused:
    Wait until each `until` time is past. After a line with `unauthenticated (expired)`, wait 24 h from
    the time of that line.
 
+**Copy the sync files aside.** No step of this runbook deletes or replaces a sync file that is not saved
+outside the checkout. This block saves the sync files of both profiles. Do it while syncing is paused:
+
+```sh
+(
+  set -eu
+  cd <repo-dir>
+  aside=$(mktemp -d "$HOME/poe-sync-aside-XXXXXX")
+  for file in data/dataset.json data/sync-progress.json data/sync-report.json \
+    data/rare-jewels/dataset.json data/rare-jewels/sync-progress.json data/rare-jewels/sync-report.json; do
+    if [ -e "$file" ]; then cp --parents "$file" "$aside/"; fi
+  done
+  echo "COPIED to $aside"
+)
+```
+
+Expected: the last line starts with `COPIED to`. If it does not, do not go on. Delete the directory only
+when you are sure that nobody needs the files.
+
 **Rebase conflict.** A sync on another host changed the same files, and each tick exits with
 status 4. Each failed tick leaves one more local commit. This recovery works for any number of
 them: it sets the checkout to the remote and commits the data of the Pi once. A rates refresh on
@@ -542,19 +596,30 @@ of the Pi is the newer data when the Pi is the only syncer.
      cd <repo-dir>
      outputs='data/dataset.json data/sync-progress.json data/sync-report.json
        data/rare-jewels/dataset.json data/rare-jewels/sync-progress.json data/rare-jewels/sync-report.json'
-     keep=$(mktemp -d)
-     mkdir "$keep/rebase" "$keep/all"
+     keep=$HOME/poe-sync-recovery
+     if [ -e "$keep" ]; then echo "STOP: $keep exists. Do 'Finish a stopped recovery'."; exit 1; fi
+     mkdir "$keep" "$keep/rebase.part" "$keep/all.part" "$keep/unmerged"
      echo "saving the sync files in $keep"
      if [ -d "$(git rev-parse --git-path rebase-merge)" ] || [ -d "$(git rev-parse --git-path rebase-apply)" ]; then
-       # The abort drops what sync wrote since the rebase stopped. An unmerged file holds conflict markers.
+       # The abort drops what sync wrote since the rebase stopped. An unmerged file can hold conflict markers.
        for file in $outputs; do
+         if [ ! -e "$file" ]; then continue; fi
          written=$(git diff --name-only -- "$file"; git ls-files --others -- "$file")
          unmerged=$(git ls-files --unmerged -- "$file")
-         if [ -n "$written" ] && [ -z "$unmerged" ] && [ -e "$file" ]; then cp --parents "$file" "$keep/rebase/"; fi
+         if [ -n "$unmerged" ]; then
+           cp --parents "$file" "$keep/unmerged/"
+         elif [ -n "$written" ]; then
+           cp --parents "$file" "$keep/rebase.part/"
+         fi
        done
+       sync
+       mv "$keep/rebase.part" "$keep/rebase"
+       # Git refuses the abort when an untracked file is in its way.
+       git ls-files -z --others -- $outputs | xargs -0 -r rm --
        git rebase --abort
        cp -r "$keep/rebase/." .
      fi
+     echo "the Pi was at commit $(git rev-parse HEAD)"
      git fetch origin
      base=$(git merge-base origin/master HEAD)
      for dir in data data/rare-jewels; do
@@ -563,18 +628,24 @@ of the Pi is the newer data when the Pi is the only syncer.
        changed=$(git diff --name-only "$base" -- "$@"; git ls-files --others -- "$@")
        if [ -n "$changed" ]; then
          for file in "$@"; do
-           if [ -e "$file" ]; then cp --parents "$file" "$keep/all/"; fi
+           if [ -e "$file" ]; then cp --parents "$file" "$keep/all.part/"; fi
          done
        fi
      done
+     sync
+     mv "$keep/all.part" "$keep/all"
      git reset --hard origin/master
      cp -r "$keep/all/." .
+     sync
+     touch "$keep/recovered"
      echo "RECOVERED. A copy of the files stays in $keep"
    )
    ```
 
-   Expected: the last line starts with `RECOVERED`. If it does not, stop. The saved files are in the
-   directory that the first line names, and before the `HEAD is now at` line the checkout still has them.
+   Expected: the last line starts with `RECOVERED`. If it does not, leave syncing paused, delete nothing,
+   and do *Finish a stopped recovery* below. Note the commit id after `the Pi was at commit`: when the
+   rebase stopped at an earlier one of several local commits, newer prices can be only in that commit.
+   `git show <commit>:<path>` prints a file of it.
 3. Tick:
 
    ```sh
@@ -584,35 +655,89 @@ of the Pi is the newer data when the Pi is the only syncer.
    - `status 0`: the data is published. Do step 4.
    - `status 3`: the Pi also had unpublished files of the other profile. Leave syncing paused, follow
      *Files of the other profile* (*3. Operate*), and do step 3 again.
+   - `status 4`: the remote changed again. Do *Finish a stopped recovery*.
    - Any other status: leave syncing paused, and use the exit-status table.
-4. Only after `status 0`, resume syncing. During a switch of the profile, omit this step and go back to
-   *Switch the profile*.
+4. Only after `status 0`, rename the directory of the saved files. Do this also during a switch of the
+   profile, because step 2 does not start while the directory exists:
+
+   ```sh
+   mv "$HOME/poe-sync-recovery" "$HOME/poe-sync-recovery-$(date +%Y%m%d-%H%M%S)"
+   ```
+
+5. Resume syncing. When you came here from another procedure, omit this step and go back to it.
 
    ```sh
    sudo systemctl enable --now poe-sync poe-sync-tick.timer
    ```
+
+**Finish a stopped recovery.** Step 2 of *Rebase conflict* stopped before `RECOVERED`, or it printed
+`STOP`. The good files can then be only in `$HOME/poe-sync-recovery`.
+
+1. Run the *Pause syncing* block, but not its check for a half-done rebase. Then list the directory:
+
+   ```sh
+   ls "$HOME/poe-sync-recovery"
+   ```
+
+   If the list has no `recovered`, and syncing ran after the stop, go no further, and ask: the checkout
+   can hold newer files than the directory.
+2. Do *Copy the sync files aside*.
+3. Paste the whole block at once. If it stops, repair the cause that it names, and run it again:
+
+   ```sh
+   (
+     set -eu
+     cd <repo-dir>
+     keep=$HOME/poe-sync-recovery
+     if [ ! -d "$keep" ]; then echo "NOTHING TO FINISH"; exit 1; fi
+     if [ -d "$keep/all" ] && [ ! -e "$keep/recovered" ]; then
+       git reset --hard origin/master
+       cp -r "$keep/all/." .
+       sync
+       touch "$keep/recovered"
+       echo "RECOVERED. A copy of the files stays in $keep"
+       exit 0
+     fi
+     if [ -d "$keep/rebase" ] && [ ! -e "$keep/recovered" ]; then
+       if [ -d "$(git rev-parse --git-path rebase-merge)" ] || [ -d "$(git rev-parse --git-path rebase-apply)" ]; then
+         (cd "$keep/rebase" && find . -type f -print0) | xargs -0 -r git ls-files -z --others -- | xargs -0 -r rm --
+         git rebase --abort
+       fi
+       cp -r "$keep/rebase/." .
+       sync
+     fi
+     mv "$keep" "$keep-$(date +%Y%m%d-%H%M%S)"
+     echo "START AGAIN"
+   )
+   ```
+
+   What it does depends on the place of the stop:
+
+   | In the directory | The stop was | The block |
+   |---|---|---|
+   | `recovered` | After `RECOVERED`. The checkout is good. | Changes no file of the checkout |
+   | `all`, no `recovered` | After the save of all files | Sets the checkout to the remote, and copies `all` back |
+   | `rebase`, no `all` | At the abort, or before the save of all files | Ends the abort, and copies `rebase` back |
+   | None of these | Before the first change | Changes no file of the checkout |
+4. Read the last line:
+   - `RECOVERED`: go on with step 3 of *Rebase conflict*.
+   - `START AGAIN`: the checkout has all files of the Pi again, and the directory has a new name. If the
+     tick of *Rebase conflict* already printed `status 0`, go on with its step 5. Otherwise do its step 2.
 
 The tick refreshes the rates, or keeps the remote's rates when the refresh fails. It commits the
 changed sync files of the active profile and the rates as `chore(data): sync dataset` and pushes. Do not
 use `git rebase --continue`, `--ours` or `--theirs`: with more than one local commit, the rebase stops
 again for each of them.
 
-To keep the remote's data instead, do *Check the pause times* after step 1. Then run this block in place
-of step 2. It drops the unpublished data of both profiles in each file that git tracks:
+To keep the remote's data instead, do *Check the pause times* after step 1. Then do step 2, and only after
+`RECOVERED` run this command. It drops the unpublished data of both profiles in each file that git
+tracks. The copy stays in `$HOME/poe-sync-recovery`:
 
 ```sh
-(
-  set -eu
-  cd <repo-dir>
-  if [ -d "$(git rev-parse --git-path rebase-merge)" ] || [ -d "$(git rev-parse --git-path rebase-apply)" ]; then
-    git rebase --abort
-  fi
-  git fetch origin
-  git reset --hard origin/master
-)
+git -C <repo-dir> reset --hard origin/master
 ```
 
-Expected: the last line starts with `HEAD is now at`.
+Expected: the last line starts with `HEAD is now at`. Go on with step 3.
 
 **Truncated `dataset.json`.** A power cut during a write can leave the `dataset.json` of a profile
 empty or cut off, because sync rewrites the file in place. The deploy check keeps a bad
@@ -638,7 +763,9 @@ ends the wait. *Restore a sync file* stops and starts the session, so there is n
 **Restore a sync file.** `<path>` is the bad file.
 
 1. Run the *Pause syncing* block.
-2. Do *Check the pause times*.
+2. Do *Check the pause times*, and then *Copy the sync files aside*. The restore replaces all three files of
+   the profile. When only one is bad, the copy is the only place that keeps the unpublished data of the
+   other two.
 3. Ask git if it has a copy:
 
    ```sh
@@ -725,7 +852,8 @@ the three files aside. The next sync of that profile starts from nothing.
 4. Resume syncing. When you came here from another procedure, go back to it instead.
 
 **Leftovers.** The next tick removes a stale `.git/index.lock` and a stale
-`data/currencies.json.tmp`, and aborts a half-done rebase. No step is necessary.
+`data/currencies.json.tmp`. No step is necessary. It also aborts a half-done rebase, and that drops what
+sync wrote since the rebase stopped. If you see one before the tick does, follow *Rebase conflict*.
 
 **Dead SD card.** Flash a new card and run this runbook again. The `dataset.json` and
 `sync-progress.json` of each profile are in git, so the loss is at most the data since the last tick.

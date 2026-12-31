@@ -155,6 +155,20 @@ deferred: []
 - each other changed procedure was run as written in throwaway repositories, with a fake `journalctl` and `pnpm`.
 - ledger: the entry for the untested block is removed. Entries added for the loss in `clear_leftovers` and for the `deactivating` state.
 
+### 2026-12-31 — Recheck of PR #307 at `00c18e8`
+- verdict: F1 to F10 are closed. 7 findings — medium 2, low 5. All are confirmed against the files and patched in `ops/pi/README.md` and its test.
+- findings:
+  - `[medium]` `[patch]` N1: a stopped recovery that runs again loses the files — one fixed directory in `$HOME`, a refusal while it exists, and *Finish a stopped recovery* for each place of a stop.
+  - `[medium]` `[patch]` N2: a short session log makes unpublished output look like a wrong write — the age of the log is checked first, a run that names no profile counts as "not sure", and the files are copied aside before a checkout.
+  - `[low]` `[patch]` N3: the restore drops good files — *Copy the sync files aside* comes first.
+  - `[low]` `[patch]` N4: untracked files block the abort — they are saved, then removed before the abort.
+  - `[low]` `[patch]` N5: later local commits are hard to find — the block prints the commit id after the abort.
+  - `[low]` `[patch]` N6: no test for the save of all three files — case added.
+  - `[low]` `[patch]` N7: two wrong texts — corrected.
+- rule applied to each procedure: no step deletes or replaces a sync file that is not saved outside the checkout. It also changed the way to keep the remote's data, *Pause syncing* and *Leftovers*.
+- guard check, under Git Bash: without the refusal, the removal of untracked files, the save of all three files, the commit id, the `recovered` mark, or the copy back in the finish block, a case fails each time.
+- not tested: each `journalctl` and `systemctl` command on a real host.
+
 ## Design Notes
 
 - **Reading the value.** Use `parseEnv` of `node:util` in a short `node -e` script, in place of a Bash parser. It is the parser behind `--env-file`, so the tick cannot differ from the service. Node is on the host: `poe-sync.service` and `pnpm` need it. Skip the call when `.env` does not exist. Print `JSON.stringify` of the value, so that `$(...)` cannot drop a final newline, and match the JSON text in Bash. The blank rule is `value.trim() === ''`, as in `parseSyncProfileName`. If Node fails, exit `2`.
