@@ -29,7 +29,7 @@ describe('pnpm sync:batch: the live composition with injected ports', () => {
       'x-rate-limit-ip': '30:300:60',
       'x-rate-limit-ip-state': '1:300:0',
     };
-    /** One rule, under the fetch's own policy: never `tested` against the search baseline. */
+    /** One rule, under the fetch's own policy: never held to the rule-count test. */
     const FETCH_HEADERS = {
       'x-rate-limit-policy': 'trade-fetch-request-limit',
       'x-rate-limit-rules': 'Ip',
@@ -46,7 +46,7 @@ describe('pnpm sync:batch: the live composition with injected ports', () => {
       headers: FETCH_HEADERS,
       body: JSON.stringify({ result: [{ listing: { price: { amount: 2, currency: 'divine' } } }] }),
     };
-    /** The search policy with one more rule than the baseline: a live cookie; names invented. */
+    /** The search policy with a second rule: a live cookie; names invented. */
     const LIVE: HttpResponse = {
       status: 200,
       headers: {
@@ -109,101 +109,85 @@ describe('pnpm sync:batch: the live composition with injected ports', () => {
       return built;
     }
 
-    it('live: the baseline without the cookie, the probe with it, the fetch with it, the league request without it', async () => {
+    it('live: the search and the fetch with the cookie, the league request without it', async () => {
       const { deps, http, auth, err, out, fs } = withResults();
 
       expect(await syncCommand(probing(deps, LIVE))).toBe(0);
 
       expect(cookies(http)).toEqual([
         ['GET', undefined],
-        ['POST', undefined],
         ['POST', COOKIE],
         ['GET', COOKIE],
       ]);
-      expect(http.requests[3]?.url).toBe(tradeFetchUrl(RESULTS, 'S1'));
+      expect(http.requests[2]?.url).toBe(tradeFetchUrl(RESULTS, 'S1'));
       // The fetch answers fewer rules than the probe, under its own policy: not tested, no
       // downgrade.
-      expect(auth).toEqual([{ line: withEvidence('pnpm sync:batch: authenticated'), requestsBefore: 3 }]);
+      expect(auth).toEqual([{ line: withEvidence('pnpm sync:batch: authenticated'), requestsBefore: 2 }]);
       expect(err).toEqual([]);
       expect(out).toEqual(['pnpm sync:batch: completed, 1 completed']);
       const report = await reportOf(fs);
       expect(report?.schemaVersion).toBe(SYNC_REPORT_SCHEMA_VERSION);
       expect(report?.figures.requestsBySource).toEqual({
-        'tracked-list': 2,
+        'tracked-list': 1,
         'league-validation': 1,
         'session-probe': 1,
       });
-      // The baseline's answer is the step's result: its search id, never the probe's.
       const dataset = JSON.parse((await fs.readTextFile(DATASET_PATH)) ?? '{}') as { entries: DatasetEntry[] };
       expect(dataset.entries[0]?.lastSearchId).toBe('S1');
     });
 
-    it.each([
-      ['not-elevated', { ...SEARCH_WITH_RESULTS, body: JSON.stringify({ id: 'PROBE', result: RESULTS }) }],
-      ['probe-rejected', { status: 401, headers: {}, body: 'unauthorized' }],
-      ['probe-rejected', { status: 403, headers: {}, body: 'cloudflare' }],
-      ['probe-rejected', { status: 400, headers: {}, body: 'bad' }],
-      ['probe-failed', { status: 503, headers: {}, body: '' }],
-      ['probe-failed', new TypeError('fetch failed')],
-    ])('%s: one line, the fetch goes without the cookie, the exit code is unchanged', async (reason, answer) => {
-      const { deps, http, auth, err, out, fs } = withResults();
+    it('not-elevated: one line, the answer is used, the fetch goes without the cookie, exit 0', async () => {
+      const { deps, http, auth, err, out } = withResults();
 
-      expect(await syncCommand(probing(deps, answer))).toBe(0);
+      expect(await syncCommand(probing(deps, SEARCH_WITH_RESULTS))).toBe(0);
 
-      expect(auth).toEqual([{ line: withEvidence(`pnpm sync:batch: unauthenticated (${reason})`), requestsBefore: 3 }]);
+      expect(auth).toEqual([{ line: withEvidence('pnpm sync:batch: unauthenticated (not-elevated)'), requestsBefore: 2 }]);
       expect(err).toEqual([]);
       expect(out).toEqual(['pnpm sync:batch: completed, 1 completed']);
       expect(cookies(http)).toEqual([
         ['GET', undefined],
-        ['POST', undefined],
         ['POST', COOKIE],
         ['GET', undefined],
       ]);
-      // A rejected probe is no malformed abort: no run-failure record.
+    });
+
+    it.each([401, 403])('a %i on the first search: probe-rejected, the run yields, exit 0', async (status) => {
+      const { deps, http, auth, err, out, fs } = withResults();
+
+      expect(await syncCommand(probing(deps, { status, headers: {}, body: 'refused' }))).toBe(0);
+
+      expect(auth).toEqual([{ line: withEvidence('pnpm sync:batch: unauthenticated (probe-rejected)'), requestsBefore: 2 }]);
+      expect(err).toEqual([]);
+      expect(out).toEqual(['pnpm sync:batch: yielded, 0 completed']);
+      expect(cookies(http)).toEqual([
+        ['GET', undefined],
+        ['POST', COOKIE],
+      ]);
+      // A refused cookie is no malformed abort: no run-failure record.
       const report = await reportOf(fs);
       expect(report?.records).toEqual([]);
     });
 
-    it('a probe 429 on an entry with 0 results: the chunk yields, notBefore is persisted, not-probed at the end', async () => {
-      const { deps, http, auth, out, fs } = dependenciesFor(LEAGUE, { env: COOKIE_ENV });
+    it('a 429 on the first search: the chunk yields, notBefore is persisted, not-probed at the end', async () => {
+      const { deps, http, auth, out, fs } = withResults();
 
       expect(await syncCommand(probing(deps, { status: 429, headers: { 'retry-after': '60' }, body: '' }))).toBe(0);
 
       expect(cookies(http)).toEqual([
         ['GET', undefined],
-        ['POST', undefined],
-        ['POST', COOKIE],
-      ]);
-      expect(out).toEqual(['pnpm sync:batch: yielded, 1 completed']);
-      const progress = JSON.parse((await fs.readTextFile(PROGRESS_PATH)) ?? '{}') as { notBefore?: string };
-      expect(progress.notBefore).toBe('2026-09-26T12:01:00.000Z');
-      expect(auth).toEqual([{ line: 'pnpm sync:batch: unauthenticated (not-probed)', requestsBefore: 3 }]);
-    });
-
-    it('a probe 429 before a fetch: the fetch yields with nothing sent, and notBefore is persisted', async () => {
-      const { deps, http, out, fs } = withResults();
-
-      expect(await syncCommand(probing(deps, { status: 429, headers: { 'retry-after': '90' }, body: '' }))).toBe(0);
-
-      expect(cookies(http)).toEqual([
-        ['GET', undefined],
-        ['POST', undefined],
         ['POST', COOKIE],
       ]);
       expect(out).toEqual(['pnpm sync:batch: yielded, 0 completed']);
-      const progress = JSON.parse((await fs.readTextFile(PROGRESS_PATH)) ?? '{}') as { notBefore?: string };
-      expect(progress.notBefore).toBe('2026-09-26T12:01:30.000Z');
+      const progress = await progressOf(fs);
+      expect(progress['notBefore']).toBe('2026-09-26T12:01:00.000Z');
+      expect(auth).toEqual([{ line: 'pnpm sync:batch: unauthenticated (not-probed)', requestsBefore: 2 }]);
     });
 
-    it('a baseline 4xx: no probe, the existing malformed abort, and not-probed after the throw', async () => {
-      const { deps, http, auth, err } = dependenciesFor(LEAGUE, {
-        env: COOKIE_ENV,
-        answers: { search: { status: 400, headers: {}, body: 'bad' } },
-      });
+    it('a 400 on the first search: the existing malformed abort, and not-probed after the throw', async () => {
+      const { deps, auth, err } = dependenciesFor(LEAGUE, { env: COOKIE_ENV });
 
-      expect(await syncCommand(deps)).toBe(1);
+      expect(await syncCommand(probing(deps, { status: 400, headers: {}, body: 'bad' }))).toBe(1);
 
-      expect(http.requests.every((request) => request.headers['cookie'] === undefined)).toBe(true);
       expect(err).toHaveLength(1);
       expect(auth).toEqual([{ line: 'pnpm sync:batch: unauthenticated (not-probed)', requestsBefore: 2 }]);
     });
@@ -241,12 +225,11 @@ describe('pnpm sync:batch: the live composition with injected ports', () => {
       const second: TrackedEntry = { ...ENTRY, itemLevelMin: 83 };
       const { deps, http, auth, err, out, fs } = withResults({ tracked: [ENTRY, second] });
 
-      // After the probe, every cookie request gets the answer the cookie-less request gets.
+      // After the first search, every cookie request gets the answer the cookie-less request gets.
       expect(await syncCommand(probingThen(deps, [LIVE], (answer) => answer))).toBe(0);
 
       expect(cookies(http)).toEqual([
         ['GET', undefined],
-        ['POST', undefined],
         ['POST', COOKIE],
         ['GET', COOKIE],
         ['POST', COOKIE],
@@ -296,7 +279,7 @@ describe('pnpm sync:batch: the live composition with injected ports', () => {
     });
 
     it.each([
-      ['not-elevated', { ...SEARCH_WITH_RESULTS, body: JSON.stringify({ id: 'PROBE', result: RESULTS }) }],
+      ['not-elevated', SEARCH_WITH_RESULTS],
       ['probe-rejected', { status: 403, headers: {}, body: 'cloudflare' }],
     ])('CAP-5, %s writes the hold-off in the chunk’s progress write', async (_reason, answer) => {
       const { deps, fs } = withResults();
@@ -308,8 +291,8 @@ describe('pnpm sync:batch: the live composition with injected ports', () => {
     });
 
     it.each([
-      ['probe-failed', COOKIE_ENV, [{ status: 503, headers: {}, body: '' }]],
-      ['a probe 429', COOKIE_ENV, [{ status: 429, headers: { 'retry-after': '60' }, body: '' }]],
+      ['a 503', COOKIE_ENV, [{ status: 503, headers: {}, body: '' }]],
+      ['a 429', COOKIE_ENV, [{ status: 429, headers: { 'retry-after': '60' }, body: '' }]],
       ['absent', { [USER_AGENT_ENV_VAR]: CONTACT }, []],
       ['malformed', { [USER_AGENT_ENV_VAR]: CONTACT, [SESSION_COOKIE_ENV_VAR]: 'a b' }, []],
     ])('CAP-5, %s carries the field forward unchanged', async (_label, environment, answers) => {
@@ -321,7 +304,7 @@ describe('pnpm sync:batch: the live composition with injected ports', () => {
       expect(progress['authHoldOffUntil']).toBe(PAST_HOLD_OFF);
     });
 
-    it('CAP-5, not-probed (no 2xx search) carries the field forward unchanged', async () => {
+    it('CAP-5, not-probed (no answered search) carries the field forward unchanged', async () => {
       const { deps, auth, fs } = dependenciesFor(LEAGUE, {
         env: COOKIE_ENV,
         answers: { search: { status: 503, headers: {}, body: '' } },

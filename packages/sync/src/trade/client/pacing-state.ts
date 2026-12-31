@@ -1,5 +1,5 @@
 import { EMPTY_LEDGER, paceBeforeNext, spreadBeforeNext } from '../ledger.ts';
-import type { RateLimitLedger } from '../ledger.ts';
+import type { PaceDecision, RateLimitLedger } from '../ledger.ts';
 
 // Mutable and shared on purpose: the `pnpm sync` session hands one to every chunk's governor
 // (AD-8). Invalid-request counts stay per governor.
@@ -20,13 +20,17 @@ export function resetPacingState(pacing: PacingState): void {
   pacing.lanePolicies.clear();
 }
 
-/** The delay before the next request on `lane`; a lane with no known policy asks nothing. */
-export function laneDelayMs(pacing: PacingState, lane: string, now: string, isSpread: boolean): number {
+/** The pace of the next request on `lane`; a lane with no known policy asks nothing. */
+export function laneDecision(pacing: PacingState, lane: string, now: string, isSpread: boolean): PaceDecision {
   const policy = pacing.lanePolicies.get(lane);
   const decision = isSpread
     ? spreadBeforeNext(pacing.ledger, policy, now)
     : paceBeforeNext(pacing.ledger, policy, now);
   // Whole milliseconds, rounded up: the clock reads whole milliseconds, so a fractional spread
   // would leave a residue.
-  return Math.max(0, Math.ceil(decision.delayMs));
+  return { ...decision, delayMs: Math.max(0, Math.ceil(decision.delayMs)) };
+}
+
+export function laneDelayMs(pacing: PacingState, lane: string, now: string, isSpread: boolean): number {
+  return laneDecision(pacing, lane, now, isSpread).delayMs;
 }

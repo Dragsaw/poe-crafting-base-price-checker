@@ -8,8 +8,6 @@ import { rateLimitPolicyOf, ruleNames } from '../rate-limit-headers.ts';
 const HINT_HEADERS = ['cf-ray', 'server', 'cf-mitigated', 'content-type'] as const;
 const BODY_SNIPPET_MAX = 160;
 const MISSING = '-';
-/** A system error code such as `ECONNRESET` or `UND_ERR_SOCKET`: never free text. */
-const ERROR_CODE = /^[A-Z][A-Z0-9_]*$/;
 
 export function legOf(lane: string): string {
   if (lane === SEARCH_LANE) {
@@ -62,7 +60,6 @@ function bodyField(body: string): string | undefined {
 export function describeEvidence(
   leg: string,
   response: HttpResponse,
-  baselineRules: readonly string[] | undefined,
 ): string {
   const { headers } = response;
   const fields = [
@@ -70,7 +67,6 @@ export function describeEvidence(
     `status=${String(response.status)}`,
     field('policy', rateLimitPolicyOf(headers)),
     field('rules', ruleNames(headers).join(',')),
-    field('baseline', baselineRules?.join(',')),
     ...HINT_HEADERS.map((name) => field(name, headerOf(headers, name))),
   ];
   const extra = bodyField(response.body);
@@ -78,20 +74,4 @@ export function describeEvidence(
     fields.push(extra);
   }
   return fields.join(' ');
-}
-
-function codeOf(error: unknown): string | undefined {
-  for (const candidate of [propertyOf(propertyOf(error, 'cause'), 'code'), propertyOf(error, 'code')]) {
-    if (typeof candidate === 'string' && ERROR_CODE.test(candidate)) {
-      return candidate;
-    }
-  }
-  return undefined;
-}
-
-/** Never the message: it may quote the request. */
-export function describeThrow(leg: string, error: unknown): string {
-  const described = `leg=${leg} ${field('error', error instanceof Error ? error.name : typeof error)}`;
-  const code = codeOf(error);
-  return code === undefined ? described : `${described} cause=${code}`;
 }
