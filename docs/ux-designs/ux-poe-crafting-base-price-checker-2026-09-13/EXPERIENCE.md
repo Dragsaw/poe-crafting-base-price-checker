@@ -102,7 +102,7 @@ Crafting Bases is one surface. Everything below is a region of it, in fixed vert
 |---|---|---|
 | `{components.header-bar}` | Always visible, sticky | Two rows and no title. The league row holds the league on the left and the two actions on the right: `{components.filter-button}`, then `{components.sync-button}`. The controls row holds the settings the ranking reads, on the right: `{components.recipe-toggle}` with Craft Cost beside it, `{components.level-toggle}` and `{components.threshold-control}`. No control wraps. Problems speak through the sync button |
 | `{components.sync-report-panel}` | Interaction 5 | The Sync Report, the attribution facts and any absence lines (FR-24, FR-25, FR-4, FR-18). Content: Epistemics, *The sync report* |
-| `{components.list-statement}` | States 23, 25, 35 and 50 | One plain declarative above the column header |
+| `{components.list-statement}` | States 23, 25, 35, 50 and 51 | One plain declarative above the column header |
 | `{components.column-header}` + twenty `{components.ranked-row}` | Always visible | The product. Crafted rows name an **Item Class**, and Raw Base rows name a **Base Type**, in one list (FR-3). The name column's label is the unit control (Interaction 10). UJ-1, UJ-2, UJ-4 |
 | `{components.expansion-panel}` | Interaction 2 | Every Tracked Entry on that Item Class, or the one entry that a Raw Base names. UJ-3, UJ-5 |
 | `{components.show-more}` (list) | Below row 20, past 20 rows only | The remainder of the ranked list (FR-5; Interaction 4) |
@@ -455,6 +455,7 @@ places. **Placeholders** are in angle brackets inside code:
 |---|---|
 | `<league>` | the active league's name |
 | `<age>` | a compact sync-button age (Voice and Tone, *Ages*) |
+| `<date>` | an instant's UTC calendar date, as `YYYY-MM-DD`. The page has no other date form |
 | `<threshold>` | the live threshold, at 2 decimal places |
 | `<name>` | the row's full name |
 | `<word>`, `<reason>` | a trust word and its reason (Epistemics, *Price trust*) |
@@ -602,7 +603,7 @@ that this table names. DESIGN.md, Components, owns its look under the same name.
 | `{components.filter-modal}` | Over the page, when open | Interaction 9; states 44–47; *What survives a reload*; Copy Deck, *Pick-up Filter* |
 | `{components.sync-button}` | Header bar, league row, right end | Epistemics, *Loud when wrong*; states 30 and 31; Interaction 5 |
 | `{components.sync-report-panel}` | Under the header, when open | Epistemics, *The sync report*; Interaction 5; state 32 |
-| `{components.list-statement}` | Above the column header | States 23, 25, 35 and 50; Copy Deck. Not interactive |
+| `{components.list-statement}` | Above the column header | States 23, 25, 35, 50 and 51; Copy Deck. Not interactive |
 | `{components.column-header}` | Above the list | Information Architecture, *The ranked list*; Interaction 10; state 50; Copy Deck. Not sortable. Its one control is the unit control |
 | `{components.ev-tooltip}` | Hover on the EV header | Interaction 8; Copy Deck |
 | `{components.ranked-row}` | Ranked list | Information Architecture, *The ranked list*; Interaction 2; states 17, 18, 21, 40 and 41 |
@@ -726,8 +727,8 @@ Tone, *Ages*.
 | `unresolvable` | ✕ `broken` | `gone after a patch` | `gone after a patch` |
 
 *Pending* covers two FR-9 Price States with one mark. Its reason text keeps all
-four causes apart. After a league reset every row may read pending,
-and that is honest (state 23).
+four causes apart. After the first price of a new league, most rows read pending,
+and that is honest (state 24).
 
 **A Raw Base row's verdict is its one entry's verdict.** The row has one price, so
 its own entry decides. Its tooltip carries that entry's reason.
@@ -910,7 +911,7 @@ number.
 | 20 | Below-threshold entry | Expansion line | **Dimmed**, with `below threshold` in the trust cell and no mark. Shown, never hidden (FR-8). **It prints only `below threshold`**, even when its price is also unreliable |
 | 21 | Item Class whose priced Combinations all fall below the threshold | Ranked row | Chase cells empty. Its EV is minus its Craft Cost (FR-26). It prints at 2 decimal places, **dimmed**, or `< 0.00` when it rounds to zero (*Money*). A jewel's EV is `0.00` (FR-26), dimmed the same way. It is a known figure and bad news, not missing news. Thus it is never `—` and never a phrase. It is **ranked, not Unrankable** (FR-1) |
 | 22 | Cold load / skeleton | Whole page | `{components.header-bar}`, the column header with its final labels, and twenty skeleton rows paint at once in the final layout. The league row stays blank until the league is known and keeps its height meanwhile. The unit control paints at `All`. The page never jumps. `[ASSUMPTION]` Every artifact resolves in a **single transition**, never row by row |
-| 23 | Honest empty: league reset | Whole list | Every tracked unit, every Item Class and every Raw Base, renders in **canonical order**. The list refills over one full refresh: about a day and a half with the session cookie, longer without it (PRD UJ-6). `[ASSUMPTION]` Rank numerals are **suppressed**, and the list statement says that the order is canonical (Copy Deck). Every row reads ○ pending, or ✕ broken for a broken entry, and every EV cell reads `—`. After a pure reset, the pending reason is `price from last league`. After a mixed reset, some rows carry a new-league reason such as `no listings found`. Each expansion keeps its entries' own reasons. The statement drops `yet` when every listed row is broken, and keeps it while one row is pending. It names no cause, because the sync button's count already carries broken entries |
+| 23 | Honest empty: no price in any league | Whole list | Every tracked unit, every Item Class and every Raw Base, renders in **canonical order**. The list refills over one full refresh: about a day and a half with the session cookie, longer without it (PRD UJ-6). `[ASSUMPTION]` Rank numerals are **suppressed**, and the list statement says that the order is canonical (Copy Deck). Every row reads ○ pending, or ✕ broken for a broken entry, and every EV cell reads `—`. It needs a dataset in which no entry that is not pruned has a price. A league change alone does not give this state, because state 51 then holds. Each expansion keeps its entries' own reasons. The statement drops `yet` when every listed row is broken, and keeps it while one row is pending. It names no cause, because the sync button's count already carries broken entries |
 | 24 | Partially refreshed dataset | Whole list | Renders normally. Per-row price trust makes that honest. No global "stale" treatment |
 | 25 | Nothing clears the threshold | Whole list | **The one state the player typed**. Every crafted Item Class with a priced Combination is still ranked, at minus its Craft Cost (FR-1, FR-26), and dimmed (state 21). A jewel ranks at `0.00`, above the negative figures. One with none trails unnumbered (state 18). Raw Bases under the threshold leave the ranking. **Rank numerals stay.** The order is computed and the figures tie, so AD-17's declared tiebreak orders them. Thus the order is identical across loads. A plain list statement names the live threshold at 2 decimal places. It states the condition with no instruction, because the remedy is on screen in the header. It is not a missing figure, so it is not a phrase in any cell |
 | 26 | Refused artifact | Whole page | The refusal variant of `{components.failure-screen}` replaces everything (FR-33, NFR-8). The cause is one of three: a fetched artifact is schema-invalid, declares a version that the page does not read, or is required and not published. The title names no cause. The body names which artifact and why. No retry: the fix for a refusal is a valid published set, and the fixed sentence says so (Copy Deck). An invalid recipe set takes this treatment (*Recipe option words*) |
@@ -937,7 +938,7 @@ number.
 | 47 | Filter with nothing to name | `{components.filter-modal}` | No base qualifies, for example under state 23 or 25. The file holds only the `Import` line. The download stays enabled, and one line above it says so (Copy Deck). Its line replaces state 46's line when both hold |
 | 48 | Crafting Item Level switched | Whole list + `{components.level-toggle}` | Interaction 1b. A row's ≈ swaps silently when the new pair differs. **The level is a cap** (FR-38): a Raw Base row, a crafted row, an Unrankable row and an expansion line whose Item Level Floor is above the level leave the page silently, with no count and no note, and come back when the level rises to the floor. A base tracked at several floors keeps its rows at or below the level. Group counts and `+ N more` count only what remains; a group left empty is not shown, as when it has no row. In each open panel, the lines the active recipe stops or starts reaching move into or out of `+ N not counted`. A crafted Item Class whose lines at or below the level are all not counted reads as one with no priced Combination (FR-38): a pending row that trails as state 18 states, with the reason `nothing rolls at ilvl <level>` in place of `no prices yet` (*Price trust*). Its panel holds only `+ N not counted` |
 | 49 | Not-counted entry | Inside the expansion, behind `+ N not counted` | Collapsed by default (Interaction 3a). When opened: the Combination and its tiers **dimmed**, not struck through, because nothing was decided against it. Price `—`, because it adds nothing to EV at this level. The trust cell holds its reason alone, with no mark (Copy Deck). One line, no second line. No trade link, as on a pruned line |
-| 50 | A unit with no row | `{components.list-statement}` + ranked list | The unit control shows a unit of which the list holds no row, ranked or trailing: `Bases` while no Raw Base is on the list, or `Item classes` while no Item Class is. One list statement says so (Copy Deck), and no row and no list affordance follow. It is never an empty table: the column header stays, with the control, so `All` is one click away. While it holds, its statement replaces any other list statement, because the other statement speaks of rows that are not shown |
+| 50 | A unit with no row | `{components.list-statement}` + ranked list | The unit control shows a unit of which the list holds no row, ranked or trailing: `Bases` while no Raw Base is on the list, or `Item classes` while no Item Class is. One list statement says so (Copy Deck), and no row and no list affordance follow. It is never an empty table: the column header stays, with the control, so `All` is one click away. While it holds, its statement replaces the statement of state 23, 25 or 35, because that one speaks of rows that are not shown. The statement of state 51 stays above it |
 
 ## Interaction Primitives
 
@@ -1025,10 +1026,11 @@ Click again to close.
    entry carries a stored `lastSearchId` and that search ran against the active
    league** (PRD FR-33, FR-21; AD-9, AD-24). The test reads the stored field, never
    the Price State. Two kinds of entry have no id: a never-synced entry, and an
-   entry found `unresolvable` before any request was issued (FR-24). The page does
-   not use an id from a previous league. A link into last league's search is the
-   stale answer that FR-31 exists to prevent. The ↗ never appears on a pruned line.
-   Where it does not appear, the cell is empty.
+   entry found `unresolvable` before any request was issued (FR-24). While state 51
+   holds, the league on the label takes the place of the active league in this test.
+   At every other time, the page does not use an id from a previous league, because
+   such a link is the stale answer that FR-31 exists to prevent. The ↗ never appears
+   on a pruned line. Where it does not appear, the cell is empty.
 
    **A stale search id is covered.** An id is exactly as old as the attempt that
    produced it. GGG expires a search about six months after its last use, and a
@@ -1405,24 +1407,20 @@ AD-3). The player does this a handful of times a league.
 
 1. A new league starts. The player edits the active league in `data/config.json`
    and commits.
-2. They open the page. Every tracked unit renders in canonical order,
-   every Item Class and every Raw Base. Each carries ○ in its mark slot, and the
-   tooltip reads `pending · price from last league`.
-3. `[ASSUMPTION]` Rank numerals are suppressed, and the list statement
-   says that the order is canonical and not ranked. Every EV cell reads `—` beside
-   its ○: not a blank, not a zero. The page states honestly, on every row, that it
-   has no figure yet.
-4. The footer legend still renders. The page explains itself even with nothing to
-   say.
-5. Their bases now drop at item level 79, so they click `79` in
-   `{components.level-toggle}` (FR-38). Nothing visible changes yet, because no
-   row has a figure. The setting persists into every later session.
-6. Over the next day and a half (longer without the session cookie), rows lose their ○ as the sync rotation reaches them. The
-   ranking takes shape row by row, because the refresh is long and partial. It
-   ranks each crafted class for the bases they have.
-7. **Climax:** the ranking refills in front of the player rather than appearing
-   finished. They watch the recovery happen. At no point does the page serve last
-   league's numbers as this league's.
+2. They open the page. The league row reads
+   `Frozen prices · <previous league> · <date>`, and a statement above the list says
+   that the new league has no prices yet. The list, the order and the links are those
+   of the previous league, and a price of 3 days or older reads `rough` (state 51).
+3. Their bases now drop at item level 79, so they click `79` in
+   `{components.level-toggle}` (FR-38). The list re-ranks at once, still on the old
+   prices.
+4. The first price of the new league is published. The label and its statement go, and
+   all old prices go with them. The list is almost empty: one priced entry, and most
+   other rows read ○ pending (state 24).
+5. Over the next day and a half (longer without the session cookie), rows lose their
+   ○ as the sync rotation reaches them. The ranking takes shape row by row.
+6. **Climax:** the ranking refills in front of the player. At no point does the page
+   serve last league's numbers as this league's.
 
 Failure path: the player opens the page before they edit the active
 league in `data/config.json`. The header's league row still names last league
@@ -1507,7 +1505,8 @@ Damage`. No two tracked modifiers may print the same name.
 | Place | String |
 |---|---|
 | Mode switch | `Crafting Bases` · `Rare Jewels` · accessibility label, not on screen: `Mode` |
-| Frozen label, in the league row of Crafting Bases (state 51) | `Frozen prices · <snapshot league> · <date>`, in place of the league |
+| Frozen label, in the league row of Crafting Bases (state 51) | `Frozen prices · <league of the old prices> · <date of the newest one>`, in place of the league |
+| Frozen statement, above the list of Crafting Bases (state 51) | `No prices from <active league> yet. These are the last prices from <league of the old prices>.` |
 | Jewel Type filter | `All` · `Ruby` · `Emerald` · `Sapphire` |
 | Archetype filter | `Archetype` · `any` when none is chosen, else `Archetype (N)` and the names |
 | Modifier filter | `Modifiers` · `any` when none is chosen, else `Modifiers (N)` and the names |
@@ -1540,7 +1539,7 @@ The numbers continue *State Patterns*.
 
 | # | State | Where | Treatment |
 |---|---|---|---|
-| 51 | Frozen snapshot, other league active | Crafting Bases | The frozen label takes the place of the league. Prices, order and links stay those of the snapshot. Age marks still apply, so old prices read `rough` (AD-19) |
+| 51 | Prices of the previous league, no price from the active league yet | Crafting Bases | The frozen label takes the place of the league. The frozen statement shows in `{components.list-statement}`. It names the active league as `data/config.json` spells it, so the player also sees a mistyped name (FR-32). It stands above the statement of state 25, 35 or 50 and replaces none of them. Prices, order and links stay those of the previous league. One link can go before its price does: after a search of the active league that gave no price, the stored search is no longer of the league on the label, so the line keeps its old price and has no ↗. Age marks still apply, so a price of 3 days or older reads `rough`. The first price of the active league ends this state for the whole page: the league name returns, the frozen statement goes, only prices of that league rank, and each entry with only an old price reads as not yet synced (FR-31, AD-19) |
 | 52 | No rare-jewels data published | Rare Jewels | The tracked list or the prices are absent. The statement shows, and no list |
 | 53 | League reset | Rare Jewels | No active triple has a price in the active league. The statement shows, and the no-price group holds every triple |
 | 54 | First pass not finished | Rare Jewels | Some triples have a price, and others have no search in the active league yet. The rows that exist rank as usual. The statement gives the count |
@@ -1576,15 +1575,15 @@ Threshold. Every other control starts over. The two modes never share a threshol
 
 - **UJ-11, UJ-12, UJ-13:** pick a Jewel Type, open the tab, read the first rows, open one
   row or its ↗. **Failure path:** state 54 or 55 says why the list is short.
-- **UJ-16:** after a league change, the mode shows state 53, then state 54, and Crafting
-  Bases shows state 51. **Failure path:** the league setting is still old, and the league
-  in the header is the signal.
+- **UJ-16:** after a league change, the mode shows state 53, then state 54. Crafting Bases
+  shows state 51 until its first price of the new league arrives. **Failure path:** the
+  league setting is still old, and the league in the header is the signal.
 
 ## Coverage Self-Check
 
 - **Flow coverage: complete.** All seven PRD journeys (UJ-1 to UJ-7) have a Key Flow
   with numbered steps, a climax beat and a failure path. UJ-5's
-  partial support and UJ-6's honest-empty landing are stated as such. The
+  partial support and UJ-6's labelled old prices are stated as such. The
   protagonist is "the player" by override.
 - **Rare Jewels coverage: provisional.** States 51–60, interactions 11–14 and the
   journeys UJ-11 to UJ-13 and UJ-16 live in *Rare Jewels mode*. UJ-14 and UJ-15 have no

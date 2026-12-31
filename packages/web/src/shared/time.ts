@@ -46,3 +46,8 @@ export function compactAge(ageMs: number): string {
   const step = ageStep(ageMs);
   return step === undefined ? 'just now' : `${String(step.count)}${COMPACT_UNITS[step.unit]} ago`;
 }
+
+/** An ISO-8601 instant as its UTC calendar date, `YYYY-MM-DD`: the page's one date form (EXPERIENCE.md, Copy Deck, `<date>`). */
+export function utcDate(iso: string): string {
+  return new Date(iso).toISOString().slice(0, 10);
+}
