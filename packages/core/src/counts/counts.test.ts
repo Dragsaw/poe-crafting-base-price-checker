@@ -79,6 +79,11 @@ describe('counts (E02-REQ-14)', () => {
     });
   });
 
+  it('gives no-price for an other-league price after an empty search in the league (AD-9)', () => {
+    const marked = { ...priced(5, OLD_LEAGUE), lastSearchId: 'empty', lastSearchLeague: LEAGUE, lastSearchEmpty: true } as const;
+    expect(counts(ENTRY, marked, RULES)).toEqual({ counts: false, reason: 'no-price', price: { state: 'no-listings' } });
+  });
+
   it('gives other-league for an other-league price that is also under the threshold', () => {
     expect(counts(ENTRY, priced(0.1, OLD_LEAGUE), RULES)).toEqual({
       counts: false,

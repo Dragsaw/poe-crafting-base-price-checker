@@ -125,12 +125,12 @@ describe('createPricingStep: an answer with no price of this league', () => {
   });
 
   it.each(ANSWERS.flatMap(([label, answer]) => [
-    [label, 'a price of this league', { ...answer, keepsOtherLeaguePrices: true }, observedIn(LEAGUE)],
-    [label, 'an empty search of another league', { ...answer, keepsOtherLeaguePrices: true }, EMPTY],
-    [label, 'a price that the page no longer shows', { ...answer, keepsOtherLeaguePrices: false }, observedIn('Standard')],
-    [label, 'a price of another league by default', answer, observedIn('Standard')],
-  ] as const))('%s replaces %s', async (label, _case, options, price) => {
-    expect(await entryAfter({ ...options, dataset: [{ ...marked, price }] })).toStrictEqual({ ...searched, price: STATE_AFTER[label] });
+    [label, 'a price of this league', { ...answer, keepsOtherLeaguePrices: true }, { ...marked, price: observedIn(LEAGUE) }],
+    [label, 'an empty search of another league', { ...answer, keepsOtherLeaguePrices: true }, PREVIOUS],
+    [label, 'a price that the page no longer shows', { ...answer, keepsOtherLeaguePrices: false }, marked],
+    [label, 'a price of another league by default', answer, marked],
+  ] as const))('%s replaces %s', async (label, _case, options, before) => {
+    expect(await entryAfter({ ...options, dataset: [before] })).toStrictEqual({ ...searched, price: STATE_AFTER[label] });
   });
 
   it('a first price replaces the old one and its mark', async () => {

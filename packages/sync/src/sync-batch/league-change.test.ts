@@ -13,6 +13,7 @@ import { A, B, C, keyOf, pricedEntry, RARE_SEEDS, rareDatasetText, rareTrackedTe
 import { syncCommand } from '../sync-batch.ts';
 import { dependenciesFor, ENTRY, LEAGUE, LEAGUES_BODY } from './test-support.ts';
 import { filesOf } from '../test-support/faulty-disk.ts';
+import { shellDataInputs } from '../test-support/shell-data-inputs.ts';
 
 const OLD_LEAGUE = 'Standard';
 const BEFORE = '2026-09-25T00:00:00.000Z';
@@ -76,12 +77,14 @@ const rankedIn = (activeLeague: string, dataset: ReadonlyMap<string, DatasetEntr
 const oldRows = (dataset: ReadonlyMap<string, DatasetEntry>): unknown[] =>
   rankedIn(OLD_LEAGUE, dataset).ordering.map((row) => (row.kind === 'raw' ? [row.entryKey, row.observation.priceDivine] : row));
 
-it('crafting bases keep the old prices and order until the first price of the new league', async () => {
+it.each(['active', 'pinned'] as const)('crafting bases keep the old prices and order until the first price of the new league (first priced: %s)', async (status) => {
+  const tracked = TRACKED.map((entry) => (entry === MID ? { ...entry, status } : entry));
   const start = new Map([published(LOW, 3), published(MID, 9), published(HIGH, 6), published(PRUNED, 1, LEAGUE)].map((entry) => [entry.entryKey, entry]));
   const run = host(
     'crafting-bases',
     {
-      [CRAFTING_PATHS.tracked]: { contents: JSON.stringify({ schemaVersion: '3.0.0', entries: TRACKED }) },
+      // One pinned entry needs two searches in a chunk.
+      ...shellDataInputs({ tracked, league: LEAGUE, minChunkSearches: 2 }),
       [CRAFTING_PATHS.dataset]: { contents: rareDatasetText(OLD_LEAGUE, start.values().toArray()) },
     },
     levelOf,

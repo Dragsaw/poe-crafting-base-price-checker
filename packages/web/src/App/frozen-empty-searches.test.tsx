@@ -1,7 +1,7 @@
 /** Empty searches of the new league beside old prices, before and after its first price (AD-9, AD-19, state 51). */
 
 import type { DatasetEntry } from '@poe/contracts';
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { MISSING_FIGURE } from '../list/row/ExpectedValueCell';
 import { NO_LISTINGS_LINE } from '../list/row/trust-words';
@@ -12,8 +12,12 @@ import { priced, rawEntry } from '../test-support/list-fixtures';
 import { blocksOf, downloadedText, ready } from './pick-up-filter-support';
 import { frame } from './test-support';
 
+/** Two readings of one page must print the same ages. Only `Date` is faked: the debounce needs real timers. */
+beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-31T12:00:00Z') }); });
+
 afterEach(() => {
   unmount();
+  vi.useRealTimers();
   vi.restoreAllMocks();
   localStorage.clear();
 });
