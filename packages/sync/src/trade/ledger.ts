@@ -7,7 +7,7 @@ import type { RateLimitBucket, RateLimitHeaders, RateLimitRule } from './rate-li
 const MS_PER_SECOND = 1000;
 
 /** The share of each limit that the spread pacer aims for (AD-45). */
-const TARGET_UTILIZATION = 0.88;
+const TARGET_UTILIZATION = 0.65;
 
 /** Carries its own instant: a rule kept from an older response must age from when it was seen. */
 interface ObservedRule extends RateLimitRule {

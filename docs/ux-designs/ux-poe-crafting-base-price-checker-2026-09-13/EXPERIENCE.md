@@ -1,7 +1,7 @@
 ---
 title: PoE2 Crafting Base Price Checker — Experience
 status: final
-revision: 44
+revision: 46
 created: 2026-09-13
 updated: 2026-12-31
 sources:
@@ -593,6 +593,7 @@ that this table names. DESIGN.md, Components, owns its look under the same name.
 
 | Component | Use | Behaviour lives in |
 |---|---|---|
+| `{components.mode-switch}` | Its own bar above the header bar, in both modes | *Rare Jewels mode*, *The mode switch*; Interaction 11 |
 | `{components.header-bar}` | Top of the page, sticky | Information Architecture |
 | `{components.recipe-toggle}` | Header bar, controls row | Interaction 1a; states 34, 35, 42 and 43; *What survives a reload*; Domain Vocabulary, *Recipe option words* |
 | `{components.level-toggle}` | Header bar, controls row | Interaction 1b; state 48; *What survives a reload* |
@@ -1496,7 +1497,7 @@ The hit rate stands directly beside the median, never behind a hover (PRD PA-5).
 
 | Place | String |
 |---|---|
-| Mode switch | `Crafting Bases` · `Rare Jewels` |
+| Mode switch | `Crafting Bases` · `Rare Jewels` · accessibility label, not on screen: `Mode` |
 | Frozen label, in the league row of Crafting Bases (state 51) | `Frozen prices · <snapshot league> · <date>`, in place of the league |
 | Jewel Type filter | `All` · `Ruby` · `Emerald` · `Sapphire` |
 | Archetype filter | `Archetype` · `any` when none is chosen, else the names |
@@ -1513,7 +1514,7 @@ The hit rate stands directly beside the median, never behind a hover (PRD PA-5).
 | Statement, state 53 | `No triple has a price from <league> yet.` |
 | Statement, state 54 | `N of M triples have a price from <league> so far.` |
 | Statement, state 55 | `Nothing matches these filters at N.NN div.` |
-| Chunk failure, state 57 | `This mode did not load. Reload the page.` · action `Reload` |
+| Mode failure, state 57 | `Rare Jewels cannot be shown. Reload the page, or use Crafting Bases.` · action `Reload` |
 
 A slot split prints as `2 prefixes, 1 suffix` or `1 prefix, 2 suffixes`.
 
@@ -1529,7 +1530,7 @@ The numbers continue *State Patterns*.
 | 54 | First pass not finished | Rare Jewels | Some triples have a price, and others have no search in the active league yet. The rows that exist rank as usual. The statement gives the count |
 | 55 | Filters match nothing | Any view | The statement shows. The filters stay as they are |
 | 56 | A file refused or not received | Rare Jewels | The failure screen of states 26 and 28, under the mode switch, with its retry |
-| 57 | The mode's code did not load | Rare Jewels | The chunk-failure string and its action |
+| 57 | The mode's code did not load, or failed while it drew the page | Rare Jewels | The mode-failure string and its action, under the mode switch |
 | 58 | Figure with no input | Synergy | The cell holds `—` beside the words `no price yet` or `none qualify` |
 | 59 | Low lift | Jackpots, open row | The words of the lift string, in `{colors.trust-rough}` |
 | 60 | Scarce row | Jackpots | It follows the full rows. The fourth triple prints `no listings`, never a figure |
@@ -1572,7 +1573,7 @@ Threshold. Every other control starts over. The two modes never share a threshol
   Crafting Item Level, state 49 a not-counted line, and state 50 a unit with no
   row.
 - **Component coverage.** Every component in DESIGN.md's token sheet has a row in
-  the Component Patterns index under the same name: header-bar, recipe-toggle,
+  the Component Patterns index under the same name: mode-switch, header-bar, recipe-toggle,
   level-toggle, threshold-control, filter-button, filter-modal, sync-button, sync-report-panel, list-statement, column-header,
   ev-tooltip, ranked-row, trust-mark, estimate-mark, mark-tooltip, odds-tooltip, chase-cell,
   expansion-panel, expansion-line, show-more, trade-link, unrankable-appendix,

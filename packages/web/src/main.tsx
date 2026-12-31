@@ -4,7 +4,7 @@ import './theme/inter.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
-import { App } from './App';
+import { PageRouter } from './mode/PageRouter';
 import { PageProvider } from './theme/PageProvider';
 
 const container = document.querySelector('#root');
@@ -15,7 +15,7 @@ if (container === null) {
 createRoot(container).render(
   <StrictMode>
     <PageProvider>
-      <App />
+      <PageRouter />
     </PageProvider>
   </StrictMode>,
 );

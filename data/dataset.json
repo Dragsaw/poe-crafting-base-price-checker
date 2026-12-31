@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "league": "Conquerors of Wraeclast",
-  "generatedAt": "2026-12-31T07:00:04.111Z",
+  "generatedAt": "2026-12-31T09:25:17.684Z",
   "entries": [
     {
       "entryKey": "[\"crafted\",\"accessory.amulet\",\"Amulets\",47,[\"explicit.stat_3917489142\",16,19],[\"explicit.stat_3917489142\",15,18]]",
@@ -1241,7 +1241,7 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T18:37:32.787Z",
+          "observedAt": "2026-12-31T07:20:15.637Z",
           "priceDivine": 3.5,
           "sampleSize": 10,
           "exchangeObservation": {
@@ -1249,11 +1249,11 @@
             "rate": 1,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T15:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T18:37:32.787Z",
+      "lastAttemptedAt": "2026-12-31T07:20:15.637Z",
       "lastSearchId": "H4sIAAAAAAAAA22QyQqDQAyG3yVnEVewvkoRSccogXFhJhZFfPfO1B6UmlOSP_mybGAFZbZQbjBOwuMAJVhSs8GXJtiDr-7k5wayTuRUHBoIoGUtZA6BG5emZdKsWELfUCdZkRR5khcPV_tGPZOf0LPDZ3kAPS5Q5pHDN2z9JEdoUVvag1tcnGRxGhdp9EdLf7D0hlXt1WnR44D6FJ9chULdaNbLH1ApstZlQ-xnTeLfYdCwXMt67FjB7u0DqddYSk8BAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -4453,19 +4453,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T19:34:43.869Z",
-          "priceDivine": 4.5,
+          "observedAt": "2026-12-31T07:58:34.030Z",
+          "priceDivine": 1.54,
           "sampleSize": 10,
           "exchangeObservation": {
-            "currencyId": "divine",
-            "rate": 1,
+            "currencyId": "chaos",
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T19:34:43.869Z",
+      "lastAttemptedAt": "2026-12-31T07:58:34.030Z",
       "lastSearchId": "H4sIAAAAAAAAA22Q2wrCMAyG3yXXY3Srx72KiMQuSqA70GbiGHt3U-fFRAuBNH_6_WkmiIIyRKgm6HrhroUKIrkh4NUTzNlbV_k0gYw9qYptDRnc2AuFReBay_TsPTuWPD24FGZrNDZ2o70P9AMlh4YVXxxMBg0-U3ZUg5pj8lLGDX2kOfsPLE1pTbHb2x-g_eDsH9h5Pq9mXf5wWd1XqUOhexfGr1WgcxSjVnNsBk-SNhIwsHy3NXhnB3M6L9jMGFBSAQAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -4475,19 +4475,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T19:35:59.048Z",
-          "priceDivine": 5,
+          "observedAt": "2026-12-31T07:59:18.108Z",
+          "priceDivine": 9.5,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "divine",
             "rate": 1,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T19:35:59.048Z",
+      "lastAttemptedAt": "2026-12-31T07:59:18.108Z",
       "lastSearchId": "H4sIAAAAAAAAA22Q3QqDMAyF3yXXIro62HyVIZLVOAL1hzYORXz3pXMXjq0QSHPS76RZIQjKFKBcYRiFhx5KCGQnj3dHsCVvXeXbCrKMpCr2DSTQshPyu8CNlmkeHVuWND6o8-ycaRSm0N4nuomiQ8eKzy9ZAh3OMbuqQcMheimjRRdoS_4DT0Vu8ovJfnjmQzN_WNVWHUbdv1Af7ofUotBj8MvXJtBaCkGrKXaTI4kL8ehZvts6fLCFLZ4Xsb1T8FEBAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -4585,19 +4585,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T19:37:14.154Z",
-          "priceDivine": 0.5589,
+          "observedAt": "2026-12-31T08:00:02.185Z",
+          "priceDivine": 0.4928,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "chaos",
-            "rate": 0.0486,
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T19:37:14.154Z",
+      "lastAttemptedAt": "2026-12-31T08:00:02.185Z",
       "lastSearchId": "H4sIAAAAAAAAA22Q2wrCMAyG3yXXY3QHD9uryBixixLoDrSZKGPvbqpeTLQQSPOn359mgSAoc4B6gXESHgeoIZCdPZ4dwZq8dJVPC8hjIlVx6CCBCzsh_xa40zLdJ8eWJY0P2szsjEZZlNp7QzdTdOhZ8dnRJNDjPWaVGnQcopcyLugCrclfYJ7tc1Mdyl3-Ayw-uOIPrFmbzazvP7Sb-ya1KHQd_eNrFWgthaDVFPvZkcSNePQs3209XtnCGs8TXnPgrlIBAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -4717,19 +4717,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T19:38:29.607Z",
-          "priceDivine": 0.0293,
+          "observedAt": "2026-12-31T08:00:46.318Z",
+          "priceDivine": 0.0366,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0026,
+            "rate": 0.0029,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T19:38:29.607Z",
+      "lastAttemptedAt": "2026-12-31T08:00:46.318Z",
       "lastSearchId": "H4sIAAAAAAAAA22Q3QrCMAyF3yXXQ1Y7QfcqMkbsogS6H9pMNsbe3VS92NBCIM1Jv5NmgSgoY4RygX4Q7jsoIZIbA948wZq9dZWvC8g8kKrYNZDBnb1Q-AjcaJmmwbNjOaQHtclPuUZhC-19oh8pObSseHPOM2hxStlFDRqOyUsZd_SR1uwv0B7Pp8JccvPDs-aLs_YPrVqrzbCfT9Sb-yZ1KPTow7zbBTpHMWr1gO3oSdJKAgaWfVuLD3awpvMCIoWMtVMBAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -4783,19 +4783,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T19:39:45.413Z",
-          "priceDivine": 0.0255,
+          "observedAt": "2026-12-31T08:01:30.464Z",
+          "priceDivine": 0.022,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0026,
+            "rate": 0.0029,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T19:39:45.413Z",
+      "lastAttemptedAt": "2026-12-31T08:01:30.464Z",
       "lastSearchId": "H4sIAAAAAAAAA22Q0QrCMAxF_yXPRTa3ifNXRCR2mQQ6N9pMHKP_bup82NBCIM1Nz00zQxCUMcBphn4Q7h9wgkB29HhzBNF8dJXPM8g0kKr4aMBAy07ILwI3WqbX4Niy7NKDa55VmUZZlNr7RDdScuhY8fkxM9DhK2W1GjQckpcyWnSBovkLLKrqcNyXdV7_AIvqyyv-4S7xspp2-cV1dV-lFoXuvZ82y0BrKQSt7rAbHUnaiUfPsm3r8M4WYjpvCuXRe1QBAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -4915,19 +4915,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T19:41:01.213Z",
-          "priceDivine": 8,
+          "observedAt": "2026-12-31T08:02:14.641Z",
+          "priceDivine": 7.5,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "divine",
             "rate": 1,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T19:41:01.213Z",
+      "lastAttemptedAt": "2026-12-31T08:02:14.641Z",
       "lastSearchId": "H4sIAAAAAAAAA22Q0QrCMAxF_yXPRTY30fkrIiN22Qi0brSZKGP_bup82NBCIM1Nz00zQRSUMcJ5gn4Q7u9whkh2DHhzBLP56CpfJpDXQKrivQEDLTuhsAjcaJmeg2PLsksP6jw7ZBplUWrvA91IycGz4vNTZsDjM2WVGjQck5cyWnSRZvMXWOWnY1ntf2jFl1X8IV3n62rQ5QP16r5KLQp1fXht9oDWUoxa3aEfHUlaR8DAsm3z2LGFOZ034-2YdU8BAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -5135,19 +5135,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T19:42:17.341Z",
-          "priceDivine": 0.0344,
+          "observedAt": "2026-12-31T08:02:58.783Z",
+          "priceDivine": 0.0601,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0026,
+            "rate": 0.0029,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T19:42:17.341Z",
+      "lastAttemptedAt": "2026-12-31T08:02:58.783Z",
       "lastSearchId": "H4sIAAAAAAAAA22Q2wrCMAyG3yXXYzBX27FXEZHYZRLoDrSpKGPvbuu8mGiukvzJl8MCQVBigHaBaRaeRmghkI0er45gLd56kk8LyHOmpOLYQQE9OyG_CdylND1mx5alzA2Xg1GN1kddqVR7RxcpTxg44U0BAz6gbRK845DnpP4eXaC1-AurtKlqo2tlfmCq-tDU8Q_uvJ53m24XXHbxzrUodJv88-sRaC2FkLIlDtGR5H949CzfZQPe2MKa7QWqxL12UAEAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -5157,19 +5157,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T19:43:33.533Z",
-          "priceDivine": 0.014,
+          "observedAt": "2026-12-31T08:03:42.867Z",
+          "priceDivine": 0.0616,
           "sampleSize": 10,
           "exchangeObservation": {
-            "currencyId": "exalted",
-            "rate": 0.0026,
+            "currencyId": "chaos",
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T19:43:33.533Z",
+      "lastAttemptedAt": "2026-12-31T08:03:42.867Z",
       "lastSearchId": "H4sIAAAAAAAAA22Q2wqDMAyG3yXXMlDrAV9ljJHVKIF6oI1DEd997dyFMnOV5E--HFZwgjI5qFYYRuGhhwoc6cniyxBs0Vf38n0FWUbyKvY1RNCwEbK7wLVP0zwa1iy30PBMClXmeZbHyte-0UwUJnTs8UUEHc5QlR5eswtzfH-DxtEWXcLStEiyRCWq-IOp-EdT2QXusT0Om-4XPA_xwdUo1A52OT0CtSbnfPaG3WRIwj8sWpZzWYcta9iCfQANdsBFUAEAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -5663,19 +5663,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T19:44:50.367Z",
-          "priceDivine": 0.1944,
+          "observedAt": "2026-12-31T08:04:27.016Z",
+          "priceDivine": 0.0924,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "chaos",
-            "rate": 0.0486,
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T19:44:50.367Z",
+      "lastAttemptedAt": "2026-12-31T08:04:27.016Z",
       "lastSearchId": "H4sIAAAAAAAAA22Q2w6CMAyG36XXxDA5THkVQ0wd1TQZQrbOSAjv7iZeYLRXbf_262EGLyjBQzPDMAoPd2jAkwkOL5Zgyd56lE8zyDRSVPHeQQZXtkJuFbiLaXqOlg3LLjWci-NB7ctc6zrWPtAGShN6jvhSZ9DjE5oqj_iOfZoUCVe0npbsL07VWhW6Lkr9i1MfXFn9wbVLu9l1veG8iTeuQaHb4KavV6Ax5H3M7rAPliR9xKFj-S7r8cYGlmQvXtIseFIBAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -5685,19 +5685,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T19:46:07.441Z",
-          "priceDivine": 0.1701,
+          "observedAt": "2026-12-31T08:05:11.117Z",
+          "priceDivine": 0.1232,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "chaos",
-            "rate": 0.0486,
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T19:46:07.441Z",
+      "lastAttemptedAt": "2026-12-31T08:05:11.117Z",
       "lastSearchId": "H4sIAAAAAAAAA22Q2w6CMAyG36XXxCAOp7yKMaaOYpqMQ7ZiNGTv7iZeQKRXbf_262ECLyijh2qCfhDuO6jAkxkd3i1ByL56lC8TyHugqGJXQwYNWyE3C1zHNL0Gy4Zllxpuh_NpX6hc62OsfaIdKU1oOeKVzqDFF1RlHvE1-zQpEhq0nkK2jTvooixUofQ_bv_DqXIDdw3Xxa7zDbdFvHANCj169169Ao0h72N2h-1oSdJHHDqWdVmLDzYQkn0A-WBRS1IBAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -5751,19 +5751,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T19:47:25.028Z",
-          "priceDivine": 0.0486,
+          "observedAt": "2026-12-31T08:05:55.418Z",
+          "priceDivine": 0.0616,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "chaos",
-            "rate": 0.0486,
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T19:47:25.028Z",
+      "lastAttemptedAt": "2026-12-31T08:05:55.418Z",
       "lastSearchId": "H4sIAAAAAAAAA22Q2w6CMAyG36XXhIQwmfAqxpg6qmmyCdk6AyG8u5t4gdFetf3br4cFgqDEAN0Cwyg8PKCDQCZ6vFqCtXjrST4tIPNIScVHDwXc2Ar5TeA-pWkaLRuWMjdc2mOtVXtom1T6RBspD3Cc6LoAhxN0x8TuOeQxqf2GNtBa_GVVja5q3dRK_8BU9aGpwx_ceT3vFt0OuOzinWtQ6D74-esPaAyFkLIlumhJ8js8epbvMod3NrBmewHGfg46TwEAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -5773,19 +5773,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T18:27:40.154Z",
-          "priceDivine": 0.0234,
+          "observedAt": "2026-12-31T07:14:21.548Z",
+          "priceDivine": 0.0616,
           "sampleSize": 10,
           "exchangeObservation": {
-            "currencyId": "exalted",
-            "rate": 0.0028,
+            "currencyId": "chaos",
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T15:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T18:27:40.154Z",
+      "lastAttemptedAt": "2026-12-31T07:14:21.548Z",
       "lastSearchId": "H4sIAAAAAAAAA22Q2w6CMAyG36XXxEQYTngVY0gdxTTZhGzFQAjv7iZeYLRXbf_262GBIChjgHqBfhDuH1BDIDN6vFmCNXvrUb4sIPNAUcVHCxl0bIX8JnAb0zQNlg3LITU01bnQqiqrUyx9oh0pDXAc6ToDhxPU58huOaQxsb1DG2jN_rKKQudlrnKlf2Dq-KGp8g_uul53i24HNLt45xoUuvd-_voDGkMhxOwB3WhJ0js8epbvMod3NrAmewFhzHMJTwEAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -9183,19 +9183,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T19:48:42.561Z",
-          "priceDivine": 1,
+          "observedAt": "2026-12-31T08:06:39.598Z",
+          "priceDivine": 0.808,
           "sampleSize": 10,
           "exchangeObservation": {
-            "currencyId": "divine",
-            "rate": 1,
+            "currencyId": "chaos",
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T19:48:42.561Z",
+      "lastAttemptedAt": "2026-12-31T08:06:39.598Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0arCMAyG3yXXQ5zdHPgqB5G4RQm0606bijL67qZ6OEzUXiX50y9_MkMUlBRhN4OfhP0IO4jUp4BHS5Crh67yzwxym0hVHAeo4MRWKDwFHrRM18lyz7IqHw6bTbtujenaTnsvaBOVCY4Vb9oKHF5LoPiBY5mkhBPaSLn6iKu3XW26rWnecU39h2s-4fZ5v_D63OGwyBdhj0JnH24vp8DgfAqro_d6BOUHDCyvLQ7P3EPOqtJv4snRKF9GYHjYLm7Xpf3yv0Vd0rhQy7sDRZ4fXp0BAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -9337,19 +9337,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T19:50:00.538Z",
-          "priceDivine": 1,
+          "observedAt": "2026-12-31T08:07:23.707Z",
+          "priceDivine": 0.7392,
           "sampleSize": 10,
           "exchangeObservation": {
-            "currencyId": "divine",
-            "rate": 1,
+            "currencyId": "chaos",
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T19:50:00.538Z",
+      "lastAttemptedAt": "2026-12-31T08:07:23.707Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQYYvCMAyG_0s-D5ndxtC_cojELUqgXXdtKsrof79UD5mc109J3vTJmywQBSVF2C_gZ2E_wR4iDSngyRLk6qGr_LWA3GdSFacRKjizFQpPgUct0222PLBsyoejMV3dNU3f9dp7RZuoTHCs-KarwOGtBIofOZZJSjijjZSrj7jWmLo2_c60f3Dt9hfXfsId8mHl9bnDcZWvwgGFLj7c306BwfkUNifv9QjKDxhY3lscXniAnFWl78Szo0n-GYHhYbu4rUv79bXFtqRxpZb3A277eJydAQAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -9975,19 +9975,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T19:51:18.798Z",
-          "priceDivine": 1,
+          "observedAt": "2026-12-31T08:08:07.838Z",
+          "priceDivine": 0.7084,
           "sampleSize": 10,
           "exchangeObservation": {
-            "currencyId": "divine",
-            "rate": 1,
+            "currencyId": "chaos",
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T19:51:18.798Z",
+      "lastAttemptedAt": "2026-12-31T08:08:07.838Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0arCMAyG3yXXQ5zdHPgqB5G4RQm0606bijL67qZ6OEzUXiX50-9PMkMUlBRhN4OfhP0IO4jUp4BHS5Crh67yzwxym0hVHAeo4MRWKDwFHrRM18lyz7IqHw6bTbtujenaTnsvaBMVB8eKN20FDq8lUPzAsTgp4YQ2Uq4-4uptV5tua5p3XFP_4ZpPuH3eL2Z97nBY5IuwR6GzD7eXU2BwPoXV0Xs9gvIDBpbXFodn7iFnVek38eRolC8WGB5jl2nXpf3yv0Vd0rhIy7sD7zZOWZ0BAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -10129,19 +10129,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T19:52:37.368Z",
-          "priceDivine": 1,
+          "observedAt": "2026-12-31T08:08:51.988Z",
+          "priceDivine": 0.77,
           "sampleSize": 10,
           "exchangeObservation": {
-            "currencyId": "divine",
-            "rate": 1,
+            "currencyId": "chaos",
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T19:52:37.368Z",
+      "lastAttemptedAt": "2026-12-31T08:08:51.988Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQYYvCMAyG_0s-D5ndxtC_cojELUqgXXdtKsrof79UD5mc109J3vR5kywQBSVF2C_gZ2E_wR4iDSngyRLk6qGr_LWA3GdSFacRKjizFQpPgUct0222PLBsyoejMV3dNU3f9dp7RZuoODhWfNNV4PBWAsWPHIuTEs5oI-XqI641pq5NvzPtH1y7_cW1n3CHfFjN-tzhuMpX4YBCFx_ub6fA4HwKm5P3egTlBwws7y0OLzxAzqrSd-LZ0ST_WGB4jF2mrUv79bXFtqRxlZb3A8RTKZudAQAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -10701,19 +10701,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T19:53:56.252Z",
-          "priceDivine": 1,
+          "observedAt": "2026-12-31T08:09:36.163Z",
+          "priceDivine": 0.7392,
           "sampleSize": 10,
           "exchangeObservation": {
-            "currencyId": "divine",
-            "rate": 1,
+            "currencyId": "chaos",
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T19:53:56.252Z",
+      "lastAttemptedAt": "2026-12-31T08:09:36.163Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQYYvCMAyG_0s-D3F2c-BfOUTiFiXQrrs2FWX0v5vqcWyc109J3vTJm8wQBSVFOMzgJ2E_wgEi9Sng2RLk6qWr_DWDPCZSFccBKriwFQpvgQct032y3LNsyofTbtduW2O6ttPeG9pEZYJjxZu2Aof3Eih-4FgmKeGCNlKuPuLqfVebbm-av7im_sE1n3DHfFx4fe9wWuSLsEehqw-P1SkwOJ_C5uy9HkH5AQPLusXhlXvIWVX6Tjw5GuWfERhetovbbWm_rdP4u1Sdy3sCqwvJJZ0BAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -10855,19 +10855,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T19:55:15.445Z",
-          "priceDivine": 1.4337,
+          "observedAt": "2026-12-31T08:10:20.398Z",
+          "priceDivine": 2,
           "sampleSize": 10,
           "exchangeObservation": {
-            "currencyId": "chaos",
-            "rate": 0.0486,
+            "currencyId": "divine",
+            "rate": 1,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T19:55:15.445Z",
+      "lastAttemptedAt": "2026-12-31T08:10:20.398Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0WrDMAxF_0XPoaROQlh_ZZSiJmoR2HFmy6Ul-N8nt2MkrPOTpCsfXWmBKCgpwmEBPwv7CQ4QaUgBz5YgV09d5c8F5DGTqjiNUMGFrVB4CTxqme6z5YFlVz6cjOnqrmn6rtfeG9pEZYJjxTddBQ7vJVD8yLFMUsIFbaRcvcW1xtS16T9M-wfX7n9w7TvcMR9XXl87nFb5KhxQ6OrDY3MKDM6nsDt7r0dQfsDAsm1xeOUBclaVvhLPjib5ZwSGp-3iti7tt20af5fa5_K-AYBuruedAQAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -10877,19 +10877,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T19:56:34.715Z",
-          "priceDivine": 0.0614,
+          "observedAt": "2026-12-31T08:11:04.528Z",
+          "priceDivine": 0.0616,
           "sampleSize": 10,
           "exchangeObservation": {
-            "currencyId": "exalted",
-            "rate": 0.0026,
+            "currencyId": "chaos",
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T19:56:34.715Z",
+      "lastAttemptedAt": "2026-12-31T08:11:04.528Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ3WrDMAyF30XXocSpm7C8yihFTdQisOPMP6Ul-N0nt2MkrPOV5SN_R0cLhIgxBegXcHNkN0EPgYbk8WwIcvXURf5cID5mEhWnESq4sInkXwKP8kz32fDAcVc-nHStDm2jat1I7w1NouJgWfAfTQUW79Cruhb-yKFYCeKCJlCu3vJU26l91-5194en1Q9PH97gjvm4GvYV4rSqV9cBI12df2x2gd665Hdn52QLwvfoOW5bLF55gJxFpa_Es6Up_mOB_jl2mbZkp9u2DL-hVC7nG5lW-LqeAQAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -10921,19 +10921,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T19:57:54.711Z",
-          "priceDivine": 0.0486,
+          "observedAt": "2026-12-31T08:11:48.619Z",
+          "priceDivine": 0.0924,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "chaos",
-            "rate": 0.0486,
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T19:57:54.711Z",
+      "lastAttemptedAt": "2026-12-31T08:11:48.619Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ3YrCMBCF32WuiySh7mJfZREZ21EGkqabH1FK3t2JirSsm6tMzuQ7c2aGmDDlCN0MfkrsR-ggUp8DHi1BaR66yD8zpNtEouI4QAMntonCU-BBnuk6We45beqHQ6v09sto1RrpvaDNVB0cC35nGnB4hU4rJfyBY7USxAltpNJ85hmjlPnemfYPr9UvXrv9gNuX_WLYZ4jDol5ce0x09uG22gUG53PYHL2XLQg_YOC0bnF45h5KEZV-M0-OxvSPBYbH2HXamp0u6zK-Q-lSzx2yM594ngEAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -10943,19 +10943,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T19:59:14.531Z",
-          "priceDivine": 0.0486,
+          "observedAt": "2026-12-31T08:12:32.714Z",
+          "priceDivine": 0.0616,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "chaos",
-            "rate": 0.0486,
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T19:59:14.531Z",
+      "lastAttemptedAt": "2026-12-31T08:12:32.714Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQXYrDMAyE76LnUJKNk5RcZSlFTdQisOOsf0pL8N1XbpeS0K6fLI_8jUYL-IAheugXsHNgO0EPnobo8KQJUvHQRf5eINxnEhWnEQo4sw7kngKP8ky3WfPAYZc_HFXZfJV1p_aN9F5RR8oOhgWv9gUYvEHfloIf2WcnIZxRe0rFR1zVdlXdtbXq3nHVH041H3CHdFjN-sxwXNWr64CBLtbdN6tAZ2x0u5O1sgThO3Qcti0GLzxASqLST-TZ0BT-sUD3GDtPm7PTdVv6V6gq5fMLowC58Z0BAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -10987,19 +10987,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T20:00:35.031Z",
-          "priceDivine": 0.0345,
+          "observedAt": "2026-12-31T08:13:16.845Z",
+          "priceDivine": 0.0674,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0026,
+            "rate": 0.0029,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T20:00:35.031Z",
+      "lastAttemptedAt": "2026-12-31T08:13:16.845Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ3W7CMAyF38XXFQpZOlhfZULItAZZSpouPwhU5d3nwDS1GstVnON8x8czxIQpR-hm8FNiP0IHkfoc8GQJSvPQRf6cId0nEhXHARo4s00UngIP8ky3yXLPaVM_HI1qtXrbmX0rvVe0maqDY8GbfQMOb9C9K8EPHKuTEM5oI5XmNU5rpfTuQ5u_uO0PzrQvcIdyWMz6zHBc1Itrj4kuPtxXq8DgfA6bk_eyBOEHDJzWLQ4v3EMpotJX5snRmP6xwPAYu05bs9N1XcbfUNtSzzeIZd4znQEAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -11405,19 +11405,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T20:01:44.519Z",
-          "priceDivine": 0.0371,
+          "observedAt": "2026-12-31T08:14:00.984Z",
+          "priceDivine": 0.0924,
           "sampleSize": 10,
           "exchangeObservation": {
-            "currencyId": "exalted",
-            "rate": 0.0026,
+            "currencyId": "chaos",
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T20:01:44.519Z",
+      "lastAttemptedAt": "2026-12-31T08:14:00.984Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ3W7CMAyF38XXFWpK1m59lQkh0xpkKWm6_CBQlXefAwgVjeUqx-fks-MFQsSYAvQLuDmym6CHQEPyeDAEubr5Yn8vEK8ziYvTCBUc2UTyd4NHKdNlNjxw3JQHe1W3TVN_aq0le0aTqHSwLPivpgKLF-hVXQt_5FBaCeKIJlCu3vPaTm27dqu7PzytHjz98Qa3y7vVsPdP7Fd6dR0w0sn568su0FuX_ObgnGxB-B49x9eIxRMPkLO49JN4tjTFf1qgf46tSvx8k2X4sgoKK1nOL9YzD6KeAQAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -11449,19 +11449,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T20:02:53.507Z",
-          "priceDivine": 0.0371,
+          "observedAt": "2026-12-31T08:14:45.166Z",
+          "priceDivine": 0.0616,
           "sampleSize": 10,
           "exchangeObservation": {
-            "currencyId": "exalted",
-            "rate": 0.0026,
+            "currencyId": "chaos",
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T20:02:53.507Z",
+      "lastAttemptedAt": "2026-12-31T08:14:45.166Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQXY7CMAyE7-LnCqVRYJdeZYWQaQ2ylDTd_CBQlbvjwGpVBOQp45l8djxDTJhyhG4GPyX2I3QQqc8BD5agNHdf7J8Z0nUicXEcoIEj20ThYfAgZbpMlntOq_pg36qN1urbGCPZM9pMtYNjwW91Aw4v0LVKCX_gWFsJ4og2Umne8ozQlP7a6leeaf94Zv0Gtyu7xbCPT-wXenHtMdHJh-vTLjA4n8Pq4L1sQfgBA6fniMMT91CKuPSbeXI0pg8tMPyP3db4-S7r8HUVFBeynhv9VmhgngEAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -11559,19 +11559,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T20:04:02.926Z",
-          "priceDivine": 2.4337,
+          "observedAt": "2026-12-31T08:15:29.336Z",
+          "priceDivine": 1.424,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "chaos",
-            "rate": 0.0486,
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T20:04:02.926Z",
+      "lastAttemptedAt": "2026-12-31T08:15:29.336Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ4arCMAyF3yW_hzi7OfBVLiJxixJo1902FWX03U31cpmo_ZXTk34nzQxRUFKE3Qx-EvYj7CBSnwIeLUGuHr7aPzPIbSJ1cRygghNbofA0eNBruk6We5ZVeXDYbNp1a0zXdtp7QZuoJDhWvGkrcHgtheIHjiVJCSe0kXL1EVdvu9p0W9O845r6D9d8wu3zfjHr8w-HhV6UPQqdfbi9rAKD8ymsjt7rEpQfMLC8tjg8cw85q0u_iSdHo3yJwPA_dl3aLw9Zhl8XGReynDvKZmqCnQEAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -11713,19 +11713,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T20:05:12.271Z",
-          "priceDivine": 2.458,
+          "observedAt": "2026-12-31T08:16:13.419Z",
+          "priceDivine": 2.232,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "chaos",
-            "rate": 0.0486,
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T20:05:12.271Z",
+      "lastAttemptedAt": "2026-12-31T08:16:13.419Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ4arCMAyF3yW_h8xuY-irXETiFiXQrrttKsrou99ULzK53v7K6Um_k2aBKCgpwn4BPwv7CfYQaUgBT5YgVw9f7a8F5D6TujiNUMGZrVB4GjzqNd1mywPLpjw4GtPVXdP0Xa-9V7SJSoJjxTddBQ5vpVD8yLEkKeGMNlKuPuJaY-ra9DvT_sG1219c-wl3yIfVrM8_HFd6VQ4odPHh_rYKDM6nsDl5r0tQfsDA8t7i8MID5KwufSeeHU3yTwSG19jb0n59yDJ8XWRcyXJ-AOEDDUCdAQAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -11735,19 +11735,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T20:06:21.855Z",
-          "priceDivine": 0.0281,
+          "observedAt": "2026-12-31T08:16:57.632Z",
+          "priceDivine": 0.0542,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0026,
+            "rate": 0.0029,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T20:06:21.855Z",
+      "lastAttemptedAt": "2026-12-31T08:16:57.632Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQXY7CMAyE7-LnCjVq2rJcZYWQaQ2ylDTd_CBQlbvjwEpbBJsnO-N848wCIWJMAXYLuDmym2AHgYbk8WgIcvXQRf5eIN5mEhWnESo4sYnknwKPck3X2fDAcVMeHBq91V3bt7WS2QuaRMXBsuBVV1dg8SrVVy0GI4fiJYwTmkC5-ghUXa-avmt0_wbU6pen2w-4fd6vtn3-4rDqV-WAkc7O317CQG9d8pujcxKD8D16jq8jFs88QM6i0k_i2dIU_7FA_5dDGb882rJ8iYLCqi3nDgrzPx6fAQAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -11779,19 +11779,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T20:07:32.093Z",
-          "priceDivine": 0.0486,
+          "observedAt": "2026-12-31T08:17:41.744Z",
+          "priceDivine": 0.0352,
           "sampleSize": 10,
           "exchangeObservation": {
-            "currencyId": "chaos",
-            "rate": 0.0486,
+            "currencyId": "exalted",
+            "rate": 0.0029,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T20:07:32.093Z",
+      "lastAttemptedAt": "2026-12-31T08:17:41.744Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQXY7CMAyE7-LnCqUlhYWrIIRMa5ClpCn5QaAqd8eBlbZoIU92xvnGmQlCxJgCbCdwY2Q3wBYCdcnj0RDk6qmLvJsg3kcSFYceKjixieRfAvdyTbfRcMdxUR4clvpHr9p1q2qZvaJJVBwsC75eqQos3qTaKDHoORQvYZzQBMrVR6BuGqWa9abR_4C6_uXp9gNun_ezbV-_OMz6WdlhpLPz97cw0FuX_OLonMQgfI-e4_uIxTN3kLOodEk8WhriFwv0fzmU8euzLcuXKCjM2nIeIZZY3J8BAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -12285,19 +12285,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T20:08:42.450Z",
-          "priceDivine": 2,
+          "observedAt": "2026-12-31T08:18:25.870Z",
+          "priceDivine": 1.5,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "divine",
             "rate": 1,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T20:08:42.450Z",
+      "lastAttemptedAt": "2026-12-31T08:18:25.870Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ2wrCMAyG3yXXQ5zdHPgqIhK3KIF2nT2IMvruplNkQ-1Vkv_vl8MIPmCIHnYj2CGw7WEHntro8KQJUjHpIu9HCI-BRMW-gwLOrAO5l8CdlOk-aG45rPKH42ZTr2ulmroR7w11pNzBsOBVXYDBew4E37HPnYRwRu0pFT9x5bYpVbNV1TeuKt-46hfukA6zWV87HGf5LGwx0MW6x-IU6IyNbnWyVo4gfIeOw9Ji8MItpCQqXSMPhvrwpwW6z9hltt-W6eSZdlmn_J6OW-3-nQEAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -12439,19 +12439,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T20:09:52.891Z",
-          "priceDivine": 1.972,
+          "observedAt": "2026-12-31T08:19:10.029Z",
+          "priceDivine": 1,
           "sampleSize": 10,
           "exchangeObservation": {
-            "currencyId": "chaos",
-            "rate": 0.0486,
+            "currencyId": "divine",
+            "rate": 1,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T20:09:52.891Z",
+      "lastAttemptedAt": "2026-12-31T08:19:10.029Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ7arCMAyG7yW_h8xuY-itiEjcogTadfZDlNF7P-k8yIbaX0net08-JvABQ_Swn8COge0Ae_DURYdnTZCKWRf5MEF4jiQqDj0UcGEdyL0E7qVMj1Fzx2GTP5yUasqmqtqmFe8ddaTcwbDgq6YAg48cCL5nnzsJ4YLaUyq-4mqlylK1O1V_4OrtP67-hjum42LW1w6nRb4IOwx0te65OgU6Y6PbnK2VIwjfoeOwthi8cgcpiUq3yKOhIfxoge499jbb7-t09sy7lCm_P6U-ijydAQAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -13077,19 +13077,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T20:11:03.574Z",
-          "priceDivine": 0.4343,
+          "observedAt": "2026-12-31T08:19:54.220Z",
+          "priceDivine": 0.3696,
           "sampleSize": 10,
           "exchangeObservation": {
-            "currencyId": "exalted",
-            "rate": 0.0026,
+            "currencyId": "chaos",
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T20:11:03.574Z",
+      "lastAttemptedAt": "2026-12-31T08:19:54.220Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ4arCMAyF3yW_hzi7OfBVLiJxixJo1902FWX03U31cpmo_ZXTc_olzQxRUFKE3Qx-EvYj7CBSnwIeLUGuHr7aPzPIbSJ1cRygghNbofA0eNBruk6We5ZVeXDYbNp1a0zXdpq9oE1UOjhWvGkrcHgtheIHjqWTEk5oI-XqI67edrXptqZ5xzX1H675hNvn_WLW5x8OC70oexQ6-3B7WQUG51NYHb3XJSg_YGB5jTg8cw85q0u_iSdHo3xpgeF_7LrELw9Zhl8XGRduOXdgzjuFnQEAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -13231,19 +13231,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T20:12:14.783Z",
-          "priceDivine": 1,
+          "observedAt": "2026-12-31T08:20:38.344Z",
+          "priceDivine": 0.8388,
           "sampleSize": 10,
           "exchangeObservation": {
-            "currencyId": "divine",
-            "rate": 1,
+            "currencyId": "chaos",
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T20:12:14.783Z",
+      "lastAttemptedAt": "2026-12-31T08:20:38.344Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ4arCMAyF3yW_h8xuY-irXETiFiXQrrttKsrou99ULzK53v7K6Tn9kmaBKCgpwn4BPwv7CfYQaUgBT5YgVw9f7a8F5D6TujiNUMGZrVB4GjzqNd1mywPLpjw4GtPVXdP0Xa_ZK9pEpYNjxTddBQ5vpVD8yLF0UsIZbaRcfcS1xtS16Xem_YNrt7-49hPukA-rWZ9_OK70qhxQ6OLD_W0VGJxPYXPyXpeg_ICB5T3i8MID5KwufSeeHU3yTwsMr7G3JX59yDJ8XWRcueX8AEurXEedAQAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -15937,7 +15937,7 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T20:13:25.978Z",
+          "observedAt": "2026-12-31T08:21:22.517Z",
           "priceDivine": 4.5,
           "sampleSize": 10,
           "exchangeObservation": {
@@ -15945,11 +15945,11 @@
             "rate": 1,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T20:13:25.978Z",
+      "lastAttemptedAt": "2026-12-31T08:21:22.517Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0W7CMAxF_8XPFSJrabb-yoSQlxpmKWm7xEGgKv9OAmhqNZanONc599ozBEGJAboZxkl4HKCDQCZ6_LIEqbrrWf6cQa4TZRWHHio4shXyD4H7_EyXybJh2ZQPh_rjXb01W63b3HtGG6k4OM74na7A4QW6VmV8z6E4ZcIRbaBUvcSpVqtat3Wj_-Aa9cQ1uxe4fdovsj5mOCzqxdWg0Gn019Uq0Lsx-o35piBlGx49y7rF4YkNpJRV-ok8ORrkHwv099gl7ba0n9dl-B1KpXJu8SHOUp0BAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -15959,19 +15959,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T20:14:37.241Z",
-          "priceDivine": 5.5,
+          "observedAt": "2026-12-31T08:22:06.758Z",
+          "priceDivine": 5,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "divine",
             "rate": 1,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T20:14:37.241Z",
+      "lastAttemptedAt": "2026-12-31T08:22:06.758Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0W7CMAxF_8XPFaIlJVt_ZULISw2zlLQlcRCoyr8vgWlqNZanONc599ozBEGJAboZxkl4HKCDQCZ6_LQEqXroWf6YQe4TZRWHHio4sRXyT4H7_Ey3ybJh2ZQPx937W92ordb73HtFG6k4OM74Vlfg8Abdvs74nkNxyoQT2kCpeo3b6aZtVKP0H5yqf3CqfYE7pMMi63OG46JeXA0KnUd_X60CvRuj35gvClK24dGzrFscntlASlmlS-TJ0SD_WKB_xC5pt6X9ui7D71B1KucbVtAscZ0BAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -15981,19 +15981,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T20:15:48.745Z",
-          "priceDivine": 12.5,
-          "sampleSize": 7,
+          "observedAt": "2026-12-31T08:22:50.953Z",
+          "priceDivine": 4.5,
+          "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "divine",
             "rate": 1,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T20:15:48.745Z",
+      "lastAttemptedAt": "2026-12-31T08:22:50.953Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0W7CMAxF_8XPFWqzQEd_ZULISw2zlLQlcRCoyr8vgWlqNZanONc599ozBEGJAboZxkl4HKCDQCZ6_LQEqXroWf6YQe4TZRWHHio4sRXyT4H7_Ey3ybJh2ZQPx7f9e6N03ba73HtFG6k4OM74bVuBwxt0uybjew7FKRNOaAOl6iVOK1XXqt0r_Qenmx-c3r7AHdJhkfU5w3FRL64Ghc6jv69Wgd6N0W_MFwUp2_DoWdYtDs9sIKWs0iXy5GiQfyzQP2KXtHVpv67L8DtUk8r5BtpEqZCdAQAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -16003,19 +16003,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T20:17:00.676Z",
-          "priceDivine": 0.0345,
+          "observedAt": "2026-12-31T08:23:35.058Z",
+          "priceDivine": 0.1232,
           "sampleSize": 10,
           "exchangeObservation": {
-            "currencyId": "exalted",
-            "rate": 0.0026,
+            "currencyId": "chaos",
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T20:17:00.676Z",
+      "lastAttemptedAt": "2026-12-31T08:23:35.058Z",
       "lastSearchId": "H4sIAAAAAAAAA3VQ0arCMAz9lzwPWbVu4K-ISOyiN9Bus01FGf332yqXu6H2KclJzzk5EwRBiQF2Ewyj8NDDDgKZ6PFkCVL1xDO8n0AeI2UU-w4qOLMV8i-Auzym-2jZsKzKh6Ou1bZZq1qv8-4NbaSi4DjTq1pV4PCeK1VngY5D0cocZ7SBUvWRUDWt2rTNRrdvhPqPT28_0B3SYeb2dcVx1s9Kg0KXwT8WYaB3Q_Qr80NBSh4ePctyxeGFDaSUUbpGHh318kUC_dN2cVtup9uyDf8ppfJ-AbHImrOfAQAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -16025,19 +16025,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T18:33:48.663Z",
-          "priceDivine": 0.0517,
+          "observedAt": "2026-12-31T07:18:03.057Z",
+          "priceDivine": 0.0616,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "chaos",
-            "rate": 0.0517,
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T15:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T18:33:48.663Z",
+      "lastAttemptedAt": "2026-12-31T07:18:03.057Z",
       "lastSearchId": "H4sIAAAAAAAAA3VQ0W7CMAz8Fz9XqAkpSPzKhJCXGmYpabvEQaAq_74EhNZqLE-2z7k73wxRUFKEwwzjJDwOcIBINgX8dAS5eeAF_phB7hMVFIceGjizEwpPgPsyptvk2LJs6oeTaVW306o1uuxe0SWqCp4LvWpVAx5vpVJtEeg5Vq3CcUYXKTdvCbfbve600Wb_h9C8-Ez3hu6Yjwu3zytOi35RWhS6jOG-CgODH1PY2C-KUvMIGFjWKx4vbCHngtJ34snTIP9IYHjYrm7r7XRdt_E3pVzfDxY5eJCfAQAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -16047,19 +16047,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T20:18:12.962Z",
-          "priceDivine": 0.0486,
+          "observedAt": "2026-12-31T08:24:19.212Z",
+          "priceDivine": 0.0924,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "chaos",
-            "rate": 0.0486,
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T20:18:12.962Z",
+      "lastAttemptedAt": "2026-12-31T08:24:19.212Z",
       "lastSearchId": "H4sIAAAAAAAAA3VQ0WrDMAz8Fz2HYht3Zf2VUYrmqJ3ATjJbLi3B_167ZSxhnZ8knXx3uhmSoOQE-xnGSXgcYA-JXI746QlK98Ar_DGD3CaqKA49dHBiLxSfAPd1TNfJs2PZtA9Hq_T2zWhlTd29oM_UFAJXeq10BwGvtdKqCvScmlblOKFPVLrXhMYoZXbvxv4htD98dvuC7lAOC7fPK46LflE6FDqP8bYKA2MYc9y4L0rS8ogYWdYrAc_soJSK0nfmKdAg_0hgfNhubtvtdFm36Tel0t4dmq39cZ8BAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -16069,19 +16069,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T20:19:25.261Z",
-          "priceDivine": 0.1215,
+          "observedAt": "2026-12-31T08:25:03.308Z",
+          "priceDivine": 0.0924,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "chaos",
-            "rate": 0.0486,
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T20:19:25.261Z",
+      "lastAttemptedAt": "2026-12-31T08:25:03.308Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0W7CMAxF_8XPFWrXtGX8yoSQSQ1YStqSOAhU5d-XgDa1GsuT7escX3sGLyjBw26GcRIeB9iBJx0cHg1BLJ56kr9mkMdEScWhhwJObITcS-A-lek-GdYsm_zhoMrmo6w7tW1S7w1NoDzBcsJ_VgVYvKegTfiefZ6UCCc0nmLxFle1XVV3ba26Pzj1g1PNG9w-7hdeXzscFvki1Ch0Ht1jdQp0dgxuoy_kJV_DoWNZt1g8s4YYk0rXwJOlQf4Zge5pO7stc_ttnfrfpaqY3zect77pnQEAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -16091,19 +16091,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T18:35:03.310Z",
-          "priceDivine": 0.181,
+          "observedAt": "2026-12-31T07:18:47.218Z",
+          "priceDivine": 0.1848,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "chaos",
-            "rate": 0.0517,
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T15:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T18:35:03.310Z",
+      "lastAttemptedAt": "2026-12-31T07:18:47.218Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0W7CMAxF_8XPFSptShm_MiHkpYZZStoucRCoyr-TgECtBnmyfZ3ja0_gBSV42E0wjMJDDzvwpIPDH0MQi7ue5O8J5DpSUrHvoIAjGyH3ELhLZbqMhjXLKn84qLKpyrpV2yb1ntEEyhMsJ_zXugCLlxRsEr5jnyclwhGNp1i8xdV1WzWVqlT7D6eeONW8we3jfub1scNhls9CjUKnwV0Xp0Bnh-BW-pe85Gs4dCzLFosn1hBjUukv8Giplw8j0N1tZ7dlbj8vU_9aah3zuwE7RlzKnQEAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -16125,7 +16125,7 @@
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T20:20:37.604Z",
+      "lastAttemptedAt": "2026-12-31T08:25:47.598Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0W7CMAxF_8XPFQpZCoNfmRDyUsMsJW2XOAhU5d9JQJtajeXJ9nWOrz1BFJQUYT_BMAoPPewhkk0BPx1Bbh56kT8mkNtIRcW-gwZO7ITCU-CulOk6OrYsq_rhaFSr1dvWvLel94IuUZ3gueB36wY8XkuwKfiOY51UCCd0kXLzGqe1Unq70-YPzvzgTPsCd8iHmdfnDsdZPgstCp2HcFucAoMfUljZL4pSrxEwsCxbPJ7ZQs5Fpe_Eo6de_hmB4WG7ulW1_bJM4-9S61zfHbfS2SudAQAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -18931,19 +18931,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T20:21:50.447Z",
-          "priceDivine": 0.3888,
+          "observedAt": "2026-12-31T09:25:17.169Z",
+          "priceDivine": 0.154,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "chaos",
-            "rate": 0.0486,
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T20:21:50.447Z",
+      "lastAttemptedAt": "2026-12-31T09:25:17.169Z",
       "lastSearchId": "H4sIAAAAAAAAA3VQ7Y7CIBB8l_3dGLl-qa9yMWaPrt4m0PZgMZqGdxc0xjan_NrZGWZgJvCCEjzsJhhG4aGHHXjSweGPIYjFnU_09wRyHSmx2HdQwJGNkHsQ3KU1XUbDmmWVLxzK-qvcNO12UyftGU2gnGA52au1KsDiJU1qnQI69jkreRzReIrFW0PVtKpsm7Jq_xlWT7-qfmO3j_vZax-_OMzwbNQodBrcdVEGOjsEt9K_5CX34dCxLCUWT6whxsTSX-DRUi8fItC9esjy8xL6GcznBiEUI8CfAQAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -24432,19 +24432,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T01:59:41.670Z",
-          "priceDivine": 6,
+          "observedAt": "2026-12-31T07:52:40.351Z",
+          "priceDivine": 10,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "divine",
             "rate": 1,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-27T23:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-29T02:46:10.831Z",
+      "lastAttemptedAt": "2026-12-31T07:52:40.351Z",
       "lastSearchId": "H4sIAAAAAAAAA3VQW47CMAy8i7-ratttKHCVFULe1lSWkqabRwWqcnccQKgINl-2ZzIz9gI-YIge9gvYKbAdYQ-euujwVxOk4oYL_LNAuEwkKI49FHBiHcjdAe5lTOdJc8ehzB-OVauaplFKbYQ7o46UHQyL_HdVqgIMnqVsSyUWPfvsJion1J5S8VFyV23bZle_6dUPsfqD0iEdVlHvKxxX_arsMNBg3eXlEuiMja4ctJ3J52s4dBxeOQYH7iAlQekv8mRoDP94oLulzmm_Mn1-LlHl1q_Q_K6sEybRnQEAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -24454,19 +24454,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T02:01:06.012Z",
-          "priceDivine": 0.0439,
+          "observedAt": "2026-12-31T07:53:24.640Z",
+          "priceDivine": 0.0176,
           "sampleSize": 10,
           "exchangeObservation": {
-            "currencyId": "chaos",
-            "rate": 0.0439,
+            "currencyId": "exalted",
+            "rate": 0.0029,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-27T23:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-29T02:47:26.205Z",
+      "lastAttemptedAt": "2026-12-31T07:53:24.640Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ3W6DMAyF38XXCEFToOurTFXlgossJYTlB7VCefc57TRRrcuVneN85zgr-IAhejiuYOfAdoIjeOqjw4smSMVDF_lzhXCfSVScBijgyjqQewo8yDXdZs09hzI_OKtK7ZqPqj0cZHZBHSk7GBb8ri7A4E2KpmzEYGCfvYRxRe0pFW-BddvVqmvVvvsDVO0PcF-9wZ3SaZP2ucV502_KHgON1t1fPgOdsdGVo7YL-fwhDh2H1xmDI_eQkqj0FXk2NIV_PNA9cue4OS0tv2vUufUbNZ9v8HPzDaABAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -24542,19 +24542,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T02:04:46.184Z",
-          "priceDivine": 0.0038,
+          "observedAt": "2026-12-31T07:54:08.838Z",
+          "priceDivine": 0.0337,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0025,
+            "rate": 0.0029,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-27T23:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-29T02:51:13.102Z",
+      "lastAttemptedAt": "2026-12-31T07:54:08.838Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQXY7CMAyE7-LnqippCyxXWSFkWlNZSppufipQlbuvAytUBJsnO-N8M84CPmCIHg4L2CmwHeEAnrro8KwJUnHXRf5eINwmEhXHHgq4sA7kHgL3ck3XSXPHocwPTnVVq_ar2u73MjujjpQdDAtebQoweJWiLVsx6NlnL2FcUHtKxWdgvVOtalSzewPW2z9gU33AHdNxlfaxxWnVr8oOAw3W3V4-A52x0ZWDtjP5_CEOHYfXGYMDd5CSqPQTeTI0hn880N1z57g5Lc3PNTa59Ss1n19Kp2JFoAEAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -24960,19 +24960,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T18:58:01.529Z",
-          "priceDivine": 4,
-          "sampleSize": 10,
+          "observedAt": "2026-12-31T07:32:02.801Z",
+          "priceDivine": 7.5,
+          "sampleSize": 9,
           "exchangeObservation": {
             "currencyId": "divine",
             "rate": 1,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T15:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T18:58:01.529Z",
+      "lastAttemptedAt": "2026-12-31T07:32:02.801Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQUY7CMAxE7-LvqiqhlKVXQQiZ1lSWkqabOBWoyt1JYLUqWjZfccZ5M_YCXlCCh3YBOwnbEVrw1AWHF00Qi6ee5OMCcp8oqTj2UMCVtZB7CdynZ7pNmjuWMn8411WzrxpVqzr1zqgDZQfDCa-acleAwRu026rcJYuefXZLlCtqT7H4iDxsvvb1Qf3l_cDUB9IpnlZRXyOcV_Xq2qHQYN39bRPojA2uHLSdyedtOHQs7z0GB-4gxqTSd-DJ0Cj_eKB7ps5pq9w-_w6xyaVfqfk8ACRfPiOdAQAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -26060,19 +26060,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T02:50:18.000Z",
-          "priceDivine": 0.8293,
+          "observedAt": "2026-12-31T07:54:53.003Z",
+          "priceDivine": 1,
           "sampleSize": 10,
           "exchangeObservation": {
-            "currencyId": "chaos",
-            "rate": 0.0439,
+            "currencyId": "divine",
+            "rate": 1,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-27T23:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-29T03:32:14.691Z",
+      "lastAttemptedAt": "2026-12-31T07:54:53.003Z",
       "lastSearchId": "H4sIAAAAAAAAA42Q3W7CMAyF38XXFQolWQuvMiHktaaylDRdfipQlXdfAttUBJOWK9vH-XzsBXzAED0cFrBTYDvCATx10eGHJkjVTc_y-wLhOlFWceyhgjPrQO4ucJ_LdJk0dxw25cNJClWLXSNblXtn1JHKBMMZX9cVGLzkQGV8z75MyoQzak-peolTOyGVkO0T7E19w5r237D9tm3kvn429uPrBemYjqud77c4rfJV2GGgwbrrw0nRGRvdZtB2Jl_O6tBxeOwxOHAHKWWVPiNPhsbwxwx0N9fFrSjt8-8S25L6VVreF-BiU4vmAQAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -31780,19 +31780,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T19:06:04.643Z",
-          "priceDivine": 0.7047,
+          "observedAt": "2026-12-31T07:37:12.041Z",
+          "priceDivine": 0.1848,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "chaos",
-            "rate": 0.0486,
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T19:06:04.643Z",
+      "lastAttemptedAt": "2026-12-31T07:37:12.041Z",
       "lastSearchId": "H4sIAAAAAAAAA3VQ7YrCMBB8l_1dpMaop69yiOy1a1lIml4-ilLy7rdRwRa9QGB3ZzMzmQlCxJgCHCdwQ2TXwxECNcnjjyHI1R0X-HuCeBtIUOxbqODCJpJ_ANzKmK6D4Ybjqjw4r-ttLVdvtOyOaBIVBctCL-MKLF6lUloEWg5FSzguaALl6iOhOqiN_tqp7eGNUOknn9p_oDvl08zt4xfnWT8rG4zUOX9bhIHeuuRXnXEjhRKIR89xuWOx4wZyFpR-Ew-W-viPBvq772K3Luvjsg2vmHI5f-sUsRKgAQAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -31802,19 +31802,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T19:07:13.894Z",
-          "priceDivine": 0.0486,
+          "observedAt": "2026-12-31T07:37:56.261Z",
+          "priceDivine": 0.0616,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "chaos",
-            "rate": 0.0486,
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T19:07:13.894Z",
+      "lastAttemptedAt": "2026-12-31T07:37:56.261Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ3W7CMAyF38XXFaJpoYNXmRAyraksJU2XnwpU5d3nwIRawXJl-zifjz2DDxiih-MMdgxsBziCpzY6vGiCVDx0kb9nCPeRRMWhgwKurAO5p8CdlOk2am45bPKHc7lrqrLaNvtaeifUkfIEw4KvygIM3iRoBN-xz5OEcEXtKRUfceqgqvprr3aHN5yq_3DqE-6UTguvzx3Oi3wRthiot-6-OgU6Y6Pb9NpO5PM5HDoO6x6DPbeQkqj0E3k0NIR_ZqB7-M52t7l9Wqf-tVWZ8vsFXBgIuJ4BAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -31824,19 +31824,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T18:38:48.188Z",
-          "priceDivine": 0.0776,
+          "observedAt": "2026-12-31T07:20:59.824Z",
+          "priceDivine": 0.0924,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "chaos",
-            "rate": 0.0517,
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T15:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T18:38:48.188Z",
+      "lastAttemptedAt": "2026-12-31T07:20:59.824Z",
       "lastSearchId": "H4sIAAAAAAAAA3VQ7WrDMAx8F_0OYXHtZu2rjFK0RA0CO878EVqC3712W0bCOv-SdOe7kxbwAUP0cFzAToHtCEfw1EWH35ogVQ88w18LhNtEGcWxhwourAO5J8B9HtN10txxqMuHc9MqKaVSap-5M-pIxcFwlt81tarA4DWXba2yRc--uGWVC2pPqXorKQ5iJz_3Qh3-SAr5EhTtG7lTOq3yPvc4r_pV2WGgwbrb5hzojI2uHrSdyZeTOHQcthyDA3eQUkbpJ_JkaAz_eKB75C5xPwp93rb-d6smlXcHRArX1KIBAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -31846,19 +31846,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T19:08:23.146Z",
-          "priceDivine": 0.0972,
+          "observedAt": "2026-12-31T07:38:40.413Z",
+          "priceDivine": 0.0616,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "chaos",
-            "rate": 0.0486,
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T19:08:23.146Z",
+      "lastAttemptedAt": "2026-12-31T07:38:40.413Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ3Y6CQAyF36XXhCCIi76KMaZCJU1mGJwfoiHz7tvR7AaizlXb0_lO2xmcRx8cHGYwo2czwAEctcHiRRHE7KmLfJzBP0YSFYcOMriy8mRfAndSpvuouGWfpw_nqqjKel_smkZ6J1SBkoNmwZebDDTeJajzWgw6dslLGFdUjmL2EVjuy2rb7AT6Dtz-AX8-4E7xtJj2tcV5kS_CFj31xj5Wx0CrTbB5r8xELh3EomW_7tHYcwsxikq3wKOmwX_xQPucO41bpPZpnbr_rTYxvV8_dAHIoAEAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -31890,19 +31890,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T19:09:32.450Z",
-          "priceDivine": 0.2187,
+          "observedAt": "2026-12-31T07:39:24.653Z",
+          "priceDivine": 0.0572,
           "sampleSize": 10,
           "exchangeObservation": {
-            "currencyId": "chaos",
-            "rate": 0.0486,
+            "currencyId": "exalted",
+            "rate": 0.0029,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T19:09:32.450Z",
+      "lastAttemptedAt": "2026-12-31T07:39:24.653Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0W6DMAxF_8XPqIKMtoNfmarKBRdZSghLHNQK5d-XtFMFWpenONc519cLeEEJHtoF7CRsR2jBUxccXjRBLB56kr8WkPtEScWxhwKurIXcU-A-PdNt0tyx7PKHc11W-4Oqylql3hl1oOxgOOEbVYDBG7RVWSZ-zz5bJcQVtadYvOWpRn3Unwe1b_7wVP3LU8c3uFM8rYZ9hjiv6tW1Q6HBuvtmF-iMDW43aDuTz_tw6Fi2PQYH7iDGpNJ34MnQKP94oHvMncfN4Wnelv6Vqor5_ACczfUQnwEAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -31912,19 +31912,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T19:10:41.976Z",
-          "priceDivine": 0.972,
+          "observedAt": "2026-12-31T07:40:08.925Z",
+          "priceDivine": 0.654,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "chaos",
-            "rate": 0.0486,
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T19:10:41.976Z",
+      "lastAttemptedAt": "2026-12-31T07:40:08.925Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQXY7CMAyE7-LnCpWQQulVEEKmNZWlpCn5qUBV7r4JrFCrZfMUZ5xvPJ7BefTBQTODGT2bARpw1AaLV0UQi5ee5NMM_jlSUnHooIAbK0_2LXCXnukxKm7Zb_KHiywrUe4Osq5S74QqUHbQnPCyLkDjA5p9mfAdu-yUCDdUjmLxFSeOYifrvaiOf3BC_uLE4QvuHM-LWd8ZLot6cW3RU2_sc7UKtNoEu-mVmcjldVi07Nc9GntuIcak0j3wqGnw_3igfc2dx83haVqX7pNqG_P5AXhVstaeAQAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -31934,19 +31934,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T19:11:51.760Z",
-          "priceDivine": 0.243,
+          "observedAt": "2026-12-31T07:40:53.116Z",
+          "priceDivine": 0.0616,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "chaos",
-            "rate": 0.0486,
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T19:11:51.760Z",
+      "lastAttemptedAt": "2026-12-31T07:40:53.116Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ3W6DMAyF38XXCLE00JZXmVDlgYssJYTlB7VCefcl7TSB1uYqznG-c-wVnEcfHLQrmNmzmaAFR32w-KUIYvHQk_y5gr_PlFScBijgysqTfQo8pGe6zYp79mX-cJFVc6waIYVMvQuqQNlBc8KLpqwL0HiD9lCVdbIY2GW3RLmichSLl0hxFgd5akR9_o-Uv0BxfIHrYrfJ-5zjsqk31x49jcbed-tAq02w5ajMQi6vxKJlv-_ROHIPMSaVvgPPmib_xgPtI3eOW-X2ZV-6v6k-Yj4_ZWc8sKIBAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -31956,19 +31956,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T19:13:01.817Z",
-          "priceDivine": 0.0486,
+          "observedAt": "2026-12-31T07:41:37.296Z",
+          "priceDivine": 0.0557,
           "sampleSize": 10,
           "exchangeObservation": {
-            "currencyId": "chaos",
-            "rate": 0.0486,
+            "currencyId": "exalted",
+            "rate": 0.0029,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T19:13:01.817Z",
+      "lastAttemptedAt": "2026-12-31T07:41:37.296Z",
       "lastSearchId": "H4sIAAAAAAAAA42Q22rDMAyG30XXoSS22859lVGKlqjBYMeZD6El-N1n9zAS2sF8JemXv1_SDD5giB4OM9gxKDvAATy10eGXJkjVTc_y5wzhOlJWceiggrPSgdxdUF0u02XUqlVhUz6cOJOSi30teO6dUEcqDkZlvGAVGLzkQGZ8p3xxyoQzak-peosTdbPdsaYW7AXH5RPH_o1jknHxsWNb-YJj4oFj-ze4YzouVr-f5LTIF2GLgXrrrqvLojM2uk2v7US-XNehU2HdY7BXLaSUVfqOajQ0hD880N3mLuPWpX1ap_53qyaV9wM1TTxe7QEAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -31978,19 +31978,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T19:14:11.868Z",
-          "priceDivine": 0.486,
+          "observedAt": "2026-12-31T07:42:21.488Z",
+          "priceDivine": 0.0601,
           "sampleSize": 10,
           "exchangeObservation": {
-            "currencyId": "chaos",
-            "rate": 0.0486,
+            "currencyId": "exalted",
+            "rate": 0.0029,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T19:14:11.868Z",
+      "lastAttemptedAt": "2026-12-31T07:42:21.488Z",
       "lastSearchId": "H4sIAAAAAAAAA3VQ_8rCMAx8l_w9ZHPVga_yIRK3OALtOvtjKKPvbqqCG_oVCkkuvbveDD5giB4OM9gxsB3gAJ7a6PCsCVLxxAX-myHcRxIUhw4KuLAO5F4AdzKm26i55bDJD05VuSvlqlrJ7oQ6UlYwLPQyLsDgTaqtEoGOfdYSjgtqT6n4TbhvqrrZ16r5IlTVm0_tftAd03Hh9vWL06JflC0G6q27r8JAZ2x0m17biXwOxKHjsN4x2HMLKQlK18ijoSH8o4Hu6TvbLfP6tG79J6aUzwOzB-bUoAEAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -32000,19 +32000,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T19:15:22.435Z",
-          "priceDivine": 0.5832,
+          "observedAt": "2026-12-31T07:43:05.739Z",
+          "priceDivine": 0.2772,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "chaos",
-            "rate": 0.0486,
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T19:15:22.435Z",
+      "lastAttemptedAt": "2026-12-31T07:43:05.739Z",
       "lastSearchId": "H4sIAAAAAAAAA3VQ0WrDMAz8Fz2HkiYOhf7KKEVL1CCw48yWQ0vwv09uB0tYZzBIOvnufCtEQUkRziv4WdhPcIZIfQr4aQly9cQV_lhBHjMpitMAFdzYCoUXwIOO6T5b7lkO5cH1WHe1XtMa3V3QJioKjpVexxU4vGvVGBUYOBYt5bihjZSrt4Rte2q6xjTm9IfQHH_4TPeG7pIvG7evX1w3_absUWj04bELA4PzKRxG6xeKJZCAgWW_43DkHnJWlL4Sz44m-UcDw9N3sVuX9WXfxt-YcjnfCdN3nKABAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -32022,19 +32022,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T19:16:32.831Z",
-          "priceDivine": 0.1458,
+          "observedAt": "2026-12-31T07:43:50.119Z",
+          "priceDivine": 0.3738,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "chaos",
-            "rate": 0.0486,
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T19:16:32.831Z",
+      "lastAttemptedAt": "2026-12-31T07:43:50.119Z",
       "lastSearchId": "H4sIAAAAAAAAA3VQ7YrCMBB8l_1dJMbIcb6KiKztWhaSpuajKCXvfhs9uJbTQGB3ZzMzmRliwpQjHGbwY2I_wAEitTngxRKU5okLfJwhPUYSFIcOGriyTRReAHcypvtoueW0qQ_OW7VXcs3OyO6ENlNVcCz0Mm7A4V0qbUSg41i1hOOKNlJp3hIarZXSX9_6P6HZ_vKZ_Ru6Uzkt3L5-cV70i7LFRL0Pj1UYGJzPYdNbP1GsgQQMnNY7DntuoRRB6ZZ5dDSkDxoYnr6rXVXXp3Ub_2Iq9fwAlpmYeKABAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -32044,19 +32044,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T19:29:45.822Z",
-          "priceDivine": 0.0729,
+          "observedAt": "2026-12-31T07:51:56.130Z",
+          "priceDivine": 0.0616,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "chaos",
-            "rate": 0.0486,
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T19:29:45.822Z",
+      "lastAttemptedAt": "2026-12-31T07:51:56.130Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ0WrDMAxF_0XPodQ4jaG_MkrREjUI7Diz5dAS_O-zWzYS1vlJ0pWPrrRCFJQU4byCn4X9BGeI1KeAn5YgN0-9yB8ryGOmouI0QAM3tkLhJfBQynSfLfcsh_rhqk5GK300XVt6F7SJ6gTHBa9VAw7vJTAFP3CskwrhhjZSbt7jOqO06XRr_uDaH1x7eoO75MvG62uH6ybfhD0KjT48dqfA4HwKh9H6hWI9R8DAsu9xOHIPOReVvhLPjib5ZwaGp-9q91jbl30af7dSub5vBAtffp4BAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -32066,19 +32066,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T19:17:43.522Z",
-          "priceDivine": 0.0486,
+          "observedAt": "2026-12-31T07:44:34.271Z",
+          "priceDivine": 0.0924,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "chaos",
-            "rate": 0.0486,
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T19:17:43.522Z",
+      "lastAttemptedAt": "2026-12-31T07:44:34.271Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ7arCMAyG7yW_h7i1s-CtiEjc4gi06-zHUEbv3VY5h43j6a8kb_rkTRbwAUP0cFzAToHtCEfw1EWHV02Qqree5dMC4TlRVnHsoYIb60DuI3Cfy_SYNHccduXDpW6VqMVeHWTunVFHKhMMZ7yoKzD4yIHK-J59mZQJN9SeUvUVJ4Rq2kY2Uv3ByR-cbL_gzum88vrZ4bLKV2GHgQbrnptToDM2ut2g7Uy-nMOh47DtMThwByllle6RJ0Nj-GcGurfvYndf2udt6n-3qlN5L77fzjaeAQAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -32088,19 +32088,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T19:18:54.786Z",
-          "priceDivine": 0.0486,
+          "observedAt": "2026-12-31T07:45:18.448Z",
+          "priceDivine": 0.0616,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "chaos",
-            "rate": 0.0486,
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T19:18:54.786Z",
+      "lastAttemptedAt": "2026-12-31T07:45:18.448Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ3WrDMAyF30XXoeSvC-urjFK0RA0CO85sObQEv_vklo2Edb6SdORPR1ohCEoMcFrBzcJughME6qPHT0OQioeu8scKcp9JVZwGKODKRsg_BR60TLfZcM9yyB8u1bFrqqbs3lrtXdBEyhMsK76pCrB406BT_MAhT1LCFU2gVLzEtXVdlnX3Xv_FtT-49vgCd07njdfnDpdNvgl7FBqdv-9Ogd666A-jcQuFfA6PnmXfY3HkHlJSlb4iz5Ym-WcG-ofvbLfM7cs-Db9bVSm_byGVIdKeAQAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -32110,19 +32110,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T19:20:06.040Z",
-          "priceDivine": 0.0486,
+          "observedAt": "2026-12-31T07:46:02.687Z",
+          "priceDivine": 0.0528,
           "sampleSize": 10,
           "exchangeObservation": {
-            "currencyId": "chaos",
-            "rate": 0.0486,
+            "currencyId": "exalted",
+            "rate": 0.0029,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T19:20:06.040Z",
+      "lastAttemptedAt": "2026-12-31T07:46:02.687Z",
       "lastSearchId": "H4sIAAAAAAAAA3VQ7WrDMAx8F_0OYSZ2DH2VUYqaqEFgx5k_Qkvwu89ux0hY51-S7nx30gYhYkwBThu4JbKb4QSBhuTxaghy88QL_LlBfCxUUJxHaODGJpJ_ATyWMd0XwwPHtn64CK2klEqpvnBXNImqg-Ui34lWNWDxXkrdqmIxcqhuReWGJlBu3kv2WnS676T-IynFj6B8J3fO513e1x6XXb8rB4w0Of84nAO9dcm3k3ErhXoSj57jkWNx4gFyLih9JV4szfEfD_TP3DXuR6Wvxzb8biVyfd8cGYASogEAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -32132,19 +32132,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T19:21:17.470Z",
-          "priceDivine": 0.0729,
+          "observedAt": "2026-12-31T07:46:46.909Z",
+          "priceDivine": 0.0616,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "chaos",
-            "rate": 0.0486,
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T19:21:17.470Z",
+      "lastAttemptedAt": "2026-12-31T07:46:46.909Z",
       "lastSearchId": "H4sIAAAAAAAAA3VQ0WrDMAz8Fz2HsCT2Av2VUYqWqEFgx5kth5bgf5_djpGwzk-S7nx30gZBUGKA0wZuEXYznCDQED1-GoJUPfAMf2wg94UyivMIFVzZCPknwGMe020xPLDU5cOl6bVSSmv9nrkrmkjFwXKW75paV2Dxlsu-1tli5FDcssoVTaBUvZTsur7VrWpV_0dSNT-C6pXcOZ13eZ97XHb9rhxQaHL-fjgHeuuiryfjVgrlJB49y5FjceIBUsoofUVeLM3yjwf6R-4S963Q12MbfrdqUnnfps0RWqIBAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -32154,19 +32154,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T19:22:29.284Z",
-          "priceDivine": 0.161,
+          "observedAt": "2026-12-31T07:47:31.062Z",
+          "priceDivine": 0.0616,
           "sampleSize": 10,
           "exchangeObservation": {
-            "currencyId": "exalted",
-            "rate": 0.0026,
+            "currencyId": "chaos",
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T19:22:29.284Z",
+      "lastAttemptedAt": "2026-12-31T07:47:31.062Z",
       "lastSearchId": "H4sIAAAAAAAAA3VQW47CMAy8i7-rqu0mVMtVVgiZ1lSWkqabRwWqcncSQKgVkC_bM5kZewHn0QcH-wXM5NmMsAdHXbB4UgSxuOMJ_lvAXydKKI49FHBm5ck-AO7TmC6T4o59mT8c61YKIaSUu8SdUQXKDpqT_E9dygI0XlLZljJZ9OyyW1I5o3IUi4-Sommqqml_G_EmKeqnoPgkd4iHVd7HHsdVvyo79DQYe92cA602wZaDMjO5fBKLlv2Wo3HgDmJMKP0HnjSN_osH2nvuHLfK9HnbutdWdczvBjmH_r6iAQAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -32176,19 +32176,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T19:23:41.307Z",
-          "priceDivine": 0.0729,
+          "observedAt": "2026-12-31T07:48:15.227Z",
+          "priceDivine": 0.0381,
           "sampleSize": 10,
           "exchangeObservation": {
-            "currencyId": "chaos",
-            "rate": 0.0486,
+            "currencyId": "exalted",
+            "rate": 0.0029,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T19:23:41.307Z",
+      "lastAttemptedAt": "2026-12-31T07:48:15.227Z",
       "lastSearchId": "H4sIAAAAAAAAA3VQ7WrDMAx8F_0OIWm-ur7KKEVN1CCw48wfoSX43Se3bCSs8y9Jd747aQXn0QcHpxXM7NlMcAJHfbB4VQQxe-ICf67gHzMJitMAGdxYebIvgAcZ031W3LPP04dLVVSH5qNoj0fhLqgCJQfNIn8oM9B4l6LJGzEY2CUv0bihchSzt4Jl25VV11Z190ew_hGs38md43mT9rXFZdNvyh49jcY-dsdAq02w-ajMQi4dxKJlv-doHLmHGAWlr8Czpsn_44H2mTvFLRJ92bfud6sypvcNZ2dWDqABAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -32198,19 +32198,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T19:24:53.346Z",
-          "priceDivine": 0.0486,
+          "observedAt": "2026-12-31T07:48:59.377Z",
+          "priceDivine": 0.0616,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "chaos",
-            "rate": 0.0486,
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T19:24:53.346Z",
+      "lastAttemptedAt": "2026-12-31T07:48:59.377Z",
       "lastSearchId": "H4sIAAAAAAAAA3VQ7W6DMAx8F_9GiAZou77KVFUeuMhSQlg-UCuUd5_TqhNoXX7Zvsvd2Qv4gCF6OC1gp8B2hBN46qLDL02Qigcu8OcC4T6RoDj2UMCVdSD3BLiXMd0mzR2HMn-41FWt2o9qfzwKd0YdKTsYFnm1K8DgTYq2bMWgZ5-9ROOK2lMq3gvWB9WqRjWHP4LNS7B5J3dO51Xa5xaXVb8qOww0WHffHAOdsdGVg7Yz-XwQh47DlmNw4A5SEpS-I0-GxvCPB7pH7hy3yvR52_rfrXYpvx_ds8dGoAEAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -32220,19 +32220,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T19:26:05.772Z",
-          "priceDivine": 0.0972,
+          "observedAt": "2026-12-31T07:49:43.597Z",
+          "priceDivine": 0.0381,
           "sampleSize": 10,
           "exchangeObservation": {
-            "currencyId": "chaos",
-            "rate": 0.0486,
+            "currencyId": "exalted",
+            "rate": 0.0029,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T19:26:05.772Z",
+      "lastAttemptedAt": "2026-12-31T07:49:43.597Z",
       "lastSearchId": "H4sIAAAAAAAAA3VQ7WrDMAx8F_0OwXWTre2rjFK0RA0CO878EVqC331yy0bCOv-SdOe7kxYIEWMKcFrATZHdCCcI1CWPn4YgVw9c4I8F4n0iQXHsoYIrm0j-CXAvY7pNhjuOdflw2au9bo_q7XAQ7owmUXGwLPJ6V4HFmxRt3YpBz6F4icYVTaBcvRRstFZKvx9180ew-RFsXsmd83mV9rnFZdWvyg4jDc7fN8dAb13y9WDcTKEcxKPnuOVYHLiDnAWlr8STpTH-44H-kbvEVYU-b9vwu9Uul_cNQvkooqABAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -32308,19 +32308,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T19:27:18.635Z",
-          "priceDivine": 0.243,
+          "observedAt": "2026-12-31T07:50:27.788Z",
+          "priceDivine": 0.2772,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "chaos",
-            "rate": 0.0486,
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T19:27:18.635Z",
+      "lastAttemptedAt": "2026-12-31T07:50:27.788Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ3Y6CMBCF32WuiaFYIfIqxpgRRjJJS7E_REP67tvqZgNZ7VWnZ_qdObOA8-iDg3YBM3k2I7TgqAsWr4ogFi89yacF_HOipOLYQwE3Vp7sW-A-PdNjUtyx3-UPF1mKQ12JUlapd0YVKDtoTvhjVYDGB7SiLBO_Z5etEuKGylEsPvJE3Yh9U-9l848nxS9PHj7gzvG8GvYd4rKqV9cOPQ3GPje7QKtNsLtBmZlc3odFy37bo3HgDmJMKt0DT5pG_8UD7WvuPG4OT_O2dH-pRMznB8TeotafAQAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -32330,19 +32330,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T19:28:32.056Z",
-          "priceDivine": 0.2187,
+          "observedAt": "2026-12-31T07:51:11.956Z",
+          "priceDivine": 0.3388,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "chaos",
-            "rate": 0.0486,
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T19:28:32.056Z",
+      "lastAttemptedAt": "2026-12-31T07:51:11.956Z",
       "lastSearchId": "H4sIAAAAAAAAA3WQ3YrCMBCF32WuizQxXdm-ioiM7VgGkqbmpygl726iy9Kybq4yOZPvzJkFfMAQPbQL2CmwHaEFT110eNEEqXrpWT4uEB4TZRXHHiq4sg7k3gL3-Znuk-aOw658OKtaNF9S1Erm3hl1pOJgOOO_ZQUG79CKus78nn2xyograk-p-sjb7w-ykUqqwx-eEj881XzAndJpNew7xHlVr64dBhqse2x2gc7Y6HaDtjP5sg-HjsO2x-DAHaSUVbpFngyN4R8PdK-5y7glPM3b0v-mEqmcJ34KM56fAQAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -32550,19 +32550,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T18:41:19.500Z",
-          "priceDivine": 0.0369,
+          "observedAt": "2026-12-31T07:22:28.251Z",
+          "priceDivine": 0.0249,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0028,
+            "rate": 0.0029,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T15:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T18:41:19.500Z",
+      "lastAttemptedAt": "2026-12-31T07:22:28.251Z",
       "lastSearchId": "H4sIAAAAAAAAA42Q3WrDMAyF30XXoTiOu-K-yihFS9QgsJPMP6El-N1nt3QktIP5StKRvyNpAR8wRA_HBcYp8DjAETy10eGXIUjVXc_y5wLhNlFWceigggubQO4hcJfLdJ0Mtxx25cO5kVo36iBUk3tnNJGKg-WMV7ICi9cc6Izv2BenTLig8ZSqtzgl6v2HrIWSL7hGP3Hy_zgphZAHLdXrdPUTt3-DO6XTavXHSc6rfBW2GKgf3W1zWXR2jG7Xm3EmX67r0HHY9ljsuYWUskrfkSdLQ_jDA9197jKuKO3zNvW_W9WpvB9IwBU07QEAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -34398,7 +34398,7 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T18:40:03.723Z",
+          "observedAt": "2026-12-31T07:21:44.029Z",
           "priceDivine": 25.5,
           "sampleSize": 10,
           "exchangeObservation": {
@@ -34406,11 +34406,11 @@
             "rate": 1,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T15:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T18:40:03.723Z",
+      "lastAttemptedAt": "2026-12-31T07:21:44.029Z",
       "lastSearchId": "H4sIAAAAAAAAA3VQ7Y6CMBB8l_1NCKAo-CoXY1ZYySYt5fpBNKTv7lajwZzXXzud6cx0F3AefXBwWMBMns0IB3DUBYtnRRCzBy_0zwL-NpGwOPaQwYWVJ_skuJdruk6KO_Z5enDaFJuqbotd04h2RhUoJWgW-6rMQONVhjqvJaBnl7LE44LKUcy-GrZls9-21V-3l9kXp2M8roo-P3Ba4dXYoafB2NvHHtBqE2w-KDOTS7uwaNl_ajQO3EGMwtJv4EnT6P_JQPtuXSb5_ICpfJGgW8F07i6em5ubAQAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -51982,19 +51982,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T18:59:20.115Z",
-          "priceDivine": 0.0492,
+          "observedAt": "2026-12-31T07:32:47.021Z",
+          "priceDivine": 0.0616,
           "sampleSize": 10,
           "exchangeObservation": {
-            "currencyId": "exalted",
-            "rate": 0.0028,
+            "currencyId": "chaos",
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T15:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T18:59:20.115Z",
+      "lastAttemptedAt": "2026-12-31T07:32:47.021Z",
       "lastSearchId": "H4sIAAAAAAAAA22Q2w6CMAyG36XXxHCQg9z7FIaQCoXUjEO2oRDCu7uJJhDZ1fb_7fd3nUFp1IOCdIau19y1kIKiYpB4FwSLA3rqyWjXhiSKEpxPg6m_zT8LWytXLDTJ1eDSyDT2ggvWJ9uQe0lwceMoOsem9oliIBvZsMlLHGhwhNTzTVzJyiYbQIVC0eIc0nw_dMMgiMN_mvelHcGyJdsMun4g37w31wI11Z2cdot50IuEXYpEyXrvNVhzAYs9b46rGpBVAQAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -52510,19 +52510,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T19:00:21.994Z",
-          "priceDivine": 0.0486,
+          "observedAt": "2026-12-31T07:33:31.181Z",
+          "priceDivine": 0.0674,
           "sampleSize": 10,
           "exchangeObservation": {
-            "currencyId": "chaos",
-            "rate": 0.0486,
+            "currencyId": "exalted",
+            "rate": 0.0029,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T19:00:21.994Z",
+      "lastAttemptedAt": "2026-12-31T07:33:31.181Z",
       "lastSearchId": "H4sIAAAAAAAAA22Q3Q6CMAyF36XXxAACLtz7FIaQCoXUjJ9sQyGEd3cTTSCyq-6c9jtbZ9AGzaAhnaHrDXctpKCpGBTeJcHigZl6stq1IYWyBO8zYPtv88_C1skVS0NqNbi0Mo295ILNyQ3kgYhDcQl9cba9T5QDuciGbV4QetDgaAth80rWLtoSKpSaFu8QF59FGAWRn_zRoi8sOWBlS7Z56PqBfHPflAUaqjs17RbzoBdJtxSFis3ea7DmAhZ33mMc6apVAQAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -53685,19 +53685,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T19:01:30.493Z",
-          "priceDivine": 0.0357,
+          "observedAt": "2026-12-31T07:34:15.308Z",
+          "priceDivine": 0.0322,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0026,
+            "rate": 0.0029,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T19:01:30.493Z",
+      "lastAttemptedAt": "2026-12-31T07:34:15.308Z",
       "lastSearchId": "H4sIAAAAAAAAA22Q0Q6CMAxF_6XPxAAOFN79CkNIhUJqhpBtKITw726iCUT21N3bntt0Am3Q9BrSCdrOcPuAFDQVvcKbJJg9MGNHVrs0pFCW4H0GbP91-ln4cHLF0pBaDC6tTEMnuWBzcAN5GCexH55EFNneJ8qeXGTDNi_xoMEB0iC0cSVrl2wBFUpNs7dLi47nUATCj_9g4guLd1jZnK32XPbPV_9VWaChulXj5i53epF0N1Go2Gy9BmsuYHbvDeO4uztUAQAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -53949,19 +53949,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T19:02:38.841Z",
-          "priceDivine": 0.5103,
+          "observedAt": "2026-12-31T07:34:59.465Z",
+          "priceDivine": 0.7084,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "chaos",
-            "rate": 0.0486,
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T19:02:38.841Z",
+      "lastAttemptedAt": "2026-12-31T07:34:59.465Z",
       "lastSearchId": "H4sIAAAAAAAAA22Q3QqDMAyF3yXXMlZ_ULzfU4whWY2SUX9o66aI7752bqDMXrXnJN9JM4OxaAcD-Qxdb7lrIQdDctB4VwRLAHbqyWmXhjSqEoJPg6u_zj8LWy9XrCzp1eDSyTT2iiXbk28owiyOQhEnInO1T1QD-ciGXV4WQIMj5CJ0cSUbn-wAFSpDS3BMC5NzEkVpkv7RxJd2BLstt82g6weKzXtzlWip7vS0W8yDXqT8UjRqtnuvwZolLP68AYr00EVVAQAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -54081,19 +54081,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T19:03:47.217Z",
-          "priceDivine": 0.486,
+          "observedAt": "2026-12-31T07:35:43.626Z",
+          "priceDivine": 0.4928,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "chaos",
-            "rate": 0.0486,
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T19:03:47.217Z",
+      "lastAttemptedAt": "2026-12-31T07:35:43.626Z",
       "lastSearchId": "H4sIAAAAAAAAA22Q3QqDMAyF3yXXMqZWEe_3FGNIplEy6g9t3RTpu6-dGyizV-k5yXdCFtAGzaghX6AfDPcd5KCpHBXeJYENwMwDOe3SkkJZQfAZcP3X5Wdh5-WapSG1Glw5maZBcsnm5AeKKBNxFIokzFzvE-VIPrJll5cF0OIEeRi5uIq1T3aAGqUmGxzSkjiLRCjO6R9MfGHpAetmb5s91_2LzX9Tlmio6dW8u8uDXiT9TRQqNnuvxYZLsP69AZ2OjX9UAQAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -54103,19 +54103,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T19:04:55.778Z",
-          "priceDivine": 0.0972,
+          "observedAt": "2026-12-31T07:36:27.883Z",
+          "priceDivine": 0.2464,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "chaos",
-            "rate": 0.0486,
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T19:04:55.778Z",
+      "lastAttemptedAt": "2026-12-31T07:36:27.883Z",
       "lastSearchId": "H4sIAAAAAAAAA22Q3Q6CMAyF36XXxMiYSrj3KQwhFQqpGT_ZhkII7-4mmkBkV9057XeaTmAs2t5AMkHbWW4bSMBQ3mu8K4I5ADt25LRrTRpVAcFnwPXfpp-FjZdLVpb0YnDhZBo6xTnbgx_IRCwjEcpTGLveJ6qefGTNLi8OoMYBklC4uIKNT3aAEpWhOdilneMwisRRXv5g4guTO6x0Tld7Lvtnq_-qzNFS1epxc5cHvUj5m2jUbLdejRXnMPv3Br778ZhUAQAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -61420,19 +61420,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T18:25:14.965Z",
-          "priceDivine": 70,
-          "sampleSize": 6,
+          "observedAt": "2026-12-31T07:12:52.983Z",
+          "priceDivine": 25,
+          "sampleSize": 8,
           "exchangeObservation": {
             "currencyId": "divine",
             "rate": 1,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T15:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T18:25:14.965Z",
+      "lastAttemptedAt": "2026-12-31T07:12:52.983Z",
       "lastSearchId": "H4sIAAAAAAAAA22Q3Q6DIAyF36XXZAGd-3uVxZgOO9MExQBOF-O7D7ZduMxenXLKd6Az-IBh8HCZwfaBbQcX8KQHhzdDsIi3H-3rDOHZU3Sxq0HAnU0g9zG4jsc09YY1h126UKlCnlW-z7JTnH2gGSgltBzx6igFtDgldY4BNfuUFRl3NJ4WsQ3MZJZLdTjmf8Diiys2YOVSrt76-UO16ldSY6DGuufPKkbC3nY77az3NzumhTh0HH6nWmxYw5LqBXkELE5RAQAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -61495,19 +61495,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T18:26:27.272Z",
-          "priceDivine": 4,
+          "observedAt": "2026-12-31T07:13:37.280Z",
+          "priceDivine": 2.5,
           "sampleSize": 5,
           "exchangeObservation": {
             "currencyId": "divine",
             "rate": 1,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T15:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T18:26:27.272Z",
+      "lastAttemptedAt": "2026-12-31T07:13:37.280Z",
       "lastSearchId": "H4sIAAAAAAAAA22Q0Q6CMAxF_6XPxMgAFX7FEFJGIU0GI9tQCOHf3dQHiPbpdrc7d-sK1qGbLBQr6NGxHqAAS3IyWCuCLXr73r6v4JaRvItDAxG0rByZj8GNP6Z5VCzZncKFKs7OeZykQtz87APVRCGhZ4-Pr-cIepyDyn1AwzZkeUaLytIW_QWKS56mN3HJsh-gSL48kf3BlVu5e-3nF9Wu30mJjjptlsMynoSjHk7SaGtr_QwrMWjYHad67FjCFuoFr-MRuFMBAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -63695,19 +63695,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T14:13:24.681Z",
-          "priceDivine": 55,
+          "observedAt": "2026-12-31T07:55:37.242Z",
+          "priceDivine": 32.5,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "divine",
             "rate": 1,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T11:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-31T02:42:30.006Z",
+      "lastAttemptedAt": "2026-12-31T07:55:37.242Z",
       "lastSearchId": "H4sIAAAAAAAAA22Q0QqDMAxF_yXPMqbTTf2VIZJplEC10tapSP997dyDMvN005ue22YFbdCMGvIV5GBY9pCDpmpU-BIENvj6zn6uYJaBnIt9DQE0LAypzeDaHdM8CK7YXPyFMkyuWXiLoyh1s28UI_mEjh0-TJIAOpydumcuoGbtsxyjQaHJBqfALEwfcRb90eIfKz4hFbbYPXT7QLnrd7JCQ61Uy2EPE-Eg-4vsSU9S1X4bChWb41SHLVdgfX0AEtbesE4BAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -63959,19 +63959,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T18:42:35.755Z",
-          "priceDivine": 0.0776,
+          "observedAt": "2026-12-31T07:23:12.467Z",
+          "priceDivine": 0.0616,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "chaos",
-            "rate": 0.0517,
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T15:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T18:42:35.755Z",
+      "lastAttemptedAt": "2026-12-31T07:23:12.467Z",
       "lastSearchId": "H4sIAAAAAAAAA22Q3QqDMAyF3yXXIjrH_HmVIZJplEC10tapSN997dyFMnOV5CRfDtlAGzSThmIDORqWAxSgqZ4UvgSBDb66k58bmHUkp-LQQAAtC0NqF7hxbVpGwTWb0C9USZbekzx7ZG70jWIif6BnR8_SAHpcoIijyOEb1v6SI7QoNNngEpfHjpff_mDJj5VckEpbHmzu9qtDfUhrNNRJtZ6-MBOOcgjlQHqWqvG_UKjYnKd67LgG6-MDy2nRUkwBAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -63981,19 +63981,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T18:43:51.560Z",
-          "priceDivine": 0.1293,
+          "observedAt": "2026-12-31T07:23:56.712Z",
+          "priceDivine": 0.0924,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "chaos",
-            "rate": 0.0517,
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T15:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T18:43:51.560Z",
+      "lastAttemptedAt": "2026-12-31T07:23:56.712Z",
       "lastSearchId": "H4sIAAAAAAAAA22Q3QqDMAyF3yXXMnTK_HmVIZJplEC10tapSN997dyFMnOV5CRfDtlAGzSThmIDORqWAxSgqZ4UvgSBDb66k58bmHUkp-LQQAAtC0NqF7hxbVpGwTWbm1-o4ixN4jx7ZG70jWIif6BnR8_SAHpcoIjC0OEb1v6SI7QoNNngEpdHjpff_2DJj5VckEpbHmzu9qtDfUhrNNRJtZ6-MBOOcrjJgfQsVeN_oVCxOU_12HEN1scHHjcYkkwBAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -64003,19 +64003,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T18:45:07.658Z",
-          "priceDivine": 0.1034,
+          "observedAt": "2026-12-31T07:24:40.926Z",
+          "priceDivine": 0.0616,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "chaos",
-            "rate": 0.0517,
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T15:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T18:45:07.658Z",
+      "lastAttemptedAt": "2026-12-31T07:24:40.926Z",
       "lastSearchId": "H4sIAAAAAAAAA22Q0Q6CMAxF_6XPhAyUof6KIaRu1TQZjGxDJYR_dxMfMNqn293u3K0z-IBh9HCawQ6BbQ8n8KRGhxdDsGRvP9rnGcI0UHSx15DBlU0gtxqs4zE9B8OKQ54utLU4VuKwFzKO3tGMlAI6jvSiEHmVQYfPqMs6r2KGZp_iIuaKxtOS_WWWhRCylrvqh1nKD7A8_KE1S7N57_qPdtNvpMJAN-umr3U8CAfb57Yn_7BOp6U4dBy-pzq8sYIl1QuVCyy1VQEAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -64025,19 +64025,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T18:46:23.915Z",
-          "priceDivine": 0.1034,
+          "observedAt": "2026-12-31T07:25:25.105Z",
+          "priceDivine": 0.0616,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "chaos",
-            "rate": 0.0517,
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T15:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T18:46:23.915Z",
+      "lastAttemptedAt": "2026-12-31T07:25:25.105Z",
       "lastSearchId": "H4sIAAAAAAAAA22Q0Q6CMAxF_6XPhIA6pv6KIaaOSpqMjWxDIIR_d1MfMNqn293u3K0L-IBh8HBewPaBrYEzeFKDw5smWLOXH-3LAmHuKbpoGsjgzjqQexvcxGOaes2KQ54uXGVxEsXxUFRx9IF6oBTQcaSXZZGLDDqcot7JXMSMhn2Ki5g7ak9r9pe520uxL6uTKH-gQn6IVfUHV6_15sHvj1w3_UYqDNRaN3_tYyTsrcmtIT9a16StOHQcvqc6bFnBmuoJ6XtA3lYBAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -64066,22 +64066,9 @@
     {
       "entryKey": "[\"crafted\",\"weapon.onesword\",\"One_Hand_Swords\",81,[\"explicit.stat_709508406\",110.5,127.5],[\"explicit.stat_9187492\",3,3]]",
       "price": {
-        "state": "priced",
-        "observation": {
-          "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T18:47:40.850Z",
-          "priceDivine": 0.6293,
-          "sampleSize": 5,
-          "exchangeObservation": {
-            "currencyId": "chaos",
-            "rate": 0.0517,
-            "source": "measured",
-            "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T15:00:08Z"
-          }
-        }
+        "state": "no-listings"
       },
-      "lastAttemptedAt": "2026-12-28T18:47:40.850Z",
+      "lastAttemptedAt": "2026-12-31T07:26:09.322Z",
       "lastSearchId": "H4sIAAAAAAAAA22Q3QqDMAyF3yXXIjp1_rzKEMk0SqBaaetUxHdfO3ehbLk66Um_02YDbdBMGooN5GhYDlCApnpS-BQEu_fxrf3YwKwjWReHBjxoWRhSh8GNPaZlFFyz8d2FKg3yJMji4G5HXygmcgE9W3oYBn7iQY-L1bfUT2xGw9rFWUyLQtPu_WXmYZbG-e2HGH1p0R9SuZentx5_qE79SdZoqJNqvaxiJhzl4MuB9CxV4xaiULG5TvXYcQ27qzc4sySLUQEAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -64091,19 +64078,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T18:48:57.574Z",
-          "priceDivine": 2,
+          "observedAt": "2026-12-31T07:26:53.559Z",
+          "priceDivine": 8,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "divine",
             "rate": 1,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T15:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T18:48:57.574Z",
+      "lastAttemptedAt": "2026-12-31T07:26:53.559Z",
       "lastSearchId": "H4sIAAAAAAAAA22Q3QqDMAyF3yXXIio6f15liGQaJVCttHUq4ruvnbtQZq5OetLvtNlAGzSThmIDORqWAxSgqZ4UvgTB7n19az83MOtI1sWhAQ9aFobUYXBjj2kZBddsfHehSoM8CbI4eNjRN4qJXEDPlh6GgZ940ONidZT6ic1oWLs4i2lRaNq9W2YeZmmcR3_E-EeLb0jlXp7eevyhOvUnWaOhTqr1soqZcJSDLwfSs1SNW4hCxeY61WPHNeyuPu3t7UtRAQAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -64113,19 +64100,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T18:50:14.439Z",
-          "priceDivine": 0.2844,
+          "observedAt": "2026-12-31T07:27:37.749Z",
+          "priceDivine": 1,
           "sampleSize": 10,
           "exchangeObservation": {
-            "currencyId": "chaos",
-            "rate": 0.0517,
+            "currencyId": "divine",
+            "rate": 1,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T15:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T18:50:14.439Z",
+      "lastAttemptedAt": "2026-12-31T07:27:37.749Z",
       "lastSearchId": "H4sIAAAAAAAAA22Q3QqDMAyF3yXXIjp0_rzKGJJplEC10tapSN997dyFMnuV5iTfSbKBNmgmDeUGcjQsByhBUz0pfAkCG3x1Jz82MOtITsWhgQBaFobULnDj0rSMgms2oW-osqhIozyJ7q70jWIib9Czo-dxmAbQ4wJlHGXOoGHtvRyjRaHJBpfAIs6zpLj94ZIfK7kgPe3zMOi-QHX4H8IaDXVSrac7zISjHEI5kJ6lavw1FCo256oeO67B-vcBO98DNE4BAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -64135,19 +64122,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T18:51:31.446Z",
-          "priceDivine": 0.4043,
+          "observedAt": "2026-12-31T07:28:21.938Z",
+          "priceDivine": 0.924,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "chaos",
-            "rate": 0.0517,
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T15:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T18:51:31.446Z",
+      "lastAttemptedAt": "2026-12-31T07:28:21.938Z",
       "lastSearchId": "H4sIAAAAAAAAA5WQwQ6CMBBE_2XPxFgsYvkVY8wKC9mkUNIWlRD-3VY4YPRiT-3O9E12JnAe_eCgmMD0nk0HBTgqB4s3TTAnbz3I5wn82FNQsasggZq1J7sIXIUxPXvNJftd_HAV2V6Jg0zTU_DeUQ8UE1oO-GOWQItPKHIZ8BW7mBQINWpHc_ITd1RCHVKZyy9aCFpx4g-eEqdcqvSLJlfWL9JlvmzWXuq4bt6ba4meGmPHj1YfhL3pdqYj9zC2it1atOw_XS02XMIczwsibtX1nAEAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -64157,19 +64144,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T18:52:49.038Z",
-          "priceDivine": 0.0776,
+          "observedAt": "2026-12-31T07:29:06.142Z",
+          "priceDivine": 0.0616,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "chaos",
-            "rate": 0.0517,
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T15:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T18:52:49.038Z",
+      "lastAttemptedAt": "2026-12-31T07:29:06.142Z",
       "lastSearchId": "H4sIAAAAAAAAA42Q3QrCMAyF3yXXQ9ruz_kqIhK3KIFuHW2njrF3t3UoE70wV0lO8oWcCZxHPzjYTWB6z6aDHTiqB4snTTAnTz3I-wn82FNQsWsggTNrT3YRuAltuveaa_abuHCUuahkmim1DbNX1APFCy0HfJkn0OI9JFXAN-zipUA4o3Y0Jz9xRSWrVGVl9kWTb5wS4m-ekkIUZZHmXzxVvHDbH7TDfFi9vlhyXNWrtEZPF2PHD2dvhL3pNqYjdzO2if5atOw_p1q8cA1zjAeSK5m_oAEAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -64232,19 +64219,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T18:54:06.718Z",
-          "priceDivine": 1.5,
+          "observedAt": "2026-12-31T07:29:50.293Z",
+          "priceDivine": 1.616,
           "sampleSize": 10,
           "exchangeObservation": {
-            "currencyId": "divine",
-            "rate": 1,
+            "currencyId": "chaos",
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T15:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T18:54:06.718Z",
+      "lastAttemptedAt": "2026-12-31T07:29:50.293Z",
       "lastSearchId": "H4sIAAAAAAAAA42Q0QrCMAxF_yXPQ9ZanfVXZEjcogS6dbSdboz9u62KTPTBPCW5yQm5E_iAofewn8B2gW0Le_BU9Q5PhmDOHnqUDxOEsaOoYltDBmc2gdxT4Dq2aegMVxxWaeEoNrkWayXlLs5e0fSULjQc8cUmgwaHmOiIr9mnS5FwRuNpzn7itlrotVSF-qKJN07m-d88LXaF0vKLpl4s9YNUzuXi7acdx0W9SCsMdLFu_HD1RtjZdmVb8jfr6uStQ8fhc6rBC1cwp7gDQ3rQY5wBAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -64254,19 +64241,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T18:55:24.683Z",
-          "priceDivine": 18.5,
-          "sampleSize": 3,
+          "observedAt": "2026-12-31T07:30:34.466Z",
+          "priceDivine": 29,
+          "sampleSize": 5,
           "exchangeObservation": {
             "currencyId": "divine",
             "rate": 1,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T15:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T18:55:24.683Z",
+      "lastAttemptedAt": "2026-12-31T07:30:34.466Z",
       "lastSearchId": "H4sIAAAAAAAAA22Q3Q6CMAyF36XXxMBU_l7FEFO3SpoMRrYhGMK7u6kXGOnV6U73na0LOI9-dFAvYAbPpocaHMnR4k0TrMnbD_ZlAf8cKLjYK0jgztqT_RiswjHNg2bJ_hAvXLNzWmXHkxBlmH2gHikmdBzwWZEm0OEcVRUCFLuYFRh31I7WZBcosjTNi_x4_uOJ_IsT5Q6tWZvNYz-fuG76jZToqTX2-bOLiXAw_cH05CZjVdyIRcv-d6rDliWssV41DmnYUgEAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -64276,19 +64263,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T18:56:43.252Z",
-          "priceDivine": 11.5,
-          "sampleSize": 2,
+          "observedAt": "2026-12-31T07:31:18.623Z",
+          "priceDivine": 5.5,
+          "sampleSize": 4,
           "exchangeObservation": {
             "currencyId": "divine",
             "rate": 1,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T15:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T18:56:43.252Z",
+      "lastAttemptedAt": "2026-12-31T07:31:18.623Z",
       "lastSearchId": "H4sIAAAAAAAAA22Q0Q6CMAxF_6XPxDAQEH_FEFK3apoMRrahErJ_d1MfMNqn293u3K0rOI9-dnBcwUyezQhHcCRni2dNELKXH-3TCn6ZKLo4KsjgwtqTfRus4jE9Js2S_S5d6EWVt6LcF8Uhzt5Qz5QSBo540eQZDPhIqo0Bil3KiowLakch-wssyqYqRd1W4gdYNR9eXf_BdaHbvPb9i37Tb6RET1djl69l3AknM-7MSO5urEorsWjZf08NeGUJIdUTBJ37CFMBAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -65935,19 +65922,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T18:36:17.943Z",
-          "priceDivine": 3.5,
+          "observedAt": "2026-12-31T07:19:31.384Z",
+          "priceDivine": 2,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "divine",
             "rate": 1,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T15:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T18:36:17.943Z",
+      "lastAttemptedAt": "2026-12-31T07:19:31.384Z",
       "lastSearchId": "H4sIAAAAAAAAA22Q0QqDMAxF_yXPItYJrv7KEMk0SqBqaeumiP--du5BmXlKcpOTS1awDt1koVhh1I7HAQqwVE8Gn4pgi766lx8ruEWTV3FoIIKWlSOzC9z4Ns1acc0uDguVSG65kLc8kX72hWqicKFnj5cigh5nKESSen7DNpzyiBaVpS265ElxzzOZ_sGyHyu7IJVbefC5-68O9SGt0VE3muX0hjehHofYakITPmHQsDuP9NhxDVuID1GzEBRKAQAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -79947,19 +79934,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T18:07:50.841Z",
-          "priceDivine": 8.5,
+          "observedAt": "2026-12-31T07:00:23.725Z",
+          "priceDivine": 9,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "divine",
             "rate": 1,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T15:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T18:07:50.841Z",
+      "lastAttemptedAt": "2026-12-31T07:00:23.725Z",
       "lastSearchId": "H4sIAAAAAAAAA22Q3Q6DMAiF34Vrs0ynm_oqizFM0ZDUn7R1aozvPjp3oZm9ohz4DrCAsWgHA-kCXW-5ayEFQ8Wg8aUIVu-ri_xcwM49iYptCR5UrCzpTeBS0jT1igu2F9eQ-9E18W9hEMRS-0Y1kHNoWPB-FHnQ4CTRPRGDko3zEkaFytDqnQITP36ESfBHC3-s8ISUrdlu0G2BfPffhQVaqjs9H-4wEvZdexlRywhV5a6hUbM9VjVYcwGrex8J3vTETgEAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -80167,19 +80154,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T18:08:59.030Z",
-          "priceDivine": 10,
+          "observedAt": "2026-12-31T07:02:31.481Z",
+          "priceDivine": 4.5,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "divine",
             "rate": 1,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T15:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T18:08:59.030Z",
+      "lastAttemptedAt": "2026-12-31T07:02:31.481Z",
       "lastSearchId": "H4sIAAAAAAAAA22Q2w6CMAyG36XXi4EhU3gVQ0yFYpqMQ7bhIYR3t1MvMLKrrn_7_W1n8AHD5KGcYRgDDz2U4KmeHF4swaLeusinGcJzJFGxb0BByzaQ-wjcSJoeo-Wawy42nNM8KdJsr_VRam9oJ4oOHQs-zXMFHT4kMoUYNOyjlzBatJ4WtQnUaZKYg8nyP542X5w-btCqpVoN-1nivPqvwhoDXQf3_LnFnXAc-t0dnYzRtvEiDh2H36oOr1zDEt8LqkE56VIBAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -80255,19 +80242,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T18:10:07.140Z",
-          "priceDivine": 0.0465,
+          "observedAt": "2026-12-31T07:03:16.263Z",
+          "priceDivine": 0.0161,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0028,
+            "rate": 0.0029,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T15:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T18:10:07.140Z",
+      "lastAttemptedAt": "2026-12-31T07:03:16.263Z",
       "lastSearchId": "H4sIAAAAAAAAA5WQy46DMAxF_8VrVJEAofArI1S5YCpL4aEk9CHEv48z7YKq3UxWjq99bnJX8AHD4qFeYZoDTyPU4KldHJ4twZb86SL_rBAeM4mKYwcJ9GwDuafAnbTpPltuORziwkkVaaWyXOujzF7RLhQdBha8KRIY8A51mQu-Yx-dhNCj9bQlX3GmUlWm8zL_oInRC6f-wdMqTU1psuKDp80Lp49faM3W7L7-jOS0u-_KFgNdJvd4S_ZGOE_j4YZOntH3MV-HjsP71IAXbmGL5xd3eh03oAEAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -80431,19 +80418,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T18:11:15.387Z",
-          "priceDivine": 29.5,
+          "observedAt": "2026-12-31T07:04:00.860Z",
+          "priceDivine": 26.5,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "divine",
             "rate": 1,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T15:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T18:11:15.387Z",
+      "lastAttemptedAt": "2026-12-31T07:04:00.860Z",
       "lastSearchId": "H4sIAAAAAAAAA22Q3QqDMAyF3yXXMqbTTX2VIZJplED9oa1TEd996WSgzF6lOcl3kixgLNrBQLpA11vuWkjBUDFofCmC1fvqIj8XsHNPomJbggcVK0t6E7iUNE294oLtxTXkfnRN_FsYBLHUvlEN5BwaFrwfRR40OEl0T8SgZOO8hFGhMrR6p8DEjx9hEvzRfqzohJSt2W7QbYF899-FBVqqOz0f7jAS9l17GVHLCFXlrqFRsz1WNVhzAat7H2MZXCZOAQAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -80638,19 +80625,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T18:12:23.949Z",
-          "priceDivine": 0.0517,
+          "observedAt": "2026-12-31T07:04:45.237Z",
+          "priceDivine": 0.0616,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "chaos",
-            "rate": 0.0517,
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T15:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T18:12:23.949Z",
+      "lastAttemptedAt": "2026-12-31T07:04:45.237Z",
       "lastSearchId": "H4sIAAAAAAAAA22QSw6CQAyG79I1MQiKwFUMMXUopMnwyMwgEMLd7YgLjHTV9m-_PhawDt1gIV-g6x13LeRgSQ0Gn5pgDT66yPcF3NyTqNiWEEDF2pHZBC4lTVOvWbE7-YZHnN4ucZYmqZS-UA_kBzQs9HMUBtDgJF6cCb9k60cJokJtaQ0OedE5DJNbEl__eFHyxUXpAa1Yi92u2w2PXbxzFTqqOzP_vGIk7Lv2NKKRNarKP8SgYfdb1WDNClZvb52AIatRAQAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -80726,19 +80713,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T18:13:32.807Z",
-          "priceDivine": 2,
+          "observedAt": "2026-12-31T07:05:29.649Z",
+          "priceDivine": 2.6704,
           "sampleSize": 10,
           "exchangeObservation": {
-            "currencyId": "divine",
-            "rate": 1,
+            "currencyId": "chaos",
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T15:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T18:13:32.807Z",
+      "lastAttemptedAt": "2026-12-31T07:05:29.649Z",
       "lastSearchId": "H4sIAAAAAAAAA22QywqDQAxF_yVrkfqgVX-liKQaJTA-mBmrIv57M7ULpWaV5CYnl6xgLNrRQLZCP1juO8jAUDlqfCmCzfvqIj9XsMtAomJXgQc1K0t6F7iSNs2D4pKt7xaKKHnEUZrcExl9oxrJHWhZ6EF486DFWbIoFX7Fxp0SRI3K0OZd8tJAgGn4R4t_rPiClG_5wefuvzjUh7RES02vl9MbJsKh7_wJtVioa_cMjZrtearFhkvYXHwAb0Fu8E0BAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -80748,19 +80735,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T18:14:41.185Z",
-          "priceDivine": 9.5,
+          "observedAt": "2026-12-31T07:06:13.956Z",
+          "priceDivine": 8,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "divine",
             "rate": 1,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T15:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T18:14:41.185Z",
+      "lastAttemptedAt": "2026-12-31T07:06:13.956Z",
       "lastSearchId": "H4sIAAAAAAAAA22QTQ6DQAiF78LaNFVrq16lMYYqGpLxJzNj1RjvXqZ2oamsgAcfLyxgLNrBQLpA11vuWkjBUDFofCmC1fvqIj8XsHNPomJbggcVK0t6E7iUNk294oLtxS3kYfy4hUl8j2X0jWogd6BhofvB1YMGJ8nCRPglG3dKEBUqQ6t3ykt8ASbBHy36saITUrZmO5-b_3xX79ICLdWdng9vGAn7rr2MqMVCVblnaNRsj1MN1lzA6uIDBYbGEk0BAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -80770,19 +80757,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T18:15:50.061Z",
-          "priceDivine": 2.5,
+          "observedAt": "2026-12-31T07:06:58.294Z",
+          "priceDivine": 4,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "divine",
             "rate": 1,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T15:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T18:15:50.061Z",
+      "lastAttemptedAt": "2026-12-31T07:06:58.294Z",
       "lastSearchId": "H4sIAAAAAAAAA5WQ2w6CMAyG36XXxDgc4ngVQ0yFYpqMQ7bhIYR3t_OQYPTGXXX72-_v_gl8wDB6KCboh8B9BwV4qkaHR0swJw9d5P0E4TaQqNjVkEDDNpB7ClzLM10HyxWHVRw4qGxt1Ean6U56z2hHig4tC36bJdDiFYpcC75mH52E0KD1NCc_cVujzCbVuf6iidELp_7gGbXLtUm_aO_Vsh-kci4X337GcVjcF2WFgU69u32keiEc-m51QScrNE3M1qHj8NnV4okrmOO5A1OhV2OcAQAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -80792,19 +80779,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T18:16:59.152Z",
-          "priceDivine": 0.1034,
+          "observedAt": "2026-12-31T07:07:42.551Z",
+          "priceDivine": 0.0836,
           "sampleSize": 10,
           "exchangeObservation": {
-            "currencyId": "chaos",
-            "rate": 0.0517,
+            "currencyId": "exalted",
+            "rate": 0.0029,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T15:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T18:16:59.152Z",
+      "lastAttemptedAt": "2026-12-31T07:07:42.551Z",
       "lastSearchId": "H4sIAAAAAAAAA42Q2YrDMAxF_0XPodjO1vRXhlDURCkCZ8F2uhDy75VbZkhpH8ZPsq58rnwX8AHD7OGwwDgFHgc4gKdmdniyBGvy1EX-WSDcJxIVhxYS6NgGci-BW2nTbbLccNjFB0edq0qnmTF7mb2gnSk69Cz4Mk-gx5sUleBb9tFJCB1aT2vyFVdUukpNVmYfNP2HM0r9m2e0UkVZpPkHzxS_uP0XWr3Wm6-_Ijlu7puywUDn0d3fkr0STuOwu6KTNbou5uvQcXif6vHMDazxPACJI7PLoAEAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -80880,19 +80867,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T18:18:08.765Z",
-          "priceDivine": 2,
-          "sampleSize": 4,
+          "observedAt": "2026-12-31T07:08:26.867Z",
+          "priceDivine": 1.5,
+          "sampleSize": 6,
           "exchangeObservation": {
             "currencyId": "divine",
             "rate": 1,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T15:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T18:18:08.765Z",
+      "lastAttemptedAt": "2026-12-31T07:08:26.867Z",
       "lastSearchId": "H4sIAAAAAAAAA42Q3QrCMAyF3yXXQ9ZanfVVRCRumQS6H9rOH8be3VRFJnphr9Kc9DvpGSFEjEOA7QhdH7lrYQuBysHj0RFM2UMXeTdCvPUkKrYVZFCzi-SfAlfSpmvvuOS4SA8OapVbtTRab2T2jG6g5NCw4ItVBg1epbCCrzgkJyHU6AJN2U_c2iq71KYwXzT1xuk8_5tn1aYwVn_RzItlfpD203727Wcch9l9VpYY6dT520eqF8K-axcX9LJCXadsPXqOn1MNnriEKZ07WHL6F5wBAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -80902,19 +80889,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T18:19:18.593Z",
-          "priceDivine": 5.5,
+          "observedAt": "2026-12-31T07:09:11.399Z",
+          "priceDivine": 3,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "divine",
             "rate": 1,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T15:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T18:19:18.593Z",
+      "lastAttemptedAt": "2026-12-31T07:09:11.399Z",
       "lastSearchId": "H4sIAAAAAAAAA42Q3Q6CMAyF36XXxLAJ4nwVQ0yFYpqMn2zDnxDe3U6jweiFu-p6uu90ZwIfMIwedhP0Q-C-gx14qkaHR0swJw9d5P0E4TaQqNjVkEDDNpB7ClxLm66D5YrDKj44qDw1ap1pvZXZM9qRokPLgi_yBFq8SmEEX7OPTkJo0Hqak5-4jVFmrbMi-6KpN06n6d88o7ZFZvQX7cXKf5DKuVx8-xnHYXFflBUGOvXu9pHqhXDou9UFnazQNDFbh47D51SLJ65gjucOMrVS9ZwBAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -80924,19 +80911,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T18:20:28.835Z",
-          "priceDivine": 18.5,
-          "sampleSize": 7,
+          "observedAt": "2026-12-31T07:09:55.733Z",
+          "priceDivine": 107,
+          "sampleSize": 3,
           "exchangeObservation": {
             "currencyId": "divine",
             "rate": 1,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T15:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T18:20:28.835Z",
+      "lastAttemptedAt": "2026-12-31T07:09:55.733Z",
       "lastSearchId": "H4sIAAAAAAAAA22Q2w6CMAyG36XXxMCUg76KIaRCIU3GIdsQCNm7u4kXENlV17_9_rYraINm1PBYoR8M9x08QFM5KnxJAht8dSc_VzDLQE7FroIAapaG1CZw5dI0D5JLNhffUERxeI-uNyEyV_tGOZJ3aNnhozQMoMXZR3dnULH2Xo5Ro9Rkg1OgiMIwSZNr_McTyQ8nshNabvPdsNsSxe6_C0s01PRqOdxiIhz67jKhcmPUtb-IQsXmWNViwyVY_z4uBkOsUgEAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -80968,19 +80955,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T18:21:39.612Z",
-          "priceDivine": 3.5,
+          "observedAt": "2026-12-31T07:10:40.027Z",
+          "priceDivine": 2.5,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "divine",
             "rate": 1,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T15:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T18:21:39.612Z",
+      "lastAttemptedAt": "2026-12-31T07:10:40.027Z",
       "lastSearchId": "H4sIAAAAAAAAA22Q3Q6CMAyF36XXxMAEBF7FEFOhkCbjJ9sQCNm7u4kXGNlV19N-p-0G2qCZNBQbDKPhoYcCNFWTwqcksMFHd_J9A7OO5FTsawigYWlI7QLXLk3LKLlic_ENjygJ8-gaC5G52hfKibxDxw4f3cIAOlx8lDuDmrX3cowGpSYbnAJFmsdxJtIk-QOK65cnkhNcacvDtPsWj8P_EFZoqB3U-nOMmXAc-suMys3RNP4kChWb36oOW67A-vcG7bs2I1MBAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -80990,19 +80977,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T18:22:50.647Z",
-          "priceDivine": 3,
+          "observedAt": "2026-12-31T07:11:24.340Z",
+          "priceDivine": 1,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "divine",
             "rate": 1,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T15:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T18:22:50.647Z",
+      "lastAttemptedAt": "2026-12-31T07:11:24.340Z",
       "lastSearchId": "H4sIAAAAAAAAA22Q3QqDMAyF3yXXIuo2tb7KEMk0SqD-0NapiO--du5Cmb1Kc5LvJFlBGzSjhmyFfjDcd5CBpnJU-JIEm_fVrfxcwSwDWRW7CjyoWRpSu8CVTdM8SC7Z-K6hCB-BCG_3KEpt7RvlSM6hZYsPk8CDFmcXCWtQsXZellGj1LR5l8A4FkEsUpH88dIfLfWvaPmWH4bdlygO_0NYoqGmV8vpFhPh0Hf-hMqOUdfuIgoVm3NViw2XsLn3AWPn28xSAQAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -81021,19 +81008,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T18:24:02.537Z",
-          "priceDivine": 75,
-          "sampleSize": 10,
+          "observedAt": "2026-12-31T07:12:08.664Z",
+          "priceDivine": 80,
+          "sampleSize": 8,
           "exchangeObservation": {
             "currencyId": "divine",
             "rate": 1,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T15:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T18:24:02.537Z",
+      "lastAttemptedAt": "2026-12-31T07:12:08.664Z",
       "lastSearchId": "H4sIAAAAAAAAA22Q2wqDMAyG3yXXItYpHl5liGQaJVAPtHUq4ruvnbtQZq_S_Mn3J9lAGzSThnyDYTQ89JCDpmpS-JIEu_fVrfzcwKwjWRX7GjxoWBpSh8C1TdMySq7Y-K6hFHGQiUcUhqmtfaOcyDl0bPEiCTzocHFRZg1q1s7LMhqUmnbvFpiJNImy8I8W_1jxDanYi9OgxwLl6X8KKzTUDmq93GEmHIfen1HZEZrGXUOhYnOt6rDlCnb3Pk63e7ROAQAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -81404,19 +81391,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T18:28:53.427Z",
-          "priceDivine": 0.0028,
+          "observedAt": "2026-12-31T07:15:05.792Z",
+          "priceDivine": 0.0015,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0028,
+            "rate": 0.0029,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T15:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T18:28:53.427Z",
+      "lastAttemptedAt": "2026-12-31T07:15:05.792Z",
       "lastSearchId": "H4sIAAAAAAAAA1VOQQrCQAz8Ssm5J0_Soz7BoxSJNWIw3S1JKpRl_-6uIqy5JDOZSSaBOfpqMCSIi3MMMIDRtCpehSD34NtChTsITk9zIumOSubd6cEkN-g_B4r_nH5SDJW-szhpXYx5bOBXdmlwM7K8pPaZS479rrxXVPbtL16IOqNArvUGHV4HYsAAAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -81426,19 +81413,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T18:30:06.609Z",
-          "priceDivine": 0.0124,
+          "observedAt": "2026-12-31T07:15:50.174Z",
+          "priceDivine": 0.0132,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0028,
+            "rate": 0.0029,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T15:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T18:30:06.609Z",
+      "lastAttemptedAt": "2026-12-31T07:15:50.174Z",
       "lastSearchId": "H4sIAAAAAAAAA1VOQQoCMQz8iuS8J0-yRy8-QhaJa4Rgtl2SVFhK_76tItRckpnMMJPBHD0ZjBni6hwDjGA0J8W7EJQBfFupcmfB-WVOJIcLpuBCbjB83NV8zT8dhkelnyxO2h5TmTr4ld063J0sb2l74VridKzZisq-_XULURcUKG124KZN7r0AAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -81448,19 +81435,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T18:31:20.497Z",
-          "priceDivine": 0.0261,
+          "observedAt": "2026-12-31T07:16:34.403Z",
+          "priceDivine": 0.0293,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "exalted",
-            "rate": 0.0028,
+            "rate": 0.0029,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T15:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T18:31:20.497Z",
+      "lastAttemptedAt": "2026-12-31T07:16:34.403Z",
       "lastSearchId": "H4sIAAAAAAAAA1VOQQrCQAz8iuTckyfp0S94lCJpjRCa7pYkFcqyf3fXIqy5JDOZYSaBOfpm0CeIq3MM0IPRtCmOQpA78H2lwl0Fp9mcSE43HNFjMOi-5uK9p58Mw7PQLxYnrY8hDw08ZI8GNyfLW-peuHS4nEu0orLvf9VC1AUFcp0P6nEfGbwAAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -81470,19 +81457,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T18:32:34.515Z",
-          "priceDivine": 0.1551,
+          "observedAt": "2026-12-31T07:17:18.760Z",
+          "priceDivine": 0.0469,
           "sampleSize": 10,
           "exchangeObservation": {
-            "currencyId": "chaos",
-            "rate": 0.0517,
+            "currencyId": "exalted",
+            "rate": 0.0029,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T15:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T18:32:34.515Z",
+      "lastAttemptedAt": "2026-12-31T07:17:18.760Z",
       "lastSearchId": "H4sIAAAAAAAAA1VOQQrDMAz7yvC5p51Gj_vBzqUMb0uGwU2K4wxKyN_rbBQyX2zJElKBpKg5wVggrkoxwAjJPbPggx3UAXRbnXHXyErhfbplFHViLu9h-LrNPJVDh-FltCduInvMde7gT3bvcHcSf7jthazE5WzZgkK6_XULURZkqG12wD1ZgL0AAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -82284,19 +82271,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T19:31:00.267Z",
-          "priceDivine": 0.6804,
+          "observedAt": "2026-12-31T07:56:21.559Z",
+          "priceDivine": 0.4004,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "chaos",
-            "rate": 0.0486,
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T19:31:00.267Z",
+      "lastAttemptedAt": "2026-12-31T07:56:21.559Z",
       "lastSearchId": "H4sIAAAAAAAAA1VOQQoCMQz8iuS8J0-yN08-QhaJboRA2i5pKiylfzdVhJpLMjMZZipkQysZ5gppM04RZsj0KIp3IWgT2L6Rc5ck6-EcipDB9DG551p_MsbV6SeLkXZhacsAv2-3AQ8ny0v6DuzZp6NHKirb_lcpJg0o0Pq8AYxwbhq0AAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -83750,19 +83737,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T19:32:14.426Z",
-          "priceDivine": 0.1944,
+          "observedAt": "2026-12-31T07:57:05.645Z",
+          "priceDivine": 0.1848,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "chaos",
-            "rate": 0.0486,
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T19:32:14.426Z",
+      "lastAttemptedAt": "2026-12-31T07:57:05.645Z",
       "lastSearchId": "H4sIAAAAAAAAA1VOQQoCMQz8iuS8J0-yN9_gURaJGiGQtkuaCkvp3zdVhJpLMjMZZipkQysZ5gppNU4RZsj0KIp3IWgT2LaSc5ckqIdzKEIG08flpmv96RifTr9YjLQLS1sG-H27DXg4Wd7Sd2APPx09U1HZtr9OMWlAgdZnBy95a8i1AAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -84102,19 +84089,19 @@
         "state": "priced",
         "observation": {
           "league": "Conquerors of Wraeclast",
-          "observedAt": "2026-12-28T19:33:28.989Z",
-          "priceDivine": 0.243,
+          "observedAt": "2026-12-31T07:57:49.853Z",
+          "priceDivine": 0.1422,
           "sampleSize": 10,
           "exchangeObservation": {
             "currencyId": "chaos",
-            "rate": 0.0486,
+            "rate": 0.0616,
             "source": "measured",
             "league": "Conquerors of Wraeclast",
-            "asOf": "2026-12-28T19:00:08Z"
+            "asOf": "2026-12-31T07:00:08Z"
           }
         }
       },
-      "lastAttemptedAt": "2026-12-28T19:33:28.989Z",
+      "lastAttemptedAt": "2026-12-31T07:57:49.853Z",
       "lastSearchId": "H4sIAAAAAAAAA1VOQQrDMAz7yvC5p51Gj_tDT6MMd3PB4CbFcQsl5O91NgaZL7YkCylDMrQtQZ8hrsYxQA-JXpviJASlAztWcm4wFrbjcicx6D4uNz3yT8fwdnpmMdIqjGVs4Pft2eDmZNml7oU9_Hb1TEX1rL9OIeqCAqXOCdNPHta1AAAA",
       "lastSearchLeague": "Conquerors of Wraeclast"
     },
@@ -84411,49 +84398,49 @@
       "rate": 1,
       "source": "measured",
       "league": "Conquerors of Wraeclast",
-      "asOf": "2026-12-31T03:00:08Z"
+      "asOf": "2026-12-31T07:00:08Z"
     },
     {
       "currencyId": "exalted",
-      "rate": 0.0028,
+      "rate": 0.0029,
       "source": "measured",
       "league": "Conquerors of Wraeclast",
-      "asOf": "2026-12-31T03:00:08Z"
+      "asOf": "2026-12-31T07:00:08Z"
     },
     {
       "currencyId": "chaos",
-      "rate": 0.0634,
+      "rate": 0.0616,
       "source": "measured",
       "league": "Conquerors of Wraeclast",
-      "asOf": "2026-12-31T03:00:08Z"
+      "asOf": "2026-12-31T07:00:08Z"
     },
     {
       "currencyId": "greater-orb-of-transmutation",
       "rate": 0.0009,
       "source": "measured",
       "league": "Conquerors of Wraeclast",
-      "asOf": "2026-12-31T03:00:08Z"
+      "asOf": "2026-12-31T07:00:08Z"
     },
     {
       "currencyId": "greater-orb-of-augmentation",
-      "rate": 0.001,
+      "rate": 0.0009,
       "source": "measured",
       "league": "Conquerors of Wraeclast",
-      "asOf": "2026-12-31T03:00:08Z"
+      "asOf": "2026-12-31T07:00:08Z"
     },
     {
       "currencyId": "perfect-orb-of-transmutation",
-      "rate": 0.0432,
+      "rate": 0.0412,
       "source": "measured",
       "league": "Conquerors of Wraeclast",
-      "asOf": "2026-12-31T03:00:08Z"
+      "asOf": "2026-12-31T07:00:08Z"
     },
     {
       "currencyId": "perfect-orb-of-augmentation",
-      "rate": 0.208,
+      "rate": 0.23,
       "source": "measured",
       "league": "Conquerors of Wraeclast",
-      "asOf": "2026-12-31T03:00:08Z"
+      "asOf": "2026-12-31T07:00:08Z"
     }
   ]
 }

@@ -5,7 +5,7 @@
 id = 1
 slug = "epic-pacer-and-sync-profiles"
 title = "Shared pacer speedup and sync profile plumbing"
-description = "The sync uses most of the trade allowance, and the one sync host can run crafting bases or rare jewels. A trade pause holds across the switch."
+description = "The sync uses a fixed share of the trade allowance, and the one sync host can run crafting bases or rare jewels. A trade pause holds across the switch."
 covers = ["CAP-1"]
 okrs = ["OKR-1"]
 
