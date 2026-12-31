@@ -303,17 +303,6 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     or `test/fixtures/`, and not `.npmrc`. The CSS lint test, the build and the fixture tests read them.
 
 - source_spec: `docs/initiative-rare-jewels/tickets/epic-pacer-and-sync-profiles/tickets/story-publish-only-the-active-profile-from-the-sync-host-result.md`
-  summary: Keep the prices that sync wrote after a half-done rebase when the tick aborts that rebase.
-  evidence: High. `clear_leftovers` in `ops/pi/tick.sh` runs `git rebase --abort` before anything saves the work tree. When a
-    power cut or a timeout ends a tick inside its rebase, `poe-sync` starts and writes new prices. The next tick drops
-    them and exits 0. The review of PR #307 reproduced it, and it is older than that PR. The case "aborts a half-done
-    rebase, then ticks normally" in `test/pi-tick.test.ts` writes fresh data in this state and does not check that it was
-    published. The *Rebase conflict* block of `ops/pi/README.md` has the safe order. Two more cases of the same
-    abort: when sync wrote untracked files that a later local commit also has, git refuses the abort, and every tick
-    fails until somebody helps. When the rebase stopped at the first of several local commits, sync goes on from that
-    older dataset, and the prices of the later commits stay only in the old commits. The tick does not log their id.
-
-- source_spec: `docs/initiative-rare-jewels/tickets/epic-pacer-and-sync-profiles/tickets/story-publish-only-the-active-profile-from-the-sync-host-result.md`
   summary: Make the *Pause syncing* loop of the sync host runbook wait for a tick that is `deactivating`.
   evidence: The loop in `ops/pi/README.md` waits only while the tick unit is `activating`. Systemd can report
     `deactivating` while `ExecStopPost` runs, and that command starts `poe-sync` again, so it can run after the pause.
@@ -401,6 +390,54 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     what stays text. No test compares the `grep` patterns of *Files of the other profile* with the lines that
     `packages/sync/src/sync.ts` prints, so a changed log line can make real output look like a wrong write.
   retry_when: never — needs a human
+
+## Deferred from: half-done rebase of the publish tick (2026-12-31)
+
+- source_spec: `docs/stories/plan-keep-prices-after-a-half-done-rebase.md`
+  summary: Let the publish tick clear the untracked files that a cut checkout of the remote leaves.
+  evidence: Older than this plan, and it loses no data. A power cut in the checkout of a `git pull` can leave new files
+    of the remote as untracked files, because git writes the index last. The drift guard of `ops/pi/tick.sh` then exits
+    3 at each tick until a person helps.
+
+- source_spec: `docs/stories/plan-keep-prices-after-a-half-done-rebase.md`
+  summary: Let the publish tick remove a stale lock of the branch master.
+  evidence: Older than this plan, and it loses no data. A power cut in a commit can leave `.git/refs/heads/master.lock`.
+    `clear_leftovers` in `ops/pi/tick.sh` removes only `index.lock` and `HEAD.lock`, so each later commit fails until
+    a person helps.
+
+- source_spec: `docs/stories/plan-keep-prices-after-a-half-done-rebase.md`
+  summary: Decide whether the publish tick must keep a trade pause when a power cut truncates only the progress file
+    during a half-done rebase.
+  evidence: When the write of a pause to the progress file alone is cut off, no fresh sync file exists. The
+    same is true when the dataset and the progress file are both cut off. `leave_rebase` in `ops/pi/tick.sh` then takes the file for one that git wrote, copies it into `.git` and restores the version of
+    `master`, which can lack the pause. The same applies to an index entry that is still unmerged after a stopped tick.
+    The `git rebase --abort` that the plan replaced had the same loss. An exit 2 would stop the host after each power cut
+    in a checkout. PR #314 is to write the progress file with a temporary file, a flush and a rename. When sync does that,
+    it can no longer leave a cut-off progress file, and this entry can go. The name of the temporary file must match
+    `data/**/*.tmp`, which git ignores: with another name, a leftover gives exit 3 at each tick.
+  retry_when: never — needs a human
+
+- source_spec: `docs/stories/plan-keep-prices-after-a-half-done-rebase.md`
+  summary: Refuse a tick by hand while a sync runs in the same checkout.
+  evidence: `ops/pi/README.md` allows a tick by hand only while `poe-sync` is stopped, and nothing checks it. The unit
+    stops `poe-sync` first. When a sync writes a file between the check and the replacement in `leave_rebase` of
+    `ops/pi/tick.sh`, the new prices are lost. The `git rebase --abort` before it had the same window.
+
+- source_spec: `docs/stories/plan-keep-prices-after-a-half-done-rebase.md`
+  summary: Let the publish tick find a git object that is already empty before it commits or pulls.
+  evidence: The cause is closed: `ops/pi/tick.sh` sets `core.fsync=all` for each of its git calls, so a power cut no longer
+    leaves an empty object of a tick (git 2.36 or newer; the Pi has 2.47.3). What stays is an object that is empty from
+    before that change, from a git command by hand, or from a damaged card. `git add` reuses it, the commit then points to
+    it, and `git pull --rebase` fails and can remove the sync file from the checkout. A tick with an emptied dataset object
+    showed this under Git Bash. A check of the objects before the pull would find it.
+
+- source_spec: `docs/stories/plan-keep-prices-after-a-half-done-rebase.md`
+  summary: Keep files that a person staged by hand during a half-done rebase of the publish tick.
+  evidence: The independent review of PR #312 reproduced it. After `git add data` in a half-done rebase, git has the new
+    content, so `leave_rebase` in `ops/pi/tick.sh` takes a sync file for an old one, publishes the version of `master` and
+    exits 0. The new prices stay only as unnamed git objects. A staged edit of another file is also lost, because the
+    saved diff compares with the index. No script or runbook step does this `git add`. A fix can log the object id of each
+    replaced sync file that is in neither `HEAD` nor `master`, and take the diff against `HEAD`.
 
 ## Deferred from: rare jewels story 4.2 (2026-12-31)
 
