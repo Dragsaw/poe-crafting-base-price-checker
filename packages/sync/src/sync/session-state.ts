@@ -1,15 +1,15 @@
 import { UNRESOLVABLE_RETRY_MS } from '@poe/core';
 
-import { CrossFileGateError } from '../chunk/cross-file-gate.ts';
 import { STALE_LOCK_AFTER_MS } from '../chunk/lock.ts';
 import type { ChunkOutcome } from '../chunk/run-chunk.ts';
+import { CRAFTING_BASES_PROFILE } from '../chunk/sync-profile.ts';
+import type { ProfileFiles } from '../chunk/sync-profile.ts';
 import { LeagueMismatchError } from '../league/league-gate.ts';
 import { DataFileError } from '../load-data-file.ts';
 import { PinnedCapExceededError } from '../pinned-cap.ts';
 import { MalformedRequestError } from '../pricing/price-entry.ts';
-import { UnknownClassBaseTypeError } from '../pricing/search-body.ts';
 import type { RequestsBySource } from '../request-counter.ts';
-import { INPUT_PATHS } from './session-inputs.ts';
+import { inputPathsOf } from './session-inputs.ts';
 
 /** What one iteration's chunk ended with. */
 export type ChunkResult =
@@ -35,12 +35,14 @@ export const INITIAL_SESSION_STATE: SessionState = { passEnded: false, backoffCo
 export interface ChunkContext {
   /** The instant the chunk ended. */
   readonly now: string;
-  /** The `notBefore` in `sync-progress.json` after the chunk, where it is still in the future. */
+  /** The `notBefore` in the profile's progress file after the chunk, where it is still in the future. */
   readonly notBefore?: string;
   /** `true` when the chunk's responses brought a State reading (the ledger changed). */
   readonly freshReading: boolean;
   /** The tightest even interval of the lanes the entry spent on (`sessionEvenIntervalMs`). */
   readonly evenIntervalMs: number;
+  /** Whose refusals count, for the wait and the backoff alike. Defaults to the crafting bases. */
+  readonly profile?: ProfileFiles;
 }
 
 export type SessionWait =
@@ -55,13 +57,12 @@ export type SessionWait =
 const NO_WAIT: SessionWait = { kind: 'none' };
 
 /** A throw only an input-file edit clears; a refused sync-owned file is no input: backoff. */
-function isRefusal(error: unknown): boolean {
+export function isRefusal(error: unknown, profile: ProfileFiles = CRAFTING_BASES_PROFILE): boolean {
   return (
-    (error instanceof DataFileError && INPUT_PATHS.includes(error.path)) ||
+    (error instanceof DataFileError && inputPathsOf(profile).includes(error.path)) ||
     error instanceof PinnedCapExceededError ||
-    error instanceof UnknownClassBaseTypeError ||
     error instanceof LeagueMismatchError ||
-    error instanceof CrossFileGateError
+    profile.refusals.some((Refusal) => error instanceof Refusal)
   );
 }
 
@@ -70,7 +71,7 @@ function isBackoff(result: ChunkResult, context: ChunkContext): boolean {
   if (context.notBefore !== undefined) {
     return false;
   }
-  return result.kind === 'outcome' ? result.outcome.kind === 'yielded' && (!context.freshReading || isSessionExpired(result)) : !isRefusal(result.error);
+  return result.kind === 'outcome' ? result.outcome.kind === 'yielded' && (!context.freshReading || isSessionExpired(result)) : !isRefusal(result.error, context.profile);
 }
 
 /** AD-30's downgrade resets pacing in place, so only the outcome tells it apart. */
@@ -138,7 +139,7 @@ function waitAfterError(error: unknown, context: ChunkContext, backoffUntil: () 
       orInputChange: error instanceof MalformedRequestError,
     };
   }
-  return isRefusal(error)
+  return isRefusal(error, context.profile)
     ? { kind: 'input-change', reason: 'a refused input or a league mismatch' }
     : { kind: 'input-change', reason: 'an unexpected failure', until: backoffUntil() };
 }

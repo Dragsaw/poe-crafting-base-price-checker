@@ -1,9 +1,8 @@
-import { canonicalKey } from '@poe/contracts';
-import type { TrackedEntry } from '@poe/contracts';
 import { pinnedToKeep } from '@poe/core';
 import type { ChunkOrder } from '@poe/core';
 
 import type { ChunkBound, ChunkSetup, StepResult } from '../run-chunk.ts';
+import type { CuratedEntry } from '../sync-profile.ts';
 import { notBeforeAfter429 } from './not-before.ts';
 import type { RunState } from './run-state.ts';
 
@@ -34,17 +33,17 @@ function boundOf(step: CompletedStep): ChunkBound | undefined {
   return step.fetchRemaining !== undefined && step.fetchRemaining < 1 ? 'fetch' : undefined;
 }
 
-function nextEntry(
-  state: RunState,
-  plan: ChunkOrder,
+function nextEntry<Entry extends CuratedEntry>(
+  state: RunState<Entry>,
+  plan: ChunkOrder<Entry>,
   cursor: Cursor,
-): { readonly entry: TrackedEntry; readonly isInPinned: boolean } | undefined {
+): { readonly entry: Entry; readonly isInPinned: boolean } | undefined {
   const isInPinned = state.pinnedVisited < cursor.pinnedLimit;
   const entry = isInPinned ? plan.pinned[state.pinnedVisited] : plan.rotation[cursor.rotationVisited];
   return entry === undefined ? undefined : { entry, isInPinned };
 }
 
-function recordStep(state: RunState, result: StepResult): void {
+function recordStep<Entry extends CuratedEntry>(state: RunState<Entry>, result: StepResult): void {
   if (result.entry !== undefined) {
     state.stepEntries.push(result.entry);
   }
@@ -54,7 +53,7 @@ function recordStep(state: RunState, result: StepResult): void {
 }
 
 /** A downgrade writes no `notBefore` and tells the session. */
-function yieldedStop(state: RunState, result: YieldedStep): ChunkStop {
+function yieldedStop<Entry extends CuratedEntry>(state: RunState<Entry>, result: YieldedStep): ChunkStop {
   return {
     ending: result.sessionExpired === true ? { kind: 'yielded', sessionExpired: true } : { kind: 'yielded' },
     until:
@@ -64,7 +63,12 @@ function yieldedStop(state: RunState, result: YieldedStep): ChunkStop {
   };
 }
 
-function notePinnedStep(state: RunState, plan: ChunkOrder, cursor: Cursor, result: CompletedStep): void {
+function notePinnedStep<Entry extends CuratedEntry>(
+  state: RunState<Entry>,
+  plan: ChunkOrder<Entry>,
+  cursor: Cursor,
+  result: CompletedStep,
+): void {
   state.pinnedVisited += 1;
   const remaining = result.searchRemaining;
   if (remaining === undefined) {
@@ -81,7 +85,12 @@ function notePinnedStep(state: RunState, plan: ChunkOrder, cursor: Cursor, resul
   cursor.pinnedLimit = state.pinnedVisited + (isRotationWaiting ? pinnedToKeep(left, remaining) : left);
 }
 
-function boundAfter(state: RunState, plan: ChunkOrder, cursor: Cursor, result: CompletedStep): ChunkBound | undefined {
+function boundAfter<Entry extends CuratedEntry>(
+  state: RunState<Entry>,
+  plan: ChunkOrder<Entry>,
+  cursor: Cursor,
+  result: CompletedStep,
+): ChunkBound | undefined {
   const hasNext = state.pinnedVisited < cursor.pinnedLimit || cursor.rotationVisited < plan.rotation.length;
   const bound = boundOf(result);
   if (bound !== undefined && hasNext) {
@@ -91,7 +100,11 @@ function boundAfter(state: RunState, plan: ChunkOrder, cursor: Cursor, result: C
   return hasNext && maxEntries !== undefined && state.attempted >= maxEntries ? 'entries' : undefined;
 }
 
-export async function runSteps(state: RunState, ready: ChunkSetup, plan: ChunkOrder): Promise<ChunkStop> {
+export async function runSteps<Entry extends CuratedEntry>(
+  state: RunState<Entry>,
+  ready: ChunkSetup<Entry>,
+  plan: ChunkOrder<Entry>,
+): Promise<ChunkStop> {
   const cursor: Cursor = { pinnedLimit: plan.pinned.length, rotationVisited: 0 };
   for (;;) {
     const next = nextEntry(state, plan, cursor);
@@ -107,7 +120,7 @@ export async function runSteps(state: RunState, ready: ChunkSetup, plan: ChunkOr
     if (result.kind === 'yielded') {
       return yieldedStop(state, result);
     }
-    const key = canonicalKey(next.entry);
+    const key = state.profile.keyOf(next.entry);
     state.completed.push(key);
     if (next.isInPinned) {
       notePinnedStep(state, plan, cursor, result);

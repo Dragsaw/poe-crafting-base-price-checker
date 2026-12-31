@@ -63,6 +63,9 @@ export type {
   GateResult,
   StepResult,
 } from './chunk/run-chunk';
+/** The profile descriptor of the chunk runner (AD-46); the crafting bases are the default. */
+export { CRAFTING_BASES_PROFILE } from './chunk/sync-profile';
+export type { CuratedEntry, ProfileFiles, RunStartCheck, RunStartContext, SyncProfile } from './chunk/sync-profile';
 export { LOCK_PATH, STALE_LOCK_AFTER_MS } from './chunk/lock';
 
 /** The one validate-then-serialise write for every artifact `sync` writes; invalid is refused. */

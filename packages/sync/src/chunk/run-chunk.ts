@@ -7,7 +7,6 @@ import type { CatalogueIds } from '../catalogue/catalogue-ids.ts';
 import type { DataFileResult } from '../load-data-file.ts';
 import type { RequestsBySource } from '../request-counter.ts';
 import { acquireLock, isOwnLockReleased } from './lock.ts';
-import { REPORT_PATH } from './run-chunk/data-paths.ts';
 import { finishChunk, gateYieldOutcome } from './run-chunk/chunk-ending.ts';
 import { failRun } from './run-chunk/failure-path.ts';
 import { loadEnvelope } from './run-chunk/load-envelope.ts';
@@ -17,6 +16,8 @@ import { checkRunStart, loadRunInputs, planOrder, runLeagueGate } from './run-ch
 import { createRunState } from './run-chunk/run-state.ts';
 import type { RunContext, RunState } from './run-chunk/run-state.ts';
 import { runSteps } from './run-chunk/step-loop.ts';
+import { CRAFTING_BASES_PROFILE } from './sync-profile.ts';
+import type { CuratedEntry, SyncProfile } from './sync-profile.ts';
 
 export { DATASET_PATH, PROGRESS_PATH, REPORT_PATH, TRACKED_PATH } from './run-chunk/data-paths.ts';
 
@@ -39,7 +40,7 @@ export type StepResult =
       readonly sessionExpired?: true;
     };
 
-export type ChunkStep = (entry: TrackedEntry) => Promise<StepResult>;
+export type ChunkStep<Entry = TrackedEntry> = (entry: Entry) => Promise<StepResult>;
 
 /** The runner's two narrow ports onto the process auth holder, never the cookie (AD-30). */
 interface ChunkAuth {
@@ -52,8 +53,8 @@ interface ChunkAuth {
 }
 
 /** What the run-start gate sees. Later stories add to it. */
-export interface GateContext {
-  readonly entries: readonly TrackedEntry[];
+export interface GateContext<Entry = TrackedEntry> {
+  readonly entries: readonly Entry[];
 }
 
 /** `yield` is a chunk yield with no entry attempted (AD-8): the gate got no answer to check. */
@@ -74,29 +75,29 @@ export interface ChunkPublication {
 }
 
 /** What the shell's `load` hook sees: the loads the runner made under the lock. */
-export interface ChunkLoadContext {
-  /** `data/tracked.json`'s entries; absent is an empty workload. */
-  readonly entries: readonly TrackedEntry[];
-  /** `data/dataset.json`'s entries as loaded under the lock; absent is empty. */
+export interface ChunkLoadContext<Entry = TrackedEntry> {
+  /** The tracked file's entries; absent is an empty workload. */
+  readonly entries: readonly Entry[];
+  /** The published dataset's entries as loaded under the lock; absent is empty. */
   readonly dataset: readonly DatasetEntry[];
-  /** `data/dataset.json`'s published rates: the last good rate of each currency (AD-20). */
+  /** The dataset's published rates: the last good rate of each currency (AD-20). */
   readonly currencyRates: readonly CurrencyRate[];
 }
 
 /** What the shell's `load` hook answers: everything the chunk needs from config. */
-export interface ChunkSetup {
+export interface ChunkSetup<Entry = TrackedEntry> {
   readonly publication: ChunkPublication;
   /** Turns starvation into a report record with the declared yardstick (FR-25), unread here. */
   readonly starvationRecord: (starvation: ChunkStarvation) => SyncRunRecord;
   /** Run-start records the shell raised at load (a replaced currency rate). */
   readonly records?: readonly SyncRunRecord[];
   /** The run-start league gate, after the order, before any step: a throw aborts. */
-  readonly gate?: (context: GateContext) => Promise<GateResult>;
+  readonly gate?: (context: GateContext<Entry>) => Promise<GateResult>;
   /** The pricing step, built on the dataset the runner loaded. */
-  readonly step: ChunkStep;
+  readonly step: ChunkStep<Entry>;
 }
 
-export interface ChunkPorts {
+export interface ChunkPorts<Entry = TrackedEntry> {
   readonly fs: FilesystemPort;
   readonly clock: ClockPort;
   /** The process id written into the lock. */
@@ -106,7 +107,7 @@ export interface ChunkPorts {
   /** The shell's per-source request counter (`../request-counter.ts`); counted since the lock. */
   readonly requests: { snapshot(): RequestsBySource };
   /** The shell's loads under the lock (AD-12), after the dataset, before the catalogue. */
-  readonly load: (context: ChunkLoadContext) => Promise<ChunkSetup>;
+  readonly load: (context: ChunkLoadContext<Entry>) => Promise<ChunkSetup<Entry>>;
   /** The committed catalogue's id sets, after `load`; a refusal aborts with a `run-failure`. */
   readonly catalogue: () => Promise<DataFileResult<CatalogueIds>>;
   /** The retry delay of a latched probe `429`, read after the step loop: a `429` yield. */
@@ -189,7 +190,10 @@ function busyOutcome(log: (line: string) => void, holder: SyncLock | undefined):
   return { kind: 'busy', completed: [], entries: [], records: [] };
 }
 
-async function runNormalPath(state: RunState, progressFault: ProgressLoad['fault']): Promise<ChunkOutcome> {
+async function runNormalPath<Entry extends CuratedEntry>(
+  state: RunState<Entry>,
+  progressFault: ProgressLoad['fault'],
+): Promise<ChunkOutcome> {
   if (progressFault !== undefined) {
     throw progressFault.error;
   }
@@ -204,9 +208,9 @@ async function runNormalPath(state: RunState, progressFault: ProgressLoad['fault
   return finishChunk(state, ready, await runSteps(state, ready, plan));
 }
 
-async function runUnderLock(context: RunContext): Promise<ChunkOutcome> {
-  const { ports } = context;
-  const { progress, fault } = await loadProgress(ports.fs);
+async function runUnderLock<Entry extends CuratedEntry>(context: RunContext<Entry>): Promise<ChunkOutcome> {
+  const { ports, profile } = context;
+  const { progress, fault } = await loadProgress(ports.fs, profile.paths.progress);
   const paused = await deferIfPaused(context, progress);
   if (paused !== undefined) {
     return paused;
@@ -215,7 +219,7 @@ async function runUnderLock(context: RunContext): Promise<ChunkOutcome> {
   // no probe.
   ports.auth?.settleHeldOffIfDue(progress?.authHoldOffUntil, ports.clock.now());
   // Read outside the failure path: an unreadable report is refused with nothing written (NFR-8).
-  const previousReport = await loadEnvelope(ports.fs, REPORT_PATH, (data) =>
+  const previousReport = await loadEnvelope(ports.fs, profile.paths.report, (data) =>
     parseEnvelope(SyncReportFileSchema, data),
   );
   const state = createRunState({ ...context, progress, previousReport });
@@ -226,14 +230,18 @@ async function runUnderLock(context: RunContext): Promise<ChunkOutcome> {
   }
 }
 
-export async function runChunk(ports: ChunkPorts): Promise<ChunkOutcome> {
+async function runProfileChunk<Entry extends CuratedEntry>(
+  ports: ChunkPorts<Entry>,
+  profile: SyncProfile<Entry>,
+): Promise<ChunkOutcome> {
   const log = ports.log ?? writeStderr;
   const acquisition = await acquireLock(ports.fs, ports.clock, ports.pid);
   if (acquisition.kind === 'busy') {
     return busyOutcome(log, acquisition.holder);
   }
   const mine = acquisition.lock;
-  const context: RunContext = {
+  const context: RunContext<Entry> = {
+    profile,
     ports,
     log,
     mine,
@@ -245,4 +253,17 @@ export async function runChunk(ports: ChunkPorts): Promise<ChunkOutcome> {
   } finally {
     await isOwnLockReleased(ports.fs, mine);
   }
+}
+
+/** Without `profile` the chunk prices the crafting bases; another entry type has to bring its own. */
+export function runChunk(ports: ChunkPorts): Promise<ChunkOutcome>;
+export function runChunk<Entry extends CuratedEntry>(
+  ports: ChunkPorts<Entry>,
+  profile: SyncProfile<Entry>,
+): Promise<ChunkOutcome>;
+export async function runChunk(
+  ports: ChunkPorts,
+  profile: SyncProfile<TrackedEntry> = CRAFTING_BASES_PROFILE,
+): Promise<ChunkOutcome> {
+  return runProfileChunk(ports, profile);
 }

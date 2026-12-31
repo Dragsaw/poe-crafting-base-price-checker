@@ -1,10 +1,12 @@
 /** The one chunk composition of the `pnpm sync*` commands; loads run under the lock (AD-7). */
 
-import type { ClockPort, FilesystemPort, GitPort, HttpPort, LeagueId } from '@poe/contracts';
+import type { ClockPort, FilesystemPort, GitPort, HttpPort, LeagueId, TrackedEntry } from '@poe/contracts';
 
 import { loadCatalogueIds } from './catalogue/catalogue-ids.ts';
 import { runChunk, writeStderr } from './chunk/run-chunk.ts';
 import type { ChunkOutcome, ChunkPorts, ChunkSession, ChunkStep } from './chunk/run-chunk.ts';
+import { CRAFTING_BASES_PROFILE } from './chunk/sync-profile.ts';
+import type { CuratedEntry, SyncProfile } from './chunk/sync-profile.ts';
 import { createLeagueGate } from './league/league-gate.ts';
 import { loadConfig } from './load-config.ts';
 import type { DataFileResult } from './load-data-file.ts';
@@ -12,7 +14,6 @@ import { checkPinnedCap, PinnedCapExceededError, pinnedStarvationRecord } from '
 import { loadCurrencies } from './pricing/load-currencies.ts';
 import { loadItemTypes } from './pricing/load-item-types.ts';
 import { outputRates, resolveRates } from './pricing/normalise.ts';
-import { createPricingStep } from './pricing/price-entry.ts';
 import type { ItemTypes } from './pricing/search-body.ts';
 import { createRequestCounter } from './request-counter.ts';
 import type { RequestCounter } from './request-counter.ts';
@@ -21,7 +22,7 @@ import type { PacingState, TradeGovernor } from './trade/client.ts';
 import type { SessionAuth } from './trade/session-auth.ts';
 import { INVALID_REQUEST_THRESHOLD } from './trade/invalid-requests.ts';
 
-export interface ComposeChunkPorts {
+export interface ComposeChunkPorts<Entry = TrackedEntry> {
   readonly fs: FilesystemPort;
   readonly clock: ClockPort;
   /** The one port every trade request goes out on. */
@@ -36,7 +37,7 @@ export interface ComposeChunkPorts {
   /** One line of operator output. Defaults to stderr inside `runChunk`. */
   readonly log?: (line: string) => void;
   /** Only the dry run passes one, to skip an entry with no recorded fixture (`dry-run.ts`). */
-  readonly wrapStep?: (step: ChunkStep, context: StepContext) => ChunkStep;
+  readonly wrapStep?: (step: ChunkStep<Entry>, context: StepContext) => ChunkStep<Entry>;
   /** Session only (`./sync.ts`): the pacing memory a chunk's governor starts from (AD-8). */
   readonly pacing?: PacingState;
   /** The session only: pace with the even spread (`spreadBeforeNext`). */
@@ -55,9 +56,9 @@ export interface StepContext {
   readonly itemTypes: ItemTypes;
 }
 
-export interface ComposedChunk {
+export interface ComposedChunk<Entry = TrackedEntry> {
   /** The runner's ports, as composed. */
-  readonly ports: ChunkPorts;
+  readonly ports: ChunkPorts<Entry>;
   /** Runs the chunk once. Throws what the chunk throws. */
   readonly run: () => Promise<ChunkOutcome>;
 }
@@ -71,7 +72,7 @@ function valueOf<T>(loaded: DataFileResult<T>): T {
 
 type ChunkGovernor = TradeGovernor<'league-validation' | 'tracked-list'>;
 
-function createChunkGovernor(options: ComposeChunkPorts, requests: RequestCounter): ChunkGovernor {
+function createChunkGovernor(options: Omit<ComposeChunkPorts, 'wrapStep'>, requests: RequestCounter): ChunkGovernor {
   const { clock, http, wait, userAgent, log, pacing, spread, auth } = options;
   // A fresh governor per chunk: its invalid-request counts stay per chunk,
   // while a session's pacing memory carries across (AD-8).
@@ -94,12 +95,16 @@ function createChunkGovernor(options: ComposeChunkPorts, requests: RequestCounte
   });
 }
 
-function createChunkLoad(options: ComposeChunkPorts, clients: ChunkGovernor['clients']): ChunkPorts['load'] {
+function createChunkLoad<Entry extends CuratedEntry>(
+  options: ComposeChunkPorts<Entry>,
+  clients: ChunkGovernor['clients'],
+  profile: SyncProfile<Entry>,
+): ChunkPorts<Entry>['load'] {
   const { fs, clock, wrapStep } = options;
   return async ({ entries, dataset, currencyRates }) => {
     const config = valueOf(await loadConfig(fs));
     // Straight after the config, so a later refusal cannot hide an excess.
-    const cap = checkPinnedCap(entries, config);
+    const cap = checkPinnedCap(entries, config, profile);
     if (!cap.ok) {
       throw new PinnedCapExceededError(cap.error);
     }
@@ -107,7 +112,7 @@ function createChunkLoad(options: ComposeChunkPorts, clients: ChunkGovernor['cli
     const { rates } = resolved;
     const itemTypes = valueOf(await loadItemTypes(fs));
     const { league } = config;
-    const step = createPricingStep({
+    const step = profile.createStep({
       client: clients['tracked-list'],
       league,
       rates,
@@ -125,19 +130,22 @@ function createChunkLoad(options: ComposeChunkPorts, clients: ChunkGovernor['cli
   };
 }
 
-export function composeChunk(options: ComposeChunkPorts): ComposedChunk {
+function composeProfileChunk<Entry extends CuratedEntry>(
+  options: ComposeChunkPorts<Entry>,
+  profile: SyncProfile<Entry>,
+): ComposedChunk<Entry> {
   const { fs, clock, git, pid, log, session, auth } = options;
 
   const requests = options.requests ?? createRequestCounter();
   const governor = createChunkGovernor(options, requests);
 
-  const ports: ChunkPorts = {
+  const ports: ChunkPorts<Entry> = {
     fs,
     clock,
     pid,
     git,
     requests,
-    load: createChunkLoad(options, governor.clients),
+    load: createChunkLoad(options, governor.clients, profile),
     catalogue: () => loadCatalogueIds(fs),
     latchedRetryAfterMs: () => governor.latchedRetryAfterMs(),
     // The runner sees two narrow ports, never the holder: the run-start
@@ -157,5 +165,18 @@ export function composeChunk(options: ComposeChunkPorts): ComposedChunk {
     ...(session !== undefined && { session }),
   };
 
-  return { ports, run: () => runChunk(ports) };
+  return { ports, run: () => runChunk(ports, profile) };
+}
+
+/** Without `profile` the chunk prices the crafting bases; another entry type has to bring its own. */
+export function composeChunk(options: ComposeChunkPorts): ComposedChunk;
+export function composeChunk<Entry extends CuratedEntry>(
+  options: ComposeChunkPorts<Entry>,
+  profile: SyncProfile<Entry>,
+): ComposedChunk<Entry>;
+export function composeChunk(
+  options: ComposeChunkPorts,
+  profile: SyncProfile<TrackedEntry> = CRAFTING_BASES_PROFILE,
+): ComposedChunk {
+  return composeProfileChunk(options, profile);
 }

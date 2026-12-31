@@ -1,27 +1,25 @@
-import { canonicalKey, DatasetFileSchema, parseEnvelope } from '@poe/contracts';
-import { chunkOrder, poolCoverage } from '@poe/core';
+import { DatasetFileSchema, parseEnvelope } from '@poe/contracts';
+import { chunkOrder } from '@poe/core';
 import type { ChunkOrder } from '@poe/core';
 
 import type { CatalogueIds } from '../../catalogue/catalogue-ids.ts';
-import { checkWeightsIds, readWeightsIds, weightsAbsentRecord } from '../../catalogue/weights-ids.ts';
-import { explainTrackedVersion, parseTrackedFile } from '../../load-data-file.ts';
-import { checkCatalogue } from '../catalogue-check.ts';
-import { crossFileGate } from '../cross-file-gate.ts';
 import type { ChunkSetup, GateResult } from '../run-chunk.ts';
-import { DATASET_PATH, TRACKED_PATH } from './data-paths.ts';
+import type { CuratedEntry, RunStartCheck } from '../sync-profile.ts';
 import { loadEnvelope } from './load-envelope.ts';
 import type { RunState } from './run-state.ts';
 
-type CatalogueCheck = ReturnType<typeof checkCatalogue>;
 type GateYield = Extract<GateResult, { kind: 'yield' }>;
 
 /** The tracked list, dataset, shell `load` and committed catalogue, in AD-12's cost order. */
-export async function loadRunInputs(state: RunState): Promise<{ ready: ChunkSetup; ids: CatalogueIds }> {
+export async function loadRunInputs<Entry extends CuratedEntry>(
+  state: RunState<Entry>,
+): Promise<{ ready: ChunkSetup<Entry>; ids: CatalogueIds }> {
   const { fs } = state.ports;
-  const tracked = await loadEnvelope(fs, TRACKED_PATH, parseTrackedFile, explainTrackedVersion);
+  const { paths, parseTracked, explainTrackedVersion } = state.profile;
+  const tracked = await loadEnvelope(fs, paths.tracked, parseTracked, explainTrackedVersion);
   state.entries = tracked?.entries ?? [];
   // Absent means every entry is never attempted.
-  state.dataset = await loadEnvelope(fs, DATASET_PATH, (data) => parseEnvelope(DatasetFileSchema, data));
+  state.dataset = await loadEnvelope(fs, paths.dataset, (data) => parseEnvelope(DatasetFileSchema, data));
   // The step and the gate need config values, so the shell builds them here, on the dataset loaded
   // under this lock.
   const ready = await state.ports.load({
@@ -38,41 +36,49 @@ export async function loadRunInputs(state: RunState): Promise<{ ready: ChunkSetu
   return { ready, ids: catalogue.value };
 }
 
-/** The offline checks (AD-9, AD-25) and cross-file gate (AD-17): a failure throws pre-order. */
-export async function checkRunStart(state: RunState, ids: CatalogueIds): Promise<CatalogueCheck> {
-  const { entries } = state;
-  // An absent file is recorded and the run goes on (AD-12); a present one has its ids checked,
-  // report-only (AD-9).
-  const weights = await readWeightsIds(state.ports.fs);
-  state.coverageFigures = (weights.kind === 'present' ? poolCoverage(entries, weights.file) : undefined) ?? {};
-  const check = checkCatalogue(entries, state.dataset?.entries ?? [], ids);
+/** The profile's offline checks: a refusal throws pre-order, with the rest already in state. */
+export async function checkRunStart<Entry extends CuratedEntry>(
+  state: RunState<Entry>,
+  ids: CatalogueIds,
+): Promise<RunStartCheck> {
+  const check = await state.profile.checkRunStart({
+    fs: state.ports.fs,
+    entries: state.entries,
+    dataset: state.dataset?.entries ?? [],
+    ids,
+    log: state.log,
+  });
+  state.coverageFigures = check.coverageFigures;
   state.marked = check.marked;
-  state.checkRecords.push(
-    ...check.records,
-    ...(weights.kind === 'absent' ? [weightsAbsentRecord(entries)] : checkWeightsIds(weights, ids)),
-  );
-  crossFileGate(entries, weights.kind === 'present' ? weights.file : undefined);
+  state.checkRecords.push(...check.records);
+  check.gate();
   return check;
 }
 
-export function planOrder(state: RunState, check: CatalogueCheck): ChunkOrder {
-  const { ports, entries } = state;
-  const plan = chunkOrder({
-    tracked: entries.filter((entry) => !check.excludedKeys.has(canonicalKey(entry))),
-    dataset: check.orderDataset,
-    completed: state.progress?.completed ?? [],
-    now: ports.clock.now(),
-    ...(ports.session?.pinnedMaxAgeMs !== undefined && { pinnedMaxAgeMs: ports.session.pinnedMaxAgeMs }),
-  });
+export function planOrder<Entry extends CuratedEntry>(
+  state: RunState<Entry>,
+  check: RunStartCheck,
+): ChunkOrder<Entry> {
+  const { ports, entries, profile } = state;
+  const plan = chunkOrder(
+    {
+      tracked: entries.filter((entry) => !check.excludedKeys.has(profile.keyOf(entry))),
+      dataset: check.orderDataset,
+      completed: state.progress?.completed ?? [],
+      now: ports.clock.now(),
+      ...(ports.session?.pinnedMaxAgeMs !== undefined && { pinnedMaxAgeMs: ports.session.pinnedMaxAgeMs }),
+    },
+    profile,
+  );
   state.order = plan;
   return plan;
 }
 
 /** The league gate, the one run-start check that costs a request (AD-12); a session may skip it. */
-export async function runLeagueGate(
-  state: RunState,
-  ready: ChunkSetup,
-  plan: ChunkOrder,
+export async function runLeagueGate<Entry extends CuratedEntry>(
+  state: RunState<Entry>,
+  ready: ChunkSetup<Entry>,
+  plan: ChunkOrder<Entry>,
 ): Promise<GateYield | undefined> {
   const confirmed = state.ports.session?.confirmedLeague;
   const isAlreadyConfirmed = confirmed !== undefined && !plan.newPass && confirmed === ready.publication.league;

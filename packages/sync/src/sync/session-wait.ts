@@ -1,5 +1,6 @@
 import type { ClockPort, FilesystemPort } from '@poe/contracts';
 
+import type { ProfileFiles } from '../chunk/sync-profile.ts';
 import { inputSignature, isLockFree } from './session-inputs.ts';
 import type { SessionWait } from './session-state.ts';
 
@@ -12,6 +13,8 @@ export interface WaitPorts {
   /** A delay that an abort ends at once, resolving (`abortableSleep`). */
   readonly sleep: (ms: number, signal: AbortSignal) => Promise<void>;
   readonly signal: AbortSignal;
+  /** Whose input files a wait watches. Defaults to the crafting bases. */
+  readonly profile?: ProfileFiles;
 }
 
 function remainingMs(until: string, clock: ClockPort): number {
@@ -52,7 +55,7 @@ async function waitUntil(
     if (signal.aborted) {
       return;
     }
-    if (wait.orInputChange && (await inputSignature(fs)) !== signature) {
+    if (wait.orInputChange && (await inputSignature(fs, ports.profile)) !== signature) {
       return;
     }
   }
@@ -72,7 +75,7 @@ async function waitForInputChange(
       return;
     }
     await pause(Math.min(left, LOCAL_POLL_MS), signal);
-    if (signal.aborted || (await inputSignature(fs)) !== signature) {
+    if (signal.aborted || (await inputSignature(fs, ports.profile)) !== signature) {
       return;
     }
   }

@@ -5,7 +5,7 @@ import { writeArtifact } from '../../write-artifact.ts';
 import { isLockHeld } from '../lock.ts';
 import type { ChunkOutcome } from '../run-chunk.ts';
 import { buildSyncReport } from '../sync-report.ts';
-import { PROGRESS_PATH, REPORT_PATH } from './data-paths.ts';
+import type { CuratedEntry } from '../sync-profile.ts';
 import { loadEnvelope } from './load-envelope.ts';
 import { carriedCoverage } from './run-state.ts';
 import type { RunContext } from './run-state.ts';
@@ -17,9 +17,9 @@ export interface ProgressLoad {
 }
 
 /** The penalty memory (AD-8) is read before every other load. */
-export async function loadProgress(fs: FilesystemPort): Promise<ProgressLoad> {
+export async function loadProgress(fs: FilesystemPort, path: string): Promise<ProgressLoad> {
   try {
-    const progress = await loadEnvelope(fs, PROGRESS_PATH, (data) => parseEnvelope(SyncProgressFileSchema, data));
+    const progress = await loadEnvelope(fs, path, (data) => parseEnvelope(SyncProgressFileSchema, data));
     return { progress, fault: undefined };
   } catch (error) {
     return { progress: undefined, fault: { error } };
@@ -27,12 +27,13 @@ export async function loadProgress(fs: FilesystemPort): Promise<ProgressLoad> {
 }
 
 /** The one write of a deferred run: a broken stale lock's record is the only trace of the crash. */
-async function writePauseReport(context: RunContext): Promise<void> {
+async function writePauseReport<Entry extends CuratedEntry>(context: RunContext<Entry>): Promise<void> {
   const { fs, clock } = context.ports;
-  const previous = await loadEnvelope(fs, REPORT_PATH, (data) => parseEnvelope(SyncReportFileSchema, data));
+  const { report } = context.profile.paths;
+  const previous = await loadEnvelope(fs, report, (data) => parseEnvelope(SyncReportFileSchema, data));
   await writeArtifact(
     fs,
-    REPORT_PATH,
+    report,
     SyncReportFileSchema,
     buildSyncReport({
       previous,
@@ -50,8 +51,8 @@ function isBefore(now: string, notBefore: string): boolean {
 }
 
 /** Before `notBefore` the run sends and writes nothing, except a broken lock's record (AD-8). */
-export async function deferIfPaused(
-  context: RunContext,
+export async function deferIfPaused<Entry extends CuratedEntry>(
+  context: RunContext<Entry>,
   progress: SyncProgressFile | undefined,
 ): Promise<ChunkOutcome | undefined> {
   const { fs, clock } = context.ports;

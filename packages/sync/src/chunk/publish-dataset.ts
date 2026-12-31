@@ -2,11 +2,14 @@
 // Step entry, else previous entry unchanged, else `never-synced`; absence is never a missing key.
 // No league filter: earlier-league observations carry over; top-level `league` names the active.
 
-import { canonicalKey, compareCanonicalKeys, SUPPORTED_SCHEMA_VERSION } from '@poe/contracts';
+import { compareCanonicalKeys, SUPPORTED_SCHEMA_VERSION } from '@poe/contracts';
 import type { CurrencyRate, DatasetEntry, DatasetFile, TrackedEntry } from '@poe/contracts';
 
-export interface DatasetInputs {
-  readonly tracked: readonly TrackedEntry[];
+import { CRAFTING_BASES_PROFILE } from './sync-profile.ts';
+import type { CuratedEntry, SyncProfile } from './sync-profile.ts';
+
+export interface DatasetInputs<Entry = TrackedEntry> {
+  readonly tracked: readonly Entry[];
   /** The previous `dataset.json` entries; empty when there was no file. */
   readonly previous: readonly DatasetEntry[];
   /** The entries the steps returned this chunk, in visiting order. */
@@ -19,11 +22,16 @@ export interface DatasetInputs {
   readonly now: string;
 }
 
-export function buildDatasetFile(inputs: DatasetInputs): DatasetFile {
+type EntryKeys<Entry extends CuratedEntry> = Pick<SyncProfile<Entry>, 'keyOf'>;
+
+function buildKeyedDataset<Entry extends CuratedEntry>(
+  inputs: DatasetInputs<Entry>,
+  { keyOf }: EntryKeys<Entry>,
+): DatasetFile {
   const previous = new Map(inputs.previous.map((entry) => [entry.entryKey, entry]));
   // A later step entry for the same key wins: it is the more recent state.
   const stepped = new Map(inputs.stepEntries.map((entry) => [entry.entryKey, entry]));
-  const keys = [...new Set(inputs.tracked.map((entry) => canonicalKey(entry)))].toSorted(compareCanonicalKeys);
+  const keys = [...new Set(inputs.tracked.map((entry) => keyOf(entry)))].toSorted(compareCanonicalKeys);
 
   const entries = keys.map(
     (entryKey): DatasetEntry =>
@@ -41,4 +49,16 @@ export function buildDatasetFile(inputs: DatasetInputs): DatasetFile {
     entries,
     currencyRates: [...inputs.currencyRates],
   };
+}
+
+export function buildDatasetFile(inputs: DatasetInputs): DatasetFile;
+export function buildDatasetFile<Entry extends CuratedEntry>(
+  inputs: DatasetInputs<Entry>,
+  profile: EntryKeys<Entry>,
+): DatasetFile;
+export function buildDatasetFile(
+  inputs: DatasetInputs,
+  profile: EntryKeys<TrackedEntry> = CRAFTING_BASES_PROFILE,
+): DatasetFile {
+  return buildKeyedDataset(inputs, profile);
 }
