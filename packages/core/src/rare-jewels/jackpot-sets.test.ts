@@ -2,7 +2,7 @@ import type { ModifierWeight, RareJewelTrackedEntry, WeightsFile } from '@poe/co
 import { describe, expect, it } from 'vitest';
 
 import { line, pools, tier, weightsOf } from '../cross-file/test-support.ts';
-import { priced } from '../rank/test-support.ts';
+import { permute, priced } from '../rank/test-support.ts';
 import { EMPTY, jackpotInput, setOf } from './jackpot-test-support.ts';
 import type { PublishedTriple, State } from './jackpot-test-support.ts';
 // eslint-disable-next-line unicorn/name-replacements -- AD-49 fixes this name.
@@ -87,12 +87,53 @@ const tagged = (letters: string, tags: readonly string[][]): PublishedTriple[] =
 const countAt = (threshold: number, triples: readonly PublishedTriple[], isOn = false): number =>
   inferFourModJackpots(jackpotInput(triples, { filter: { threshold } }), isOn).length;
 
+/** `A` on each triple, and `B` on the one at `index`. */
+const oddTagAt = (index: number): string[][] => [['A'], ['A'], ['A'], ['A']].with(index, ['B']);
+
+/** The `archetypeTags` of the rows that show for the chosen archetypes. */
+const tagsShown = (triples: readonly PublishedTriple[], ...archetypeTags: string[]): (readonly string[])[] =>
+  inferFourModJackpots(jackpotInput(triples, { filter: { archetypeTags } })).map((row) => row.archetypeTags);
+
 describe('inferFourModJackpots: tags and filters', () => {
-  it('holds the common archetypes, or all of them when none is common', () => {
-    const common = tagged('abxy', [['cold', 'fire', 'melee'], ['cold', 'melee'], ['cold', 'melee', 'minion'], ['cold', 'melee']]);
-    expect(inferFourModJackpots(jackpotInput(common))[0]).toMatchObject({ archetypeTags: ['cold', 'melee'], archetypeTagSource: 'intersection' });
-    const none = tagged('abxy', [['melee'], ['fire', 'melee'], ['cold'], ['fire']]);
-    expect(inferFourModJackpots(jackpotInput(none))[0]).toMatchObject({ archetypeTags: ['cold', 'fire', 'melee'], archetypeTagSource: 'union' });
+  it('holds only the archetypes that all four triples carry, sorted by code unit (E04-REQ-11)', () => {
+    const common = tagged('abxy', [['melee', 'fire', 'cold'], ['cold', 'melee'], ['cold', 'melee', 'minion'], ['cold', 'melee']]);
+    expect(tagsShown(common)).toEqual([['cold', 'melee']]);
+    expect(inferFourModJackpots(jackpotInput(common))[0]).not.toHaveProperty('archetypeTagSource');
+  });
+
+  it('matches a shared archetype, and not one that only some of the triples carry (E04-REQ-11)', () => {
+    const shared = tagged('abxy', [['A', 'B'], ['A', 'B'], ['A', 'C'], ['A']]);
+    expect(tagsShown(shared, 'A')).toEqual([['A']]);
+    expect([tagsShown(shared, 'B'), tagsShown(shared, 'C')]).toEqual([[], []]);
+    const sharesC = tagged('abxy', [['B', 'C'], ['C'], ['C'], ['C']]);
+    expect(tagsShown(sharesC, 'B', 'C')).toEqual([['C']]);
+  });
+
+  it.each([0, 1, 2, 3])('shows a set that is mixed by the triple at index %i only while no archetype is chosen (E04-REQ-11)', (index) => {
+    const mixed = tagged('abxy', oddTagAt(index));
+    expect(tagsShown(mixed)).toEqual([[]]);
+    expect(inferFourModJackpots(jackpotInput(mixed))[0]).not.toHaveProperty('archetypeTagSource');
+    expect([tagsShown(mixed, 'A'), tagsShown(mixed, 'B'), tagsShown(mixed, 'A', 'B')]).toEqual([[], [], []]);
+  });
+
+  it.each([0, 1, 2, 3])('reads the tags of the missing triple of a scarce row too, at index %i (E04-REQ-11)', (index) => {
+    const tags = oddTagAt(index);
+    const states: readonly State[] = EVEN.map((price, at) => (at === index ? EMPTY : price));
+    const scarce = setOf('abxy', states).map(([entry, published], at): PublishedTriple => [{ ...entry, archetypeTags: tags[at] ?? [] }, published]);
+    const shown = (...archetypeTags: string[]) => inferFourModJackpots(jackpotInput(scarce, { filter: { archetypeTags } }), true);
+    expect(shown()).toMatchObject([{ coverage: 3, archetypeTags: [] }]);
+    expect([shown('A'), shown('B')]).toEqual([[], []]);
+  });
+
+  it('gives equal tags for any order of the entries and the dataset (INV-9)', () => {
+    const triples = [...tagged('abxy', [['A', 'B', 'C'], ['A', 'C'], ['A', 'C'], ['A', 'C', 'D']]), ...tagged('cdst', [['A'], ['A'], ['A'], ['B']])];
+    const input = jackpotInput(triples);
+    const expected = inferFourModJackpots(input);
+    expect(expected.map((row) => row.archetypeTags)).toEqual([['A', 'C'], []]);
+    for (const seed of [1, 2, 3]) {
+      const tracked = { ...input.tracked, entries: permute(input.tracked.entries, seed) };
+      expect(inferFourModJackpots({ ...input, tracked, dataset: permute(input.dataset, seed + 7) })).toStrictEqual(expected);
+    }
   });
 
   it('filters the formed sets by type, every modifier and any archetype of the row', () => {
@@ -109,8 +150,7 @@ describe('inferFourModJackpots: tags and filters', () => {
     expect(found({ statIds: [stat('a'), stat('z')] })).toEqual(['Ruby acxz']);
     expect(found({ archetypeTags: ['fire'] })).toEqual(['Ruby abxy']);
     expect(found({ archetypeTags: ['fire', 'bow'] })).toEqual(['Emerald abxy', 'Ruby abxy']);
-    // A tag of one triple counts for the union of `acxz`, and not for the intersection of `abxy`.
-    expect(found({ archetypeTags: ['melee'] })).toEqual(['Ruby acxz']);
+    expect(found({ archetypeTags: ['melee'] })).toEqual([]);
     const [chosen] = inferFourModJackpots(jackpotInput(triples, { filter: { jewelType: 'Ruby', statIds: [stat('b')] } }));
     expect(chosen?.constituents.map(({ entry }) => entry.statIds.map((statId) => statId.at(-1)).join(''))).toEqual(['bxy', 'axy', 'aby', 'abx']);
   });

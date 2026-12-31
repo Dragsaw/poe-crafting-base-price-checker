@@ -21,6 +21,7 @@ export {
   IsoTimestampSchema,
   ItemLevelSchema,
   LeagueIdSchema,
+  PUBLISHED_MINIMUM_DIVINE,
 } from './primitives.ts';
 export type { DivineAmount, IsoTimestamp, ItemLevel, LeagueId } from './primitives.ts';
 

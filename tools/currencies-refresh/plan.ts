@@ -4,6 +4,8 @@ import { z } from 'zod';
 export const POE2SCOUT_BASE = 'https://api.poe2scout.com/poe2';
 
 const DIVINE = 'divine';
+/** The one currency that the refresh adds to the file (AD-48). */
+const MIRROR = 'mirror';
 const SIGNIFICANT_FIGURES = 3;
 const RATE_INDENT = ' '.repeat(4);
 
@@ -88,6 +90,17 @@ export function planRates(
     const rate = entry.currencyId === DIVINE ? 1 : roundSignificant(price / divinePrice);
     return { currencyId: entry.currencyId, rate, source: 'measured', league, asOf };
   });
+
+  if (existing.rates.every((entry) => entry.currencyId !== MIRROR)) {
+    const price = priceById.get(MIRROR);
+    if (price !== undefined && isPositivePrice(price)) {
+      rates.push({ currencyId: MIRROR, rate: roundSignificant(price / divinePrice), source: 'measured', league, asOf });
+      written += 1;
+    } else {
+      const reason = price === undefined ? 'not in the response' : `CurrentPrice ${String(price)} is not positive`;
+      warnings.push(`${MIRROR}: ${reason}; no entry added`);
+    }
+  }
 
   return { ok: true, file: { schemaVersion: existing.schemaVersion, rates }, written, warnings };
 }

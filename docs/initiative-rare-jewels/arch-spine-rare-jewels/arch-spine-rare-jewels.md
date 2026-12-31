@@ -1,7 +1,7 @@
 ---
 title: "Rare jewels — architecture spine"
 template: arch-spine
-version: 1.2.0
+version: 1.3.0
 status: final
 created: "2026-12-30"
 updated: "2026-12-31"
@@ -299,7 +299,7 @@ One probabilistic model is in use: TypeSafe Jev, in the offline curation tool (A
 
   - The price follows AD-16 and AD-20: one search, at most one fetch, listings sorted in Divine (GM-35), mean of the two cheapest. The missing-rate rule of AD-20 holds here too, by owner decision of 2026-12-31.
   - **Mirror rate:** `data/currencies.json` holds a `mirror` rate. `pnpm currencies:refresh` adds the entry when it is absent, and refreshes it as it does the others. The tick commits it, so nobody edits the file by hand.
-  - **Mirror serves this profile only** `[ASSUMPTION]` (PRD PA-9, OQ-54). The crafting-bases profile leaves the rate out before it resolves its rates. Its prices, its published rates and its report records stay as they are (AD-20).
+  - **Mirror serves this profile only** (PRD OQ-54, an owner decision of 2026-12-31). The crafting-bases profile leaves the rate out before it resolves its rates. Its prices, its published rates and its report records stay as they are (AD-20).
   - A price state follows AD-9. Roll values are not stored (OQ-52).
   - **Fixtures:** `fixtures/trade-rare-jewel-exact3-search.json` and `-fetch.json` are live captures of one active `Sapphire` triple. Their names stay outside the digest pattern, so `fixtures:record` does not delete them.
   - **Dry run:** the rare-jewels dry run maps the search request of that triple, and the fetch that follows it, to those two files. Every other request stays `unrecorded`. The test asserts that this triple is `priced`.

@@ -1,3 +1,4 @@
+import { PUBLISHED_MINIMUM_DIVINE } from '@poe/contracts';
 import type { DatasetEntry, PriceState } from '@poe/contracts';
 import { describe, expect, it } from 'vitest';
 
@@ -75,6 +76,12 @@ describe('rankRareJewels: rows', () => {
     const above = rankRareJewels(pricedInput(items, { threshold: 0.25 }));
     expect(keys(above.rows)).toEqual([keyOf(ABD)]);
     expect(above.counts.priced).toBe(2);
+  });
+
+  it('counts a price at the published minimum as priced (E04-REQ-10)', () => {
+    const { rows, counts } = rankRareJewels(pricedInput([[ABC, PUBLISHED_MINIMUM_DIVINE], [ABD, 5]]));
+    expect(keys(rows)).toEqual([keyOf(ABD), keyOf(ABC)]);
+    expect(counts.priced).toBe(2);
   });
 
   it('carries the observation and the search fields that the dataset holds, and no absent one', () => {

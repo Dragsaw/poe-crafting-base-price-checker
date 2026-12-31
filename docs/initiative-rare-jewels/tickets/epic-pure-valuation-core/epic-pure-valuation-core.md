@@ -96,5 +96,5 @@ OKR-3, as the PRD's *OKRs* section states. This epic supplies the answers. The o
 - Decision: 2026-12-31, both stories need only story 2.1, so the epic can run beside E03.
 - Decision: 2026-12-31, story 4.2 follows story 4.1, because both share the input and the filter.
 - Decision: 2026-12-31, story 4.3 is new. The owner changed two jackpot rules and asked for a Mirror rate after story 4.2 was built. The Mirror rate is here, because its purpose is a correct jackpot.
-- Assumption: PA-3, PA-5 and PA-6 are working defaults that the owner can change. They affect stories 4.1 and 4.2. PA-9 affects story 4.3.
-- Open question: OQ-54, whether the Mirror rate also applies to crafting bases. Story 4.3 builds the default, which is no.
+- Assumption: PA-3, PA-5 and PA-6 are working defaults that the owner can change. They affect stories 4.1 and 4.2.
+- Decision: 2026-12-31, the owner settled OQ-54: the Mirror rate is for rare jewels only. Story 4.3 builds it.
