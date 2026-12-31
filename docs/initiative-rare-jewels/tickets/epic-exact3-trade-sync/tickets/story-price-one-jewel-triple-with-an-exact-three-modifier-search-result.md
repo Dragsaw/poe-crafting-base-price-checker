@@ -116,9 +116,9 @@ deferred: []
 
 ### 2026-12-31 — Review pass
 
-- verdicts: 17 findings — high 0, medium 0, low 10, false 7, maybe-false 0
+- verdicts: 17 findings — high 0, medium 0, low 11, false 6, maybe-false 0
 - findings:
-  - `[false]` `[reject]` blind-hunter: the overload implementation hides the generic — `priceEntry<Entry>` and `serialisedSearch<Entry>` are generic, so a read of a crafting-only field there does not compile. `createPricingStep` never reads the entry.
+  - `[low]` `[reject]` blind-hunter: the overload implementation hides the generic — true for the body of `createPricingStep`. Its one line that takes an entry only calls `priceEntry<Entry>`, which is generic, and `composeChunk` uses the same pattern.
   - `[low]` `[reject]` blind-hunter: the step needs `itemTypes` and does not use it — `SyncProfile.createStep` passes `PricingStepOptions`, so a narrower type gains nothing.
   - `[low]` `[reject]` blind-hunter: the throw contract of `buildBody` is not documented — no builder has another refusal, so this guards a state that does not exist.
   - `[low]` `[reject]` blind-hunter: no rare-jewel test for a fetch failure or a yield — the code is shared, and `price-entry.yields-and-failures.test.ts` covers each leg.
