@@ -436,7 +436,8 @@ Tracked List edit date says whether it came from a commit (Copy Deck).
 **`worth` carries the threshold's meaning only**. It
 appears in the threshold label, in the filter modal's lead, and in the EV
 tooltip's count of outcomes worth at least the threshold. No copy says that a figure *is worth* an
-amount or *sells for* it.
+amount or *sells for* it. The one exception is the lift warning of *Rare Jewels mode*, which compares
+and names no amount.
 
 **FR-13's asking-price framing prints twice**: as the
 footer sentence and as a sentence in the EV tooltip (Copy Deck). The footer sits at

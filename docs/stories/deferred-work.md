@@ -615,7 +615,8 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     was number 856. A count beside the control could help. (4) The view has no column labels. (5) The four triples and the four
     lifts of an open row have no headings. (6) State 55 also shows when only the scarce control hides the sets. (7) The mark
     tooltip reads `1 of 4 prices are old or thin`. (8) `DESIGN.md` says nothing on the figures, the scarce line and the lift
-    lines of this view.
+    lines of this view. (9) The lift warning of the story says `worth less with this modifier`, and *Voice and Tone* kept `worth`
+    for the threshold. The rule now names this one exception.
   retry_when: never — needs a human
 
 - source_spec: `docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-show-inferred-jackpots-and-check-both-modes-on-the-built-page-result.md`

@@ -29,9 +29,9 @@ deferred:
   - summary: >-
       UX confirms the choices of the Jackpots view that the owner did not make.
     evidence: |-
-      The entry [NOTE FOR UX] of story 5.3 in docs/stories/deferred-work.md lists eight points: the strings of states 63 and 64,
+      The entry [NOTE FOR UX] of story 5.3 in docs/stories/deferred-work.md lists nine points: the strings of states 63 and 64,
       the place of the scarce string, the scarce rows after all full rows, no column labels, no headings in an open row,
-      state 55 when only the scarce control hides the sets, `1 of 4 prices are`, and the gap in DESIGN.md.
+      state 55 when only the scarce control hides the sets, `1 of 4 prices are`, the gap in DESIGN.md, and the word `worth` in the lift warning.
     location: >-
       packages/web/src/rare-jewels/Jackpots.tsx
     severity: low
@@ -123,6 +123,7 @@ deferred:
 - **State 62** now ends with `For four, see Jackpots.`, on request of the coordinator. Its sentence and that of state 61 are true with this view present.
 - **Correction to the story:** the scarce string stands under the figures, not beside `inferred 3/4`. Beside it, a column wide enough for the string cut the names of 1,047 of 1,398 rows at 1080px, and of 1,392 at the 1000px minimum. Under the figures it is 82 and 369. `EXPERIENCE.md` says so.
 - **Files outside the task list:** `Picker.tsx` shares its checkbox as `CheckOption`. `rare-jewels.test.tsx` now expects three tabs. `mode-states.test.tsx` leaves the view control out of the text in which it forbids the word `jackpot`.
+- **The word `worth`:** the lift warning of the story breaks the rule of *Voice and Tone* that keeps `worth` for the threshold. `pnpm check` found it after the review. The string stays as the story gives it. The rule and its test in `App.test.tsx` now name this one exception, and the UX note asks for a confirmation. The page did not change.
 - **Shared line of an open row:** a name that wraps has 4px above and below. A line of one row keeps its height, so Synergy changes only where a third modifier wraps.
 - **AGENTS.md tool rule:** most code edits used scripts, not Serena.
 - **Counts for the owner** (invented prices, see *Agent browser checks*): 855 full rows at 0.25 Divine. 579 of them (68%) have a lift below 0.5, and 443 (52%) carry the rough mark, with 15% of the prices old or thin.
