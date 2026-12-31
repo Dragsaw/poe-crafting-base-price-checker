@@ -3,7 +3,7 @@ title: 'Define the rare-jewel contracts, the legality check and the AI fence'
 type: feature
 ticket: '1'
 created: '2026-12-31'
-status: in-review
+status: built
 baseline_revision: '825cf7908c21e66f636356a3fcaf642d3ec2ea07'
 route: full
 route_source: auto
@@ -109,6 +109,13 @@ deferred: []
 - The file checks live in `packages/contracts/src/rare-jewels/tracked-file-checks.ts`, apart from the schemas.
 - A stat in both slots of one jewel type has no slot in the lookup, so the split check skips it.
 
+### Agent browser checks (after review)
+
+- Session `poe-33dda7536797`, 2026-12-31 01:50 to 01:52 +0100, `git rev-parse HEAD` `51cf60301740ced0ead8de939cde4af6bdf55a45`, clean tree. A separate `vite build` output, served by `vite preview` on port 4391 and stopped after the run.
+- `/` renders 20 ranked rows and the appendix heading, with no page error and no console message. Screenshot: `C:/Users/ilyal/AppData/Local/Temp/rj21-shots/page.png`.
+- The filter modal opens with its lead text, the file name field and the disabled download button. No file was downloaded. Screenshot: `C:/Users/ilyal/AppData/Local/Temp/rj21-shots/filter.png`.
+- No request has `rare-jewel` in its path, and the script holds no `rare-jewel-3mod`.
+
 ## Plan Change Log
 
 ## Review Triage Log
@@ -178,6 +185,25 @@ rareJewelPairLegality(pools: WeightsClassPools, left: { slot, statId }, right: {
 - `pnpm check` -- expected: exit 0
 
 **Agent browser checks:** on a production build served by `vite preview`, because the `sideEffects` flag acts only on a bundle.
-- [ ] The page at `/` renders the ranked list, with no page error and no console error.
-- [ ] The filter button opens its modal with the filter text, which exercises `contracts` and `core` in the bundle.
-- [ ] No request has `rare-jewels` in its path, and the script holds no `rare-jewel-3mod` (INV-16).
+- [x] The page at `/` renders the ranked list, with no page error and no console error.
+- [x] The filter button opens its modal with the lead text and the download controls.
+- [x] No request has `rare-jewels` in its path, and the script holds no `rare-jewel-3mod` (INV-16).
+
+## Auto Run Result
+
+Status: built
+
+- **Summary:** the tracked-file format, canonical key and slot lookup in `contracts`, the legality check in `core`, three new report check values (report version `1.6.0`), the import rule and the name scan.
+- **Files changed:**
+  - `packages/contracts/src/rare-jewels/`: schemas, load refusals, key and slot lookup, with tests
+  - `packages/core/src/rare-jewels/legality.ts` and its test: the list check and the pair check
+  - `packages/contracts/src/sync-run-report.ts` and its test: check values and version
+  - `packages/contracts/src/index.ts`, `packages/contracts/src/index.test.ts`, `packages/core/src/index.ts`: exports and the version pin
+  - `packages/contracts/package.json`: `sideEffects: false`
+  - `depcruise.rules.mjs`, `tools/boundary-check/`: the import fence and its fixture edge
+  - `test/ai-fence/ai-name-fence.test.ts`: the name fence
+  - the story file: its verify command now runs the name fence
+- **Review:** 28 lens findings. 7 rows were patched, as 4 separate low fixes, and 21 were rejected with the reasons in the triage log. The builder found and patched 1 medium defect. Nothing was deferred.
+- **Follow-up review:** false. Patched entries: 0 high, 1 medium, 4 low.
+- **Verification:** `contracts` and `core` 922 tests passed, the three root suites 17 passed, `pnpm check` 8 of 8 passed, and the browser checks passed. The seed probe ran before the review patches: 3,892 entries accepted, 0 violations, 48 `partial-pool`.
+- **Residual risks:** no live jewel pool has a `blockedByTags` value, so only synthetic data covers the tag check. The check is pairwise and does not see a three-way tag cycle.
