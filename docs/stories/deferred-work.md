@@ -375,3 +375,16 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     2026-12-29 08:00 and 2026-12-30 14:28 (+01:00), and nothing reported that gap. Its cause is not known. A check outside
     the Pi, for example a scheduled workflow that reads the age of the last tick commit, also sees a Pi that is off.
   retry_when: never — needs a human
+
+## Deferred from: rare jewels story 4.2 (2026-12-31)
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-pure-valuation-core/tickets/story-infer-four-modifier-jackpots-from-triple-prices-result.md`
+  summary: [NOTE FOR ARCHITECT] Decide if `inferFourModJackpots` must refuse a set whose one-way tag blocks form a cycle (GM-16).
+  evidence: `packages/core/src/rare-jewels/jackpots.ts` judges each pair with `rareJewelPairLegality`, as the story says. When A
+    blocks B, B blocks C and C blocks A, each pair has a legal draw order and the three together have none. The triple check
+    of AD-47 has the same limit. No jewel modifier in the present `data/weights.json` has a `blockedByTags` value, so revisit this when one has.
+  retry_when: never — needs a human
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-pure-valuation-core/tickets/story-infer-four-modifier-jackpots-from-triple-prices-result.md`
+  summary: Share one `getOrAdd` helper between `synergy.ts` and `jackpots.ts` in `packages/core/src/rare-jewels/`.
+  evidence: Each file has a private copy, because story 4.2 forbids a change to the code of story 4.1.
