@@ -578,3 +578,35 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     moment. (3) The longest hit rate, `143 of 143 qualify (100%)`, is 173px wide in a column of 170px. It touches nothing.
     (4) A slider step with all 1,479 rows shown takes 81 to 306 ms. `useDeferredValue` for the lists could help. (5)
     `BoundedList` repeats the row limit of `RankedList`, and `withoutPriceCopy` repeats `groupCopy` in `list/format.ts`.
+
+## Deferred from: rare jewels story 5.4 (2026-12-31)
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-label-the-frozen-crafting-bases-prices-after-a-league-change-result.md`
+  summary: [NOTE FOR UX] Decide the words of the reason for a price that is older than the last league.
+  evidence: `league-mismatch` in `packages/web/src/list/row/trust-words.ts` reads `price from last league` (`EXPERIENCE.md`, *Price
+    trust*). After two league changes, an entry can hold a price of an older league than the one on the frozen label. On
+    2026-12-31 no tracked entry that is not pruned has such a price. Decide it with the older entry "Choose words for
+    `league-mismatch` that are also true when no price of the last league exists": its words, "not checked in this league yet",
+    are true here too.
+  retry_when: never — needs a human
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-label-the-frozen-crafting-bases-prices-after-a-league-change-result.md`
+  summary: [HIGH] [NOTE FOR ARCHITECT] Keep the old prices until a real new price replaces them. Do this before the next league change.
+  evidence: Finding 3 of the review of PR #327. `priceOf` in `packages/sync/src/pricing/price-entry.ts` writes `no-exchange-rate`
+    over an old price when `data/currencies.json` has no rate of the new league, and `priceEntry` writes `no-listings` over it after
+    an empty search. The old prices then go one by one under an unchanged label, but FR-31 and state 51 say that prices and order
+    stay. With the 40 dearest crafted prices replaced, Two Hand Swords fell from rank 1 to rank 8. AD-9 and AD-20 must change first.
+  retry_when: never — needs a human
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-label-the-frozen-crafting-bases-prices-after-a-league-change-result.md`
+  summary: [NOTE FOR UX] Show the `league-mismatch` record of the sync report in Problems and on the sync button.
+  evidence: Finding 1 of the review of PR #327. A wrong league name in `data/config.json` stops each sync run, and
+    `sync-report.json` holds a `league-mismatch` record, but `packages/web/src/frame/problem-summary.ts` does not read it. The
+    statement of state 51 now names the wrong league. The Problems column still says nothing, and it has no string for it (FR-32).
+  retry_when: never — needs a human
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-label-the-frozen-crafting-bases-prices-after-a-league-change-result.md`
+  summary: [NOTE FOR PM] Say in `docs/epics.md` that a league change no longer empties the page.
+  evidence: Finding 6c of the review of PR #327. UX-DR42 and Story 2.7 still describe the honest-empty page after a league reset.
+    FR-31 now shows the previous league's prices under a label, and state 23 needs a dataset with no price that counts.
+  retry_when: never — needs a human

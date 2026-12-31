@@ -32,7 +32,7 @@ export function RankedList({
   readonly rows?: readonly ListRow[];
   /** The list's branches (`toListBranches`). */
   readonly branches?: ListBranches;
-  /** The active league, for the trade-link test. */
+  /** The league the list shows (AD-19), for the trade-link test. */
   readonly activeLeague: string;
   /** The live threshold and Craft Cost the EV tooltip states. */
   readonly note?: ExpectedValueNote;

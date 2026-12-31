@@ -74,7 +74,7 @@ describe('toDisplayRows', () => {
     expect(rows.every((row) => row.unit === 'raw' && row.itemLevel === 82)).toBe(true);
   });
 
-  // Matrix: mixed reset. A league reset mid-refill: some entries already read no-listings.
+  // State 23: no price in any league, and some entries read no-listings.
   it('prints an honest-empty list in canonical key order across both unpriced groups', () => {
     const ring = rawEntry('Coral Ring');
     const amulet = rawEntry('Gold Amulet');
@@ -84,16 +84,14 @@ describe('toDisplayRows', () => {
     const rows = rowsFor(
       [amber, belt, amulet, ring],
       [
-        priced(ring, 0.8, hoursBefore(NOW, 30 * 24), { league: 'Standard' }),
         unpriced(amulet, { state: 'no-listings' }, hoursBefore(NOW, 2)),
-        priced(belt, 1.5, hoursBefore(NOW, 30 * 24), { league: 'Standard' }),
         unpriced(amber, { state: 'no-listings' }, hoursBefore(NOW, 2)),
       ],
     );
     expect(rows.map((row) => [row.label, row.numeral, printedValue(row), reasonOf(row)])).toEqual([
-      ['Coral Ring', undefined, 'missing', 'league-mismatch'],
+      ['Coral Ring', undefined, 'missing', 'never-synced'],
       ['Gold Amulet', undefined, 'missing', 'no-listings'],
-      ['Wide Belt', undefined, 'missing', 'league-mismatch'],
+      ['Wide Belt', undefined, 'missing', 'never-synced'],
       ['amber Ring', undefined, 'missing', 'no-listings'],
     ]);
     const keys = rows.map((row) => row.key);
@@ -101,7 +99,7 @@ describe('toDisplayRows', () => {
     expect(rows.every((row) => row.ev.kind === 'missing' && row.tier === 3)).toBe(true);
   });
 
-  // Matrix: mixed reset with an unresolvable row. State 23's missing EV holds whatever the Price State.
+  // State 23 with an unresolvable row: the missing EV holds whatever the Price State.
   it('folds the unresolvable rows into the honest-empty canonical sequence, each EV missing (—)', () => {
     const ring = rawEntry('Coral Ring');
     const amulet = rawEntry('Gold Amulet');
@@ -109,13 +107,12 @@ describe('toDisplayRows', () => {
     const rows = rowsFor(
       [lost, amulet, ring],
       [
-        priced(ring, 0.8, hoursBefore(NOW, 30 * 24), { league: 'Standard' }),
         unpriced(amulet, { state: 'no-listings' }, hoursBefore(NOW, 2)),
         unpriced(lost, { state: 'unresolvable' }, hoursBefore(NOW, 1)),
       ],
     );
     expect(rows.map((row) => [row.label, row.numeral, printedValue(row), reasonOf(row)])).toEqual([
-      ['Coral Ring', undefined, 'missing', 'league-mismatch'],
+      ['Coral Ring', undefined, 'missing', 'never-synced'],
       ['Gold Amulet', undefined, 'missing', 'no-listings'],
       ['Lost Ring', undefined, 'missing', 'unresolvable'],
     ]);

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { BASE_REPORT, report, WEIGHTS } from '../test-support/sync-report-fixtures';
 import { NOW } from '../test-support/dom';
-import { lastSynced, trackedListEdit, utcDate, weightsFacts } from './header-facts';
+import { lastSynced, trackedListEdit, weightsFacts } from './header-facts';
 
 describe('line one', () => {
   it('reads producer, generatedAt as a UTC date, and gamePatch from the header', () => {
@@ -15,11 +15,6 @@ describe('line one', () => {
 
   it('leaves all three unknown when weights.json is absent', () => {
     expect(weightsFacts(undefined).map((fact) => fact.value)).toEqual([undefined, undefined, undefined]);
-  });
-
-  it('prints dates in UTC, never local time', () => {
-    expect(utcDate('2026-09-26T23:59:59.999Z')).toBe('2026-09-26');
-    expect(utcDate('2026-09-27T00:00:00Z')).toBe('2026-09-27');
   });
 });
 

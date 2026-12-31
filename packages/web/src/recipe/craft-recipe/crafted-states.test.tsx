@@ -20,7 +20,6 @@ import {
   RECIPES,
   RATES,
   bows,
-  staves,
   belt,
   serveWorld,
   standardWorld,
@@ -117,15 +116,10 @@ describe('the crafted states', () => {
     ]);
   });
 
-  it('state 23: a league reset lists crafted and raw rows in one canonical sequence, costable or uncostable', async () => {
-    const now = Date.now();
+  it('state 23: a dataset with no price lists crafted and raw rows in one canonical sequence, costable or uncostable', async () => {
     serveWorld(
       standardWorld({
-        dataset: [
-          priced(bows, 1, hoursBefore(now, 30 * 24), { league: 'Standard' }),
-          priced(staves, 2, hoursBefore(now, 30 * 24), { league: 'Standard' }),
-          priced(belt, 0.4, hoursBefore(now, 30 * 24), { league: 'Standard' }),
-        ],
+        dataset: [],
         // greater costable, perfect uncostable.
         rates: RATES.slice(0, 2),
       }),

@@ -50,6 +50,8 @@ export function pendingControls({
 
 export interface ReadyControlsInput extends PendingControlsInput {
   readonly set: ArtifactSet;
+  /** The league `ranking` was made for (AD-19). */
+  readonly league: string;
   readonly absent: readonly TolerableKey[];
   readonly now: number;
   readonly crossFileFailures: readonly CrossFileFailure[];
@@ -76,7 +78,7 @@ export function readyControls(input: ReadyControlsInput): ReadyControls {
   const active = options.find((option) => option.id === recipe?.id);
   const isUncostable = recipe !== undefined && input.ranking.uncostableRecipes.some((item) => item.recipeId === recipe.id);
   const cost =
-    recipe === undefined ? undefined : recipeCostLine(recipe, set.dataset.currencyRates, set.config.league, isUncostable);
+    recipe === undefined ? undefined : recipeCostLine(recipe, set.dataset.currencyRates, input.league, isUncostable);
   const problems = problemSummary(set.dataset.entries, set.syncReport, {
     pinnedCount: set.tracked.entries.filter((entry) => entry.status === 'pinned').length,
     minChunkSearches: set.config.minChunkSearches,
