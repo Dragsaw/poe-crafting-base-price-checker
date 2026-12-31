@@ -526,13 +526,6 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   retry_when: never — needs a human
 
 - source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
-  summary: [HIGH] Do not repeat a request each second after a `429` without rate-limit headers.
-  evidence: Finding 10 of the review of PR #325, older than that PR. `declaredYieldFloorMs` in
-    `packages/sync/src/trade/client/yield-penalty.ts` gives 1 s, and the wait after a `429` does not grow. A simulated `pnpm sync`
-    session with no rate-limit reading (a new process, or after a failed login) sent one search each second without end. The
-    invalid-request limit does not stop it, because it counts per chunk. After one normal answer the pause was 1 h.
-
-- source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
   summary: Do not pause 6 h again each time a dead cookie is refused directly after its hold-off.
   evidence: Finding 2 of the review of PR #325. A dead cookie that nobody renews is tried again after each 24 h hold-off, and
     `loseLogin` in `packages/sync/src/trade/client/session-cookie.ts` then stops all pricing for 6 h, about each 26 h. The count is
@@ -545,4 +538,12 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     only the own file, but `loadPenaltyMemory` in `pause-deferral.ts` reads the latest time of both. After a profile switch, one
     challenge can count as the second one and hold off a valid cookie for 24 h. A change to the other file makes the tick stop with
     status 3, so the better way is to ignore a past time that is older than the last live login.
+  retry_when: never — needs a human
+
+- source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
+  summary: Decide if a short retry must also grow when the answer itself names it.
+  evidence: Measured in a simulated `pnpm sync` session on 2026-12-31. A `429` with `retry-after` 1 repeats each second, and one whose
+    only bucket is `12:4:10` repeats each 10 s. A `5xx` with rate-limit headers brings a State reading, so `waitAfterYield` in
+    `packages/sync/src/sync/session-state.ts` does not back off: with only the bucket `5:10:60` it repeats each 3 s, on a search and
+    on the league check, and with only zeros at once. With a 6 h bucket the gap is 111 s. No such short answer of the trade API is known.
   retry_when: never — needs a human

@@ -1,15 +1,17 @@
 import type { HttpResponse } from '@poe/contracts';
 
 import { derivedYieldDelayMs } from '../ledger.ts';
-import type { RateLimitLedger } from '../ledger.ts';
 import type { RateLimitHeaders } from '../rate-limit-headers.ts';
 import type { TradeYieldReason } from '../client.ts';
+import type { FoldedResponse } from './governor-context.ts';
+import type { PacingState } from './pacing-state.ts';
 
 export const TOO_MANY_REQUESTS = 429;
 export const RETRY_AFTER_HEADER = 'retry-after';
 
 const MS_PER_SECOND = 1000;
-const MINIMUM_YIELD_MS = 1000;
+/** The first pause after a `429` that names no wait (AD-8). */
+export const UNNAMED_REFUSAL_PAUSE_MS = 60 * 60 * 1000;
 
 /** `Retry-After` in delta-seconds. A non-integer value is treated as absent. */
 const DELTA_SECONDS = /^\d+$/;
@@ -36,29 +38,37 @@ function retryAfterMsOf(headers: Readonly<Record<string, string>>): number | und
   return undefined;
 }
 
-// A floor on a refusal, not a rate: the ledger can be empty and a yield of 0 ms would send the
-// caller straight back.
-function declaredYieldFloorMs(parsed: RateLimitHeaders): number {
-  let floor = 0;
-  for (const rule of parsed.rules) {
-    for (const bucket of rule.buckets) {
-      floor = Math.max(floor, bucket.penalty * MS_PER_SECOND, bucket.seconds * MS_PER_SECOND);
-    }
-  }
-  return Math.max(floor, MINIMUM_YIELD_MS);
+/** The longest penalty or window that the answer itself declares; `0` when it declares none. */
+function declaredWaitMs(parsed: RateLimitHeaders): number {
+  const waits = parsed.rules.flatMap((rule) =>
+    [...rule.buckets, ...rule.state].map((bucket) => Math.max(bucket.penalty, bucket.seconds)),
+  );
+  return Math.max(0, ...waits) * MS_PER_SECOND;
 }
 
-/** The delay and the reason a `429` yields with. */
+/** Counts this refusal; `notBefore` caps the doubled pause (AD-8). */
+function unnamedPauseMs({ unnamedRefusals }: PacingState, lane: string): number {
+  const inRow = (unnamedRefusals.get(lane) ?? 0) + 1;
+  unnamedRefusals.set(lane, inRow);
+  return UNNAMED_REFUSAL_PAUSE_MS * 2 ** (inRow - 1);
+}
+
+/** The delay and the reason a `429` on `lane` yields with. */
 export function penaltyOf(
-  ledger: RateLimitLedger,
+  pacing: PacingState,
+  lane: string,
   response: HttpResponse,
-  parsed: RateLimitHeaders,
-  policy: string | undefined,
+  { parsed, policy }: Pick<FoldedResponse, 'parsed' | 'policy'>,
 ): YieldPenalty {
   const fromHeader = retryAfterMsOf(response.headers);
-  const derived = derivedYieldDelayMs(ledger, policy);
-  return {
-    retryAfterMs: fromHeader ?? (derived > 0 ? derived : declaredYieldFloorMs(parsed)),
-    reason: fromHeader === undefined ? 'derived-penalty' : 'retry-after-header',
-  };
+  if (fromHeader !== undefined) {
+    return { retryAfterMs: fromHeader, reason: 'retry-after-header' };
+  }
+  const derived = derivedYieldDelayMs(pacing.ledger, policy);
+  const declared = declaredWaitMs(parsed);
+  if (declared > 0) {
+    return { retryAfterMs: derived > 0 ? derived : declared, reason: 'derived-penalty' };
+  }
+  // An earlier reading does not explain this refusal, so it can only lengthen the pause.
+  return { retryAfterMs: Math.max(derived, unnamedPauseMs(pacing, lane)), reason: 'derived-penalty' };
 }

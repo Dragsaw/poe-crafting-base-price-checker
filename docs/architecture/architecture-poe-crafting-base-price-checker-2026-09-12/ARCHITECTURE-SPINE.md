@@ -6,7 +6,7 @@ altitude: feature
 paradigm: 'functional core / imperative shell with ports-and-adapters at the edges'
 scope: 'Whole system: trade-API sync, price estimation, valuation and ranking, published dataset, web view, and the weights-file contract.'
 status: final
-revision: 70
+revision: 71
 created: '2026-09-12'
 updated: '2026-12-31'
 binds: []
@@ -477,10 +477,15 @@ its own spine (AD-32 to AD-43) governs its inside.
   toward an Invalid Requests Threshold past which a client is restricted from further
   access. A chunk that ends on a refused request therefore persists a **`notBefore`**
   instant in `sync-progress.json`, and AD-7 turns a run started before it into a no-op. A
-  429 sets it to now plus the retry delay; AD-30's failed login or first challenge sets it to now plus its pause;
+  429 sets it to now plus the retry delay (below); AD-30's failed login or first challenge sets it to now plus its pause;
   AD-9's malformed-request abort sets it to now plus AD-7's staleness threshold, because a request `sync` built wrong
   will be refused again on the next tick. All are capped at that threshold, so a malformed
-  header cannot wedge syncing (formula: `penaltyOf` in `packages/sync/src/trade/client/yield-penalty.ts`). The
+  header cannot wedge syncing. **A 429 always has a retry delay.** It is `Retry-After`, else the delay that the
+  rate-limit headers of the same answer declare. A 429 that names neither, or only zeros, pauses for one hour, or
+  for a longer penalty that an earlier reading declares. An earlier reading never shortens it, because it does not
+  explain this refusal. The pause doubles on each further such 429 in a row, up to the same cap. The process counts
+  them for each lane, and a 2xx on the lane ends the count; a new process starts at one hour (formula: `penaltyOf` in
+  `packages/sync/src/trade/client/yield-penalty.ts`). The
   in-process threshold is a `sync`-side constant (`INVALID_REQUEST_THRESHOLD` in
   `packages/sync/src/trade/invalid-requests.ts`), never a `data/config.json` field
   (AD-19). The session honours the same `notBefore` by waiting until it (AD-7). **The pause is saved

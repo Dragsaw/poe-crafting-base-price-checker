@@ -7,10 +7,12 @@ export interface PacingState {
   ledger: RateLimitLedger;
   /** lane -> the policy that lane's last response was accounted against. */
   readonly lanePolicies: Map<string, string>;
+  /** lane -> its `429`s in a row that named no wait (AD-8). A lost login does not end the count. */
+  readonly unnamedRefusals: Map<string, number>;
 }
 
 export function createPacingState(): PacingState {
-  return { ledger: EMPTY_LEDGER, lanePolicies: new Map<string, string>() };
+  return { ledger: EMPTY_LEDGER, lanePolicies: new Map<string, string>(), unnamedRefusals: new Map<string, number>() };
 }
 
 // In place (AD-30), so no authenticated reading paces an unauthenticated request. The ledger

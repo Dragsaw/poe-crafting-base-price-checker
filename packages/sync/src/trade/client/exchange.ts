@@ -1,7 +1,7 @@
 import type { HttpPort, HttpResponse } from '@poe/contracts';
 
 import type { TradeRequest, TradeResult, TradeYieldResult } from '../client.ts';
-import { countInvalidRequest, invalidRequestsFor, isInvalidRequest, isThresholdReached } from '../invalid-requests.ts';
+import { countInvalidRequest, invalidRequestsFor, isInvalidRequest, isSuccess, isThresholdReached } from '../invalid-requests.ts';
 import { describe429 } from './describe-429.ts';
 import { fold, logRedacted, paceLane, readingFor } from './governor-context.ts';
 import type { GovernorContext, IssuedExchange } from './governor-context.ts';
@@ -51,6 +51,9 @@ function settleAnswer(context: GovernorContext, issued: IssuedExchange): TradeRe
   const { lane, knownPolicy, waitedMs, pacedOn, response } = issued;
   const folded = fold(context, lane, knownPolicy, response);
   const { parsed, respondedAt, policy } = folded;
+  if (isSuccess(response.status)) {
+    context.pacing.unnamedRefusals.delete(lane);
+  }
   const ended = sessionYield(context, issued, folded);
   if (ended !== undefined) {
     return ended;
@@ -71,7 +74,7 @@ function settleAnswer(context: GovernorContext, issued: IssuedExchange): TradeRe
     return { kind: 'response', ...common, response };
   }
   logRedacted(context, describe429({ at: respondedAt, lane, policy, waitedMs }, response.headers, pacedOn));
-  return { kind: 'yield', ...common, response, ...penaltyOf(context.pacing.ledger, response, parsed, policy) };
+  return { kind: 'yield', ...common, response, ...penaltyOf(context.pacing, lane, response, folded) };
 }
 
 export async function runExchange(context: GovernorContext, http: HttpPort, request: TradeRequest): Promise<TradeResult> {
