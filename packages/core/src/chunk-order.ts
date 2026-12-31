@@ -8,11 +8,23 @@ import { DAY_MS } from './clock.ts';
 /** The bounded retry interval for row 3 (AD-7). */
 export const UNRESOLVABLE_RETRY_MS = DAY_MS;
 
-export interface ChunkOrderInput {
-  readonly tracked: readonly TrackedEntry[];
+/** What the order itself reads of an entry. */
+type CuratedEntry = Pick<TrackedEntry, 'status'>;
+
+/** Structural, so the sync profile descriptor (AD-46) satisfies it with no import of `sync`. */
+interface EntryOrder<Entry> {
+  readonly keyOf: (entry: Entry) => string;
+  /** Breaks a tie between entries attempted at the same instant. */
+  readonly compareEntries: (left: Entry, right: Entry) => number;
+}
+
+const TRACKED_ENTRY_ORDER: EntryOrder<TrackedEntry> = { keyOf: canonicalKey, compareEntries: compareTrackedEntries };
+
+export interface ChunkOrderInput<Entry extends CuratedEntry = TrackedEntry> {
+  readonly tracked: readonly Entry[];
   /** The published dataset's entries. Empty means every entry is never-attempted. */
   readonly dataset: readonly DatasetEntry[];
-  /** The canonical keys the current pass has completed. */
+  /** The entry keys the current pass has completed. */
   readonly completed: readonly string[];
   /** The current instant, ISO-8601 UTC. */
   readonly now: string;
@@ -20,36 +32,36 @@ export interface ChunkOrderInput {
   readonly pinnedMaxAgeMs?: number;
 }
 
-export interface ChunkOrder {
+export interface ChunkOrder<Entry extends CuratedEntry = TrackedEntry> {
   /** Row 1, in visiting order. Subject to the runner's runtime truncation. */
-  readonly pinned: readonly TrackedEntry[];
+  readonly pinned: readonly Entry[];
   /** Rows 2 then 3, in visiting order. */
-  readonly rotation: readonly TrackedEntry[];
+  readonly rotation: readonly Entry[];
   /** The completed keys still in force, in canonical-key order; empty when a new pass started. */
   readonly completed: readonly string[];
   /** `true` when every due row 2–3 entry was complete, so the pass restarted. */
   readonly newPass: boolean;
 }
 
-interface Placed {
-  readonly entry: TrackedEntry;
+interface Placed<Entry> {
+  readonly entry: Entry;
   readonly key: string;
   /** Milliseconds since the epoch, or `undefined` for never attempted. */
   readonly attemptedAt: number | undefined;
 }
 
-function compareOldestFirst(left: Placed, right: Placed): number {
+function compareOldestFirst<Entry>(left: Placed<Entry>, right: Placed<Entry>, order: EntryOrder<Entry>): number {
   if (left.attemptedAt !== right.attemptedAt) {
     if (left.attemptedAt === undefined) {
       return -1;
     }
     return right.attemptedAt === undefined ? 1 : left.attemptedAt - right.attemptedAt;
   }
-  return compareTrackedEntries(left.entry, right.entry);
+  return order.compareEntries(left.entry, right.entry);
 }
 
-const entriesOf = (placed: readonly Placed[]): TrackedEntry[] =>
-  placed.toSorted(compareOldestFirst).map((item) => item.entry);
+const entriesOf = <Entry>(placed: readonly Placed<Entry>[], order: EntryOrder<Entry>): Entry[] =>
+  placed.toSorted((left, right) => compareOldestFirst(left, right, order)).map((item) => item.entry);
 
 /** Row 1's filter: every pinned entry, or only the stale ones when a maximum age is given. */
 function isStalePinned(attemptedAt: number | undefined, now: number, maxAgeMs: number | undefined): boolean {
@@ -66,7 +78,7 @@ interface Classified {
 }
 
 function classify(
-  entry: TrackedEntry,
+  entry: CuratedEntry,
   published: DatasetEntry | undefined,
   attemptedAt: number | undefined,
   clock: { readonly now: number; readonly pinnedMaxAgeMs: number | undefined },
@@ -82,19 +94,23 @@ function classify(
   return { inRotation: true, bucket: 'active' };
 }
 
-interface Buckets extends Record<Bucket, Placed[]> {
+interface Buckets<Entry> extends Record<Bucket, Placed<Entry>[]> {
   readonly rotationKeys: Set<string>;
 }
 
-function bucketTracked(input: ChunkOrderInput, now: number): Buckets {
+function bucketTracked<Entry extends CuratedEntry>(
+  input: ChunkOrderInput<Entry>,
+  order: EntryOrder<Entry>,
+  now: number,
+): Buckets<Entry> {
   const byKey = new Map(input.dataset.map((entry) => [entry.entryKey, entry]));
-  const buckets: Buckets = { pinned: [], active: [], unresolvable: [], rotationKeys: new Set<string>() };
+  const buckets: Buckets<Entry> = { pinned: [], active: [], unresolvable: [], rotationKeys: new Set<string>() };
 
   for (const entry of input.tracked) {
     if (entry.status === 'pruned') {
       continue;
     }
-    const key = canonicalKey(entry);
+    const key = order.keyOf(entry);
     const published = byKey.get(key);
     const attemptedAt =
       published?.lastAttemptedAt === undefined ? undefined : Date.parse(published.lastAttemptedAt);
@@ -109,21 +125,37 @@ function bucketTracked(input: ChunkOrderInput, now: number): Buckets {
   return buckets;
 }
 
-export function chunkOrder(input: ChunkOrderInput): ChunkOrder {
-  const { pinned, active, unresolvable, rotationKeys } = bucketTracked(input, Date.parse(input.now));
+function orderEntries<Entry extends CuratedEntry>(
+  input: ChunkOrderInput<Entry>,
+  order: EntryOrder<Entry>,
+): ChunkOrder<Entry> {
+  const { pinned, active, unresolvable, rotationKeys } = bucketTracked(input, order, Date.parse(input.now));
 
   const done = new Set(input.completed);
   const completed = [...rotationKeys].filter((key) => done.has(key)).toSorted(compareCanonicalKeys);
   const due = [...active, ...unresolvable];
   const isNewPass = due.length > 0 && due.every((item) => done.has(item.key));
-  const isOpen = (item: Placed): boolean => isNewPass || !done.has(item.key);
+  const isOpen = (item: Placed<Entry>): boolean => isNewPass || !done.has(item.key);
 
   return {
-    pinned: entriesOf(pinned),
-    rotation: [...entriesOf(active.filter((item) => isOpen(item))), ...entriesOf(unresolvable.filter((item) => isOpen(item)))],
+    pinned: entriesOf(pinned, order),
+    rotation: [
+      ...entriesOf(active.filter((item) => isOpen(item)), order),
+      ...entriesOf(unresolvable.filter((item) => isOpen(item)), order),
+    ],
     completed: isNewPass ? [] : completed,
     newPass: isNewPass,
   };
+}
+
+/** Without `order` the entries are crafting bases; any other entry type has to bring its own. */
+export function chunkOrder(input: ChunkOrderInput): ChunkOrder;
+export function chunkOrder<Entry extends CuratedEntry>(
+  input: ChunkOrderInput<Entry>,
+  order: EntryOrder<Entry>,
+): ChunkOrder<Entry>;
+export function chunkOrder(input: ChunkOrderInput, order: EntryOrder<TrackedEntry> = TRACKED_ENTRY_ORDER): ChunkOrder {
+  return orderEntries(input, order);
 }
 
 /** The runtime `pinned` truncation (AD-7): it reserves one search for waiting rotation work. */

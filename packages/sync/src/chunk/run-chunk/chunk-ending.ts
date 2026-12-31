@@ -1,5 +1,6 @@
 import { isLockHeld } from '../lock.ts';
 import type { ChunkOutcome, ChunkSetup, GateResult } from '../run-chunk.ts';
+import type { CuratedEntry } from '../sync-profile.ts';
 import { notBeforeAfter429 } from './not-before.ts';
 import { publish } from './publish-artifacts.ts';
 import { logLockTakenOver, newRecords, passNow, starvationNow } from './run-state.ts';
@@ -7,7 +8,7 @@ import type { RunState } from './run-state.ts';
 import type { ChunkStop } from './step-loop.ts';
 import { writeReport } from './write-report.ts';
 
-function dispossessedOutcome(state: RunState): ChunkOutcome {
+function dispossessedOutcome<Entry extends CuratedEntry>(state: RunState<Entry>): ChunkOutcome {
   logLockTakenOver(state);
   return {
     kind: 'dispossessed',
@@ -20,9 +21,9 @@ function dispossessedOutcome(state: RunState): ChunkOutcome {
 }
 
 /** A gate yield is a chunk yield with no entry attempted (AD-8, AD-12). */
-export async function gateYieldOutcome(
-  state: RunState,
-  ready: ChunkSetup,
+export async function gateYieldOutcome<Entry extends CuratedEntry>(
+  state: RunState<Entry>,
+  ready: ChunkSetup<Entry>,
   gated: Extract<GateResult, { kind: 'yield' }>,
 ): Promise<ChunkOutcome> {
   const { fs, clock } = state.ports;
@@ -47,14 +48,18 @@ export async function gateYieldOutcome(
 }
 
 /** A probe 429 settles nothing and ends the chunk as a 429 yield, even with no later request. */
-function withLatchedPenalty(state: RunState, stop: ChunkStop): ChunkStop {
+function withLatchedPenalty<Entry extends CuratedEntry>(state: RunState<Entry>, stop: ChunkStop): ChunkStop {
   const latchedMs = state.ports.latchedRetryAfterMs?.();
   return latchedMs === undefined
     ? stop
     : { ending: { kind: 'yielded' }, until: notBeforeAfter429(state.ports.clock.now(), latchedMs) };
 }
 
-export async function finishChunk(state: RunState, ready: ChunkSetup, stop: ChunkStop): Promise<ChunkOutcome> {
+export async function finishChunk<Entry extends CuratedEntry>(
+  state: RunState<Entry>,
+  ready: ChunkSetup<Entry>,
+  stop: ChunkStop,
+): Promise<ChunkOutcome> {
   const { ending, until } = withLatchedPenalty(state, stop);
   const starvation = starvationNow(state);
   // Re-read immediately before committing: a run dispossessed at the staleness threshold writes

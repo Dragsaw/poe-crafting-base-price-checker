@@ -1,14 +1,16 @@
 // Load-time half of the `pinned` cap (AD-7), the only reader outside
 // `chunk/` of `minChunkSearches`: the runner never reads it, so it can never become a chunk bound.
 
-import type { ConfigFile, PinnedStarvationRecord, TrackedEntry } from '@poe/contracts';
+import type { ConfigFile, PinnedStarvationRecord } from '@poe/contracts';
 
 import type { ChunkStarvation } from './chunk/run-chunk.ts';
+import { CRAFTING_BASES_PROFILE } from './chunk/sync-profile.ts';
+import type { CuratedEntry, ProfileFiles } from './chunk/sync-profile.ts';
 
 /** The share of a minimum chunk the pinned set may take. */
 const PINNED_SHARE = 0.5;
 
-/** `count(pinned) > 0.5 × minChunkSearches`: a `tracked.json` validation error. */
+/** `count(pinned) > 0.5 × minChunkSearches`: a validation error of the tracked file. */
 export interface PinnedCapExceeded {
   readonly kind: 'pinned-cap-exceeded';
   readonly pinnedCount: number;
@@ -23,8 +25,9 @@ export type PinnedCapResult =
   | { readonly ok: false; readonly error: PinnedCapExceeded };
 
 export function checkPinnedCap(
-  entries: readonly TrackedEntry[],
+  entries: readonly CuratedEntry[],
   config: Pick<ConfigFile, 'minChunkSearches'>,
+  profile: ProfileFiles = CRAFTING_BASES_PROFILE,
 ): PinnedCapResult {
   const pinnedCount = entries.filter((entry) => entry.status === 'pinned').length;
   const pinnedLimit = PINNED_SHARE * config.minChunkSearches;
@@ -39,7 +42,7 @@ export function checkPinnedCap(
       pinnedLimit,
       minChunkSearches: config.minChunkSearches,
       message:
-        `data/tracked.json: ${String(pinnedCount)} pinned entries exceed the cap of ${String(pinnedLimit)} ` +
+        `${profile.paths.tracked}: ${String(pinnedCount)} pinned entries exceed the cap of ${String(pinnedLimit)} ` +
         `(0.5 × minChunkSearches ${String(config.minChunkSearches)})`,
     },
   };

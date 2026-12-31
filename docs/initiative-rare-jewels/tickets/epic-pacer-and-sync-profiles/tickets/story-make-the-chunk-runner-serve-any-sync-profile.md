@@ -57,12 +57,13 @@ This is a refactor. It adds no profile setting, no rare-jewels code and no new b
   - `INV-14` (One sync at a time)
   - `INV-15` (Crafting Bases and Advisor untouched)
 - Touched files in `packages/sync/src/`:
-  - `chunk/run-chunk.ts`, and in `chunk/run-chunk/`: `run-start.ts`, `run-state.ts`, `step-loop.ts`, `failure-records.ts`, `pause-deferral.ts`, `publish-artifacts.ts`, `write-report.ts`, `data-paths.ts`
-  - `chunk/catalogue-check.ts`, `chunk/cross-file-gate.ts`, `chunk/publish-dataset.ts`
+  - `chunk/run-chunk.ts`, and in `chunk/run-chunk/`: `run-start.ts`, `run-state.ts`, `step-loop.ts`, `failure-records.ts`, `pause-deferral.ts`, `publish-artifacts.ts`, `write-report.ts`, `chunk-ending.ts`, `failure-path.ts`
+  - `chunk/publish-dataset.ts`
   - `pinned-cap.ts`, `compose-chunk.ts`, `index.ts`
   - `sync/session-state.ts`, `sync/session-inputs.ts`, `sync/session-wait.ts`
   - `auth-status/auth-status.ts`
-  - one new module for the descriptor type and the default, and one new test, both in `chunk/`
+  - `league/league-gate.ts`: the type of the gate context only
+  - one new module for the descriptor type and the default, and its new tests, all in `chunk/`
 - Touched files in `packages/core/src/`: `chunk-order.ts`, and `index.ts` only if an exported type changes its name.
 - Must not change: any existing test file, `sync.ts`, `sync-batch.ts`, `dry-run.ts`, `pricing/price-entry.ts`, `data/`.
 - Non-goal: `POE_SYNC_PROFILE`, a rare-jewels path, and penalty memory across profiles. Story 1.2 adds them.

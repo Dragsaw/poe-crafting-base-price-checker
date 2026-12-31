@@ -56,7 +56,7 @@ const PASS: GateResult = { kind: 'pass' };
 
 export function createLeagueGate(
   options: LeagueGateOptions,
-): (context: GateContext) => Promise<GateResult> {
+): (context: GateContext<unknown>) => Promise<GateResult> {
   const { client, league } = options;
   return async () => {
     let result: TradeResult;

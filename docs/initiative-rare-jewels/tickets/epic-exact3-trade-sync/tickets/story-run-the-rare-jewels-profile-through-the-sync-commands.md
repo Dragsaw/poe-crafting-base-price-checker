@@ -115,3 +115,4 @@ Verify: `pnpm exec vitest run --project sync`, `POE_SYNC_PROFILE=rare-jewels pnp
 - Assumption: PA-2. The 48 triples of GM-70 are priced like every other active triple, and the log counts them as unvalidated.
 - Risk check: high risk, because this story joins the live path. The builder adds one independent code review of the write paths and the refusals.
 - No browser check applies. The change is in `packages/sync` only, and the page reads no rare-jewels file before story 5.1.
+- The run-start context of story 1.3 holds the entries, not the tracked file. `rareJewelLegality` also needs the archetypes, so let `parseTracked` of the descriptor put them on each entry. The runner needs no change. Throw `CrossFileGateError` from `gate` to get one record for each failed check.

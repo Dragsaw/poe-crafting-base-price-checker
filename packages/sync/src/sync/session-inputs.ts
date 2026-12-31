@@ -4,14 +4,14 @@ import type { ClockPort, FilesystemPort } from '@poe/contracts';
 import { CATALOGUE_FILTERS_PATH, CATALOGUE_STATS_PATH } from '../catalogue/catalogue-ids.ts';
 import { WEIGHTS_PATH } from '../catalogue/weights-ids.ts';
 import { isStaleState, LOCK_PATH, readLock } from '../chunk/lock.ts';
-import { PROGRESS_PATH, TRACKED_PATH } from '../chunk/run-chunk.ts';
+import { CRAFTING_BASES_PROFILE } from '../chunk/sync-profile.ts';
+import type { ProfileFiles } from '../chunk/sync-profile.ts';
 import { CONFIG_PATH } from '../load-config.ts';
 import { CURRENCIES_PATH } from '../pricing/load-currencies.ts';
 import { CATALOGUE_ITEMS_PATH } from '../pricing/load-item-types.ts';
 
-/** Hand-owned inputs a chunk reads, never writes: a change ends an input wait, the gate is due. */
-export const INPUT_PATHS: readonly string[] = [
-  TRACKED_PATH,
+/** The hand-owned inputs every profile reads. */
+const SHARED_INPUT_PATHS: readonly string[] = [
   CONFIG_PATH,
   CURRENCIES_PATH,
   WEIGHTS_PATH,
@@ -20,10 +20,20 @@ export const INPUT_PATHS: readonly string[] = [
   CATALOGUE_FILTERS_PATH,
 ];
 
+/** Hand-owned inputs a chunk reads, never writes: a change ends an input wait, the gate is due. */
+export function inputPathsOf(profile: ProfileFiles): readonly string[] {
+  return [profile.paths.tracked, ...SHARED_INPUT_PATHS];
+}
+
+export const INPUT_PATHS: readonly string[] = inputPathsOf(CRAFTING_BASES_PROFILE);
+
 /** Presence and `modifiedAt` of every input as one string; a transient fs fault marks its path. */
-export async function inputSignature(fs: FilesystemPort): Promise<string> {
+export async function inputSignature(
+  fs: FilesystemPort,
+  profile: ProfileFiles = CRAFTING_BASES_PROFILE,
+): Promise<string> {
   const parts = await Promise.all(
-    INPUT_PATHS.map(async (path) => {
+    inputPathsOf(profile).map(async (path) => {
       try {
         return [path, await fs.exists(path), await fs.lastModifiedAt(path)];
       } catch {
@@ -44,10 +54,14 @@ export async function isLockFree(fs: FilesystemPort, clock: ClockPort): Promise<
   }
 }
 
-/** The `notBefore` in `sync-progress.json`, where it is readable and still after `now`. */
-export async function pendingNotBefore(fs: FilesystemPort, now: string): Promise<string | undefined> {
+/** The `notBefore` in the profile's progress file, where it is readable and still after `now`. */
+export async function pendingNotBefore(
+  fs: FilesystemPort,
+  now: string,
+  profile: ProfileFiles = CRAFTING_BASES_PROFILE,
+): Promise<string | undefined> {
   try {
-    const text = await fs.readTextFile(PROGRESS_PATH);
+    const text = await fs.readTextFile(profile.paths.progress);
     if (text === undefined) {
       return undefined;
     }

@@ -123,3 +123,4 @@ Verify: `pnpm exec vitest run --project sync`, then `POE_SYNC_PROFILE=rare-jewel
 - Assumption: the limits come from the pacing ledger entry of the search lane. A cookie downgrade empties that ledger, and the last written limits then stay with their time.
 - Risk check: high risk, because an error here can cause a trade penalty. The builder adds one independent code review of the pause and hold-off paths.
 - No browser check applies. The change is in `packages/sync` only.
+- Story 1.3 left `sync.ts`, `sync-batch.ts` and the `auth-status` command on the default descriptor. In `sync.ts`, pass the active one to `composeChunk`, `inputSignature`, `pendingNotBefore`, `WaitPorts` and `ChunkContext`. A missed place compiles and silently uses the crafting bases.
