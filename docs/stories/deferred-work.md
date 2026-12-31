@@ -258,11 +258,6 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   retry_when: never — needs a human
 
 - source_spec: `docs/stories/plan-sync-any-currency-search.md`
-  summary: Add rates to `data/currencies.json` for the listing currencies `sync` counts as 0: regal, alch, vaal, annul, aug, transmute, mirror, and the greater and perfect chaos, exalted and regal orbs.
-  evidence: Each listing in such a currency pulls an entry's price toward 0, and two of them price it at the 0.0001 floor (plan E4, FR-23, AD-20). The sync report names each currency in an `unrated-listing-currency` record.
-  retry_when: never — needs a human
-
-- source_spec: `docs/stories/plan-sync-any-currency-search.md`
   summary: Decide whether a priced pair in two rated non-divine currencies should record both exchange observations.
   evidence: AD-16's one-observation rule records only the first one's rate (`priceOf` in `packages/sync/src/pricing/price-entry.ts`); the plan frontmatter `deferred[0]`. The rates are refreshed together, so their `asOf` agree today.
   retry_when: never — needs a human

@@ -1,7 +1,7 @@
 ---
 title: "Rare jewels price intelligence"
 template: prd
-version: 1.7.0
+version: 1.8.0
 status: final
 created: "2026-12-30"
 updated: "2026-12-31"
@@ -25,7 +25,7 @@ sources:
 - [Journeys](#journeys): UJ-11 to UJ-16
 - [Capabilities Matrix](#capabilities-matrix): CAP-1 to CAP-6
 - [Epic map](#epic-map): E01 to E05, first epic and least-sure epic
-- [Deferred decisions and risks](#deferred-decisions-and-risks): OQ-49, OQ-54 and R-19 to R-26
+- [Deferred decisions and risks](#deferred-decisions-and-risks): OQ-49 and R-19 to R-26
 - [Owner decisions](#owner-decisions): what the owner settled
 - [Assumptions](#assumptions): PA-1 to PA-11, defaults that the owner can change
 
@@ -206,7 +206,7 @@ flowchart LR
 
 ### Price and view rules
 
-**Price of a triple.** The price is the mean of the two cheapest listings, in Divine (GM-35). A listing in a currency with no rate counts as price checker FR-23 states. Mirror has a rate for rare jewels (PA-9). Roll quality does not change the search (OQ-52).
+**Price of a triple.** The price is the mean of the two cheapest listings, in Divine (GM-35). A listing in a currency with no rate counts as price checker FR-23 states. Mirror has a rate for rare jewels only (OQ-54). Roll quality does not change the search (OQ-52).
 
 **Filters.** The table states which filter applies to which view.
 
@@ -357,7 +357,6 @@ Saved for this epic:
 | Id | Decision or question | Who settles it | Needed by |
 | --- | --- | --- | --- |
 | **OQ-49 — Search allowance with the session cookie** | How many searches the trade site allows in 6 hours with the cookie in patch 1.0. The answer decides which OKR-1 band is in reach. | Operator | The first live pass of E03 |
-| **OQ-54 — Mirror in Crafting Bases** | Whether the Mirror rate also applies to crafting bases. The default is no: a Mirror listing counts as 0 there (PA-9). | Owner | The build of story 4.3 |
 
 **Risks to the whole.**
 
@@ -391,6 +390,8 @@ The owner settled these on 2026-12-30, except where a row names another date. Cl
 | **OQ-53 — Later league changes** | 2026-12-31: Crafting Bases shows the previous league's prices with a label, until the first price of the new league (price checker FR-31). This also settles PA-4. |
 | Warning on a low lift | 2026-12-31: only below 0.5 (*4-Mod Jackpot view*). This settles PA-7. |
 | Jackpot with a price of almost 0 | 2026-12-31: hidden (*4-Mod Jackpot view*). Mirror gets a rate. Each other currency with no rate still counts as 0. |
+| **OQ-54 — Mirror in Crafting Bases** | 2026-12-31: no. Mirror counts at its real value in Rare Jewels only, and a Mirror listing still counts as 0 for crafting bases (price checker FR-23). This settles PA-9. |
+| Rates for more currencies | 2026-12-31: none for regal, alch, vaal, annul, aug, transmute, or the greater and perfect chaos, exalted and regal orbs. They stay under price checker FR-23 in both modes. |
 | Archetype filter on jackpots | 2026-12-31: only jackpots where the build can use all four modifiers (*4-Mod Jackpot view*). |
 | Payout Threshold of Rare Jewels | 2026-12-31: the control ends at 2 Divine. The Crafting Bases control does not change. |
 | Alert for a stopped sync | 2026-12-31: none. The owner gets no alert when the sync host stops publishing or its trade login fails. |
@@ -405,8 +406,7 @@ The owner did not decide these. Each is a working default that the owner can cha
 - **PA-5 — Median order with the hit rate beside it.** At least two qualifying triples are needed to lead the default order. `[ASSUMPTION]`
 - **PA-6 — Filter meaning and row limit.** One matching Archetype of several chosen is enough, modifiers match all, and each view starts with 20 rows. When a jackpot matches an Archetype is an owner decision. `[ASSUMPTION]`
 - **PA-8 — No pinned triples.** The curated list has active and pruned triples only. The present sync settings allow no pinned entry. `[ASSUMPTION]`
-- **PA-9 — The Mirror rate is for rare jewels only.** The owner asked for it for jackpots. Without this limit, Mirror listings would also raise crafting-base prices (OQ-54). `[ASSUMPTION]`
 - **PA-10 — Worst trust mark on a closed jackpot row.** The coordinator set this default. On a scarce row, the missing triple does not count, because the words of PA-11 name it. `[ASSUMPTION]`
 - **PA-11 — A scarce row warns about its score.** The coordinator set this default. `[ASSUMPTION]`
 
-PA-4 and PA-7 are settled (*Owner decisions*). Their ids are never reused.
+PA-4, PA-7 and PA-9 are settled (*Owner decisions*). Their ids are never reused.
