@@ -138,6 +138,8 @@ interface World {
   readonly rates?: readonly CurrencyRate[];
   /** The catalogue's stat texts, one explicit group. Absent: the empty catalogue. */
   readonly stats?: readonly { readonly id: string; readonly text: string }[];
+  /** `config.json`'s league. Absent: `TEST_LEAGUE`. */
+  readonly activeLeague?: string;
 }
 
 /** With `held`, the world's artifacts wait for it, so a test can act during the cold load (state 22). */
@@ -160,6 +162,7 @@ export function serveWorld(world: World, held?: Promise<void>): void {
     },
     weights: { kind: 'json', body: { ...(VALID_BODIES.weights as object), bases } },
     recipes: { kind: 'json', body: { schemaVersion: '1.0.0', recipes: world.recipes ?? RECIPES } },
+    config: { kind: 'json', body: { ...(VALID_BODIES.config as object), league: world.activeLeague ?? TEST_LEAGUE } },
     catalogueStats: {
       kind: 'json',
       body: { schemaVersion: '1.0.0', result: [{ id: 'explicit', label: 'Explicit', entries: world.stats ?? [] }] },

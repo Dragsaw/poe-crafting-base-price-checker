@@ -1,16 +1,11 @@
 import type { Parsed } from '../load/artifacts';
-import { relativeAge } from '../shared/time';
+import { relativeAge, utcDate } from '../shared/time';
 import { NOT_COMMITTED_SUFFIX } from './trust-copy';
 
 // Every figure is read as published (AD-27). A missing value is `undefined`, which the view prints as `unknown`.
 
 type WeightsEnvelope = Parsed<'weights'>;
 type SyncReport = Parsed<'syncReport'>;
-
-/** An ISO-8601 instant as its UTC calendar date, `YYYY-MM-DD`. */
-export function utcDate(iso: string): string {
-  return new Date(iso).toISOString().slice(0, 10);
-}
 
 /** One field of line one: its printed name and its value, or `undefined` for *unknown*. */
 export interface WeightsFact {
