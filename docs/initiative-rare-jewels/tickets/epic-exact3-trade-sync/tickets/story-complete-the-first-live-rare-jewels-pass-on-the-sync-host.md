@@ -150,6 +150,62 @@ git log --format='%h %cI %s' <last old tick>..<last new tick> -- data/tracked.js
 
 The link of an entry is `https://www.pathofexile.com/trade2/search/poe2/<league>/<lastSearchId>`, and its row on the page has the same link.
 
+### Count for PA-12 and PA-13
+
+After the pass (agent), on a checkout of `master` with the published files. The count needs no request to the trade site. It reads the full jackpots at 0.25 Divine, in the order of the page:
+
+```sh
+node --input-type=module -e '
+import { readFileSync } from "node:fs";
+import { inferFourModJackpots } from "./packages/core/src/index.ts";
+const read = (path) => JSON.parse(readFileSync(path, "utf8"));
+const tracked = read("data/rare-jewels/tracked.json");
+const { league, entries } = read(process.argv[1]);
+const rows = inferFourModJackpots({ tracked, dataset: entries, activeLeague: league, now: new Date().toISOString(),
+  weights: read("data/weights.json"), filter: { archetypeTags: [], statIds: [], threshold: 0.25 } });
+const seen = ({ price }) => price.observation;
+const count = (list) => {
+  const n = { rows: list.length, sameOne: 0, sameSeveral: 0, warnings: 0, twoCheapest: 0, all: 0 };
+  for (const { coherenceRatio, constituents, lift } of list) {
+    const four = constituents.map(seen);
+    if (coherenceRatio >= 0.99 && four.every((o) => o.sampleSize === 1)) n.sameOne += 1;
+    if (coherenceRatio >= 0.99 && four.every((o) => o.sampleSize > 1)) n.sameSeveral += 1;
+    for (const [index, { lift: value }] of lift.entries()) {
+      if (value >= 0.5) continue;
+      n.warnings += 1;
+      const out = four[index];
+      const others = four.filter((_, other) => other !== index);
+      const fits = out.sampleSize === 1 || others.every((o) => o.sampleSize > 1 && o.priceDivine <= out.priceDivine * 1.01);
+      if (fits) n.twoCheapest += 1;
+      if (fits && others.every((o) => o.sampleSize >= out.sampleSize)) n.all += 1;
+    }
+  }
+  return n;
+};
+console.table({ "all rows": count(rows), "first 20": count(rows.slice(0, 20)) });
+' data/rare-jewels/dataset.json
+```
+
+The published data holds the price, the number of readable listings (10 at most) and the search id of each triple. It does not hold which jewels were listed or their modifiers. So each count is a hint or an upper limit:
+
+| Column | What it counts | What it proves |
+| --- | --- | --- |
+| `sameOne` | Rows with four prices within 1% and one listing each | Probably one jewel in all four searches |
+| `sameSeveral` | The same, with two or more listings each | A hint only. It misses a jewel that is the cheapest in all four searches while the second listings differ |
+| `warnings` | Lifts below 0.5 | Exact |
+| `twoCheapest` | Warnings where the listings that set the price of the left-out triple can all have the modifier | Upper limit. With two listings or more, such jewels are also in the other three searches, so no other price is higher |
+| `all` | Warnings where all read listings of the left-out triple can have the modifier | Upper limit. No other triple then has fewer listings |
+
+The limits are loose. In a test with invented prices, `all` was 501 of 617 warnings, because most triples had 10 listings. The searches of one set can also be many hours apart, and a listing can come or go between them. A low number is therefore a result. A high number is not one.
+
+The true number cannot be counted from the published data. For a sample, use the trade site by hand (**owner** or coordinator), for the first 20 rows:
+
+1. Open ↗ of the triple that leaves out the modifier with the warning. Note the number of matches.
+2. Add the left-out modifier to the filters of that search, and search again. The new number counts the listed jewels with all four modifiers. If it is equal to the first number, no jewel without the modifier is listed, and the warning is wrong.
+3. If the new number is not 0, each of these jewels is a result of all four searches. Compare the two cheapest jewels of step 1 with this list, because only they set the price.
+
+The record states the table, the result of the sample and the date. The owner then decides on PA-12 and PA-13.
+
 ## References
 
 - parent — docs/initiative-rare-jewels/tickets/epic-exact3-trade-sync/epic-exact3-trade-sync.md, Requirements
@@ -166,8 +222,8 @@ The link of an entry is `https://www.pathofexile.com/trade2/search/poe2/<league>
 - Open question: OQ-49, the search allowance with the session cookie. This story closes it.
 - Method for OKR-1: the start is the earliest `lastAttemptedAt` in the first tick commit whose keys start with `["rare-jewel-min3",`. The end is the latest first attempt over the tick commits, up to the first commit in which every active key is complete. A key is complete when its `lastSearchLeague` is the active league or its state is `unresolvable`. The record names both commits. A later commit alone reads too short, because the next pass overwrites early times.
 - If a jewel type fails the A-12 test, its prices are wrong. The owner then decides whether to switch the profile back.
-- Decision: 2026-12-31, the owner changed the search while the first pass ran. Of its first 77 triples, 44 had no listing, and 22 of the 33 prices rested on one listing. These numbers belong to the earlier search. The record can name them beside OKR-2, and not as a result of this pass.
-- From story 3.4, for the owner: after the pass, count the full jackpots whose four prices are equal and rest on one listing each. One listed jewel can be behind all four (PA-12).
+- Decision: 2026-12-31, the owner changed the search while the first pass ran. The PRD, *Owner decisions*, holds the numbers of its first triples. They belong to the earlier search. The record can name them beside OKR-2, and not as a result of this pass.
+- For the owner: after the pass, do *Count for PA-12 and PA-13*.
 - A pass takes about 46 h with the session cookie and about 92 h without it, at the modelled rates of `AD-45`, plus the stops for each publish tick. Only the first is inside the Passable band of OKR-1, so the pass needs the cookie.
 - The owner's own searches on the trade site share the limit of the home address with the host. During the pass, the owner notes the time of each larger set of price checks, so that a `429` can be compared with it.
 - Decision: 2026-12-31, the owner lowered the target share of the trade pace from 88% to 65%. `AD-45` holds the reason and the rates.

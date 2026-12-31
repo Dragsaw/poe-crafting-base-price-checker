@@ -1,7 +1,7 @@
 ---
 title: PoE2 Crafting Base Price Checker — Experience
 status: final
-revision: 52 # Rare Jewels, at least three modifiers
+revision: 53 # Jackpot statement, review of PR #336
 created: 2026-09-13
 updated: 2026-12-31
 sources:
@@ -1522,7 +1522,7 @@ taken Recouped as Life`. Without its value it would speak of all damage. No two 
 | Jackpot row | `score N.NN div` · `coherence 0.NN` · `inferred 4/4` or `inferred 3/4` |
 | Jackpot mark tooltip, when a priced triple is rough | `rough · N of 4 prices are old or thin`, and `N of 3` on a `3/4` row |
 | Scarce row, under its figures | `score leaves out the unlisted triple · can be much too high` |
-| Jackpot statement | `Inferred from the prices of the four triples. One listed jewel with all four modifiers can set several of them.` |
+| Jackpot statement | `Inferred from the prices of its triples. One listed jewel with all four modifiers can set several of them.` |
 | Scarce rows control | `Show sets with one unlisted triple` |
 | Lift, on an open row | `lift N.NN` · below 0.5: `lift 0.NN · typical price less than half with this modifier` · on a `3/4` row: `no lift: one triple has no listing` |
 | Hover words of `lift N.NN` | `The typical price of the three triples with this modifier, divided by the price of the triple that leaves it out. Typical means the geometric mean.` |

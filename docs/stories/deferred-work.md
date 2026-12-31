@@ -620,3 +620,14 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     its own log line and its own runbook row, and then remove the step to pause by hand from *After a league change*; (5) accept
     that the empty searches of that time are not recorded.
   retry_when: never — needs a human
+
+## Deferred from: the extra review of PR #336 (2026-12-31)
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-exact3-trade-sync/tickets/story-price-a-triple-from-jewels-with-at-least-its-three-modifiers-result.md`
+  summary: Give `pnpm jewels:curate` its own triple id, so that a new search does not make its stored paid answers unusable.
+  evidence: Finding 3 of the review of PR #336. `tools/jewels-curate/candidates.ts:40` uses `rareJewelCanonicalKey` as the id of a
+    candidate. The first element of that key names the search (AD-47), and it changed to `rare-jewel-min3`. No answer in a
+    checkpoint from before that change matches, so the tool asks and pays for each triple again. An `exceptions.json` entry with an
+    old key also stops matching. No loss is known: the committed `exceptions.json` is empty, and the reviewer found no checkpoint
+    on the PC. The verdict of the model does not depend on the search, so an id from the jewel type and the stat ids is enough.
+    Read old checkpoints with either key start, or say in the change that they are lost.

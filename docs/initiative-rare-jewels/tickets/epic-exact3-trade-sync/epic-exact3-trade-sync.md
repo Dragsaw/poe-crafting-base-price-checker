@@ -1,6 +1,6 @@
 ---
 type: epic
-title: "Exact three-modifier trade sync"
+title: "At-least-three-modifier trade sync"
 parent: initiative-rare-jewels
 covers: [CAP-3]
 okrs: [OKR-1, OKR-2]
@@ -17,7 +17,7 @@ refined: true
 risk: high
 ---
 
-# Exact three-modifier trade sync
+# At-least-three-modifier trade sync
 
 ## Description
 
