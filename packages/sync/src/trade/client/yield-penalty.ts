@@ -1,6 +1,6 @@
 import type { HttpResponse } from '@poe/contracts';
 
-import { derivedYieldDelayMs } from '../ledger.ts';
+import { derivedYieldDelayMs, impliedDelayMs } from '../ledger.ts';
 import type { RateLimitHeaders } from '../rate-limit-headers.ts';
 import type { TradeYieldReason } from '../client.ts';
 import type { FoldedResponse } from './governor-context.ts';
@@ -38,8 +38,12 @@ function retryAfterMsOf(headers: Readonly<Record<string, string>>): number | und
   return undefined;
 }
 
-/** The longest penalty or window that the answer itself declares; `0` when it declares none. */
+/** The wait that the answer itself declares, else its longest penalty or window; `0` when it declares none. */
 function declaredWaitMs(parsed: RateLimitHeaders): number {
+  const implied = impliedDelayMs(parsed.rules);
+  if (implied > 0) {
+    return implied;
+  }
   const waits = parsed.rules.flatMap((rule) =>
     [...rule.buckets, ...rule.state].map((bucket) => Math.max(bucket.penalty, bucket.seconds)),
   );
@@ -66,9 +70,9 @@ export function penaltyOf(
   }
   const derived = derivedYieldDelayMs(pacing.ledger, policy);
   const declared = declaredWaitMs(parsed);
-  if (declared > 0) {
-    return { retryAfterMs: derived > 0 ? derived : declared, reason: 'derived-penalty' };
-  }
   // An earlier reading does not explain this refusal, so it can only lengthen the pause.
-  return { retryAfterMs: Math.max(derived, unnamedPauseMs(pacing, lane)), reason: 'derived-penalty' };
+  return {
+    retryAfterMs: Math.max(derived, declared > 0 ? declared : unnamedPauseMs(pacing, lane)),
+    reason: 'derived-penalty',
+  };
 }

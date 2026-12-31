@@ -9,6 +9,9 @@ const MS_PER_SECOND = 1000;
 /** The share of each limit that the spread pacer aims for (AD-45). */
 const TARGET_UTILIZATION = 0.65;
 
+/** First backoff on a lane with no policy read yet: the even interval of the `600:21600` bucket. */
+export const COLD_EVEN_INTERVAL_MS = 36_000;
+
 /** Carries its own instant: a rule kept from an older response must age from when it was seen. */
 interface ObservedRule extends RateLimitRule {
   readonly observedAt: string;
@@ -193,23 +196,19 @@ export function evenIntervalMs(ledger: RateLimitLedger, policy: string | undefin
   return interval;
 }
 
-// The delay a `429` implies without `Retry-After`. Where no bucket can be blamed it falls back to
-// the largest declared penalty: a `429` has already proved the ledger wrong.
 export function derivedYieldDelayMs(
   ledger: RateLimitLedger,
   policy: string | undefined,
 ): number {
-  if (policy === undefined) {
-    return 0;
-  }
-  const observation = ledger[policy];
-  if (observation === undefined) {
-    return 0;
-  }
+  return policy === undefined ? 0 : impliedDelayMs(ledger[policy]?.rules ?? []);
+}
 
+// The delay a `429` implies without `Retry-After`. Where no bucket can be blamed it falls back to
+// the largest declared penalty: a `429` has already proved the ledger wrong.
+export function impliedDelayMs(rules: readonly RateLimitRule[]): number {
   let attributed = 0;
   let declared = 0;
-  for (const rule of observation.rules) {
+  for (const rule of rules) {
     for (const [index, limit] of rule.buckets.entries()) {
       const used = rule.state[index];
       declared = Math.max(declared, limit.penalty * MS_PER_SECOND);

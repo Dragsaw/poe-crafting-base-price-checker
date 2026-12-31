@@ -243,7 +243,7 @@ describe('pnpm sync: the session with injected ports', () => {
         send: () => {
           calls += 1;
           if (calls === 3) {
-            // A 503 that carried headers: a State reading.
+            // A 503 that carried headers: a State reading. It waits 36 s too.
             return Promise.resolve({
               status: 503,
               headers: headers('data-policy', '600:21600:60', '0:21600:0'),
@@ -257,6 +257,6 @@ describe('pnpm sync: the session with injected ports', () => {
 
     expect(await syncSessionCommand(deps)).toBe(0);
 
-    expect(announced(out, 'no answer')).toEqual([36_000, 72_000, 36_000]);
+    expect(announced(out, 'no answer')).toEqual([36_000, 72_000, 36_000, 36_000]);
   });
 });

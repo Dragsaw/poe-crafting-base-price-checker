@@ -372,7 +372,8 @@ its own spine (AD-32 to AD-43) governs its inside.
   of the above and wrote no `notBefore` waits for an input change or the backoff, whichever
   ends first. The backoff starts at the tightest known bucket's even interval, doubles per
   consecutive such wait, is capped at AD-7's staleness threshold, and a State reading resets
-  it (formula: `backoffMs` in `packages/sync/src/sync/session-state.ts`). A throw never stops the session; the first
+  it (formula: `backoffMs` in `packages/sync/src/sync/session-state.ts`). A yield that brought a State reading waits
+  the first backoff of an unread lane, and does not double it: the headers of a refused answer can ask for no wait. A throw never stops the session; the first
   SIGINT or SIGTERM ends a wait at once, or lets the running entry finish, and exits 0.
   The league gate runs on the session's first chunk, on every new pass, and whenever the
   configured league changes. A check that was sent stays due until one passes, also when it is
@@ -483,8 +484,9 @@ its own spine (AD-32 to AD-43) governs its inside.
   header cannot wedge syncing. **A 429 always has a retry delay.** It is `Retry-After`, else the delay that the
   rate-limit headers of the same answer declare. A 429 that names neither, or only zeros, pauses for one hour, or
   for a longer penalty that an earlier reading declares. An earlier reading never shortens it, because it does not
-  explain this refusal. The pause doubles on each further such 429 in a row, up to the same cap. The process counts
-  them for each lane, and a 2xx on the lane ends the count; a new process starts at one hour (formula: `penaltyOf` in
+  explain this refusal. A `Retry-After` that is a date names no wait. No pause is shorter than the first backoff of an
+  unread lane (AD-7), also when the answer names a shorter one. The pause of a 429 that names no wait doubles on each further one in a row, up to the same cap. The process counts
+  them for each lane, and only a 2xx on the lane ends the count; a new process starts at one hour (formula: `penaltyOf` in
   `packages/sync/src/trade/client/yield-penalty.ts`). The
   in-process threshold is a `sync`-side constant (`INVALID_REQUEST_THRESHOLD` in
   `packages/sync/src/trade/invalid-requests.ts`), never a `data/config.json` field
@@ -506,7 +508,8 @@ its own spine (AD-32 to AD-43) governs its inside.
   counts stay per chunk**, because a shared count would refuse a policy for the rest of the
   session after one `4xx`. The batch command keeps the batch pacer and a cold ledger. **AD-30's
   refused or ended login is the one event that discards the pacing state:** it resets in place to
-  the reading of that answer when the answer has the logged-out rules, and to cold otherwise.
+  the reading of that answer when the answer has the logged-out rules, and to cold otherwise. It keeps
+  the count of 429s that named no wait, because the address stays the same.
 
   The adapter sends the `User-Agent` string configured in `POE_SYNC_USER_AGENT` verbatim. By
   default that string names the tool and a contact address, as GGG asks of third-party tools.
@@ -1815,9 +1818,12 @@ its own spine (AD-32 to AD-43) governs its inside.
   logs in and is challenged again and again ends as logged out, and pricing goes on. This holds
   across processes: a first challenge sets `authHoldOffUntil` to the instant of the write, which
   holds nothing off. A challenge less than one interval after the end of a hold-off is a refusal
-  too, unless a login was live since. A past `authHoldOffUntil` that is younger than the pause is
-  an ended hold-off, because a run reads the record of a challenge only after its pause. An older
-  one counts as a challenge.
+  too, unless a login was live since. The field does not say which kind of time it holds, so its age
+  decides at the first run that is not deferred. A past time younger than the pause is an ended
+  hold-off, because a run reads the record of a challenge only after its pause. An older one counts as
+  a challenge, and a live login does not end it. So a hold-off that ended longer than the pause before
+  that run, for example in a chain of 429 pauses, makes one challenge a refusal. This is accepted: it
+  costs one hold-off interval at the logged-out pace, and needs a challenge in that time.
 
   **An answer that leaves the state unsettled is logged** with its evidence, without a verdict. A
   `429` has its own line.

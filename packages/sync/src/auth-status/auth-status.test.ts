@@ -83,7 +83,7 @@ describe('pnpm sync:auth-status (E6)', () => {
 
     expect(lines.slice(0, 2)).toEqual([
       'pnpm sync:auth-status: cookie: present, malformed',
-      `pnpm sync:auth-status: hold-off: until ${PAST} (written 2026-12-13T07:00:00.000Z), past`,
+      `pnpm sync:auth-status: hold-off: until ${PAST}, past`,
     ]);
     expect(leaksIn(lines.join('\n'))).toEqual([]);
   });

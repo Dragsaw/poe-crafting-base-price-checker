@@ -54,6 +54,7 @@ describe('the delay of a 429 (AD-8)', () => {
     ['a window alone', limited('5:10:0', '1:10:0'), 10_000],
     ['the second bucket alone', limited('5:0:0,5:10:0', '1:0:0,1:10:0'), 10_000],
     ['the penalty of the state alone', limited('5:0:0', '1:0:45'), 45_000],
+    ['a penalty shorter than its window', limited('300:21600:3600', '299:21600:0'), HOUR_MS],
   ])('%s names a wait, which is kept and not counted', (_label, headers, delayMs) => {
     const pacing = createPacingState();
 
@@ -66,6 +67,20 @@ describe('the delay of a 429 (AD-8)', () => {
     ['a longer one lengthens it', '300:21600:7200', '300:21600:0', 2 * HOUR_MS],
   ])('an earlier reading: %s', (_label, limit, state, delayMs) => {
     expect(delayOf({}, pacingAfter(limit, state))).toBe(delayMs);
+  });
+
+  it.each([
+    ['without a policy header', { 'x-rate-limit-policy': '' }, '300:21600:3600'],
+    ['with a bucket that is not full', {}, '299:21600:0'],
+  ])('an earlier reading does not shorten the wait of the answer itself: %s', (_label, changed, state) => {
+    const headers = Object.fromEntries(
+      Object.entries({ ...limited('300:21600:3600', state), ...changed }).filter(([, value]) => value !== ''),
+    );
+    const pacing = createPacingState();
+    const earlier = { 'x-rate-limit-policy': POLICY, 'x-rate-limit-rules': 'Account', 'x-rate-limit-account': '3:5:60', 'x-rate-limit-account-state': '3:5:0' };
+    pacing.ledger = recordObservation(pacing.ledger, parseRateLimitHeaders(earlier), NOW);
+
+    expect(delayOf(headers, pacing)).toBe(HOUR_MS);
   });
 
   it('counts each lane on its own, and a lost login does not end the count', () => {

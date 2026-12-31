@@ -48,9 +48,12 @@ describe('nextWait: the session matrix', () => {
   const base = { completed: [], entries: [], records: [] };
   const at = (ms: number): string => new Date(Date.parse(NOW) + ms).toISOString();
 
-  it('5xx or timeout with a State reading: continue, the spread paces the retry', () => {
-    expect(nextWait(outcome({ ...base, kind: 'yielded' }), INITIAL_SESSION_STATE, { ...COLD, freshReading: true })).toEqual({
-      kind: 'none',
+  it('5xx or timeout with a State reading: 36 s, because its headers can ask for no wait (AD-7)', () => {
+    expect(nextWait(outcome({ ...base, kind: 'yielded' }), INITIAL_SESSION_STATE, { ...COLD, evenIntervalMs: 1, freshReading: true })).toEqual({
+      kind: 'until',
+      until: at(36_000),
+      reason: 'no answer',
+      orInputChange: false,
     });
   });
 

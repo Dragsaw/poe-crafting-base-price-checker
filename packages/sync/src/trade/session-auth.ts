@@ -5,7 +5,7 @@
 import { Buffer } from 'node:buffer';
 import { inspect } from 'node:util';
 
-import { AUTH_HOLD_OFF_MS, LOST_LOGIN_PAUSE_MS } from './auth-settle.ts';
+import { AUTH_HOLD_OFF_MS, isRecent, LOST_LOGIN_PAUSE_MS } from './auth-settle.ts';
 import type { HoldOffAction, SessionAuthReason, SettleListener } from './auth-settle.ts';
 
 export const SESSION_COOKIE_ENV_VAR = 'POESESSID';
@@ -87,11 +87,6 @@ function scrub(text: string, forms: readonly string[]): string {
 
 /** Below the pause of a challenge: its two times are read from the clock some milliseconds apart. */
 const CHALLENGE_RECORD_MIN_AGE_MS = LOST_LOGIN_PAUSE_MS - 60_000;
-
-/** One hold-off interval: for so long a challenge or a failed login counts against the next one. */
-function isRecent(atMs: number | undefined, nowMs: number): boolean {
-  return atMs !== undefined && nowMs - atMs < AUTH_HOLD_OFF_MS;
-}
 
 export class SessionAuth {
   /** The kept value; `undefined` when none is kept. Never read outside this class. */

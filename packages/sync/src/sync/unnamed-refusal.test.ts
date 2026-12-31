@@ -20,11 +20,12 @@ interface Options {
   /** The nth request of `method` gets the refusal; every other one its usual answer. */
   readonly isRefused: (nth: number) => boolean;
   readonly method?: Method;
+  readonly answer?: HttpResponse;
   readonly progress?: string;
 }
 
 /** The closed loop: the clock moves only by the waits of the session. */
-async function loop(name: SyncProfileName, { stopAfter, isRefused, method = 'POST', progress }: Options) {
+async function loop(name: SyncProfileName, { stopAfter, isRefused, method = 'POST', answer = UNNAMED, progress }: Options) {
   const { progress: path } = SYNC_PROFILE_PATHS[name];
   const built = sessionFor({
     env: environmentFor(name),
@@ -39,7 +40,7 @@ async function loop(name: SyncProfileName, { stopAfter, isRefused, method = 'POS
         return built.http.send(request);
       }
       sentAt.push(Date.parse(built.clock.now()));
-      return isRefused(sentAt.length) ? Promise.resolve(UNNAMED) : built.http.send(request);
+      return isRefused(sentAt.length) ? Promise.resolve(answer) : built.http.send(request);
     },
   };
   expect(await syncSessionCommand({ ...built.deps, http })).toBe(0);
@@ -53,11 +54,32 @@ async function loop(name: SyncProfileName, { stopAfter, isRefused, method = 'POS
 
 const isAlways = (): boolean => true;
 
+const rule = (limit: string, state: string): Record<string, string> => ({
+  'x-rate-limit-policy': 'short-policy',
+  'x-rate-limit-rules': 'Ip',
+  'x-rate-limit-ip': limit,
+  'x-rate-limit-ip-state': state,
+});
+
 describe.each(DIRECTIONS)('%s: a 429 that names no wait (AD-8)', (name) => {
   it.each(['POST', 'GET'] as const)('each %s is refused: 1 h, then doubled, up to 6 h', async (method) => {
     const { hours } = await loop(name, { stopAfter: 6, isRefused: isAlways, method });
 
     expect(hours).toEqual([1, 2, 4, 6, 6]);
+  });
+
+  it.each([
+    ['a 503 with only zeros', { status: 503, headers: rule('0:0:0', '0:0:0'), body: '' }],
+    ['a 503 with a short rule', { status: 503, headers: rule('5:10:60', '1:10:0'), body: '' }],
+    ['a 429 that names 1 s', { status: 429, headers: { 'retry-after': '1' }, body: '' }],
+    ['a 429 with a short window', { status: 429, headers: rule('12:4:10', '12:4:0'), body: '' }],
+  ])('%s, again and again: 36 s between the requests, on a search and on the league check', async (_label, answer) => {
+    const refused = { stopAfter: 4, isRefused: isAlways, answer };
+    const search = await loop(name, refused);
+    const check = await loop(name, { ...refused, method: 'GET' });
+
+    expect(search.hours).toEqual([0.01, 0.01, 0.01]);
+    expect(check.hours).toEqual([0.01, 0.01, 0.01]);
   });
 
   it('a normal answer ends the count', async () => {
