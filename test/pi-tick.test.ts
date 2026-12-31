@@ -128,7 +128,7 @@ describe.skipIf(process.platform === 'win32')('ops/pi/tick.sh', { timeout: 60_00
     expect(readText(pi, 'data/tracked.json')).toContain('curated-on-pc');
   });
 
-  it('aborts a conflicting rebase, keeps the local commit, and the runbook recovery publishes', () => {
+  it('aborts a conflicting rebase, keeps the local commit, and publishes after a reset with the Pi files copied back', () => {
     pcPush('data/dataset.json', '{"v":"pc-dataset"}');
     writeLine(pi, 'data/dataset.json', '{"v":"pi-dataset"}');
     const [local, before] = [head(pi), remoteHead()];

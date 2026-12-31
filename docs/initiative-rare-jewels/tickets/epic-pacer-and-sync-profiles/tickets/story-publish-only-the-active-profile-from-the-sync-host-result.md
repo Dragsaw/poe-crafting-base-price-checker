@@ -138,6 +138,23 @@ deferred: []
 - lenses with zero findings: deferred-ledger-audit. Not run: `impeccable-design-review` (no web file) and `must-discharge-audit` (an initiative ticket has no epic context).
 - found during triage: the path filter also misses CSS, HTML, fixture and other files. Ledger entry added.
 
+### 2026-12-31 — Independent review of PR #307 (depth high)
+- verdict: fix first. 10 findings — high 1, medium 6, low 3. All are confirmed against the files and patched. The decisions are working defaults of the coordinator, not owner decisions.
+- findings:
+  - `[high]` `[patch]` F1: the recovery aborts a rebase before it saves — it now first saves each sync file that was written after the rebase stopped, except unmerged files.
+  - `[medium]` `[patch]` F2: the tick and the resume share a block — separate steps, resume only after status 0.
+  - `[medium]` `[patch]` F3: the restore of a committed bad file fails for the inactive profile — *Restore a sync file* does that case on the PC.
+  - `[medium]` `[patch]` F4: the hand commit accepts a wrong write — *Files of the other profile* decides from the session log, and a forgotten tick keeps the new profile.
+  - `[medium]` `[patch]` F5: a rebuild can start with the wrong profile — step 14 of *Provision*, and the message of `set-poesessid.sh`.
+  - `[medium]` `[patch]` F6: an older progress file can lack a pause — one shared *Check the pause times*, cited from each place that replaces the file.
+  - `[medium]` `[patch]` F7: no test runs the block — `pi-tick-runbook.test.ts` extracts it from the runbook, and the old case has a true name.
+  - `[low]` `[patch]` F8: the filter test stops at a comment — it reads line by line, with both quote styles.
+  - `[low]` `[patch]` F9: spaces after `=` — the runbook says "nothing at all".
+  - `[low]` `[patch]` F10: good untracked files are deleted, and a comment is too narrow — the files move aside, and the comment names each file in `ops/`.
+- mutation check, under Git Bash: without `data/rare-jewels` in the loop, without the copy back after the abort, without the unmerged check, and without `set -e`, a case of `pi-tick-runbook.test.ts` fails each time.
+- each other changed procedure was run as written in throwaway repositories, with a fake `journalctl` and `pnpm`.
+- ledger: the entry for the untested block is removed. Entries added for the loss in `clear_leftovers` and for the `deactivating` state.
+
 ## Design Notes
 
 - **Reading the value.** Use `parseEnv` of `node:util` in a short `node -e` script, in place of a Bash parser. It is the parser behind `--env-file`, so the tick cannot differ from the service. Node is on the host: `poe-sync.service` and `pnpm` need it. Skip the call when `.env` does not exist. Print `JSON.stringify` of the value, so that `$(...)` cannot drop a final newline, and match the JSON text in Bash. The blank rule is `value.trim() === ''`, as in `parseSyncProfileName`. If Node fails, exit `2`.
@@ -168,9 +185,9 @@ Status: built
 - `test/pi-tick/` -- profile cases, path map, CI filter; `test/pi-tick-sandbox.ts` -- nested seed files
 - `docs/` -- story corrections, three ledger entries
 
-**Review:** 28 findings of six lenses. The triage log holds each finding with its reason. Patched at medium: the rebase recovery, the restore of an untracked file, the statuses of a switch, the claim about the deploy check, the switch tests, the skip guard and the filter test. The rest of the patches are low. Deferred to the ledger: other files that the path filter misses, a live-data check of the rare-jewels output, and a permanent test of the *Rebase conflict* block.
+**Review:** 28 findings of six lenses. The triage log holds each finding with its reason. Patched at medium: the rebase recovery, the restore of an untracked file, the statuses of a switch, the claim about the deploy check, the switch tests, the skip guard and the filter test. The rest of the patches are low. Deferred to the ledger: other files that the path filter misses, a live-data check of the rare-jewels output, and a permanent test of the *Rebase conflict* block, which the review of the pull request then added.
 
-**Follow-up review:** recommended, for the new *Rebase conflict* block of the runbook. It ran in the sandbox under Git Bash in four cases, and never on a Raspberry Pi.
+**Follow-up review:** done on PR #307. The triage log holds its findings.
 
 **Verification:** The first `Tests` run of PR #307 on Linux: `Test Files 3 passed (3)`, `Tests 55 passed (55)`, none skipped, `check: 8 passed, 0 failed`. The pull request names the run of the final commit. Each new guard was disabled once, and a test failed each time.
 

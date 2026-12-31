@@ -80,6 +80,7 @@ Verify: the record holds a value for each row above.
 
 ## Notes
 
+- Before the switch: `pnpm test:data` must check `data/rare-jewels/dataset.json`, its report and its progress file. Until then, a file that a power cut truncated passes the deploy gate. The entry is in `docs/stories/deferred-work.md` (rare jewels story 1.4). Do not start the live pass before it lands.
 - Decision: 2026-12-31, the story is `hitl: true`, because an agent has no access to the host or its secrets. It is the only such story.
 - Assumption: PA-1. The bands of OKR-1 and OKR-2 are proposals. If the owner changes them, only the reading of this record changes.
 - Open question: OQ-49, the search allowance with the session cookie. This story closes it.

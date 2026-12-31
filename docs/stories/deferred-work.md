@@ -308,6 +308,16 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     The files do not exist until the first rare-jewels sync, so the check must accept their absence.
 
 - source_spec: `docs/initiative-rare-jewels/tickets/epic-pacer-and-sync-profiles/tickets/story-publish-only-the-active-profile-from-the-sync-host-result.md`
-  summary: Test the *Rebase conflict* block of the sync host runbook as extracted from `ops/pi/README.md`.
-  evidence: The block resets hard over unpublished sync data, and it ran only by hand under Git Bash. The case "the
-    runbook recovery publishes" in `test/pi-tick.test.ts` still runs the older file copy, which the runbook no longer has.
+  summary: Keep the prices that sync wrote after a half-done rebase when the tick aborts that rebase.
+  evidence: High. `clear_leftovers` in `ops/pi/tick.sh` runs `git rebase --abort` before anything saves the work tree. When a
+    power cut or a timeout ends a tick inside its rebase, `poe-sync` starts and writes new prices. The next tick drops
+    them and exits 0. The review of PR #307 reproduced it, and it is older than that PR. The case "aborts a half-done
+    rebase, then ticks normally" in `test/pi-tick.test.ts` writes fresh data in this state and does not check that it was
+    published. The *Rebase conflict* block of `ops/pi/README.md` has the safe order.
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-pacer-and-sync-profiles/tickets/story-publish-only-the-active-profile-from-the-sync-host-result.md`
+  summary: Make the *Pause syncing* loop of the sync host runbook wait for a tick that is `deactivating`.
+  evidence: The loop in `ops/pi/README.md` waits only while the tick unit is `activating`. Systemd can report
+    `deactivating` while `ExecStopPost` runs, and that command starts `poe-sync` again, so it can run after the pause.
+    Nobody has shown this state on a systemd host. The check needs one.
+  retry_when: never — needs a human
