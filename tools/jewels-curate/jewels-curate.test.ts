@@ -194,9 +194,9 @@ describe('limits and resume', () => {
     expect(saved).toEqual([0, ...sizes.map((_size, index) => sizes.slice(0, index + 1).reduce((sum, size) => sum + size, 0))]);
   });
 
-  it('leaves the default checkpoint out of git', () => {
-    const { checkpoint } = DEFAULT_PATHS;
-    for (const path of [checkpoint, `${checkpoint}.tmp`]) {
+  it('leaves the checkpoint, the lock and the temporary files out of git', () => {
+    const { checkpoint, list, lock } = DEFAULT_PATHS;
+    for (const path of [checkpoint, `${checkpoint}.tmp`, `${list}.tmp`, lock]) {
       expect(runCommand('git', ['-C', import.meta.dirname, 'check-ignore', path]).status).toBe(0);
     }
   });

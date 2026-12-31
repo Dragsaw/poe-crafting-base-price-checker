@@ -93,7 +93,7 @@ async function renameWithRetry(from: string, to: string, ports: RenamePorts, att
   } catch (error) {
     const wait = hasCode(error, LOCKED) ? RENAME_WAITS_MS[attempt] : undefined;
     if (wait === undefined) {
-      return { ok: false, error: `cannot replace ${to}: ${String(error)}; the new contents are in ${from}` };
+      return { ok: false, error: `cannot replace ${to}: ${String(error)}; the new contents are in ${from}: move that file into place before the next run, which overwrites it` };
     }
     await ports.sleep(wait);
     return renameWithRetry(from, to, ports, attempt + 1);

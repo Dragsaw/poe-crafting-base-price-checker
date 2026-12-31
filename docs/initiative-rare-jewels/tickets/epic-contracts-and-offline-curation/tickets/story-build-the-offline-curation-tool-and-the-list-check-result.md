@@ -116,7 +116,7 @@ deferred: []
 ## Plan Change Log
 
 - 2026-12-31, review: *Returned model* said "warn and continue". Answers of another model would then be stored under the pinned model, and a resumed run would skip the quality gate for them. The note now refuses them. KEEP: the rest of the client.
-- 2026-12-31, independent review of PR #302, three open decisions. The coordinator set these working defaults. The owner has not decided them.
+- 2026-12-31, independent review of PR #302, three open decisions. The coordinator set these working defaults. The owner has not decided them. The same task authorised the edits of the spine and AGENT-WORKFLOW.md, which the intent contract excludes.
   - **A, retirement:** a calibration case can be retired with a stated reason. AD-52 and A-11 hold the rule. The builder chose the minimum of 10 active and 5 pruned cases.
   - **B, prompt texts:** the `no_clash` criteria ask only about compatibility. The rules now state the boundaries that the seed's results show: Sand Disk and banner modifiers, totems and warcries, life recovered on kill and thresholds from energy shield, and the focus on minion builds.
   - **C, unattended runs:** AGENT-WORKFLOW.md lists `pnpm jewels:curate` with the commands that no agent runs unattended.

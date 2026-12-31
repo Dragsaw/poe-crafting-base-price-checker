@@ -66,7 +66,7 @@ describe('writeAtomically', () => {
     writeFileSync(path, 'old');
     const ports = flakyPorts(Infinity, code);
     const result = await writeAtomically(path, 'new', ports);
-    expect(result).toEqual({ ok: false, error: expect.stringContaining(`the new contents are in ${path}.tmp`) as unknown });
+    expect(result).toEqual({ ok: false, error: expect.stringContaining(`the new contents are in ${path}.tmp: move that file into place before the next run`) as unknown });
     expect(ports.waits).toHaveLength(waits);
     expect(readFileSync(path, 'utf8')).toBe('old');
     expect(readFileSync(`${path}.tmp`, 'utf8')).toBe('new');
