@@ -17,7 +17,7 @@ import { createSessionAuth } from './trade/session-auth.ts';
 import { resolveUserAgent } from './trade/user-agent.ts';
 
 /** The session-only options of `composeChunk` are left out, so the batch chunk paces as before. */
-export type SyncPorts = Omit<ComposeChunkPorts, 'pacing' | 'spread' | 'requests' | 'session' | 'wrapStep'>;
+export type SyncPorts = Omit<ComposeChunkPorts, 'pacing' | 'spread' | 'requests' | 'session' | 'unsavedPause' | 'wrapStep'>;
 
 /** Composes one live chunk from its ports and runs it. Throws what the chunk throws. */
 export async function runSync(

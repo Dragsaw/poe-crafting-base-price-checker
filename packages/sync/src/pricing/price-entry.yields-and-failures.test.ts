@@ -10,6 +10,9 @@ import { itemTypesOf } from './search-body.ts';
 import type { ItemTypes } from './search-body.ts';
 import { ENTRY, ids, KEY, LEAGUE, NOW, ok, PREVIOUS, rate, RATES, SEARCH_ID, SEARCH_URL, setup, status, timeoutError } from './price-entry.test-support.ts';
 
+/** For a failed fetch: a league change replaces an empty search (AD-9). */
+const SAME_LEAGUE: DatasetEntry = { ...PREVIOUS, lastSearchLeague: LEAGUE };
+
 describe('createPricingStep: unanswered and refused requests', () => {
   it.each([
     ['a 429', { status: 429, headers: { 'retry-after': '60' }, body: '' }, { retryAfterMs: 60_000 }],
@@ -49,7 +52,7 @@ describe('createPricingStep: unanswered and refused requests', () => {
     ['a 502', status(502), false, {}],
     ['a timeout', undefined, true, {}],
   ])('%s on the fetch keeps the answered search fields and the price state, and yields', async (_label, response, rejectFetch, penalty) => {
-    const { run } = setup({ results: ids(1), fetch: response ?? status(200), rejectFetch, dataset: [PREVIOUS] });
+    const { run } = setup({ results: ids(1), fetch: response ?? status(200), rejectFetch, dataset: [SAME_LEAGUE] });
 
     // The unit is the request (AD-9): the answered search sets its two fields.
     expect(await run()).toStrictEqual({
@@ -74,7 +77,7 @@ describe('createPricingStep: unanswered and refused requests', () => {
   });
 
   it('another 4xx on the fetch throws MalformedRequestError with the answered search fields and the price state kept', async () => {
-    const { run } = setup({ results: ids(1), fetch: status(404), dataset: [PREVIOUS] });
+    const { run } = setup({ results: ids(1), fetch: status(404), dataset: [SAME_LEAGUE] });
 
     const error = await rejectionOf(run());
 
@@ -135,7 +138,7 @@ describe('createPricingStep: unanswered and refused requests', () => {
   });
 
   it('a fetch answered 200 with {} throws UnexpectedTradeResponseError with the answered search fields and the price state kept', async () => {
-    const { run } = setup({ results: ids(1), fetch: ok({}), dataset: [PREVIOUS] });
+    const { run } = setup({ results: ids(1), fetch: ok({}), dataset: [SAME_LEAGUE] });
     const error = await rejectionOf(run());
     expect(error).toBeInstanceOf(UnexpectedTradeResponseError);
     expect(error).toMatchObject({ entryKey: KEY, requestKind: 'fetch' });
@@ -274,10 +277,16 @@ describe('createPricingStep: the session-expired yield (AD-30)', () => {
     });
   });
 
-  it('on the fetch: keeps the search fields from this entry’s search and the price, no retryAfterMs', async () => {
+  it('on the fetch: keeps the search fields from this entry’s search, drops the empty search of the old league, no retryAfterMs', async () => {
     expect(await expiringStep('GET')(ENTRY)).toStrictEqual({
       kind: 'yielded',
-      entry: { ...PREVIOUS, lastAttemptedAt: NOW, lastSearchId: SEARCH_ID, lastSearchLeague: LEAGUE },
+      entry: {
+        ...PREVIOUS,
+        price: { state: 'not-yet-synced', reason: 'league-mismatch' },
+        lastAttemptedAt: NOW,
+        lastSearchId: SEARCH_ID,
+        lastSearchLeague: LEAGUE,
+      },
       sessionExpired: true,
     });
   });

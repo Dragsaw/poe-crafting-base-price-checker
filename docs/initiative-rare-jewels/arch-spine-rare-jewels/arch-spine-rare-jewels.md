@@ -216,7 +216,7 @@ One probabilistic model is in use: TypeSafe Jev, in the offline curation tool (A
   - **Profile descriptor:** the runner takes one object. It holds the paths, the tracked-file parser, the key function, the entry order, the pricing step and the run-start checks. The crafting-bases descriptor is the default, so its callers do not change.
   - **Places that take the descriptor:** `runChunk` and its helpers, `chunkOrder`, `buildDatasetFile`, `checkPinnedCap`, `inputSignature`, `WaitPorts`, `isRefusal` and `auth-status`. An error message names the path of the active profile.
   - **Sequence:** the change that adds the descriptor lands first, in E01, and changes no behaviour. The penalty memory and the publish tick follow in E01. E03 adds the rare-jewels descriptor.
-  - **Penalty memory:** a run reads both progress files. It honours the later `notBefore` and the later `authHoldOffUntil`. It never writes the file of the other profile. An absent file counts as no pause. A session that waits without an end time, for example for the repair of the other file, continues when that file changes. A wait with an end time ignores that change.
+  - **Penalty memory:** a run reads both progress files, and in a session also the times that no write took (AD-8). It honours the later `notBefore` and the later `authHoldOffUntil`. It never writes the file of the other profile. An absent file counts as no pause. A session that waits without an end time, for example for the repair of the other file, continues when that file changes. A wait with an end time ignores that change.
   - **Run-start checks for rare jewels, in this order:**
     1. The catalogue check. A missing entry stat marks that entry `unresolvable` (AD-9). If the exact-count stat of AD-48 is missing, the run refuses.
     2. The legality check of AD-47. A violation refuses the run and writes a record that names the check.
@@ -509,6 +509,7 @@ The price checker documents hold these changes since spine revision 64 and PRD r
 | Rare-jewels files and their writers | AD-3 | E01, E02, E03 |
 | The runner serves two profiles | AD-7, AD-12 | E01, E03 |
 | Spread rule | AD-8 | E01 |
+| `core` reads the search fields for Rare Jewels, and a failed fetch drops an empty search of another league | AD-9 | E03, E04 |
 | Crafting Bases shows the previous league under a label until the first price of the active league | AD-19, PRD FR-31 | E05 |
 | The crafting-bases profile leaves out the `mirror` rate | AD-20, PRD FR-23 | E04, story 4.3 |
 | Three more published files | AD-24 | E05 |

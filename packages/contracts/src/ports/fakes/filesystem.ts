@@ -35,6 +35,10 @@ export function createFakeFilesystemPort(initial: FakeFiles = {}): FakeFilesyste
       files.set(path, { contents, modifiedAt: existing?.modifiedAt });
       return Promise.resolve();
     },
+    replaceTextFile(path, contents) {
+      // eslint-disable-next-line unicorn/no-this-outside-of-class -- a test that wraps `writeTextFile` then sees each write of the run
+      return this.writeTextFile(path, contents);
+    },
     createExclusive(path, contents) {
       // The check and the set run in one synchronous turn, so no caller can interleave: the fake is
       // atomic, which lets a `Promise.all` race test prove that exactly one taker wins.
