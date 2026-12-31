@@ -1,5 +1,6 @@
 # Runs the full gate on a pull request that changes code, the config that
-# code builds with, or `data/`, whose invariants `pnpm test:data` checks.
+# code builds with, `ops/`, whose scripts the root project tests, or `data/`,
+# whose invariants `pnpm test:data` checks.
 #
 # The workflow starts on every pull request and the filter step skips the rest
 # when nothing relevant changed. A `paths:` trigger would skip the whole run, and
@@ -12,6 +13,9 @@
 # Here `pnpm check` runs with `RANK_BUDGET_TIMING: 'off'` too, and `pnpm test:budget`
 # then runs the timed cases alone, so the runner times the code and not the
 # parallel load of stage B (AGENT-WORKFLOW.md).
+#
+# The last step names each tick test: they skip on Windows, and `pnpm check`
+# prints only a summary, so no other log shows that they ran.
 name: Tests
 
 on:
@@ -54,6 +58,7 @@ jobs:
               - '.githooks/**'
               - '.github/workflows/test.yml'
               - 'data/**'
+              - 'ops/**'
 
       # Reads the version from `packageManager` in package.json.
       - if: steps.changes.outputs.code == 'true'
@@ -75,3 +80,6 @@ jobs:
 
       - if: steps.changes.outputs.code == 'true'
         run: pnpm test:budget
+
+      - if: steps.changes.outputs.code == 'true'
+        run: pnpm exec vitest run --project root --reporter=verbose pi-tick

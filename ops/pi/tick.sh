@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
-# Publish tick of the sync host (AD-3): refresh rates, commit the tick-owned files, rebase,
+# Publish tick of the sync host (AD-3): refresh rates, commit the files of the active profile, rebase,
 # reinstall dependencies when the lockfile moved, and push. poe-sync-tick.service stops poe-sync
 # around it. Usage: tick.sh <repo-dir>, or set POE_REPO_DIR. Runbook: ops/pi/README.md.
 set -Eeuo pipefail
 
 readonly RATES=data/currencies.json
-readonly OWNED=(data/dataset.json data/sync-progress.json data/sync-report.json "$RATES")
+# One line for each profile: a test compares these lists with the path map of packages/sync.
+readonly CRAFTING_BASES_OUTPUTS=(data/dataset.json data/sync-progress.json data/sync-report.json)
+readonly RARE_JEWELS_OUTPUTS=(data/rare-jewels/dataset.json data/rare-jewels/sync-progress.json data/rare-jewels/sync-report.json)
 readonly REMOTE=origin
 readonly BRANCH=master
 readonly SUBJECT='chore(data): sync dataset'
@@ -23,6 +25,29 @@ on_error() {
   printf 'tick: ERROR: line %s exited %s: %s\n' "$1" "$rc" "$BASH_COMMAND" >&2
 }
 trap 'on_error "$LINENO"' ERR
+
+# The parser behind `node --env-file`, so the tick and poe-sync.service read the same value.
+# JSON keeps a final newline that $(...) would drop.
+read_profile_json() {
+  node -e '
+    const { readFileSync } = require("node:fs");
+    const value = require("node:util").parseEnv(readFileSync(".env", "utf8")).POE_SYNC_PROFILE ?? "";
+    console.log(JSON.stringify(value.trim() === "" ? "" : value));
+  ' 2>/dev/null
+}
+
+# A refusal never prints the value: a secret can be pasted on the wrong line of .env.
+select_owned() {
+  local profile='""'
+  if [[ -e .env ]]; then
+    profile=$(read_profile_json) || die 2 'node could not read POE_SYNC_PROFILE from .env'
+  fi
+  case $profile in
+    '""' | '"crafting-bases"') readonly OWNED=("${CRAFTING_BASES_OUTPUTS[@]}" "$RATES") ;;
+    '"rare-jewels"') readonly OWNED=("${RARE_JEWELS_OUTPUTS[@]}" "$RATES") ;;
+    *) die 2 'POE_SYNC_PROFILE in .env has an unknown value. The allowed values are crafting-bases and rare-jewels. Use no spaces around the value.' ;;
+  esac
+}
 
 git_path() { git rev-parse --git-path "$1"; }
 
@@ -90,7 +115,13 @@ refresh_currencies() {
 }
 
 commit_owned() {
-  git add -- "${OWNED[@]}"
+  local owned
+  for owned in "${OWNED[@]}"; do
+    # git add fails on a path that neither exists nor is tracked.
+    if [[ -e $owned || -n $(git ls-files -- "$owned") ]]; then
+      git add -- "$owned"
+    fi
+  done
   if git diff --cached --quiet; then
     log 'no change in the tick-owned files, so no commit'
   else
@@ -138,6 +169,8 @@ main() {
   cd -- "$repo_dir" 2>/dev/null || die 2 "$repo_dir is not a directory"
   git rev-parse --is-inside-work-tree >/dev/null 2>&1 || die 2 "$repo_dir is not a git work tree"
 
+  # Before clear_leftovers, so a refused profile changes no file.
+  select_owned
   clear_leftovers
   check_branch
   check_drift
