@@ -117,6 +117,12 @@ Each guard, broken once:
 - **Review brief, rule 4 (break each guard):** done in part. The table above holds every break that was made. Not tried: the footer sentence or the jackpot statement in a wrong view, a page with old and new keys together, and a pause exactly at its end. No agent that did not write the code named the breaks. The reviewer later tested mixed keys in the browser and found no fault.
 - **Jackpots:** this build and PR #336 said that lift becomes less precise and not wrong. That is not correct for one case: PA-13 in the PRD.
 
+### After the review of PR #336
+
+- The rule *Revert of PR #336* in `ops/pi/README.md` was tried on commit `40902da5`, with each old key in the published dataset and progress file changed to a new one. A plain revert failed `published.data.test.ts`. With the present version of that test, the data tests, the typecheck and the sync tests of this folder passed. The full `pnpm check`, the push, the sync host and a report with a new key were not tried.
+- The trial was meant for a throwaway clone. The clone failed on a long file name, and the commands ran in the worktree. Nothing was pushed. The branch was reset, and `data/` equals `master` again.
+- The jackpot statement on the built page: session `poe-355bd14dd940`, 2026-12-31 20:18 local time, HEAD `40902da5`, clean tree, 1080 by 900 and 600 by 900, with and without scarce rows. The text is correct, with no page error. Screenshots: `C:/Users/ilyal/AppData/Roaming/orca/chat-scratch/1ce42d72270b01c7554e3eaf0e9df756/followup/shots2/`.
+
 ## Plan Change Log
 
 - 2026-12-31, review: the plan forbids the implementer to edit planning documents. The replan session, which owns them, changed three after the review: the footer sentence in `EXPERIENCE.md`, and one phrase each in the PRD and the initiative ticket that still said "three-modifier jewel". No rule changed.

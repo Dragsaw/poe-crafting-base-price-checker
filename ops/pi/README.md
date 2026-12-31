@@ -1211,7 +1211,8 @@ this paragraph. A plain revert stops each deploy of the page, of both modes, bec
 `packages/sync/src/rare-jewels/published.data.test.ts` refuses the keys with `rare-jewel-min3`. The report keeps such
 a key with no end, so the check does not recover by itself.
 
-1. The agent reverts the code and keeps the present version of that one test, which accepts both key starts.
+1. The agent reverts later changes of the same files first, and then the merge. It keeps the present version of that
+   one test, which accepts both key starts.
 2. It leaves `data/rare-jewels/` alone. Deleted files lose the trade pauses, and edited files make the pull of the
    next tick stop. The old code ignores the new keys, keeps the pauses and starts its pass again.
 3. `pnpm check` is green before the push to `master`.
