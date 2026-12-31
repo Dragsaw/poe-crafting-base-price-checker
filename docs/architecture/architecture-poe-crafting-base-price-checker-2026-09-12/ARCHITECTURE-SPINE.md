@@ -1448,24 +1448,21 @@ its own spine (AD-32 to AD-43) governs its inside.
   publishes normally, and AD-10's per-row freshness is what makes that honest.
 
   **The frozen snapshot is the one exception to the active-league rule** `[ASSUMPTION]`.
-  FR-31 states what the player sees. One constant in `web` declares the league of the snapshot.
-  Without the constant, the rule above holds unchanged. The exception is **in force** only while
-  all three conditions hold over the `priced` observations of tracked entries that are not
-  `pruned`:
+  The Rare Jewels PRD, *Frozen Crafting Bases prices*, states when the snapshot's prices show and
+  when they end. One constant in `web` declares the league of the snapshot. Without the constant,
+  the rule above holds unchanged.
 
-  1. The declared league differs from `config.json`'s league.
-  2. No observation is in `config.json`'s league. This is `core`'s `pricedInLeague`, `false`.
-  3. The observation with the newest `observedAt` is in the declared league.
+  `web` decides once for each loaded set of artifacts, before it calls `core`. It reads the
+  `priced` observations of tracked entries that are not `pruned`. The newest price is the one with
+  the newest `observedAt`, which is also the snapshot date. `web` tests for a new price against
+  `config.json`'s league. It does not read `core`'s `pricedInLeague` for this, because that flag
+  answers for the league that `web` passed in.
 
-  While it is in force, Crafting Bases passes the declared league to `core` in place of
-  `config.json`'s league, for the ranking, the Craft Cost, the trade links and the Pick-up
-  Filter, and it shows the label. The snapshot date is that newest `observedAt`. In every other
-  case Crafting Bases passes `config.json`'s league and shows no label. `web` derives one league
-  from each loaded set of artifacts and uses it in all four places, so two leagues never mix on
-  the page. It stores no record of the end. Condition 2 is the owner's decision of 2026-12-31:
-  the first price of the active league ends the exception, and nobody edits the constant.
-  Condition 3 keeps an ended snapshot from its return at a later league change (Rare Jewels PRD,
-  OQ-53). `core` does not change. The declaration is not a field of
+  While the snapshot's prices show, Crafting Bases passes the declared league to `core` in place of
+  `config.json`'s league. In every other case it passes `config.json`'s league. That one league
+  serves the ranking, the Craft Cost, the trade links and the Pick-up Filter. `web` stores no
+  record of the end, and nobody edits the constant to cause it. `core` does not change. The
+  declaration is not a field of
   `config.json`, because an installed Advisor refuses an unknown field. The Advisor has no
   exception: it keeps the active-league rule and gives a No-Verdict (AD-40).
 

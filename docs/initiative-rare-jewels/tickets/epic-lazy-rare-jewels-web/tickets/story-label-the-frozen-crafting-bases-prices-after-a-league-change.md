@@ -32,7 +32,7 @@ risk: medium
 
 Both modes read one active league from `data/config.json`. The crafting-base prices stay frozen in the league of their snapshot. When the owner sets a new league, the present page would drop every crafting-base price.
 
-This story keeps those prices visible and labels them, until the first price of the new league arrives. One constant in `packages/web` names the league of the snapshot. AD-19 of the price checker states the three conditions that keep the exception **in force**. While it is in force, Crafting Bases reads its prices against the snapshot league and shows the frozen label.
+This story keeps those prices visible and labels them, until the first price of the new league arrives. One constant in `packages/web` names the league of the snapshot. The exception is **in force** while the PRD's *Frozen Crafting Bases prices* says that the snapshot's prices show under the frozen label. Price checker AD-19 states how `web` decides that. While it is in force, Crafting Bases reads its prices against the snapshot league and shows the frozen label.
 
 In every other case, Crafting Bases reads its prices against the active league and shows no label. Nobody changes the constant to end the frozen prices.
 
@@ -63,7 +63,7 @@ The Augment Advisor gets no exception. After a league change it gives a No-Verdi
   - `INV-15` (Crafting Bases and Advisor untouched)
   - `INV-18` (Never colour alone)
   - `INV-22` (Frozen prices carry their label)
-- Touched files in `packages/web/src/`: `App.tsx`, `App/pick-up-filter-support.tsx`, `App/test-support.tsx`, `App/header-bar.test.tsx`, `recipe/craft-recipe/test-support.tsx`, `frame/header-controls.tsx`, `shared/product.ts`, `shared/time.ts` if the date needs a formatter, one new module for the three conditions, `list/row/trust-words.test.ts` for the revision, and their tests.
+- Touched files in `packages/web/src/`: `App.tsx`, `App/pick-up-filter-support.tsx`, `App/test-support.tsx`, `App/header-bar.test.tsx`, `recipe/craft-recipe/test-support.tsx`, `frame/header-controls.tsx`, `shared/product.ts`, `shared/time.ts` if the date needs a formatter, one new module for that decision, `list/row/trust-words.test.ts` for the revision, and their tests.
 - Touched document: `EXPERIENCE.md`, only as *Change of EXPERIENCE.md* states.
 - Must not change: `data/config.json` and its schema, `packages/core`, `packages/advisor`, `packages/web/src/rare-jewels/`, the router of story 5.1.
 - An installed Advisor refuses a config file with an unknown key. For this reason the constant is in `web` (spine A-6).
