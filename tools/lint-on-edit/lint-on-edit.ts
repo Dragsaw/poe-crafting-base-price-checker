@@ -4,10 +4,10 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { isInvokedDirectly } from '../entry-guard/is-invoked-directly.ts';
+import { askLateServer } from './late-server.ts';
 
 // Lint runs with `LINT_FAST=1`, which skips the type-aware block, so baselined findings look
 // stale: hence `--pass-on-unpruned-suppressions`. Typecheck runs in `typecheck-on-stop.ts`.
-
 // Run by bare `node` (type stripping): imports only builtins and `.ts` files of other tools.
 
 export const CHECK_NAMES = ['lint', 'depcruise', 'crlf'] as const;
@@ -305,8 +305,7 @@ export function realChecks(root: string): Record<CheckName, Check> {
       const suppressions = path.join(root, 'eslint-suppressions.json');
       const flags = ['--no-warn-ignored', '--max-warnings=0', '--pass-on-unpruned-suppressions'];
       if (existsSync(suppressions)) {flags.push('--suppressions-location', suppressions);}
-      const absoluteFiles = files.map((file) => path.join(root, file));
-      const result = await run(node, [server, ...flags, ...absoluteFiles], os.tmpdir(), { environment });
+      const result = await askLateServer(() => run(node, [server, ...flags, ...files.map((file) => path.join(root, file))], os.tmpdir(), { environment }));
       return result.code === 0 ? '' : result.stdout + result.stderr;
     },
     async depcruise(files) {

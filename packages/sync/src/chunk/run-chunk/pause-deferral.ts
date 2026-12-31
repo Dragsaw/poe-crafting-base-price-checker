@@ -1,4 +1,9 @@
-import { parseEnvelope, SyncProgressFileSchema, SyncReportFileSchema } from '@poe/contracts';
+import {
+  parseEnvelope,
+  SYNC_PROGRESS_SCHEMA_VERSION,
+  SyncProgressFileSchema,
+  SyncReportFileSchema,
+} from '@poe/contracts';
 import type { FilesystemPort, SyncProgressFile } from '@poe/contracts';
 
 import { DataFileError } from '../../load-data-file.ts';
@@ -9,8 +14,13 @@ import type { ChunkOutcome } from '../run-chunk.ts';
 import { buildSyncReport } from '../sync-report.ts';
 import type { CuratedEntry } from '../sync-profile.ts';
 import { loadEnvelope } from './load-envelope.ts';
+import { hasLiveTime, isHoldOffSet, isPauseWritten, isStillMine, laterTimes } from './pause-store.ts';
+import type { PauseTimes } from './pause-store.ts';
 import { carriedCoverage } from './run-state.ts';
 import type { RunContext } from './run-state.ts';
+
+/** Stands in a log line for the path of a pause that no file holds. */
+const UNSAVED_SOURCE = 'the memory of this process';
 
 interface ProgressFault {
   readonly path: string;
@@ -19,23 +29,28 @@ interface ProgressFault {
 
 interface PauseEnd {
   readonly until: string;
-  /** The progress file that holds it. */
+  /** The file that holds it, or `UNSAVED_SOURCE`. */
   readonly path: string;
 }
 
 export interface PenaltyMemory {
   /** The run's own progress only: each progress write carries its hold-off forward. */
   readonly progress: SyncProgressFile | undefined;
-  /** An unreadable progress file throws later, at its usual place, so the run still reports. */
+  readonly isProgressReadable: boolean;
+  /** An unreadable file throws later, at the usual place, so the run still reports. */
   readonly faults: readonly ProgressFault[];
   readonly notBefore: PauseEnd | undefined;
   readonly authHoldOffUntil: string | undefined;
 }
 
-interface ProgressLoad {
+interface TimesLoad {
   readonly path: string;
-  readonly progress: SyncProgressFile | undefined;
-  readonly fault: ProgressFault | undefined;
+  readonly times: PauseTimes | undefined;
+  readonly fault?: ProgressFault;
+}
+
+interface ProgressLoad extends TimesLoad {
+  readonly times: SyncProgressFile | undefined;
 }
 
 function messageOf(error: unknown): string {
@@ -49,18 +64,18 @@ function namedError(path: string, error: unknown): unknown {
 
 async function loadProgress(fs: FilesystemPort, path: string): Promise<ProgressLoad> {
   try {
-    const progress = await loadEnvelope(fs, path, (data) => parseEnvelope(SyncProgressFileSchema, data));
-    return { path, progress, fault: undefined };
+    const times = await loadEnvelope(fs, path, (data) => parseEnvelope(SyncProgressFileSchema, data));
+    return { path, times };
   } catch (error) {
-    return { path, progress: undefined, fault: { path, error: namedError(path, error) } };
+    return { path, times: undefined, fault: { path, error: namedError(path, error) } };
   }
 }
 
 /** The latest instant of one field; the first load wins a tie. */
-function latestOf(loads: readonly ProgressLoad[], field: 'notBefore' | 'authHoldOffUntil'): PauseEnd | undefined {
+function latestOf(loads: readonly TimesLoad[], field: 'notBefore' | 'authHoldOffUntil'): PauseEnd | undefined {
   let latest: PauseEnd | undefined;
-  for (const { path, progress } of loads) {
-    const until = progress?.[field];
+  for (const { path, times } of loads) {
+    const until = times?.[field];
     if (until !== undefined && (latest === undefined || Date.parse(until) > Date.parse(latest.until))) {
       latest = { until, path };
     }
@@ -69,12 +84,17 @@ function latestOf(loads: readonly ProgressLoad[], field: 'notBefore' | 'authHold
 }
 
 /** Read before every other load, from each profile: a switch must not lose a pause (AD-8, AD-46). */
-export async function loadPenaltyMemory(fs: FilesystemPort, ownPath: string): Promise<PenaltyMemory> {
+export async function loadPenaltyMemory(
+  fs: FilesystemPort,
+  ownPath: string,
+  unsaved: PauseTimes = {},
+): Promise<PenaltyMemory> {
   const own = await loadProgress(fs, ownPath);
   const others = await Promise.all(otherProgressPaths(ownPath).map((path) => loadProgress(fs, path)));
-  const loads = [own, ...others];
+  const loads: readonly TimesLoad[] = [own, ...others, { path: UNSAVED_SOURCE, times: unsaved }];
   return {
-    progress: own.progress,
+    progress: own.times,
+    isProgressReadable: own.fault === undefined,
     faults: loads.flatMap(({ fault }) => (fault === undefined ? [] : [fault])),
     notBefore: latestOf(loads, 'notBefore'),
     authHoldOffUntil: latestOf(loads, 'authHoldOffUntil')?.until,
@@ -111,14 +131,53 @@ function isBefore(now: string, notBefore: string): boolean {
   return Date.parse(now) < Date.parse(notBefore);
 }
 
-/** Before `notBefore` the run sends and writes nothing, except a broken lock's record (AD-8). */
+/** What saving a remembered pause needs, for a deferred chunk and for a session that stops. */
+export type PauseSaver = Pick<RunContext<CuratedEntry>, 'log' | 'mine' | 'unsaved'> & {
+  readonly ports: Pick<RunContext<CuratedEntry>['ports'], 'fs' | 'auth'>;
+  readonly progressPath: string;
+};
+
+/** A pending `clear` stays: the saved times cannot apply it. */
+function settleSavedHoldOff(auth: PauseSaver['ports']['auth']): void {
+  const action = auth?.pendingHoldOff();
+  if (isHoldOffSet(action)) {
+    auth?.holdOffApplied(action);
+  }
+}
+
+/** Saves what an earlier chunk of this process could not. After a fault it stays in memory. */
+export async function saveFromMemory(saver: PauseSaver, memory: PenaltyMemory): Promise<void> {
+  const { ports, unsaved, progressPath } = saver;
+  // A refused progress file is not replaced: only a person can repair it.
+  if (!memory.isProgressReadable || !(await isStillMine(saver))) {
+    return;
+  }
+  const isWritten = await isPauseWritten(saver, progressPath, {
+    schemaVersion: SYNC_PROGRESS_SCHEMA_VERSION,
+    completed: memory.progress?.completed ?? [],
+    ...laterTimes(memory.progress ?? {}, unsaved.times),
+  });
+  if (!isWritten) {
+    return;
+  }
+  if (unsaved.times.authHoldOffUntil !== undefined) {
+    settleSavedHoldOff(ports.auth);
+  }
+  unsaved.times = {};
+}
+
+/** Before `notBefore` the run sends nothing. It writes only an unsaved pause and a broken lock's record. */
 export async function deferIfPaused<Entry extends CuratedEntry>(
   context: RunContext<Entry>,
-  { notBefore: latest, faults }: Pick<PenaltyMemory, 'notBefore' | 'faults'>,
+  memory: PenaltyMemory,
 ): Promise<ChunkOutcome | undefined> {
   const { fs, clock } = context.ports;
+  const { notBefore: latest, faults } = memory;
   if (latest === undefined || !isBefore(clock.now(), latest.until)) {
     return undefined;
+  }
+  if (hasLiveTime(context.unsaved.times, clock.now())) {
+    await saveFromMemory({ ...context, progressPath: context.profile.paths.progress }, memory);
   }
   const { until: notBefore, path } = latest;
   const source = path === context.profile.paths.progress ? '' : ` in ${path}`;

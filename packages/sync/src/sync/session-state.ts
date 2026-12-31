@@ -223,8 +223,8 @@ export function nextState(
 }
 
 /** The gate is due when no league is confirmed, a new pass starts, or an input changed since. */
-export function isGateDue(state: SessionState, signature: string): boolean {
+export function isGateDue(state: SessionState, signature: string, isCheckUnpassed: boolean): boolean {
   return (
-    state.confirmedLeague === undefined || state.passEnded || signature !== state.confirmedSignature
+    isCheckUnpassed || state.confirmedLeague === undefined || state.passEnded || signature !== state.confirmedSignature
   );
 }

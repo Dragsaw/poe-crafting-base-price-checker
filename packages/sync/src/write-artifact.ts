@@ -30,7 +30,7 @@ export class InvalidArtifactError extends Error {
   }
 }
 
-/** Validates `value` against `schema`, then writes the parsed value to `path`. */
+/** Validates `value`, then replaces the file at `path`: a failed write leaves the old one whole (AD-8). */
 export async function writeArtifact<T>(
   fs: FilesystemPort,
   path: string,
@@ -41,5 +41,5 @@ export async function writeArtifact<T>(
   if (!parsed.success) {
     throw new InvalidArtifactError(path, parsed.error.issues);
   }
-  await fs.writeTextFile(path, serialiseJsonArtifact(parsed.data));
+  await fs.replaceTextFile(path, serialiseJsonArtifact(parsed.data));
 }

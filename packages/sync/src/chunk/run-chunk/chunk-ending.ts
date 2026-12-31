@@ -2,14 +2,15 @@ import { isLockHeld } from '../lock.ts';
 import type { ChunkOutcome, ChunkSetup, GateResult } from '../run-chunk.ts';
 import type { CuratedEntry } from '../sync-profile.ts';
 import { notBeforeAfter429 } from './not-before.ts';
+import { notePause } from './pause-store.ts';
 import { publish } from './publish-artifacts.ts';
-import { logLockTakenOver, newRecords, passNow, starvationNow } from './run-state.ts';
+import { abandonRun, newRecords, passNow, starvationNow } from './run-state.ts';
 import type { RunState } from './run-state.ts';
-import type { ChunkStop } from './step-loop.ts';
+import type { ChunkEnding } from './step-loop.ts';
 import { writeReport } from './write-report.ts';
 
 function dispossessedOutcome<Entry extends CuratedEntry>(state: RunState<Entry>): ChunkOutcome {
-  logLockTakenOver(state);
+  abandonRun(state);
   return {
     kind: 'dispossessed',
     completed: state.completed,
@@ -27,16 +28,15 @@ export async function gateYieldOutcome<Entry extends CuratedEntry>(
   gated: Extract<GateResult, { kind: 'yield' }>,
 ): Promise<ChunkOutcome> {
   const { fs, clock } = state.ports;
+  notePause(
+    state,
+    gated.retryAfterMs === undefined ? undefined : notBeforeAfter429(clock.now(), gated.retryAfterMs),
+  );
   if (!(await isLockHeld(fs, state.mine))) {
     return dispossessedOutcome(state);
   }
   state.log('sync: the league check got no answer; the chunk yields with no entry attempted');
-  await publish(
-    state,
-    ready.publication,
-    [],
-    gated.retryAfterMs === undefined ? undefined : notBeforeAfter429(clock.now(), gated.retryAfterMs),
-  );
+  await publish(state, ready.publication, []);
   await writeReport(state, newRecords(state), clock.now());
   return {
     kind: 'yielded',
@@ -48,19 +48,22 @@ export async function gateYieldOutcome<Entry extends CuratedEntry>(
 }
 
 /** A probe 429 settles nothing and ends the chunk as a 429 yield, even with no later request. */
-function withLatchedPenalty<Entry extends CuratedEntry>(state: RunState<Entry>, stop: ChunkStop): ChunkStop {
+function withLatchedPenalty<Entry extends CuratedEntry>(state: RunState<Entry>, ending: ChunkEnding): ChunkEnding {
   const latchedMs = state.ports.latchedRetryAfterMs?.();
-  return latchedMs === undefined
-    ? stop
-    : { ending: { kind: 'yielded' }, until: notBeforeAfter429(state.ports.clock.now(), latchedMs) };
+  if (latchedMs === undefined) {
+    notePause(state);
+    return ending;
+  }
+  notePause(state, notBeforeAfter429(state.ports.clock.now(), latchedMs));
+  return { kind: 'yielded' };
 }
 
 export async function finishChunk<Entry extends CuratedEntry>(
   state: RunState<Entry>,
   ready: ChunkSetup<Entry>,
-  stop: ChunkStop,
+  loopEnding: ChunkEnding,
 ): Promise<ChunkOutcome> {
-  const { ending, until } = withLatchedPenalty(state, stop);
+  const ending = withLatchedPenalty(state, loopEnding);
   const starvation = starvationNow(state);
   // Re-read immediately before committing: a run dispossessed at the staleness threshold writes
   // nothing, and the `finally` of `runChunk` then releases nothing, because the lock on disk is no
@@ -68,7 +71,7 @@ export async function finishChunk<Entry extends CuratedEntry>(
   if (!(await isLockHeld(state.ports.fs, state.mine))) {
     return dispossessedOutcome(state);
   }
-  await publish(state, ready.publication, state.stepEntries, until);
+  await publish(state, ready.publication, state.stepEntries);
   await writeReport(state, newRecords(state), state.ports.clock.now());
   return {
     ...ending,
