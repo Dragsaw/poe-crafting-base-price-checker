@@ -1,4 +1,4 @@
-# E04 build order. Both stories need 2.1. 4.2 uses the input and filter of 4.1.
+# E04 build order. 4.1 and 4.2 need 2.1. 4.2 uses the input and filter of 4.1. 4.3 changes the function of 4.2.
 
 [[entry]]
 id = 1
@@ -47,4 +47,31 @@ context = [
 after = ["2.1", 1]
 hitl = false
 risk = "high"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Hide near-zero and mixed jackpots, and give Mirror a rate"
+description = "A jackpot never rests on a price of almost 0, and the build filter shows only jackpots that the build can use in full. Mirror listings get a real price in Divine for rare jewels."
+verify = "Unit tests hide each set with a price of 0.0001 Divine and each mixed set under a chosen archetype. Sync tests convert a Mirror listing for rare jewels and leave crafting-base output unchanged."
+covers = ["E04-REQ-10", "E04-REQ-11", "E04-REQ-12"]
+okrs = ["OKR-3"]
+invariants = ["INV-6", "INV-8", "INV-9", "INV-15"]
+context = [
+  "docs/initiative-rare-jewels/arch-spine-rare-jewels/arch-spine-rare-jewels.md",
+  "docs/initiative-rare-jewels/prd-rare-jewels/prd-rare-jewels.md",
+  "docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md",
+  "packages/contracts/src/primitives.ts",
+  "packages/core/src/rare-jewels/jackpots.ts",
+  "packages/core/src/rare-jewels/priced-triples.ts",
+  "packages/sync/src/pricing/normalise.ts",
+  "packages/sync/src/compose-chunk.ts",
+  "packages/sync/src/chunk/sync-profile.ts",
+  "tools/currencies-refresh/plan.ts",
+  "ops/pi/README.md",
+]
+after = [2]
+hitl = false
+risk = "medium"
 refine = true

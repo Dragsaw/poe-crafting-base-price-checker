@@ -14,9 +14,10 @@ context:
   - packages/web/src/shared/ShowMore.tsx
   - packages/web/src/list/trade-link.ts
   - packages/web/src/list/ExpansionPanel.tsx
+  - packages/web/src/list/row/trust-words.test.ts
   - tools/prune-pages.mjs
   - _bmad/custom/prompts/agent-browser-checks.md
-after: [2, 4, "4.2"]
+after: [2, 4, "4.2", "4.3"]
 refined: true
 hitl: false
 risk: medium
@@ -28,11 +29,11 @@ risk: medium
 
 The last view shows jackpots: sets of four modifiers whose value comes from their four triples.
 
-**Row.** Each row shows the Jackpot Score, the coherence and the text `inferred` with the count of priced triples. No row can look like a real price.
+**Row.** Each row shows the Jackpot Score, the coherence and the text `inferred` with the count of priced triples. No row can look like a real price. A closed row also shows the worst trust mark of its priced triples.
 
-**Open row.** The four triples show their price or state, and a link where one is allowed. The lift of each modifier shows. A lift below 1 carries a warning in words.
+**Open row.** The four triples show their price or state, and a link where one is allowed. The lift of each modifier shows. A lift below 0.5 carries a warning in words.
 
-**Scarce rows.** One control adds the sets with one unlisted triple.
+**Scarce rows.** One control adds the sets with one unlisted triple. Each such row warns that its score can be much too high.
 
 **Final check.** The story ends with a browser check of both modes on the built and pruned page.
 
@@ -42,7 +43,11 @@ The last view shows jackpots: sets of four modifiers whose value comes from thei
 - **E05-REQ-08 — Inferred:** Each row shall show `inferred k/4` as plain text.
 - **E05-REQ-08 — Statement:** The view shall show the jackpot statement of `EXPERIENCE.md` above its rows.
 - **E05-REQ-08 — Open row:** WHEN the player opens a row, it shall show the four triples and the lift of each modifier.
-- **E05-REQ-08 — Low lift:** IF a lift is below 1, THEN the row shall show the warning words of `EXPERIENCE.md`.
+- **E05-REQ-08 — Worst mark:** A closed row shall show the worst trust mark of its priced triples, with the tooltip of `EXPERIENCE.md` (PA-10).
+- **E05-REQ-08 — Scarce warning:** A closed or open scarce row shall state that the score leaves out the unlisted triple and can be much too high (PA-11).
+- **E05-REQ-08 — Low lift:** IF a lift is below 0.5, THEN the row shall show the warning words of `EXPERIENCE.md`.
+- **E05-REQ-08 — Exact bound:** The view shall compare the lift that `core` returns, before it rounds the lift for display.
+- **E05-REQ-08 — UX text:** `EXPERIENCE.md` shall hold the text of *Change of EXPERIENCE.md* below.
 - **E05-REQ-08 — Scarce rows:** The view shall show scarce rows only after the player turns them on.
 - **E05-REQ-08 — Scarce text:** A scarce row shall show `no listings` for its fourth triple and state that no lift exists.
 - **E05-REQ-08 — Trust:** Each priced triple in an open row shall show its trust mark, with the words that Crafting Bases uses.
@@ -62,10 +67,46 @@ The last view shows jackpots: sets of four modifiers whose value comes from thei
   - `INV-18` (Never colour alone)
   - `INV-20` (Tracked constituents only)
   - `INV-21` (Links open the active league)
-- Touched files: `packages/web/src/rare-jewels/` only.
+- Touched files: `packages/web/src/rare-jewels/`, and `packages/web/src/list/row/trust-words.test.ts` for the revision only.
+- Touched document: `EXPERIENCE.md`, only as *Change of EXPERIENCE.md* states.
 - Must not change: `App.tsx`, the views of story 5.2 except the tab that opens this view, `packages/core`, `packages/advisor`, `data/`.
-- The page computes no score, ratio, lift or order of its own.
+- The page computes no score, ratio, lift or order of its own. It picks the worst mark from the trust results that `core` returns for each triple.
 - A fault of Crafting Bases in the final check stops the story. The builder reports it with the story that caused it.
+
+## Change of EXPERIENCE.md
+
+Make these changes in *Rare Jewels mode*. Set the next revision, and change the pin in `trust-words.test.ts` in the same commit.
+
+1. In *Strings*, replace the row *Lift, on an open row* with this row:
+
+   ```text
+   | Lift, on an open row | `lift N.NN` · below 0.5: `lift 0.NN · worth less with this modifier` · on a `3/4` row: `no lift: one triple has no listing` |
+   ```
+
+2. In *States*, replace the row of state 59 with this row:
+
+   ```text
+   | 59 | Lift below 0.5 | Jackpots, open row | The words of the lift string, in `{colors.trust-rough}`. A lift from 0.5 up to 1 shows with no words |
+   ```
+
+3. In *Regions*, in the table of views, replace the row *Jackpots* with this row:
+
+   ```text
+   | Jackpots | rank · Jewel Type · four modifiers · Jackpot Score and mark · coherence · `inferred k/4` | the four triples with price or state and ↗, and the lift of each modifier |
+   ```
+
+4. In *Strings*, add these two rows after the row *Jackpot row*:
+
+   ```text
+   | Jackpot mark tooltip, when a priced triple is rough | `rough · N of 4 prices are old or thin`, and `N of 3` on a `3/4` row |
+   | Scarce row, beside `inferred 3/4` | `score leaves out the unlisted triple · can be much too high` |
+   ```
+
+5. In *States*, replace the row of state 60 with this row:
+
+   ```text
+   | 60 | Scarce row | Jackpots | It follows the full rows. The closed and the open row show the scarce string. The mark comes from the three priced triples. The fourth triple prints `no listings`, never a figure |
+   ```
 
 ## Verification
 
@@ -73,6 +114,12 @@ The last view shows jackpots: sets of four modifiers whose value comes from thei
 | --- | --- | --- | --- |
 | E05-REQ-08, INV-10 | Full rows | `inferred 4/4` on each row, and the statement above the list | Vitest, `web` project |
 | E05-REQ-08 | An open row with the prices 10, 1, 1, 1 | `lift 0.10` with the warning words, and `lift 2.15` three times without them | Vitest, `web` project |
+| E05-REQ-08 | An open row with the prices 6, 5, 4, 3 | Four lifts, two of them below 1 (0.65 and 0.83), and no warning words | Vitest, `web` project |
+| E05-REQ-08 | An open row with the prices 2, 1, 1, 1 | `lift 0.50` with no warning words | Vitest, `web` project |
+| E05-REQ-08 | An open row with the prices 2.01, 1, 1, 1 | `lift 0.50` with the warning words, because the exact lift is below 0.5 | Vitest, `web` project |
+| E05-REQ-08 | One chosen archetype, and a mixed set | The mixed set shows only with no archetype chosen | Vitest, `web` project |
+| E05-REQ-08, INV-18 | A closed row with one old price and one price on 2 listings, then a row with four current prices | The mark ◐ with `rough · 2 of 4 prices are old or thin`, then no mark | Vitest, `web` project |
+| E05-REQ-08, INV-10 | A closed scarce row, with three current prices, then with one old price | The scarce string both times. No mark, then ◐ with `1 of 3` | Vitest, `web` project |
 | E05-REQ-08, INV-18 | An open row with one old price | The trust mark and words at that triple only | Vitest, `web` project |
 | E05-REQ-08, INV-18 | The warning | Words, not only a colour | Vitest, `web` project |
 | E05-REQ-08, INV-8 | The scarce control off, on, and after a reload | No scarce row, then rows with `inferred 3/4` after the full rows, then off again | Vitest, `web` project |
@@ -84,7 +131,7 @@ The last view shows jackpots: sets of four modifiers whose value comes from thei
 | E05-REQ-09, INV-16 | The script that the built `index.html` names, with each chunk it imports statically | No `rare-jewel-3mod` and no `rare-jewel-4mod` in the text | A text search of the build output |
 | E05-REQ-09 | UJ-11, UJ-12, UJ-13 and the mode switch on the built page | Each flow completes with no console error | `agent-browser` on the built output |
 | E05-REQ-09, INV-15 | Crafting Bases on the built page: list, Pick-up Filter, Settings Line, frozen label with another league | The same behaviour as before the initiative, apart from the switch bar and the label | `agent-browser` on the built output |
-| E05-REQ-09, INV-15 | Crafting Bases on the built page, with another league and one price of that league in the copied dataset | No frozen label. Only the new price ranks, and no snapshot price shows in the list or the Pick-up Filter | `agent-browser` on the built output |
+| E05-REQ-09, INV-15 | Crafting Bases on the built page, with another league and one price of that league in the copied dataset | No frozen label. Only the new price ranks, and no old price shows in the list or the Pick-up Filter | `agent-browser` on the built output |
 | INV-15 | The Crafting Bases and Advisor suites | Pass | `pnpm check` |
 
 Verify: `pnpm exec vitest run --project web rare-jewels`, `pnpm build`, the browser check on the built output, then `pnpm check`.
@@ -101,7 +148,11 @@ Verify: `pnpm exec vitest run --project web rare-jewels`, `pnpm build`, the brow
 ## Notes
 
 - Decision: 2026-12-31, this story follows story 5.4, so that the final check sees the frozen label.
-- Assumption: PA-3, PA-6 and PA-7 are working defaults that the owner can change. They set which sets are rows, the filters and the warning bound.
+- Decision: 2026-12-31, the owner set the warning bound to a lift below 0.5. This settles PA-7.
+- Decision: 2026-12-31, this story also follows story 4.3, which changes the rows and the archetype filter of a jackpot.
+- Stories 5.2, 5.4 and 5.3 each set the next revision of `EXPERIENCE.md`.
+- Assumption: PA-10 and PA-11. The coordinator set the worst mark on a closed row and the warning on a scarce row, after the review of pull request #316. The owner did not decide them.
+- Assumption: PA-3 and PA-6 are working defaults that the owner can change. They set which sets are rows, and the filters.
 - Assumption: PA-1. The owner times OKR-3 after this story and story 3.3. That check is an owner step in the epic's *Done when*, and it does not keep this story open.
 - Assumption: the UX section *Rare Jewels mode* is provisional. The owner can change its words and layout.
 - The final check copies `packages/web/dist` to a temporary folder and adds sample files there, with the three rare-jewels files. For the frozen label, it changes the league in the copied `config.json`. For the first new price, it also gives one entry of the copied `dataset.json` a price with that league and a newer date, and gives that league to the exchange rates. It never edits `data/`.

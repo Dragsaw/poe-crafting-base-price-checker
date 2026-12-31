@@ -361,3 +361,38 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     what stays text. No test compares the `grep` patterns of *Files of the other profile* with the lines that
     `packages/sync/src/sync.ts` prints, so a changed log line can make real output look like a wrong write.
   retry_when: never — needs a human
+
+## Deferred from: rare jewels story 4.2 (2026-12-31)
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-pure-valuation-core/tickets/story-infer-four-modifier-jackpots-from-triple-prices-result.md`
+  summary: [NOTE FOR ARCHITECT] Decide if `inferFourModJackpots` must refuse a set whose one-way tag blocks form a cycle (GM-16).
+  evidence: `packages/core/src/rare-jewels/jackpots.ts` judges each pair with `rareJewelPairLegality`, as the story says. When A
+    blocks B, B blocks C and C blocks A, each pair has a legal draw order and the three together have none. The triple check
+    of AD-47 has the same limit. No jewel modifier in the present `data/weights.json` has a `blockedByTags` value, so revisit this when one has.
+  retry_when: never — needs a human
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-pure-valuation-core/tickets/story-infer-four-modifier-jackpots-from-triple-prices-result.md`
+  summary: Share one `getOrAdd` helper between `synergy.ts` and `jackpots.ts` in `packages/core/src/rare-jewels/`.
+  evidence: Each file has a private copy, because story 4.2 forbids a change to the code of story 4.1.
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-pure-valuation-core/tickets/story-infer-four-modifier-jackpots-from-triple-prices-result.md`
+  summary: Stop `packages/sync` from publishing `no-listings` for a rare-jewel triple whose last search found jewels.
+  evidence: Two causes need no league change. First, the fetch gives no readable listing, and `priceOf` in
+    `packages/sync/src/pricing/price-entry.ts` returns `no-listings`. Second, a triple is `no-listings`, a later search in the
+    same league finds jewels, and the fetch fails: the old state stays under fresh search fields. Each can make a false scarce
+    row in `inferFourModJackpots`, and `core` cannot detect it. The `league-mismatch` repair in the entry of story 4.1 does
+    not cover them. A separate PR after PR #314 changes this behaviour, and AD-9 must agree with it.
+  retry_when: never — needs a human
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-pure-valuation-core/tickets/story-infer-four-modifier-jackpots-from-triple-prices-result.md`
+  summary: For the epic 4 retrospective: stop the timed case of the rare-jewels budget from failing at random in the pre-push hook.
+  evidence: The hook runs `packages/core/src/rare-jewels/budget.data.test.ts` beside other steps. One run on a computer at full CPU
+    took 266 ms against 250 ms. CI times the case alone. The review of PR #316 proposes `RANK_BUDGET_TIMING=off` in the hook,
+    and a limit relative to a reference task in the same process. `AGENT-WORKFLOW.md` keeps the timed cases in the hook.
+  retry_when: never — needs a human
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-pure-valuation-core/tickets/story-infer-four-modifier-jackpots-from-triple-prices-result.md`
+  summary: For the epic 4 retrospective: [NOTE FOR ARCHITECT] Name the rare-jewels budget in the list of timed cases in `AGENT-WORKFLOW.md`.
+  evidence: The paragraph *The gate runs in four places* lists the cases that `RANK_BUDGET_TIMING=off` skips. It names the rank gate
+    and the tap budget of the advisor, and not `packages/core/src/rare-jewels/budget.data.test.ts`.
+  retry_when: never — needs a human
