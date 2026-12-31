@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
+import { parseEnvelope, SyncReportFileSchema } from './envelopes';
 import {
   ChunkRequestSourceSchema,
+  CrossFileCheckSchema,
   RequestSourceSchema,
   RequestsBySourceSchema,
   SYNC_REPORT_SCHEMA_VERSION,
@@ -76,7 +78,34 @@ describe('RequestsBySourceSchema', () => {
   });
 
   it('stamps a minor version, so a 1.0.0, 1.1.0 or 1.2.0 report keeps its major', () => {
-    expect(SYNC_REPORT_SCHEMA_VERSION).toBe('1.5.0');
+    expect(SYNC_REPORT_SCHEMA_VERSION).toBe('1.6.0');
+  });
+});
+
+describe('the rare-jewel checks of 1.6.0', () => {
+  it('appends one value for each legality check (AD-47)', () => {
+    expect(CrossFileCheckSchema.options.slice(-3)).toEqual(['rare-jewel-mod-group', 'rare-jewel-blocked-tag', 'rare-jewel-slot-pool']);
+  });
+
+  it.each(['rare-jewel-mod-group', 'rare-jewel-blocked-tag', 'rare-jewel-slot-pool'])('reads a report with a %s failure', (check) => {
+    const report = {
+      schemaVersion: SYNC_REPORT_SCHEMA_VERSION,
+      runStartedAt: '2026-12-31T09:00:00Z',
+      figures,
+      records: [{ kind: 'cross-file-gate-failure', check, entryKey: 'k', detail: 'd' }],
+    };
+    expect(parseEnvelope(SyncReportFileSchema, report, SYNC_REPORT_SCHEMA_VERSION)).toEqual({ ok: true, value: report });
+  });
+
+  it('still reads a 1.5.0 report', () => {
+    const report = {
+      schemaVersion: '1.5.0',
+      runStartedAt: '2026-09-20T09:00:00Z',
+      runFinishedAt: '2026-09-20T09:02:00Z',
+      figures,
+      records: [{ kind: 'cross-file-gate-failure', check: 'co-rollable-combination', entryKey: 'k', detail: 'd' }],
+    };
+    expect(parseEnvelope(SyncReportFileSchema, report, SYNC_REPORT_SCHEMA_VERSION)).toEqual({ ok: true, value: report });
   });
 });
 

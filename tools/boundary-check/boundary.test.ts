@@ -67,6 +67,7 @@ const EXPECTED_VIOLATIONS = [
     from: 'packages/sync/src/index.ts',
     to: 'packages/advisor/src/domain/index.ts',
   },
+  { rule: 'no-package-to-jewels-curate', from: 'packages/sync/src/index.ts', to: 'tools/jewels-curate/index.ts' },
   { rule: 'no-screen-or-input-package', from: ADVISOR_SHELL, to: 'screenshot-desktop' },
   { rule: 'no-sync-to-web', from: 'packages/sync/src/index.ts', to: 'packages/web/src/index.ts' },
   { rule: 'no-web-to-sync', from: 'packages/web/src/index.ts', to: 'packages/sync/src/index.ts' },
