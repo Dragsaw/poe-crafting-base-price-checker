@@ -75,9 +75,13 @@ Real prices do not exist yet. The trial shows only that both marks can lose thei
 
 ### 4. The hook failed on time limits, not on code
 
-The session logs of 1.4, 3.2, 4.2 and 5.1 hold 15 different tests in nine files that ran out of time in the gate. Each hit a limit of 5 or 10 s, and each starts a process or does heavy work. The most frequent were `check.data.test.ts` and `regenerate.end-to-end.test.ts`, in all four stories.
+The session logs of 1.4, 3.2, 4.2 and 5.1 hold 14 different tests in eight files that ran out of time in the gate. Each hit a limit of 5 or 10 s, and each starts a process or does heavy work. The most frequent were `check.data.test.ts` and `regenerate.end-to-end.test.ts`, in all four stories.
 
 Today at 82% load, these tests took 1 to 6 s, so 5 s left almost no room. Earlier fixes raised the limit of one test at a time. `pnpm test` and `pnpm test:data` now give each test 30 s. No check is skipped. A test that hangs now needs 30 s to fail.
+
+Another cause looks the same and is not a limit of a test. `eslint_d` gives its server 2 s to start. On a busy computer, `tools/lint-on-edit` then reported "Failed to start daemon" as a lint finding, which failed `lint-on-edit.e2e.test.ts` in three sessions and can also mislead an agent after an edit. The hook now waits and asks again, up to three times, and still reports a server that never starts. The second push of this pull request failed in the same file at 91% load. The text of that failure was not kept, so the same cause is probable and not proven.
+
+One test of `tools/check` compares the times of two parallel processes. It failed once, because the second one started after the first had ended. Both now run for 2 s and not 0.4 s.
 
 ### 5. The timed gate stays in the hook and measures better
 
@@ -99,12 +103,13 @@ Ranked by the order of the skill. "Applied" means applied in the pull request of
 | # | Improvement | Source | Result |
 | --- | --- | --- | --- |
 | 1 | 30 s for each test in `pnpm test` and `pnpm test:data`, and in the repository cruise of `boundary.test.ts` | Lesson 4 | Applied. A test of 6 s passes in `core`, `sync`, `root` and `data`, and failed before |
-| 2 | More passes in the timed rare-jewels gate while none is under the limit | Lesson 5, F8 of #316 | Applied. The ledger entry is removed |
-| 3 | Review brief rule 4: the kinds of break, and `risk: medium` | Lesson 1 | Applied |
-| 4 | Review brief rule 6 for the author of a ticket, and its pointer for `bmad-agent-po` | Lesson 2 | Applied. The pointer renders in 7.3.0 |
-| 5 | AGENT-WORKFLOW.md names the rare-jewels gate, and says that the file name decides | F9 of #316 | Applied. The ledger entry is removed |
-| 6 | Notes with the merged names, the breaks to try and the open questions in stories 5.3, 5.4 and 3.3 | Lessons 1 to 3 | Applied. No requirement changed |
-| 7 | A hook path that uses the files of each worktree | Lesson 6 | Proposed. It is the git config of the owner |
+| 2 | `tools/lint-on-edit` waits for a lint server that starts slowly, and the parallel test of `tools/check` has more room | Lesson 4 | Applied. Three tests cover the wait, and each failed when its rule was broken |
+| 3 | More passes in the timed rare-jewels gate while none is under the limit | Lesson 5, F8 of #316 | Applied. The ledger entry is removed |
+| 4 | Review brief rule 4: the kinds of break, and `risk: medium` | Lesson 1 | Applied |
+| 5 | Review brief rule 6 for the author of a ticket, and its pointer for `bmad-agent-po` | Lesson 2 | Applied. The pointer renders in 7.3.0 |
+| 6 | AGENT-WORKFLOW.md names the rare-jewels gate, and says that the file name decides | F9 of #316 | Applied. The ledger entry is removed |
+| 7 | Notes with the merged names, the breaks to try and the open questions in stories 5.3, 5.4 and 3.3 | Lessons 1 to 3 | Applied. No requirement changed |
+| 8 | A hook path that uses the files of each worktree | Lesson 6 | Proposed. It is the git config of the owner |
 
 ## Tickets of epics 3 and 5
 
@@ -121,7 +126,7 @@ Each file path and each name in code marks in the open tickets was looked up in 
 
 ## Verdict
 
-Accepted with open items. Every declared criterion holds. The open items are the three questions of story 5.3, proposal 7, and the ledger entries of stories 4.1 to 4.3.
+Accepted with open items. Every declared criterion holds. The open items are the three questions of story 5.3, proposal 8, and the ledger entries of stories 4.1 to 4.3.
 
 ## Owner questions
 
