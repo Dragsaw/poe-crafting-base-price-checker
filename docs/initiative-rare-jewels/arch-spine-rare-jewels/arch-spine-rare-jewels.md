@@ -1,7 +1,7 @@
 ---
 title: "Rare jewels — architecture spine"
 template: arch-spine
-version: 1.3.0
+version: 1.4.0
 status: final
 created: "2026-12-30"
 updated: "2026-12-31"
@@ -321,6 +321,7 @@ One probabilistic model is in use: TypeSafe Jev, in the offline curation tool (A
     | `median` | support reached first, `medianDivine` descending with absent last, `qualifyingCount` descending, anchor key |
     | `count` | `qualifyingCount` descending, `medianDivine` descending with absent last, anchor key |
 
+  - **Trust of the synergy figures:** an anchor carries `maxTrust`, the trust of the price that `maxDivine` shows, and `isMedianRough`. Of equal highest prices, a `current` one gives `maxTrust`, and else the first entry key does. `isMedianRough` is true only when each qualifying price has a verdict other than `current`. `maxTrust` is absent when `maxDivine` is, and `isMedianRough` is then false.
   - **Anchor key:** `[jewelType, ...stat ids]`, with the stat ids sorted by code unit. An anchor belongs to one jewel type.
   - **`topCompletions`:** at most three, from qualifying triples, by price descending and then stat id.
   - **`inferFourModJackpots`:** pairs each two-prefix triple set with each two-suffix set. The slot comes from AD-47. All four triples must be active.
