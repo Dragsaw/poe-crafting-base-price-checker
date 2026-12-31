@@ -310,8 +310,8 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   summary: Decide if the Crafting Bases ranking must read an old `no-listings` of another league as `league-mismatch`.
   evidence: `resolvedPrice` in `packages/core/src/price-trust.ts` checks the league of a `priced` observation only, so after a
     league change an old empty search still reads as empty in the new league. Rare Jewels has its own check (story 4.1).
-    AD-9 repairs such an entry only when its next search is answered and the fetch fails, so two entries with the same
-    history can show different reasons.
+    AD-9 repairs such an entry only when its next search is answered, so two entries with the same history can show
+    different reasons.
   retry_when: never — needs a human
 
 ## Deferred from: rare jewels story 3.2 (2026-12-31)
@@ -426,15 +426,6 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   summary: Share one `getOrAdd` helper between `synergy.ts` and `jackpots.ts` in `packages/core/src/rare-jewels/`.
   evidence: Each file has a private copy, because story 4.2 forbids a change to the code of story 4.1.
 
-- source_spec: `docs/initiative-rare-jewels/tickets/epic-pure-valuation-core/tickets/story-infer-four-modifier-jackpots-from-triple-prices-result.md`
-  summary: Stop `packages/sync` from publishing `no-listings` for a rare-jewel triple whose last search found jewels.
-  evidence: Two causes need no league change. First, the fetch gives no readable listing, and `priceOf` in
-    `packages/sync/src/pricing/price-entry.ts` returns `no-listings`. Second, a triple is `no-listings`, a later search in the
-    same league finds jewels, and the fetch fails: the old state stays under fresh search fields. Each can make a false scarce
-    row in `inferFourModJackpots`, and `core` cannot detect it. The `league-mismatch` repair of AD-9 does
-    not cover them. A separate PR after PR #314 changes this behaviour, and AD-9 must agree with it.
-  retry_when: never — needs a human
-
 - source_spec: `docs/initiative-rare-jewels/tickets/epic-pure-valuation-core/tickets/story-hide-near-zero-and-mixed-jackpots-and-give-mirror-a-rate-result.md`
   summary: Warn in `pnpm currencies:refresh` when a rate makes a very large jump from the rate in the file.
   evidence: `planRates` in `tools/currencies-refresh/plan.ts` accepts each price above 0 from poe2scout, for every currency. A wrong
@@ -469,15 +460,19 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
 ## Deferred from: the empty search of another league (2026-12-31)
 
 - source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
-  summary: [NOTE FOR UX] Choose words for `league-mismatch` that are also true when no price of the last league exists.
+  summary: [NOTE FOR UX] Choose words for `league-mismatch` and `never-synced` that are also true for an entry that was searched without a price.
   evidence: AD-9 gives this reason to an entry whose last league had an empty search. `packages/web/src/list/row/trust-words.ts`
     then prints "price from last league", and no such price exists. The words "not checked in this league yet" are true in both
-    cases. `EXPERIENCE.md` (*Price trust*) owns the text.
+    cases. AD-9 also gives `never-synced` to an entry whose search found items but gave no price. The page then prints
+    "not checked yet", which is not exact, and "no price read yet" is true in both cases. The state table of
+    `EXPERIENCE.md` also says that such an entry has no age, "because no request was ever issued".
+    `EXPERIENCE.md` (*Price trust*) owns the text.
   retry_when: never — needs a human
 
 - source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
-  summary: [NOTE FOR PM] Match FR-9 and `docs/epics.md` to the exception of AD-9 for an empty search of another league.
+  summary: [NOTE FOR PM] Match FR-9 and `docs/epics.md` to the no-listings exception of AD-9.
   evidence: FR-9 in `prd.md` defines the reason as "its observation is from another league", and such an entry has no observation.
+    FR-9 also says "the entry was never synced", and AD-9 gives that reason to an entry whose search found items without a price.
     `docs/epics.md` (the 4xx criterion that cites AD-9) says that a 4xx keeps the price state, without the exception.
   retry_when: never — needs a human
 

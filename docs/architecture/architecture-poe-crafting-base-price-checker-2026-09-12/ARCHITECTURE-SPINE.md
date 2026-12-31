@@ -6,7 +6,7 @@ altitude: feature
 paradigm: 'functional core / imperative shell with ports-and-adapters at the edges'
 scope: 'Whole system: trade-API sync, price estimation, valuation and ranking, published dataset, web view, and the weights-file contract.'
 status: final
-revision: 67
+revision: 69
 created: '2026-09-12'
 updated: '2026-12-31'
 binds: []
@@ -561,7 +561,7 @@ its own spine (AD-32 to AD-43) governs its inside.
   **Timestamps.** The schema declares `lastAttemptedAt` on every entry in all four states,
   and the field is **present wherever `sync` issued a request**. Offline work — the
   catalogue check above all — never stamps it. `observedAt` exists only where there is an
-  observation. A **never-synced** entry carries neither, and **no component may give it a
+  observation. An entry that was **never attempted** carries neither, and **no component may give it a
   placeholder**: `web` renders it as *never attempted*, and AD-7's rotation treats the
   absence as infinitely old. `web` reports age from `observedAt` where one exists and
   from `lastAttemptedAt` otherwise, labelled as what the reported age is.
@@ -576,10 +576,13 @@ its own spine (AD-32 to AD-43) governs its inside.
   that follows it returns, because the answered identifier is a valid link to the market the
   player wants to open. `lastSearchId` may therefore be older than
   `lastAttemptedAt`, which is harmless because AD-24 tests the identifier's league and not
-  its age. **A fetch that fails keeps the entry's price state, with one exception:** a stored
-  `no-listings` whose `lastSearchLeague` is absent or is not the league of the answered search
-  becomes `not-yet-synced` with the reason `league-mismatch`. The entry would otherwise claim an
-  empty search in a league where none happened. **A 4xx other than 429 is not a market fact and
+  its age. **Only a search with 0 results gives `no-listings`.** A search that finds items disproves an
+  empty one, so **a fetch that fails keeps the entry's price state, with one exception:** a stored
+  `no-listings` becomes `not-yet-synced`. The reason is `league-mismatch` when its
+  `lastSearchLeague` is absent or is not the league of the answered search, and `never-synced`
+  when it is that league. **A fetch that gives no readable listing leaves the same state**, so an
+  old price stays with its old `observedAt`. An `unresolvable` or `no-exchange-rate` state then
+  becomes `never-synced`, because the completed search disproves it too. **A 4xx other than 429 is not a market fact and
   is not a price state:** it means
   the request `sync` built is malformed — the `valueless` wire shape of OQ-12 is the live
   candidate — and the same defect will fail every entry. **One exception belongs to AD-30:** a
@@ -1455,7 +1458,7 @@ its own spine (AD-32 to AD-43) governs its inside.
   each stamped with its league, alongside the current `CurrencyRate` set (AD-20). **`sync` does not filter `dataset.json` on write** — league filtering
   happens once, in `core`, so a league change neither rewrites the dataset nor blanks the
   site while a re-sync runs. One write is an exception: AD-9 replaces an empty search of another
-  league after a failed fetch. That result can still be right for the league that Crafting Bases
+  league when a new search finds items. That result can still be right for the league that Crafting Bases
   shows, and its loss is accepted. Historical prices are recovered from the git log of the operator's
   data commits — so history is as fine as the publish cadence, not the chunk cadence (AD-3) —
   and **no component may depend on in-file history or on git history**. No v1 feature reads
