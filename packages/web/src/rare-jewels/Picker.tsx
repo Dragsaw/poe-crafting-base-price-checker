@@ -1,12 +1,12 @@
-import type { CSSProperties, JSX } from 'react';
+import { useState, type CSSProperties, type JSX } from 'react';
 
 import { OpenSignMark } from '../marks/marks';
 import { ShowMore } from '../shared/ShowMore';
 import { JOINER } from '../shared/text';
 import { colors, headerControls, layout, px, rounded, stacks, typeStyle } from '../theme/tokens';
 import { CutText } from './CutText';
-import { ANY } from './mode-copy';
-import type { PickerGroup } from './mode-filters';
+import { ANY, CLEAR_CHOICES, FIND, NO_MODIFIER_FOUND } from './mode-copy';
+import { searched, type PickerGroup } from './mode-filters';
 
 /** One width for both buttons, so a choice moves nothing: they share what the controls row leaves at 1000px. */
 const PICKER_BUTTON_WIDTH = 200;
@@ -20,6 +20,7 @@ export interface PickerView {
   readonly chosen: readonly string[];
   /** Without an id, clears the choice. */
   readonly onPick: (id?: string) => void;
+  readonly hasSearch?: boolean;
 }
 
 function chosenText({ groups, chosen }: PickerView): string {
@@ -50,7 +51,7 @@ export function PickerButton({ picker, isOpen, onToggle }: { readonly picker: Pi
         textAlign: 'left',
       }}
     >
-      <span>{picker.label}</span>
+      <span style={{ whiteSpace: 'nowrap' }}>{picker.chosen.length === 0 ? picker.label : `${picker.label} (${String(picker.chosen.length)})`}</span>
       <CutText name={picker.name} lines={1} fullText={text} style={{ flex: '1 1 auto', color: colors.text, wordBreak: 'break-all' }}>
         {text}
       </CutText>
@@ -66,6 +67,11 @@ const PANEL: CSSProperties = {
   borderBottom: `${px(layout.hairline)} solid ${colors['line-strong']}`,
   padding: `${px(layout.s1)} ${px(layout.syncReportPadX)} ${px(layout.syncReportPadBottom)}`,
 };
+
+const SEARCH_WIDTH = 280;
+
+/** The height of the search field's row, kept without a field too, so the first choice moves no option. */
+const HEAD_HEIGHT = 32;
 
 const COLUMN_COUNT: Readonly<Record<PickerName, number>> = { archetype: 3, modifiers: 2 };
 
@@ -93,22 +99,61 @@ function Options({ group, picker, columns }: { readonly group: PickerGroup; read
   );
 }
 
+/** The look of the threshold's typed figure. */
+function SearchField({ query, onQuery }: { readonly query: string; readonly onQuery: (query: string) => void }): JSX.Element {
+  return (
+    <label style={{ display: 'flex', alignItems: 'center', gap: px(headerControls.labelGap), paddingTop: px(layout.s2), color: colors['text-secondary'] }}>
+      {FIND}
+      <input
+        type="text"
+        data-picker-search=""
+        className="fg-threshold-figure"
+        value={query}
+        autoComplete="off"
+        spellCheck={false}
+        onChange={(event) => {
+          onQuery(event.currentTarget.value);
+        }}
+        style={{
+          ...typeStyle('line-text'),
+          boxSizing: 'border-box',
+          width: px(SEARCH_WIDTH),
+          margin: 0,
+          padding: `${px(headerControls.figurePadY)} ${px(headerControls.figurePadX)}`,
+          borderRadius: rounded.control,
+          background: colors['surface-raised'],
+          color: colors.text,
+          caretColor: colors.text,
+          outline: 'none',
+          textAlign: 'left',
+        }}
+      />
+    </label>
+  );
+}
+
 /** In the page flow under the header bar, as the sync report opens: the page scrolls, not the panel. */
 export function PickerPanel({ picker }: { readonly picker: PickerView }): JSX.Element {
-  const { groups } = picker;
+  // A search hides options and changes no choice; it starts over with each opening.
+  const [query, setQuery] = useState('');
+  const groups = searched(picker.groups, query);
   const isSplitByType = groups.length > 1;
   return (
     <div data-picker-panel={picker.name} role="group" aria-label={picker.label} style={PANEL}>
-      <div style={{ paddingBottom: px(layout.s2) }}>
-        <ShowMore
-          name="any"
-          onToggle={() => {
-            picker.onPick();
-          }}
-        >
-          {ANY}
-        </ShowMore>
+      <div style={{ display: 'flex', alignItems: 'center', gap: px(layout.s4), minHeight: px(HEAD_HEIGHT), paddingBottom: px(layout.s2) }}>
+        {picker.hasSearch === true ? <SearchField query={query} onQuery={setQuery} /> : undefined}
+        {picker.chosen.length === 0 ? undefined : (
+          <ShowMore
+            name="clear"
+            onToggle={() => {
+              picker.onPick();
+            }}
+          >
+            {CLEAR_CHOICES}
+          </ShowMore>
+        )}
       </div>
+      {query !== '' && groups.every(({ options }) => options.length === 0) ? <div data-picker-empty="" style={{ color: colors['text-secondary'] }}>{NO_MODIFIER_FOUND}</div> : undefined}
       <div
         style={{
           display: 'grid',

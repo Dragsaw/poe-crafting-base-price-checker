@@ -28,7 +28,8 @@
   transition: none;
 }
 
-.fg-threshold input::selection {
+.fg-threshold input::selection,
+[data-picker-search]::selection {
   background: var(--fg-color-accent-soft);
   color: var(--fg-color-text);
 }

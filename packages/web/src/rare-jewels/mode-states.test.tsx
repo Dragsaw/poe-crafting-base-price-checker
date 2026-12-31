@@ -21,6 +21,8 @@ afterEach(() => {
 });
 
 const NO_MATCH = 'Nothing matches these filters at 0.25 div.';
+const PAST_PAIRS = 'Synergy compares one or two modifiers. For three, see the Leaderboard.';
+const PAST_TRIPLES = 'The Leaderboard and Synergy hold jewels with three modifiers. None can have all of these.';
 const PRICED = published(triple(['p1', 'p2', 's1']), pricedAt(3));
 const UNSEARCHED: Triple = { entry: triple(['p1', 'p3', 's2']) };
 const UNLISTED = published(triple(['p1', 'p4', 's3']), { state: 'no-listings' });
@@ -92,6 +94,44 @@ describe('the statement', () => {
     expect(all('[data-list-heading]')).toEqual([]);
   });
 
+  it('shows state 61 in Synergy at three chosen modifiers, and only there', async () => {
+    await openMode([PRICED, UNSEARCHED]);
+    choose('view', 'synergy');
+    pick('modifiers', statId('p1'), statId('p2'));
+    expect(statement()).not.toBe(PAST_PAIRS);
+    pick('modifiers', statId('s1'));
+    expect(statement()).toBe(PAST_PAIRS);
+    choose('view', 'leaderboard');
+    expect(statement()).not.toBe(PAST_PAIRS);
+    expect(all('[data-triple-row]')).toHaveLength(1);
+  });
+
+  it('shows state 62 in both views from the fourth chosen modifier on', async () => {
+    await openMode([PRICED, UNSEARCHED]);
+    pick('modifiers', statId('p1'), statId('p2'), statId('s1'));
+    expect(statement()).not.toBe(PAST_TRIPLES);
+    for (const next of ['p3', 's2']) {
+      pick('modifiers', statId(next));
+      for (const view of ['synergy', 'leaderboard']) {
+        choose('view', view);
+        expect(statement()).toBe(PAST_TRIPLES);
+      }
+    }
+  });
+
+  it('shows state 53 before state 62', async () => {
+    await openMode([UNSEARCHED, { entry: triple(['p1', 'p4', 's2']) }]);
+    pick('modifiers', statId('p1'), statId('p3'), statId('p4'), statId('s2'));
+    expect(statement()).toBe(`No triple has a price from ${TEST_LEAGUE} yet.`);
+  });
+
+  it('shows state 53 before state 61', async () => {
+    await openMode([UNSEARCHED]);
+    choose('view', 'synergy');
+    pick('modifiers', statId('p1'), statId('p3'), statId('s2'));
+    expect(statement()).toBe(`No triple has a price from ${TEST_LEAGUE} yet.`);
+  });
+
   it('names the threshold that the player set in state 55', async () => {
     await openMode([published(triple(['p1', 'p2', 's1']), pricedAt(1))]);
     const field = find('[data-threshold-figure] input') as HTMLInputElement;
@@ -118,6 +158,11 @@ describe('the statement', () => {
       '1 prefix, 2 suffixes',
       'no price yet',
       'none qualify',
+      PAST_PAIRS,
+      PAST_TRIPLES,
+      'clear choices',
+      'No modifier has these words.',
+      'rests on an unreliable price',
     ]) {
       expect(experience).toContain(`\`${words}\``);
     }

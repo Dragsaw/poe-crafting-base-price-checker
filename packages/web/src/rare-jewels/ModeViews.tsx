@@ -3,7 +3,7 @@ import { rankRareJewels, summariseModSynergy, type RareJewelInput, type RareJewe
 import { useMemo, useState, type JSX, type ReactNode } from 'react';
 
 import { HeaderBar } from '../frame/HeaderBar';
-import { statTexts } from '../list/combination-text';
+import { statTexts, type StatTexts } from '../list/combination-text';
 import { FooterLegend } from '../list/FooterLegend';
 import { SegmentedGroup } from '../shared/SegmentedGroup';
 import { StatementLine } from '../shared/StatementLine';
@@ -11,7 +11,7 @@ import { layout, px } from '../theme/tokens';
 import { PayoutThreshold } from '../threshold/PayoutThreshold';
 import { Leaderboard } from './Leaderboard';
 import { ALL_TYPES, ARCHETYPE, JEWEL_TYPE, MODIFIERS, modeStatement, RARE_JEWELS_LEGEND } from './mode-copy';
-import { archetypeGroups, modifierGroups, RARE_JEWELS_THRESHOLD, useModeFilters, type ModeFilters } from './mode-filters';
+import { archetypeGroups, modifierGroups, modifierTexts, RARE_JEWELS_THRESHOLD, useModeFilters, type ModeFilters } from './mode-filters';
 import { PickerButton, PickerPanel, type PickerName, type PickerView } from './Picker';
 import type { RareJewelSet } from './rare-jewel-artifacts';
 import { Synergy } from './Synergy';
@@ -48,14 +48,14 @@ function useOpenPicker(): readonly [PickerName | undefined, (name: PickerName) =
   return [open, toggle];
 }
 
-function usePickers(set: ReadySet, stats: ReadonlyMap<string, string>, { filter, pickArchetype, pickModifier }: ModeFilters): readonly PickerView[] {
+function usePickers(set: ReadySet, { stats, tradeTexts }: Record<'stats' | 'tradeTexts', StatTexts>, { filter, pickArchetype, pickModifier }: ModeFilters): readonly PickerView[] {
   const { tracked } = set;
   const { jewelType } = filter;
   const archetypes = useMemo(() => archetypeGroups(tracked, jewelType), [tracked, jewelType]);
-  const modifiers = useMemo(() => modifierGroups(tracked, jewelType, stats), [tracked, jewelType, stats]);
+  const modifiers = useMemo(() => modifierGroups(tracked, jewelType, stats, tradeTexts), [tracked, jewelType, stats, tradeTexts]);
   return [
     { name: 'archetype', label: ARCHETYPE, groups: archetypes, chosen: filter.archetypeTags, onPick: pickArchetype },
-    { name: 'modifiers', label: MODIFIERS, groups: modifiers, chosen: filter.statIds, onPick: pickModifier },
+    { name: 'modifiers', label: MODIFIERS, groups: modifiers, chosen: filter.statIds, onPick: pickModifier, hasSearch: true },
   ];
 }
 
@@ -97,7 +97,7 @@ function FilterHeader({ league, age, filters, pickers }: { readonly league: stri
           threshold: <PayoutThreshold value={filter.threshold} onChange={filters.changeThreshold} max={RARE_JEWELS_THRESHOLD.max} />,
         }}
       />
-      {panel === undefined ? undefined : <PickerPanel picker={panel} />}
+      {panel === undefined ? undefined : <PickerPanel key={panel.name} picker={panel} />}
     </>
   );
 }
@@ -137,9 +137,10 @@ function ViewBar({ view, onView, order, onOrder }: {
 /** The two views under one set of filters. `core` filters, orders and computes (AD-49). */
 export function ModeViews({ set, now, age }: { readonly set: ReadySet; readonly now: number; readonly age: ReactNode }): JSX.Element {
   const { tracked, dataset, config, catalogueStats } = set;
-  const stats = useMemo(() => statTexts(catalogueStats), [catalogueStats]);
+  const tradeTexts = useMemo(() => statTexts(catalogueStats), [catalogueStats]);
+  const stats = useMemo(() => modifierTexts(tradeTexts), [tradeTexts]);
   const filters = useModeFilters(tracked, stats);
-  const pickers = usePickers(set, stats, filters);
+  const pickers = usePickers(set, { stats, tradeTexts }, filters);
   // Tabs and the order are reading state: a reload starts them over (Interaction 13).
   const [view, setView] = useState<ViewName>('leaderboard');
   const [order, setOrder] = useState<RareJewelSynergyOrder>('median');
@@ -155,7 +156,12 @@ export function ModeViews({ set, now, age }: { readonly set: ReadySet; readonly 
   const archetypeNames = useMemo(() => new Map(tracked.archetypes.map(({ id, name }) => [id, name])), [tracked]);
 
   const rowCount = synergy === undefined ? board.rows.length : synergy.singles.length + synergy.pairs.length;
-  const statement = modeStatement(board.counts, league, { hasRow: rowCount > 0, threshold: filter.threshold });
+  const statement = modeStatement(board.counts, league, {
+    hasRow: rowCount > 0,
+    threshold: filter.threshold,
+    isPastPairs: view === 'synergy' && filter.statIds.length > 2,
+    isPastTriples: filter.statIds.length > 3,
+  });
   return (
     <>
       <FilterHeader league={league} age={age} filters={filters} pickers={pickers} />

@@ -6,12 +6,14 @@ import { Fragment, useState, type CSSProperties, type JSX } from 'react';
 import type { StatTexts } from '../list/combination-text';
 import { CombinationText } from '../list/expansion/CombinationText';
 import { PriceCell, TrustCell } from '../list/expansion/ExpansionLine';
+import { MarkPartsSlot } from '../list/row/MarkSlot';
+import { markTooltipParts, VERDICT_WORDS, type TrustParts } from '../list/row/trust-words';
 import { colors, expansionLineWidths, layout, px, spacing, typeStyle } from '../theme/tokens';
 import { BoundedList } from './BoundedList';
-import { absentFigure, bestText, hitRateText, medianText, PAIRS_HEADING, SINGLES_HEADING } from './mode-copy';
+import { absentFigure, bestText, hitRateText, medianText, PAIRS_HEADING, ROUGH_MEDIAN_REASON, SINGLES_HEADING } from './mode-copy';
 import { ModifiersCell, RankCell, rowStyle, statParts, TABULAR, TYPE_COLUMN, TypeCell } from './row-cells';
 
-const COLUMNS = `${spacing['col-rank']} ${TYPE_COLUMN} minmax(0, 1fr) 130px 170px 116px`;
+const COLUMNS = `${spacing['col-rank']} ${TYPE_COLUMN} minmax(0, 1fr) 148px 176px 134px`;
 
 const FIGURE: CSSProperties = { ...typeStyle('line-text'), ...TABULAR, whiteSpace: 'nowrap' };
 
@@ -25,6 +27,18 @@ interface AnchorRowProperties {
   readonly stats: StatTexts;
   /** Only a pair opens. */
   readonly toggle?: { readonly isOpen: boolean; readonly onToggle: () => void };
+}
+
+const ROUGH_MEDIAN: TrustParts = { verdict: 'rough', word: VERDICT_WORDS.rough, reason: ROUGH_MEDIAN_REASON };
+
+/** A figure and the slot of its mark, reserved on every row so the figures end at one x. */
+function MarkedFigure({ name, color, parts, children }: { readonly name: string; readonly color: string; readonly parts: TrustParts | undefined; readonly children: string }): JSX.Element {
+  return (
+    <div data-cell={name} style={{ ...FIGURE, display: 'flex', alignItems: 'center', justifyContent: 'flex-end', color }}>
+      <span>{children}</span>
+      <MarkPartsSlot parts={parts} opens="above" />
+    </div>
+  );
 }
 
 function openStyle(isOpen: boolean): CSSProperties {
@@ -45,15 +59,15 @@ function AnchorRow({ anchor, index, isLast, stats, toggle }: AnchorRowProperties
       <RankCell index={index} />
       <TypeCell jewelType={anchor.jewelType} index={index} />
       <ModifiersCell statIds={anchor.statIds} stats={stats} />
-      <div data-cell="median" style={{ ...FIGURE, textAlign: 'right', color: toneOf(anchor.medianDivine, colors.text) }}>
+      <MarkedFigure name="median" color={toneOf(anchor.medianDivine, colors.text)} parts={anchor.isMedianRough ? ROUGH_MEDIAN : undefined}>
         {medianText(anchor)}
-      </div>
+      </MarkedFigure>
       <div data-cell="hit-rate" style={{ ...FIGURE, color: toneOf(anchor.hitRate, colors.text) }}>
         {hitRateText(anchor)}
       </div>
-      <div data-cell="best" style={{ ...FIGURE, textAlign: 'right', color: toneOf(anchor.maxDivine, colors['text-secondary']) }}>
+      <MarkedFigure name="best" color={toneOf(anchor.maxDivine, colors['text-secondary'])} parts={anchor.maxTrust === undefined ? undefined : markTooltipParts(anchor.maxTrust)}>
         {bestText(anchor)}
-      </div>
+      </MarkedFigure>
     </div>
   );
 }
