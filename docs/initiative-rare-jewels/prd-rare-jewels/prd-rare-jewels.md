@@ -1,7 +1,7 @@
 ---
 title: "Rare jewels price intelligence"
 template: prd
-version: 1.5.0
+version: 1.6.0
 status: final
 created: "2026-12-30"
 updated: "2026-12-31"
@@ -9,7 +9,7 @@ sources:
   - docs/initiative-rare-jewels/forge-rare-jewels/forge-rare-jewels.md
   - docs/initiative-rare-jewels/seed/README.md
   - docs/domain/game-mechanics.md (GM-15, GM-16, GM-22, GM-23, GM-30, GM-35, GM-38, GM-39, GM-40, GM-65, GM-66, GM-67, GM-68, GM-69, GM-70)
-  - docs/prds/prd-poe-crafting-base-price-checker-2026-09-12/prd.md (§2.2, §3, FR-5, FR-10, FR-12, FR-31, NFR-10)
+  - docs/prds/prd-poe-crafting-base-price-checker-2026-09-12/prd.md (§2.2, §3, FR-5, FR-10, FR-12, FR-23, FR-31, NFR-10)
   - PRODUCT.md
 ---
 
@@ -21,11 +21,11 @@ sources:
 - [OKRs](#okrs): full-pass time, curated signal yield, lookup time, counter-metrics
 - [Scope and non-goals](#scope-and-non-goals): in now, later, never, and what changes in the existing product
 - [Invariants](#invariants): INV-1 to INV-22, rules that every epic inherits
-- [Shared nouns and seams](#shared-nouns-and-seams): Jewel Type, Archetype, Jewel Triple and others, then the price and view rules with the jackpot formulas
+- [Shared nouns and seams](#shared-nouns-and-seams): Jewel Type, Archetype, Jewel Triple and others, then the price and view rules with the jackpot formulas and the end of the frozen Crafting Bases prices
 - [Journeys](#journeys): UJ-11 to UJ-16
 - [Capabilities Matrix](#capabilities-matrix): CAP-1 to CAP-6
 - [Epic map](#epic-map): E01 to E05, first epic and least-sure epic
-- [Deferred decisions and risks](#deferred-decisions-and-risks): OQ-49 and R-19 to R-26
+- [Deferred decisions and risks](#deferred-decisions-and-risks): OQ-49, OQ-53 and R-19 to R-26
 - [Owner decisions](#owner-decisions): what the owner settled
 - [Assumptions](#assumptions): PA-1 to PA-8, defaults that the owner can change
 
@@ -113,7 +113,7 @@ OKR-4 is retired. INV-13 and INV-15 state its rule. The id is never reused.
 | What | Stays | Changes | Added | Must not change |
 | --- | --- | --- | --- | --- |
 | Crafting-base list and prices | yes, frozen for patch 1.0 | | | Any byte, while rare jewels sync (INV-13) |
-| Crafting Bases view | yes | After a league change, it shows the frozen prices under their own label (INV-22, PA-4) | A mode switch above the page | Ranking, Pick-up Filter, Settings Line |
+| Crafting Bases view | yes | After a league change, it shows the frozen prices under their own label until the first new price (INV-22, PA-4) | A mode switch above the page | Ranking, Pick-up Filter, Settings Line |
 | Augment Advisor | yes | | | Everything. After a league change it gives a No-Verdict, as its own PRD states |
 | Shared league, exchange rates, weights and trade catalogue | yes | | A second reader | Their format |
 | Sync pace | yes | Faster (AD-45) | | The trade site's limits and pauses |
@@ -159,7 +159,7 @@ Every epic inherits these rules. Ids are stable.
 - **INV-19 — Pruned is out:** The rare-jewels sync and views shall leave out every pruned triple.
 - **INV-20 — Tracked constituents only:** The 4-Mod Jackpot view shall show a row only when its four triples are active on the curated list.
 - **INV-21 — Links open the active league:** IF the last search of a triple ran in another league, THEN the view shall offer no link.
-- **INV-22 — Frozen prices carry their label:** IF the active league is not the snapshot's league, THEN Crafting Bases shall label its prices with the league and date of the snapshot.
+- **INV-22 — Frozen prices carry their label:** WHILE Crafting Bases shows the frozen prices in another active league, it shall label them with the league and date of the snapshot. *Frozen Crafting Bases prices* states when they show and when they end.
 
 ## Shared nouns and seams
 
@@ -206,7 +206,7 @@ flowchart LR
 
 ### Price and view rules
 
-**Price of a triple.** The price is the mean of the two cheapest listings, in Divine (GM-35). Roll quality does not change the search (OQ-52).
+**Price of a triple.** The price is the mean of the two cheapest listings, in Divine (GM-35). A listing in a currency with no rate counts as price checker FR-23 states. Roll quality does not change the search (OQ-52).
 
 **Filters.** The table states which filter applies to which view.
 
@@ -265,6 +265,23 @@ The second set holds one dead modifier. Its score falls far below its best tripl
 
 INV-20 has a visible effect on the approved list. 416 sets have three active triples and a pruned fourth, and 91 more have a fourth that was never a candidate. None of these 507 sets can become a row, scarce or not. 3,628 sets have four active triples. Each of those can become a row. Scarce rows come only from them.
 
+### Frozen Crafting Bases prices
+
+This rule belongs to Crafting Bases. It says which prices that mode shows after a league change.
+
+A **new price** is a price that the sync found in the active league, for an entry that is not pruned. A search with no listings is not a new price. The Payout Threshold, the Craft Recipe and the Crafting Item Level have no effect on this rule.
+
+| Published crafting-base prices | Crafting Bases shows |
+| --- | --- |
+| The snapshot's league is active | The prices as usual, with no frozen label |
+| Another league is active, there is no new price, and the newest price is from the snapshot | Only the snapshot's prices, under the frozen label |
+| At least one new price | Only new prices, with no frozen label. An entry that has only an old price has no price, as price checker FR-31 states |
+| Another league is active, there is no new price, and the newest price is from a league after the snapshot, or no price exists | No price and no frozen label, as price checker FR-31 states (OQ-53) |
+
+- The first new price ends the frozen prices for the whole mode at once: the list, Craft Cost, trade links and Pick-up Filter. Nobody changes code.
+- Old and new prices never stand in one list. The list is therefore short at first and grows as the sync continues.
+- After a price of a later league is published, the next league change does not bring the snapshot back.
+
 ## Journeys
 
 The price checker holds UJ-1 to UJ-7, and the Augment Advisor holds UJ-8 to UJ-10. The person in each journey is the owner.
@@ -274,7 +291,7 @@ The price checker holds UJ-1 to UJ-7, and the Augment Advisor holds UJ-8 to UJ-1
 - **UJ-13 — Hunt a jackpot.** The player opens the 4-Mod Jackpot view and reads the best sets (E04, E05). The four triples and the lift of each modifier show whether one modifier is dead. The player can turn on scarce rows.
 - **UJ-14 — Curate the list.** After a meta shift, the player edits the pools or the exceptions (E02). The offline tool proposes a new list, and the player reviews the difference and commits it (E02). The next sync uses it (E03).
 - **UJ-15 — Switch the sync host.** The player publishes the last crafting-base prices, sets the rare-jewels profile and restarts the sync (E01). Rare-jewel prices then publish every 4 hours (E03). The crafting-base data stays as it was.
-- **UJ-16 — League reset.** The player sets the new league. Rare Jewels shows that no triple has a price yet, and the rows return as the sync finds them (E03, E04, E05). Crafting Bases still shows the frozen prices, under the label of their own league (E05).
+- **UJ-16 — League reset.** The player sets the new league. Rare Jewels shows that no triple has a price yet, and the rows return as the sync finds them (E03, E04, E05). Crafting Bases still shows the frozen prices, under the label of their own league (E05). When the host syncs crafting bases again, the first price of the new league ends them.
 
 ## Capabilities Matrix
 
@@ -347,6 +364,7 @@ Saved for this epic:
 | Id | Decision or question | Who settles it | Needed by |
 | --- | --- | --- | --- |
 | **OQ-49 — Search allowance with the session cookie** | How many searches the trade site allows in 6 hours with the cookie in patch 1.0. The answer decides which OKR-1 band is in reach. | Operator | The first live pass of E03 |
+| **OQ-53 — A league change after the frozen prices ended** | Whether Crafting Bases is empty until its first new price, or shows the prices of the previous league under a label. The default is empty. | Owner | The first league change after the frozen prices ended |
 
 **Risks to the whole.**
 
@@ -361,7 +379,7 @@ Saved for this epic:
 
 ## Owner decisions
 
-The owner settled these on 2026-12-30. Closed ids are never reused.
+The owner settled these on 2026-12-30, except where a row names another date. Closed ids are never reused.
 
 | Topic or id | Decision |
 | --- | --- |
@@ -375,6 +393,10 @@ The owner settled these on 2026-12-30. Closed ids are never reused.
 | **OQ-50 — Synergy order** | Median price by default, with one action to order by qualifying count. |
 | **OQ-51 — Link to the mode** | The page address can open Rare Jewels directly. |
 | **OQ-52 — Roll quality** | Prices only. Roll quality is not recorded in the first release. |
+| Listing in a currency with no rate | 2026-12-31: it counts as 0 for rare jewels too, as for crafting bases (price checker FR-23). |
+| End of the frozen prices | 2026-12-31: the first price of the active league ends them, without a code change (*Frozen Crafting Bases prices*). |
+| Payout Threshold of Rare Jewels | 2026-12-31: the control ends at 2 Divine. The Crafting Bases control does not change. |
+| Alert for a stopped sync | 2026-12-31: none. The owner gets no alert when the sync host stops publishing or its trade login fails. |
 
 ## Assumptions
 
@@ -383,7 +405,7 @@ The owner did not decide these. Each is a working default that the owner can cha
 - **PA-1 — OKR bands.** The bands of OKR-1 to OKR-3 are proposals. OKR-1 uses the modelled rates in its table. `[ASSUMPTION]`
 - **PA-2 — The disputed `Sapphire` modifier stays.** The evidence in GM-70 says that it still rolls. Its 48 active triples stay and count as unvalidated. `[ASSUMPTION]`
 - **PA-3 — No row from a triple that is not tracked.** INV-20 follows from this. The alternative is to track more triples, which costs searches. `[ASSUMPTION]`
-- **PA-4 — Frozen prices stay visible after a league change.** INV-22 follows from this. The alternative is an empty Crafting Bases view, as price checker FR-31 states today. `[ASSUMPTION]`
+- **PA-4 — Frozen prices stay visible after a league change.** INV-22 follows from this. Only their end is an owner decision. The alternative is an empty Crafting Bases view, as price checker FR-31 states today. `[ASSUMPTION]`
 - **PA-5 — Median order with the hit rate beside it.** At least two qualifying triples are needed to lead the default order. `[ASSUMPTION]`
 - **PA-6 — Filter meaning and row limit.** Archetypes match any, modifiers match all, and each view starts with 20 rows. `[ASSUMPTION]`
 - **PA-7 — Warning at a lift below 1.** `[ASSUMPTION]`
