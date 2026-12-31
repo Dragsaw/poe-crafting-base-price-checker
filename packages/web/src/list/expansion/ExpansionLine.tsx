@@ -125,7 +125,7 @@ function TrustCell({ trust, isBelowThreshold }: { readonly trust: PriceTrust; re
 }
 
 /** DESIGN.md `trade-link`: the drawn ↗ is the whole target; no link leaves the cell empty. */
-function TradeLinkCell({ href, label }: { readonly href: string | undefined; readonly label: string }): JSX.Element {
+export function TradeLinkCell({ href, label }: { readonly href: string | undefined; readonly label: string }): JSX.Element {
   return (
     <div data-cell="trade-link" style={{ ...typeStyle('line-text'), display: 'flex', justifyContent: 'center' }}>
       {href === undefined ? undefined : (

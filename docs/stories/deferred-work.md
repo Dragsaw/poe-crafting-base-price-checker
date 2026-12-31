@@ -436,3 +436,14 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   evidence: The paragraph *The gate runs in four places* lists the cases that `RANK_BUDGET_TIMING=off` skips. It names the rank gate
     and the tap budget of the advisor, and not `packages/core/src/rare-jewels/budget.data.test.ts`.
   retry_when: never — needs a human
+
+## Deferred from: rare jewels story 5.2 (2026-12-31)
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-show-the-3-mod-leaderboard-and-the-mod-synergy-summary-result.md`
+  summary: [NOTE FOR UX] Write the open words and controls of the Leaderboard and Synergy views in `EXPERIENCE.md`.
+  evidence: *Rare Jewels mode* does not state five points that `packages/web/src/rare-jewels/` had to choose. (1) The headings
+    `Single modifiers` and `Pairs`. (2) The column labels of the Leaderboard. (3) The picker: a header button opens one panel
+    under the header, with `any` and checkboxes. (4) A new Jewel Type drops the choices that the type does not have. (5) The
+    view table puts the highest price before the hit rate, but the sentence below it and PA-5 put the hit rate directly
+    beside the median. The page follows the sentence.
+  retry_when: never — needs a human
