@@ -55,7 +55,7 @@ function LegendEntry({ item, last }: { readonly item: LegendItem; readonly last:
 }
 
 /** `{components.footer-legend}`: after the content, never pinned; absent from the failure screens. */
-export function FooterLegend(): JSX.Element {
+export function FooterLegend({ items = FOOTER_LEGEND_ITEMS }: { readonly items?: readonly LegendItem[] }): JSX.Element {
   return (
     <footer
       data-footer-legend=""
@@ -71,8 +71,8 @@ export function FooterLegend(): JSX.Element {
         color: colors['text-secondary'],
       }}
     >
-      {FOOTER_LEGEND_ITEMS.map((item, index) => (
-        <LegendEntry key={item.meaning} item={item} last={index === FOOTER_LEGEND_ITEMS.length - 1} />
+      {items.map((item, index) => (
+        <LegendEntry key={item.meaning} item={item} last={index === items.length - 1} />
       ))}
     </footer>
   );

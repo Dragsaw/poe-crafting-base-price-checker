@@ -229,3 +229,26 @@ describe('dragging the slider', () => {
     expect(input().value).toBe('3.00');
   });
 });
+
+describe('a control with its own upper end', () => {
+  it('holds the slider and the typed figure to it', async () => {
+    const onChange = vi.fn();
+    mount(
+      <PageProvider>
+        <PayoutThreshold value={2} onChange={onChange} max={2} />
+      </PageProvider>,
+    );
+    expect(thumb().getAttribute('aria-valuemax')).toBe('2');
+    press('ArrowRight');
+    expect(input().value).toBe('2.00');
+    act(() => {
+      input().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', code: 'ArrowUp', bubbles: true }));
+    });
+    expect(input().value).toBe('2.00');
+    typeInto(input(), '2.5');
+    await pastDebounce();
+    expect(onChange).toHaveBeenLastCalledWith(2);
+    blur(input());
+    expect(input().value).toBe('2.00');
+  });
+});

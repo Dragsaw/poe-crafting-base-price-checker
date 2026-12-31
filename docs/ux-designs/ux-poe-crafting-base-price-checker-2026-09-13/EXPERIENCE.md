@@ -1,7 +1,7 @@
 ---
 title: PoE2 Crafting Base Price Checker — Experience
 status: final
-revision: 47
+revision: 48
 created: 2026-09-13
 updated: 2026-12-31
 sources:
@@ -1541,7 +1541,8 @@ The numbers continue *Interaction Primitives*.
 11. **Switch the mode.** A click on the inactive segment changes the page and its
     address. It adds no step to the browser's Back.
 12. **Filter.** Each change applies at once to the active view. Archetypes match any,
-    and modifiers match all.
+    and modifiers match all. The Payout Threshold works as in Interaction 1, but its range is
+    `0` to `2` Divine.
 13. **Change the view or the order.** Tabs and the synergy order are reading state. They
     start at `Leaderboard` and `Median price`.
 14. **Show scarce rows.** Off at first, on each load.

@@ -91,5 +91,5 @@ it('keeps Rare Jewels out of what Crafting Bases loads (INV-16)', async () => {
   const lazy = chunks.filter((chunk) => !loaded.has(chunk));
   expect(lazy.some((chunk) => chunk.code.includes(RARE_JEWELS_LITERAL))).toBe(true);
   expect(lazy.some((chunk) => chunk.code.includes(RARE_JEWELS_PATH))).toBe(true);
-  expect(new Set(lazy.flatMap((chunk) => rareJewelsPackages(chunk)))).toEqual(new Set(['contracts', 'web']));
+  expect(new Set(lazy.flatMap((chunk) => rareJewelsPackages(chunk)))).toEqual(new Set(['contracts', 'core', 'web']));
 }, 120_000);
