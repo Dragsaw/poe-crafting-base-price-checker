@@ -63,7 +63,7 @@ const ofKind = (kind: string): string | undefined => find(`[data-list-statement=
 const expandControl = (): HTMLElement | undefined => find('[data-expand-affordance="jackpots"]');
 const coverage = (): (string | undefined)[] => jackpotRows().map((row) => cellOf(row, 'inferred')?.slice(0, 'inferred 4/4'.length));
 
-/** `N of M` in the words of state 62. */
+/** `N of M` in the words of state 63. */
 const withoutSets = (priced: number, active: number): string =>
   `${String(priced)} of ${String(active)} triples have a price from ${TEST_LEAGUE} so far. No set has four usable prices yet.`;
 
@@ -143,7 +143,7 @@ describe('the filters', () => {
   });
 });
 
-describe('state 62', () => {
+describe('state 63', () => {
   const PARTIAL = setOf([pricedAt(1), pricedAt(1), undefined, undefined]);
 
   it('takes the place of state 55 while the first pass runs and no set is complete', async () => {
@@ -185,7 +185,7 @@ describe('state 62', () => {
   });
 });
 
-describe('state 63', () => {
+describe('state 64', () => {
   it('shows from the third chosen modifier on, with or without a row, and in this view only', async () => {
     await openJackpots([...FULL, ...pricedSet([1, 1, 1, 1], { id: 'b' })]);
     pick('modifiers', String(P1), String(P2));
@@ -193,7 +193,10 @@ describe('state 63', () => {
     pick('modifiers', String(S1));
     expect(kinds()).toEqual(['chosen-modifiers', 'inferred']);
     expect(ofKind('chosen-modifiers')).toBe('Shows the sets that hold all 3 chosen modifiers. A set has four.');
-    pick('modifiers', String(S2), statId('p1b'));
+    pick('modifiers', String(S2));
+    expect(jackpotRows()).toHaveLength(1);
+    expect(kinds()).toEqual(['chosen-modifiers', 'inferred']);
+    pick('modifiers', statId('p1b'));
     expect(jackpotRows()).toEqual([]);
     expect(kinds()).toEqual(['no-match', 'chosen-modifiers']);
     expect(ofKind('chosen-modifiers')).toBe('Shows the sets that hold all 5 chosen modifiers. A set has four.');
@@ -205,7 +208,7 @@ describe('state 63', () => {
 describe('the words', () => {
   it('are those of EXPERIENCE.md', () => {
     const counts = { active: 8, priced: 7, notYetSearched: 1, noListings: 0, unresolvable: 0 };
-    const view = { hasRow: false, threshold: 0.25, isPastPairs: false, isWithoutSets: true };
+    const view = { hasRow: false, threshold: 0.25, isPastPairs: false, isPastTriples: false, isWithoutSets: true };
     const words = [
       JACKPOT_STATEMENT,
       SCARCE_CONTROL,

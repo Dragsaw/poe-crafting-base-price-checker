@@ -12,7 +12,7 @@ import {
 import { useMemo, useState, type JSX, type ReactNode } from 'react';
 
 import { HeaderBar } from '../frame/HeaderBar';
-import { statTexts } from '../list/combination-text';
+import { statTexts, type StatTexts } from '../list/combination-text';
 import { FooterLegend } from '../list/FooterLegend';
 import { SegmentedGroup } from '../shared/SegmentedGroup';
 import { StatementLine } from '../shared/StatementLine';
@@ -59,11 +59,11 @@ function useOpenPicker(): readonly [PickerName | undefined, (name: PickerName) =
   return [open, toggle];
 }
 
-function usePickers(set: ReadySet, stats: ReadonlyMap<string, string>, { filter, pickArchetype, pickModifier }: ModeFilters): readonly PickerView[] {
+function usePickers(set: ReadySet, { stats, tradeTexts }: Record<'stats' | 'tradeTexts', StatTexts>, { filter, pickArchetype, pickModifier }: ModeFilters): readonly PickerView[] {
   const { tracked } = set;
   const { jewelType } = filter;
   const archetypes = useMemo(() => archetypeGroups(tracked, jewelType), [tracked, jewelType]);
-  const modifiers = useMemo(() => modifierGroups(tracked, jewelType, stats), [tracked, jewelType, stats]);
+  const modifiers = useMemo(() => modifierGroups(tracked, jewelType, stats, tradeTexts), [tracked, jewelType, stats, tradeTexts]);
   return [
     { name: 'archetype', label: ARCHETYPE, groups: archetypes, chosen: filter.archetypeTags, onPick: pickArchetype },
     { name: 'modifiers', label: MODIFIERS, groups: modifiers, chosen: filter.statIds, onPick: pickModifier, hasSearch: true },
@@ -174,7 +174,7 @@ interface ViewRows {
   readonly synergy?: RareJewelSynergy;
   readonly jackpots?: readonly RareJewelJackpot[];
   readonly hasRow: boolean;
-  /** State 62: no set makes a row, whatever the filters. */
+  /** State 63: no set makes a row, whatever the filters. */
   readonly isWithoutSets: boolean;
 }
 
@@ -204,9 +204,10 @@ function useViewRows(input: RareJewelInput, { view, order, isScarceShown }: Read
 /** The three views under one set of filters. `core` filters, orders and computes (AD-49). */
 export function ModeViews({ set, now, age }: { readonly set: ReadySet; readonly now: number; readonly age: ReactNode }): JSX.Element {
   const { tracked, dataset, config, catalogueStats } = set;
-  const stats = useMemo(() => modifierTexts(statTexts(catalogueStats)), [catalogueStats]);
+  const tradeTexts = useMemo(() => statTexts(catalogueStats), [catalogueStats]);
+  const stats = useMemo(() => modifierTexts(tradeTexts), [tradeTexts]);
   const filters = useModeFilters(tracked, stats);
-  const pickers = usePickers(set, stats, filters);
+  const pickers = usePickers(set, { stats, tradeTexts }, filters);
   // Reading state: a reload starts it over (Interactions 13 and 14).
   const [view, setView] = useState<ViewName>('leaderboard');
   const [order, setOrder] = useState<RareJewelSynergyOrder>('median');
@@ -225,6 +226,7 @@ export function ModeViews({ set, now, age }: { readonly set: ReadySet; readonly 
     hasRow,
     threshold: filter.threshold,
     isPastPairs: view === 'synergy' && filter.statIds.length > 2,
+    isPastTriples: view !== 'jackpots' && filter.statIds.length > 3,
     isWithoutSets,
   });
   return (

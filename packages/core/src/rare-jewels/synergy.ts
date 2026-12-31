@@ -28,7 +28,7 @@ export interface RareJewelSynergyAnchor {
   readonly maxDivine?: number;
   /** The trust of the price that `maxDivine` shows; absent with it (AD-49). */
   readonly maxTrust?: PriceTrust;
-  /** True when every qualifying price is rough, so the median rests on no current price (AD-49). */
+  /** True when a middle price of the median is rough (AD-49). */
   readonly isMedianRough: boolean;
 }
 
@@ -112,27 +112,28 @@ function addTriple(triple: ActiveTriple, input: RareJewelInput, tallies: Tallies
   }
 }
 
-function medianOf(ascending: readonly number[]): number | undefined {
+/** The two prices that the median rests on: one and the same for an odd count, none for an empty list. */
+function middleOf(ascending: readonly number[]): readonly [lower: number, upper: number] | undefined {
   const upper = ascending[Math.floor(ascending.length / 2)];
   const lower = ascending[Math.ceil(ascending.length / 2) - 1];
-  return upper === undefined || lower === undefined ? undefined : (lower + upper) / 2;
+  return upper === undefined || lower === undefined ? undefined : [lower, upper];
 }
 
 const isCurrent = ({ trust }: Qualifying): boolean => trust.verdict === 'current';
 
 /** Of equal prices, a current one speaks for the figure; else the first entry key does. */
-function trustOfMax(qualifying: readonly Qualifying[], maxDivine: number): PriceTrust | undefined {
+function trustOfPrice(qualifying: readonly Qualifying[], price: number): PriceTrust | undefined {
   const [first] = qualifying
-    .filter(({ priceDivine }) => priceDivine === maxDivine)
+    .filter(({ priceDivine }) => priceDivine === price)
     .toSorted((left, right) => Number(isCurrent(right)) - Number(isCurrent(left)) || compareByCodeUnit(left.triple.entryKey, right.triple.entryKey));
   return first?.trust;
 }
 
 function anchorOf({ jewelType, statIds, pricedCount, qualifying }: Tally): RareJewelSynergyAnchor {
   const prices = qualifying.map(({ priceDivine }) => priceDivine).toSorted((a, b) => a - b);
-  const medianDivine = medianOf(prices);
+  const middle = middleOf(prices);
   const maxDivine = prices.at(-1);
-  const maxTrust = maxDivine === undefined ? undefined : trustOfMax(qualifying, maxDivine);
+  const maxTrust = maxDivine === undefined ? undefined : trustOfPrice(qualifying, maxDivine);
   return {
     anchorKey: JSON.stringify([jewelType, ...statIds]),
     jewelType,
@@ -140,10 +141,10 @@ function anchorOf({ jewelType, statIds, pricedCount, qualifying }: Tally): RareJ
     pricedCount,
     qualifyingCount: qualifying.length,
     ...(pricedCount > 0 && { hitRate: qualifying.length / pricedCount }),
-    ...(medianDivine !== undefined && { medianDivine }),
+    ...(middle !== undefined && { medianDivine: (middle[0] + middle[1]) / 2 }),
     ...(maxDivine !== undefined && { maxDivine }),
     ...(maxTrust !== undefined && { maxTrust }),
-    isMedianRough: qualifying.length > 0 && qualifying.every((item) => !isCurrent(item)),
+    isMedianRough: middle?.some((price) => trustOfPrice(qualifying, price)?.verdict !== 'current') ?? false,
   };
 }
 

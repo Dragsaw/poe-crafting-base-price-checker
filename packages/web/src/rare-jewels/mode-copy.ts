@@ -13,6 +13,7 @@ import { glyphs } from '../theme/tokens';
 export const ANY = 'any';
 export const ARCHETYPE = 'Archetype';
 export const MODIFIERS = 'Modifiers';
+export const CLEAR_CHOICES = 'clear choices';
 export const FIND = 'Find';
 export const NO_MODIFIER_FOUND = 'No modifier has these words.';
 export const JEWEL_TYPE = 'Jewel Type';
@@ -53,7 +54,7 @@ function figure(word: string, value: number | undefined, anchor: RareJewelSynerg
 export const medianText = (anchor: RareJewelSynergyAnchor): string => figure('median', anchor.medianDivine, anchor);
 
 /** The hover words of the mark beside a median. */
-export const ROUGH_MEDIAN_REASON = 'every price behind it is rough';
+export const ROUGH_MEDIAN_REASON = 'rests on an unreliable price';
 
 export const bestText = (anchor: RareJewelSynergyAnchor): string => figure('best', anchor.maxDivine, anchor);
 
@@ -84,11 +85,11 @@ export const roughPricesReason = (rough: number, coverage: number): string => `$
 
 export const liftText = (lift: number, isLow: boolean): string => `lift ${formatDivine(lift)}${isLow ? ' · worth less with this modifier' : ''}`;
 
-/** State 63. */
+/** State 64. */
 export const chosenModifiersText = (count: number): string => `Shows the sets that hold all ${String(count)} chosen modifiers. A set has four.`;
 
 export interface ModeStatement {
-  readonly kind: 'league-reset' | 'past-pairs' | 'no-complete-set' | 'no-match' | 'first-pass';
+  readonly kind: 'league-reset' | 'past-pairs' | 'past-triples' | 'no-complete-set' | 'no-match' | 'first-pass';
   readonly text: string;
 }
 
@@ -97,14 +98,19 @@ interface ViewState {
   readonly threshold: number;
   /** Synergy with more modifiers chosen than a pair holds. */
   readonly isPastPairs: boolean;
+  /** More modifiers chosen than a triple holds, in a view of triples. */
+  readonly isPastTriples: boolean;
   /** Jackpots during the first pass, when no set makes a row even without a filter. */
   readonly isWithoutSets: boolean;
 }
 
-/** States 53, 61, 62, 55 and 54, in that order. `counts` ignores the filters, so a narrow filter never gives state 53. */
+/** States 53, 62, 61, 63, 55 and 54, in that order. `counts` ignores the filters, so a narrow filter never gives state 53. */
 export function modeStatement(counts: RareJewelCounts, league: string, view: ViewState): ModeStatement | undefined {
   if (counts.priced === 0) {
     return { kind: 'league-reset', text: `No triple has a price from ${league} yet.` };
+  }
+  if (view.isPastTriples) {
+    return { kind: 'past-triples', text: 'The Leaderboard and Synergy hold jewels with three modifiers. For four, see Jackpots.' };
   }
   if (view.isPastPairs) {
     return { kind: 'past-pairs', text: 'Synergy compares one or two modifiers. For three, see the Leaderboard.' };

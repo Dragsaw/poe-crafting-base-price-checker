@@ -551,15 +551,21 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
 
 - source_spec: `docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-show-the-3-mod-leaderboard-and-the-mod-synergy-summary-result.md`
   summary: [NOTE FOR UX] Write the open words and controls of the Leaderboard and Synergy views in `EXPERIENCE.md`.
-  evidence: *Rare Jewels mode* does not state nine points that `packages/web/src/rare-jewels/` had to choose. (1) The headings
+  evidence: *Rare Jewels mode* does not state eight points that `packages/web/src/rare-jewels/` had to choose. (1) The headings
     `Single modifiers` and `Pairs`. (2) The column labels of the Leaderboard, and the
     accessibility labels `View` and `Order`. (3) The picker: a header button opens one panel
-    under the header, with `any` and checkboxes. Only its search field and its count are written. (4) A new Jewel Type drops the choices that the type does not have. (5) The
+    under the header, with checkboxes. Only its search field, its count and `clear choices` are written. (4) A new Jewel Type drops the choices that the type does not have. (5) The
     view table puts the highest price before the hit rate, but the sentence below it and PA-5 put the hit rate directly
-    beside the median. The page follows the sentence. (6) The hover words of a Leaderboard mark open above it, not to its right
-    as `mark-tooltip.anchor` says, because there they cover the price. (7) A picker button is 200px wide and cuts the chosen
-    names, against *What may be cut*. The full names show on hover. The Archetypes cell of a Leaderboard row does the same. (8) State 55 shows in the Leaderboard when only triples
-    without a price match, and the no-price group stands below it. (9) A change of view closes open pairs, the no-price group and grown lists.
+    beside the median. The page follows the sentence. (6) A picker button is 200px wide and cuts the chosen
+    names, against *What may be cut*. The full names show on hover. The Archetypes cell of a Leaderboard row does the same. (7) State 55 shows in the Leaderboard when only triples
+    without a price match, and the no-price group stands below it. (8) A change of view closes open pairs, the no-price group and grown lists.
+  retry_when: never — needs a human
+
+- source_spec: `docs/initiative-rare-jewels/prd-rare-jewels/prd-rare-jewels.md`
+  summary: [NOTE FOR PM] Decide if the PRD must state when a Synergy figure counts as rough.
+  evidence: Finding 11 of the review of PR #330. `best` has the trust of its own price, and the median is rough when a middle
+    price is rough. AD-49 and `EXPERIENCE.md` both state this rule in full. It changes what the player can rely on, and the PRD
+    has the same kind of rule for Jackpots (PA-10). The rule is a default of the coordinator, not a decision of the owner.
   retry_when: never — needs a human
 
 - source_spec: `docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-show-the-3-mod-leaderboard-and-the-mod-synergy-summary-result.md`
@@ -600,4 +606,15 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   summary: [NOTE FOR PM] Say in `docs/epics.md` that a league change no longer empties the page.
   evidence: Finding 6c of the review of PR #327. UX-DR42 and Story 2.7 still describe the honest-empty page after a league reset.
     FR-31 now shows the previous league's prices under a label, and state 23 needs a dataset with no price that counts.
+  retry_when: never — needs a human
+
+## Deferred from: rare jewels story 5.3 (2026-12-31)
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-show-inferred-jackpots-and-check-both-modes-on-the-built-page-result.md`
+  summary: [NOTE FOR UX] Confirm the choices of the Jackpots view that the owner did not make.
+  evidence: (1) The strings of states 63 and 64, and the end of the statement of state 62, are defaults. (2) The scarce string
+    stands under the figures of a row. (3) Scarce rows follow all full rows, as the PRD says, so with more than 20 full rows
+    the scarce control changes nothing on screen until the player shows the rest. With invented prices, the first scarce row
+    was number 856. A count beside the control could help. (4) The view has no column labels. (5) The four triples and the four
+    lifts of an open row have no headings.
   retry_when: never — needs a human

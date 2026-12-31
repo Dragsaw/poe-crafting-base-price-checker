@@ -103,6 +103,34 @@ deferred: []
 
 ## Implementation Notes
 
+- **State numbers.** PR #330 took state 62 for four chosen modifiers. The two states of this build are 63 (first pass, no complete set) and 64 (what the modifier filter does). The contract above still says 62 and 63.
+- **State 62** now ends with `For four, see Jackpots.`, on request of the coordinator. Its sentence and that of state 61 are true with this view present.
+- **Correction to the story:** the scarce string stands under the figures, not beside `inferred 3/4`. Beside it, a column wide enough for the string cut the names of 1,047 of 1,398 rows at 1080px, and of 1,392 at the 1000px minimum. Under the figures it is 82 and 369. `EXPERIENCE.md` says so.
+- **Files outside the task list:** `Picker.tsx` shares its checkbox as `CheckOption`. `rare-jewels.test.tsx` now expects three tabs. `mode-states.test.tsx` leaves the view control out of the text in which it forbids the word `jackpot`.
+- **Shared line of an open row:** a name that wraps has 4px above and below. A line of one row keeps its height, so Synergy changes only where a third modifier wraps.
+- **AGENTS.md tool rule:** most code edits used scripts, not Serena.
+- **Counts for the owner** (invented prices, see *Agent browser checks*): 855 full rows at 0.25 Divine. 579 of them (68%) have a lift below 0.5, and 443 (52%) carry the rough mark, with 15% of the prices old or thin.
+
+**Guard breaks.** Each was made once, and the named test failed.
+
+| Break | Test that fails |
+|---|---|
+| Lift compared after rounding | `prints a lift just below the bound` |
+| `<=` for `<` at 0.5 | `prints a lift on the bound` |
+| Warning on the first modifier only, and on the last only | `warns beside the dead modifier alone, at place N` |
+| Worst mark from the first triple only | `finds the one rough price at place N` |
+| Worst mark from the `pending` triple; `N of 4` on a `3/4` row | `ignores the unlisted triple of a scarce row, and counts out of three` |
+| Scarce on by default | `is off at first, adds the scarce rows after the full ones, and is off again after a reload` |
+| Link with no `lastSearchId`; link with another league | `links a triple only to a search of the active league` |
+| Scarce string on the open row only | `warns in full while closed and while open` |
+| Lift lines in reverse order | `warns beside the dead modifier alone, at place N` |
+| State 63 without the first-pass test | `gives way to state 55 after the first pass` |
+| State 63 with the filters, with the threshold | `gives way to state 55 when a filter hides a complete set`, `when the threshold hides a complete set` |
+| State 63 without the scarce choice | `reads the sets under the same scarce choice` |
+| State 64 from two, and from four modifiers | `shows from the third chosen modifier on` |
+| State 62 also in Jackpots | `shows from the third chosen modifier on` |
+| Jackpot statement without rows | `does not show above an empty list` |
+
 ## Plan Change Log
 
 ## Review Triage Log
