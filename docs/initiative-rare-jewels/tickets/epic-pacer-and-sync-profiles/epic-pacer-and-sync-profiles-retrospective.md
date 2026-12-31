@@ -27,7 +27,7 @@ headless: true
 | The pacer never fills a bucket and reaches its target on the six-hour buckets | `ledger.closed-loop.test.ts`: 85.9%, 87.0% and 87.5%. Simulation only |
 | One lock, and a pause of one profile stops the other, both ways | `cross-profile-pauses.test.ts` |
 | Linux tests: the tick commits only the files of the active profile | CI run 52909225449: 79 tick tests passed, none skipped |
-| `pnpm check` passes, Crafting Bases and Advisor suites unchanged | Passes. No PR of the epic changed a file in `packages/web` or `packages/advisor` |
+| `pnpm check` passes, Crafting Bases and Advisor suites unchanged | Passes. No PR of the epic changed a file in `packages/web` or `packages/advisor`. In `packages/sync`, stories 1.1 and 1.2 changed the expectations that their tickets name |
 
 ## Lessons
 
@@ -39,10 +39,12 @@ Rule 5 of the *Review brief* now asks for that exercise before the review. The n
 
 ### 2. The E02 lessons helped, with one gap
 
-PR #305 merged at 04:58 (+01:00). The first commits of stories 1.4 and 3.1 are one minute older, so the rules came after their first review.
+PR #305 merged at 04:58 (+01:00). The triage of story 1.4 came after it, and the triage of story 3.1 came before it.
 
-- **Story 1.4:** rule 3 worked. No true finding that loses data was rejected. The older loss in `clear_leftovers` went to the ledger instead of being called out of scope. The independent review applied rule 4: nobody had shown the CI skip check red. The throwaway PR #308 then showed it (run 52905228617).
-- **Story 3.1:** the triage was checked again under rule 3, and no verdict changed. Six parts were broken once, and a test failed each time.
+- **Story 1.4:** rule 3 worked. No rejected finding of its triage loses data. The older loss in `clear_leftovers` went to the ledger instead of being called out of scope. The independent review applied rule 4: nobody had shown the CI skip check red. The throwaway PR #308 then showed it (run 52905228617).
+- **Story 3.1:** the triage was checked again under rule 3, and nothing moved from rejected to patched. Six parts were broken once, and a test failed each time.
+- **Both:** one finding in each log was marked false and is true. Commits `ab4e311` and `3b1fcbd` corrected the mark, and the finding stayed rejected.
+- **The limit:** the rules improve triage. They did not find the runbook defects of lesson 1, because no lens had reported those.
 - **The gap:** rule 4 bound only `risk: high`. Both stories have `risk: medium`, and both builders did it by choice. The rule now also binds each change of `ops/`, a CI workflow, or a step that deletes or replaces data.
 - **Before the rules:** story 1.2 repeated the E02 mistake. Three lenses reported that a session does not notice a repaired progress file. The triage rejected it, and the independent review then patched it (F1).
 
@@ -65,7 +67,7 @@ No window of the new pacer was published when this document was written.
 
 ### 5. Nothing reports a host that stops
 
-A failed tick shows only in the journal of the Pi. The tick commits have a gap from 2026-12-29 08:00 to 2026-12-30 14:28, and the repository has no trace of a report. The cause is not known. It can be a planned stop.
+A failed tick shows only in the journal of the Pi. The tick commits have a gap from 2026-12-29 08:00 to 2026-12-30 14:28, and the repository has no trace of a report. The last run before the gap started at 09:57, about two hours after the last regular tick, and no tick ran on the four-hour grid until the next day. A message sent by a failed tick would not have shown this. Only a check from outside the Pi would. The cause is not known. It can be a planned stop.
 
 ## Procedures as scripts
 
