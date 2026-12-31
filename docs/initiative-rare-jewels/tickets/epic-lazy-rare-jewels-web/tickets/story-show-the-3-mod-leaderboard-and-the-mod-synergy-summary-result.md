@@ -3,7 +3,7 @@ title: 'Show the 3-Mod Leaderboard and the Mod-Synergy Summary'
 type: feature
 ticket: '2'
 created: '2026-12-31'
-status: in-review
+status: built
 baseline_revision: '21d78e99423c528923dc436d08dbc7fc58baab1a'
 route: full
 route_source: auto
@@ -12,7 +12,7 @@ review: 'thorough'
 review_source: 'auto'
 lenses_ran: [blind-hunter, edge-case-hunter, verification-gap, intent-alignment, deferred-ledger-audit, impeccable-design-review, ocr-delegate]
 review_loop_iteration: 0
-followup_review_recommended: false
+followup_review_recommended: true
 context:
   - docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-show-the-3-mod-leaderboard-and-the-mod-synergy-summary.md
   - docs/ux-designs/ux-poe-crafting-base-price-checker-2026-09-13/EXPERIENCE.md
@@ -29,7 +29,12 @@ context:
   - packages/web/src/rare-jewels/rare-jewels.test.tsx
   - packages/web/src/test-support/rare-jewels-server.ts
 warnings: [oversized]
-deferred: []
+deferred:
+  - summary: >-
+      Ten open words and controls of the Leaderboard and Synergy views wait for UX.
+    evidence: |-
+      The entry of story 5.2 in docs/stories/deferred-work.md lists them.
+    severity: low
 ---
 
 <intent-contract>
@@ -130,6 +135,51 @@ Paths are in `packages/web/src/` unless they start with another root folder.
 
 ## Review Triage Log
 
+### 2026-12-31 — Review pass
+- verdicts: 39 findings — high 0, medium 16, low 20, false 3, maybe-false 0
+- order of the lenses: blind-hunter 13, edge-case-hunter 5, verification-gap 5, intent-alignment 7, deferred-ledger-audit 0, impeccable-design-review 7, ocr-delegate 2
+- the main agent applied the patches itself, and did not continue the implementation subagent
+- findings:
+  - `[medium]` `[patch]` Ledger: the story 4.3 entry lost its `retry_when` — the merge of master moved the last line of the story 4.3 entry. The line is back, and the new entry has its own.
+  - `[medium]` `[patch]` A closed pair keeps a bright rule — React clears a lone `borderBottomColor` to the text colour. The open style now sets the shorthand. A test compares the rule before and after.
+  - `[low]` `[defer]` Three chosen modifiers always empty Synergy — true, and it follows from AD-49 and PA-6, which `core` implements. added to the UX note in `deferred-work.md`.
+  - `[low]` `[defer]` The picker accepts a choice that can match nothing — true. State 55 says so. added to the UX note in `deferred-work.md`.
+  - `[low]` `[defer]` The modifier list is long and has no search — 105 options in two columns, seen in the browser. added to the UX note in `deferred-work.md`.
+  - `[medium]` `[patch]` The hover text of cut modifiers loses its colours — `chase-cell.cutHover` states them. `CutText` takes a node, and the modifiers pass `CombinationText`.
+  - `[low]` `[defer]` `opens="above"` is not in DESIGN.md — the place to the right covers the price. added to the UX note in `deferred-work.md`.
+  - `[low]` `[defer]` State 55 stands above a group that matches — the plan chose this, because the sentence names a price. added to the UX note in `deferred-work.md`.
+  - `[low]` `[patch]` A comment credits `core` with the order of the no-price group — `core` orders each of three lists, and the page prints them one after the other. The comment says so now.
+  - `[low]` `[reject]` `BoundedList` repeats a part of `RankedList` — the strings and the row count are shared. A shared shell needs a change to Crafting Bases, which this story avoids.
+  - `[low]` `[defer]` A change of view closes open rows and grown lists — true. added to the UX note in `deferred-work.md`.
+  - `[low]` `[reject]` Footer strings are copied — the two footers have different items by requirement, and tests pin the words of both.
+  - `[low]` `[patch]` The filter test of an open pair does not cover a pair that stays — a test now changes the threshold with the pair open.
+  - `[medium]` `[patch]` A closed pair keeps a bright rule — React clears a lone `borderBottomColor` to the text colour. The open style now sets the shorthand. A test compares the rule before and after.
+  - `[low]` `[reject]` 199 of 200 prints as 100% — it needs an anchor with 200 prices and one miss. The counts stand beside the percent, and Crafting Bases rounds in the same way.
+  - `[medium]` `[patch]` Ledger: the story 4.3 entry lost its `retry_when` — the merge of master moved the last line of the story 4.3 entry. The line is back, and the new entry has its own.
+  - `[medium]` `[patch]` Ledger: the entry was not appended — the merge of master moved the last line of the story 4.3 entry. The line is back, and the new entry has its own.
+  - `[low]` `[reject]` The bundle test changed too, and the acceptance text does not say so — the Code Map states that one line. It is a fact about the plan, not a defect in the code.
+  - `[medium]` `[patch]` No test goes back to `All` — a test does now.
+  - `[medium]` `[patch]` State 55 is tested only at the default threshold — a test now sets 2.00.
+  - `[medium]` `[patch]` The name of the trade link has no test — a test does now.
+  - `[medium]` `[patch]` `any` is tested for one picker — the test runs for both, and checks that the other choice stays.
+  - `[medium]` `[patch]` Ledger: the story 4.3 entry lost its `retry_when` — the merge of master moved the last line of the story 4.3 entry. The line is back, and the new entry has its own.
+  - `[false]` `[reject]` The Leaderboard shows the words of a mark only on hover — a Crafting Bases row does the same, and the story asks for its words.
+  - `[false]` `[reject]` The tests use two rough prices, and none is "unreliable" — unreliable is the reason of a rough mark. An old and a thin price are its two causes.
+  - `[low]` `[reject]` `best` and the median can rest on a rough price without a mark — true, but `core` returns no trust for them, and no requirement asks for one. Reported to the coordinator.
+  - `[low]` `[defer]` State 55 differs between the views — same as the row above. added to the UX note in `deferred-work.md`.
+  - `[low]` `[reject]` Files outside the list of the story changed — each is in *Implementation Notes*.
+  - `[medium]` `[patch]` Ledger: the story 4.3 entry lost its `retry_when` — the merge of master moved the last line of the story 4.3 entry. The line is back, and the new entry has its own.
+  - `[false]` `[reject]` No browser evidence — the check ran after this review. See below.
+  - `[medium]` `[patch]` The hover text of cut modifiers loses its colours — as above.
+  - `[low]` `[patch]` Labels and headings use `text-secondary` — `column-header.color` is `text-tertiary`. Changed in three places.
+  - `[medium]` `[patch]` A missing Synergy figure looks as strong as a real one — it is `text-tertiary` now, with a test.
+  - `[low]` `[patch]` Ranks 1 to 5 have no emphasis — they have it now, with a test.
+  - `[low]` `[patch]` A raw stat id is not in the mono register — it is now, in rows, third modifiers and the picker.
+  - `[low]` `[defer]` `opens="above"` is not in DESIGN.md — as above. added to the UX note in `deferred-work.md`.
+  - `[low]` `[defer]` A picker button cuts its names — two UX rules conflict at 1000px. added to the UX note in `deferred-work.md`.
+  - `[medium]` `[patch]` A closed pair keeps a bright rule — React clears a lone `borderBottomColor` to the text colour. The open style now sets the shorthand. A test compares the rule before and after.
+  - `[medium]` `[patch]` Ledger: the story 4.3 entry lost its `retry_when` — the merge of master moved the last line of the story 4.3 entry. The line is back, and the new entry has its own.
+
 ## Design Notes
 
 **States.** 53: `counts.priced === 0`. 55: not 53, and the open view has no row. 54: `counts.notYetSearched > 0`. In the Leaderboard, "no row" means no priced row, because the statement names a price; the no-price group still shows below it. In Synergy it means both lists are empty: an anchor that none qualifies stays a row. One statement at most, in the order 53, 55, 54.
@@ -169,3 +219,32 @@ Paths are in `packages/web/src/` unless they start with another root folder.
 6. `speed` -- time a filter change, a slider step, the full list and the open group at 2,982 triples.
 7. `glance` -- rough and old prices are easy to see, and text contrast is at least 4.5:1.
 8. `isolation` -- `/` requests no rare-jewels file, and Crafting Bases looks as before.
+
+### Agent browser checks (after review)
+
+Session `poe-04d853eba846-52`, 2026-12-31 11:16 local time, HEAD `393ab18`, clean tree. The built and pruned page ran from a copy outside the repository, with the real tracked list (2,982 active triples) and generated prices. The screenshots are in `C:/Users/ilyal/AppData/Roaming/orca/chat-scratch/c3e31474d06c986632fb7c321b5cd77e/rj52/shots/`, `30` to `44`. The main agent viewed each one. No trade link was followed.
+
+| Check | Result |
+| --- | --- |
+| `uj-11` | Pass. Sapphire and two Archetypes give only Sapphire rows. The link address is `https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast/<id>` |
+| `uj-12` | Pass. Two modifiers leave one pair, with `5 of 5 qualify (100%)` beside its median. It opens to three third modifiers, one with `rough · priced 4 days ago`. The order control changes the first row |
+| `states` | Pass. 53, 54, 55, and both texts of 58 |
+| `threshold` | Pass. A typed 2.5 gives 2.00, and a reload keeps it. The slider ends at 2. In Crafting Bases it ends at 3 |
+| `limits` | Pass. 20, all, 20 for the Leaderboard (1,479), the no-price group (391), single modifiers (124) and pairs (1,020) |
+| `speed` | A filter change takes 21 to 28 ms. The open group takes 11 ms. To show all 1,479 rows takes about 0.6 s, and a filter change back to all of them the same |
+| `glance` | Pass. The lowest text contrast is 4.61:1. The words of a mark no longer cover the price. 7 of 1,479 modifier cells are cut, and show in full on hover |
+| `isolation` | Pass. See below |
+| 600 by 900 | Pass. The page scrolls sideways at its minimum of 1000px, as Crafting Bases does. None of 2,195 third modifiers overflows |
+
+**Crafting Bases before and after.** Master `e04d49c` and this branch were built with the same data. With every row open there are 44 rows, 1,125 row and price lines and 921 links. The text, the order, the links, the HTML and the position of each element are identical, and so is the list of requests. None is for a rare-jewels file.
+
+## Auto Run Result
+
+Status: built
+
+- **Built:** the Leaderboard with its no-price group, the Synergy view with its order and its open pairs, the filters, the mode's own threshold (0 to 2 Divine), states 53, 54, 55 and 58, and the footer.
+- **Files:** `packages/web/src/rare-jewels/` holds the views. *Implementation Notes* lists the shared files. `packages/core/package.json` has the approved flag. `EXPERIENCE.md` has the text of the story, as revision 47.
+- **Review:** no high finding. The patches, the deferred points and the reason for each rejection are in the triage log.
+- **Follow-up review:** recommended, because more than one medium entry was patched. The risk is that no second reader saw the patches to the row styles.
+- **Verification:** the mode's 62 tests, the bundle test, typecheck and eslint pass. The implementation subagent reports that it broke each guard of the plan once, and that a test failed each time. The main agent did the same for the eight guards that this review added. The pre-push hook runs `pnpm check`.
+- **Residual risks:** `best` and the median can rest on a rough price without a mark. All rows shown at once make a filter change slow. A rank of four digits is 2px wider than its column, inside a gap of 14px.
