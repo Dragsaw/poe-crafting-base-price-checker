@@ -258,11 +258,6 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   retry_when: never — needs a human
 
 - source_spec: `docs/stories/plan-sync-any-currency-search.md`
-  summary: Add rates to `data/currencies.json` for the listing currencies `sync` counts as 0: regal, alch, vaal, annul, aug, transmute, mirror, and the greater and perfect chaos, exalted and regal orbs.
-  evidence: Each listing in such a currency pulls an entry's price toward 0, and two of them price it at the 0.0001 floor (plan E4, FR-23, AD-20). The sync report names each currency in an `unrated-listing-currency` record.
-  retry_when: never — needs a human
-
-- source_spec: `docs/stories/plan-sync-any-currency-search.md`
   summary: Decide whether a priced pair in two rated non-divine currencies should record both exchange observations.
   evidence: AD-16's one-observation rule records only the first one's rate (`priceOf` in `packages/sync/src/pricing/price-entry.ts`); the plan frontmatter `deferred[0]`. The rates are refreshed together, so their `asOf` agree today.
   retry_when: never — needs a human
@@ -472,4 +467,12 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   summary: For the epic 4 retrospective: [NOTE FOR ARCHITECT] Name the rare-jewels budget in the list of timed cases in `AGENT-WORKFLOW.md`.
   evidence: The paragraph *The gate runs in four places* lists the cases that `RANK_BUDGET_TIMING=off` skips. It names the rank gate
     and the tap budget of the advisor, and not `packages/core/src/rare-jewels/budget.data.test.ts`.
+  retry_when: never — needs a human
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-pure-valuation-core/tickets/story-hide-near-zero-and-mixed-jackpots-and-give-mirror-a-rate-result.md`
+  summary: Warn in `pnpm currencies:refresh` when a rate makes a very large jump from the rate in the file.
+  evidence: `planRates` in `tools/currencies-refresh/plan.ts` accepts each price above 0 from poe2scout, for every currency. A wrong
+    price stays in the listing prices until a later refresh and a new search. Mirror has the most risk, because its market is
+    thin: the capture has a quantity of 39, against 1,116,285 for Divine. The review of PR #321 got 0.00133 and 5,330,000 Divine
+    accepted after 5370, with no warning. The coordinator accepted the gap for story 4.3.
   retry_when: never — needs a human

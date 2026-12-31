@@ -13,7 +13,7 @@ import type { DataFileResult } from './load-data-file.ts';
 import { checkPinnedCap, PinnedCapExceededError, pinnedStarvationRecord } from './pinned-cap.ts';
 import { loadCurrencies } from './pricing/load-currencies.ts';
 import { loadItemTypes } from './pricing/load-item-types.ts';
-import { outputRates, resolveRates } from './pricing/normalise.ts';
+import { outputRates, resolveRates, withoutCurrencies } from './pricing/normalise.ts';
 import type { ItemTypes } from './pricing/search-body.ts';
 import { parseSyncProfileName, SYNC_PROFILE_ENV_VAR, SYNC_PROFILE_PATHS } from './rare-jewels/profile-selection.ts';
 import type { SyncProfileName } from './rare-jewels/profile-selection.ts';
@@ -113,7 +113,8 @@ function createChunkLoad<Entry extends CuratedEntry>(
     if (!cap.ok) {
       throw new PinnedCapExceededError(cap.error);
     }
-    const resolved = resolveRates(valueOf(await loadCurrencies(fs)), currencyRates);
+    const usedRates = withoutCurrencies(valueOf(await loadCurrencies(fs)), profile.unusedCurrencyIds);
+    const resolved = resolveRates(usedRates, currencyRates);
     const { rates } = resolved;
     const itemTypes = valueOf(await loadItemTypes(fs));
     const { league } = config;
