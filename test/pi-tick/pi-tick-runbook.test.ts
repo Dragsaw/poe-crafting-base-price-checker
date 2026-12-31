@@ -178,6 +178,7 @@ describe.skipIf(process.platform === 'win32')('the rebase conflict block of ops/
 
   it.each([
     ['before the save of a stopped rebase', 'mv "$keep/rebase.part" "$keep/rebase"', 'START AGAIN'],
+    ['before the removal of the untracked files', 'git ls-files -z --others -- $outputs | xargs -0 -r rm --', 'START AGAIN'],
     ['before the abort', 'git rebase --abort', 'START AGAIN'],
     ['between the abort and the copy back', 'cp -r "$keep/rebase/." .', 'START AGAIN'],
     ['before the save of all files', 'mv "$keep/all.part" "$keep/all"', 'START AGAIN'],

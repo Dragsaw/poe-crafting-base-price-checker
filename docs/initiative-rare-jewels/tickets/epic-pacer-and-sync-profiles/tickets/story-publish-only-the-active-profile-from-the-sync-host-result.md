@@ -166,7 +166,7 @@ deferred: []
   - `[low]` `[patch]` N6: no test for the save of all three files — case added.
   - `[low]` `[patch]` N7: two wrong texts — corrected.
 - rule applied to each procedure: no step deletes or replaces a sync file that is not saved outside the checkout. It also changed the way to keep the remote's data, *Pause syncing* and *Leftovers*.
-- guard check, under Git Bash: without the refusal, the removal of untracked files, the save of all three files, the commit id, the `recovered` mark, or the copy back in the finish block, a case fails each time.
+- guard check, under Git Bash: without the refusal, the removal of untracked files, the save of all three files, the commit id, the `recovered` mark, or the removal or the copy back in the finish block, a case fails each time.
 - not tested: each `journalctl` and `systemctl` command on a real host.
 
 ## Design Notes

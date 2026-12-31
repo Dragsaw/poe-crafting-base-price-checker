@@ -223,7 +223,7 @@ both units off after a reboot.
 Then look for a half-done rebase, which a power cut or a timeout of a tick can leave:
 
 ```sh
-git -C <repo-dir> status | grep 'rebase in progress'
+LC_ALL=C git -C <repo-dir> status | grep 'rebase in progress'
 ```
 
 Expected: nothing. If it prints a line, do not run a tick, because the tick aborts the rebase and drops
@@ -723,6 +723,7 @@ of the Pi is the newer data when the Pi is the only syncer.
    - `RECOVERED`: go on with step 3 of *Rebase conflict*.
    - `START AGAIN`: the checkout has all files of the Pi again, and the directory has a new name. If the
      tick of *Rebase conflict* already printed `status 0`, go on with its step 5. Otherwise do its step 2.
+   - `NOTHING TO FINISH`: step 2 stopped before it changed a file. Do step 2 of *Rebase conflict*.
 
 The tick refreshes the rates, or keeps the remote's rates when the refresh fails. It commits the
 changed sync files of the active profile and the rates as `chore(data): sync dataset` and pushes. Do not
