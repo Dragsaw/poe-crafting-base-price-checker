@@ -11,7 +11,7 @@ import type { ProfileFiles } from '../chunk/sync-profile.ts';
 import { isInvokedDirectly } from '../entry/is-invoked-directly.ts';
 import { parseSyncProfileName, SYNC_PROFILE_PATHS } from '../rare-jewels/profile-selection.ts';
 import { createNodeFilesystemPort, systemClock } from '../shell.ts';
-import { AUTH_HOLD_OFF_MS } from '../trade/auth-settle.ts';
+import { AUTH_HOLD_OFF_MS, isChallengeRecord } from '../trade/auth-settle.ts';
 import { createSessionAuth } from '../trade/session-auth.ts';
 import type { SessionAuthState } from '../trade/session-auth.ts';
 
@@ -40,9 +40,9 @@ function describeHoldOff({ authHoldOffUntil: until, faults }: PenaltyMemory, now
   const parts: string[] = [];
   if (until !== undefined) {
     const untilMs = Date.parse(until);
-    // A past time can be the record of a challenge, which was not written 24 h before (AD-30).
+    const isActive = !isChallengeRecord(until) && Date.parse(now) < untilMs;
     const written = new Date(untilMs - AUTH_HOLD_OFF_MS).toISOString();
-    parts.push(Date.parse(now) < untilMs ? `until ${until} (written ${written}), active` : `until ${until}, past`);
+    parts.push(isActive ? `until ${until} (written ${written}), active` : `until ${until}, past`);
   }
   // A sync refuses such a file, so the hold-off in it is unknown, not absent.
   parts.push(...faults.map(({ path }) => `unreadable ${path}`));

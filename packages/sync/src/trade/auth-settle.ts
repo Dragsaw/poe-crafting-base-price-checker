@@ -20,9 +20,21 @@ export type HoldOffAction = 'write' | 'mark' | 'clear';
 /** How long a failed session cookie is held off (AD-30). */
 export const AUTH_HOLD_OFF_MS = 24 * 60 * 60 * 1000;
 
-/** One hold-off interval: for so long a challenge or a failed login counts against the next one. */
+/** One hold-off interval: for so long a challenge counts against the next one. */
 export function isRecent(atMs: number | undefined, nowMs: number): boolean {
   return atMs !== undefined && nowMs - atMs < AUTH_HOLD_OFF_MS;
+}
+
+/**
+ * The record of a challenge, in the field of a hold-off: without milliseconds, which a hold-off
+ * always has. A field of its own would stop an older version, because the file is strict (AD-30).
+ */
+export function challengeRecordOf(now: string): string {
+  return `${new Date(now).toISOString().slice(0, -'.000Z'.length)}Z`;
+}
+
+export function isChallengeRecord(time: string): boolean {
+  return /:\d{2}Z$/.test(time);
 }
 
 /** The pause after a failed login whose answer does not name the logged-out search count (AD-30). */

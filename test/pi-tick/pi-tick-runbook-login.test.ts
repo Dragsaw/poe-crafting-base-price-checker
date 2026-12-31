@@ -73,6 +73,15 @@ describe.skipIf(process.platform === 'win32')('the login recovery in ops/pi/READ
     expect(paste(`journalctl() { cat journal.log; }\n${text}`).stdout.trim()).toBe(line);
   });
 
+  it('removes the record of a challenge, which has no milliseconds, and shows it in the step before', () => {
+    const record = { authHoldOffUntil: '2026-12-31T12:00:00Z' };
+    writeFileSync(path.join(pi.pi, PROGRESS), textOf({ ...kept, ...record }));
+
+    expect(paste(block('grep -sHoE')).stdout).toContain(`${PROGRESS}:"authHoldOffUntil": "2026-12-31T12:00:00Z"`);
+    expect(paste(remove()).status).toBe(0);
+    expect(inCheckout()).toEqual([textOf(kept), textOf(kept)]);
+  });
+
   it('keeps a pause that the trade site asked for', () => {
     expect(paste(remove('authHoldOffUntil')).status).toBe(0);
     expect(inCheckout()).toEqual([textOf({ ...kept, ...pause }), textOf({ ...kept, ...pause })]);

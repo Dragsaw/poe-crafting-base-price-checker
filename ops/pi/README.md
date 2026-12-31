@@ -529,7 +529,7 @@ Use the first row that fits:
 |---|---|---|
 | `: authenticated` | The cookie works, also when `hold-off:` shows a time that is `past` | Nothing. To replace it anyway, do *Set the cookie*. |
 | `the login check is still open` | Cloudflare stopped a request. The cookie can be good. | Nothing. Sync pauses for 6 hours, and then tries the cookie again. |
-| `unauthenticated` and `cf-mitigated=challenge` | Cloudflare stopped requests again, most often two in 24 hours (AD-30). The cookie can be good. | Nothing. After a pause, sync works at half the pace until the hold-off ends. Then it tries the cookie again. |
+| `unauthenticated` and `cf-mitigated=challenge` | Cloudflare stopped two requests in 24 hours (AD-30). The cookie can be good. | Nothing. After a pause, sync works at half the pace until the hold-off ends. Then it tries the cookie again. |
 | `(absent)` or `(malformed)`, and `hold-off:` shows `none` or a time that is `past` | There is no cookie in `.env`, or its form is wrong | *Set the cookie* |
 | `unauthenticated`, anything else | The cookie does not work | *Use a new cookie at once* |
 | No line | Sync did not use a cookie yet | *Set the cookie* |
@@ -645,7 +645,7 @@ unknown:
   *4. Recovery*). `written` is derived as `until` minus 24 h: the time of the progress
   write that set the hold-off, not the exact time of the failure. While the hold-off is active, sync sends no
   probe (AD-30), also with a rotated cookie (*Use a new cookie at once*). A time that is `past` holds nothing
-  off. It can also be the time of a Cloudflare challenge that is no verdict on the cookie (AD-30).
+  off. A time without milliseconds is the time of a Cloudflare challenge that is no verdict on the cookie (AD-30).
 - `last outcome:` the last outcome that a probe or a cookie response settled, with its time and
   command, or `none recorded`. It comes from `.sync-auth-status.json` in the repository root. Git
   ignores that file. The states `absent`, `malformed`, `held-off` and `not-probed` are not
