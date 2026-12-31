@@ -2,4 +2,5 @@
 
 persistent_facts = [
   "Before you write, refine or validate a ticket with a rule that hides, marks, warns on or filters rows, read rule 6 of the Review brief section of {project-root}/docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/AGENT-WORKFLOW.md and apply it.",
+  "Before you write, refine or validate a ticket that adds or changes a view, a control or a text on the page, read rule 7 of the same section and apply it.",
 ]
