@@ -51,7 +51,7 @@ function pricedTrust(observation: PriceObservation, now: number): PriceTrust {
 
 /** One non-pruned entry's verdict (AD-17, *Price trust*); `now` is ISO-8601, as `chunkOrder` takes it. */
 export function entryTrust(
-  entry: TrackedEntry,
+  entry: Pick<TrackedEntry, 'status'>,
   datasetEntry: DatasetEntry | undefined,
   activeLeague: string,
   now: string,

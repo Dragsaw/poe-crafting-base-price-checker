@@ -125,6 +125,27 @@ export type {
   RareJewelViolation,
 } from './rare-jewels/legality.ts';
 
+/** The 3-Mod Leaderboard and the triples without a price, at read time (AD-49). */
+export { rankRareJewels } from './rare-jewels/leaderboard.ts';
+export type {
+  RareJewelCounts,
+  RareJewelLeaderboard,
+  RareJewelNotYetSynced,
+  RareJewelRow,
+  RareJewelUnpriced,
+} from './rare-jewels/leaderboard.ts';
+export type { ActiveRareJewelEntry, RareJewelFilter, RareJewelInput, RareJewelSearchFields } from './rare-jewels/priced-triples.ts';
+
+/** The synergy anchors of single modifiers and pairs, and their support bound (AD-49). */
+export { MIN_SYNERGY_SUPPORT, summariseModSynergy } from './rare-jewels/synergy.ts';
+export type {
+  RareJewelCompletion,
+  RareJewelPairAnchor,
+  RareJewelSynergy,
+  RareJewelSynergyAnchor,
+  RareJewelSynergyOrder,
+} from './rare-jewels/synergy.ts';
+
 /** Pool coverage (AD-27). */
 export { poolCoverage } from './coverage.ts';
 export type { PoolCoverage } from './coverage.ts';

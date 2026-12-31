@@ -1,5 +1,9 @@
 [agent]
 
+persistent_facts = [
+  "Before the review step of a build, and before you triage, reject or fix any review finding, read the Review brief section of {project-root}/docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/AGENT-WORKFLOW.md and apply it.",
+]
+
 activation_steps_prepend = [
   "Apply the MCP tool rule in AGENTS.md (Conventions that differ from defaults) for all code work.",
 ]
