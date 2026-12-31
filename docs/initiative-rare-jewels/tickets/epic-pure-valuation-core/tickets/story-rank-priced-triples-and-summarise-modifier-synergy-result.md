@@ -133,7 +133,7 @@ deferred:
 - Time on 3,600 synthetic priced triples, by hand after warm-up: 7 to 14 ms for `rankRareJewels` and 15 to 16 ms for `summariseModSynergy`. The first cold run took 16 ms and 30 ms. The gate of AD-49 belongs to story 4.2.
 - `DivineAmountSchema` refuses a price of 0, so a published file cannot hold one. The functions accept it, as the story and AD-49 state.
 - `no-listings` with no `lastSearchLeague` reads `league-mismatch`. The story names only another league. Sync always writes the field after an answered search, so the case has no present source.
-- A note in `tickets.toml` names the shared helpers for story 4.2.
+- A note in the file of story 4.2 names the shared helpers.
 - Story acceptance does not apply: the `4-1-` key of `sprint-status.yaml` belongs to an older crafting-base story.
 - Each guard was disabled once: threshold, clock and old empty search. The pair order and the archetype filter were broken once. A test failed each time, and every change was restored.
 
@@ -220,7 +220,7 @@ Status: built
   - `packages/core/src/price-trust.ts`: the parameter type of `entryTrust` only
   - `packages/core/src/index.ts`: the exports
   - `docs/stories/deferred-work.md`: three entries
-  - `docs/initiative-rare-jewels/tickets/epic-pure-valuation-core/tickets/tickets.toml`: a note for story 4.2
+  - `docs/initiative-rare-jewels/tickets/epic-pure-valuation-core/tickets/story-infer-four-modifier-jackpots-from-triple-prices.md`: a note with the names of this story
 - **Review:** 4 entries patched (2 medium, 2 low), 2 findings groups deferred in 3 ledger entries. The triage log holds each rejected finding with its reason.
 - **Follow-up review:** not recommended. The two medium patches add tests only, and no unverified risk remains from them.
 - **Verification:** `pnpm check` 8 of 8 passed. `pnpm exec vitest run --project core` passed 541 tests in 45 files. `pnpm depcruise` found no violation.
