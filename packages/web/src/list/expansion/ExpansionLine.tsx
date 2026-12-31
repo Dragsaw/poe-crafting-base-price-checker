@@ -46,7 +46,7 @@ const LINE: CSSProperties = {
   whiteSpace: 'nowrap',
 };
 
-function PriceCell({ price, isDimmed }: { readonly price: number | undefined; readonly isDimmed: boolean }): JSX.Element {
+export function PriceCell({ price, isDimmed }: { readonly price: number | undefined; readonly isDimmed: boolean }): JSX.Element {
   const isMissing = price === undefined;
   return (
     <div
@@ -99,7 +99,7 @@ function OddsCell({ odds }: { readonly odds: LineOdds | undefined }): JSX.Elemen
 }
 
 /** DESIGN.md `trust-mark.onLine`: the mark, 6px, the word in the mark colour, then ` · <reason>`. */
-function TrustCell({ trust, isBelowThreshold }: { readonly trust: PriceTrust; readonly isBelowThreshold: boolean }): JSX.Element {
+export function TrustCell({ trust, isBelowThreshold }: { readonly trust: PriceTrust; readonly isBelowThreshold: boolean }): JSX.Element {
   const parts = lineTrustParts(trust);
   // Inline, not flex: a flex item drops the joiner's leading space before `·`.
   const style: CSSProperties = { ...typeStyle('trust'), color: colors['text-secondary'] };
@@ -125,7 +125,7 @@ function TrustCell({ trust, isBelowThreshold }: { readonly trust: PriceTrust; re
 }
 
 /** DESIGN.md `trade-link`: the drawn ↗ is the whole target; no link leaves the cell empty. */
-function TradeLinkCell({ href, label }: { readonly href: string | undefined; readonly label: string }): JSX.Element {
+export function TradeLinkCell({ href, label }: { readonly href: string | undefined; readonly label: string }): JSX.Element {
   return (
     <div data-cell="trade-link" style={{ ...typeStyle('line-text'), display: 'flex', justifyContent: 'center' }}>
       {href === undefined ? undefined : (
