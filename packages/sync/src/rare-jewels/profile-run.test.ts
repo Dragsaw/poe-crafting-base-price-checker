@@ -17,6 +17,7 @@ import {
   B,
   C,
   keyOf,
+  LEAGUE_CHECK,
   LIST,
   P1,
   P2,
@@ -42,6 +43,10 @@ const ILLEGAL = { [WEIGHTS_PATH]: { contents: rubyWeightsText({ grouped: [P1, P2
 const NO_COUNT_STAT = { [CATALOGUE_STATS_PATH]: { contents: statsText(EXACT_COUNT_STAT_ID) } };
 const WRONG_LEAGUE = {
   [CONFIG_PATH]: { contents: JSON.stringify({ schemaVersion: '1.0.0', league: 'Gone League', minChunkSearches: 1 }) },
+};
+
+const takeLock = (fs: FakeFilesystemPort): void => {
+  fs.setFile(LOCK_PATH, { contents: serialiseLock({ pid: 7, startedAt: NOW }) });
 };
 
 const sorted = (keys: readonly string[]): string[] => keys.toSorted((a, b) => Number(a > b) - Number(a < b));
@@ -251,6 +256,10 @@ describe('the root files in every end state (E03-REQ-06, INV-13)', () => {
     ['a 429', { answers: { [SEARCH]: THROTTLED } }, 'yielded', 0],
     ['a throw', { answers: { [SEARCH]: ok('not a search answer') } }, 'the trade search answered an unexpected body', 1],
     ['a 503', { answers: { [SEARCH]: status(503) } }, 'yielded', 0],
+    ['a 429 on the league check', { answers: { [LEAGUE_CHECK]: THROTTLED } }, 'yielded, 0 completed', 0],
+    ['a 503 on the league check', { answers: { [LEAGUE_CHECK]: status(503) } }, 'yielded, 0 completed', 0],
+    ['a 400 on the league check', { answers: { [LEAGUE_CHECK]: status(400) } }, '400', 1],
+    ['a lock taken over during the search', { onSearch: takeLock }, 'dispossessed', 0],
     ['busy', { seeded: { [LOCK_PATH]: { contents: serialiseLock({ pid: 7, startedAt: NOW }) } } }, 'busy', 0],
     ['deferred', { seeded: { [RARE_PATHS.progress]: { contents: progressText({ notBefore: LATER }) } } }, 'deferred', 0],
     ['a missing count stat', { seeded: NO_COUNT_STAT }, EXACT_COUNT_STAT_ID, 1],
@@ -268,6 +277,16 @@ describe('the root files in every end state (E03-REQ-06, INV-13)', () => {
     expect(changes).toContain(LOCK_PATH);
     expect(changes.filter((path) => !own.has(path))).toEqual([]);
   });
+});
+
+it('a 429 on the league check: the pause is in the progress file of this profile (INV-7)', async () => {
+  const { run, fs, http } = rareBatch({ answers: { [LEAGUE_CHECK]: THROTTLED } });
+
+  await run();
+
+  const { notBefore } = await parsed(fs, RARE_PATHS.progress, SyncProgressFileSchema);
+  expect(notBefore).toBe('2026-09-26T12:01:00.000Z');
+  expect(http.requests).toHaveLength(1);
 });
 
 it('a 429 under this profile defers the next run of the crafting bases (INV-7)', async () => {

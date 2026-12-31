@@ -8,6 +8,7 @@ import {
 import type {
   createFakeFilesystemPort,
   DatasetEntry,
+  FakeFilesystemPort,
   HttpRequest,
   HttpResponse,
   ModifierWeight,
@@ -122,11 +123,12 @@ export const RARE_SEEDS = {
 };
 
 const SEARCH_ID = 'S0';
+export const LEAGUE_CHECK = `GET ${TRADE_LEAGUES_URL}`;
 export const SEARCH = `POST ${tradeSearchUrl(LEAGUE)}`;
 
 /** Each search finds one listing at 1 divine. */
 export const PRICED_ANSWERS: Readonly<Record<string, HttpResponse>> = {
-  [`GET ${TRADE_LEAGUES_URL}`]: { status: 200, headers: {}, body: LEAGUES_BODY },
+  [LEAGUE_CHECK]: { status: 200, headers: {}, body: LEAGUES_BODY },
   [SEARCH]: ok({ id: SEARCH_ID, complexity: 1, result: ['L1'], total: 1 }),
   [`GET ${tradeFetchUrl(['L1'], SEARCH_ID)}`]: ok(listings([[1, 'divine']])),
 };
@@ -135,16 +137,27 @@ export interface RareSetup {
   /** Files beside, or in place of, the synthetic inputs. */
   readonly seeded?: NonNullable<Parameters<typeof createFakeFilesystemPort>[0]>;
   readonly answers?: Readonly<Record<string, HttpResponse>>;
+  /** Runs before the answer to each search. */
+  readonly onSearch?: (fs: FakeFilesystemPort) => void;
 }
 
 /** `sync:batch` with the profiles that this build registers, over the synthetic list. */
-export function rareBatch({ seeded, answers }: RareSetup = {}) {
+export function rareBatch({ seeded, answers, onSearch }: RareSetup = {}) {
   const logs: string[] = [];
   const built = dependenciesFor(LEAGUE, {
     env: environmentFor('rare-jewels'),
     seeded: { ...ROOT_SEEDS, ...RARE_SEEDS, ...seeded },
   });
-  const http = createFakeHttpPort({ ...PRICED_ANSWERS, ...answers });
+  const fake = createFakeHttpPort({ ...PRICED_ANSWERS, ...answers });
+  const http = {
+    requests: fake.requests,
+    send: (request: HttpRequest) => {
+      if (request.method === 'POST') {
+        onSearch?.(built.fs);
+      }
+      return fake.send(request);
+    },
+  };
   const recorded = recordingChanges(built.fs);
   const dependencies = {
     ...built.deps,

@@ -12,7 +12,7 @@ review: thorough
 review_source: auto
 lenses_ran: [blind-hunter, edge-case-hunter, verification-gap, intent-alignment, deferred-ledger-audit, ocr-delegate, write-paths-and-refusals]
 review_loop_iteration: 0
-followup_review_recommended: true
+followup_review_recommended: false
 context:
   - docs/initiative-rare-jewels/tickets/epic-exact3-trade-sync/tickets/story-run-the-rare-jewels-profile-through-the-sync-commands.md
   - packages/sync/src/chunk/sync-profile.ts
@@ -31,7 +31,9 @@ context:
   - packages/sync/src/rare-jewels/test-support.ts
   - packages/core/src/rare-jewels/legality.ts
 warnings: [oversized]
-deferred: []
+deferred:
+  - Keep the pause of a 429 when the dataset write fails
+  - Share the marking and recovery rules of the catalogue check
 ---
 
 <intent-contract>
@@ -106,7 +108,7 @@ Paths are in `packages/sync/src/` unless they start with `packages/` or `docs/`.
 - [x] `compose-chunk.ts` -- register `bindProfile(RARE_JEWELS_PROFILE)` as `rare-jewels` -- both live commands
 - [x] `rare-jewels/*.test.ts` -- one file for the checks, one for the run and its end states, one for the session after a refusal -- matrix rows; the 300-line lint limit
 - [x] `rare-jewels/profile-selection.test.ts`, `rare-jewels/test-support.ts` -- the unregistered case uses a registry without the name; the registered case expects both names -- the interim refusal is gone
-- [x] `rare-jewels/captured-fixtures.ts`, `pricing/fixture-port.ts` and test -- serve the two capture files under the digest names of their real requests -- E03-REQ-09
+- [x] `rare-jewels/captured-fixtures.ts` and test -- serve the two capture files under the digest names of their real requests -- E03-REQ-09
 - [x] `dry-run.ts`, its tests and `dry-run.data.test.ts` -- take the profile; read it from the process environment; print it on stderr -- E03-REQ-09
 - [x] `fixtures-record.ts` and a test -- export `removeStalePricingFixtures(directory, writtenPaths)` with a required directory -- E03-REQ-07
 - [x] `rare-jewels/published.data.test.ts` -- new: parse each published file that exists -- E03-REQ-12
@@ -167,6 +169,19 @@ Each guard was disabled alone, after the review fixes, and restored. At least on
 | Captures only in the rare-jewels snapshot | `dry-run/rare-jewels`: 1 |
 | Published files: schema | `published.data`: 6 |
 | Published files: keys of the other profile | `published.data`: 1 |
+| Unknown profile of `sync:dry` | `dry-run/script`: 1 |
+| A capture that is no search answer | `captured-fixtures`: 1 |
+| End of a run at the league check: own paths | `profile-run`: 3 |
+| End of a run at the league check: `notBefore` | `profile-run`: 1 |
+| Lock read again before the write | `profile-run`: 1 |
+| A wait with an end time ignores the other progress file | `backoff-beside-other-session`: 2 |
+| A wait without an end time does not ignore it | `broken-other-progress`: 1 |
+| Recorded search name | `captured-fixtures`: 1, `dry-run/rare-jewels`: 2, `search-body`: 3 |
+| Published files: `entryKey` of a report record | `published.data`: 1 |
+| Unvalidated count once for each process | `run-start`: 1 |
+| Stopped deploy in the message of the count stat | `run-start`: 1 |
+
+Two valid new captures failed no test: one with each amount raised by 1, and one that also names another league, with its two constants.
 
 This change adds no file that a person maintains. A valid edit of the live list, the captured triple set to `pruned`, failed no data test.
 
@@ -202,7 +217,7 @@ This change adds no file that a person maintains. A valid edit of the live list,
   - `[medium]` `[patch]` verification-gap: the tie-break is tested on a sorted list — the tracked file of that test is no longer in key order.
   - `[medium]` `[patch]` verification-gap: no rare-jewels dry run starts from a dataset — two tests added: the carried price with the clock, and the four paths of the snapshot.
   - `[medium]` `[patch]` verification-gap: the script test accepts the crafting-bases report — it now compares the keys with the tracked list.
-  - `[low]` `[patch]` intent: the live command does not assert the price — see the fifth row.
+  - `[low]` `[reject]` intent: the live command does not assert the price — see the fifth row.
   - `[false]` `[reject]` intent: no test starts `sync.ts` as a process — the story and AD-13 forbid it. The table asks for the `sync` project.
   - `[low]` `[patch]` intent: root files are checked for `sync:batch` only, and three files in the session — the session test compares four files.
   - `[false]` `[reject]` intent: the lock of the test names no profile — a lock never names one, so the state is the same.
@@ -218,6 +233,22 @@ This change adds no file that a person maintains. A valid edit of the live list,
   - `[low]` `[reject]` write-paths: the log line repeats in a session — same as the edge-case row.
 - lens with zero findings: deferred-ledger-audit. `must-discharge-audit` did not run, because the plan is not under `docs/stories/`. `impeccable-design-review` did not run, because no web file changed.
 
+### 2026-12-31 — Independent review of PR #309 (bmad-code-review, depth high)
+- verdict: fix first. No defect in what a single live session writes, searches or publishes.
+- findings:
+  - `[medium]` `[patch]` F1: no test ends at the league check or loses the lock — four end states added, and the `notBefore` of a `429` on the league check.
+  - `[medium]` `[patch]` F2: the dry run prices from the capture after the search body changes — the recorded name is a literal, and a test compares it with the present builder.
+  - `[medium]` `[patch]` F3: the published-files check accepts a report of the crafting bases — it now reads the `entryKey` of each record.
+  - `[medium]` `[patch]` F4: a correct new capture fails two tests — both calculate the expected price from the capture.
+  - `[low]` `[patch]` F5: inexact records — corrected here and in AGENT-WORKFLOW.md.
+  - `[medium]` `[patch]` D4: two sessions end each other's backoff — a wait with an end time ignores the progress file of the other profile (AD-46).
+  - `[low]` `[patch]` D2: the message for a lost exact-count stat is not complete — it names the stopped deploy and the repair. The gate stays.
+  - `[low]` `[patch]` the repeated log line — a process logs the count once, and again when it changes.
+  - `[medium]` `[defer]` a failed dataset write loses the pause of a `429` — in the ledger, before story 3.3.
+  - `[low]` `[defer]` `checkEntryStats` repeats rules of `checkCatalogue` — in the ledger.
+  - `[false]` `[reject]` D3: a listing with no rate counts as 0 — an earlier decision of the owner (AD-20).
+- The two log rows above about a repeated line are superseded by this pass.
+
 ## Design Notes
 
 - **Work item.** `RareJewelWorkItem` is a `RareJewelTrackedEntry` plus `readonly archetypes` of its file, one shared array. `parseTracked` parses with `parseEnvelope(RareJewelTrackedFileSchema, data, RARE_JEWELS_TRACKED_SCHEMA_VERSION)` and attaches it. An empty list has nothing to check.
@@ -226,7 +257,7 @@ This change adds no file that a person maintains. A valid edit of the live list,
 - **Log line**, one for each reason with at least one entry, for example `sync: unvalidated active triples: 48 (partial-pool)`. With no such entry there is no line. The key list is not logged: `pnpm rare-jewels:check` prints it.
 - **Refusals:** `CrossFileGateError` and the new error. `UnknownClassBaseTypeError` cannot occur in this profile.
 - **Order of entries:** `compareCanonicalKeys` on the canonical key, as for crafting bases.
-- **Captured fixtures.** The snapshot of the rare-jewels dry run adds the two files under digest names: the search under `POST tradeSearchUrl(<league of the capture>)` with the body of the captured triple, and the fetch under `tradeFetchUrl(first ten ids, id)` of that search answer. A changed body builder or another league then gives `unrecorded`, never a stale price. The league of the capture is a constant in `captured-fixtures.ts`; a test compares it with the league of the fetched listings.
+- **Captured fixtures.** The snapshot of the rare-jewels dry run adds the two files under digest names: the search under `POST tradeSearchUrl(<league of the capture>)` with the recorded name as a literal, and the fetch under `tradeFetchUrl(first ten ids, id)` of that search answer. A changed body builder or another league then gives `unrecorded`, never a stale price. The league and the recorded search name are constants in `captured-fixtures.ts`; a test compares it with the league of the fetched listings.
 - **Dry run.** `DryRunOptions` gets an optional `profile: SyncProfileName`, default `crafting-bases`. A generic inner function takes the descriptor and the function that names the search fixture of an entry. `readRepositorySnapshot` reads the four paths of the selected profile. The stderr line is `pnpm sync:dry: profile <name>`, printed for each profile before the run.
 - A comment states only a non-obvious why, in at most three lines (AGENTS.md). Write prose in short, simple sentences.
 - **Guards to break once** (review rule 4): each class in `refusals`; the count-stat check; the legality throw; the check order; the count-stat check before the Weights File read; the exclusion of a marked entry; the pattern of the stale-fixture cleanup; the published-files test; the league in the capture name; the registration paths.
@@ -259,15 +290,15 @@ Status: built
 - tests and test support for each row of the matrix
 - `AGENT-WORKFLOW.md`, `fixtures/README.md` -- the dry run of the rare jewels, and the captures after a league switch
 
-**Review:** seven lenses, 39 findings, none high. The rows marked `patch` are fixed: 11 medium rows, which are 6 different defects, and 15 low rows. Deferred: none. The Review Triage Log gives the reason for each rejected finding. The lens on the write paths and the refusals is the independent review that the story asks for. It found no defect in them.
+**Review:** seven lenses, 39 findings, none high. The rows marked `patch` are fixed: 11 medium rows, which are 6 different defects, and 14 low rows. Deferred from this pass: none. The Review Triage Log gives the reason for each rejected finding. The lens on the write paths and the refusals is the independent review that the story asks for. It found no defect in them.
 
-**Follow-up review:** recommended. No independent reviewer has read the review fixes, for example the new place where the captures load.
+**Follow-up review:** done, see the review pass on PR #309 in the Review Triage Log. No independent reviewer has read the fixes of that pass.
 
-**Verification:** `pnpm check` 8 of 8. `sync` project: 110 files, 1164 tests. `pnpm test:data` passes. `pnpm sync:dry` stdout is equal byte for byte to the output of the baseline. `POE_SYNC_PROFILE=rare-jewels pnpm sync:dry` exits 0 and prices the captured triple. No live sync ran.
+**Verification:** `pnpm check` 8 of 8. `sync` project: 111 files, 1175 tests. `pnpm test:data` passes. `pnpm sync:dry` stdout is equal byte for byte to the output of the baseline. `POE_SYNC_PROFILE=rare-jewels pnpm sync:dry` exits 0 and prices the captured triple. No live sync ran.
 
 **Agent browser checks:** none apply. No file of `packages/web/`, `packages/core/`, `packages/contracts/` or `data/` changed.
 
 **Residual risks:**
 - `Ruby` and `Emerald` searches are not measured (A-9). Story 3.3 tests them.
 - The rare-jewels case of `dry-run.data.test.ts` runs the real run-start checks over the live `data/`, and it gates the page deploy. A catalogue refresh that loses the exact-count stat stops the deploy of both modes until the catalogue or the search is corrected.
-- A session logs the unvalidated count once for each chunk, so once for each entry.
+- A `429` whose dataset write fails loses its pause. The code is older than this story, and the ledger has it: do it before story 3.3.

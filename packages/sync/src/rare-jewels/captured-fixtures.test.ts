@@ -5,7 +5,13 @@ import { fileURLToPath } from 'node:url';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { CAPTURED_LEAGUE, CAPTURED_TRIPLE, rareJewelSearchFixtureName, readCapturedFixtures } from './captured-fixtures.ts';
+import {
+  CAPTURED_LEAGUE,
+  CAPTURED_SEARCH_NAME,
+  CAPTURED_TRIPLE,
+  rareJewelSearchFixtureName,
+  readCapturedFixtures,
+} from './captured-fixtures.ts';
 
 const FIXTURES_DIR = fileURLToPath(new URL('../../../../fixtures/', import.meta.url));
 const SEARCH_FILE = 'trade-rare-jewel-exact3-search.json';
@@ -44,11 +50,16 @@ describe('the exact-three captures (E03-REQ-09)', () => {
     }
   });
 
-  it('are served under the name of the captured triple in the captured league only', async () => {
+  // A failure here means that the search body changed: the capture needs a new recording first.
+  it('answer the search that the present builder makes for the captured triple and league', () => {
+    expect(rareJewelSearchFixtureName(CAPTURED_TRIPLE, CAPTURED_LEAGUE)).toBe(CAPTURED_SEARCH_NAME);
+  });
+
+  it('are served under the recorded name, in the captured league only', async () => {
     const fixtures = await readCapturedFixtures(FIXTURES_DIR);
 
     expect(fixtures.size).toBe(2);
-    expect(fixtures.get(rareJewelSearchFixtureName(CAPTURED_TRIPLE, CAPTURED_LEAGUE))).toBe(await readFixture(SEARCH_FILE));
+    expect(fixtures.get(CAPTURED_SEARCH_NAME)).toBe(await readFixture(SEARCH_FILE));
     expect(fixtures.values().toArray()).toContain(await readFixture(FETCH_FILE));
     expect(fixtures.has(rareJewelSearchFixtureName(CAPTURED_TRIPLE, 'Standard'))).toBe(false);
   });

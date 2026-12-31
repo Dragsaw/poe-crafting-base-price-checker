@@ -24,6 +24,9 @@ export const CAPTURED_TRIPLE: Triple = {
   statIds: ['explicit.stat_2482852589', 'explicit.stat_2974417149', 'explicit.stat_3556824919'],
 };
 
+/** A literal, so a changed search body finds no capture instead of the price of the old search. */
+export const CAPTURED_SEARCH_NAME = 'trade-search-b3a3f9811e4fd6bc';
+
 /** The name of the fixture that answers the pricing search of `triple`. */
 export function rareJewelSearchFixtureName(triple: Triple, league: LeagueId): string {
   return pricingFixtureName({
@@ -43,7 +46,7 @@ export async function readCapturedFixtures(directory: string): Promise<PricingFi
   }
   const url = tradeFetchUrl(answer.result.slice(0, FETCH_LIMIT), answer.id);
   return new Map([
-    [rareJewelSearchFixtureName(CAPTURED_TRIPLE, CAPTURED_LEAGUE), search],
+    [CAPTURED_SEARCH_NAME, search],
     [pricingFixtureName({ method: 'GET', url }), fetched],
   ]);
 }

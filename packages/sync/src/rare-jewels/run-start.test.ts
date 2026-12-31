@@ -1,5 +1,5 @@
 import { createFakeFilesystemPort } from '@poe/contracts';
-import type { DatasetEntry, RareJewelTrackedEntry } from '@poe/contracts';
+import type { DatasetEntry, FakeFilesystemPort, RareJewelTrackedEntry } from '@poe/contracts';
 import { describe, expect, it } from 'vitest';
 
 import type { CatalogueIds } from '../catalogue/catalogue-ids.ts';
@@ -16,6 +16,8 @@ interface Setup {
   readonly ids?: CatalogueIds;
   /** `'absent'` seeds no Weights File. */
   readonly weights?: string;
+  /** The port of an earlier check, as in a session. Its Weights File stays. */
+  readonly fs?: FakeFilesystemPort;
 }
 
 async function check({
@@ -23,10 +25,11 @@ async function check({
   dataset = [],
   ids = catalogueWithout(),
   weights = rubyWeightsText(),
+  fs = createFakeFilesystemPort(weights === 'absent' ? {} : { [WEIGHTS_PATH]: { contents: weights } }),
 }: Setup = {}) {
   const logs: string[] = [];
   const result = await checkRareJewels({
-    fs: createFakeFilesystemPort(weights === 'absent' ? {} : { [WEIGHTS_PATH]: { contents: weights } }),
+    fs,
     entries: entries.map((entry) => ({ ...entry, archetypes: ARCHETYPES })),
     dataset,
     ids,
@@ -101,6 +104,7 @@ describe('the exact-count stat (E03-REQ-08)', () => {
     expect(records).toHaveLength(1);
     expect(gate).toThrow(MissingCountStatError);
     expect(gate).toThrow(EXACT_COUNT_STAT_ID);
+    expect(gate).toThrow('The page does not deploy until this is repaired: revert the commit');
   });
 
   it.each([
@@ -153,5 +157,22 @@ describe('the unvalidated entries (E03-REQ-05)', () => {
     expect(records).toEqual([]);
     expect(coverageFigures).toEqual({});
     expect(gate).not.toThrow();
+  });
+
+  it('a process logs the count once, and again when it changes', async () => {
+    const fs = createFakeFilesystemPort({ [WEIGHTS_PATH]: { contents: PARTIAL } });
+    const logsOf = async (contents: string): Promise<string[]> => {
+      fs.setFile(WEIGHTS_PATH, { contents });
+      const { logs } = await check({ fs });
+      return logs;
+    };
+    const line = ['sync: unvalidated active triples: 1 (partial-pool)'];
+
+    expect(await logsOf(PARTIAL)).toEqual(line);
+    expect(await logsOf(PARTIAL)).toEqual([]);
+    expect(await logsOf(rubyWeightsText())).toEqual([]);
+    expect(await logsOf(PARTIAL)).toEqual(line);
+    const nextProcess = await check({ weights: PARTIAL });
+    expect(nextProcess.logs).toEqual(line);
   });
 });

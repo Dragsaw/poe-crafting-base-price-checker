@@ -3,13 +3,14 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 import { RARE_JEWELS_TRACKED_SCHEMA_VERSION, rareJewelCanonicalKey } from '@poe/contracts';
-import type { RareJewelTrackedEntry } from '@poe/contracts';
+import type { CurrencyRate, RareJewelTrackedEntry } from '@poe/contracts';
 import { describe, expect, it } from 'vitest';
 
 import { dryRun, readRepositorySnapshot } from '../dry-run.ts';
 import type { DryRunSnapshot } from '../dry-run.ts';
 import { LEAGUES_FIXTURE_NAME } from '../pricing/fixture-names.ts';
 import { CAPTURED_LEAGUE, CAPTURED_TRIPLE, rareJewelSearchFixtureName } from '../rare-jewels/captured-fixtures.ts';
+import { capturedObservation } from '../rare-jewels/captured-price.test-support.ts';
 import { pricedEntry, rareDatasetText } from '../rare-jewels/triples.test-support.ts';
 import { frozenSnapshot } from './frozen-snapshot.test-support.ts';
 
@@ -52,22 +53,26 @@ async function rareDryRun(league?: string) {
   return dryRun(await rareSnapshot(league), { profile: 'rare-jewels' });
 }
 
-/** The mean of 5 and 8 chaos, the two cheapest listings, at the frozen rate of 0.088. */
-const PRICE = 0.572;
-
 describe('dryRun under rare-jewels (E03-REQ-09)', () => {
   it('prices the captured triple from the two captures and leaves the other request unrecorded', async () => {
-    const report = await rareDryRun();
+    const snapshot = await rareSnapshot();
+    const { rates } = JSON.parse(snapshot.currencies ?? '') as { rates: CurrencyRate[] };
+    const { league, sampleSize, priceDivine } = capturedObservation(rates);
+
+    const report = await dryRun(snapshot, { profile: 'rare-jewels' });
 
     expect(report.outcome).toBe('completed');
     expect(report.entries).toEqual([
       expect.objectContaining({
         entryKey: capturedKey,
-        price: { state: 'priced', observation: expect.objectContaining({
-            league: CAPTURED_LEAGUE,
-            sampleSize: 10,
-            priceDivine: PRICE,
-          }) as unknown },
+        price: {
+          state: 'priced',
+          observation: expect.objectContaining({
+            league,
+            sampleSize,
+            priceDivine: expect.closeTo(priceDivine, 6) as number,
+          }) as unknown,
+        },
       }),
     ]);
     expect(report.unrecorded).toEqual([otherKey]);

@@ -30,8 +30,13 @@ const PUBLISHED: readonly (readonly [string, (data: unknown) => EnvelopeResult<u
 const KEY_START = '["rare-jewel-3mod",';
 
 function keysOf(file: unknown): readonly string[] {
-  const { entries, completed } = file as { entries?: readonly { entryKey: string }[]; completed?: readonly string[] };
-  return completed ?? entries?.map(({ entryKey }) => entryKey) ?? [];
+  const { entries, records, completed } = file as {
+    entries?: readonly { entryKey: string }[];
+    /** A record of the whole run names no entry. */
+    records?: readonly { entryKey?: string }[];
+    completed?: readonly string[];
+  };
+  return completed ?? (entries ?? records ?? []).flatMap(({ entryKey }) => entryKey ?? []);
 }
 
 const REPO_ROOT = fileURLToPath(new URL('../../../../', import.meta.url));
@@ -102,9 +107,14 @@ describe('the check itself', () => {
     const entryKey = '["raw","Solar Amulet",82]';
     const price = { state: 'no-listings' };
     await write(dataset, JSON.stringify({ ...(VALID[dataset] as object), entries: [{ entryKey, price }] }));
+    const records = [
+      { kind: 'run-failure', reason: 'unrecoverable-error', message: 'a record with no entry' },
+      { kind: 'unresolvable', entryKey, identifier: 'explicit.stat_1', identifierKind: 'statId' },
+    ];
+    await write(report, JSON.stringify({ ...(VALID[report] as object), records }));
     await write(progress, JSON.stringify({ ...(VALID[progress] as object), completed: [entryKey] }));
 
-    expect(problemsUnder(root)).toEqual([dataset, progress].map((file) => `${file}: ${entryKey} is no key of a rare jewel`));
+    expect(problemsUnder(root)).toEqual([dataset, report, progress].map((file) => `${file}: ${entryKey} is no key of a rare jewel`));
   });
 
   describe.each([dataset, report, progress])('%s', (file) => {

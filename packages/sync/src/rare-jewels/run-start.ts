@@ -1,7 +1,7 @@
 /** The two offline run-start checks of the rare jewels, in the order of AD-46: catalogue, then legality. */
 
 import { rareJewelCanonicalKey } from '@poe/contracts';
-import type { DatasetEntry, RareJewelArchetype, RareJewelTrackedEntry, UnresolvableRecord } from '@poe/contracts';
+import type { DatasetEntry, FilesystemPort, RareJewelArchetype, RareJewelTrackedEntry, UnresolvableRecord } from '@poe/contracts';
 import { rareJewelLegality } from '@poe/core';
 import type { RareJewelLegality } from '@poe/core';
 
@@ -22,7 +22,11 @@ export type RareJewelWorkItem = RareJewelTrackedEntry & {
 /** Without the stat, a search would also match a jewel with a fourth modifier (AD-48, INV-5). */
 export class MissingCountStatError extends Error {
   constructor() {
-    super(`${CATALOGUE_STATS_PATH} lacks ${EXACT_COUNT_STAT_ID}, the exact-count stat of every rare-jewel search`);
+    super(
+      `${CATALOGUE_STATS_PATH} lacks ${EXACT_COUNT_STAT_ID}, the exact-count stat of every rare-jewel search. ` +
+        'The page does not deploy until this is repaired: revert the commit that refreshed data/catalogue/. ' +
+        'If the trade site renamed the stat, correct EXACT_COUNT_STAT_ID in packages/sync/src/rare-jewels/search-body.ts.',
+    );
     this.name = 'MissingCountStatError';
   }
 }
@@ -66,17 +70,30 @@ function checkEntryStats(
 
 const UNVALIDATED_REASONS = ['partial-pool', 'weights-absent'] as const;
 
-function logUnvalidated({ unvalidated }: RareJewelLegality, log: (line: string) => void): void {
-  for (const reason of UNVALIDATED_REASONS) {
-    const count = unvalidated.filter((entry) => entry.reason === reason).length;
-    if (count > 0) {
-      log(`sync: unvalidated active triples: ${String(count)} (${reason})`);
-    }
+/** What each process last logged: a session runs one check for each entry, and has one filesystem port. */
+const lastLogged = new WeakMap<FilesystemPort, string>();
+
+function logUnvalidated(
+  { unvalidated }: RareJewelLegality,
+  { fs, log }: Pick<RunStartContext<RareJewelWorkItem>, 'fs' | 'log'>,
+): void {
+  const lines = UNVALIDATED_REASONS.map(
+    (reason) => [reason, unvalidated.filter((entry) => entry.reason === reason).length] as const,
+  )
+    .filter(([, count]) => count > 0)
+    .map(([reason, count]) => `sync: unvalidated active triples: ${String(count)} (${reason})`);
+  const text = lines.join('\n');
+  if (lastLogged.get(fs) === text) {
+    return;
+  }
+  lastLogged.set(fs, text);
+  for (const line of lines) {
+    log(line);
   }
 }
 
 export async function checkRareJewels(context: RunStartContext<RareJewelWorkItem>): Promise<RunStartCheck> {
-  const { fs, entries, dataset, ids, log } = context;
+  const { fs, entries, dataset, ids } = context;
   const catalogue = { coverageFigures: {}, ...checkEntryStats(entries, dataset, ids) };
   // Before the Weights File: a file that cannot be read must not hide this refusal.
   if (!ids.statIds.has(EXACT_COUNT_STAT_ID)) {
@@ -93,7 +110,7 @@ export async function checkRareJewels(context: RunStartContext<RareJewelWorkItem
     { archetypes: [...(entries[0]?.archetypes ?? [])], entries: [...entries] },
     weights.kind === 'present' ? weights.file : undefined,
   );
-  logUnvalidated(legality, log);
+  logUnvalidated(legality, context);
   return {
     ...catalogue,
     gate: () => {

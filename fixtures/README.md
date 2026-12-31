@@ -65,8 +65,10 @@ re-recordings do not remove them, and they ground GM-68 and GM-69
 (`docs/domain/game-mechanics.md`). `POE_SYNC_PROFILE=rare-jewels pnpm sync:dry` reads
 both files and prices that one triple from them, in the league of the capture only.
 `pnpm fixtures:record` does not record them. After a league switch the triple is
-`unrecorded` until a new manual capture replaces both files. Change `CAPTURED_LEAGUE` in
-`packages/sync/src/rare-jewels/captured-fixtures.ts` only with that capture.
+`unrecorded` until a new manual capture replaces both files. Change `CAPTURED_LEAGUE` and
+`CAPTURED_SEARCH_NAME` in `packages/sync/src/rare-jewels/captured-fixtures.ts` only with that
+capture. `captured-fixtures.test.ts` prints the new name. A changed search body also needs a new
+capture. The tests calculate the expected price from the capture.
 
 `poe2scout-currencies.json` is the `pnpm currencies:refresh` response for the league
 Forbidden Rites (slug `forbiddenrites`), captured 2026-10-11. No command records it.
