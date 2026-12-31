@@ -131,7 +131,7 @@ Verify: `pnpm exec vitest run --project web rare-jewels`, the browser check, the
 - Decision: 2026-12-31, the owner decided that the threshold control of this mode ends at 2 Divine. The Crafting Bases control does not change.
 - Assumption: the threshold control keeps the default and the steps of Crafting Bases, because no document states others.
 - `threshold-storage.ts` fixes the upper end in `THRESHOLD_MAX`, `clampThreshold` and `readStoredThreshold`. Each needs an optional upper end, with 3 as the default.
-- Stories 5.2 and 5.4 both set the next revision of `EXPERIENCE.md`. The one that merges second takes the revision after it.
+- Stories 5.2, 5.4 and 5.3 each set the next revision of `EXPERIENCE.md`. The one that merges second takes the revision after it.
 - If state 54 and state 55 both hold, state 55 shows, because the player caused it.
 - `FooterLegend` holds fixed crafting-base items. An optional parameter for the items lets this mode reuse it.
 - The browser check runs on a copy of the built page with sample files, as the notes of story 5.3 describe. It never edits `data/`.

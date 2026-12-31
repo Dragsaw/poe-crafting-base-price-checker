@@ -42,7 +42,8 @@ The PRD owns the formulas. `AD-49` owns the keys, the order and the rules withou
 - **E04-REQ-05 — Any archetype:** The function shall accept a set whose triples come from different archetypes.
 - **E04-REQ-05 — Unlisted stat:** IF the Weights File does not list a stat of the set, THEN the function shall keep the set.
 - **E04-REQ-05 — Filters after forming:** The function shall form the sets from all active triples and then filter the sets.
-- **E04-REQ-05 — Tag source:** Each row shall hold its archetype tags and `archetypeTagSource`, as `AD-49` states.
+- **E04-REQ-05 — Tag source:** Each row shall hold the tags that its four triples share, with `archetypeTagSource` `intersection`.
+- **E04-REQ-05 — No shared tag:** IF the four triples share no tag, THEN the row shall hold all their tags, with `archetypeTagSource` `union`.
 - **E04-REQ-06 — Figures:** The function shall compute the Jackpot Score, the Coherence Ratio and the lift with the formulas of the PRD.
 - **E04-REQ-06 — Three prices:** For a scarce row, the function shall take the geometric mean of three prices, with the exponent 1/3.
 - **E04-REQ-06 — Lift of one:** The function shall return exactly 1 for a lift that differs from 1 only by rounding error.
@@ -104,7 +105,7 @@ Verify: `pnpm exec vitest run --project core`, `pnpm test:budget`, then `pnpm ch
 
 - parent — docs/initiative-rare-jewels/tickets/epic-pure-valuation-core/epic-pure-valuation-core.md, Requirements
 - prd — docs/initiative-rare-jewels/prd-rare-jewels/prd-rare-jewels.md, Price and view rules, UJ-13, INV-20
-- architecture — docs/initiative-rare-jewels/arch-spine-rare-jewels/arch-spine-rare-jewels.md, AD-49, A-5, A-7
+- architecture — docs/initiative-rare-jewels/arch-spine-rare-jewels/arch-spine-rare-jewels.md, AD-49, A-5
 - architecture — docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md, AD-4, AD-24
 - domain — docs/domain/game-mechanics.md, GM-15, GM-16, GM-66
 - workflow — docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/AGENT-WORKFLOW.md, the gate and RANK_BUDGET_TIMING
@@ -114,6 +115,7 @@ Verify: `pnpm exec vitest run --project core`, `pnpm test:budget`, then `pnpm ch
 - Decision: 2026-12-31, this story follows story 4.1. Both use the same input, filter and price lookup, and the time budget covers all three functions.
 - Assumption: PA-3. A fourth triple that the list does not track gives no row. If the owner changes PA-3, the enumeration and INV-20 change.
 - Assumption: PA-6. The filter meaning is a working default that the owner can change.
+- Decision: 2026-12-31, the owner changed two rules after this story was built. Story 4.3 replaces the requirements *Tag source*, *No shared tag* and *Positive prices*, and their two verification rows. This story and its pull request stay as they are.
 - The timed case reads `RANK_BUDGET_TIMING`, so it must live in a file with the name `budget.data.test.ts`.
 - Risk check: high risk, because a wrong formula or a wrong scarce row misleads a purchase. The builder adds one independent code review.
 - Names from story 2.1: `rareJewelStatSlots(archetypes)` in `@poe/contracts` gives the slot lookup. `rareJewelPairLegality` in `packages/core/src/rare-jewels/legality.ts` checks GM-15 and GM-16 for one pair. Keep a set when a pair is `legal` or `unknown`. `poolOf(weights, 'jewel', jewelType)` gives its pools.
