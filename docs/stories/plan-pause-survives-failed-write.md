@@ -117,7 +117,15 @@ A cut after 1: the pause holds, and this chunk's entries are priced again later,
 
 **Unreadable pause file:** it exists only because a pause was being saved, so it counts as the longest pause from its file time, and it never refuses a run. With no file time, or when the read itself throws, treat it as a fault like an unreadable progress file.
 
-**Memory:** an object with the unsaved times. Set when both saves failed, cleared by the next successful save. `runChunk` reads it like one more progress file, so `nextWait` needs no change: the next chunk is `deferred` and sends nothing. In a deferred run, save the pause again: into the progress file when it was readable, else into the pause file.
+**Memory:** an object with the unsaved times. Set as soon as the run knows the pause (a step `429`, a gate `429`, an abort, a latched probe `429`, a pending hold-off `write`), cleared by the next successful save. Keep the known `until` on `RunState` too: today a throw between the `429` and `publish`, for example a failed read of the lock, reaches `failRun` without it, and `publishOnFailure` then has only the latched probe. It must use the known time. A run that finds its lock taken over clears the memory, so that such a run behaves as today. `runChunk` reads it like one more progress file, so `nextWait` needs no change: the next chunk is `deferred` and sends nothing. In a deferred run, save the pause again: into the progress file when it was readable, else into the pause file.
+
+**Merge:** the pause file can already hold a live hold-off or pause. A save into it keeps the later value of each field.
+
+**One hold-off instant:** compute it once for each `publish`, so that steps 1 and 3 can be equal. Call `holdOffApplied` after the last progress write that carries it. When step 3 fails after step 1 succeeded, the file can be damaged: save both times in the pause file.
+
+**Lock:** a deferred run checks `isLockHeld` before it saves, as `writePauseReport` does.
+
+**More tests:** a throw between the `429` and `publish` (a lock read that fails once, and twice); a write that fails and leaves the file empty or cut off, for each artifact, after which the next start sends nothing before the pause ends; a pause file that already holds a later time.
 
 **Tries to save:** at step 1, after the dataset write (also when it failed), after a failed step 3, and after the report on the failure path.
 
