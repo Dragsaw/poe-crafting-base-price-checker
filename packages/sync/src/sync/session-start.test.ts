@@ -200,7 +200,7 @@ describe('a lost login whose answer names no count (AD-30)', () => {
   it('a second challenge after a restart is a refusal too', async () => {
     const first = await start(390, 'challenged', { stopAfter: 1 });
     const progress = JSON.parse((await first.fs.readTextFile(PROGRESS_PATH)) ?? '{}') as Record<string, unknown>;
-    expect(progress).toMatchObject({ notBefore: '2026-09-26T18:00:00.000Z', authHoldOffUntil: NOW });
+    expect(progress).toMatchObject({ notBefore: '2026-09-26T18:00:00.000Z', authHoldOffUntil: '2026-09-26T12:00:00Z' });
 
     // The next process starts in the pause, and waits it out.
     const { seen, auth } = await start(390, 'challenged', {

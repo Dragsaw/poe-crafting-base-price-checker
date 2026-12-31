@@ -76,6 +76,12 @@ describe('SyncProgressFileSchema', () => {
     );
   });
 
+  it('accepts the record of a challenge, an instant without milliseconds, and refuses a new field (AD-30)', () => {
+    const record = { completed: [], authHoldOffUntil: '2026-09-27T16:00:00Z' };
+    expect(SyncProgressSchema.parse(record)).toEqual(record);
+    expect(SyncProgressSchema.safeParse({ ...record, challengedAt: '2026-09-27T16:00:00Z' }).success).toBe(false);
+  });
+
   it('refuses a duplicated key and an empty key', () => {
     expect(SyncProgressSchema.safeParse({ completed: ['a', 'a'] }).success).toBe(false);
     expect(SyncProgressSchema.safeParse({ completed: [''] }).success).toBe(false);

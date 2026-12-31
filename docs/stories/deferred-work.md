@@ -488,17 +488,10 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   retry_when: never — needs a human
 
 - source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
-  summary: Decide if one Cloudflare challenge soon after a real 24 h hold-off must also be forgiven.
-  evidence: `isFirstChallenge` in `packages/sync/src/trade/session-auth.ts` forgives it only when a login was live since the hold-off
-    ended. A challenge on the first search after a hold-off starts the next 24 h, also with a new cookie. When the first run that
-    is not deferred comes more than 6 h after the end, a live login does not help either (AD-30).
-  retry_when: never — needs a human
-
-- source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
   summary: Do not pause 6 h again each time a dead cookie is refused directly after its hold-off.
   evidence: Finding 2 of the review of PR #325. A dead cookie that nobody renews is tried again after each 24 h hold-off, and
     `loseLogin` in `packages/sync/src/trade/client/session-cookie.ts` then stops all pricing for 6 h, about each 26 h. The count is
-    not unknown there, because sync was logged out before. The progress file must first tell a hold-off from a challenge record.
+    not unknown there, because sync was logged out before. The form of `authHoldOffUntil` tells a hold-off from a challenge record.
   retry_when: never — needs a human
 
 ## Deferred from: rare jewels story 5.2 (2026-12-31)
@@ -528,23 +521,6 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     1,479 rows shown takes 81 to 306 ms. `useDeferredValue` for the lists could help.
 
 ## Deferred from: the extra review of PR #329 (2026-12-31)
-
-- source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
-  summary: Let a live login also end an ended hold-off in the progress file of the other profile.
-  evidence: Finding 3 of the review of PR #325; its part about a challenge record is closed. `nextHoldOff` in
-    `packages/sync/src/chunk/run-chunk/publish-artifacts.ts` clears only the own file, but `loadPenaltyMemory` in `pause-deferral.ts`
-    reads the latest time of both. After a profile switch, a first run more than 6 h after that end takes the time for a challenge,
-    and one challenge then holds off a valid cookie for 24 h.
-  retry_when: never — needs a human
-
-- source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
-  summary: Store in the progress file if `authHoldOffUntil` is a hold-off or the record of a challenge.
-  evidence: Findings F4 and F7 of the extra review of PR #329. `packages/sync/src/trade/session-auth.ts` tells them apart by age. A hold-off that
-    ended more than 6 h before the first run that is not deferred counts as a challenge, so one challenge logs a valid login out
-    for 24 h (simulated: a chain of `429` pauses, or a host that was off). And a start with a clock behind the record of a challenge
-    takes it for a real hold-off: 14 h behind gave 18 h without the login, until the next restart. A stored kind closes both. It is
-    a contract change in `packages/contracts/src/sync-progress.ts`, and the publish tick and the runbook read that file.
-  retry_when: never — needs a human
 
 - source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
   summary: Keep the time of a forgiven challenge while no progress write succeeds.

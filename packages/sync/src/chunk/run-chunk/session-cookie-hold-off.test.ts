@@ -106,11 +106,11 @@ describe('runChunk: the session-cookie hold-off (AD-30)', () => {
     expect(pending()).toBeUndefined();
   });
 
-  it('a pending mark sets authHoldOffUntil = now, so it holds nothing off', async () => {
+  it('a pending mark sets authHoldOffUntil = now, without milliseconds, so it holds nothing off', async () => {
     const { auth, calls } = fakeAuth('mark');
     const { fs, ports } = harness([A], progressWith({}), { auth });
     await run(ports, scriptedStep().step);
-    expect(await progressOf(fs)).toMatchObject({ authHoldOffUntil: NOW });
+    expect(await progressOf(fs)).toMatchObject({ authHoldOffUntil: NOW.replace('.000Z', 'Z') });
     expect(calls).toContain('applied mark');
   });
 

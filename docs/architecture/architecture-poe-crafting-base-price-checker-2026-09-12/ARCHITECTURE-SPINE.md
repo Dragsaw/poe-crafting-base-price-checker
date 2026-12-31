@@ -6,7 +6,7 @@ altitude: feature
 paradigm: 'functional core / imperative shell with ports-and-adapters at the edges'
 scope: 'Whole system: trade-API sync, price estimation, valuation and ranking, published dataset, web view, and the weights-file contract.'
 status: final
-revision: 71
+revision: 72
 created: '2026-09-12'
 updated: '2026-12-31'
 binds: []
@@ -1816,14 +1816,12 @@ its own spine (AD-32 to AD-43) governs its inside.
   unsettled, also after a live login, so the next search carries the cookie and settles it again.
   The second in one interval is a refusal, also with a live login between them. So a cookie that
   logs in and is challenged again and again ends as logged out, and pricing goes on. This holds
-  across processes: a first challenge sets `authHoldOffUntil` to the instant of the write, which
-  holds nothing off. A challenge less than one interval after the end of a hold-off is a refusal
-  too, unless a login was live since. The field does not say which kind of time it holds, so its age
-  decides at the first run that is not deferred. A past time younger than the pause is an ended
-  hold-off, because a run reads the record of a challenge only after its pause. An older one counts as
-  a challenge, and a live login does not end it. So a hold-off that ended longer than the pause before
-  that run, for example in a chain of 429 pauses, makes one challenge a refusal. This is accepted: it
-  costs one hold-off interval at the logged-out pace, and needs a challenge in that time.
+  across processes and profiles: a first challenge sets `authHoldOffUntil` to the instant of the
+  write, without milliseconds, which a hold-off always has. That form is its kind. It holds nothing
+  off, whatever the clock shows, and a live login does not end it. The file has no field for the kind, because it
+  is strict: an older version refuses a new field, and a rollback of the sync host would stop syncing.
+  **A hold-off that is over counts for nothing.** It ends at least one interval after the failure that
+  set it, so the next challenge is again the first one, also when a login was not live since.
 
   **An answer that leaves the state unsettled is logged** with its evidence, without a verdict. A
   `429` has its own line.

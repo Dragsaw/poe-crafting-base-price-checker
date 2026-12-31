@@ -5,7 +5,7 @@
 import { Buffer } from 'node:buffer';
 import { inspect } from 'node:util';
 
-import { AUTH_HOLD_OFF_MS, isRecent, LOST_LOGIN_PAUSE_MS } from './auth-settle.ts';
+import { AUTH_HOLD_OFF_MS, isChallengeRecord, isRecent } from './auth-settle.ts';
 import type { HoldOffAction, SessionAuthReason, SettleListener } from './auth-settle.ts';
 
 export const SESSION_COOKIE_ENV_VAR = 'POESESSID';
@@ -85,9 +85,6 @@ function scrub(text: string, forms: readonly string[]): string {
   return result;
 }
 
-/** Below the pause of a challenge: its two times are read from the clock some milliseconds apart. */
-const CHALLENGE_RECORD_MIN_AGE_MS = LOST_LOGIN_PAUSE_MS - 60_000;
-
 export class SessionAuth {
   /** The kept value; `undefined` when none is kept. Never read outside this class. */
   readonly #value: string | undefined;
@@ -100,8 +97,6 @@ export class SessionAuth {
   #livePolicy: string | undefined;
   /** The last forgiven challenge, here or in an earlier process. A live login does not end it (AD-30). */
   #challengedAtMs: number | undefined;
-  /** The end of the last hold-off, until a live login. */
-  #heldOffUntilMs: number | undefined;
   /** The hold-off action no progress write has applied yet. */
   #pendingHoldOff: HoldOffAction | undefined;
 
@@ -124,25 +119,12 @@ export class SessionAuth {
   ): void {
     this.#state = state;
     const isLive = outcome === 'authenticated';
-    this.#heldOffUntilMs = isLive ? undefined : this.#heldOffUntilMs;
     const action = HOLD_OFF_ACTIONS[outcome];
     if (action !== undefined && (!isLive || this.#challengedAtMs === undefined)) {
       this.#pendingHoldOff = action;
     }
     const scrubbed = evidence === undefined ? undefined : scrub(evidence, this.#forms);
     this.#onSettle?.(lineOf(state, scrubbed), { outcome, evidence: scrubbed });
-  }
-
-  // A run reads a challenge record only after its pause, so a younger past time is an ended hold-off.
-  #rememberPast(untilMs: number, nowMs: number): void {
-    if (untilMs === this.#heldOffUntilMs || !isRecent(untilMs, nowMs)) {
-      return;
-    }
-    if (nowMs - untilMs < CHALLENGE_RECORD_MIN_AGE_MS) {
-      this.#heldOffUntilMs = untilMs;
-      return;
-    }
-    this.#challengedAtMs = Math.max(untilMs, this.#challengedAtMs ?? untilMs);
   }
 
   get state(): SessionAuthState {
@@ -176,7 +158,7 @@ export class SessionAuth {
   /** `true` once in a hold-off interval: the next search settles again. Records the challenge on disk. */
   isFirstChallenge(now: string): boolean {
     const nowMs = Date.parse(now);
-    if (isRecent(this.#challengedAtMs, nowMs) || isRecent(this.#heldOffUntilMs, nowMs)) {
+    if (isRecent(this.#challengedAtMs, nowMs)) {
       return false;
     }
     this.#challengedAtMs = nowMs;
@@ -217,8 +199,12 @@ export class SessionAuth {
     if (Number.isNaN(until) || Number.isNaN(nowMs)) {
       return;
     }
+    if (isChallengeRecord(holdOffUntil)) {
+      // Also when it is later than `now`: a clock that starts behind must not make it a hold-off.
+      this.#challengedAtMs = isRecent(until, nowMs) ? Math.max(until, this.#challengedAtMs ?? until) : this.#challengedAtMs;
+      return;
+    }
     if (nowMs >= until) {
-      this.#rememberPast(until, nowMs);
       return;
     }
     const written = new Date(until - AUTH_HOLD_OFF_MS).toISOString();

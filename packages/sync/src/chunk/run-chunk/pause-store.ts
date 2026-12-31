@@ -1,7 +1,7 @@
 import { SyncProgressFileSchema } from '@poe/contracts';
 import type { FilesystemPort, SyncLock, SyncProgressFile } from '@poe/contracts';
 
-import { AUTH_HOLD_OFF_MS, isRecent } from '../../trade/auth-settle.ts';
+import { AUTH_HOLD_OFF_MS, challengeRecordOf, isChallengeRecord, isRecent } from '../../trade/auth-settle.ts';
 import type { HoldOffAction } from '../../trade/auth-settle.ts';
 import { writeArtifact } from '../../write-artifact.ts';
 import { isLockHeld } from '../lock.ts';
@@ -90,11 +90,11 @@ export function isHoldOffSet(action: HoldOffAction | undefined): action is 'writ
 
 /** The first instant stays: a disk that keeps failing must not move the time. */
 function holdOffInstant(action: 'write' | 'mark', remembered: string | undefined, now: string): string {
+  const isRecord = remembered !== undefined && isChallengeRecord(remembered);
   if (action === 'mark') {
-    return remembered !== undefined && isRecent(Date.parse(remembered), Date.parse(now)) ? remembered : now;
+    return isRecord && isRecent(Date.parse(remembered), Date.parse(now)) ? remembered : challengeRecordOf(now);
   }
-  // A remembered time that is past is the mark of a first challenge, and this is the second one.
-  return remembered !== undefined && isLive(remembered, now)
+  return remembered !== undefined && !isRecord && isLive(remembered, now)
     ? remembered
     : new Date(Date.parse(now) + AUTH_HOLD_OFF_MS).toISOString();
 }
