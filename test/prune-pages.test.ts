@@ -10,7 +10,7 @@ import { ALLOWLIST, prunePages } from '../tools/prune-pages.mjs';
 
 const byCodeUnit = (a: string, b: string): number => Number(a > b) - Number(a < b);
 
-// The allowlist equals `ARTIFACTS`: asserted in `packages/web/src/load/prune-allowlist.test.ts`,
+// The allowlist equals both descriptor sets: asserted in `packages/web/src/load/prune-allowlist.test.ts`,
 // which can import the web package. This file covers what the step does to a `dist` tree.
 
 const scratch: string[] = [];
@@ -49,8 +49,11 @@ function filesUnder(directory: string): string[] {
   return out.toSorted(byCodeUnit);
 }
 
-const SEVEN: string[] = ALLOWLIST.map((entry: { readonly path: string }) => entry.path);
+const PUBLISHED: string[] = ALLOWLIST.map((entry: { readonly path: string }) => entry.path);
+const RARE_JEWELS = new Set(['rare-jewels/tracked.json', 'rare-jewels/dataset.json', 'rare-jewels/sync-report.json']);
+const OPTIONAL = new Set(['sync-report.json', 'weights.json', 'recipes.json', ...RARE_JEWELS]);
 const UNFETCHED = [
+  'rare-jewels/sync-progress.json',
   'sync-progress.json',
   'currencies.json',
   'catalogue/items.json',
@@ -60,34 +63,40 @@ const UNFETCHED = [
 const BUNDLE = ['index.html', 'assets/index-abc123.js', 'assets/index-abc123.css'];
 
 describe('the allowlist', () => {
-  it('holds seven paths, four required and three tolerable, and never catalogue/static.json', () => {
-    expect(SEVEN).toHaveLength(7);
-    expect(SEVEN).not.toContain('catalogue/static.json');
-    expect(ALLOWLIST.filter((entry: { readonly required: boolean }) => !entry.required).map((entry: { readonly path: string }) => entry.path)).toEqual(
-      ['sync-report.json', 'weights.json', 'recipes.json'],
-    );
+  it('holds ten paths, four required and six tolerable, and no file that no mode fetches', () => {
+    expect(PUBLISHED).toHaveLength(10);
+    expect(new Set(PUBLISHED).isDisjointFrom(new Set(UNFETCHED))).toBe(true);
+    expect(ALLOWLIST.filter((entry: { readonly required: boolean }) => !entry.required).map((entry: { readonly path: string }) => entry.path)).toEqual([...OPTIONAL]);
   });
 });
 
 describe('prunePages', () => {
-  it('keeps the bundle and the seven artifacts, and deletes every other data/ file', () => {
-    const data = tree([...SEVEN, ...UNFETCHED]);
-    const distribution = tree([...BUNDLE, ...SEVEN, ...UNFETCHED]);
+  it('keeps the bundle and the published artifacts, and deletes every other data/ file, the rare-jewels progress file included', () => {
+    const data = tree([...PUBLISHED, ...UNFETCHED]);
+    const distribution = tree([...BUNDLE, ...PUBLISHED, ...UNFETCHED]);
     const result = prunePages(distribution, data);
-    expect(filesUnder(distribution)).toEqual([...BUNDLE, ...SEVEN].toSorted(byCodeUnit));
+    expect(filesUnder(distribution)).toEqual([...BUNDLE, ...PUBLISHED].toSorted(byCodeUnit));
     expect(result.removed.toSorted(byCodeUnit)).toEqual([...UNFETCHED].toSorted(byCodeUnit));
-    expect(result.kept).toEqual(SEVEN);
+    expect(result.kept).toEqual(PUBLISHED);
   });
 
   it('removes a directory the prune leaves empty', () => {
-    const data = tree([...SEVEN, 'extra/deep/file.json']);
-    const distribution = tree([...BUNDLE, ...SEVEN, 'extra/deep/file.json']);
+    const data = tree([...PUBLISHED, 'extra/deep/file.json']);
+    const distribution = tree([...BUNDLE, ...PUBLISHED, 'extra/deep/file.json']);
     prunePages(distribution, data);
-    expect(readdirSync(distribution).toSorted(byCodeUnit)).toEqual(['assets', 'catalogue', 'index.html', ...SEVEN.filter((p) => !p.includes('/'))].toSorted(byCodeUnit));
+    expect(readdirSync(distribution).toSorted(byCodeUnit)).toEqual(['assets', 'catalogue', 'index.html', 'rare-jewels', ...PUBLISHED.filter((p) => !p.includes('/'))].toSorted(byCodeUnit));
   });
 
-  it('tolerates the three absent-tolerable artifacts being missing', () => {
-    const present = SEVEN.filter((path) => !['sync-report.json', 'weights.json', 'recipes.json'].includes(path));
+  it('passes with no rare-jewels file, and leaves no empty directory for them', () => {
+    const present = PUBLISHED.filter((path) => !RARE_JEWELS.has(path));
+    const data = tree([...present, 'rare-jewels/sync-progress.json']);
+    const distribution = tree([...BUNDLE, ...present, 'rare-jewels/sync-progress.json']);
+    expect(prunePages(distribution, data).kept).toEqual(present);
+    expect(existsSync(nodePath.join(distribution, 'rare-jewels'))).toBe(false);
+  });
+
+  it('tolerates every absent-tolerable artifact being missing', () => {
+    const present = PUBLISHED.filter((path) => !OPTIONAL.has(path));
     const data = tree(present);
     const distribution = tree([...BUNDLE, ...present]);
     expect(prunePages(distribution, data).kept).toEqual(present);
@@ -96,7 +105,7 @@ describe('prunePages', () => {
   it.each(['dataset.json', 'tracked.json', 'config.json', 'catalogue/stats.json'])(
     'fails loudly, naming it, when required %s is missing',
     (missing) => {
-      const present = SEVEN.filter((path) => path !== missing);
+      const present = PUBLISHED.filter((path) => path !== missing);
       const data = tree(present);
       const distribution = tree([...BUNDLE, ...present]);
       expect(() => prunePages(distribution, data)).toThrow(missing);
@@ -104,7 +113,7 @@ describe('prunePages', () => {
   );
 
   it('fails when there is no build output', () => {
-    const data = tree(SEVEN);
+    const data = tree(PUBLISHED);
     expect(() => prunePages(nodePath.join(data, 'no-such-dist'), data)).toThrow(/no build output/);
   });
 });
@@ -127,14 +136,14 @@ describe('the CLI and the build script', () => {
   }
 
   it('prunes packages/web/dist when run directly', () => {
-    const { script, dist } = repository([...SEVEN, 'sync-progress.json']);
+    const { script, dist } = repository([...PUBLISHED, 'sync-progress.json']);
     execFileSync(process.execPath, [script], { stdio: 'pipe' });
     expect(existsSync(nodePath.join(dist, 'sync-progress.json'))).toBe(false);
-    expect(filesUnder(dist)).toEqual([...BUNDLE, ...SEVEN].toSorted(byCodeUnit));
+    expect(filesUnder(dist)).toEqual([...BUNDLE, ...PUBLISHED].toSorted(byCodeUnit));
   });
 
   it('exits non-zero when a required artifact is missing', () => {
-    const { script } = repository([...SEVEN.filter((path) => path !== 'tracked.json'), 'sync-progress.json']);
+    const { script } = repository([...PUBLISHED.filter((path) => path !== 'tracked.json'), 'sync-progress.json']);
     expect(() => execFileSync(process.execPath, [script], { stdio: 'pipe' })).toThrow(/tracked\.json/);
   });
 

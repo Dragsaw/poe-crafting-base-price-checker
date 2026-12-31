@@ -52,13 +52,13 @@ The faster pace also applies to a crafting-base session, because both sync profi
 
 | Case / ID | Input / Condition | Expected Observable Output | Check Method |
 | --- | --- | --- | --- |
-| E01-REQ-01 | `300:21600`, `600:21600`, `1200:21600`, each at `used` 100, no elapsed time | Gaps of about 81.8 s, 40.9 s and 20.5 s | Vitest, `ledger.test.ts` |
+| E01-REQ-01 | `300:21600`, `600:21600`, `1200:21600`, each at `used` 100, no elapsed time | Gaps of about 110.8 s, 55.4 s and 27.7 s | Vitest, `ledger.test.ts` |
 | E01-REQ-01 | The same buckets with more elapsed time than the gap | Delay 0 | Vitest, `ledger.test.ts` |
-| E01-REQ-02 | `5:10` at 4, `30:300` at 26, `600:21600` at 528 | The free-slot gap: 10 s, 75 s and 300 s | Vitest, `ledger.test.ts` |
-| E01-REQ-02 | `600:21600` at 527, then at 528 | The gap steps up at 528 | Vitest, `ledger.test.ts` |
+| E01-REQ-02 | `5:10` at 3, `30:300` at 19, `600:21600` at 390 | The free-slot gap: 5 s, 27.3 s and 102.9 s | Vitest, `ledger.test.ts` |
+| E01-REQ-02 | `600:21600` at 389, then at 390 | The gap steps up at 390 | Vitest, `ledger.test.ts` |
 | E01-REQ-02 | `1:10` at 0 | 10 s, never `NaN` | Vitest, `ledger.test.ts` |
 | E01-REQ-02 | Two buckets with different gaps | The larger gap, with its bucket in the decision | Vitest, `ledger.test.ts` |
-| E01-REQ-01, E01-REQ-02, INV-7 | Closed loop with a sliding window for `300:21600`, `600:21600`, `1200:21600`, `30:300`, `15:60`, `5:10`, over at least three periods | `used` never reaches `hits`. The three six-hour buckets reach at least 85% of their limit | Vitest, `ledger.closed-loop.test.ts` |
+| E01-REQ-01, E01-REQ-02, INV-7 | Closed loop with a sliding window for `300:21600`, `600:21600`, `1200:21600`, `30:300`, `15:60`, `5:10`, over at least three periods | `used` never reaches `hits`. The three six-hour buckets hold from 64% to 65% of their limit | Vitest, `ledger.closed-loop.test.ts` |
 | E01-REQ-03 | A full bucket, an active penalty, no reading, an unknown policy | The same decision as `paceBeforeNext` | Vitest, `ledger.test.ts` |
 | E01-REQ-01, INV-15 | The three `43_200` pins in `allowance-and-governor.test.ts`, the spread pins in `ledger.test.ts` and the waits in `wait-and-pacing.test.ts` | Each pin holds the new gap, derived in a comment-free expression from the bucket. The batch-pacer expectations do not change | Vitest, `sync` project |
 | E01-REQ-03 | Source scan | No rate limit in source | Vitest, `test/no-hardcoded-rate-limits.test.ts` |
@@ -74,5 +74,6 @@ Verify: `pnpm exec vitest run --project sync ledger allowance-and-governor wait-
 
 ## Notes
 
+- Decision: 2026-12-31, the owner lowered the target share of the trade pace from 88% to 65%. `AD-45` holds the reason and the rates. The numbers of the Verification table follow it. The plan and its record keep the numbers of the first build.
 - Decision: 2026-12-31, the numbers of `AD-45` stand only in the Verification table, as test inputs.
 - Assumption: PA-1. The OKR-1 bands use the modelled rates of `AD-45`. A change of the bands does not change this story.

@@ -174,13 +174,14 @@ describe.skipIf(process.platform === 'win32')('ops/pi/tick.sh', { timeout: 60_00
     expect(existsSync(path.join(pi, '.git/index.lock'))).toBe(true);
   });
 
-  it('aborts a half-done rebase, then ticks normally', () => {
+  it('ends a half-done rebase and publishes what sync wrote since', () => {
     sandbox.run('git', ['rebase', '-x', 'false', 'HEAD~1'], { cwd: pi });
     expect(isRebasing()).toBe(true);
     writeLine(pi, 'data/dataset.json', '{"v":"fresh-7"}');
     const result = tick();
     expect(result.status, result.output).toBe(0);
-    expect(result.output).toContain('aborting a half-done rebase');
+    expect(result.output).toContain('ending a half-done rebase');
+    expect(git(remote, 'show', 'master:data/dataset.json')).toBe('{"v":"fresh-7"}');
     expect(git(pi, 'symbolic-ref', '--short', 'HEAD')).toBe('master');
     expect(head(pi)).toBe(remoteHead());
   });

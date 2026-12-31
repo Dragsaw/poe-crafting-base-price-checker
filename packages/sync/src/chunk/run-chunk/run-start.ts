@@ -80,9 +80,12 @@ export async function runLeagueGate<Entry extends CuratedEntry>(
   ready: ChunkSetup<Entry>,
   plan: ChunkOrder<Entry>,
 ): Promise<GateYield | undefined> {
-  const confirmed = state.ports.session?.confirmedLeague;
+  const confirmed = state.unsaved.isLeagueCheckDue ? undefined : state.ports.session?.confirmedLeague;
   const isAlreadyConfirmed = confirmed !== undefined && !plan.newPass && confirmed === ready.publication.league;
-  const gated =
-    isAlreadyConfirmed || ready.gate === undefined ? undefined : await ready.gate({ entries: state.entries });
-  return gated?.kind === 'yield' ? gated : undefined;
+  if (isAlreadyConfirmed || ready.gate === undefined) {
+    return undefined;
+  }
+  state.unsaved.isLeagueCheckDue = true;
+  const gated = await ready.gate({ entries: state.entries });
+  return gated.kind === 'yield' ? gated : undefined;
 }

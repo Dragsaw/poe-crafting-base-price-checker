@@ -54,7 +54,7 @@ export interface PricingStepOptions {
   readonly client: TradeClient;
   /** The active league (AD-19). The caller reads it; this module never does. */
   readonly league: LeagueId;
-  /** Every rate in `data/currencies.json`; only the current ones are used. */
+  /** The rates that the profile uses (AD-48); only the current ones price a listing. */
   readonly rates: readonly CurrencyRate[];
   readonly itemTypes: ItemTypes;
   /** The published entries, so an unanswered attempt keeps what was there. */

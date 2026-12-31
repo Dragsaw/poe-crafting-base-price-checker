@@ -8,6 +8,9 @@ import { searchLimitsOf } from './auth-status/search-limits.ts';
 import { createSettleRecorder } from './auth-status/status-file.ts';
 import type { SettleRecorder } from './auth-status/status-file.ts';
 import type { ChunkOutcome } from './chunk/run-chunk.ts';
+import { savePauseOnStop } from './chunk/run-chunk/pause-on-stop.ts';
+import { createUnsavedPause } from './chunk/run-chunk/pause-store.ts';
+import type { UnsavedPause } from './chunk/run-chunk/pause-store.ts';
 import { selectRunnableProfile } from './compose-chunk.ts';
 import type { ComposeChunkPorts, ProfileRegistry, RunnableProfile } from './compose-chunk.ts';
 import { isInvokedDirectly } from './entry/is-invoked-directly.ts';
@@ -99,7 +102,7 @@ function describeOutcome(outcome: ChunkOutcome): string {
 /** The session's ports: `composeChunk`'s, less what the session itself supplies. */
 export type SyncSessionPorts = Omit<
   ComposeChunkPorts,
-  'userAgent' | 'pacing' | 'spread' | 'requests' | 'session' | 'wrapStep' | 'auth'
+  'userAgent' | 'pacing' | 'spread' | 'requests' | 'session' | 'unsavedPause' | 'wrapStep' | 'auth'
 >;
 
 /** `profile` is optional on `WaitPorts` and `ChunkContext`; here the compiler finds an omission. */
@@ -129,6 +132,7 @@ interface SessionRuntime {
   readonly auth: SessionAuth;
   readonly recorder: SettleRecorder;
   readonly pacing: PacingState;
+  readonly unsavedPause: UnsavedPause;
   readonly requests: RequestCounter;
   readonly waitPorts: WithProfile<WaitPorts>;
   readonly stdout: (line: string) => void;
@@ -156,6 +160,7 @@ async function runSessionChunk(runtime: SessionRuntime, state: SessionState): Pr
       ...ports,
       userAgent: runtime.userAgent,
       pacing: runtime.pacing,
+      unsavedPause: runtime.unsavedPause,
       auth,
       spread: true,
       requests: runtime.requests,
@@ -200,7 +205,7 @@ async function readChunkContext(
 async function runIteration(runtime: SessionRuntime, state: SessionState): Promise<SessionState> {
   const { profile, waitPorts, requests, pacing, auth, recorder, stdout } = runtime;
   const signature = await inputSignature(waitPorts.fs, profile.files);
-  const isWithGate = isGateDue(state, signature);
+  const isWithGate = isGateDue(state, signature, runtime.unsavedPause.isLeagueCheckDue);
 
   if (await isAbortedDuringSpreadWait(runtime, isWithGate)) {
     return state;
@@ -257,6 +262,7 @@ export async function syncSessionCommand(dependencies: SyncSessionDependencies):
     auth,
     recorder,
     pacing: createPacingState(),
+    unsavedPause: createUnsavedPause(),
     requests: createRequestCounter(),
     waitPorts: { fs: ports.fs, clock: ports.clock, sleep: pause, signal, profile: profile.files },
     stdout,
@@ -271,6 +277,13 @@ export async function syncSessionCommand(dependencies: SyncSessionDependencies):
     }
     /* eslint-enable no-await-in-loop -- end of the sequential block above */
   } finally {
+    await savePauseOnStop({
+      ...ports,
+      auth,
+      progressPath: profile.files.paths.progress,
+      unsaved: runtime.unsavedPause,
+      log: ports.log ?? stderr,
+    });
     // Runs on a throw too, so the process never ends unsettled without its
     // line. A holder still unsettled had no 2xx pricing search to probe on,
     // or only probe 429s.

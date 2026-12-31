@@ -2,7 +2,7 @@
 // so the request timeout is written once. `createFetchHttpPort` runs only against loopback, in
 // `shell-fetch.test.ts`, which pins the rejections `isTransportFailure` depends on (AD-8).
 
-import { mkdir, open, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdir, open, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import nodePath from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 
@@ -71,8 +71,56 @@ export async function writeTextFile(path: string, contents: string): Promise<voi
   await writeFile(path, contents, { encoding: 'utf8' });
 }
 
-function hasErrorCode(error: unknown, code: string): boolean {
-  return error instanceof Error && 'code' in error && error.code === code;
+function hasErrorCode(error: unknown, ...codes: readonly string[]): boolean {
+  return error instanceof Error && 'code' in error && codes.includes(String(error.code));
+}
+
+export interface RenamePorts {
+  readonly rename: (from: string, to: string) => Promise<void>;
+  readonly wait: (ms: number) => Promise<void>;
+}
+
+const REAL_RENAME: RenamePorts = { rename, wait: sleep };
+const RENAME_WAITS_MS = [100, 400, 1500] as const;
+
+/** On Windows a rename fails for as long as another program has the target open. */
+async function renameWithRetry(from: string, to: string, ports: RenamePorts, attempt = 0): Promise<void> {
+  try {
+    await ports.rename(from, to);
+  } catch (error) {
+    const waitMs = hasErrorCode(error, 'EPERM', 'EACCES', 'EBUSY') ? RENAME_WAITS_MS[attempt] : undefined;
+    if (waitMs === undefined) {
+      throw error;
+    }
+    await ports.wait(waitMs);
+    await renameWithRetry(from, to, ports, attempt + 1);
+  }
+}
+
+async function removeQuietly(path: string): Promise<void> {
+  try {
+    await rm(path, { force: true });
+  } catch {
+    // The caller throws the first error.
+  }
+}
+
+/** Synced before the rename: after a power cut the path holds the old text or the new one, never a part. */
+export async function replaceTextFile(
+  path: string,
+  contents: string,
+  ports: RenamePorts = REAL_RENAME,
+): Promise<void> {
+  const temporary = `${path}.tmp`;
+  await mkdir(nodePath.dirname(path), { recursive: true });
+  try {
+    await writeFile(temporary, contents, { encoding: 'utf8', flush: true });
+    await renameWithRetry(temporary, path, ports);
+  } catch (error) {
+    // On a full disk a leftover part would keep the space that the next write needs.
+    await removeQuietly(temporary);
+    throw error;
+  }
 }
 
 // `wx` is `O_CREAT | O_EXCL`: of two concurrent takers exactly one succeeds. The contents land
@@ -90,9 +138,15 @@ async function didCreateExclusive(target: string, contents: string): Promise<boo
     throw error;
   }
   try {
-    await handle.writeFile(contents, { encoding: 'utf8' });
-  } finally {
-    await handle.close();
+    try {
+      await handle.writeFile(contents, { encoding: 'utf8' });
+    } finally {
+      await handle.close();
+    }
+  } catch (error) {
+    // An empty lock counts as held, so it would block each later run.
+    await removeQuietly(target);
+    throw error;
   }
   return true;
 }
@@ -114,6 +168,9 @@ export function createNodeFilesystemPort(root: string): FilesystemPort {
     },
     writeTextFile(path, contents) {
       return writeTextFile(at(path), contents);
+    },
+    replaceTextFile(path, contents) {
+      return replaceTextFile(at(path), contents);
     },
     createExclusive(path, contents) {
       return didCreateExclusive(at(path), contents);

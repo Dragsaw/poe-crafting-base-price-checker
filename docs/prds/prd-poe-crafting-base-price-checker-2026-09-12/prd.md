@@ -1,7 +1,7 @@
 ---
 title: PoE2 Crafting Base Price Checker
 status: final
-revision: 53
+revision: 54
 created: 2026-09-12
 updated: 2026-12-31
 sources:
@@ -420,7 +420,7 @@ Raw listing currency never enters valuation; every price the player sees is a Di
 
 **Consequences (testable):**
 - `sync` normalises each listing to Divine once, at the sync boundary, and records the exchange observation used (AD-20).
-- A listing whose currency has no current rate counts as worth 0 Divine in the price and in the sample size, is never stored unnormalised, and the Sync Report names each such currency with the number of listings counted as 0 (AD-20, FR-25). So an entry with two or more such listings among those fetched prices at about 0 until the currency gets a rate. `[ASSUMPTION]` A Mirror listing counts as 0 for crafting bases, although Rare Jewels has a rate for Mirror (Rare Jewels PRD, PA-9). When divine has no current rate for the active league, an entry with readable listings is written as `not-yet-synced` for lack of an exchange rate instead (FR-9).
+- A listing whose currency has no current rate counts as worth 0 Divine in the price and in the sample size, is never stored unnormalised, and the Sync Report names each such currency with the number of listings counted as 0 (AD-20, FR-25). So an entry with two or more such listings among those fetched prices at about 0 until the currency gets a rate. A Mirror listing counts as 0 for crafting bases, although Rare Jewels has a rate for Mirror (Rare Jewels PRD, OQ-54). When divine has no current rate for the active league, an entry with readable listings is written as `not-yet-synced` for lack of an exchange rate instead (FR-9).
 - Currency rates are refreshed before any priced entry in the same Chunk (AD-7, AD-20).
 
 #### FR-24: Fail loudly on an unresolvable stat id or Base Type

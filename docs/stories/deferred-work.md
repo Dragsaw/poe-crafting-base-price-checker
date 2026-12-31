@@ -258,11 +258,6 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   retry_when: never — needs a human
 
 - source_spec: `docs/stories/plan-sync-any-currency-search.md`
-  summary: Add rates to `data/currencies.json` for the listing currencies `sync` counts as 0: regal, alch, vaal, annul, aug, transmute, mirror, and the greater and perfect chaos, exalted and regal orbs.
-  evidence: Each listing in such a currency pulls an entry's price toward 0, and two of them price it at the 0.0001 floor (plan E4, FR-23, AD-20). The sync report names each currency in an `unrated-listing-currency` record.
-  retry_when: never — needs a human
-
-- source_spec: `docs/stories/plan-sync-any-currency-search.md`
   summary: Decide whether a priced pair in two rated non-divine currencies should record both exchange observations.
   evidence: AD-16's one-observation rule records only the first one's rate (`priceOf` in `packages/sync/src/pricing/price-entry.ts`); the plan frontmatter `deferred[0]`. The rates are refreshed together, so their `asOf` agree today.
   retry_when: never — needs a human
@@ -303,17 +298,6 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     or `test/fixtures/`, and not `.npmrc`. The CSS lint test, the build and the fixture tests read them.
 
 - source_spec: `docs/initiative-rare-jewels/tickets/epic-pacer-and-sync-profiles/tickets/story-publish-only-the-active-profile-from-the-sync-host-result.md`
-  summary: Keep the prices that sync wrote after a half-done rebase when the tick aborts that rebase.
-  evidence: High. `clear_leftovers` in `ops/pi/tick.sh` runs `git rebase --abort` before anything saves the work tree. When a
-    power cut or a timeout ends a tick inside its rebase, `poe-sync` starts and writes new prices. The next tick drops
-    them and exits 0. The review of PR #307 reproduced it, and it is older than that PR. The case "aborts a half-done
-    rebase, then ticks normally" in `test/pi-tick.test.ts` writes fresh data in this state and does not check that it was
-    published. The *Rebase conflict* block of `ops/pi/README.md` has the safe order. Two more cases of the same
-    abort: when sync wrote untracked files that a later local commit also has, git refuses the abort, and every tick
-    fails until somebody helps. When the rebase stopped at the first of several local commits, sync goes on from that
-    older dataset, and the prices of the later commits stay only in the old commits. The tick does not log their id.
-
-- source_spec: `docs/initiative-rare-jewels/tickets/epic-pacer-and-sync-profiles/tickets/story-publish-only-the-active-profile-from-the-sync-host-result.md`
   summary: Make the *Pause syncing* loop of the sync host runbook wait for a tick that is `deactivating`.
   evidence: The loop in `ops/pi/README.md` waits only while the tick unit is `activating`. Systemd can report
     `deactivating` while `ExecStopPost` runs, and that command starts `poe-sync` again, so it can run after the pause.
@@ -326,23 +310,50 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   summary: Decide if the Crafting Bases ranking must read an old `no-listings` of another league as `league-mismatch`.
   evidence: `resolvedPrice` in `packages/core/src/price-trust.ts` checks the league of a `priced` observation only, so after a
     league change an old empty search still reads as empty in the new league. Rare Jewels has its own check (story 4.1).
-    The frozen snapshot of AD-19 hides the case, because Crafting Bases then ranks in the league of its snapshot.
+    AD-9 repairs such an entry only when its next search is answered and the fetch fails, so two entries with the same
+    history can show different reasons.
   retry_when: never — needs a human
 
 ## Deferred from: rare jewels story 3.2 (2026-12-31)
-
-- source_spec: `docs/initiative-rare-jewels/tickets/epic-exact3-trade-sync/tickets/story-run-the-rare-jewels-profile-through-the-sync-commands-result.md`
-  summary: Keep the pause of a 429 when the dataset write fails. Do this before rare jewels story 3.3.
-  evidence: `publish` in `packages/sync/src/chunk/run-chunk/publish-artifacts.ts` writes the dataset before the progress
-    file, so a failed dataset write loses `notBefore`, for both profiles. The code is older than PR #309. The review of
-    that PR reproduced it: with a `retry-after` of 3,600 s and one failed dataset write, the next request came after 36 s.
-    Progress must still never record a completion that the dataset does not hold.
 
 - source_spec: `docs/initiative-rare-jewels/tickets/epic-exact3-trade-sync/tickets/story-run-the-rare-jewels-profile-through-the-sync-commands-result.md`
   summary: Share the marking and recovery rules of the catalogue check between the two sync profiles.
   evidence: `checkEntryStats` in `packages/sync/src/rare-jewels/run-start.ts` repeats rules of `checkCatalogue` in
     `packages/sync/src/chunk/catalogue-check.ts`. A change of AD-7 or AD-9 in one file leaves the other profile on the
     old rule.
+
+## Deferred from: rare jewels story 5.1 (2026-12-31)
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-publish-the-rare-jewels-files-and-open-the-mode-from-the-page-address-result.md`
+  summary: Keep the mode switch on screen when Crafting Bases fails while it draws.
+  evidence: `packages/web/src/mode/PageRouter.tsx` puts `ModeBoundary` around Rare Jewels only, so a drawing error in `App`
+    removes the whole page. EXPERIENCE.md, *The mode switch*, says that the bar shows in every state of both modes. AD-51
+    asks for a boundary around the lazy mode only. UX must write the string first. No published data is known to cause it.
+  retry_when: never — needs a human
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-publish-the-rare-jewels-files-and-open-the-mode-from-the-page-address-result.md`
+  summary: Decide if a return to Crafting Bases may load and rank everything again.
+  evidence: `packages/web/src/mode/PageRouter.tsx` unmounts `App` in Rare Jewels, as AD-51 asks. The review of PR #313 saw seven
+    requests on each return, mostly `304`. Open rows and the unit control reset, and a network fault at that moment replaces
+    the ranking with the failure screen. Accept this in AD-51, or keep the last good set outside `App`.
+  retry_when: never — needs a human
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-publish-the-rare-jewels-files-and-open-the-mode-from-the-page-address-result.md`
+  summary: Make the Pages prune refuse each file of the build output that is not on its list.
+  evidence: `prunePages` in `tools/prune-pages.mjs` walks `data/` and not the build output, so a file that is only in the output
+    stays and is not reported. CI cannot reach this today: its checkout is fresh, and Vite empties the output first. Allow
+    only `ALLOWLIST`, `index.html` and `assets/`. The code is older than PR #313.
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-publish-the-rare-jewels-files-and-open-the-mode-from-the-page-address-result.md`
+  summary: Remove the paths of the sync host from the failure message of a sync report.
+  evidence: `failureRecord` in `packages/sync/src/chunk/run-chunk/failure-records.ts` copies `error.message`. A file error such as
+    `EACCES` holds an absolute path, and the site publishes the sync reports of both profiles. Found by reading, not
+    reproduced. The code is older than PR #313.
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-publish-the-rare-jewels-files-and-open-the-mode-from-the-page-address-result.md`
+  summary: Share one load hook between the two page modes.
+  evidence: `useRareJewelFiles` in `packages/web/src/rare-jewels/RareJewels.tsx` repeats the attempt, abort and retry logic of
+    `useLoadedView` in `packages/web/src/App.tsx`. Story 5.1 was not allowed to change `App.tsx`.
 
 ## Deferred from: rare jewels epic E01 retrospective (2026-12-31)
 
@@ -353,6 +364,54 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     what stays text. No test compares the `grep` patterns of *Files of the other profile* with the lines that
     `packages/sync/src/sync.ts` prints, so a changed log line can make real output look like a wrong write.
   retry_when: never — needs a human
+
+## Deferred from: half-done rebase of the publish tick (2026-12-31)
+
+- source_spec: `docs/stories/plan-keep-prices-after-a-half-done-rebase.md`
+  summary: Let the publish tick clear the untracked files that a cut checkout of the remote leaves.
+  evidence: Older than this plan, and it loses no data. A power cut in the checkout of a `git pull` can leave new files
+    of the remote as untracked files, because git writes the index last. The drift guard of `ops/pi/tick.sh` then exits
+    3 at each tick until a person helps.
+
+- source_spec: `docs/stories/plan-keep-prices-after-a-half-done-rebase.md`
+  summary: Let the publish tick remove a stale lock of the branch master.
+  evidence: Older than this plan, and it loses no data. A power cut in a commit can leave `.git/refs/heads/master.lock`.
+    `clear_leftovers` in `ops/pi/tick.sh` removes only `index.lock` and `HEAD.lock`, so each later commit fails until
+    a person helps.
+
+- source_spec: `docs/stories/plan-keep-prices-after-a-half-done-rebase.md`
+  summary: Decide whether the publish tick must keep a trade pause when a power cut truncates only the progress file
+    during a half-done rebase.
+  evidence: When the write of a pause to the progress file alone is cut off, no fresh sync file exists. The
+    same is true when the dataset and the progress file are both cut off. `leave_rebase` in `ops/pi/tick.sh` then takes the file for one that git wrote, copies it into `.git` and restores the version of
+    `master`, which can lack the pause. The same applies to an index entry that is still unmerged after a stopped tick.
+    The `git rebase --abort` that the plan replaced had the same loss. An exit 2 would stop the host after each power cut
+    in a checkout. PR #314 is to write the progress file with a temporary file, a flush and a rename. When sync does that,
+    it can no longer leave a cut-off progress file, and this entry can go. The name of the temporary file must match
+    `data/**/*.tmp`, which git ignores: with another name, a leftover gives exit 3 at each tick.
+  retry_when: never — needs a human
+
+- source_spec: `docs/stories/plan-keep-prices-after-a-half-done-rebase.md`
+  summary: Refuse a tick by hand while a sync runs in the same checkout.
+  evidence: `ops/pi/README.md` allows a tick by hand only while `poe-sync` is stopped, and nothing checks it. The unit
+    stops `poe-sync` first. When a sync writes a file between the check and the replacement in `leave_rebase` of
+    `ops/pi/tick.sh`, the new prices are lost. The `git rebase --abort` before it had the same window.
+
+- source_spec: `docs/stories/plan-keep-prices-after-a-half-done-rebase.md`
+  summary: Let the publish tick find a git object that is already empty before it commits or pulls.
+  evidence: The cause is closed: `ops/pi/tick.sh` sets `core.fsync=all` for each of its git calls, so a power cut no longer
+    leaves an empty object of a tick (git 2.36 or newer; the Pi has 2.47.3). What stays is an object that is empty from
+    before that change, from a git command by hand, or from a damaged card. `git add` reuses it, the commit then points to
+    it, and `git pull --rebase` fails and can remove the sync file from the checkout. A tick with an emptied dataset object
+    showed this under Git Bash. A check of the objects before the pull would find it.
+
+- source_spec: `docs/stories/plan-keep-prices-after-a-half-done-rebase.md`
+  summary: Keep files that a person staged by hand during a half-done rebase of the publish tick.
+  evidence: The independent review of PR #312 reproduced it. After `git add data` in a half-done rebase, git has the new
+    content, so `leave_rebase` in `ops/pi/tick.sh` takes a sync file for an old one, publishes the version of `master` and
+    exits 0. The new prices stay only as unnamed git objects. A staged edit of another file is also lost, because the
+    saved diff compares with the index. No script or runbook step does this `git add`. A fix can log the object id of each
+    replaced sync file that is in neither `HEAD` nor `master`, and take the diff against `HEAD`.
 
 ## Deferred from: rare jewels story 4.2 (2026-12-31)
 
@@ -372,7 +431,7 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   evidence: Two causes need no league change. First, the fetch gives no readable listing, and `priceOf` in
     `packages/sync/src/pricing/price-entry.ts` returns `no-listings`. Second, a triple is `no-listings`, a later search in the
     same league finds jewels, and the fetch fails: the old state stays under fresh search fields. Each can make a false scarce
-    row in `inferFourModJackpots`, and `core` cannot detect it. The `league-mismatch` repair in the entry of story 4.1 does
+    row in `inferFourModJackpots`, and `core` cannot detect it. The `league-mismatch` repair of AD-9 does
     not cover them. A separate PR after PR #314 changes this behaviour, and AD-9 must agree with it.
   retry_when: never — needs a human
 
@@ -387,4 +446,50 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   summary: For the epic 4 retrospective: [NOTE FOR ARCHITECT] Name the rare-jewels budget in the list of timed cases in `AGENT-WORKFLOW.md`.
   evidence: The paragraph *The gate runs in four places* lists the cases that `RANK_BUDGET_TIMING=off` skips. It names the rank gate
     and the tap budget of the advisor, and not `packages/core/src/rare-jewels/budget.data.test.ts`.
+  retry_when: never — needs a human
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-pure-valuation-core/tickets/story-hide-near-zero-and-mixed-jackpots-and-give-mirror-a-rate-result.md`
+  summary: Warn in `pnpm currencies:refresh` when a rate makes a very large jump from the rate in the file.
+  evidence: `planRates` in `tools/currencies-refresh/plan.ts` accepts each price above 0 from poe2scout, for every currency. A wrong
+    price stays in the listing prices until a later refresh and a new search. Mirror has the most risk, because its market is
+    thin: the capture has a quantity of 39, against 1,116,285 for Divine. The review of PR #321 got 0.00133 and 5,330,000 Divine
+    accepted after 5370, with no warning. The coordinator accepted the gap for story 4.3.
+  retry_when: never — needs a human
+
+## Deferred from: the pause that survives a failed write (2026-12-31)
+
+- source_spec: `docs/stories/plan-pause-survives-failed-write.md`
+  summary: Correct three points in `ops/pi/README.md` after the change of the sync writes.
+  evidence: First, the runbook has no step that ends a cookie hold-off. AD-30 has it: with sync stopped, remove
+    `authHoldOffUntil` from the progress file of each profile, and commit the edit of the inactive one, because the drift
+    check of `ops/pi/tick.sh` exits 3 on it. This also answers the entry of `plan-sync-auth-diagnostics.md`, which names one
+    file only. Second, *Truncated dataset.json* says that sync rewrites its files in place, and it now replaces them. The ledger
+    entry on a pause in a truncated progress file (`plan-keep-prices-after-a-half-done-rebase.md`) assumes the same. Third,
+    after a disk fault the operator must compare `notBefore` with the last 429 in the journal: when no progress write
+    succeeds before a restart, the pause is lost. That costs one or two early requests for each restart.
+
+- source_spec: `docs/stories/plan-pause-survives-failed-write.md`
+  summary: Close two small cases of the lock at the stop of a session.
+  evidence: The save in `packages/sync/src/chunk/run-chunk/pause-on-stop.ts` breaks a stale lock and only logs it, but AD-7 wants
+    a `stale-lock-broken` record. A second stop signal during that save can leave `data/sync.lock`, and the next sync off the
+    Pi then waits up to 6 h.
+
+- source_spec: `docs/stories/plan-pause-survives-failed-write.md`
+  summary: Give the temporary file of `replaceTextFile` a name for each process, and clean up old ones.
+  evidence: `packages/sync/src/shell.ts` uses `<path>.tmp`. When a run loses its lock during its writes, two processes can write the
+    same file for a moment. A leftover one that sync may not write makes each later write of that file fail.
+
+## Deferred from: the empty search of another league (2026-12-31)
+
+- source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
+  summary: [NOTE FOR UX] Choose words for `league-mismatch` that are also true when no price of the last league exists.
+  evidence: AD-9 gives this reason to an entry whose last league had an empty search. `packages/web/src/list/row/trust-words.ts`
+    then prints "price from last league", and no such price exists. The words "not checked in this league yet" are true in both
+    cases. `EXPERIENCE.md` (*Price trust*) owns the text.
+  retry_when: never — needs a human
+
+- source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
+  summary: [NOTE FOR PM] Match FR-9 and `docs/epics.md` to the exception of AD-9 for an empty search of another league.
+  evidence: FR-9 in `prd.md` defines the reason as "its observation is from another league", and such an entry has no observation.
+    `docs/epics.md` (the 4xx criterion that cites AD-9) says that a 4xx keeps the price state, without the exception.
   retry_when: never — needs a human

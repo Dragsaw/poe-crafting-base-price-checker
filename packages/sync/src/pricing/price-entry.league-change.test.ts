@@ -62,8 +62,10 @@ describe.each(FETCH_FAILURES)('createPricingStep: %s on the fetch', (_label, fai
     ['a price that names another league', observedIn('Standard'), 'Standard'],
     ['an earlier league-mismatch', MISMATCH, 'Standard'],
     ['an unresolvable state', { state: 'unresolvable' }, 'Standard'],
+    ['a missing exchange rate', { state: 'not-yet-synced', reason: 'no-exchange-rate' }, 'Standard'],
+    ['a price with no known search league', observedIn('Standard'), undefined],
   ] as const)('keeps %s', async (_case, price, lastSearchLeague) => {
-    const before: DatasetEntry = { ...PREVIOUS, price, lastSearchLeague };
+    const before: DatasetEntry = { ...unknownLeague, price, ...(lastSearchLeague !== undefined && { lastSearchLeague }) };
     expect(await entryAfter({ results: ids(1), ...failure, dataset: [before] })).toStrictEqual({
       ...before,
       lastAttemptedAt: NOW,

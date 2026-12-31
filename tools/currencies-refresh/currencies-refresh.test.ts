@@ -101,7 +101,7 @@ describe('refreshCurrencies', () => {
 
     expect(result.code).toBe(0);
     expect(result.error).toBe('');
-    expect(result.out).toContain('wrote 7 rates');
+    expect(result.out).toContain('wrote 8 rates');
     expect(rateIn(currenciesPath, 'divine')?.rate).toBe(1);
     expect(rateIn(currenciesPath, 'exalted')).toEqual({
       currencyId: 'exalted',
@@ -111,7 +111,20 @@ describe('refreshCurrencies', () => {
       asOf: '2026-10-11T12:34:56Z',
     });
     expect(rateIn(currenciesPath, 'chaos')).toMatchObject({ rate: 0.0937 });
+    expect(rateIn(currenciesPath, 'mirror')).toMatchObject({ rate: 5370, league: LEAGUE, asOf: '2026-10-11T12:34:56Z' });
+  });
+
+  it('exits 0 with a warning, and refreshes the rest, when the response has no mirror (E04-REQ-12)', async () => {
+    const { dataDirectory, currenciesPath } = makeDataDirectory();
+    const body = capturedBody();
+    serve({ '1': { ...body, Items: body.Items.filter((item) => item.ApiId !== 'mirror') } });
+
+    const result = await run(dataDirectory);
+
+    expect(result.code).toBe(0);
+    expect(result.error).toContain('warning: mirror');
     expect(rateIn(currenciesPath, 'mirror')).toBeUndefined();
+    expect(rateIn(currenciesPath, 'exalted')).toMatchObject({ asOf: '2026-10-11T12:34:56Z' });
   });
 
   it('keeps an entry the response lacks byte-identical and warns with its id', async () => {
@@ -125,7 +138,7 @@ describe('refreshCurrencies', () => {
 
     expect(result.code).toBe(0);
     expect(result.error).toContain('warning: not-on-poe2scout');
-    expect(readFileSync(currenciesPath, 'utf8')).toContain(`${extra}\n  ]`);
+    expect(readFileSync(currenciesPath, 'utf8')).toContain(`${extra},\n`);
   });
 
   it('fetches and merges every page', async () => {

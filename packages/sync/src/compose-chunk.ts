@@ -5,6 +5,7 @@ import type { ClockPort, FilesystemPort, GitPort, HttpPort, LeagueId, TrackedEnt
 import { loadCatalogueIds } from './catalogue/catalogue-ids.ts';
 import { runChunk, writeStderr } from './chunk/run-chunk.ts';
 import type { ChunkOutcome, ChunkPorts, ChunkSession, ChunkStep } from './chunk/run-chunk.ts';
+import type { UnsavedPause } from './chunk/run-chunk/pause-store.ts';
 import { CRAFTING_BASES_PROFILE } from './chunk/sync-profile.ts';
 import type { CuratedEntry, ProfileFiles, SyncProfile } from './chunk/sync-profile.ts';
 import { createLeagueGate } from './league/league-gate.ts';
@@ -13,7 +14,7 @@ import type { DataFileResult } from './load-data-file.ts';
 import { checkPinnedCap, PinnedCapExceededError, pinnedStarvationRecord } from './pinned-cap.ts';
 import { loadCurrencies } from './pricing/load-currencies.ts';
 import { loadItemTypes } from './pricing/load-item-types.ts';
-import { outputRates, resolveRates } from './pricing/normalise.ts';
+import { outputRates, resolveRates, withoutCurrencies } from './pricing/normalise.ts';
 import type { ItemTypes } from './pricing/search-body.ts';
 import { parseSyncProfileName, SYNC_PROFILE_ENV_VAR, SYNC_PROFILE_PATHS } from './rare-jewels/profile-selection.ts';
 import type { SyncProfileName } from './rare-jewels/profile-selection.ts';
@@ -49,6 +50,8 @@ export interface ComposeChunkPorts<Entry = TrackedEntry> {
   readonly requests?: RequestCounter;
   /** The session only: the chunk's session options (`ChunkSession`). */
   readonly session?: ChunkSession;
+  /** The session only: the pause that no file holds yet. */
+  readonly unsavedPause?: UnsavedPause;
   /** Live shells only: the process auth holder (AD-30), given to each governor. */
   readonly auth?: SessionAuth;
 }
@@ -113,7 +116,8 @@ function createChunkLoad<Entry extends CuratedEntry>(
     if (!cap.ok) {
       throw new PinnedCapExceededError(cap.error);
     }
-    const resolved = resolveRates(valueOf(await loadCurrencies(fs)), currencyRates);
+    const usedRates = withoutCurrencies(valueOf(await loadCurrencies(fs)), profile.unusedCurrencyIds);
+    const resolved = resolveRates(usedRates, currencyRates);
     const { rates } = resolved;
     const itemTypes = valueOf(await loadItemTypes(fs));
     const { league } = config;
@@ -139,7 +143,7 @@ function composeProfileChunk<Entry extends CuratedEntry>(
   options: ComposeChunkPorts<Entry>,
   profile: SyncProfile<Entry>,
 ): ComposedChunk<Entry> {
-  const { fs, clock, git, pid, log, session, auth } = options;
+  const { fs, clock, git, pid, log, session, unsavedPause, auth } = options;
 
   const requests = options.requests ?? createRequestCounter();
   const governor = createChunkGovernor(options, requests);
@@ -168,6 +172,7 @@ function composeProfileChunk<Entry extends CuratedEntry>(
     }),
     ...(log !== undefined && { log }),
     ...(session !== undefined && { session }),
+    ...(unsavedPause !== undefined && { unsavedPause }),
   };
 
   return { ports, run: () => runChunk(ports, profile), pacing: governor.pacing };

@@ -32,7 +32,7 @@ export const PriceStateSchema = z.discriminatedUnion('state', [
 
 export type PriceState = z.infer<typeof PriceStateSchema>;
 
-/** Latest observation per entry (AD-19); a failure stamps `lastAttemptedAt` only (AD-9). */
+/** Latest observation per entry (AD-19). AD-9 says what a failed search or fetch changes. */
 export const DatasetEntrySchema = z
   .strictObject({
     entryKey: z

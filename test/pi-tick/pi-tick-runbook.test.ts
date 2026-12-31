@@ -4,6 +4,7 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { OPS_PI, readText, type RunResult, Sandbox, seedTickRepos, writeLine } from '../pi-tick-sandbox.ts';
+import { runbookBlock } from './runbook-block.ts';
 
 const TICK = path.join(OPS_PI, 'tick.sh');
 const RATES = 'data/currencies.json';
@@ -12,15 +13,6 @@ const JEWEL_OUTPUTS = ['data/rare-jewels/dataset.json', 'data/rare-jewels/sync-p
 const RESET = 'git reset --hard origin/master';
 const SAVED = 'poe-sync-recovery';
 const SUBJECT = 'chore(data): sync dataset';
-
-/** The first `sh` block after the bold `title` that holds `content`, as an operator pastes it. */
-function runbookBlock(title: string, content: string): string {
-  const [, section = ''] = readText(OPS_PI, 'README.md').split(`\n**${title}.**`, 2);
-  const blocks = section.matchAll(/^ *```sh\n([\s\S]*?)\n *```$/gm).map(([, block = '']) => block);
-  const found = blocks.find((block) => block.includes(content));
-  expect(found, `${title}: ${content}`).toBeDefined();
-  return found ?? '';
-}
 
 /** Stops the block in place of `line`, as a dropped connection does. */
 function stopAt(block: string, line: string): string {

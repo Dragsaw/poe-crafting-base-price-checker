@@ -353,8 +353,9 @@ its own spine (AD-32 to AD-43) governs its inside.
   and the session waits, polling the lock file locally, until it is free or stale by AD-7's threshold.
   **A run inside a trade penalty is the same outcome:** `sync-progress.json` also carries
   AD-8's `notBefore` instant, and a run that takes the lock before that instant releases it,
-  sends nothing and exits 0, writing nothing except a `stale-lock-broken` record if it broke
-  a lock to get there (`packages/sync/src/chunk/run-chunk/pause-deferral.ts`).
+  sends nothing and exits 0. It writes nothing except a `stale-lock-broken` record if it broke
+  a lock to get there, and a pause that its session holds only in memory (AD-8)
+  (`packages/sync/src/chunk/run-chunk/pause-deferral.ts`).
   The batch command makes no assumption about what invokes it, how often, or where it runs.
 
   **The session waits on local state only, and never on a guessed cadence.** One pacing state
@@ -374,7 +375,8 @@ its own spine (AD-32 to AD-43) governs its inside.
   it (formula: `backoffMs` in `packages/sync/src/sync/session-state.ts`). A throw never stops the session; the first
   SIGINT or SIGTERM ends a wait at once, or lets the running entry finish, and exits 0.
   The league gate runs on the session's first chunk, on every new pass, and whenever the
-  configured league changes. The report's requests-per-source figure covers the session's
+  configured league changes. A check that was sent stays due until one passes, also when it is
+  refused or a later write of that chunk fails. The report's requests-per-source figure covers the session's
   current pass, and its not-reached figure is then the entries left in that pass.
 
   **The lock is recoverable, and a crash may not wedge the product.** The lock file carries
@@ -481,7 +483,14 @@ its own spine (AD-32 to AD-43) governs its inside.
   header cannot wedge syncing (formula: `penaltyOf` in `packages/sync/src/trade/client/yield-penalty.ts`). The
   in-process threshold is a `sync`-side constant (`INVALID_REQUEST_THRESHOLD` in
   `packages/sync/src/trade/invalid-requests.ts`), never a `data/config.json` field
-  (AD-19). The session honours the same `notBefore` by waiting until it (AD-7).
+  (AD-19). The session honours the same `notBefore` by waiting until it (AD-7). **The pause is saved
+  before the dataset, and the completions of the chunk after it**, so no single failed write loses the
+  pause or records an unpublished completion. Until the dataset is written, `sync-progress.json`
+  keeps its earlier completions, so a new pass starts on disk only with its dataset. Each write of the
+  dataset, progress and report goes to a temporary file that is flushed and then replaces the old
+  one, so a failed or cut write leaves the old one whole. A pause or a cookie hold-off (AD-30) that no write took stays in the memory of the
+  session, which tries again in each deferred run and when it stops. A process that ends before
+  such a write succeeds loses it, and so does a run whose lock was taken over.
 
   **Spread pacing, under the session.** The session paces every request with the **even
   spread**: before a request on a policy it waits the larger of the batch pacer's delay (a
@@ -820,8 +829,8 @@ its own spine (AD-32 to AD-43) governs its inside.
   run **aborts**, and **a cross-file failure is recorded in `sync-report.json`** with the
   failing check's payload (AD-17), so the abort is visible on the surface `web` already
   reads and not only in an exit code nobody watches. **An aborting run still writes
-  `sync-report.json`** — that file alone, by AD-3's path, with `dataset.json` and
-  `sync-progress.json` untouched — because a run that aborts without recording why leaves
+  `sync-report.json`** — that file alone, by AD-3's path, with `dataset.json`
+  untouched, and `sync-progress.json` too unless it takes a pause from memory (AD-8) — because a run that aborts without recording why leaves
   nothing to diagnose. The report reaches the site on the player's next push, like every other
   sync output (AD-3). The league gate does the same. This rule covers the gate aborts only;
   AD-9's malformed-request abort happens mid-chunk and is not a gate abort.
@@ -1279,7 +1288,7 @@ its own spine (AD-32 to AD-43) governs its inside.
   **The cross-file checks are defined once in `core`, and every shell holding both files
   runs them** — `web` at load, and **`sync` as a run-start gate before any priced entry
   consumes budget** (AD-12), a failure aborting the run non-zero and leaving
-  `sync-progress.json` untouched. The development tool `pnpm tracked:check` calls the same
+  the completions in `sync-progress.json` untouched. The development tool `pnpm tracked:check` calls the same
   `core` functions (`AGENT-WORKFLOW.md`). **The two shells differ in consequence by design.**
   `sync` aborts because a failed check means budget would be spent on a configuration
   that cannot be ranked. `web` **reports and still renders**: a cross-file failure is not
@@ -1446,7 +1455,9 @@ its own spine (AD-32 to AD-43) governs its inside.
   `dataset.json` carries **only the latest observation per tracked entry** — no history —
   each stamped with its league, alongside the current `CurrencyRate` set (AD-20). **`sync` does not filter `dataset.json` on write** — league filtering
   happens once, in `core`, so a league change neither rewrites the dataset nor blanks the
-  site while a re-sync runs. Historical prices are recovered from the git log of the operator's
+  site while a re-sync runs. One write is an exception: AD-9 replaces an empty search of another
+  league after a failed fetch. That result can still be right for the league that Crafting Bases
+  shows, and its loss is accepted. Historical prices are recovered from the git log of the operator's
   data commits — so history is as fine as the publish cadence, not the chunk cadence (AD-3) —
   and **no component may depend on in-file history or on git history**. No v1 feature reads
   either (*Deferred*). A chunked partial refresh
@@ -1773,7 +1784,10 @@ its own spine (AD-32 to AD-43) governs its inside.
   (AD-9's request with no answer).
 
   **A failed cookie is held off across processes.** `sync-progress.json` records when a retry
-  is due, never the value; until then sync sends no probe (AD-7).
+  is due, never the value; until then sync sends no probe (AD-7). AD-8 owns how that time is saved.
+  An operator ends a hold-off with sync stopped: removing `authHoldOffUntil` from the progress file
+  of each profile (AD-46) is enough. The file of the inactive profile is frozen on the sync host, so
+  the operator commits that edit before the next publish tick.
 
   **The console carries the auth state; the report does not.** `SyncRunReport` has no auth
   field. The only traces are the report's `session-probe` request count (AD-12) and

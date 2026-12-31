@@ -74,7 +74,7 @@ Verify: the record holds a value for each row above.
 
 A step that names a row above adds only its time or its extra check.
 
-1. Before the switch (owner): story 1.4 is on the host, and one tick under the old profile exits 0.
+1. Before the switch (owner): story 1.4 is on the host, and one tick under the old profile exits 0. Before the profile line is edited, `data/currencies.json` on the host holds a `mirror` entry. Story 4.3 adds it with the second tick after its merge, because a tick refreshes the rates before it pulls. If the entry is absent, run the tick again. If the tick prints a warning that names `mirror`, poe2scout has no Mirror price, and the owner decides whether to wait.
 2. After the switch (owner): do the row *The host after the switch*. No old pause is active.
 3. First requests (owner): the first league check and the first search succeed. Then read the limits for the row *OQ-49*.
 4. As soon as one `Ruby` and one `Emerald` price is published: do the `INV-5` row. Do not wait for the full pass. If a listing does not have exactly three modifiers, the owner switches back.
@@ -100,7 +100,9 @@ A step that names a row above adds only its time or its extra check.
 - Open question: OQ-49, the search allowance with the session cookie. This story closes it.
 - Method for OKR-1: the start is the earliest `lastAttemptedAt` in the first tick commit after the switch. The end is the latest first attempt over the tick commits, up to the first commit in which every active key is complete. A key is complete when its `lastSearchLeague` is the active league or its state is `unresolvable`. The record names both commits. A later commit alone reads too short, because the next pass overwrites early times.
 - If `Ruby` or `Emerald` fails the A-9 test, their prices are wrong. The owner then decides whether to switch the profile back.
-- A pass takes between one and three days at the modelled rates of `AD-45`, plus the stops for each publish tick.
+- A pass takes about 46 h with the session cookie and about 92 h without it, at the modelled rates of `AD-45`, plus the stops for each publish tick. Only the first is inside the Passable band of OKR-1, so the pass needs the cookie.
+- The owner's own searches on the trade site share the limit of the home address with the host. During the pass, the owner notes the time of each larger set of price checks, so that a `429` can be compared with it.
+- Decision: 2026-12-31, the owner lowered the target share of the trade pace from 88% to 65%. `AD-45` holds the reason and the rates.
 - Live pace of story 1.1: OKR-1 alone does not test the pacer. For each tick window of the pass, also count the entries whose `lastAttemptedAt` is after the previous tick commit, and divide by the hours. Compare that rate with the modelled rate of `AD-45` for the limits that were in force.
 - The limits can change during the pass, because a refused cookie starts a hold-off of 24 h. The owner therefore gives the output of `pnpm sync:auth-status` at the start and at the end, and the time and the outcome word of each cookie outcome in the journal, for example `unauthenticated (expired)`. The owner does not copy the rest of the line, because it holds header values. State which windows ran with the cookie.
 - Before the count for CM-1, the owner checks that the oldest line of `journalctl -u poe-sync` is older than the 24 hours. A log in memory ends at a reboot, and a count of 0 would then prove nothing.
