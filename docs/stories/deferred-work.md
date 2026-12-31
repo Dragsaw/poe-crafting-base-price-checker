@@ -234,11 +234,6 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   evidence: `test/session-cookie-shells.test.ts` `MAY_IMPORT` now names `sync/src/auth-status/auth-status.ts`; `packages/sync/src/auth-status/status-file.ts` writes `.sync-auth-status.json`. AD-30 in `ARCHITECTURE-SPINE.md` still says only the `sync` and `sync:batch` shells read the cookie and names only the `session-probe` count and `authHoldOffUntil` as traces.
   retry_when: never — needs a human
 
-- source_spec: `docs/stories/plan-sync-auth-diagnostics.md`
-  summary: [NOTE FOR OPERATOR/ARCHITECT] ops/pi/README.md gives no sanctioned step for clearing an active authHoldOffUntil after a cookie rotation (set-poesessid.sh does not clear it); owner decided 2026-12-14 not to auto-clear.
-  evidence: `ops/pi/set-poesessid.sh` writes only the `POESESSID=` line of `.env`; `SessionAuth.settleHeldOffIfDue` in `packages/sync/src/trade/session-auth.ts` settles `held-off` from `data/sync-progress.json` alone, so a rotated cookie waits out the hold-off.
-  retry_when: never — needs a human
-
 ## Deferred from: Pages deploy retry review (2026-12-16)
 
 - source_spec: `docs/stories/plan-ci-pages-deploy-retry.md`
@@ -380,18 +375,6 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     a person helps.
 
 - source_spec: `docs/stories/plan-keep-prices-after-a-half-done-rebase.md`
-  summary: Decide whether the publish tick must keep a trade pause when a power cut truncates only the progress file
-    during a half-done rebase.
-  evidence: When the write of a pause to the progress file alone is cut off, no fresh sync file exists. The
-    same is true when the dataset and the progress file are both cut off. `leave_rebase` in `ops/pi/tick.sh` then takes the file for one that git wrote, copies it into `.git` and restores the version of
-    `master`, which can lack the pause. The same applies to an index entry that is still unmerged after a stopped tick.
-    The `git rebase --abort` that the plan replaced had the same loss. An exit 2 would stop the host after each power cut
-    in a checkout. PR #314 is to write the progress file with a temporary file, a flush and a rename. When sync does that,
-    it can no longer leave a cut-off progress file, and this entry can go. The name of the temporary file must match
-    `data/**/*.tmp`, which git ignores: with another name, a leftover gives exit 3 at each tick.
-  retry_when: never — needs a human
-
-- source_spec: `docs/stories/plan-keep-prices-after-a-half-done-rebase.md`
   summary: Refuse a tick by hand while a sync runs in the same checkout.
   evidence: `ops/pi/README.md` allows a tick by hand only while `poe-sync` is stopped, and nothing checks it. The unit
     stops `poe-sync` first. When a sync writes a file between the check and the replacement in `leave_rebase` of
@@ -444,16 +427,6 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   retry_when: never — needs a human
 
 ## Deferred from: the pause that survives a failed write (2026-12-31)
-
-- source_spec: `docs/stories/plan-pause-survives-failed-write.md`
-  summary: Correct three points in `ops/pi/README.md` after the change of the sync writes.
-  evidence: First, the runbook has no step that ends a cookie hold-off. AD-30 has it: with sync stopped, remove
-    `authHoldOffUntil` from the progress file of each profile, and commit the edit of the inactive one, because the drift
-    check of `ops/pi/tick.sh` exits 3 on it. This also answers the entry of `plan-sync-auth-diagnostics.md`, which names one
-    file only. Second, *Truncated dataset.json* says that sync rewrites its files in place, and it now replaces them. The ledger
-    entry on a pause in a truncated progress file (`plan-keep-prices-after-a-half-done-rebase.md`) assumes the same. Third,
-    after a disk fault the operator must compare `notBefore` with the last 429 in the journal: when no progress write
-    succeeds before a restart, the pause is lost. That costs one or two early requests for each restart.
 
 - source_spec: `docs/stories/plan-pause-survives-failed-write.md`
   summary: Close two small cases of the lock at the stop of a session.

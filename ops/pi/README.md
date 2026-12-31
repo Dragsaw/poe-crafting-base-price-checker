@@ -16,6 +16,51 @@ operator job outside the product (AD-3), so this directory is operator tooling, 
 Steps marked **HUMAN** are for the operator only. The agent does every other step over
 `ssh <pi-user>@<pi-host>.local` from the PC.
 
+## The prices are old: check this first
+
+Nothing sends an alert, so look here when the page shows old prices. These commands only read. From the PC,
+log in with `ssh <pi-user>@<pi-host>.local`, and paste:
+
+```sh
+cd <repo-dir>
+date -u +%Y-%m-%dT%H:%M:%SZ
+systemctl is-active poe-sync poe-sync-tick.timer
+COREPACK_ENABLE_DOWNLOAD_PROMPT=0 pnpm sync:auth-status
+journalctl -q -u poe-sync --since '-1 hour' | grep -c ', 1 completed'
+journalctl -q -u poe-sync --no-pager -n 15
+journalctl -q -u poe-sync-tick --no-pager -n 15
+```
+
+Read the answers from the top, and stop at the first one that is not healthy:
+
+| Answer | Healthy | If not |
+|---|---|---|
+| `is-active` | `active` two times | First line `inactive` or `deactivating`, second `active`: a tick runs. Look again after 45 minutes. Both `inactive`: syncing is paused. Finish the procedure that paused it, then use *Resume syncing* (*3. Operate*). First line `activating`: sync fails at each start, and the session log names the reason. |
+| `profile:` | The profile whose prices you look at | The prices of the other profile stay as they are until you switch (*Switch the profile*). |
+| `cookie:` and `hold-off:` | `present, valid` and `none` | *Rotate POESESSID*. A hold-off that is `past` needs no step. For `unreadable`, follow *Broken progress file*. |
+| The number | 50 to 65. Half of that without a login. Less when a tick ran in that hour. | Read the last `waiting` line in the table below. |
+| The last tick | Not older than 4 hours, and ends with `tick: done` | Find its exit status in *3. Operate*. |
+
+If all of this is healthy, open the *Actions* page of the GitHub repository. The last run of `deploy.yml` must
+be green. If its `pnpm check` step names a sync file, follow *Truncated `dataset.json`*.
+
+Sync sends at most 65 searches in an hour, in practice about 61. One search prices one entry. With 3,900 tracked
+entries, a full pass takes about 64 hours. So a price that is two or three days old is normal.
+
+What the session log tells you. Its `waiting until` times are in UTC (`Z`):
+
+| Line | Meaning | Do |
+|---|---|---|
+| `waiting until … (spreading requests …)` | The normal pace. A long wait also names the limit that causes it. | Nothing |
+| `waiting until … (a failed login)` | Pricing stops, for 6 hours at most | *Rotate POESESSID*, step 1 |
+| `the login check is still open` | The first search did not show if the cookie works | Nothing. Sync tries again by itself, after a pause if there is one. |
+| `waiting until … (a 429)` | The trade site asked for a pause | Wait until that time |
+| `waiting until … (a trade penalty)`, `a previous chunk set a pause until …` | A pause from before a restart. An older line has the reason. | Wait until that time |
+| `waiting until … (a rejected request …)` | The trade site refused a search as wrong | Ask, with the lines before it |
+| `waiting for an input file …` | `nothing due`: normal. `a refused input or a league mismatch`: a file in `data/` is wrong, or the league changed. | The lines before it name the file. Correct it on the PC and push. |
+| `the fetch was answered with no readable listing (…)` | Sync found items and could not read a price. The old prices stay. | Nothing for a few entries. Ask when most entries have it. |
+| `saving the pause … failed`, `the pause of this session is not saved` | The disk refused a write, and a restart can lose the pause | Look for a full disk with `df -h`, and ask |
+
 ## Placeholders
 
 Replace these everywhere. Never commit the real values. Record them in
@@ -255,6 +300,15 @@ The files of the other profile are frozen: a change in one of them is drift.
    Expected: the last line is `status 0`. For `status 3`, follow *Files of the other profile*, and do
    this step again. For any other status, repair it with the exit-status table and *4. Recovery*, but
    do not resume syncing there, and do this step again. Do not go on before you see `status 0`.
+   Before a switch to rare jewels, also check that the rates have a price for the Mirror of Kalandra:
+
+   ```sh
+   grep -c '"mirror"' <repo-dir>/data/currencies.json
+   ```
+
+   Expected: `1`. For `0`, tick by hand once more: the first tick that pulls a new version still refreshes with
+   the old one. If it stays `0`, the tick prints `currencies:refresh: warning: mirror: …`: the source has no
+   Mirror price now. You can go on, but sync then counts a listing in Mirrors as 0 Divine.
 3. **HUMAN: edit the profile line in `<repo-dir>/.env`.** Write no spaces after `=`:
    - From crafting bases to rare jewels: `POE_SYNC_PROFILE=rare-jewels`.
    - From rare jewels to crafting bases: `POE_SYNC_PROFILE=crafting-bases`, or remove the line.
@@ -318,6 +372,8 @@ changes frozen data on the site. Syncing must be paused.
    `yielded, 0 completed` after a 429 or an error message, is a run that can also have written files. It
    does not name its profile.
 5. Decide. Use the first line that applies:
+   - The only path is a `sync-progress.json`, and you removed a login time from it (*Rotate POESESSID*): the
+     commit of that procedure is missing. Do step 6.
    - A line with ` completed: ` belongs to the other profile: the files are its unpublished output. Do
      step 6.
    - The log is not complete, or a line has no ` completed: `: you are not sure. Do step 8.
@@ -423,24 +479,107 @@ failed install runs again in the next tick.
 | Exit status | Meaning |
 |---|---|
 | 2 | Wrong setup: no repository directory, no git work tree, detached `HEAD`, another branch, a running git process, an unknown `POE_SYNC_PROFILE`, or a `.env` that node cannot read. Also a half-done rebase that the tick cannot end safely: a rebase of another branch, a `git am`, a branch `master` that git cannot read, a sync file that node cannot read, or an unreadable progress file next to unpublished prices (*Unreadable progress file in a half-done rebase* in *4. Recovery*). The rebase and the sync files are then unchanged. For each case with no other procedure, follow *A tick that needs a person* in *4. Recovery*. |
-| 3 | Drift guard |
-| 4 | `git pull --rebase` failed. A conflicting rebase was aborted. |
-| 5 | `git push` failed |
-| 6 | `pnpm install` failed |
+| 3 | Drift guard. The log names the paths. For a sync file of the other profile, follow *Files of the other profile*. Clean each other path by hand. |
+| 4 | `git pull --rebase` failed. A conflicting rebase was aborted. For `CONFLICT` in the log, follow *Rebase conflict* in *4. Recovery*. For a network error, wait for the next tick. |
+| 5 | `git push` failed. The next tick tries again. |
+| 6 | `pnpm install` failed. The next tick tries again. |
 | Other non-zero | An unexpected failure. The ERR trap logs the line, the status and the command. |
+
+When the next tick fails in the same way and no procedure helps, follow *A tick that needs a person*.
 
 ### Rotate POESESSID
 
-**HUMAN:** from the PC, run
+The cookie is the login of sync. Without it, sync works at half the pace. After a refused login, sync does not
+try any cookie for 24 hours, also not a new one, and it stops pricing for up to 6 hours. This repeats after each
+24 hours until the cookie is replaced.
 
-```sh
-ssh -t <pi-user>@<pi-host>.local <repo-dir>/ops/pi/set-poesessid.sh
-```
+1. Look at the login (*Check the session cookie*):
+   - `hold-off: none`: do only the **HUMAN** step below.
+   - The log has `the login check is still open` with `cf-mitigated=`, and no `unauthenticated` line after it:
+     Cloudflare stopped one search, and the cookie can be good. Change nothing. Sync tries it again after 6 hours.
+   - Any other hold-off: do *Use a new cookie at once*.
+2. **HUMAN:** from the PC, run
 
-and paste the cookie at the hidden prompt. The script replaces or adds only the `POESESSID=` line
-of `.env`, keeps the other lines, sets mode 600, and restarts `poe-sync`. When a tick runs at that
-moment, the script does not restart `poe-sync`, and the tick starts it with the new value at its
-end.
+   ```sh
+   ssh -t <pi-user>@<pi-host>.local <repo-dir>/ops/pi/set-poesessid.sh
+   ```
+
+   and paste the cookie at the hidden prompt. The script replaces or adds only the `POESESSID=` line
+   of `.env`, keeps the other lines, sets mode 600, and restarts `poe-sync` if it runs. When a tick runs at
+   that moment, the script does not restart `poe-sync`, and the tick starts it with the new value at its
+   end.
+
+**Use a new cookie at once.** The hold-off and the pause are in the progress files of both profiles. This
+procedure removes them.
+
+1. Run the *Pause syncing* block. Do this first, because a session that stops can still write these times.
+2. Tick, so that git has all prices before you change a file:
+
+   ```sh
+   COREPACK_ENABLE_DOWNLOAD_PROMPT=0 bash <repo-dir>/ops/pi/tick.sh <repo-dir>; echo "status $?"
+   ```
+
+   Expected: `status 0`. If `status 3` names only a `sync-progress.json`, an earlier run of this procedure
+   stopped before step 5: do step 5, and then this step again. For any other status, leave syncing paused, and
+   use the exit-status table.
+3. Print the time now, the saved times, and the pauses that came from a login:
+
+   ```sh
+   cd <repo-dir>
+   date -u +%Y-%m-%dT%H:%M:%SZ
+   grep -sHoE '"(notBefore|authHoldOffUntil)": *"[^"]*"' data/sync-progress.json data/rare-jewels/sync-progress.json
+   journalctl -q -u poe-sync --since '-2 days' | grep -F '(a failed login)'
+   ```
+
+   Choose `<fields>`:
+   - Each `notBefore` that is later than now is also in a line with `(a failed login)`:
+     `authHoldOffUntil notBefore`.
+   - In each other case: `authHoldOffUntil`. A later `notBefore` is then a pause that the trade site asked for,
+     and sync waits until it is past. Never remove only `notBefore`.
+4. Remove the times. Paste the whole block at once:
+
+   ```sh
+   (
+     set -eu
+     cd <repo-dir>
+     node -e '
+       const fs = require("node:fs");
+       const [fields, ...files] = process.argv.slice(1);
+       for (const file of files.filter((name) => fs.existsSync(name))) {
+         const progress = JSON.parse(fs.readFileSync(file, "utf8"));
+         const found = fields.split(" ").filter((field) => field in progress);
+         if (found.length === 0) continue;
+         for (const field of found) delete progress[field];
+         fs.writeFileSync(file + ".tmp", JSON.stringify(progress, null, 2) + "\n");
+         fs.renameSync(file + ".tmp", file);
+       }
+     ' '<fields>' data/sync-progress.json data/rare-jewels/sync-progress.json
+     echo REMOVED
+     git status --short
+   )
+   ```
+
+   Expected: a line `REMOVED`, and then the changed files. If node prints an error, a progress file is bad:
+   follow *Broken progress file* (*4. Recovery*), and do this step again.
+5. If that list has the `sync-progress.json` of the profile that is not active (*Sync profiles*), commit it.
+   The next tick otherwise exits with status 3. `<path>` is that file:
+
+   ```sh
+   cd <repo-dir>
+   git commit -m 'chore(data): end the login hold-off' -- <path>
+   ```
+
+   Expected: `git status --short` no longer lists it. The next tick pushes the commit, and it publishes the file
+   of the active profile without your help.
+6. **HUMAN:** run `set-poesessid.sh`, as above. It does not start a paused `poe-sync`.
+7. Resume syncing, and look at the session log after some minutes:
+   - `authenticated: leg=probe`: the new cookie works.
+   - `the login check is still open`, then a pause: Cloudflare stopped the search. Wait for the pause, and change
+     nothing.
+   - `unauthenticated (probe-rejected)` or `(not-elevated)`: the new cookie does not work either. Copy it again
+     from the browser while you are logged in on the trade site, and start again with step 1.
+
+You can stop after any step and start again with step 1.
 
 ### Check the session cookie
 
@@ -459,7 +598,8 @@ unknown:
   file that it cannot read, the line shows `unreadable <path>` (*Broken progress file* in
   *4. Recovery*). `written` is derived as `until` minus 24 h: the time of the progress
   write that set the hold-off, not the exact time of the failure. While the hold-off is active, sync sends no probe (AD-30), also
-  with a rotated cookie.
+  with a rotated cookie (*Use a new cookie at once*). After a first Cloudflare challenge, the line shows a hold-off
+  that is `past`. `until` is then the time of the challenge, and `written` is 24 hours too early.
 - `last outcome:` the last outcome that a probe or a cookie response settled, with its time and
   command, or `none recorded`. It comes from `.sync-auth-status.json` in the repository root. Git
   ignores that file. The states `absent`, `malformed`, `held-off` and `not-probed` are not
@@ -474,10 +614,12 @@ unknown:
   `.sync-auth-status.json`, and the time is when that answer arrived. They are evidence for the
   operator (OQ-49).
 
-The journal keeps every outcome line:
+The journal keeps every outcome line. `probe-rejected` (the first search was refused), `not-elevated` (the first
+search was answered as logged out) and `expired` (a later request showed that the login ended) each start the
+same 24-hour hold-off. The first and the last also stop pricing for up to 6 hours:
 
 ```sh
-journalctl -u poe-sync --since '-2 days' | grep -E 'pnpm sync(:batch)?: (un)?authenticated|hold-off reason'
+journalctl -u poe-sync --since '-2 days' | grep -E 'pnpm sync(:batch)?: (un)?authenticated|hold-off reason|login check is still open|a failed login'
 ```
 
 An outcome line that a response settled ends with evidence, for example
@@ -486,17 +628,19 @@ A missing value prints `-`, and each header value is cut to 160 characters. The 
 
 | Field | Meaning |
 |---|---|
-| `leg` | The request that settled the outcome: `probe` (the first search of the process, which carries the cookie), `search` or `fetch`. |
+| `leg` | The request that settled the outcome: `probe` (the first search of the process, which carries the cookie), `search` or `fetch`. A line `the login check is still open` has the same fields, and settles nothing. |
 | `status` | The HTTP status of the answer. |
 | `policy`, `rules` | The `X-Rate-Limit-Policy` and the rule names of `X-Rate-Limit-Rules` of the answer. |
 | `cf-ray`, `server`, `cf-mitigated`, `content-type` | The same response headers. `cf-ray` identifies the request at Cloudflare. |
 | `body` | The first 160 characters of a body that is not JSON, with the cookie redacted. |
 | `error-code` | Only for a JSON body: the numeric `error.code` of the trade API. Nothing else of a JSON body is shown. |
+| `baseline` | Only in old lines, as is the outcome `probe-failed`. Sync no longer writes them. |
 
-How to read a downgrade:
+How to read the evidence:
 
+- `rules=` with more than one name, for example `Account,Ip`: the login works.
 - `status=401` or `403` with `server=cloudflare`, a `cf-mitigated` value or an HTML body: Cloudflare
-  answered, not the trade API.
+  answered, not the trade API. The cookie can still be good.
 - `status=401` or `403` with an `error-code` and no `cf-mitigated`: the trade API refused the cookie.
   Rotate it (*Rotate POESESSID*).
 - `status=200` with one name or none in `rules`: the trade API
@@ -552,14 +696,17 @@ is paused:
 
    Expected: the last line is the present time. Each line above it is one pause.
 2. If a pause time is later than the present time, wait until it is past. Leave syncing paused.
-3. If the progress file is cut off, its times can be lost. Then look for them in the session log:
+3. A progress file can lack a time in two cases: it is cut off, or the disk refused a write. Then look in the
+   session log:
 
    ```sh
-   journalctl -u poe-sync --since '-2 days' | grep -E 'deferred until|unauthenticated' | tail
+   journalctl -u poe-sync --since '-2 days' \
+     | grep -E 'waiting until .*\((a 429|a failed login|a rejected request|a trade penalty)|deferred until|unauthenticated|login check is still open|pause .*(failed|not saved)' | tail
    ```
 
-   Wait until each `until` time is past. After a line with `unauthenticated (expired)`, wait 24 h from
-   the time of that line.
+   Wait until each `until` time is past. After a line with `unauthenticated (expired)`, `(probe-rejected)` or
+   `(not-elevated)`, wait 24 h from the time of that line. A line that ends in `failed` or `not saved` has no time:
+   the lines before it have one.
 
 **Copy the sync files aside.** No step of this runbook deletes or replaces a sync file that is not saved
 outside the checkout. This block saves the sync files of both profiles. Do it while syncing is paused:
@@ -740,10 +887,9 @@ git -C <repo-dir> reset --hard origin/master
 
 Expected: the last line starts with `HEAD is now at`. Go on with step 3.
 
-**Truncated `dataset.json`.** A power cut during a write can leave the `dataset.json` of a profile
-empty or cut off, because sync rewrites the file in place. The same can happen to its
-`sync-progress.json` and `sync-report.json`. The deploy gate reads all six
-files, and a bad one stops the deploy. Check the six sync files of both profiles:
+**Truncated `dataset.json`.** A sync file can be empty or cut off after a power cut during a git checkout, or
+on a damaged card. Sync itself no longer causes this: it writes `<file>.tmp`, and then renames it. The deploy
+gate reads all six files, and a bad one stops the deploy. Check the six sync files of both profiles:
 
 ```sh
 cd <repo-dir>
@@ -933,16 +1079,26 @@ To find the file, use one of these:
    pnpm test:data
    ```
 
-   Expected: the gate passes. Then do step 7. If it names one of the three files, do step 4 again from the
-   next older commit, and then this step. When no commit is good, do step 6. If the gate passes and
-   `git status --short` prints nothing, the damage is not in git but only on the Pi. Then omit steps 6 to 8.
-   On the Pi, do step 7 of *Files of the other profile* (*3. Operate*), run *Tick by hand* to status 0, and
-   resume syncing. If the gate fails for another reason, commit nothing, undo the change, leave syncing
-   paused, and ask the owner. This undoes it:
+   - The gate passes, and `git status --short` lists files: do step 7.
+   - The gate passes, and `git status --short` prints nothing: your `master` is good. Make sure that the remote
+     has it too:
 
-   ```sh
-   git restore --source=HEAD --staged --worktree -- <sync-dir>
-   ```
+     ```sh
+     git push origin master
+     ```
+
+     If git refuses the push, run `git pull --rebase`, and push again. If it pushed a commit, an earlier run of
+     this procedure stopped before its push: do step 8. If it prints `Everything up-to-date`, the damage is only
+     on the Pi. Then, on the Pi, do step 7 of *Files of the other profile* (*3. Operate*), run *Tick by hand* to
+     status 0, and resume syncing.
+   - The gate names one of the three files: do step 4 again from the next older commit, and then this step. When
+     no commit is good, do step 6.
+   - The gate fails for another reason: commit nothing, undo the change, leave syncing paused, and ask the
+     owner. This undoes it:
+
+     ```sh
+     git restore --source=HEAD --staged --worktree -- <sync-dir>
+     ```
 6. Only when no commit is good, and only for `rare-jewels`: remove the three files. The gate accepts their
    absence, and the next sync of that profile starts from nothing. The copy of step 3 stays:
 
@@ -972,7 +1128,7 @@ stale `.git/refs/heads/master.lock`, an empty `.git/index`, and untracked files 
 1. Run the *Pause syncing* block.
 2. Do *Copy the sync files aside*. If it fails, change nothing.
 3. Leave syncing paused, change nothing in `.git`, and ask. Send the output of the tick
-   (*Logs*) and of `git -C <repo-dir> status`.
+   (`journalctl -u poe-sync-tick -n 50`) and of `git -C <repo-dir> status`.
 
 **Untracked sync file.** Before the first tick of a profile, git has no copy of its sync files. Then move
 the three files aside. The next sync of that profile starts from nothing.
@@ -1000,7 +1156,8 @@ the three files aside. The next sync of that profile starts from nothing.
 `data/currencies.json.tmp`. It also ends a half-done rebase and keeps what sync wrote since (*What a tick
 does* in *3. Operate*). No step is necessary when the next tick exits with status 0. For another
 status, use the exit-status table (*3. Operate*). When it gives no procedure, follow *A tick that needs a
-person*.
+person*. A `<file>.tmp` beside a sync file is what a cut write leaves. Git ignores it, and the next write
+replaces it.
 
 **Dead SD card.** Flash a new card and run this runbook again. The `dataset.json` and
 `sync-progress.json` of each profile are in git, so the loss is at most the data since the last tick.
@@ -1028,7 +1185,8 @@ that records the run.
       passes, or it fails and the *Truncated `dataset.json`* recovery was done and recorded.
 - [ ] The tick refreshes the rates: after a tick, `journalctl -u poe-sync-tick` shows
       `currencies:refresh: wrote`, no `tick: WARNING:` line and no `currencies:refresh: warning:`
-      line (a partial refresh prints the latter and still exits 0), the tick commit on `master`
+      line (a partial refresh prints the latter and still exits 0). One warning is allowed: `mirror: …; no entry
+      added`, when the source has no Mirror price. The tick commit on `master`
       holds `data/currencies.json` with a fresh `asOf`, and `pnpm currencies:refresh` ran on the
       `--prod` install with no module-not-found error.
 - [ ] `MemoryMax` has an effect: `cat /sys/fs/cgroup/system.slice/poe-sync.service/memory.max`
