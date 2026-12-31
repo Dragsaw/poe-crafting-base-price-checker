@@ -130,7 +130,7 @@ Paths are in `packages/sync/src/` unless they start with `packages/` or `docs/`.
 The build kept the intent. It made these choices where the plan was open:
 
 - The published files of E03-REQ-12 are the dataset, the report and the progress. `tracked.data.test.ts` parses the list.
-- Only the rare-jewels dry run reads the two captures. When one is absent, that run fails and names the file. `pricing/fixture-port.ts` and `pricing/fixture-names.ts` need no edit, although the story lists them.
+- Only the rare-jewels dry run reads the two captures. When one is absent, that run fails and names the file. `pricing/fixture-port.ts` and `pricing/fixture-names.ts` need no edit. The file list of the story is corrected.
 - `sync.ts` and `sync-batch.ts` need no edit: both read the registry.
 - The tests of the captures are in `rare-jewels/captured-fixtures.test.ts`, not in `pricing/fixture-port.test.ts`.
 
@@ -164,6 +164,7 @@ Each guard was disabled alone, after the review fixes, and restored. At least on
 | League in the name of the capture | `captured-fixtures`: 1 |
 | Profile passed to the dry run | `dry-run.data`: 1 |
 | Dataset path of the dry run | `dry-run/rare-jewels`: 1 |
+| Captures only in the rare-jewels snapshot | `dry-run/rare-jewels`: 1 |
 | Published files: schema | `published.data`: 6 |
 | Published files: keys of the other profile | `published.data`: 1 |
 
@@ -262,10 +263,11 @@ Status: built
 
 **Follow-up review:** recommended. No independent reviewer has read the review fixes, for example the new place where the captures load.
 
-**Verification:** `pnpm check` 8 of 8. `sync` project: 110 files, 1163 tests. `pnpm test:data` passes. `pnpm sync:dry` stdout is equal byte for byte to the output of the baseline. `POE_SYNC_PROFILE=rare-jewels pnpm sync:dry` exits 0 and prices the captured triple. No live sync ran.
+**Verification:** `pnpm check` 8 of 8. `sync` project: 110 files, 1164 tests. `pnpm test:data` passes. `pnpm sync:dry` stdout is equal byte for byte to the output of the baseline. `POE_SYNC_PROFILE=rare-jewels pnpm sync:dry` exits 0 and prices the captured triple. No live sync ran.
 
 **Agent browser checks:** none apply. No file of `packages/web/`, `packages/core/`, `packages/contracts/` or `data/` changed.
 
 **Residual risks:**
 - `Ruby` and `Emerald` searches are not measured (A-9). Story 3.3 tests them.
+- The rare-jewels case of `dry-run.data.test.ts` runs the real run-start checks over the live `data/`, and it gates the page deploy. A catalogue refresh that loses the exact-count stat stops the deploy of both modes until the catalogue or the search is corrected.
 - A session logs the unvalidated count once for each chunk, so once for each entry.

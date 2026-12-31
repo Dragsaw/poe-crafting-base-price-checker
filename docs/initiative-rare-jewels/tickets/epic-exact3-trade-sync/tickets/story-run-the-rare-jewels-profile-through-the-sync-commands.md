@@ -71,8 +71,8 @@ The runner is general (story 1.3), the setting exists (story 1.2), the step pric
   - `INV-19` (Pruned is out)
 - Touched files in `packages/sync/src/`:
   - `rare-jewels/`: the descriptor, its run-start checks and tests, and one data test for the published files.
-  - `compose-chunk.ts`, `sync.ts`, `sync-batch.ts`: the registered descriptor replaces the interim refusal of story 1.2. The test of that refusal changes too.
-  - `dry-run.ts`, `pricing/fixture-port.ts`, `pricing/fixture-names.ts` and their tests.
+  - `compose-chunk.ts`: the registered descriptor replaces the interim refusal of story 1.2. `sync.ts` and `sync-batch.ts` read this registry and need no edit. The test of that refusal changes too.
+  - `dry-run.ts` and its tests. The names of the two captures are in `rare-jewels/`, so `pricing/fixture-port.ts` and `pricing/fixture-names.ts` need no edit.
   - `fixtures-record.ts` and its test: `removeStalePricingFixtures` becomes an export with a directory parameter.
   - `index.ts`: exports.
 - Must not change: `chunk/run-chunk.ts` and its helpers. If the descriptor cannot express a check, report it as a gap of story 1.3.

@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { dryRun, readRepositorySnapshot } from '../dry-run.ts';
 import type { DryRunSnapshot } from '../dry-run.ts';
 import { LEAGUES_FIXTURE_NAME } from '../pricing/fixture-names.ts';
-import { CAPTURED_LEAGUE, CAPTURED_TRIPLE } from '../rare-jewels/captured-fixtures.ts';
+import { CAPTURED_LEAGUE, CAPTURED_TRIPLE, rareJewelSearchFixtureName } from '../rare-jewels/captured-fixtures.ts';
 import { pricedEntry, rareDatasetText } from '../rare-jewels/triples.test-support.ts';
 import { frozenSnapshot } from './frozen-snapshot.test-support.ts';
 
@@ -111,6 +111,15 @@ describe('dryRun under rare-jewels (E03-REQ-09)', () => {
     } finally {
       await rm(directory, { recursive: true, force: true });
     }
+  });
+
+  it('reads the captures for its own profile only, so a fault in one cannot stop the crafting bases (INV-15)', async () => {
+    const capture = rareJewelSearchFixtureName(CAPTURED_TRIPLE, CAPTURED_LEAGUE);
+
+    const [rare, crafting] = [await frozenSnapshot('rare-jewels'), await frozenSnapshot('crafting-bases')];
+
+    expect(rare.fixtures.has(capture)).toBe(true);
+    expect(crafting.fixtures.has(capture)).toBe(false);
   });
 
   it('names the progress file of its own profile when that file is invalid', async () => {
