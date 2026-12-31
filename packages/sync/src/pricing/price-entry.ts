@@ -18,7 +18,8 @@ import type { ChunkStep, StepResult } from '../chunk/run-chunk.ts';
 import type { TradeClient } from '../trade/client.ts';
 import { FETCH_LANE, SEARCH_LANE, tradeFetchUrl, tradeSearchUrl } from '../trade/endpoints.ts';
 import { currentRates, DIVINE_CURRENCY_ID, meanOfFirstTwo, outputRate, roundPrice, toDivine } from './normalise.ts';
-import { sendLeg, yieldedWith } from './price-entry-leg.ts';
+import { parseListings, parseSearchAnswer, sendLeg, yieldedWith } from './price-entry-leg.ts';
+import type { Listing, SearchAnswer } from './price-entry-leg.ts';
 import { buildSearchBody, UnknownClassBaseTypeError } from './search-body.ts';
 import type { ItemTypes } from './search-body.ts';
 import { UnexpectedTradeResponseError } from './unexpected-trade-response-error.ts';
@@ -61,65 +62,15 @@ export interface PricingStepOptions {
   readonly clock: ClockPort;
 }
 
+/** What differs between the entry types that this step prices. */
+export interface EntryPricing<Entry> {
+  readonly keyOf: (entry: Entry) => string;
+  readonly buildBody: (entry: Entry, itemTypes: ItemTypes) => object;
+}
+
+const CRAFTING_BASES_PRICING: EntryPricing<TrackedEntry> = { keyOf: canonicalKey, buildBody: buildSearchBody };
+
 const NEVER_SYNCED: PriceState = { state: 'not-yet-synced', reason: 'never-synced' };
-
-interface SearchAnswer {
-  readonly id: string;
-  readonly result: readonly string[];
-}
-
-interface Listing {
-  readonly amount: number;
-  readonly currency: string;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function parseJson(body: string): unknown {
-  try {
-    return JSON.parse(body);
-  } catch {
-    return undefined;
-  }
-}
-
-function parseSearchAnswer(body: string): SearchAnswer | undefined {
-  const data = parseJson(body);
-  if (!isRecord(data)) {
-    return undefined;
-  }
-  const { id, result } = data;
-  if (typeof id !== 'string' || id === '' || !Array.isArray(result)) {
-    return undefined;
-  }
-  return result.every((item): item is string => typeof item === 'string') ? { id, result } : undefined;
-}
-
-/** A `null` result or a listing with no readable price is not counted in `sampleSize`. */
-function listingOf(item: unknown): Listing | undefined {
-  if (!isRecord(item) || !isRecord(item['listing'])) {
-    return undefined;
-  }
-  const price = item['listing']['price'];
-  if (!isRecord(price)) {
-    return undefined;
-  }
-  const { amount, currency } = price;
-  const isReadable =
-    typeof amount === 'number' && typeof currency === 'string' && currency !== '' && Number.isFinite(amount) && amount > 0;
-  return isReadable ? { amount, currency } : undefined;
-}
-
-function parseListings(body: string): Listing[] | undefined {
-  const data = parseJson(body);
-  if (!isRecord(data) || !Array.isArray(data['result'])) {
-    return undefined;
-  }
-  const items: unknown[] = data['result'];
-  return items.flatMap((item) => listingOf(item) ?? []);
-}
 
 interface Priced {
   readonly price: PriceState;
@@ -205,9 +156,9 @@ type BuiltSearch =
   | { readonly kind: 'unresolvable'; readonly error: UnknownClassBaseTypeError };
 
 // Built first: a jewel-arm miss is decided before any request.
-function serialisedSearch(tracked: TrackedEntry, itemTypes: ItemTypes): BuiltSearch {
+function serialisedSearch<Entry>(tracked: Entry, itemTypes: ItemTypes, pricing: EntryPricing<Entry>): BuiltSearch {
   try {
-    return { kind: 'body', body: JSON.stringify(buildSearchBody(tracked, itemTypes)) };
+    return { kind: 'body', body: JSON.stringify(pricing.buildBody(tracked, itemTypes)) };
   } catch (error) {
     if (error instanceof UnknownClassBaseTypeError) {
       return { kind: 'unresolvable', error };
@@ -288,10 +239,14 @@ async function runFetch(
   return { kind: 'fetched', listings, remaining: fetched.result.remaining };
 }
 
-async function priceEntry(context: StepContext, tracked: TrackedEntry): Promise<StepResult> {
+async function priceEntry<Entry>(
+  context: StepContext,
+  pricing: EntryPricing<Entry>,
+  tracked: Entry,
+): Promise<StepResult> {
   const { clock, published } = context;
-  const entryKey = canonicalKey(tracked);
-  const built = serialisedSearch(tracked, context.itemTypes);
+  const entryKey = pricing.keyOf(tracked);
+  const built = serialisedSearch(tracked, context.itemTypes, pricing);
   if (built.kind === 'unresolvable') {
     return unresolvableStep(built.error, entryKey, published);
   }
@@ -328,7 +283,13 @@ async function priceEntry(context: StepContext, tracked: TrackedEntry): Promise<
   };
 }
 
-export function createPricingStep(options: PricingStepOptions): ChunkStep {
+/** Without `pricing` the step prices the crafting bases; another entry type has to bring its own. */
+export function createPricingStep(options: PricingStepOptions): ChunkStep;
+export function createPricingStep<Entry>(options: PricingStepOptions, pricing: EntryPricing<Entry>): ChunkStep<Entry>;
+export function createPricingStep(
+  options: PricingStepOptions,
+  pricing: EntryPricing<TrackedEntry> = CRAFTING_BASES_PRICING,
+): ChunkStep {
   const { client, league, itemTypes, clock } = options;
   const context: StepContext = {
     client,
@@ -339,5 +300,5 @@ export function createPricingStep(options: PricingStepOptions): ChunkStep {
     published: new Map(options.dataset.map((entry) => [entry.entryKey, entry])),
     countedAsZeroInChunk: new Map(),
   };
-  return (tracked: TrackedEntry) => priceEntry(context, tracked);
+  return (tracked) => priceEntry(context, pricing, tracked);
 }
