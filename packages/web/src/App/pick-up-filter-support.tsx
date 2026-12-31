@@ -7,6 +7,7 @@ import { act } from 'react';
 import { onTestFinished, vi } from 'vitest';
 
 import { loadArtifacts } from '../load/load-artifacts';
+import { shownLeague } from '../load/shown-league';
 import { filterText, TREATMENTS } from '../pick-up-filter/filter-text';
 import { FIRST_VISIT_CRAFTING_ITEM_LEVEL } from '../shared/product';
 import { option, serveWorld, standardWorld } from '../recipe/craft-recipe/test-support';
@@ -146,7 +147,7 @@ export async function expectedFilterText(
     now: new Date().toISOString(),
     tracked: set.tracked.entries,
     dataset: set.dataset.entries,
-    activeLeague: set.config.league,
+    activeLeague: shownLeague(set).league,
     threshold,
     weights: set.weights,
     crossFileFailures: crossFileChecks(set.tracked.entries, set.weights).failures,

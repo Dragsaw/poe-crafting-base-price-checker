@@ -185,7 +185,8 @@ describe('a lost login whose answer names no count (AD-30)', () => {
 
     expect(statuses(seen)).toEqual(['cookie 200', 'cookie 403', 'cookie 200']);
     expect(gapsS(seen)[1]).toBe(21_600);
-    expect(await fs.readTextFile(PROGRESS_PATH)).not.toContain('authHoldOffUntil');
+    // The login does not end the record: a second challenge in 24 h is a refusal.
+    expect(await fs.readTextFile(PROGRESS_PATH)).toContain('authHoldOffUntil');
   });
 
   it('a second challenge in a row is a refusal: no logged-out search before a second pause', async () => {

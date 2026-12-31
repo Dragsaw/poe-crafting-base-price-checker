@@ -20,6 +20,11 @@ export type HoldOffAction = 'write' | 'mark' | 'clear';
 /** How long a failed session cookie is held off (AD-30). */
 export const AUTH_HOLD_OFF_MS = 24 * 60 * 60 * 1000;
 
+/** One hold-off interval: for so long a challenge or a failed login counts against the next one. */
+export function isRecent(atMs: number | undefined, nowMs: number): boolean {
+  return atMs !== undefined && nowMs - atMs < AUTH_HOLD_OFF_MS;
+}
+
 /** The pause after a failed login whose answer does not name the logged-out search count (AD-30). */
 export const LOST_LOGIN_PAUSE_MS = 6 * 60 * 60 * 1000;
 

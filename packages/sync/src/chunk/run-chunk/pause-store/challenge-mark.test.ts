@@ -46,6 +46,13 @@ it('keeps its first instant when a later run saves it', async () => {
   expect(await progressOf(fs)).toMatchObject({ authHoldOffUntil: plusHours(-7) });
 });
 
+it('a new challenge replaces a remembered mark that is 24 h old', async () => {
+  const { auth } = holder('mark');
+  const { fs, chunk } = processOn(STARTED, NO_FAULT, { auth, unsavedPause: remembering(plusHours(-24)) });
+  await chunk(yieldAtOnce).done;
+  expect(await progressOf(fs)).toMatchObject({ authHoldOffUntil: NOW });
+});
+
 it('a second challenge replaces a remembered mark with a full hold-off', async () => {
   const { auth } = holder('write');
   const { fs, chunk } = processOn(STARTED, NO_FAULT, { auth, unsavedPause: remembering(plusHours(-7)) });

@@ -1,11 +1,8 @@
 import type { PacingState } from '../trade/client.ts';
 import { laneDecision } from '../trade/client.ts';
 import { DATA_LANE, FETCH_LANE, SEARCH_LANE } from '../trade/endpoints.ts';
-import { evenIntervalMs } from '../trade/ledger.ts';
+import { COLD_EVEN_INTERVAL_MS, evenIntervalMs } from '../trade/ledger.ts';
 import type { PaceDecision } from '../trade/ledger.ts';
-
-/** First backoff on a lane with no policy read yet: the even interval of the `600:21600` bucket. */
-export const COLD_EVEN_INTERVAL_MS = 36_000;
 
 function entryLanes(hasGate: boolean): readonly string[] {
   return hasGate ? [DATA_LANE, SEARCH_LANE, FETCH_LANE] : [SEARCH_LANE, FETCH_LANE];
