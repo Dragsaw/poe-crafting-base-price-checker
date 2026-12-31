@@ -8,9 +8,9 @@ const B = 'explicit.stat_2';
 const C = 'explicit.stat_3';
 
 describe('rareJewelCanonicalKey', () => {
-  it('serialises the kind, the jewel type and the sorted stat ids (AD-47)', () => {
+  it('serialises the present search, the jewel type and the sorted stat ids (AD-47, INV-23)', () => {
     expect(rareJewelCanonicalKey({ jewelType: 'Ruby', statIds: [C, A, B] })).toBe(
-      '["rare-jewel-3mod","Ruby","explicit.stat_1","explicit.stat_2","explicit.stat_3"]',
+      '["rare-jewel-min3","Ruby","explicit.stat_1","explicit.stat_2","explicit.stat_3"]',
     );
   });
 

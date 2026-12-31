@@ -6,8 +6,7 @@ import type { CatalogueIds } from '../catalogue/catalogue-ids.ts';
 import { WEIGHTS_PATH } from '../catalogue/weights-ids.ts';
 import { CrossFileGateError } from '../chunk/cross-file-gate.ts';
 import { catalogueWithout } from '../chunk/run-chunk/test-support.ts';
-import { checkRareJewels, MissingCountStatError } from './run-start.ts';
-import { EXACT_COUNT_STAT_ID } from './search-body.ts';
+import { checkRareJewels } from './run-start.ts';
 import { A, ARCHETYPES, B, C, keyOf, P1, P2, PRUNED, rubyWeightsText, S1, S2, triple } from './triples.test-support.ts';
 
 interface Setup {
@@ -97,30 +96,11 @@ describe('the catalogue check (E03-REQ-05)', () => {
   });
 });
 
-describe('the exact-count stat (E03-REQ-08)', () => {
-  it('is refused in the gate, with the entry records kept', async () => {
-    const { records, gate } = await check({ ids: catalogueWithout(EXACT_COUNT_STAT_ID, S2) });
-
-    expect(records).toHaveLength(1);
-    expect(gate).toThrow(MissingCountStatError);
-    expect(gate).toThrow(EXACT_COUNT_STAT_ID);
-    expect(gate).toThrow('The page does not deploy until this is repaired: revert the commit');
-  });
-
-  it.each([
-    ['an illegal triple', ILLEGAL],
-    ['a Weights File that cannot be read', '{not json'],
-  ])('is refused before %s', async (_label, weights) => {
-    const { gate } = await check({ ids: catalogueWithout(EXACT_COUNT_STAT_ID), weights });
-
-    expect(gate).toThrow(MissingCountStatError);
-  });
-});
-
 describe('the legality check (E03-REQ-08, INV-2)', () => {
-  it('refuses a shared mod group, also on an entry that the catalogue check marked', async () => {
-    const { gate } = await check({ entries: [A, B], ids: catalogueWithout(P2), weights: ILLEGAL });
+  it('refuses a shared mod group, also on an entry that the catalogue check marked, and keeps its record', async () => {
+    const { records, gate } = await check({ entries: [A, B], ids: catalogueWithout(P2), weights: ILLEGAL });
 
+    expect(records).toEqual([{ kind: 'unresolvable', entryKey: keyOf(A), identifier: P2, identifierKind: 'statId' }]);
     expect(gate).toThrow(CrossFileGateError);
     expect(gate).toThrow(
       expect.objectContaining({

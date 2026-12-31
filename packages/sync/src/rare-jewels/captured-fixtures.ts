@@ -1,4 +1,4 @@
-/** The two exact-three captures, served under the digest names of their real requests (`fixtures/README.md`). */
+/** Two captures of the earlier search for exactly three modifiers, served as the answer to the present one (`fixtures/README.md`). */
 
 import { readFile } from 'node:fs/promises';
 import nodePath from 'node:path';
@@ -24,8 +24,8 @@ export const CAPTURED_TRIPLE: Triple = {
   statIds: ['explicit.stat_2482852589', 'explicit.stat_2974417149', 'explicit.stat_3556824919'],
 };
 
-/** A literal, so a changed search body finds no capture instead of the price of the old search. */
-export const CAPTURED_SEARCH_NAME = 'trade-search-b3a3f9811e4fd6bc';
+/** The present search, as a literal: a changed body finds no capture until `fixtures/README.md` lets this name move. */
+export const CAPTURED_SEARCH_NAME = 'trade-search-d2cc27a46e40faa4';
 
 /** The name of the fixture that answers the pricing search of `triple`. */
 export function rareJewelSearchFixtureName(triple: Triple, league: LeagueId): string {
@@ -36,7 +36,7 @@ export function rareJewelSearchFixtureName(triple: Triple, league: LeagueId): st
   });
 }
 
-/** Digest name and body of each capture. Only the rare-jewels dry run reads them. */
+/** Each capture under the digest name of the request that it answers. Only the rare-jewels dry run reads them. */
 export async function readCapturedFixtures(directory: string): Promise<PricingFixtures> {
   const search = await readFile(nodePath.join(directory, SEARCH_FILE), { encoding: 'utf8' });
   const fetched = await readFile(nodePath.join(directory, FETCH_FILE), { encoding: 'utf8' });

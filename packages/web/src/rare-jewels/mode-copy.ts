@@ -69,7 +69,7 @@ export function hitRateText(anchor: RareJewelSynergyAnchor): string {
 }
 
 export const SCARCE_CONTROL = 'Show sets with one unlisted triple';
-export const JACKPOT_STATEMENT = 'Inferred from the prices of three-modifier jewels. No jewel with all four was priced.';
+export const JACKPOT_STATEMENT = 'Inferred from the prices of the four triples. One listed jewel with all four modifiers can set several of them.';
 export const SCARCE_WARNING = 'score leaves out the unlisted triple · can be much too high';
 export const NO_LIFT = 'no lift: one triple has no listing';
 
@@ -90,7 +90,7 @@ export const liftText = (lift: number): string => `lift ${formatDivine(lift)}`;
 /** True only with `typical` as `LIFT_MEANING` defines it: one of the three triples can still cost more than half. */
 export const LOW_LIFT_WARNING = 'typical price less than half with this modifier';
 
-export const LIFT_MEANING = 'The typical price of the three triples with this modifier, divided by the price of the triple without it. Typical means the geometric mean.';
+export const LIFT_MEANING = 'The typical price of the three triples with this modifier, divided by the price of the triple that leaves it out. Typical means the geometric mean.';
 
 const setsText = (count: number, kind = ''): string => `${String(count)} ${kind}${count === 1 ? 'set' : 'sets'}`;
 
@@ -130,8 +130,8 @@ export function modeStatement(counts: RareJewelCounts, league: string, view: Vie
     return { kind: 'league-reset', text: `No triple has a price from ${league} yet.` };
   }
   if (view.pastTriples > 0) {
-    const rest = view.pastTriples === 1 ? 'For four, see Jackpots.' : 'None can have all of these.';
-    return { kind: 'past-triples', text: `The Leaderboard and Synergy hold jewels with three modifiers. ${rest}` };
+    const rest = view.pastTriples === 1 ? 'For four, see Jackpots.' : 'No jewel can have all of these.';
+    return { kind: 'past-triples', text: `The Leaderboard and Synergy price three modifiers at a time. ${rest}` };
   }
   if (view.isPastPairs) {
     return { kind: 'past-pairs', text: 'Synergy compares one or two modifiers. For three, see the Leaderboard.' };
@@ -146,11 +146,15 @@ export function modeStatement(counts: RareJewelCounts, league: string, view: Vie
   return counts.notYetSearched > 0 ? { kind: 'first-pass', text: firstPass } : undefined;
 }
 
+/** The accessibility label of ↗ on a triple. */
+export const tradeSearchLabel = (jewelType: string, modifiers: string): string => `Open the trade search for ${jewelType} jewels with at least ${modifiers}`;
+
 /** The footer of this mode: no item about crafting bases. */
 export const RARE_JEWELS_LEGEND: readonly LegendItem[] = [
   { kind: 'text', meaning: 'no mark = current price' },
   { kind: 'verdict', verdict: 'rough', meaning: 'unreliable price' },
   { kind: 'verdict', verdict: 'pending', meaning: 'no price yet' },
   { kind: 'verdict', verdict: 'broken', meaning: 'can no longer be priced' },
+  { kind: 'text', meaning: 'The price of a triple is for a jewel with at least its three modifiers. The jewel can have a fourth.' },
   { kind: 'text', meaning: 'Prices are live asking prices, not sales.' },
 ];

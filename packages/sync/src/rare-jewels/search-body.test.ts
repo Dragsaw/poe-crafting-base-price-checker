@@ -9,8 +9,7 @@ function ad48Text(type: string, [first, second, third]: readonly [string, string
     `{"query":{"status":{"option":"securable"},"type":"${type}","stats":[{"type":"and","filters":[` +
     `{"id":"${first}","value":{},"disabled":false},` +
     `{"id":"${second}","value":{},"disabled":false},` +
-    `{"id":"${third}","value":{},"disabled":false},` +
-    '{"id":"pseudo.pseudo_number_of_affix_mods","value":{"min":3,"max":3},"disabled":false}]}],' +
+    `{"id":"${third}","value":{},"disabled":false}]}],` +
     '"filters":{"type_filters":{"filters":{"category":{"option":"jewel"},"rarity":{"option":"rare"}}},' +
     '"misc_filters":{"filters":{"corrupted":{"option":"false"}}}}},"sort":{"price":"asc"}}'
   );
@@ -27,7 +26,7 @@ describe('buildRareJewelSearchBody', () => {
     expect(JSON.stringify(buildRareJewelSearchBody({ jewelType, statIds }))).toBe(ad48Text(jewelType, statIds));
   });
 
-  it('E03-REQ-01: keeps the stat order of the entry, unbounded, then the exact count', () => {
+  it('E03-REQ-01: keeps the stat order of the entry, unbounded, with no other stat filter', () => {
     // Unsorted on purpose, so a builder that sorts fails.
     const body = buildRareJewelSearchBody({
       jewelType: 'Ruby',
@@ -41,7 +40,6 @@ describe('buildRareJewelSearchBody', () => {
           { id: 'explicit.stat_9', value: {}, disabled: false },
           { id: 'explicit.stat_1', value: {}, disabled: false },
           { id: 'explicit.stat_5', value: {}, disabled: false },
-          { id: 'pseudo.pseudo_number_of_affix_mods', value: { min: 3, max: 3 }, disabled: false },
         ],
       },
     ]);

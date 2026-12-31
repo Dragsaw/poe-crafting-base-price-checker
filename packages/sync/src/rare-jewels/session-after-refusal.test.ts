@@ -1,42 +1,23 @@
 import { expect, it } from 'vitest';
 
-import { CATALOGUE_STATS_PATH } from '../catalogue/catalogue-ids.ts';
 import { WEIGHTS_PATH } from '../catalogue/weights-ids.ts';
 import { CrossFileGateError } from '../chunk/cross-file-gate.ts';
 import { syncSessionCommand } from '../sync.ts';
 import { isRefusal } from '../sync/session-state.ts';
 import { lines, sessionFor } from '../sync/test-support.ts';
 import { RARE_JEWELS_PROFILE } from './profile.ts';
-import { MissingCountStatError } from './run-start.ts';
-import { EXACT_COUNT_STAT_ID } from './search-body.ts';
 import { CRAFTING_PATHS, environmentFor } from './test-support.ts';
-import { P1, P2, PRICED_ANSWERS, RARE_SEEDS, ROOT_SEEDS, rubyWeightsText, searchedKeys, statsText } from './triples.test-support.ts';
+import { P1, P2, PRICED_ANSWERS, RARE_SEEDS, ROOT_SEEDS, rubyWeightsText, searchedKeys } from './triples.test-support.ts';
 
 const POLLS_BEFORE_EDIT = 5;
 
-it.each([
-  {
-    label: 'no count stat',
-    named: EXACT_COUNT_STAT_ID,
-    error: new MissingCountStatError(),
-    path: CATALOGUE_STATS_PATH,
-    bad: statsText(EXACT_COUNT_STAT_ID),
-    good: statsText(),
-  },
-  {
-    label: 'an illegal triple',
-    named: 'rare-jewel-mod-group',
-    error: new CrossFileGateError([]),
-    path: WEIGHTS_PATH,
-    bad: rubyWeightsText({ grouped: [P1, P2] }),
-    good: rubyWeightsText(),
-  },
-])('$label: the session waits for an edit without a request, then prices (E03-REQ-08)', async ({ error, named, path, bad, good }) => {
+it('an illegal triple: the session waits for an edit without a request, then prices (E03-REQ-08)', async () => {
+  const illegal = rubyWeightsText({ grouped: [P1, P2] });
   const { deps, fs, http, out, err } = sessionFor({
     env: environmentFor('rare-jewels'),
     stopAfter: 2,
     fixtures: PRICED_ANSWERS,
-    seeded: { ...ROOT_SEEDS, ...RARE_SEEDS, [path]: { contents: bad, modifiedAt: '2026-09-26T11:00:00.000Z' } },
+    seeded: { ...ROOT_SEEDS, ...RARE_SEEDS, [WEIGHTS_PATH]: { contents: illegal, modifiedAt: '2026-09-26T11:00:00.000Z' } },
   });
   const rootFiles = (): Promise<(string | undefined)[]> =>
     Promise.all([CRAFTING_PATHS.tracked, ...Object.keys(ROOT_SEEDS)].map((file) => fs.readTextFile(file)));
@@ -53,13 +34,13 @@ it.each([
         return;
       }
       requestsBeforeEdit = http.requests.length;
-      fs.setFile(path, { contents: good, modifiedAt: '2026-09-26T12:30:00.000Z' });
+      fs.setFile(WEIGHTS_PATH, { contents: rubyWeightsText(), modifiedAt: '2026-09-26T12:30:00.000Z' });
     },
   });
 
-  expect(isRefusal(error, RARE_JEWELS_PROFILE)).toBe(true);
+  expect(isRefusal(new CrossFileGateError([]), RARE_JEWELS_PROFILE)).toBe(true);
   // One refusal, and a wait with no `until`: no retry on backoff.
-  expect(err).toEqual([expect.stringContaining(named)]);
+  expect(err).toEqual([expect.stringContaining('rare-jewel-mod-group')]);
   expect(lines(out)[0]).toBe(
     'pnpm sync: waiting for an input file under data/ to change (a refused input or a league mismatch)',
   );

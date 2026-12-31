@@ -23,7 +23,6 @@ import { listings, ok } from '../pricing/price-entry.test-support.ts';
 import { syncCommand } from '../sync-batch.ts';
 import { dependenciesFor, LEAGUE, LEAGUES_BODY } from '../sync-batch/test-support.ts';
 import { TRADE_LEAGUES_URL, tradeFetchUrl, tradeSearchUrl } from '../trade/endpoints.ts';
-import { EXACT_COUNT_STAT_ID } from './search-body.ts';
 import { CRAFTING_PATHS, environmentFor, progressText, RARE_PATHS, recordingChanges } from './test-support.ts';
 
 /** A frozen synthetic list, so a later curation breaks no test of the run (story 3.2). */
@@ -60,7 +59,7 @@ export const keyOf = rareJewelCanonicalKey;
 export const rareTrackedText = (entries: readonly RareJewelTrackedEntry[] = LIST): string =>
   JSON.stringify({ schemaVersion: RARE_JEWELS_TRACKED_SCHEMA_VERSION, archetypes: ARCHETYPES, entries });
 
-/** A catalogue with every stat of the list and the exact-count stat, except the ones named. */
+/** Only the stats of the list, without `missing`. A check for any other stat would refuse each run here (E03-REQ-08). */
 export const statsText = (...missing: string[]): string =>
   JSON.stringify({
     schemaVersion: SUPPORTED_SCHEMA_VERSION,
@@ -68,9 +67,7 @@ export const statsText = (...missing: string[]): string =>
       {
         id: 'explicit',
         label: 'Explicit',
-        entries: [EXACT_COUNT_STAT_ID, ...STATS]
-          .filter((id) => !missing.includes(id))
-          .map((id) => ({ id, text: id, type: 'explicit' })),
+        entries: STATS.filter((id) => !missing.includes(id)).map((id) => ({ id, text: id, type: 'explicit' })),
       },
     ],
   });
@@ -137,15 +134,16 @@ export interface RareSetup {
   /** Files beside, or in place of, the synthetic inputs. */
   readonly seeded?: NonNullable<Parameters<typeof createFakeFilesystemPort>[0]>;
   readonly answers?: Readonly<Record<string, HttpResponse>>;
+  readonly env?: Readonly<Record<string, string>>;
   /** Runs before the answer to each search. */
   readonly onSearch?: (fs: FakeFilesystemPort) => void;
 }
 
 /** `sync:batch` with the profiles that this build registers, over the synthetic list. */
-export function rareBatch({ seeded, answers, onSearch }: RareSetup = {}) {
+export function rareBatch({ seeded, answers, env, onSearch }: RareSetup = {}) {
   const logs: string[] = [];
   const built = dependenciesFor(LEAGUE, {
-    env: environmentFor('rare-jewels'),
+    env: { ...environmentFor('rare-jewels'), ...env },
     seeded: { ...ROOT_SEEDS, ...RARE_SEEDS, ...seeded },
   });
   const fake = createFakeHttpPort({ ...PRICED_ANSWERS, ...answers });
@@ -178,7 +176,7 @@ export function searchedKeys(requests: readonly HttpRequest[]): string[] {
       const { query } = JSON.parse(String(body)) as {
         query: { type: RareJewelTrackedEntry['jewelType']; stats: [{ filters: { id: string }[] }] };
       };
-      const ids = query.stats[0].filters.map(({ id }) => id).filter((id) => id !== EXACT_COUNT_STAT_ID);
+      const ids = query.stats[0].filters.map(({ id }) => id);
       return keyOf({ jewelType: query.type, statIds: ids });
     });
 }

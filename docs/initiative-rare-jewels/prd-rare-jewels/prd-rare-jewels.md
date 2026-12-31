@@ -36,7 +36,7 @@ sources:
 **The problem.** The player collects hundreds of `Ruby`, `Emerald` and `Sapphire` jewels. Each jewel modifier has one tier (GM-66), and the orbs that finish a jewel cost little beside its sale price. Market knowledge is therefore the limit, not crafting odds. The player cannot answer three questions quickly:
 
 1. Which sets of three modifiers on a rare jewel sell above the player's Payout Threshold?
-2. Which single modifiers and pairs often lead to a valuable three-modifier jewel?
+2. Which single modifiers and pairs often lead to a valuable set of three?
 3. Which four-modifier jewels combine modifiers that all hold value together, with no dead fourth modifier?
 
 Checks by hand on the trade site are slow. A scan of expensive listings fails, because irrational asking prices fill the top of the market. A blind product of all modifiers fails too, because most of its combinations fit no build. Each league reset erases what the player learned (GM-38).

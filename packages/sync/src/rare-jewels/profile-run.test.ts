@@ -10,7 +10,6 @@ import { CONFIG_PATH } from '../load-config.ts';
 import { ok, status } from '../pricing/price-entry.test-support.ts';
 import { syncCommand } from '../sync-batch.ts';
 import { LEAGUE, NOW, THROTTLED } from '../sync-batch/test-support.ts';
-import { EXACT_COUNT_STAT_ID } from './search-body.ts';
 import { CRAFTING_PATHS, environmentFor, progressText, RARE_PATHS } from './test-support.ts';
 import {
   A,
@@ -40,7 +39,6 @@ const LATER = '2026-09-26T13:00:00.000Z';
 const STALE_LOCK = serialiseLock({ pid: 7, startedAt: '2026-09-26T05:00:00.000Z' });
 
 const ILLEGAL = { [WEIGHTS_PATH]: { contents: rubyWeightsText({ grouped: [P1, P2] }) } };
-const NO_COUNT_STAT = { [CATALOGUE_STATS_PATH]: { contents: statsText(EXACT_COUNT_STAT_ID) } };
 const WRONG_LEAGUE = {
   [CONFIG_PATH]: { contents: JSON.stringify({ schemaVersion: '1.0.0', league: 'Gone League', minChunkSearches: 1 }) },
 };
@@ -72,7 +70,7 @@ const rootFiles = (fs: FakeFilesystemPort): Promise<(string | undefined)[]> =>
     ),
   );
 
-describe('one complete pass (E03-REQ-04)', () => {
+describe('one complete pass, with no other stat in the catalogue (E03-REQ-04, E03-REQ-08)', () => {
   it('searches each active key once, no pruned one, and prices it (INV-3, INV-4, INV-19)', async () => {
     // Not in key order, so the order of the file cannot pass for the order of the descriptor.
     const { run, fs, http, out } = rareBatch({
@@ -168,7 +166,6 @@ describe('the catalogue and the pools (E03-REQ-05)', () => {
 
 describe('the refusals (E03-REQ-05, E03-REQ-08)', () => {
   it.each([
-    ['all three faults', { ...NO_COUNT_STAT, ...ILLEGAL, ...WRONG_LEAGUE }, { named: EXACT_COUNT_STAT_ID, recordKind: 'run-failure', requests: 0 }],
     ['an illegal triple and a wrong league', { ...ILLEGAL, ...WRONG_LEAGUE }, { named: 'rare-jewel-mod-group', recordKind: 'cross-file-gate-failure', requests: 0 }],
     ['a wrong league', WRONG_LEAGUE, { named: 'Gone League', recordKind: 'league-mismatch', requests: 1 }],
   ])('%s: the first fault in the stated order decides', async (_label, seeded, { named, recordKind, requests }) => {
@@ -184,13 +181,13 @@ describe('the refusals (E03-REQ-05, E03-REQ-08)', () => {
 
   it('the report of a refusal also holds the entries with a missing stat', async () => {
     const { run, fs } = rareBatch({
-      seeded: { [CATALOGUE_STATS_PATH]: { contents: statsText(EXACT_COUNT_STAT_ID, S2) } },
+      seeded: { ...ILLEGAL, [CATALOGUE_STATS_PATH]: { contents: statsText(S2) } },
     });
 
     expect(await run()).toBe(1);
 
     const records = await recordsOf(fs);
-    expect(records.map(({ kind }) => kind)).toEqual(['unresolvable', 'run-failure']);
+    expect(records.map(({ kind }) => kind)).toEqual(['unresolvable', 'cross-file-gate-failure']);
   });
 
   it('an illegal triple: one record with the check name, no request, no dataset or progress (INV-2)', async () => {
@@ -211,27 +208,9 @@ describe('the refusals (E03-REQ-05, E03-REQ-08)', () => {
     expect(await fs.exists(RARE_PATHS.dataset)).toBe(false);
     expect(await fs.exists(RARE_PATHS.progress)).toBe(false);
   });
-
-  it('no count stat: one run-failure that names it, no request, no dataset or progress', async () => {
-    const { run, fs, http } = rareBatch({ seeded: NO_COUNT_STAT });
-
-    expect(await run()).toBe(1);
-
-    expect(await recordsOf(fs)).toEqual([
-      {
-        kind: 'run-failure',
-        reason: 'unrecoverable-error',
-        message: expect.stringContaining(EXACT_COUNT_STAT_ID) as string,
-      },
-    ]);
-    expect(http.requests).toEqual([]);
-    expect(await fs.exists(RARE_PATHS.dataset)).toBe(false);
-    expect(await fs.exists(RARE_PATHS.progress)).toBe(false);
-  });
 });
 
 it.each([
-  ['a missing count stat', NO_COUNT_STAT],
   ['an illegal triple', ILLEGAL],
   ['a league mismatch', WRONG_LEAGUE],
 ])('%s keeps the published dataset and progress of this profile', async (_label, fault) => {
@@ -262,7 +241,6 @@ describe('the root files in every end state (E03-REQ-06, INV-13)', () => {
     ['a lock taken over during the search', { onSearch: takeLock }, 'dispossessed', 0],
     ['busy', { seeded: { [LOCK_PATH]: { contents: serialiseLock({ pid: 7, startedAt: NOW }) } } }, 'busy', 0],
     ['deferred', { seeded: { [RARE_PATHS.progress]: { contents: progressText({ notBefore: LATER }) } } }, 'deferred', 0],
-    ['a missing count stat', { seeded: NO_COUNT_STAT }, EXACT_COUNT_STAT_ID, 1],
     ['an illegal triple', { seeded: ILLEGAL }, 'rare-jewel-mod-group', 1],
   ])('%s: the same bytes, and only own files written', async (_label, setup, ending, code) => {
     const { run, fs, changes, out, err } = rareBatch(setup);

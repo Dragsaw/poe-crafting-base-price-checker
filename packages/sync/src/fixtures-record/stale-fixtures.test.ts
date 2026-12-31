@@ -6,7 +6,7 @@ import { expect, it, vi } from 'vitest';
 
 import { removeStalePricingFixtures } from '../fixtures-record.ts';
 
-it('removes only the stale digest files, never the exact-three captures (E03-REQ-07)', async () => {
+it('removes only the stale digest files, never the rare-jewel captures (E03-REQ-07)', async () => {
   const directory = await mkdtemp(path.join(tmpdir(), 'poe-stale-fixtures-'));
   const stdout = vi.spyOn(process.stdout, 'write').mockReturnValue(true);
   const written = 'trade-search-aa.json';

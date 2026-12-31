@@ -5,31 +5,17 @@ import type { DatasetEntry, FilesystemPort, RareJewelArchetype, RareJewelTracked
 import { rareJewelLegality } from '@poe/core';
 import type { RareJewelLegality } from '@poe/core';
 
-import { CATALOGUE_STATS_PATH } from '../catalogue/catalogue-ids.ts';
 import type { CatalogueIds } from '../catalogue/catalogue-ids.ts';
 import { readWeightsIds } from '../catalogue/weights-ids.ts';
 import { markUnresolvable } from '../chunk/catalogue-check.ts';
 import type { CatalogueCheck } from '../chunk/catalogue-check.ts';
 import { CrossFileGateError } from '../chunk/cross-file-gate.ts';
 import type { RunStartCheck, RunStartContext } from '../chunk/sync-profile.ts';
-import { EXACT_COUNT_STAT_ID } from './search-body.ts';
 
 /** An entry with the archetypes of its file: the legality check reads the slots from them (AD-47). */
 export type RareJewelWorkItem = RareJewelTrackedEntry & {
   readonly archetypes: readonly RareJewelArchetype[];
 };
-
-/** Without the stat, a search would also match a jewel with a fourth modifier (AD-48, INV-5). */
-export class MissingCountStatError extends Error {
-  constructor() {
-    super(
-      `${CATALOGUE_STATS_PATH} lacks ${EXACT_COUNT_STAT_ID}, the exact-count stat of every rare-jewel search. ` +
-        'The page does not deploy until this is repaired: revert the commit that refreshed data/catalogue/. ' +
-        'If the trade site renamed the stat, correct EXACT_COUNT_STAT_ID in packages/sync/src/rare-jewels/search-body.ts.',
-    );
-    this.name = 'MissingCountStatError';
-  }
-}
 
 /** As in `catalogue-check.ts`: it brings a recovered entry forward in the order, and never publishes. */
 const RECOVERED: DatasetEntry['price'] = { state: 'not-yet-synced', reason: 'never-synced' };
@@ -95,16 +81,6 @@ function logUnvalidated(
 export async function checkRareJewels(context: RunStartContext<RareJewelWorkItem>): Promise<RunStartCheck> {
   const { fs, entries, dataset, ids } = context;
   const catalogue = { coverageFigures: {}, ...checkEntryStats(entries, dataset, ids) };
-  // Before the Weights File: a file that cannot be read must not hide this refusal.
-  if (!ids.statIds.has(EXACT_COUNT_STAT_ID)) {
-    return {
-      ...catalogue,
-      gate: () => {
-        throw new MissingCountStatError();
-      },
-    };
-  }
-
   const weights = await readWeightsIds(fs);
   const legality = rareJewelLegality(
     { archetypes: [...(entries[0]?.archetypes ?? [])], entries: [...entries] },

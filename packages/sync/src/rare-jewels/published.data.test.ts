@@ -26,8 +26,11 @@ const PUBLISHED: readonly (readonly [string, (data: unknown) => EnvelopeResult<u
   [progress, (data) => parseEnvelope(SyncProgressFileSchema, data)],
 ];
 
-/** A file of the crafting bases has the same envelope, so the keys tell the two profiles apart (INV-13). */
-const KEY_START = '["rare-jewel-3mod",';
+/**
+ * A file of the crafting bases has the same envelope, so the keys tell the two profiles apart (INV-13).
+ * The second start is that of the earlier search (AD-47): its last files, and the records that a report carries with no end.
+ */
+const KEY_STARTS = ['["rare-jewel-min3",', '["rare-jewel-3mod",'];
 
 function keysOf(file: unknown): readonly string[] {
   const { entries, records, completed } = file as {
@@ -45,7 +48,7 @@ function problemOf(location: string, parse: (data: unknown) => EnvelopeResult<un
   try {
     const result = parse(JSON.parse(readFileSync(location, 'utf8')));
     if (result.ok) {
-      const foreign = keysOf(result.value).find((key) => !key.startsWith(KEY_START));
+      const foreign = keysOf(result.value).find((key) => KEY_STARTS.every((start) => !key.startsWith(start)));
       return foreign === undefined ? undefined : `${foreign} is no key of a rare jewel`;
     }
     return result.reason === 'invalid'
@@ -103,8 +106,7 @@ describe('the check itself', () => {
     expect(problemsUnder(root)).toEqual([]);
   });
 
-  it('fails on a file of the other profile', async () => {
-    const entryKey = '["raw","Solar Amulet",82]';
+  async function writeFilesWithKey(entryKey: string): Promise<void> {
     const price = { state: 'no-listings' };
     await write(dataset, JSON.stringify({ ...(VALID[dataset] as object), entries: [{ entryKey, price }] }));
     const records = [
@@ -113,6 +115,20 @@ describe('the check itself', () => {
     ];
     await write(report, JSON.stringify({ ...(VALID[report] as object), records }));
     await write(progress, JSON.stringify({ ...(VALID[progress] as object), completed: [entryKey] }));
+  }
+
+  it.each([
+    ['present', '["rare-jewel-min3","Ruby","explicit.stat_1","explicit.stat_2","explicit.stat_4"]'],
+    ['earlier', '["rare-jewel-3mod","Ruby","explicit.stat_1","explicit.stat_2","explicit.stat_4"]'],
+  ])('passes with a key of the %s search in each file (E03-REQ-13)', async (_search, entryKey) => {
+    await writeFilesWithKey(entryKey);
+
+    expect(problemsUnder(root)).toEqual([]);
+  });
+
+  it('fails on a file of the other profile', async () => {
+    const entryKey = '["raw","Solar Amulet",82]';
+    await writeFilesWithKey(entryKey);
 
     expect(problemsUnder(root)).toEqual([dataset, report, progress].map((file) => `${file}: ${entryKey} is no key of a rare jewel`));
   });

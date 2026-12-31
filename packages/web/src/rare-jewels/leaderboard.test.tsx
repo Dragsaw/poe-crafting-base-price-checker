@@ -172,7 +172,7 @@ describe('the trade link (AD-51, INV-21)', () => {
     expect(linksIn('[data-triple-row]')).toEqual(hrefs);
     const link = find('[data-triple-row] a');
     expect(link?.getAttribute('target')).toBe('_blank');
-    expect(link?.getAttribute('aria-label')).toBe(`Open the trade search for ${[textOf('p1'), textOf('p2'), textOf('s0')].join(' · ')} on Ruby`);
+    expect(link?.getAttribute('aria-label')).toBe(`Open the trade search for Ruby jewels with at least ${[textOf('p1'), textOf('p2'), textOf('s0')].join(' · ')}`);
   });
 
   it('shows only for a search of the active league, in the group without a price', async () => {

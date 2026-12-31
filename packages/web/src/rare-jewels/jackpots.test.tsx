@@ -20,6 +20,7 @@ import {
   SCARCE_WARNING,
   scarceCountText,
   scoreText,
+  tradeSearchLabel,
 } from './mode-copy';
 import {
   cellOf,
@@ -316,6 +317,7 @@ describe('the words', () => {
       scarceCountText(0, 8).replace('8', 'M'),
       scarceCountText(7, 0).replace('7', 'N'),
       chosenModifiersText(3).replace('3', 'N'),
+      tradeSearchLabel('<Jewel Type>', '<modifiers>'),
       modeStatement(counts, '<league>', view)?.text.replace('7 of 8', 'N of M'),
     ];
     for (const word of words) {

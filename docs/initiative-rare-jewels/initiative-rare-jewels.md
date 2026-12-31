@@ -25,7 +25,7 @@ Prices for curated rare `Ruby`, `Emerald` and `Sapphire` jewels in Path of Exile
 
 ## Outcome
 
-The player finds valuable three-modifier jewels, the modifiers that carry value, and inferred four-modifier jackpots before a session. The frozen crafting-base snapshot and the Augment Advisor stay as they are (OKR-1 to OKR-3, INV-13, INV-15).
+The player finds valuable sets of three jewel modifiers, the modifiers that carry value, and inferred four-modifier jackpots before a session. The frozen crafting-base snapshot and the Augment Advisor stay as they are (OKR-1 to OKR-3, INV-13, INV-15).
 
 ## OKRs
 

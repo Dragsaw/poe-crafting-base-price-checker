@@ -1529,7 +1529,7 @@ taken Recouped as Life`. Without its value it would speak of all damage. No two 
 | Hover words of `coherence 0.NN` | `The lowest triple price divided by the highest. The closer to 1, the more the prices agree.` |
 | Count of scarce sets, while their control is on | `N sets with one unlisted triple follow the M full sets.` · one scarce: `1 set with one unlisted triple follows the M full sets.` · one full: `N sets with one unlisted triple follow the 1 full set.` · no scarce: `No set with one unlisted triple follows the M full sets.` · no full: `N sets with one unlisted triple, and no full set.` |
 | No-price group | `+ N without a price` |
-| Meaning of a price, in the footer | `A price is for a jewel with at least these three modifiers. It can have a fourth.` |
+| Meaning of a price, in the footer | `The price of a triple is for a jewel with at least its three modifiers. The jewel can have a fourth.` |
 | Accessibility label of ↗ on a triple | `Open the trade search for <Jewel Type> jewels with at least <modifiers>` |
 | Statement, state 52 | `No rare-jewel prices are published yet.` |
 | Statement, state 53 | `No triple has a price from <league> yet.` |
