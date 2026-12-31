@@ -51,6 +51,7 @@ export interface Setup {
   readonly dataset?: readonly DatasetEntry[];
   readonly entry?: TrackedEntry;
   readonly rejectFetch?: boolean;
+  readonly keepsOtherLeaguePrices?: boolean;
 }
 
 /** What `AbortSignal.timeout` rejects with (`shell.ts`). */
@@ -80,6 +81,7 @@ export function setup(options: Setup) {
     itemTypes: itemTypesOf({ result: [{ id: 'jewel', label: 'Jewels', entries: [{ type: 'Emerald' }] }] }),
     dataset: options.dataset ?? [],
     clock,
+    ...(options.keepsOtherLeaguePrices !== undefined && { keepsOtherLeaguePrices: options.keepsOtherLeaguePrices }),
   });
   return { http, run: () => step(options.entry ?? ENTRY) };
 }

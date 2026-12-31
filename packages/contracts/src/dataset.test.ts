@@ -104,6 +104,11 @@ describe('DatasetEntrySchema', () => {
     ).toBe(true);
   });
 
+  it('takes the mark of an empty search as `true` only', () => {
+    expect(DatasetEntrySchema.safeParse({ ...entry, lastSearchEmpty: true }).success).toBe(true);
+    expect(DatasetEntrySchema.safeParse({ ...entry, lastSearchEmpty: false }).success).toBe(false);
+  });
+
   it('refuses an unknown field on the entry', () => {
     expect(DatasetEntrySchema.safeParse({ ...entry, rank: 1 }).success).toBe(false);
   });
