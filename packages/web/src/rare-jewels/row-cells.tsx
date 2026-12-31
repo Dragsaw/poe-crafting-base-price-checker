@@ -1,10 +1,13 @@
 import type { RareJewelSplit, RareJewelType } from '@poe/contracts';
+import type { RareJewelUnpriced } from '@poe/core';
 import type { CSSProperties, JSX } from 'react';
 
 import { CombinationText } from '../list/expansion/CombinationText';
+import { TradeLinkCell } from '../list/expansion/ExpansionLine';
 import type { AffixPart, StatTexts } from '../list/combination-text';
 import { tierOf } from '../list/display-rows';
 import { RANK_EMPHASIS } from '../list/RankedRow';
+import { tradeSearchHref } from '../list/trade-link';
 import { JOINER } from '../shared/text';
 import { colors, spacing, typeStyle } from '../theme/tokens';
 import { CutText } from './CutText';
@@ -63,7 +66,7 @@ export function statParts(statIds: readonly string[], stats: StatTexts): readonl
   return statIds.map((statId) => ({ text: statText(statId, stats), verbatim: !stats.has(statId) }));
 }
 
-export function modifierNames(statIds: readonly string[], stats: StatTexts): string {
+function modifierNames(statIds: readonly string[], stats: StatTexts): string {
   return statIds.map((statId) => statText(statId, stats)).join(JOINER);
 }
 
@@ -92,5 +95,24 @@ export function SplitCell({ split }: { readonly split: RareJewelSplit }): JSX.El
     <div data-cell="split" style={{ ...typeStyle('label'), color: colors['text-secondary'] }}>
       <span style={NO_WRAP}>{first}</span> <span style={NO_WRAP}>{second}</span>
     </div>
+  );
+}
+
+/** What each row reads beside its triple. */
+export interface RowContext {
+  readonly stats: StatTexts;
+  /** Archetype id to its name. */
+  readonly archetypeNames: ReadonlyMap<string, string>;
+  readonly activeLeague: string;
+}
+
+/** The link rule of AD-51, for a triple with or without a price. */
+export function TripleLink({ row, context }: { readonly row: Pick<RareJewelUnpriced, 'entry' | 'lastSearchId' | 'lastSearchLeague'>; readonly context: Pick<RowContext, 'stats' | 'activeLeague'> }): JSX.Element {
+  const { entry } = row;
+  return (
+    <TradeLinkCell
+      href={tradeSearchHref({ ...row, status: entry.status }, context.activeLeague)}
+      label={`Open the trade search for ${modifierNames(entry.statIds, context.stats)} on ${entry.jewelType}`}
+    />
   );
 }

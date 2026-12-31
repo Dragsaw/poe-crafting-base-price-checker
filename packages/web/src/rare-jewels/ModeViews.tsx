@@ -1,5 +1,14 @@
 import { RareJewelTypeSchema, type RareJewelTrackedFile } from '@poe/contracts';
-import { rankRareJewels, summariseModSynergy, type RareJewelInput, type RareJewelSynergyOrder } from '@poe/core';
+import {
+  inferFourModJackpots,
+  rankRareJewels,
+  summariseModSynergy,
+  type RareJewelInput,
+  type RareJewelJackpot,
+  type RareJewelLeaderboard,
+  type RareJewelSynergy,
+  type RareJewelSynergyOrder,
+} from '@poe/core';
 import { useMemo, useState, type JSX, type ReactNode } from 'react';
 
 import { HeaderBar } from '../frame/HeaderBar';
@@ -7,20 +16,22 @@ import { statTexts } from '../list/combination-text';
 import { FooterLegend } from '../list/FooterLegend';
 import { SegmentedGroup } from '../shared/SegmentedGroup';
 import { StatementLine } from '../shared/StatementLine';
-import { layout, px } from '../theme/tokens';
+import { colors, layout, px, typeStyle } from '../theme/tokens';
 import { PayoutThreshold } from '../threshold/PayoutThreshold';
+import { Jackpots } from './Jackpots';
 import { Leaderboard } from './Leaderboard';
-import { ALL_TYPES, ARCHETYPE, JEWEL_TYPE, MODIFIERS, modeStatement, RARE_JEWELS_LEGEND } from './mode-copy';
+import { ALL_TYPES, ARCHETYPE, JEWEL_TYPE, MODIFIERS, modeStatement, RARE_JEWELS_LEGEND, SCARCE_CONTROL } from './mode-copy';
 import { archetypeGroups, modifierGroups, modifierTexts, RARE_JEWELS_THRESHOLD, useModeFilters, type ModeFilters } from './mode-filters';
-import { PickerButton, PickerPanel, type PickerName, type PickerView } from './Picker';
+import { CheckOption, PickerButton, PickerPanel, type PickerName, type PickerView } from './Picker';
 import type { RareJewelSet } from './rare-jewel-artifacts';
 import { Synergy } from './Synergy';
 
-type ViewName = 'leaderboard' | 'synergy';
+type ViewName = 'leaderboard' | 'synergy' | 'jackpots';
 
 const VIEW_SEGMENTS: readonly { readonly id: ViewName; readonly word: string }[] = [
   { id: 'leaderboard', word: 'Leaderboard' },
   { id: 'synergy', word: 'Synergy' },
+  { id: 'jackpots', word: 'Jackpots' },
 ];
 
 const ORDER_SEGMENTS: readonly { readonly id: RareJewelSynergyOrder; readonly word: string }[] = [
@@ -102,11 +113,13 @@ function FilterHeader({ league, age, filters, pickers }: { readonly league: stri
   );
 }
 
-function ViewBar({ view, onView, order, onOrder }: {
+function ViewBar({ view, onView, order, onOrder, isScarceShown, onScarce }: {
   readonly view: ViewName;
   readonly onView: (view: ViewName) => void;
   readonly order: RareJewelSynergyOrder;
   readonly onOrder: (order: RareJewelSynergyOrder) => void;
+  readonly isScarceShown: boolean;
+  readonly onScarce: (isScarceShown: boolean) => void;
 }): JSX.Element {
   return (
     <div data-view-bar="" style={{ display: 'flex', justifyContent: 'space-between', paddingTop: px(layout.s3), paddingBottom: px(layout.s2) }}>
@@ -116,7 +129,7 @@ function ViewBar({ view, onView, order, onOrder }: {
         segments={VIEW_SEGMENTS}
         activeId={view}
         onChange={(id) => {
-          onView(id === 'synergy' ? id : 'leaderboard');
+          onView(VIEW_SEGMENTS.find((segment) => segment.id === id)?.id ?? 'leaderboard');
         }}
       />
       {view === 'synergy' ? (
@@ -130,19 +143,74 @@ function ViewBar({ view, onView, order, onOrder }: {
           }}
         />
       ) : undefined}
+      {view === 'jackpots' ? (
+        <div style={{ ...typeStyle('trust'), color: colors.text, alignSelf: 'center' }}>
+          <CheckOption
+            id="scarce"
+            isChecked={isScarceShown}
+            onToggle={() => {
+              onScarce(!isScarceShown);
+            }}
+          >
+            {SCARCE_CONTROL}
+          </CheckOption>
+        </div>
+      ) : undefined}
     </div>
   );
 }
 
-/** The two views under one set of filters. `core` filters, orders and computes (AD-49). */
+const NO_FILTER = { archetypeTags: [], statIds: [], threshold: 0 } as const;
+
+/** What the open view chooses, apart from the filters. */
+interface Reading {
+  readonly view: ViewName;
+  readonly order: RareJewelSynergyOrder;
+  readonly isScarceShown: boolean;
+}
+
+interface ViewRows {
+  readonly board: RareJewelLeaderboard;
+  readonly synergy?: RareJewelSynergy;
+  readonly jackpots?: readonly RareJewelJackpot[];
+  readonly hasRow: boolean;
+  /** State 62: no set makes a row, whatever the filters. */
+  readonly isWithoutSets: boolean;
+}
+
+/** The rows of the open view. The leaderboard always runs, because its counts give the statement. */
+function useViewRows(input: RareJewelInput, { view, order, isScarceShown }: Reading): ViewRows {
+  const board = useMemo(() => rankRareJewels(input), [input]);
+  return useMemo((): ViewRows => {
+    switch (view) {
+      case 'leaderboard': {
+        return { board, hasRow: board.rows.length > 0, isWithoutSets: false };
+      }
+      case 'synergy': {
+        const synergy = summariseModSynergy(input, order);
+        return { board, synergy, hasRow: synergy.singles.length + synergy.pairs.length > 0, isWithoutSets: false };
+      }
+      case 'jackpots': {
+        const jackpots = inferFourModJackpots(input, isScarceShown);
+        const hasRow = jackpots.length > 0;
+        // The second call runs only when it can explain an empty list.
+        const isWithoutSets = !hasRow && board.counts.notYetSearched > 0 && inferFourModJackpots({ ...input, filter: NO_FILTER }, isScarceShown).length === 0;
+        return { board, jackpots, hasRow, isWithoutSets };
+      }
+    }
+  }, [board, input, view, order, isScarceShown]);
+}
+
+/** The three views under one set of filters. `core` filters, orders and computes (AD-49). */
 export function ModeViews({ set, now, age }: { readonly set: ReadySet; readonly now: number; readonly age: ReactNode }): JSX.Element {
   const { tracked, dataset, config, catalogueStats } = set;
   const stats = useMemo(() => modifierTexts(statTexts(catalogueStats)), [catalogueStats]);
   const filters = useModeFilters(tracked, stats);
   const pickers = usePickers(set, stats, filters);
-  // Tabs and the order are reading state: a reload starts them over (Interaction 13).
+  // Reading state: a reload starts it over (Interactions 13 and 14).
   const [view, setView] = useState<ViewName>('leaderboard');
   const [order, setOrder] = useState<RareJewelSynergyOrder>('median');
+  const [isScarceShown, setScarceShown] = useState(false);
   const { filter } = filters;
   const { league } = config;
 
@@ -150,22 +218,23 @@ export function ModeViews({ set, now, age }: { readonly set: ReadySet; readonly 
     () => ({ tracked, dataset: dataset.entries, activeLeague: league, now: new Date(now).toISOString(), filter }),
     [tracked, dataset, league, now, filter],
   );
-  const board = useMemo(() => rankRareJewels(input), [input]);
-  const synergy = useMemo(() => (view === 'synergy' ? summariseModSynergy(input, order) : undefined), [input, order, view]);
+  const { board, synergy, jackpots, hasRow, isWithoutSets } = useViewRows(input, { view, order, isScarceShown });
   const archetypeNames = useMemo(() => new Map(tracked.archetypes.map(({ id, name }) => [id, name])), [tracked]);
 
-  const rowCount = synergy === undefined ? board.rows.length : synergy.singles.length + synergy.pairs.length;
   const statement = modeStatement(board.counts, league, {
-    hasRow: rowCount > 0,
+    hasRow,
     threshold: filter.threshold,
     isPastPairs: view === 'synergy' && filter.statIds.length > 2,
+    isWithoutSets,
   });
   return (
     <>
       <FilterHeader league={league} age={age} filters={filters} pickers={pickers} />
-      <ViewBar view={view} onView={setView} order={order} onOrder={setOrder} />
+      <ViewBar view={view} onView={setView} order={order} onOrder={setOrder} isScarceShown={isScarceShown} onScarce={setScarceShown} />
       {statement === undefined ? undefined : <StatementLine kind={statement.kind}>{statement.text}</StatementLine>}
-      {synergy === undefined ? <Leaderboard board={board} context={{ stats, archetypeNames, activeLeague: league }} /> : <Synergy synergy={synergy} stats={stats} />}
+      {view === 'leaderboard' ? <Leaderboard board={board} context={{ stats, archetypeNames, activeLeague: league }} /> : undefined}
+      {synergy === undefined ? undefined : <Synergy synergy={synergy} stats={stats} />}
+      {jackpots === undefined ? undefined : <Jackpots jackpots={jackpots} isScarceShown={isScarceShown} chosenCount={filter.statIds.length} context={{ stats, activeLeague: league }} />}
       <FooterLegend items={RARE_JEWELS_LEGEND} />
     </>
   );

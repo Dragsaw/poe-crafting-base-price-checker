@@ -1,7 +1,7 @@
 ---
 title: PoE2 Crafting Base Price Checker — Experience
 status: final
-revision: 49
+revision: 50
 created: 2026-09-13
 updated: 2026-12-31
 sources:
@@ -1489,7 +1489,7 @@ follow Epistemics, *Price trust*. Money follows Domain Vocabulary, *Money*.
 |---|---|---|
 | Leaderboard | rank · Jewel Type · three modifiers with their slot split · Archetypes · price and mark · ↗ | nothing more, so the row does not open |
 | Synergy, single modifiers and pairs in two lists | rank · Jewel Type · modifiers · median · highest · hit rate · qualifying count of priced count | for a pair, the three best third modifiers with their prices |
-| Jackpots | rank · Jewel Type · four modifiers · Jackpot Score · coherence · `inferred k/4` | the four triples with price or state and ↗, and the lift of each modifier |
+| Jackpots | rank · Jewel Type · four modifiers · Jackpot Score and mark · coherence · `inferred k/4` | the four triples with price or state and ↗, and the lift of each modifier |
 
 The hit rate stands directly beside the median, never behind a hover (PRD PA-5).
 
@@ -1517,15 +1517,19 @@ Damage`. No two tracked modifiers may print the same name.
 | Synergy figures | `median N.NN div` · `best N.NN div` · `N of M qualify (P%)` |
 | Hover words of a marked median | `rough` · `every price behind it is rough` |
 | Jackpot row | `score N.NN div` · `coherence 0.NN` · `inferred 4/4` or `inferred 3/4` |
+| Jackpot mark tooltip, when a priced triple is rough | `rough · N of 4 prices are old or thin`, and `N of 3` on a `3/4` row |
+| Scarce row, beside `inferred 3/4` | `score leaves out the unlisted triple · can be much too high` |
 | Jackpot statement | `Inferred from the prices of three-modifier jewels. No jewel with all four was priced.` |
 | Scarce rows control | `Show sets with one unlisted triple` |
-| Lift, on an open row | `lift N.NN` · below 1: `lift 0.NN · worth less with this modifier` · on a `3/4` row: `no lift: one triple has no listing` |
+| Lift, on an open row | `lift N.NN` · below 0.5: `lift 0.NN · worth less with this modifier` · on a `3/4` row: `no lift: one triple has no listing` |
 | No-price group | `+ N without a price` |
 | Statement, state 52 | `No rare-jewel prices are published yet.` |
 | Statement, state 53 | `No triple has a price from <league> yet.` |
 | Statement, state 54 | `N of M triples have a price from <league> so far.` |
 | Statement, state 55 | `Nothing matches these filters at N.NN div.` |
 | Statement, state 61 | `Synergy compares one or two modifiers. For three, see the Leaderboard.` |
+| Statement, state 62 | `N of M triples have a price from <league> so far. No set has four usable prices yet.` |
+| Statement, state 63 | `Shows the sets that hold all N chosen modifiers. A set has four.` |
 | Mode failure, state 57 | `Rare Jewels cannot be shown. Reload the page, or use Crafting Bases.` · action `Reload` |
 
 A slot split prints as `2 prefixes, 1 suffix` or `1 prefix, 2 suffixes`.
@@ -1544,9 +1548,11 @@ The numbers continue *State Patterns*.
 | 56 | A file refused or not received | Rare Jewels | The failure screen of states 26 and 28, under the mode switch, with its retry |
 | 57 | The mode's code did not load, or failed while it drew the page | Rare Jewels | The mode-failure string and its action, under the mode switch |
 | 58 | Figure with no input | Synergy | The cell holds `—` beside the words `no price yet` or `none qualify` |
-| 59 | Low lift | Jackpots, open row | The words of the lift string, in `{colors.trust-rough}` |
-| 60 | Scarce row | Jackpots | It follows the full rows. The fourth triple prints `no listings`, never a figure |
+| 59 | Lift below 0.5 | Jackpots, open row | The words of the lift string, in `{colors.trust-rough}`. A lift from 0.5 up to 1 shows with no words |
+| 60 | Scarce row | Jackpots | It follows the full rows. The closed and the open row show the scarce string. The mark comes from the three priced triples. The fourth triple prints `no listings`, never a figure |
 | 61 | More than two modifiers chosen | Synergy | The statement shows in place of state 55, and no list. State 53 goes before it. The choices stay as they are |
+| 62 | First pass, and no set has enough prices | Jackpots | Some triples have no search in the active league yet, and no set makes a row even with no filter. The statement shows in place of state 55, and no list. State 53 goes before it |
+| 63 | Three or more modifiers chosen | Jackpots | The statement shows on its own line, with or without a row. It says what the filter does, so it also explains the empty list of five choices |
 
 ### Interactions
 

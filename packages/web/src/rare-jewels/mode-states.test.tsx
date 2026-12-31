@@ -164,7 +164,13 @@ describe('the words of the mode', () => {
 
   it('names no EV, craft cost, expected value or jackpot, on screen or in a label', async () => {
     await openMode([PRICED, UNLISTED, BROKEN]);
-    const words = (): string => [find('[data-frame]')?.textContent, ...all('[aria-label]').map((element) => element.getAttribute('aria-label'))].join(' ');
+    const shown = (): string | undefined => {
+      const frame = find('[data-frame]')?.cloneNode(true) as HTMLElement | undefined;
+      // The tab of the third view holds its name.
+      frame?.querySelector('[data-view-options]')?.remove();
+      return frame?.textContent;
+    };
+    const words = (): string => [shown(), ...all('[aria-label]').map((element) => element.getAttribute('aria-label'))].join(' ');
     const forbidden = /\bEV\b|craft cost|expected value|jackpot/i;
     clickOn(find('[data-show-more="without-price"]'));
     expect(words()).not.toMatch(forbidden);

@@ -1,11 +1,9 @@
 import type { RareJewelLeaderboard, RareJewelRow, RareJewelUnpriced } from '@poe/core';
 import { useState, type JSX } from 'react';
 
-import type { StatTexts } from '../list/combination-text';
-import { TradeLinkCell, TrustCell } from '../list/expansion/ExpansionLine';
+import { TrustCell } from '../list/expansion/ExpansionLine';
 import { FIGURE_WEIGHT } from '../list/row/ExpectedValueCell';
 import { MarkSlot } from '../list/row/MarkSlot';
-import { tradeSearchHref } from '../list/trade-link';
 import { formatDivine } from '../shared/money';
 import { ShowMore } from '../shared/ShowMore';
 import { JOINER } from '../shared/text';
@@ -13,29 +11,10 @@ import { COLUMN_HEADER_HEIGHT, colors, layout, px, spacing, typeStyle } from '..
 import { BoundedList } from './BoundedList';
 import { CutText } from './CutText';
 import { LEADERBOARD_LABELS, withoutPriceCopy } from './mode-copy';
-import { isTopRank, modifierNames, ModifiersCell, RankCell, rowStyle, SplitCell, TABULAR, TYPE_COLUMN, TypeCell } from './row-cells';
+import { isTopRank, ModifiersCell, RankCell, rowStyle, SplitCell, TABULAR, TripleLink, TYPE_COLUMN, TypeCell, type RowContext } from './row-cells';
 
 const PRICED_COLUMNS = `${spacing['col-rank']} ${TYPE_COLUMN} minmax(0, 1fr) 66px 150px ${spacing['col-ev']} 24px`;
 const UNPRICED_COLUMNS = `${TYPE_COLUMN} minmax(0, 1fr) 66px ${spacing['expansion-trust-cell']} 24px`;
-
-/** What each row reads beside its triple. */
-export interface RowContext {
-  readonly stats: StatTexts;
-  /** Archetype id to its name. */
-  readonly archetypeNames: ReadonlyMap<string, string>;
-  readonly activeLeague: string;
-}
-
-/** The link rule of AD-51, for a triple with or without a price. */
-function TripleLink({ row, context }: { readonly row: RareJewelUnpriced; readonly context: RowContext }): JSX.Element {
-  const { entry } = row;
-  return (
-    <TradeLinkCell
-      href={tradeSearchHref({ ...row, status: entry.status }, context.activeLeague)}
-      label={`Open the trade search for ${modifierNames(entry.statIds, context.stats)} on ${entry.jewelType}`}
-    />
-  );
-}
 
 function PriceCell({ row, index }: { readonly row: RareJewelRow; readonly index: number }): JSX.Element {
   return (
