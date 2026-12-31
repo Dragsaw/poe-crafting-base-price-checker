@@ -67,7 +67,14 @@ No such command is part of a test run. An agent does not run any of them unatten
 
 Run `currencies:refresh` when the rates in `data/currencies.json` look stale, and review its diff before you commit it.
 
-Run `jewels:curate` when the jewel pools change, and review its diff before you commit it. An agent can run `pnpm jewels:curate --dry-run`, which sends nothing and does not read the key.
+Run `jewels:curate` when the jewel pools change, and review its diff before you commit it. An agent can run `pnpm jewels:curate --dry-run`, which sends nothing and does not read the key. No live run has tested the prompt texts yet. Before you accept the first live list, compare it with the seed. Look first at these groups: Sand Disk with one banner modifier, totem with warcry, energy shield with life recovered on kill, focus energy shield with a minion modifier, and cooldown recovery with a bow, quiver or pierce modifier.
+
+**A new Weights File.** Run `pnpm test:data` before you commit a new `data/weights.json`. It checks the rare-jewels list and the curation pools against that file (AD-47, AD-52). It fails when an active triple becomes illegal, or when a `complete` pool loses a stat that `tools/jewels-curate/pools.json` holds. The pre-push hook and CI then refuse the update. If it reaches `master` anyway, no deploy runs: the whole page keeps its last version, Crafting Bases included, until this is corrected.
+
+1. Run `pnpm rare-jewels:check`. It names each illegal triple and the reason.
+2. If the Weights File is wrong, correct it in its producer.
+3. If the game changed, set each named triple to `pruned` with a `prunedReason` in `data/rare-jewels/tracked.json`. Also remove a lost stat from its archetypes in `tools/jewels-curate/pools.json`. This needs no AI request, and a later `pnpm jewels:curate` gives no such triple.
+4. Run `pnpm test:data` again.
 
 Fixture hygiene:
 
@@ -176,10 +183,12 @@ A commit subject is `type(scope): description` or `type: description`. The type 
 
 ## Review brief
 
-These two rules bind every review and every agent that triages or fixes review findings.
+These rules bind every review and every agent that triages or fixes review findings.
 
 1. **The Accessibility Floor is a ruling, not a gap.** `EXPERIENCE.md` § *Accessibility Floor* sets the product's accessibility scope. A finding that asks for work the floor rules out is conformant, and the triage rejects it with a citation of the floor. Do not add ARIA roles or live regions, keyboard paths, focus styling, contrast targets or reduced-motion handling on your own. What the floor does bind, for example the non-colour cue for each distinction, stays in review scope.
 2. **A reviewer never edits a planning document that another role owns.** The owners are listed in AGENTS.md ("Each planning fact has one owner"). UX owns `DESIGN.md`, `EXPERIENCE.md` and the mockups. The PM owns `prd.md` and `epics.md`. The architect owns this folder. When the code and an owner document disagree, fix the code to match the document, or record the conflict in `docs/stories/deferred-work.md` as a `[NOTE FOR UX]` (or a note for the owning role). Do not change the document so that it matches the code.
+3. **Some true findings are never rejected.** Patch the finding, or record it in `docs/stories/deferred-work.md`, when the defect can do one of these: pass a fence, a gate or a check; lose or overwrite approved data or paid results; or fail on the first normal edit of a file that a person maintains. "The story asks only for this", "nobody does this today" and "the operator would notice" are not reasons to reject it.
+4. **Break each new guard once.** This binds the builder of a story with `risk: high`, before the review ends. A guard is a fence, a gate, a refusal, or a check before a write or a spend. Disable each new guard in turn and confirm that a test fails. Then make one valid edit to each new file that a person maintains, and confirm that no test fails. Restore every change, and record the result in the story record.
 
 ## Must-discharge lines in an epic context
 

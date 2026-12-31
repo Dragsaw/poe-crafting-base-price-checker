@@ -397,6 +397,9 @@ Regenerate the file on GGG patch boundaries, and on no faster cadence. Report, p
 and in totals, how many stat lines resolved to a `statId` versus did not — this replaces
 `4.x`'s coverage-per-pool measurement, decoupled from cell math.
 
+Before you commit the new file here as `data/weights.json`, follow *A new Weights File* in
+`AGENT-WORKFLOW.md`.
+
 ## Repository placement
 
 This document lives, and is authoritative, in `poe-crafting-base-price-checker`. Any copy
