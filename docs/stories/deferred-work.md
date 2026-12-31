@@ -348,6 +348,39 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     `packages/sync/src/chunk/catalogue-check.ts`. A change of AD-7 or AD-9 in one file leaves the other profile on the
     old rule.
 
+## Deferred from: rare jewels story 5.1 (2026-12-31)
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-publish-the-rare-jewels-files-and-open-the-mode-from-the-page-address-result.md`
+  summary: Keep the mode switch on screen when Crafting Bases fails while it draws.
+  evidence: `packages/web/src/mode/PageRouter.tsx` puts `ModeBoundary` around Rare Jewels only, so a drawing error in `App`
+    removes the whole page. EXPERIENCE.md, *The mode switch*, says that the bar shows in every state of both modes. AD-51
+    asks for a boundary around the lazy mode only. UX must write the string first. No published data is known to cause it.
+  retry_when: never — needs a human
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-publish-the-rare-jewels-files-and-open-the-mode-from-the-page-address-result.md`
+  summary: Decide if a return to Crafting Bases may load and rank everything again.
+  evidence: `packages/web/src/mode/PageRouter.tsx` unmounts `App` in Rare Jewels, as AD-51 asks. The review of PR #313 saw seven
+    requests on each return, mostly `304`. Open rows and the unit control reset, and a network fault at that moment replaces
+    the ranking with the failure screen. Accept this in AD-51, or keep the last good set outside `App`.
+  retry_when: never — needs a human
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-publish-the-rare-jewels-files-and-open-the-mode-from-the-page-address-result.md`
+  summary: Make the Pages prune refuse each file of the build output that is not on its list.
+  evidence: `prunePages` in `tools/prune-pages.mjs` walks `data/` and not the build output, so a file that is only in the output
+    stays and is not reported. CI cannot reach this today: its checkout is fresh, and Vite empties the output first. Allow
+    only `ALLOWLIST`, `index.html` and `assets/`. The code is older than PR #313.
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-publish-the-rare-jewels-files-and-open-the-mode-from-the-page-address-result.md`
+  summary: Remove the paths of the sync host from the failure message of a sync report.
+  evidence: `failureRecord` in `packages/sync/src/chunk/run-chunk/failure-records.ts` copies `error.message`. A file error such as
+    `EACCES` holds an absolute path, and the site publishes the sync reports of both profiles. Found by reading, not
+    reproduced. The code is older than PR #313.
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-publish-the-rare-jewels-files-and-open-the-mode-from-the-page-address-result.md`
+  summary: Share one load hook between the two page modes.
+  evidence: `useRareJewelFiles` in `packages/web/src/rare-jewels/RareJewels.tsx` repeats the attempt, abort and retry logic of
+    `useLoadedView` in `packages/web/src/App.tsx`. Story 5.1 was not allowed to change `App.tsx`.
+
 ## Deferred from: rare jewels epic E01 retrospective (2026-12-31)
 
 - source_spec: `docs/initiative-rare-jewels/tickets/epic-pacer-and-sync-profiles/epic-pacer-and-sync-profiles-retrospective.md`
@@ -375,9 +408,8 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
 - source_spec: `docs/stories/plan-keep-prices-after-a-half-done-rebase.md`
   summary: Decide whether the publish tick must keep a trade pause when a power cut truncates only the progress file
     during a half-done rebase.
-  evidence: When the write of a pause to the progress file alone is cut off, no fresh sync file exists. The same is true when the dataset and the progress file are both
-    cut off. `leave_rebase` in
-    `ops/pi/tick.sh` then takes the file for one that git wrote, copies it into `.git` and restores the version of
+  evidence: When the write of a pause to the progress file alone is cut off, no fresh sync file exists. The
+    same is true when the dataset and the progress file are both cut off. `leave_rebase` in `ops/pi/tick.sh` then takes the file for one that git wrote, copies it into `.git` and restores the version of
     `master`, which can lack the pause. The same applies to an index entry that is still unmerged after a stopped tick.
     The `git rebase --abort` that the plan replaced had the same loss. An exit 2 would stop the host after each power cut
     in a checkout. PR #314 is to write the progress file with a temporary file, a flush and a rename. When sync does that,
@@ -406,3 +438,38 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     exits 0. The new prices stay only as unnamed git objects. A staged edit of another file is also lost, because the
     saved diff compares with the index. No script or runbook step does this `git add`. A fix can log the object id of each
     replaced sync file that is in neither `HEAD` nor `master`, and take the diff against `HEAD`.
+
+## Deferred from: rare jewels story 4.2 (2026-12-31)
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-pure-valuation-core/tickets/story-infer-four-modifier-jackpots-from-triple-prices-result.md`
+  summary: [NOTE FOR ARCHITECT] Decide if `inferFourModJackpots` must refuse a set whose one-way tag blocks form a cycle (GM-16).
+  evidence: `packages/core/src/rare-jewels/jackpots.ts` judges each pair with `rareJewelPairLegality`, as the story says. When A
+    blocks B, B blocks C and C blocks A, each pair has a legal draw order and the three together have none. The triple check
+    of AD-47 has the same limit. No jewel modifier in the present `data/weights.json` has a `blockedByTags` value, so revisit this when one has.
+  retry_when: never — needs a human
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-pure-valuation-core/tickets/story-infer-four-modifier-jackpots-from-triple-prices-result.md`
+  summary: Share one `getOrAdd` helper between `synergy.ts` and `jackpots.ts` in `packages/core/src/rare-jewels/`.
+  evidence: Each file has a private copy, because story 4.2 forbids a change to the code of story 4.1.
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-pure-valuation-core/tickets/story-infer-four-modifier-jackpots-from-triple-prices-result.md`
+  summary: Stop `packages/sync` from publishing `no-listings` for a rare-jewel triple whose last search found jewels.
+  evidence: Two causes need no league change. First, the fetch gives no readable listing, and `priceOf` in
+    `packages/sync/src/pricing/price-entry.ts` returns `no-listings`. Second, a triple is `no-listings`, a later search in the
+    same league finds jewels, and the fetch fails: the old state stays under fresh search fields. Each can make a false scarce
+    row in `inferFourModJackpots`, and `core` cannot detect it. The `league-mismatch` repair in the entry of story 4.1 does
+    not cover them. A separate PR after PR #314 changes this behaviour, and AD-9 must agree with it.
+  retry_when: never — needs a human
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-pure-valuation-core/tickets/story-infer-four-modifier-jackpots-from-triple-prices-result.md`
+  summary: For the epic 4 retrospective: stop the timed case of the rare-jewels budget from failing at random in the pre-push hook.
+  evidence: The hook runs `packages/core/src/rare-jewels/budget.data.test.ts` beside other steps. One run on a computer at full CPU
+    took 266 ms against 250 ms. CI times the case alone. The review of PR #316 proposes `RANK_BUDGET_TIMING=off` in the hook,
+    and a limit relative to a reference task in the same process. `AGENT-WORKFLOW.md` keeps the timed cases in the hook.
+  retry_when: never — needs a human
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-pure-valuation-core/tickets/story-infer-four-modifier-jackpots-from-triple-prices-result.md`
+  summary: For the epic 4 retrospective: [NOTE FOR ARCHITECT] Name the rare-jewels budget in the list of timed cases in `AGENT-WORKFLOW.md`.
+  evidence: The paragraph *The gate runs in four places* lists the cases that `RANK_BUDGET_TIMING=off` skips. It names the rank gate
+    and the tap budget of the advisor, and not `packages/core/src/rare-jewels/budget.data.test.ts`.
+  retry_when: never — needs a human

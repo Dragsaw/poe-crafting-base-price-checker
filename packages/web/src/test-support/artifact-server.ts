@@ -2,7 +2,7 @@
 // shared MSW guard unhandled, so every fetch test registers all seven handlers and a trap for a
 // path the page never fetches: a missing handler would otherwise reach a real socket.
 
-import { http, HttpResponse } from 'msw';
+import { http, type HttpHandler, HttpResponse } from 'msw';
 import type { SetupServer } from 'msw/node';
 
 import { ARTIFACT_ORDER, ARTIFACTS, type ArtifactKey } from '../load/artifacts';
@@ -95,6 +95,15 @@ function respond(answer: ArtifactAnswer): Response | Promise<Response> {
   }
 }
 
+/** Answers one path and logs each request. Without an `answer`, or behind a bare gate, it serves `validBody`. */
+export function recordingHandler(path: string, validBody: unknown, answer: ArtifactAnswer | undefined, requests: RecordedRequest[]): HttpHandler {
+  const valid = { kind: 'json', body: validBody } as const;
+  return http.get(artifactUrl('/', path), ({ request }) => {
+    requests.push({ url: new URL(request.url), cache: request.cache });
+    return respond(answer?.kind === 'gated' ? { ...answer, afterGate: answer.afterGate ?? valid } : (answer ?? valid));
+  });
+}
+
 /** Registers a handler per artifact and a trap for `NEVER_FETCHED_PATH`; returns the log. */
 export function serveArtifacts(
   server: SetupServer,
@@ -102,21 +111,8 @@ export function serveArtifacts(
 ): RecordedRequest[] {
   const requests: RecordedRequest[] = [];
   server.use(
-    ...ARTIFACT_ORDER.map((key) =>
-      http.get(artifactUrl('/', ARTIFACTS[key].path), ({ request }) => {
-        requests.push({ url: new URL(request.url), cache: request.cache });
-        const answer = answers[key] ?? { kind: 'json', body: VALID_BODIES[key] };
-        const resolved =
-          answer.kind === 'gated' && answer.afterGate === undefined
-            ? { ...answer, afterGate: { kind: 'json', body: VALID_BODIES[key] } as const }
-            : answer;
-        return respond(resolved);
-      }),
-    ),
-    http.get(artifactUrl('/', NEVER_FETCHED_PATH), ({ request }) => {
-      requests.push({ url: new URL(request.url), cache: request.cache });
-      return respond({ kind: 'json', body: { schemaVersion: '1.0.0', result: [] } });
-    }),
+    ...ARTIFACT_ORDER.map((key) => recordingHandler(ARTIFACTS[key].path, VALID_BODIES[key], answers[key], requests)),
+    recordingHandler(NEVER_FETCHED_PATH, { schemaVersion: '1.0.0', result: [] }, undefined, requests),
   );
   return requests;
 }

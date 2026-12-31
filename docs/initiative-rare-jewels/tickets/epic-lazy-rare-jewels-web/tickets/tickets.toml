@@ -1,4 +1,4 @@
-# E05 build order. 5.1 needs 2.1. 5.2 needs 4.1. 5.4 follows 5.1, because both change EXPERIENCE.md. 5.3 is last and needs 4.2.
+# E05 build order. 5.1 needs 2.1. 5.2 needs 4.1. 5.4 follows 5.1, because both change EXPERIENCE.md. 5.3 is last and needs 4.2 and 4.3.
 
 [[entry]]
 id = 1
@@ -63,8 +63,8 @@ refine = true
 id = 4
 type = "story"
 title = "Label the frozen Crafting Bases prices after a league change"
-description = "After a league change, Crafting Bases keeps its frozen prices on screen and names the league and date that they come from. The first price of the new league ends them."
-verify = "With another active league, tests show the unchanged prices, order and links under the frozen label. With the same league, no label shows. With one price of the active league, only that price ranks and no label shows."
+description = "After each league change, Crafting Bases keeps the prices of the previous league on screen and names the league and date that they come from. The first price of the new league ends them."
+verify = "With another active league, tests show the unchanged prices, order and links under the frozen label. With one price of the active league, only that price ranks and no label shows. A second league change shows the label again, with the newer league."
 covers = ["E05-REQ-10"]
 okrs = []
 invariants = ["INV-13", "INV-15", "INV-18", "INV-22"]
@@ -74,11 +74,9 @@ context = [
   "docs/ux-designs/ux-poe-crafting-base-price-checker-2026-09-13/EXPERIENCE.md",
   "packages/web/src/App.tsx",
   "packages/web/src/App/pick-up-filter-support.tsx",
-  "packages/web/src/App/test-support.tsx",
   "packages/web/src/App/header-bar.test.tsx",
-  "packages/web/src/recipe/craft-recipe/test-support.tsx",
+  "packages/web/src/App/list-statement.test.tsx",
   "packages/web/src/frame/header-controls.tsx",
-  "packages/web/src/shared/product.ts",
   "packages/web/src/shared/time.ts",
   "packages/web/src/list/active-ranking.ts",
   "packages/web/src/list/row/trust-words.test.ts",
@@ -105,10 +103,11 @@ context = [
   "packages/web/src/shared/ShowMore.tsx",
   "packages/web/src/list/trade-link.ts",
   "packages/web/src/list/ExpansionPanel.tsx",
+  "packages/web/src/list/row/trust-words.test.ts",
   "tools/prune-pages.mjs",
   "_bmad/custom/prompts/agent-browser-checks.md",
 ]
-after = [2, 4, "4.2"]
+after = [2, 4, "4.2", "4.3"]
 hitl = false
 risk = "medium"
 refine = true

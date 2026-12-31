@@ -9,11 +9,10 @@ export const ROW_SLOT_COUNT = 20;
 /** DESIGN.md `ranked-row.skeleton`: each cell a flat bar this tall. */
 const BAR_HEIGHT = '10px';
 
-/** The load state in the final four-column layout, flat bars and no shimmer (EXPERIENCE.md state 22). */
-export function RowSlots(): JSX.Element {
+/** The skeleton rows alone: flat bars, no labels and no control. */
+export function SkeletonRows(): JSX.Element {
   return (
-    <div data-row-slots="">
-      <ColumnHeader />
+    <>
       {Array.from({ length: ROW_SLOT_COUNT }, (_, row) => (
         <div
           key={row}
@@ -33,6 +32,16 @@ export function RowSlots(): JSX.Element {
           ))}
         </div>
       ))}
+    </>
+  );
+}
+
+/** The load state in the final four-column layout, flat bars and no shimmer (EXPERIENCE.md state 22). */
+export function RowSlots(): JSX.Element {
+  return (
+    <div data-row-slots="">
+      <ColumnHeader />
+      <SkeletonRows />
     </div>
   );
 }
