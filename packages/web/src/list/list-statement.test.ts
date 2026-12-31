@@ -37,34 +37,16 @@ describe('the copy', () => {
 });
 
 describe('listStatement', () => {
-  // Matrix: league reset.
-  it('is honest-empty when every observation is from another league', () => {
-    const statement = statementFor(
-      [belt, ring, amulet],
-      [
-        priced(belt, 1.5, hoursBefore(NOW, 30 * 24), { league: 'Standard' }),
-        priced(ring, 0.8, hoursBefore(NOW, 30 * 24), { league: 'Standard' }),
-        priced(amulet, 2, hoursBefore(NOW, 30 * 24), { league: 'Standard' }),
-      ],
-    );
-    expect(statement).toEqual({ kind: 'honest-empty', text: honestEmptyCopy(TEST_LEAGUE) });
-  });
-
   it('is honest-empty when nothing was ever synced or nothing has listings', () => {
-    expect(statementFor([belt, ring], []).kind).toBe('honest-empty');
+    expect(statementFor([belt, ring], [])).toEqual({ kind: 'honest-empty', text: honestEmptyCopy(TEST_LEAGUE) });
     expect(statementFor([belt], [unpriced(belt, { state: 'no-listings' }, hoursBefore(NOW, 1))]).kind).toBe(
       'honest-empty',
     );
   });
 
-  // Matrix: mixed reset.
   it('is honest-empty when no-listings and not-yet-synced rows mix', () => {
     const tracked = [belt, ring, amulet];
-    const dataset = [
-      priced(belt, 1.5, hoursBefore(NOW, 30 * 24), { league: 'Standard' }),
-      priced(ring, 0.8, hoursBefore(NOW, 30 * 24), { league: 'Standard' }),
-      unpriced(amulet, { state: 'no-listings' }, hoursBefore(NOW, 2)),
-    ];
+    const dataset = [unpriced(amulet, { state: 'no-listings' }, hoursBefore(NOW, 2))];
     const ranking = rank({ tracked, dataset, activeLeague: TEST_LEAGUE, now: NOW_ISO, threshold: 0.25, weights: undefined, craftingItemLevel: FIRST_VISIT_CRAFTING_ITEM_LEVEL });
     expect(ranking.noListings).toHaveLength(1);
     expect(ranking.notYetSynced).toHaveLength(2);
@@ -217,13 +199,13 @@ describe('listStatement with crafted rows (Story 3.4)', () => {
     expect(forRecipe(ranking, undefined).ordering).toEqual([]);
   });
 
-  it('state 23: a league reset with a rankable crafted class is honest-empty under a costable recipe, over state 25', () => {
+  it('state 23: no price in any league with a rankable crafted class is honest-empty under a costable recipe, over state 25', () => {
     const reset = forRecipe({ ...empty, pricedInLeague: false, ordering: [craftedRow(0)] }, greater);
     expect(isHonestEmpty(reset)).toBe(true);
     expect(listStatement(reset, 0.5, TEST_LEAGUE)).toEqual({ kind: 'honest-empty', text: honestEmptyCopy(TEST_LEAGUE) });
   });
 
-  it('state 23: a league reset under an uncostable recipe is honest-empty, over state 35, and does not split', () => {
+  it('state 23: no price in any league under an uncostable recipe is honest-empty, over state 35, and does not split', () => {
     const reset = forRecipe(
       {
         ...empty,
