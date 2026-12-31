@@ -470,14 +470,6 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   retry_when: never — needs a human
 
 - source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
-  summary: Update the login parts of the sync host runbook `ops/pi/README.md`.
-  evidence: The recovery step names only `expired`, but `probe-rejected` and `not-elevated` write the same 24 h hold-off, and each
-    failed login now also writes a pause of up to 6 h. Old status lines can still show `baseline=` or `probe-failed`. After a
-    first Cloudflare challenge, `describeHoldOff` in `packages/sync/src/auth-status/auth-status.ts` shows a past hold-off with
-    a `written` time that is 24 h too early.
-  retry_when: never — needs a human
-
-- source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
   summary: [NOTE FOR PM] Decide if FR-20 still holds, and if the page must count the first search of a process.
   evidence: Finding 8 of the review of PR #322. FR-20 says that a dead cookie leaves the outcome of a run unchanged, but a
     failed login now stops all pricing for up to 6 h, and a `sync:batch` then ends with 0 entries completed. `packages/web/src/frame/panel-columns.ts` hides

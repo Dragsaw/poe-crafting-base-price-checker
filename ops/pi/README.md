@@ -37,7 +37,7 @@ Read the answers from the top, and stop at the first one that is not healthy:
 |---|---|---|
 | `is-active` | `active` two times | First line `inactive` or `deactivating`, second `active`: a tick runs. Look again after 45 minutes. Both `inactive`: syncing is paused. Finish the procedure that paused it, then use *Resume syncing* (*3. Operate*). First line `activating`: sync fails at each start, and the session log names the reason. |
 | `profile:` | The profile whose prices you look at | The prices of the other profile stay as they are until you switch (*Switch the profile*). |
-| `cookie:` and `hold-off:` | `present, valid` and `none` | *Rotate POESESSID*. A hold-off that is `past` needs no step. For `unreadable`, follow *Broken progress file*. |
+| `cookie:` and `hold-off:` | `present, valid`, and `none` or a time that is `past` | *Rotate POESESSID*. For `unreadable`, follow *Broken progress file*. |
 | The number | 50 to 65. Half of that without a login. Less when a tick ran in that hour. | Read the last `waiting` line in the table below. |
 | The last tick | Not older than 4 hours, and ends with `tick: done` | Find its exit status in *3. Operate*. |
 
@@ -53,7 +53,7 @@ What the session log tells you. Its `waiting until` times are in UTC (`Z`):
 |---|---|---|
 | `waiting until … (spreading requests …)` | The normal pace. A long wait also names the limit that causes it. | Nothing |
 | `waiting until … (a failed login)` | Pricing stops, for 6 hours at most | *Rotate POESESSID*, step 1 |
-| `the login check is still open` | The first search did not show if the cookie works | Nothing. Sync tries again by itself, after a pause if there is one. |
+| `the login check is still open` | An answer did not show if the cookie works | Nothing for one line: sync tries again by itself, after a pause if there is one. If the line comes back after each pause, ask, because nothing is priced then. |
 | `waiting until … (a 429)` | The trade site asked for a pause | Wait until that time |
 | `waiting until … (a trade penalty)`, `a previous chunk set a pause until …` | A pause from before a restart. An older line has the reason. | Wait until that time |
 | `waiting until … (a rejected request …)` | The trade site refused a search as wrong | Ask, with the lines before it |
@@ -490,14 +490,15 @@ When the next tick fails in the same way and no procedure helps, follow *A tick 
 ### Rotate POESESSID
 
 The cookie is the login of sync. Without it, sync works at half the pace. After a refused login, sync does not
-try any cookie for 24 hours, also not a new one, and it stops pricing for up to 6 hours. This repeats after each
-24 hours until the cookie is replaced.
+try any cookie for 24 hours, also not a new one, and it stops pricing for up to 6 hours. So replace a dead
+cookie soon.
 
 1. Look at the login (*Check the session cookie*):
    - `hold-off: none`: do only the **HUMAN** step below.
    - The log has `the login check is still open` with `cf-mitigated=`, and no `unauthenticated` line after it:
-     Cloudflare stopped one search, and the cookie can be good. Change nothing. Sync tries it again after 6 hours.
-   - Any other hold-off: do *Use a new cookie at once*.
+     Cloudflare stopped a request, and the cookie can be good (AD-30). Change nothing. Sync tries it again after
+     the pause. If the line comes back after each pause, ask.
+   - Any other hold-off, also one that is `past`: do *Use a new cookie at once*.
 2. **HUMAN:** from the PC, run
 
    ```sh
@@ -535,7 +536,8 @@ procedure removes them.
    - Each `notBefore` that is later than now is also in a line with `(a failed login)`:
      `authHoldOffUntil notBefore`.
    - In each other case: `authHoldOffUntil`. A later `notBefore` is then a pause that the trade site asked for,
-     and sync waits until it is past. Never remove only `notBefore`.
+     and sync waits until it is past. Never remove only `notBefore`: sync
+     then searches without a login and does not know how many searches are left.
 4. Remove the times. Paste the whole block at once:
 
    ```sh
@@ -574,7 +576,7 @@ procedure removes them.
 6. **HUMAN:** run `set-poesessid.sh`, as above. It does not start a paused `poe-sync`.
 7. Resume syncing, and look at the session log after some minutes:
    - `authenticated: leg=probe`: the new cookie works.
-   - `the login check is still open`, then a pause: Cloudflare stopped the search. Wait for the pause, and change
+   - `the login check is still open`, then a pause: Cloudflare stopped a request. Wait for the pause, and change
      nothing.
    - `unauthenticated (probe-rejected)` or `(not-elevated)`: the new cookie does not work either. Copy it again
      from the browser while you are logged in on the trade site, and start again with step 1.
@@ -598,7 +600,7 @@ unknown:
   file that it cannot read, the line shows `unreadable <path>` (*Broken progress file* in
   *4. Recovery*). `written` is derived as `until` minus 24 h: the time of the progress
   write that set the hold-off, not the exact time of the failure. While the hold-off is active, sync sends no probe (AD-30), also
-  with a rotated cookie (*Use a new cookie at once*). After a first Cloudflare challenge, the line shows a hold-off
+  with a rotated cookie (*Use a new cookie at once*). After a Cloudflare challenge that is no verdict on the cookie (AD-30), the line shows a hold-off
   that is `past`. `until` is then the time of the challenge, and `written` is 24 hours too early.
 - `last outcome:` the last outcome that a probe or a cookie response settled, with its time and
   command, or `none recorded`. It comes from `.sync-auth-status.json` in the repository root. Git
@@ -628,7 +630,7 @@ A missing value prints `-`, and each header value is cut to 160 characters. The 
 
 | Field | Meaning |
 |---|---|
-| `leg` | The request that settled the outcome: `probe` (the first search of the process, which carries the cookie), `search` or `fetch`. A line `the login check is still open` has the same fields, and settles nothing. |
+| `leg` | The request that settled the outcome: `probe` (the first search of the process, which carries the cookie), `search` or `fetch`. A line `the login check is still open` has the same fields and can have each `leg`. It settles nothing. |
 | `status` | The HTTP status of the answer. |
 | `policy`, `rules` | The `X-Rate-Limit-Policy` and the rule names of `X-Rate-Limit-Rules` of the answer. |
 | `cf-ray`, `server`, `cf-mitigated`, `content-type` | The same response headers. `cf-ray` identifies the request at Cloudflare. |
