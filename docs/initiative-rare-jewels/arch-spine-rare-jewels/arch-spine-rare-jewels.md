@@ -1,7 +1,7 @@
 ---
 title: "Rare jewels — architecture spine"
 template: arch-spine
-version: 1.1.0
+version: 1.2.0
 status: final
 created: "2026-12-30"
 updated: "2026-12-31"
@@ -14,7 +14,7 @@ sources:
   - docs/initiative-rare-jewels/forge-rare-jewels/forge-rare-jewels.md
   - docs/initiative-rare-jewels/seed/README.md
   - docs/initiative-rare-jewels/seed/jev-curation-report.md
-  - docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md (AD-1, AD-3, AD-4, AD-7, AD-8, AD-9, AD-10, AD-12, AD-13, AD-15, AD-16, AD-17, AD-19, AD-20, AD-24, AD-25, AD-30, revision 63)
+  - docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md (AD-1, AD-3, AD-4, AD-7, AD-8, AD-9, AD-10, AD-12, AD-13, AD-15, AD-16, AD-17, AD-19, AD-20, AD-24, AD-25, AD-30, revision 64)
   - docs/initiative-augment-advisor/arch-spine-2026-12-06/arch-spine-augment-advisor.md (AD-32 to AD-43 id allocation)
   - docs/domain/game-mechanics.md (GM-15, GM-16, GM-35, GM-39, GM-40, GM-65, GM-66, GM-67, GM-68, GM-69, GM-70)
   - fixtures/trade-rare-jewel-exact3-search.json
@@ -81,7 +81,7 @@ sources:
 | AD-13, AD-15 | No network in tests, no backend | Inherited |
 | AD-16, AD-20 | Two cheapest, Divine unit | Inherited (AD-48) |
 | AD-17 | Cross-file checks and price trust | Same `partial-pool` rule and trust bounds (AD-46, AD-49) |
-| AD-19 | League identity | Inherited. It also holds the frozen-snapshot exception for INV-22, and its end |
+| AD-19 | League identity | Inherited. It also states which league Crafting Bases shows after a league change (INV-22) |
 | AD-24 | Published artifacts and trade link | Three more artifacts (AD-50) and the same link rule (AD-51) |
 | AD-25, AD-30 | Trade catalogue, session cookie | Shared, unchanged |
 
@@ -297,6 +297,8 @@ One probabilistic model is in use: TypeSafe Jev, in the offline curation tool (A
     ```
 
   - The price follows AD-16 and AD-20: one search, at most one fetch, listings sorted in Divine (GM-35), mean of the two cheapest. The missing-rate rule of AD-20 holds here too, by owner decision of 2026-12-31.
+  - **Mirror rate:** `data/currencies.json` holds a `mirror` rate. `pnpm currencies:refresh` adds the entry when it is absent, and refreshes it as it does the others. The tick commits it, so nobody edits the file by hand.
+  - **Mirror serves this profile only** `[ASSUMPTION]` (PRD PA-9, OQ-54). The crafting-bases profile leaves the rate out before it resolves its rates. Its prices, its published rates and its report records stay as they are (AD-20).
   - A price state follows AD-9. Roll values are not stored (OQ-52).
   - **Fixtures:** `fixtures/trade-rare-jewel-exact3-search.json` and `-fetch.json` are live captures of one active `Sapphire` triple. Their names stay outside the digest pattern, so `fixtures:record` does not delete them.
   - **Dry run:** the rare-jewels dry run maps the search request of that triple, and the fetch that follows it, to those two files. Every other request stays `unrecorded`. The test asserts that this triple is `priced`.
@@ -308,7 +310,7 @@ One probabilistic model is in use: TypeSafe Jev, in the offline curation tool (A
 - **Prevents:** two readings of the PRD rules, and a figure with no input shown as a number.
 - **Rule:** `packages/core/src/rare-jewels/` implements the PRD's *Price and view rules*. The PRD owns the formulas. This AD settles only what the PRD leaves open.
   - **Input:** the tracked file, the dataset, the active league, the clock, a filter and optionally the Weights File. The filter holds `jewelType`, `archetypeTags`, `statIds` and `threshold`. `core` filters and orders, and `web` does not (AD-4).
-  - **Priced:** a `priced` observation of an active entry in the active league. A price of 0 Divine counts as priced (AD-20).
+  - **Priced:** a `priced` observation of an active entry in the active league. A price at the published minimum of AD-20, 0.0001 Divine, counts as priced.
   - **Empty input:** `hitRate` is absent when `pricedCount` is 0. `medianDivine` and `maxDivine` are absent when `qualifyingCount` is 0. An anchor with no priced triple stays in the result.
   - **`rankRareJewels`:** orders by price, then `sampleSize`, both descending, then the entry key. It returns the unpriced entries grouped by price state. A price from another league resolves to `league-mismatch`, as in AD-19.
   - **`summariseModSynergy`:** returns anchors for single modifiers and for pairs. `MIN_SYNERGY_SUPPORT = 2` is the one name for the support bound.
@@ -322,12 +324,12 @@ One probabilistic model is in use: TypeSafe Jev, in the offline curation tool (A
   - **`topCompletions`:** at most three, from qualifying triples, by price descending and then stat id.
   - **`inferFourModJackpots`:** pairs each two-prefix triple set with each two-suffix set. The slot comes from AD-47. All four triples must be active.
     - With a Weights File it also applies GM-15 and GM-16 to the whole set. Without one it relies on the four triples, because each pair of modifiers occurs in at least one of them.
-    - A row needs a positive price in each priced constituent.
+    - A row needs a price above the published minimum of AD-20 in each priced constituent, at `coverage` 3 and 4. The dataset schema refuses 0, so a test for a positive price never fails. `sync` and `core` read that minimum from one constant in `packages/contracts`.
     - A scarce row needs `no-listings` on the fourth triple, with `lastSearchLeague` equal to the active league.
     - `lift` is absent for all four modifiers when `coverage` is 3.
     - The key is `["rare-jewel-4mod", jewelType, p1, p2, s1, s2]`, with each pair sorted by code unit.
     - The order is `coverage`, `jackpotScoreDivine` and `coherenceRatio`, all descending, then the key.
-    - `archetypeTags` is the intersection of the four tag sets. If that is empty, it is the union. `archetypeTagSource` is `intersection` or `union`.
+    - `archetypeTags` is the intersection of the four tag sets. An empty list means a mixed set, which matches no chosen archetype.
     - Each row holds `inferred: true`, `coverage`, the four constituents with their price state and link fields, and `lift`.
   - **Trust:** `entryTrust` takes `Pick<TrackedEntry, 'status'>`, so both modes use the same age and sample bounds.
   - **No weights:** the code never reads `ModifierWeight.weight` (INV-11).
@@ -427,7 +429,7 @@ One probabilistic model is in use: TypeSafe Jev, in the offline curation tool (A
 | Files | kebab-case, at most 25 files in a directory, no nested `index.ts`. |
 | Keys | `rare-jewel-3mod` and `rare-jewel-4mod` arrays with stat ids sorted by code unit. |
 | Fixtures | `fixtures/trade-rare-jewel-*.json`, without personal identifiers, outside the digest pattern. |
-| Names | `prunedReason`, `MIN_SYNERGY_SUPPORT`, `archetypeTagSource`. No other spelling. |
+| Names | `prunedReason`, `MIN_SYNERGY_SUPPORT`. No other spelling. |
 | Live data in tests | A check of a committed `data/` file goes in a `*.data.test.ts` file. Other tests use a small frozen list. |
 
 ## Stack
@@ -498,7 +500,7 @@ erDiagram
 
 ## Cross-initiative changes to the price checker
 
-The price checker documents hold these changes since spine revision 63 and PRD revision 52.
+The price checker documents hold these changes since spine revision 64 and PRD revision 53.
 
 | Change | Where | Code to follow |
 | --- | --- | --- |
@@ -506,7 +508,8 @@ The price checker documents hold these changes since spine revision 63 and PRD r
 | Rare-jewels files and their writers | AD-3 | E01, E02, E03 |
 | The runner serves two profiles | AD-7, AD-12 | E01, E03 |
 | Spread rule | AD-8 | E01 |
-| Frozen snapshot keeps its own league and label until the first price of the active league | AD-19, PRD FR-31 | E05 |
+| Crafting Bases shows the previous league under a label until the first price of the active league | AD-19, PRD FR-31 | E05 |
+| The crafting-bases profile leaves out the `mirror` rate | AD-20, PRD FR-23 | E04, story 4.3 |
 | Three more published files | AD-24 | E05 |
 | Id allocation from AD-53 | *Retired AD map* | none |
 
@@ -530,8 +533,6 @@ The owner has not decided these. The PRD's PA-n entries hold the player-facing o
 - **A-3 — The quality gate of AD-52 is enough.** All 21 graded cases pass in the seed run.
 - **A-4 — The `Sapphire` pool can stay `partial`.** Nothing may require a `complete` pool.
 - **A-5 — Only `no-listings` makes a scarce row.** An entry that no run searched gives no evidence.
-- **A-6 — The frozen snapshot is declared in `web` code.** A field in `data/config.json` would make an installed Advisor refuse that file.
-- **A-7 — A lift below 1 is the warning.** See PRD PA-7.
 - **A-8 — No `pinned` status.** The present pinned cap allows no pinned entry. See PRD PA-8.
 - **A-9 — GM-69 holds on `Ruby` and `Emerald`.** The evidence covers `Sapphire`.
 - **A-10 — Curation limits.** The caps leave room for one full run of the present pools.

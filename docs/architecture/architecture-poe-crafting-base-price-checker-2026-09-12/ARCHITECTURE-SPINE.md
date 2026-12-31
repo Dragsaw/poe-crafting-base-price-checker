@@ -6,7 +6,7 @@ altitude: feature
 paradigm: 'functional core / imperative shell with ports-and-adapters at the edges'
 scope: 'Whole system: trade-API sync, price estimation, valuation and ranking, published dataset, web view, and the weights-file contract.'
 status: final
-revision: 63
+revision: 64
 created: '2026-09-12'
 updated: '2026-12-31'
 binds: []
@@ -1434,7 +1434,7 @@ its own spine (AD-32 to AD-43) governs its inside.
   Conventions) — **and nothing else**. It is a player-owned file, not a settings bag. Every `PriceObservation` records the league it was made in. `core` refuses
   to value any observation whose league differs from the active league and treats it as
   `not-yet-synced` rather than stale-but-usable, so a league change is a config edit plus a
-  natural re-sync, with the ranking honestly empty until data arrives. `sync` validates the
+  natural re-sync. What Crafting Bases shows until data arrives is stated below. `sync` validates the
   configured league against the live leagues endpoint at the start of each run and fails
   loudly on a mismatch.
 
@@ -1447,24 +1447,23 @@ its own spine (AD-32 to AD-43) governs its inside.
   either (*Deferred*). A chunked partial refresh
   publishes normally, and AD-10's per-row freshness is what makes that honest.
 
-  **The frozen snapshot is the one exception to the active-league rule** `[ASSUMPTION]`.
-  The Rare Jewels PRD, *Frozen Crafting Bases prices*, states when the snapshot's prices show and
-  when they end. One constant in `web` declares the league of the snapshot. Without the constant,
-  the rule above holds unchanged.
+  **`web` chooses the one league that Crafting Bases shows** (`prd.md` FR-31). It decides
+  once for each loaded set of artifacts, before it calls `core`. It reads the `priced`
+  observations of tracked entries that are not `pruned`:
 
-  `web` decides once for each loaded set of artifacts, before it calls `core`. It reads the
-  `priced` observations of tracked entries that are not `pruned`. The newest price is the one with
-  the newest `observedAt`, which is also the snapshot date. `web` tests for a new price against
-  `config.json`'s league. It does not read `core`'s `pricedInLeague` for this, because that flag
-  answers for the league that `web` passed in.
+  - **At least one is from `config.json`'s league.** Crafting Bases shows that league, with
+    no label.
+  - **None is, and at least one exists.** Crafting Bases shows the league of the observation
+    with the newest `observedAt`, under the label of FR-31. That `observedAt` is the date on
+    the label.
+  - **None exists.** Crafting Bases shows `config.json`'s league, with no label.
 
-  While the snapshot's prices show, Crafting Bases passes the declared league to `core` in place of
-  `config.json`'s league. In every other case it passes `config.json`'s league. That one league
-  serves the ranking, the Craft Cost, the trade links and the Pick-up Filter. `web` stores no
-  record of the end, and nobody edits the constant to cause it. `core` does not change. The
-  declaration is not a field of
-  `config.json`, because an installed Advisor refuses an unknown field. The Advisor has no
-  exception: it keeps the active-league rule and gives a No-Verdict (AD-40).
+  `web` passes that one league to `core` as the active league. It serves the ranking, the
+  Craft Cost, the trade links and the Pick-up Filter. `web` does not read `core`'s
+  `pricedInLeague` for this, because that flag answers for the league that `web` passed in.
+  `web` stores no record of the choice, and no league name is a constant in code. `core` does
+  not change. The Advisor and Rare Jewels do not use this choice: the Advisor keeps the
+  active-league rule and gives a No-Verdict (AD-40), and Rare Jewels follows its INV-12.
 
 ### AD-20 — One currency unit crosses every boundary
 
@@ -1499,7 +1498,9 @@ its own spine (AD-32 to AD-43) governs its inside.
   current rate, and divine's written `1` covers divine. A currency the file does not rate
   is not converted: the listing counts as 0 divine, as the missing-rate rule below states.
   The player corrects the price by adding a rate to the file; the sync report names each
-  currency counted as 0.
+  currency counted as 0. **One rate serves one profile only:** the crafting-bases profile
+  leaves out the `mirror` rate, so a Mirror listing counts as 0 divine there (rare-jewels
+  AD-48).
 
   **AD-16 is expressly not the instrument here either, and the reason is not cost.** AD-16's
   search is item-shaped — `query.type`, rarity, item level, stat filters — and has no form a

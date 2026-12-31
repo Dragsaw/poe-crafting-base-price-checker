@@ -49,5 +49,5 @@ covers = ["CAP-4", "CAP-5", "CAP-6"]
 okrs = ["OKR-3"]
 after = [
   { epic = 2, needs = "the contracts (story 2.1)" },
-  { epic = 4, needs = "the leaderboard and synergy functions (story 4.1) and the jackpot function (story 4.2)" },
+  { epic = 4, needs = "the leaderboard and synergy functions (story 4.1) and the jackpot function (stories 4.2 and 4.3)" },
 ]
