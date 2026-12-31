@@ -31,15 +31,16 @@ journalctl -q -u poe-sync --no-pager -n 15
 journalctl -q -u poe-sync-tick --no-pager -n 15
 ```
 
-Read the answers from the top, and stop at the first one that is not healthy:
+Read the answers from the top, and stop at the first one that is not healthy. For an answer or a log line that
+is not in these tables, ask the agent, and give it these lines.
 
 | Answer | Healthy | If not |
 |---|---|---|
-| `is-active` | `active` two times | First line `inactive` or `deactivating`, second `active`: a tick runs. Look again after 45 minutes. Both `inactive`: syncing is paused. Finish the procedure that paused it, then use *Resume syncing* (*3. Operate*). First line `activating`: sync fails at each start, and the session log names the reason. |
+| `is-active` | `active` two times | First line `inactive` or `deactivating`, second `active`: a tick runs. Look again after 45 minutes. First line `active`, second `inactive`: sync works, but nothing is published. Use *Resume syncing* (*3. Operate*). Both `inactive`: syncing is paused. Finish the procedure that paused it, then use *Resume syncing*. First line `activating`: sync fails at each start, and the session log names the reason. |
 | `profile:` | The profile whose prices you look at | The prices of the other profile stay as they are until you switch (*Switch the profile*). |
-| `cookie:` and `hold-off:` | `present, valid`, and `none` or a time that is `past` | *Rotate POESESSID*. For `unreadable`, follow *Broken progress file*. |
+| `cookie:` and `hold-off:` | `present, valid`, and `none` or a time that is `past` | *Look at the login first* (*Rotate POESESSID*). For `unreadable`, follow *Broken progress file*. |
 | The number | 50 to 65. Half of that without a login. Less when a tick ran in that hour. | Read the last `waiting` line in the table below. |
-| The last tick | Not older than 4 hours, and ends with `tick: done` | Find its exit status in *3. Operate*. |
+| The last tick | Not older than 4 hours, and has the line `tick: done` | Find its exit status in *3. Operate*. |
 
 If all of this is healthy, open the *Actions* page of the GitHub repository. The last run of `deploy.yml` must
 be green. If its `pnpm check` step names a sync file, follow *Truncated `dataset.json`*.
@@ -52,14 +53,26 @@ What the session log tells you. Its `waiting until` times are in UTC (`Z`):
 | Line | Meaning | Do |
 |---|---|---|
 | `waiting until … (spreading requests …)` | The normal pace. A long wait also names the limit that causes it. | Nothing |
-| `waiting until … (a failed login)` | Pricing stops, for 6 hours at most | *Rotate POESESSID*, step 1 |
-| `the login check is still open` | An answer did not show if the cookie works | Nothing for one line: sync tries again by itself, after a pause if there is one. If the line comes back after each pause, ask, because nothing is priced then. |
-| `waiting until … (a 429)` | The trade site asked for a pause | Wait until that time |
-| `waiting until … (a trade penalty)`, `a previous chunk set a pause until …` | A pause from before a restart. An older line has the reason. | Wait until that time |
-| `waiting until … (a rejected request …)` | The trade site refused a search as wrong | Ask, with the lines before it |
-| `waiting for an input file …` | `nothing due`: normal. `a refused input or a league mismatch`: a file in `data/` is wrong, or the league changed. | The lines before it name the file. Correct it on the PC and push. |
-| `the fetch was answered with no readable listing (…)` | Sync found items and could not read a price. The old prices stay. | Nothing for a few entries. Ask when most entries have it. |
-| `saving the pause … failed`, `the pause of this session is not saved` | The disk refused a write, and a restart can lose the pause | Look for a full disk with `df -h`, and ask |
+| `waiting until … (a failed login)` | Pricing stops, for 6 hours at most | *Look at the login first* (*Rotate POESESSID*) |
+| `the login check is still open` | An answer did not show if the cookie works | Nothing: sync tries again by itself, after a pause if there is one. If the line comes back for a day, ask the agent, and give it these lines. |
+| `waiting until … (a 429)` | The trade site refused a request, because there were too many. Sync waits. | Nothing |
+| `waiting until … (no answer)` | The network or the trade site is down. Sync tries again by itself, with longer waits, 6 hours at most. | Look if the network and the trade site work |
+| `waiting until … (a trade penalty)`, `a previous chunk set a pause until …` | A pause from before a restart. An older line has the reason. | Nothing |
+| `waiting until … (a rejected request …)` | The trade site refused a search as wrong | Ask the agent, and give it these lines |
+| `waiting for an input file … (nothing due)` | All prices are fresh | Nothing |
+| `waiting for an input file … (a refused input or a league mismatch)` | A file in `data/` is wrong, or the league changed. The line before it has the reason. | For `the configured league … is not one the trade API carries`, follow *After a league change*. Otherwise ask the agent, and give it these lines. |
+| `waiting for an input file … (an unexpected failure …)` | Sync failed and tries again by itself. The line before it has the reason. | Look for a full disk with `df -h`. If the line comes back, ask the agent, and give it these lines. |
+| `waiting for the lock to be free (…)` | Another sync runs in the same directory | Nothing. After 6 hours, ask the agent, and give it these lines. |
+| `the fetch was answered with no readable listing (…)` | Sync found items and could not read a price. The old prices stay. | Nothing for a few entries. If most entries have it, ask the agent, and give it these lines. |
+| `saving the pause … failed`, `the pause of this session is not saved` | The disk refused a write, and a restart can lose the pause | Look for a full disk with `df -h`. Ask the agent, and give it these lines. |
+
+**After a league change.** Sync stops until the new league is set:
+
+1. On the PC, set `league` in `data/config.json` to the new name, exactly as the log line lists it. Commit and
+   push.
+2. After the next tick, do *Tick now* once (*3. Operate*). A tick refreshes the currency rates before it pulls,
+   so only the second tick has the rates of the new league. If the source of the rates does not list the league
+   yet, that tick prints a warning, and each later tick tries again.
 
 ## Placeholders
 
@@ -485,7 +498,8 @@ failed install runs again in the next tick.
 | 6 | `pnpm install` failed. The next tick tries again. |
 | Other non-zero | An unexpected failure. The ERR trap logs the line, the status and the command. |
 
-When the next tick fails in the same way and no procedure helps, follow *A tick that needs a person*.
+While syncing is paused, no next tick comes by itself: use *Tick by hand* again. When the next tick fails in the
+same way and no procedure helps, follow *A tick that needs a person*.
 
 ### Rotate POESESSID
 
@@ -493,27 +507,40 @@ The cookie is the login of sync. Without it, sync works at half the pace. After 
 try any cookie for 24 hours, also not a new one, and it stops pricing for up to 6 hours. So replace a dead
 cookie soon.
 
-1. Look at the login (*Check the session cookie*):
-   - `hold-off: none`: do only the **HUMAN** step below.
-   - The log has `the login check is still open` with `cf-mitigated=`, and no `unauthenticated` line after it:
-     Cloudflare stopped a request, and the cookie can be good (AD-30). Change nothing. Sync tries it again after
-     the pause. If the line comes back after each pause, ask.
-   - Any other hold-off, also one that is `past`: do *Use a new cookie at once*.
-2. **HUMAN:** from the PC, run
+**Look at the login first.** On the Pi, print the newest line that says something about the cookie:
 
-   ```sh
-   ssh -t <pi-user>@<pi-host>.local <repo-dir>/ops/pi/set-poesessid.sh
-   ```
+```sh
+journalctl -q -u poe-sync --since '-2 days' \
+  | grep -E 'login check is still open.* cf-mitigated=challenge|pnpm sync: authenticated|unauthenticated \((expired|probe-rejected|not-elevated|absent|malformed)\)' \
+  | tail -n 1
+```
 
-   and paste the cookie at the hidden prompt. The script replaces or adds only the `POESESSID=` line
-   of `.env`, keeps the other lines, sets mode 600, and restarts `poe-sync` if it runs. When a tick runs at
-   that moment, the script does not restart `poe-sync`, and the tick starts it with the new value at its
-   end.
+Use the first row that fits:
+
+| The line has | Meaning | Do |
+|---|---|---|
+| `: authenticated` | The cookie works, also when `hold-off:` shows a time that is `past` | Nothing. To replace it anyway, do *Set the cookie*. |
+| `the login check is still open` | Cloudflare stopped a request. The cookie can be good. | Nothing. Sync pauses for 6 hours, and then tries the cookie again. |
+| `unauthenticated` and `cf-mitigated=challenge` | Cloudflare stopped two requests in 24 hours (AD-30). The cookie can be good. | Nothing. After a pause, sync works at half the pace until the hold-off ends. Then it tries the cookie again. |
+| `unauthenticated`, anything else | The cookie does not work | *Use a new cookie at once* |
+| No line | Sync did not use a cookie yet | *Set the cookie* |
+
+**Set the cookie.** **HUMAN:** from the PC, run
+
+```sh
+ssh -t <pi-user>@<pi-host>.local <repo-dir>/ops/pi/set-poesessid.sh
+```
+
+and paste the cookie at the hidden prompt. The script replaces or adds only the `POESESSID=` line
+of `.env`, keeps the other lines, sets mode 600, and restarts `poe-sync` if it runs. When a tick runs at
+that moment, the script does not restart `poe-sync`, and the tick starts it with the new value at its
+end.
 
 **Use a new cookie at once.** The hold-off and the pause are in the progress files of both profiles. This
 procedure removes them.
 
 1. Run the *Pause syncing* block. Do this first, because a session that stops can still write these times.
+   Syncing stays paused until step 7.
 2. Tick, so that git has all prices before you change a file:
 
    ```sh
@@ -535,9 +562,9 @@ procedure removes them.
    Choose `<fields>`:
    - Each `notBefore` that is later than now is also in a line with `(a failed login)`:
      `authHoldOffUntil notBefore`.
-   - In each other case: `authHoldOffUntil`. A later `notBefore` is then a pause that the trade site asked for,
-     and sync waits until it is past. Never remove only `notBefore`: sync
-     then searches without a login and does not know how many searches are left.
+   - In each other case: `authHoldOffUntil`. A later `notBefore` is then a pause for another reason, and sync
+     waits until it is past. Never remove only `notBefore`: sync then searches without a login and does not know
+     how many searches are left.
 4. Remove the times. Paste the whole block at once:
 
    ```sh
@@ -573,15 +600,23 @@ procedure removes them.
 
    Expected: `git status --short` no longer lists it. The next tick pushes the commit, and it publishes the file
    of the active profile without your help.
-6. **HUMAN:** run `set-poesessid.sh`, as above. It does not start a paused `poe-sync`.
+6. **HUMAN:** do *Set the cookie*. It does not start a paused `poe-sync`. Then check the result on the Pi:
+
+   ```sh
+   cd <repo-dir>
+   COREPACK_ENABLE_DOWNLOAD_PROMPT=0 pnpm sync:auth-status
+   ```
+
+   Expected: `cookie: present, valid` and `hold-off: none`. For another `cookie:`, set it again. For another
+   `hold-off:`, start again with step 2.
 7. Resume syncing, and look at the session log after some minutes:
    - `authenticated: leg=probe`: the new cookie works.
-   - `the login check is still open`, then a pause: Cloudflare stopped a request. Wait for the pause, and change
-     nothing.
-   - `unauthenticated (probe-rejected)` or `(not-elevated)`: the new cookie does not work either. Copy it again
-     from the browser while you are logged in on the trade site, and start again with step 1.
+   - `the login check is still open`, or `unauthenticated` with `cf-mitigated=challenge`: Cloudflare answered, not
+     the trade site. Change nothing. Sync tries the cookie again by itself.
+   - `unauthenticated`, anything else: the new cookie does not work either. Copy it again from the browser while
+     you are logged in on the trade site, and start again with step 1.
 
-You can stop after any step and start again with step 1.
+If you stop on the way, start again with step 1. Syncing stays paused until you do step 7, also after a reboot.
 
 ### Check the session cookie
 
@@ -707,7 +742,7 @@ is paused:
    ```
 
    Wait until each `until` time is past. After a line with `unauthenticated (expired)`, `(probe-rejected)` or
-   `(not-elevated)`, wait 24 h from the time of that line. A line that ends in `failed` or `not saved` has no time:
+   `(not-elevated)`, wait 24 h from the time of that line. A line with `failed` or `not saved` has no time:
    the lines before it have one.
 
 **Copy the sync files aside.** No step of this runbook deletes or replaces a sync file that is not saved
@@ -960,7 +995,7 @@ have. So the tick changes nothing until you do these steps. `<path>` is the name
    COREPACK_ENABLE_DOWNLOAD_PROMPT=0 bash <repo-dir>/ops/pi/tick.sh <repo-dir>; echo "status $?"
    ```
 
-   - `status 0`: check the files again (*Truncated `dataset.json`*). If none is bad, resume syncing, and
+   - `status 0`: check the files again (*Truncated `dataset.json`*). If none is bad, do step 10, and
      this procedure is done. If one is still bad, go on with step 2.
    - `status 2` that names a progress file: follow *Unreadable progress file in a half-done rebase*. Then do
      this step again.
@@ -1026,7 +1061,7 @@ have. So the tick changes nothing until you do these steps. `<path>` is the name
    Expected: `status 0`. The tick publishes the restore of the active profile, or pulls the restore of
    the PC. For any other status, leave syncing paused, and use the exit-status table.
 9. Check the file again (*Truncated `dataset.json`*, or `pnpm sync:auth-status`). Expected: it is good.
-10. Resume syncing.
+10. Resume syncing. When you came here from another procedure, go back to it instead.
 
 **Damaged file of the other profile.** A tick committed a damaged sync file, and then the profile was
 switched. The Pi cannot restore the file, because its tick refuses the change as drift. So restore it on the
@@ -1047,10 +1082,13 @@ To find the file, use one of these:
    ```sh
    git status --short
    git pull --rebase
+   git log --oneline origin/master..master
    ```
 
    Expected: the first command prints nothing. If it lists only sync files of that profile, an earlier run of
-   this procedure stopped: run the undo command of step 5, and do this step again.
+   this procedure stopped: run the undo command of step 5, and do this step again. The last command lists the
+   commits that a push would publish. Expected: nothing, or only `chore(data): restore the sync files` from an
+   earlier run. For any other commit, stop: publish it or move it to a branch first, or ask the agent.
 3. On the PC, do *Copy the sync files aside*, with the repository root of the PC as `<repo-dir>`. Go on only
    after `COPIED to`.
 4. Find a good commit. List the commits of the file, newest first:
@@ -1129,7 +1167,7 @@ stale `.git/refs/heads/master.lock`, an empty `.git/index`, and untracked files 
 
 1. Run the *Pause syncing* block.
 2. Do *Copy the sync files aside*. If it fails, change nothing.
-3. Leave syncing paused, change nothing in `.git`, and ask. Send the output of the tick
+3. Leave syncing paused, change nothing in `.git`, and ask the agent. Give it the output of the tick
    (`journalctl -u poe-sync-tick -n 50`) and of `git -C <repo-dir> status`.
 
 **Untracked sync file.** Before the first tick of a profile, git has no copy of its sync files. Then move

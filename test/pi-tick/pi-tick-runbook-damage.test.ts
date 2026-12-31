@@ -103,6 +103,12 @@ describe.skipIf(process.platform === 'win32')('the recovery blocks for damaged s
       expect(onPc('git push origin master').output).toContain('Everything up-to-date');
     });
 
+    it('lists each commit that a push would publish, before it changes a file', () => {
+      pi.commit(pi.pc, ['data/tracked.json'], 'half-done');
+      pcGit('commit', '-q', '--amend', '-m', 'feat: half-done work');
+      expect(onPc('git pull --rebase').stdout).toMatch(/^[\da-f]+ feat: half-done work$/m);
+    });
+
     it('removes the three files when no commit is good', () => {
       publishDamage();
       expect(onPc('git rm -f').status).toBe(0);

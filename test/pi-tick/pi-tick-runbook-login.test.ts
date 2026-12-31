@@ -55,6 +55,24 @@ describe.skipIf(process.platform === 'win32')('the login recovery in ops/pi/READ
     }
   });
 
+  const CHALLENGE = 'leg=fetch status=403 policy=- rules=- cf-ray=- server=cloudflare cf-mitigated=challenge';
+  const LIVE = 'pnpm sync: authenticated: leg=probe status=200 policy=p rules=Account,Ip cf-mitigated=-';
+  const OPEN = `sync: the login check is still open: ${CHALLENGE}`;
+  const DEAD = 'pnpm sync: unauthenticated (probe-rejected): leg=probe status=401 cf-mitigated=-';
+  const TWICE = `pnpm sync: unauthenticated (expired): ${CHALLENGE}`;
+  const NOT_PROBED = 'pnpm sync: unauthenticated (not-probed)';
+  it.each([
+    ['a challenge, and ticks that stop the session in its pause', [LIVE, OPEN, NOT_PROBED, NOT_PROBED], OPEN],
+    ['a login after a challenge', [OPEN, NOT_PROBED, LIVE], LIVE],
+    ['a second challenge, and a restart in the hold-off', [OPEN, LIVE, TWICE, 'pnpm sync: unauthenticated (held-off): until X'], TWICE],
+    ['a dead cookie, and an open check that names no challenge', [DEAD, 'sync: the login check is still open: leg=probe status=503 cf-mitigated=-'], DEAD],
+    ['no login', ['pnpm sync: bounded by entries, 1 completed: a', NOT_PROBED], ''],
+  ])('shows the login line that decides: %s', (_name, log, line) => {
+    writeFileSync(path.join(pi.pi, 'journal.log'), `${log.join('\n')}\n`);
+    const text = filledBlock('Look at the login first', 'journalctl', pi.pi);
+    expect(paste(`journalctl() { cat journal.log; }\n${text}`).stdout.trim()).toBe(line);
+  });
+
   it('keeps a pause that the trade site asked for', () => {
     expect(paste(remove('authHoldOffUntil')).status).toBe(0);
     expect(inCheckout()).toEqual([textOf({ ...kept, ...pause }), textOf({ ...kept, ...pause })]);
