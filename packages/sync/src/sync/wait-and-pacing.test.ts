@@ -43,10 +43,11 @@ describe('the gate-due pre-wait', () => {
 
   it('is due with no confirmed league, after a completed pass, and after an input change', () => {
     const confirmed: SessionState = { ...INITIAL_SESSION_STATE, confirmedLeague: LEAGUE, confirmedSignature: 's' };
-    expect(isGateDue(INITIAL_SESSION_STATE, 's')).toBe(true);
-    expect(isGateDue(confirmed, 's')).toBe(false);
-    expect(isGateDue({ ...confirmed, passEnded: true }, 's')).toBe(true);
-    expect(isGateDue(confirmed, 't')).toBe(true);
+    expect(isGateDue(INITIAL_SESSION_STATE, 's', false)).toBe(true);
+    expect(isGateDue(confirmed, 's', false)).toBe(false);
+    expect(isGateDue({ ...confirmed, passEnded: true }, 's', false)).toBe(true);
+    expect(isGateDue(confirmed, 't', false)).toBe(true);
+    expect(isGateDue(confirmed, 's', true)).toBe(true);
   });
 
   it('includes DATA_LANE only when the gate is due', () => {

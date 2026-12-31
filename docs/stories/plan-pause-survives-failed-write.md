@@ -42,7 +42,7 @@ deferred: []
 - Progress never names a completion that the dataset on disk does not hold, after a failure or a power cut between any two writes.
 - Priced results that reach the dataset today still reach it. A failed pause write never stops the dataset write.
 - The error that a run throws today, its exit code and its report record stay the same.
-- With no write failure: the same final files, requests, waits and output lines. The one difference is the order of the writes when a pause is set.
+- With no write failure: the same final files, requests, waits and output lines. The two differences are the order of the writes when a pause is set, and the league check that is sent again after a refused one.
 - A pause that is only in memory never outlives a successful save, so a hand edit of the progress file counts as today.
 
 **Never:** Edit `ops/pi/`, `packages/core/`, `data/`, `.env*`. Run a live sync or send a request. Read a leftover temporary file as progress. Replace a progress file that cannot be read. Change what a run does when its lock was taken over. Write the progress file of the other profile.
@@ -112,9 +112,15 @@ Paths are in `packages/sync/src/`.
 | The memory is read | 10 |
 | Deferred save: readable progress; lock; later times stay; action applied | 1; 2; 1; 2 |
 | A league check that yields notes a hold-off | 1 |
-| A league check without an answer stays due: set; read; cleared | 2; 2; 4 |
+| A league check stays due: read; cleared | 2; 17 |
 | Save at the stop (F6); only for a live time; not when another run holds the lock; lock released | 2; 1; 2; 2 |
 | The replace goes through a temporary file; each artifact uses it | 2; 49 |
+| Rename: an error is thrown; a locked file is tried again (N1) | 2; 4 |
+| A failed write removes its temporary file (N2a); a new lock (N2b) | 3; 1 |
+| Save at the stop: an error is only logged; a hold-off alone counts; a refusal is logged | 1; 1; 1 |
+| A remembered hold-off stays while a hold-off write is pending | 1 |
+| The later pause wins; a broken file of the other profile does not stop the save | 1; 1 |
+| A league check that was sent is due (N3); the wait before a chunk knows it | 6; 1 |
 
 No new file is one that a person maintains.
 
@@ -124,7 +130,7 @@ No new file is one that a person maintains.
 
 **Repeated after the dataset and the report got the same replacement:** 1,400 scenarios without a write failure and 4,500 with one, on new seeds. The results are the same: no difference, and no violation.
 
-**Found by these runs, and older than this change:** a new pass whose league check got a `429`, followed by a failed report write, began without a league check. A failed write hides the yield from the session. The session now keeps the check due until one passes.
+**Found by these runs, and older than this change:** a new pass whose league check got a `429`, followed by a failed report write, began without a league check. A failed write hides the yield from the session. The session now keeps the check due until one passes. The second review found the same result after a refused check without a failed write. This is the one change of the requests in a run without a write failure: 1,400 random runs against `master` gave 23 differences, all of this kind. 2,400 more runs with a failed write or a cut gave no violation.
 
 **Tick:** `git check-ignore` matches the `.tmp` names of all three files of both profiles to `data/**/*.tmp`. The drift check of `ops/pi/tick.sh` reads `git status`, which leaves ignored files out, and the tick stages only its own paths. This was read, not run.
 
@@ -134,6 +140,15 @@ No new file is one that a person maintains.
 - 2026-12-31, on request of the coordinator after the review of PR #312: the dataset uses the same replacement. It has the same writer as the report, so the report uses it too.
 
 ## Review Triage Log
+
+### 2026-12-31 — Second independent review of the pull request
+- N1 `[patch]` On Windows an open file made the rename fail — it is tried again.
+- N2a, N2b `[patch]` A failed write kept its temporary file, or an empty lock — it is removed.
+- N3 `[patch]` A refused league check let the new pass start without one — the check is due from the moment it is sent.
+- N4 `[patch]` Seven breaks without a test — six have one. The flush has none, see the limits. Two labels are corrected, and P5 and P9 have a test at command level.
+- N5, N6 `[patch]` AD-7, AD-8, AD-12, AD-17, AD-30, the `.gitignore` comment and the order of the spine log — corrected. `[defer]` The points in `ops/pi/README.md`.
+- N6 `[reject]` The rare-jewels spine cites revision 64 — it lists changes since that revision, and revision 65 is not one of them.
+- N7 `[patch]` No log line when the save at the stop gives up. `[defer]` The other cases.
 
 ### 2026-12-31 — Independent review of the pull request
 - F1 `[patch]` The early save also started the new pass on disk, so a failed dataset write skipped the league check — it now keeps the earlier completions (P12).
@@ -202,7 +217,7 @@ A cut after 1: the pause holds, and this chunk's entries are priced again later.
 
 **Tries to save:** step 1, after a failed dataset write if step 1 failed, step 3, after the report on the failure path, each deferred chunk of the session, and the stop of the session. Each try after the report first checks the lock.
 
-**Temporary file:** `<path>.tmp` beside the target, flushed and then renamed. Nothing reads it, and the next write replaces a leftover one. `writeArtifact` uses it for progress, dataset and report. A failed write leaves the old file whole, so no file needs a repair, and the pause of step 1 stays.
+**Temporary file:** `<path>.tmp` beside the target, flushed and then renamed. When another program has the target open, Windows refuses the rename, so it is tried again after 100, 400 and 1,500 ms. A failed write removes the file, so that it does not keep the space of a full disk. Nothing reads it, and the next write replaces a leftover one. `writeArtifact` uses it for progress, dataset and report. A failed write leaves the old file whole, so no file needs a repair, and the pause of step 1 stays.
 
 **Memory:** set as soon as the run knows the pause, and cleared by the next progress write that holds it. A run whose lock was taken over clears it, so that such a run behaves as before. A hold-off counts as applied with the first progress write that holds it. The memory therefore never brings back a hold-off that a person removed with sync stopped.
 
@@ -230,5 +245,5 @@ Status: built
 - A cut between the dataset and the last progress write repeats the entries of that chunk, as before.
 - A run that loses its lock after a `429` does not keep the pause, as before.
 - The folder is not flushed after the rename. After a power cut the old file can come back whole, and a pause saved just before the cut is then lost.
-- The rename and the flush were tested with a real temporary folder on Windows and with a fake disk, not on the Pi and not with a power cut.
+- The rename and the flush were tested with a real temporary folder on Windows and with a fake disk, not on the Pi and not with a power cut. No test detects a missing flush.
 - After a failed report write in the first chunk of a pass, the request counts of the report can include the pass before, as before.

@@ -95,6 +95,14 @@ describe('a pnpm sync session and a 429 of one hour', () => {
     expectResumed(end, session.sentAfter);
   });
 
+  it.each(DIRECTIONS)('%s: progress can never be written, and nothing is sent before the pause ends (P5)', async (name) => {
+    const { progress } = SYNC_PROFILE_PATHS[name];
+    const session = sessionWith(name, { isFailing: (_write, path) => path === progress });
+    const end = await session.finish();
+    expect(session.failed.length).toBeGreaterThan(1);
+    expectResumed(end, session.sentAfter);
+  });
+
   it.each(DIRECTIONS)('%s: the next chunk that can write saves the pause (P8)', async (name) => {
     const session = sessionWith(name, { isFailing: () => session.err.length === 0 });
     const end = await session.finish();
@@ -157,7 +165,30 @@ describe.each(DIRECTIONS)('pnpm sync:batch of %s, then a new process', (own, oth
     expect(next.flatMap((batch) => batch.http.requests)).toEqual([]);
   });
 
-  it('P9: a dataset write that fails keeps the hold-off, and a person ends it in the progress file alone', async () => {
+  it('P5, the accepted limit: progress always fails, and a new process does not know the pause', async () => {
+    const first = batchOn(own, {}, { fault: failingOn(progress), search: THROTTLED });
+    expect(await first.run()).toBe(1);
+    expect(first.err).toEqual([expect.stringContaining(`disk full: ${progress}`)]);
+    const files = await filesOf(first.fs);
+    expect(files[progress]).toBeUndefined();
+    expect(files[dataset]).toBeDefined();
+    const next = batchOn(own, files);
+    expect(await next.run()).toBe(0);
+    expect(next.http.requests).not.toEqual([]);
+  });
+
+  it('P9: one failed progress write keeps the hold-off for a new process', async () => {
+    let failures = 0;
+    const isFailing = (_write: number, path: string): boolean => path === progress && (failures += 1) === 1;
+    const first = batchOn(own, {}, { fault: { isFailing }, cookie: COOKIE });
+    expect(await first.run()).toBe(0);
+    expect(failures).toBe(2);
+    const next = batchOn(own, await filesOf(first.fs), { cookie: COOKIE });
+    expect(await next.run()).toBe(0);
+    expect([first.probes(), next.probes()]).toEqual([1, 0]);
+  });
+
+  it('P10: a person ends a hold-off in the progress file alone, also after a failed dataset write', async () => {
     const first = batchOn(own, {}, { fault: failingOn(dataset), cookie: COOKIE });
     expect(await first.run()).toBe(1);
     // The fake answers the probe like the baseline, so the cookie is not elevated.

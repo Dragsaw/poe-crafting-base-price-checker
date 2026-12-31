@@ -2,6 +2,7 @@ import type { FakeFilesystemPort } from '@poe/contracts';
 import { describe, expect, it } from 'vitest';
 
 import { LeagueMismatchError } from '../../../league/league-gate.ts';
+import { SYNC_PROFILE_PATHS } from '../../../rare-jewels/profile-selection.ts';
 import { NO_FAULT } from '../../../test-support/faulty-disk.ts';
 import { LOCK_PATH, serialiseLock } from '../../lock.ts';
 import { DATASET_PATH, PROGRESS_PATH, REPORT_PATH } from '../../run-chunk.ts';
@@ -20,6 +21,7 @@ function remembering(times: PauseTimes) {
 }
 
 it.each([
+  ['before the order, with a hold-off write pending,', { auth: holder('write').auth, catalogue: () => Promise.reject(new Error('EIO: catalogue')) }],
   ['before the order', { catalogue: () => Promise.reject(new Error('EIO: catalogue')) }],
   ['on a league mismatch', { gate: () => Promise.reject(new LeagueMismatchError('Gone', ['Standard'])) }],
 ])('a failure %s saves a remembered hold-off and keeps the completions', async (_label, overrides) => {
@@ -105,6 +107,24 @@ describe('a deferred run with a remembered pause', () => {
       schemaVersion: '1.2.0', completed: [key(C)], notBefore: PAUSED_UNTIL, authHoldOffUntil: plusHours(30),
     });
     expect(pending()).toBeUndefined();
+  });
+
+  it('keeps a later pause that progress holds', async () => {
+    const contents = JSON.stringify({ schemaVersion: '1.2.0', completed: [key(C)], notBefore: plusHours(3) });
+    const { fs, chunk } = processOn({ ...STARTED, [PROGRESS_PATH]: { contents } }, NO_FAULT, {
+      unsavedPause: remembering({ notBefore: PAUSED_UNTIL }),
+    });
+    expect(await chunk().done).toMatchObject({ kind: 'deferred', notBefore: plusHours(3) });
+    expect(await progressOf(fs)).toMatchObject({ notBefore: plusHours(3) });
+  });
+
+  it('saves it, also when the progress file of the other profile is broken', async () => {
+    const unsavedPause = remembering({ notBefore: PAUSED_UNTIL });
+    const other = { [SYNC_PROFILE_PATHS['rare-jewels'].progress]: { contents: BROKEN } };
+    const { fs, chunk } = processOn({ ...STARTED, ...other }, NO_FAULT, { unsavedPause });
+    expect(await chunk().done).toMatchObject({ kind: 'deferred' });
+    expect(await progressOf(fs)).toMatchObject({ notBefore: PAUSED_UNTIL });
+    expect(unsavedPause.times).toEqual({});
   });
 
   it('writes nothing when its lock was taken over', async () => {

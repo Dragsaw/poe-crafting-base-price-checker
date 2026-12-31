@@ -19,10 +19,12 @@ interface Script {
   /** The nth request of this method answers 429. */
   readonly throttled: { readonly method: string; readonly nth: number };
   readonly isFailing: (path: string, isStopped: boolean) => boolean;
+  /** In place of the 429. */
+  readonly answer?: HttpResponse;
 }
 
 /** A session with one 429 and a disk that fails from then on, as `isFailing` says. */
-function sessionWith(name: SyncProfileName, { stopAfter, throttled, isFailing }: Script) {
+function sessionWith(name: SyncProfileName, { stopAfter, throttled, isFailing, answer: refusal = THROTTLED }: Script) {
   const built = sessionFor({ env: environmentFor(name), tracked: [ENTRY, SECOND], stopAfter, seeded: RARE_SEEDS });
   const counts = new Map<string, number>();
   const sent: { readonly method: string; readonly at: number }[] = [];
@@ -42,7 +44,7 @@ function sessionWith(name: SyncProfileName, { stopAfter, throttled, isFailing }:
         return answer;
       }
       throttledAt = at;
-      return THROTTLED;
+      return refusal;
     },
   };
   const disk = faultyDisk(built.fs, built.clock, {
@@ -85,6 +87,16 @@ describe.each(DIRECTIONS)('%s: a new pass, a 429 and one failed write', (name) =
     expect(sent.map(({ method }) => method)).toEqual(['GET', ...Array.from({ length: size }, () => 'POST')]);
     expect(sent[0]?.at).toBeGreaterThanOrEqual(until);
     expect(sent[0]?.at).toBeLessThan(until + 60_000);
+  });
+
+  it.each([
+    ['a 403', { status: 403, headers: {}, body: '' }, 6 * HOUR_MS],
+    ['an unusable body', { status: 200, headers: {}, body: '{}' }, 0],
+  ])('%s on the league check, and no failed write: the check runs again before any price', async (_label, answer, pauseMs) => {
+    const { sent, run } = sessionWith(name, { stopAfter, throttled: { method: 'GET', nth: 2 }, isFailing: () => false, answer });
+    const refusedAt = (await run()) - HOUR_MS;
+    expect(sent.map(({ method }) => method)).toEqual(['GET', ...Array.from({ length: size }, () => 'POST')]);
+    expect(sent[0]?.at).toBeGreaterThanOrEqual(refusedAt + pauseMs);
   });
 
   it('a 429 on the first price: the report counts the requests of the new pass alone', async () => {

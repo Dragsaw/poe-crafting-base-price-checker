@@ -429,3 +429,25 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   evidence: The paragraph *The gate runs in four places* lists the cases that `RANK_BUDGET_TIMING=off` skips. It names the rank gate
     and the tap budget of the advisor, and not `packages/core/src/rare-jewels/budget.data.test.ts`.
   retry_when: never — needs a human
+
+## Deferred from: the pause that survives a failed write (2026-12-31)
+
+- source_spec: `docs/stories/plan-pause-survives-failed-write.md`
+  summary: Correct three points in `ops/pi/README.md` after the change of the sync writes.
+  evidence: First, the runbook has no step that ends a cookie hold-off. AD-30 has it: with sync stopped, remove
+    `authHoldOffUntil` from the progress file of each profile, and commit the edit of the inactive one, because the drift
+    check of `ops/pi/tick.sh` exits 3 on it. This also answers the entry of `plan-sync-auth-diagnostics.md`, which names one
+    file only. Second, *Truncated dataset.json* says that sync rewrites the file in place, and it now replaces it. Third,
+    after a disk fault the operator must compare `notBefore` with the last 429 in the journal: when no progress write
+    succeeds before a restart, the pause is lost. That costs one or two early requests for each restart.
+
+- source_spec: `docs/stories/plan-pause-survives-failed-write.md`
+  summary: Close two small cases of the lock at the stop of a session.
+  evidence: The save in `packages/sync/src/chunk/run-chunk/pause-on-stop.ts` breaks a stale lock and only logs it, but AD-7 wants
+    a `stale-lock-broken` record. A second stop signal during that save can leave `data/sync.lock`, and the next sync off the
+    Pi then waits up to 6 h.
+
+- source_spec: `docs/stories/plan-pause-survives-failed-write.md`
+  summary: Give the temporary file of `replaceTextFile` a name for each process, and clean up old ones.
+  evidence: `packages/sync/src/shell.ts` uses `<path>.tmp`. When a run loses its lock during its writes, two processes can write the
+    same file for a moment. A leftover one that sync may not write makes each later write of that file fail.

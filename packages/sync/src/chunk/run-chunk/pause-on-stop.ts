@@ -35,6 +35,9 @@ export async function savePauseOnStop(stop: StopSave): Promise<void> {
     try {
       const memory = await loadPenaltyMemory(fs, progressPath, unsaved.times);
       await saveFromMemory({ ports: { fs, auth }, log, mine, unsaved, progressPath }, memory);
+      if (hasLiveTime(unsaved.times, clock.now())) {
+        log('sync: the pause of this session is not saved');
+      }
     } finally {
       await isOwnLockReleased(fs, mine);
     }

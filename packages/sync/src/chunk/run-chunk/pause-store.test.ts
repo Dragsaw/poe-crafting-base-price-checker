@@ -163,7 +163,7 @@ describe('a failed write', () => {
     expect(fourth.kind).toBe('completed');
   });
 
-  it.each(REMAINS)('P12: the second progress write fails and leaves the %s temporary file: the first one stays', async (leaves) => {
+  it.each(REMAINS)('P11: the second progress write fails and leaves the %s temporary file: the first one stays', async (leaves) => {
     const files = { ...STARTED, [PROGRESS_PATH]: { contents: progressText({ completed: [key(C)], authHoldOffUntil: HELD_OFF_UNTIL }) } };
     const { fs, tried, chunk } = processOn(files, { isFailing: (write) => write === 3, leaves });
     await expect(chunk(completeThenYield).done).rejects.toThrow(`disk full: ${PROGRESS_PATH}`);

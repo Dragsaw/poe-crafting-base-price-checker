@@ -205,7 +205,7 @@ async function readChunkContext(
 async function runIteration(runtime: SessionRuntime, state: SessionState): Promise<SessionState> {
   const { profile, waitPorts, requests, pacing, auth, recorder, stdout } = runtime;
   const signature = await inputSignature(waitPorts.fs, profile.files);
-  const isWithGate = isGateDue(state, signature);
+  const isWithGate = isGateDue(state, signature, runtime.unsavedPause.isLeagueCheckDue);
 
   if (await isAbortedDuringSpreadWait(runtime, isWithGate)) {
     return state;

@@ -15,7 +15,7 @@ export interface PauseTimes {
 /** The times that no file holds yet. A session owns one object for all its chunks. */
 export interface UnsavedPause {
   times: PauseTimes;
-  /** The last league check got no answer. A failed write hides that yield from the session. */
+  /** A league check was sent and has not passed: an error does not tell the session so. */
   isLeagueCheckDue: boolean;
 }
 
