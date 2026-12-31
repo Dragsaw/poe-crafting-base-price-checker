@@ -141,7 +141,7 @@ const MEASURED_SEARCH_HEADERS = {
   'x-rate-limit-ip': '5:10:60,30:300:1800,600:21600:3600',
   'x-rate-limit-ip-state': '1:10:0,20:300:0,100:21600:0',
 };
-const TARGET_SHARE = 0.88;
+const TARGET_SHARE = 0.65;
 const MEASURED_GAP_MS = 21_600_000 / (TARGET_SHARE * 600);
 
 it('spreads the next search evenly when asked to, and never without', async () => {
