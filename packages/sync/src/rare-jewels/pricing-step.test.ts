@@ -186,6 +186,14 @@ describe('createRareJewelPricingStep: no price', () => {
     expect((error as MalformedRequestError).entry).toStrictEqual({ ...PUBLISHED, lastAttemptedAt: NOW });
   });
 
+  it('E03-REQ-03: found jewels with no readable listing keep the published price and its date', async () => {
+    const { run } = setup({ results: ids(1), fetch: ok({ result: [] }), dataset: [PUBLISHED] });
+
+    const { entry } = await run();
+
+    expect(entry).toStrictEqual(storedEntry(PUBLISHED.price));
+  });
+
   it('E03-REQ-03: a failed fetch after a league change claims no empty search in the new league', async () => {
     const before: DatasetEntry = { ...PUBLISHED, price: { state: 'no-listings' } };
     const { run } = setup({ results: ids(1), fetch: status(503), dataset: [before] });

@@ -10,8 +10,20 @@ import { itemTypesOf } from './search-body.ts';
 import type { ItemTypes } from './search-body.ts';
 import { ENTRY, ids, KEY, LEAGUE, NOW, ok, PREVIOUS, rate, RATES, SEARCH_ID, SEARCH_URL, setup, status, timeoutError } from './price-entry.test-support.ts';
 
-/** For a failed fetch: a league change replaces an empty search (AD-9). */
-const SAME_LEAGUE: DatasetEntry = { ...PREVIOUS, lastSearchLeague: LEAGUE };
+/** For a failed fetch, which keeps a price but no empty search (AD-9). */
+const PRICED: DatasetEntry = {
+  ...PREVIOUS,
+  price: {
+    state: 'priced',
+    observation: {
+      league: LEAGUE,
+      observedAt: '2026-09-20T00:00:00.000Z',
+      priceDivine: 2,
+      sampleSize: 4,
+      exchangeObservation: rate('divine', 1),
+    },
+  },
+};
 
 describe('createPricingStep: unanswered and refused requests', () => {
   it.each([
@@ -52,12 +64,12 @@ describe('createPricingStep: unanswered and refused requests', () => {
     ['a 502', status(502), false, {}],
     ['a timeout', undefined, true, {}],
   ])('%s on the fetch keeps the answered search fields and the price state, and yields', async (_label, response, rejectFetch, penalty) => {
-    const { run } = setup({ results: ids(1), fetch: response ?? status(200), rejectFetch, dataset: [SAME_LEAGUE] });
+    const { run } = setup({ results: ids(1), fetch: response ?? status(200), rejectFetch, dataset: [PRICED] });
 
     // The unit is the request (AD-9): the answered search sets its two fields.
     expect(await run()).toStrictEqual({
       kind: 'yielded',
-      entry: { ...PREVIOUS, lastAttemptedAt: NOW, lastSearchId: SEARCH_ID, lastSearchLeague: LEAGUE },
+      entry: { ...PRICED, lastAttemptedAt: NOW, lastSearchId: SEARCH_ID, lastSearchLeague: LEAGUE },
       ...penalty,
     });
   });
@@ -77,14 +89,14 @@ describe('createPricingStep: unanswered and refused requests', () => {
   });
 
   it('another 4xx on the fetch throws MalformedRequestError with the answered search fields and the price state kept', async () => {
-    const { run } = setup({ results: ids(1), fetch: status(404), dataset: [SAME_LEAGUE] });
+    const { run } = setup({ results: ids(1), fetch: status(404), dataset: [PRICED] });
 
     const error = await rejectionOf(run());
 
     expect(error).toBeInstanceOf(MalformedRequestError);
     expect(error).toMatchObject({ entryKey: KEY, requestKind: 'fetch', status: 404 });
     expect((error as MalformedRequestError).entry).toStrictEqual({
-      ...PREVIOUS,
+      ...PRICED,
       lastAttemptedAt: NOW,
       lastSearchId: SEARCH_ID,
       lastSearchLeague: LEAGUE,
@@ -138,13 +150,13 @@ describe('createPricingStep: unanswered and refused requests', () => {
   });
 
   it('a fetch answered 200 with {} throws UnexpectedTradeResponseError with the answered search fields and the price state kept', async () => {
-    const { run } = setup({ results: ids(1), fetch: ok({}), dataset: [SAME_LEAGUE] });
+    const { run } = setup({ results: ids(1), fetch: ok({}), dataset: [PRICED] });
     const error = await rejectionOf(run());
     expect(error).toBeInstanceOf(UnexpectedTradeResponseError);
     expect(error).toMatchObject({ entryKey: KEY, requestKind: 'fetch' });
     // The answered search sets its two fields whatever the fetch returns (AD-9).
     expect((error as UnexpectedTradeResponseError).entry).toStrictEqual({
-      ...PREVIOUS,
+      ...PRICED,
       lastAttemptedAt: NOW,
       lastSearchId: SEARCH_ID,
       lastSearchLeague: LEAGUE,

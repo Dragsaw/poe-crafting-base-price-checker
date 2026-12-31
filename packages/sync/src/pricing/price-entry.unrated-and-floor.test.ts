@@ -56,14 +56,14 @@ describe('createPricingStep: chunk totals and the price floor', () => {
 });
 
 describe('createPricingStep: unrated listings at the edges', () => {
-  it('no readable listing is no-listings even with rates of another league only', async () => {
+  it('no readable listing is never-synced even with rates of another league only', async () => {
     const { run } = setup({
       results: ids(2),
       fetch: ok({ result: [JSON_NULL, { id: 'id1', listing: { price: { amount: 0, currency: 'divine' } } }] }),
       rates: [rate('divine', 1, 'Standard')],
     });
     const result = await run();
-    expect(result.entry?.price).toEqual({ state: 'no-listings' });
+    expect(result.entry?.price).toEqual({ state: 'not-yet-synced', reason: 'never-synced' });
     expect(result).not.toHaveProperty('records');
   });
 
