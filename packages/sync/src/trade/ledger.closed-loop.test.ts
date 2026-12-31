@@ -44,11 +44,12 @@ function runLoop(hits: number, seconds: number): LoopResult {
   return { maxUsed, share: afterFirst / ((PERIODS - 1) * hits) };
 }
 
-it.each([300, 600, 1200])('never fills %i:21600, and reaches a share of at least 0.85', (hits) => {
+it.each([300, 600, 1200])('never fills %i:21600, and holds a share just below 0.65', (hits) => {
   const { maxUsed, share } = runLoop(hits, 21_600);
 
   expect(maxUsed).toBeLessThan(hits);
-  expect(share).toBeGreaterThanOrEqual(0.85);
+  expect(share).toBeGreaterThanOrEqual(0.64);
+  expect(share).toBeLessThan(0.65);
 });
 
 it.each([

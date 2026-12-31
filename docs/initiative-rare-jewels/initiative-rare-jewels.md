@@ -113,6 +113,7 @@ The PRD's *Invariants* section binds every child. Each line gives the handle and
 - Decision: 2026-12-31, build commands take `docs/initiative-rare-jewels` as an explicit argument, because the active initiative setting names another folder.
 - Decision: 2026-12-31, the owner settled four points: no alert for a stopped sync, the missing-rate rule, the end of the frozen Crafting Bases prices, and the range of the threshold control. The PRD's *Owner decisions* holds them.
 - Decision: 2026-12-31, the owner settled five more points: the drop at the first new price, later league changes (OQ-53), the lift warning, jackpots with a price of almost 0, and the Archetype filter on jackpots. The PRD's *Owner decisions* holds them. Story 4.3 is new for two of them.
+- Decision: 2026-12-31, the owner lowered the target share of the trade pace from 88% to 65%. `AD-45` holds the reason and the rates. Without the session cookie a pass is now longer than the Passable band of OKR-1.
 - Assumption: the PRD's *Assumptions* are defaults that the owner did not decide.
 - Open question: OQ-49, the search allowance with the session cookie in patch 1.0. The operator answers it in the first live pass.
-- Open question: OQ-54, whether the Mirror rate also applies to crafting bases. The owner answers it. Story 4.3 builds the PRD's default.
+- Decision: 2026-12-31, the owner settled OQ-54: the Mirror rate is for rare jewels only. The PRD's *Owner decisions* holds it.

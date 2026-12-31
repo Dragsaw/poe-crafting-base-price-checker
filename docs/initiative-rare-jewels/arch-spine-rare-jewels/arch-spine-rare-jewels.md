@@ -1,7 +1,7 @@
 ---
 title: "Rare jewels — architecture spine"
 template: arch-spine
-version: 1.2.0
+version: 1.3.0
 status: final
 created: "2026-12-30"
 updated: "2026-12-31"
@@ -173,36 +173,37 @@ One probabilistic model is in use: TypeSafe Jev, in the offline curation tool (A
   - `advisor` imports no rare-jewels symbol.
 - **Why:** the existing build, test and lint plumbing covers a submodule without new configuration.
 
-### AD-45 — Spread rule at 88% of each limit (amends AD-8)
+### AD-45 — Spread rule at 65% of each limit (amends AD-8)
 
 - **Binds:** E01, E03 (INV-7, OKR-1, CM-1)
 - **Prevents:** a pace that leaves half of the allowance unused, and bursts that cause a `429`.
 - **Rule:** `spreadBeforeNext` in `packages/sync/src/trade/ledger.ts` computes one gap for each bucket and waits for the largest.
-  - `threshold = floor(0.88 × hits)`.
-  - Below the threshold, the gap is `seconds / (0.88 × hits)`.
+  - `threshold = floor(0.65 × hits)`.
+  - Below the threshold, the gap is `seconds / (0.65 × hits)`.
   - From the threshold up, the gap is `seconds / (hits − used)`. A bucket with one hit always uses this gap.
   - A full bucket or an active penalty waits as before.
-  - `TARGET_UTILIZATION = 0.88` is one named constant. Every `hits` and `seconds` value comes from the response headers.
-- **Effect:** the gap steps up about seven times at the threshold. On `300:21600` it goes from 82 s to 600 s. The step is deliberate: it leaves room for other traffic on the same address.
+  - `TARGET_UTILIZATION = 0.65` is one named constant. Every `hits` and `seconds` value comes from the response headers.
+- **Effect:** the gap almost doubles at the threshold. On `300:21600` it goes from 111 s to 206 s. The step is deliberate: it leaves room for other traffic on the same address.
 - **Modelled rate:** a closed-loop model of one sliding window gives these values. They are not measurements.
 
   | Bucket | Share of the limit | Searches per hour |
   | --- | --- | --- |
-  | `300:21600` | 85.9% | 42.9 |
-  | `600:21600` | 86.9% | 86.9 |
-  | `1200:21600` | 87.5% | 174.9 |
-  | `30:300` | 73% | not limiting |
-  | `15:60` | 62% | not limiting |
-  | `5:10` | 48% | not limiting |
+  | `300:21600` | 64.6% | 32.3 |
+  | `600:21600` | 64.8% | 64.8 |
+  | `1200:21600` | 64.9% | 129.8 |
+  | `30:300` | 60% | not limiting |
+  | `15:60` | 54% | not limiting |
+  | `5:10` | 46% | not limiting |
 
-- **Verification:** a closed-loop test with a sliding window runs each bucket shape. It asserts that `used` never reaches `hits`, and that the 6 h buckets reach at least 85%.
+- **Verification:** a closed-loop test with a sliding window runs each bucket shape. It asserts that `used` never reaches `hits`, and that the 6 h buckets hold a share from 64% to 65%.
 - **Why:** the short buckets lose little, because the 6 h bucket limits the pass.
+- **Why 65%:** owner decision, 2026-12-31. The trade API blocked the owner's home address for one hour. The host was at 313 of 600 searches in 6 h, at about 80 per hour, and the owner made price checks from the same address. The shared address limit is the likely cause, but this is not proven. The owner chose a value between the old 50 per hour and the 80 of that day.
 
 | Option | For | Against | Verdict |
 | --- | --- | --- | --- |
-| Fixed gap, then a step at 88% | Two branches, and room for other traffic | One long gap at the threshold | Chosen |
+| Fixed gap, then a step at 65% | Two branches, and room for other traffic | One long gap at the threshold | Chosen |
 | Fixed gap everywhere | Simplest | It can spend the last hit when another process shares the address | Rejected |
-| A ramp inside the last 12% | No step | More code for no gain on the limiting bucket | Rejected |
+| A ramp inside the last 35% | No step | More code for no gain on the limiting bucket | Rejected |
 
 ### AD-46 — One runner, two sync profiles (extends AD-3, AD-7, AD-12)
 
@@ -298,7 +299,7 @@ One probabilistic model is in use: TypeSafe Jev, in the offline curation tool (A
 
   - The price follows AD-16 and AD-20: one search, at most one fetch, listings sorted in Divine (GM-35), mean of the two cheapest. The missing-rate rule of AD-20 holds here too, by owner decision of 2026-12-31.
   - **Mirror rate:** `data/currencies.json` holds a `mirror` rate. `pnpm currencies:refresh` adds the entry when it is absent, and refreshes it as it does the others. The tick commits it, so nobody edits the file by hand.
-  - **Mirror serves this profile only** `[ASSUMPTION]` (PRD PA-9, OQ-54). The crafting-bases profile leaves the rate out before it resolves its rates. Its prices, its published rates and its report records stay as they are (AD-20).
+  - **Mirror serves this profile only** (PRD OQ-54, an owner decision of 2026-12-31). The crafting-bases profile leaves the rate out before it resolves its rates. Its prices, its published rates and its report records stay as they are (AD-20).
   - A price state follows AD-9. Roll values are not stored (OQ-52).
   - **Fixtures:** `fixtures/trade-rare-jewel-exact3-search.json` and `-fetch.json` are live captures of one active `Sapphire` triple. Their names stay outside the digest pattern, so `fixtures:record` does not delete them.
   - **Dry run:** the rare-jewels dry run maps the search request of that triple, and the fetch that follows it, to those two files. Every other request stays `unrecorded`. The test asserts that this triple is `priced`.

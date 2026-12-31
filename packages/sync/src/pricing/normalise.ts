@@ -1,5 +1,6 @@
 /** Divine normalisation at the sync boundary: pure, no rate request (AD-20). */
 
+import { PUBLISHED_MINIMUM_DIVINE } from '@poe/contracts';
 import type { CurrencyRate, CurrencyRateFallbackRecord, LeagueId } from '@poe/contracts';
 
 /** The one currency whose rate is exactly `1` by definition (AD-20). */
@@ -7,8 +8,6 @@ export const DIVINE_CURRENCY_ID = 'divine';
 
 const DIVINE_DECIMALS = 4;
 const DIVINE_SCALE = 10 ** DIVINE_DECIMALS;
-/** The smallest rate `sync` publishes: a real positive rate never rounds to 0 (AD-20). */
-const RATE_FLOOR = 1 / DIVINE_SCALE;
 
 /** Rounds to 4 decimal places, once per value; `core` never re-rounds. */
 export function roundDivine(value: number): number {
@@ -31,9 +30,9 @@ export function currentRates(
   return current;
 }
 
-/** A positive price that rounds to 0 at 4dp publishes as `RATE_FLOOR`, as a rate does (AD-20). */
+/** A positive price that rounds to 0 at 4dp publishes as `PUBLISHED_MINIMUM_DIVINE`, as a rate does (AD-20). */
 export function roundPrice(value: number): number {
-  return Math.max(roundDivine(value), RATE_FLOOR);
+  return Math.max(roundDivine(value), PUBLISHED_MINIMUM_DIVINE);
 }
 
 /** The raw `amount × rate`, unrounded; the caller rounds once with `roundDivine` (AD-16). */
@@ -56,17 +55,17 @@ function isUsable(rate: number): boolean {
 }
 
 function isFloored(rate: number): boolean {
-  return isUsable(rate) && roundDivine(rate) < RATE_FLOOR;
+  return isUsable(rate) && roundDivine(rate) < PUBLISHED_MINIMUM_DIVINE;
 }
 
 function publishedRate(rate: CurrencyRate): number {
   if (rate.currencyId === DIVINE_CURRENCY_ID) {
     return 1;
   }
-  return isFloored(rate.rate) ? RATE_FLOOR : roundDivine(rate.rate);
+  return isFloored(rate.rate) ? PUBLISHED_MINIMUM_DIVINE : roundDivine(rate.rate);
 }
 
-/** Divine at exactly 1, every other rate at 4dp, a positive one at least `RATE_FLOOR` (AD-20). */
+/** Divine at exactly 1, every other rate at 4dp, a positive one at least `PUBLISHED_MINIMUM_DIVINE` (AD-20). */
 export function outputRate(rate: CurrencyRate): CurrencyRate {
   return {
     currencyId: rate.currencyId,
@@ -80,6 +79,11 @@ export function outputRate(rate: CurrencyRate): CurrencyRate {
 /** The whole rate set as `sync` writes it out, in the file's own order. */
 export function outputRates(rates: readonly CurrencyRate[]): CurrencyRate[] {
   return rates.map((rate) => outputRate(rate));
+}
+
+/** The loaded rates without the currencies that the profile does not use (AD-48). */
+export function withoutCurrencies(rates: readonly CurrencyRate[], unusedIds: readonly string[] = []): readonly CurrencyRate[] {
+  return rates.filter(({ currencyId }) => !unusedIds.includes(currencyId));
 }
 
 /** The rate set the chunk prices and publishes with, and a report record per replaced rate. */

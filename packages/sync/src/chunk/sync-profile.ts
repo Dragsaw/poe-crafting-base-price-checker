@@ -63,6 +63,8 @@ export interface SyncProfile<Entry extends CuratedEntry> extends ProfileFiles {
   /** Breaks a tie in the rotation; the rotation rows of AD-7 hold for each profile. */
   readonly compareEntries: (left: Entry, right: Entry) => number;
   readonly createStep: (options: PricingStepOptions) => ChunkStep<Entry>;
+  /** Left out before `resolveRates`, so a rate here is not priced with, published or reported (AD-48). */
+  readonly unusedCurrencyIds?: readonly string[];
   /** Offline, before the order and any request. Refuse in `gate`: a rejection drops the records. */
   readonly checkRunStart: (context: RunStartContext<Entry>) => Promise<RunStartCheck>;
 }
@@ -99,5 +101,7 @@ export const CRAFTING_BASES_PROFILE: SyncProfile<TrackedEntry> = {
   keyOf: canonicalKey,
   compareEntries: compareTrackedEntries,
   createStep: createPricingStep,
+  // The Mirror rate serves the rare jewels only (AD-48, OQ-54).
+  unusedCurrencyIds: ['mirror'],
   checkRunStart: checkCraftingBases,
 };

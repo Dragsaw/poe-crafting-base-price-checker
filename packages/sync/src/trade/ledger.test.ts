@@ -173,7 +173,7 @@ it('derives nothing for a policy it has never observed', () => {
 });
 
 // The spread pacer (AD-8, AD-45), on the measured search buckets.
-const TARGET_SHARE = 0.88;
+const TARGET_SHARE = 0.65;
 const MEASURED_SEARCH = '5:10:60,30:300:1800,600:21600:3600';
 
 function searchLedger(state: string): ReturnType<typeof recordObservation> {
@@ -239,7 +239,7 @@ it('lets a later State reading, other traffic on the IP included, override the l
       'x-rate-limit-policy': SEARCH_POLICY,
       'x-rate-limit-rules': 'Ip',
       'x-rate-limit-ip': MEASURED_SEARCH,
-      'x-rate-limit-ip-state': '1:10:0,20:300:0,528:21600:0',
+      'x-rate-limit-ip-state': '1:10:0,20:300:0,390:21600:0',
     }),
     AT,
   );
@@ -247,7 +247,7 @@ it('lets a later State reading, other traffic on the IP included, override the l
   expect(spreadBeforeNext(first, SEARCH_POLICY, AT).delayMs).toBeCloseTo(
     21_600_000 / (TARGET_SHARE * 600),
   );
-  expect(spreadBeforeNext(later, SEARCH_POLICY, AT).delayMs).toBeCloseTo(21_600_000 / (600 - 528));
+  expect(spreadBeforeNext(later, SEARCH_POLICY, AT).delayMs).toBeCloseTo(21_600_000 / (600 - 390));
 });
 
 function oneBucketLedger(hits: number, seconds: number, used: number): ReturnType<typeof recordObservation> {
@@ -267,13 +267,13 @@ it.each([300, 600, 1200])('keeps a fixed gap below the threshold of %i:21600', (
   expect(decision.delayMs).toBeCloseTo(21_600_000 / (TARGET_SHARE * hits));
   expect(decision.cause).toBe('spread');
   expect(spreadBeforeNext(oneBucketLedger(hits, 21_600, 1), SEARCH_POLICY, AT)).toEqual(decision);
-  expect(spreadBeforeNext(ledger, SEARCH_POLICY, '2026-09-20T12:01:22.000Z').delayMs).toBe(0);
+  expect(spreadBeforeNext(ledger, SEARCH_POLICY, '2026-09-20T12:01:51.000Z').delayMs).toBe(0);
 });
 
 it.each([
-  { hits: 5, seconds: 10, used: 4 },
-  { hits: 30, seconds: 300, used: 26 },
-  { hits: 600, seconds: 21_600, used: 528 },
+  { hits: 5, seconds: 10, used: 3 },
+  { hits: 30, seconds: 300, used: 19 },
+  { hits: 600, seconds: 21_600, used: 390 },
   { hits: 1, seconds: 10, used: 0 },
 ])('spreads the free slots of $hits:$seconds at $used used', ({ hits, seconds, used }) => {
   const ledger = oneBucketLedger(hits, seconds, used);
@@ -282,10 +282,10 @@ it.each([
 });
 
 it('subtracts the time elapsed since the reading from the free-slot gap', () => {
-  const ledger = oneBucketLedger(600, 21_600, 528);
+  const ledger = oneBucketLedger(600, 21_600, 390);
 
   expect(spreadBeforeNext(ledger, SEARCH_POLICY, '2026-09-20T12:00:10.000Z').delayMs).toBe(
-    21_600_000 / (600 - 528) - 10_000,
+    21_600_000 / (600 - 390) - 10_000,
   );
   expect(spreadBeforeNext(ledger, SEARCH_POLICY, '2026-09-20T12:05:01.000Z').delayMs).toBe(0);
 });
@@ -306,11 +306,11 @@ it('lets a longer spread gap govern over the window of a full short bucket', () 
 });
 
 it('steps the gap up at the threshold', () => {
-  const below = spreadBeforeNext(oneBucketLedger(600, 21_600, 527), SEARCH_POLICY, AT).delayMs;
-  const at = spreadBeforeNext(oneBucketLedger(600, 21_600, 528), SEARCH_POLICY, AT).delayMs;
+  const below = spreadBeforeNext(oneBucketLedger(600, 21_600, 389), SEARCH_POLICY, AT).delayMs;
+  const at = spreadBeforeNext(oneBucketLedger(600, 21_600, 390), SEARCH_POLICY, AT).delayMs;
 
   expect(below).toBeCloseTo(21_600_000 / (TARGET_SHARE * 600));
-  expect(at).toBe(21_600_000 / (600 - 528));
+  expect(at).toBe(21_600_000 / (600 - 390));
 });
 
 it('keeps the decision of paceBeforeNext for a policy it has never observed', () => {

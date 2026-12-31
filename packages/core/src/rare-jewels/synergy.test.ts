@@ -1,3 +1,4 @@
+import { PUBLISHED_MINIMUM_DIVINE } from '@poe/contracts';
 import type { RareJewelTrackedEntry, WeightsFile } from '@poe/contracts';
 import { describe, expect, it } from 'vitest';
 
@@ -61,6 +62,11 @@ describe('summariseModSynergy: figures', () => {
   it('takes the middle price of an odd count, whatever the input order', () => {
     const { pairs } = summariseModSynergy(pricedInput([[ABC, 10], [ABD, 2], [triple('abe'), 3]]));
     expect(anchorIn(pairs, pairKey('a', 'b'))).toMatchObject({ medianDivine: 3, maxDivine: 10 });
+  });
+
+  it('counts a price at the published minimum as priced (E04-REQ-10)', () => {
+    const { pairs } = summariseModSynergy(pricedInput([[ABC, PUBLISHED_MINIMUM_DIVINE], [ABD, 5]]));
+    expect(anchorIn(pairs, pairKey('a', 'b'))).toMatchObject({ pricedCount: 2, qualifyingCount: 2 });
   });
 
   it('keeps an anchor without a priced triple, with no figure (INV-8)', () => {

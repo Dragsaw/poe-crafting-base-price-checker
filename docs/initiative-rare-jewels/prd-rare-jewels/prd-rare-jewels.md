@@ -1,7 +1,7 @@
 ---
 title: "Rare jewels price intelligence"
 template: prd
-version: 1.7.0
+version: 1.8.0
 status: final
 created: "2026-12-30"
 updated: "2026-12-31"
@@ -25,7 +25,7 @@ sources:
 - [Journeys](#journeys): UJ-11 to UJ-16
 - [Capabilities Matrix](#capabilities-matrix): CAP-1 to CAP-6
 - [Epic map](#epic-map): E01 to E05, first epic and least-sure epic
-- [Deferred decisions and risks](#deferred-decisions-and-risks): OQ-49, OQ-54 and R-19 to R-26
+- [Deferred decisions and risks](#deferred-decisions-and-risks): OQ-49 and R-19 to R-26
 - [Owner decisions](#owner-decisions): what the owner settled
 - [Assumptions](#assumptions): PA-1 to PA-11, defaults that the owner can change
 
@@ -60,15 +60,15 @@ The curated list holds 2,982 active Jewel Triples. Every band below uses that co
 | **OKR-1 — Full-pass time** | Hours to price every active Jewel Triple once | none | 72 h | 36 h | 18 h | From the published price times, over the first full live pass and after each league reset | E01, E02, E03 |
 | **OKR-2 — Curated signal yield** | Share of active Jewel Triples with at least one listing | none | 50% | 70% | 85% | From the published prices, after the first full live pass and after each curation pass | E02, E03 |
 
-Each OKR-1 band assumes one search rate. The rates are modelled, not measured.
+The search allowance sets the OKR-1 band. The rates are modelled, not measured.
 
-| Band | Assumed search allowance | Modelled rate | Modelled time for 2,982 triples |
+| Search allowance | Modelled rate | Modelled time for 2,982 triples | Band |
 | --- | --- | --- | --- |
-| Passable, 72 h | 300 searches per 6 h, with no session cookie | 42.9 per hour | 69.5 h |
-| Good, 36 h | 600 searches per 6 h, with the session cookie | 86.9 per hour | 34.3 h |
-| Excellent, 18 h | 1,200 searches per 6 h, with the session cookie | 174.9 per hour | 17.0 h |
+| 300 searches per 6 h, with no session cookie | 32.3 per hour | 92.3 h | Below Passable |
+| 600 searches per 6 h, with the session cookie | 64.8 per hour | 46.0 h | Passable |
+| 1,200 searches per 6 h, with the session cookie | 129.8 per hour | 23.0 h | Good |
 
-Passable is the release gate, and it holds without a cookie. It equals the age at which a price becomes unreliable (price checker FR-12). The margin at Passable is 2.5 h. OQ-49 decides whether Good or Excellent is in reach.
+Passable is the release gate, and it now needs the session cookie. It equals the age at which a price becomes unreliable (price checker FR-12). The margin with the cookie is 26 h. OQ-49 decides whether Good is in reach. No allowance in this table reaches Excellent.
 
 **Objective 2: turn those prices into a decision before a session.**
 
@@ -206,7 +206,7 @@ flowchart LR
 
 ### Price and view rules
 
-**Price of a triple.** The price is the mean of the two cheapest listings, in Divine (GM-35). A listing in a currency with no rate counts as price checker FR-23 states. Mirror has a rate for rare jewels (PA-9). Roll quality does not change the search (OQ-52).
+**Price of a triple.** The price is the mean of the two cheapest listings, in Divine (GM-35). A listing in a currency with no rate counts as price checker FR-23 states. Mirror has a rate for rare jewels only (OQ-54). Roll quality does not change the search (OQ-52).
 
 **Filters.** The table states which filter applies to which view.
 
@@ -290,7 +290,7 @@ The price checker holds UJ-1 to UJ-7, and the Augment Advisor holds UJ-8 to UJ-1
 
 | ID | Capability | Owning Epics | OKRs Moved |
 | --- | --- | --- | --- |
-| **CAP-1 — Faster safe pace and one-switch host** | The sync uses most of the trade site's allowance, and the host runs one of two workloads | E01 | OKR-1 |
+| **CAP-1 — Faster safe pace and one-switch host** | The sync uses a fixed share of the trade site's allowance and leaves room for the owner's own searches, and the host runs one of two workloads | E01 | OKR-1 |
 | **CAP-2 — Curated list** | A legal list with no duplicates and with Archetype labels, made and changed offline | E02 | OKR-1, OKR-2 |
 | **CAP-3 — Live prices for exact triples** | Prices of jewels with exactly three modifiers, kept apart from the crafting-base data | E03 | OKR-1, OKR-2 |
 | **CAP-4 — Leaderboard and synergy** | The ranking of triples and the summary of anchors | E04, E05 | OKR-3 |
@@ -308,7 +308,7 @@ Owns CAP-1. Delivers a faster sync pace and the switch between two workloads on 
 Saved for this epic:
 
 - The existing sync runner serves both profiles. The change that makes it general comes first and changes no behaviour (AD-46).
-- The pace target is 88% of the longest limit. The model gives 86% to 87.5% (AD-45).
+- The pace target is 65% of the longest limit, by owner decision on 2026-12-31. AD-45 holds the reason and the modelled rates.
 - A switch publishes the last output of the old profile first (AD-46).
 - The operator command that shows the session state must also show the search allowance, so that OQ-49 has evidence.
 
@@ -357,17 +357,16 @@ Saved for this epic:
 | Id | Decision or question | Who settles it | Needed by |
 | --- | --- | --- | --- |
 | **OQ-49 — Search allowance with the session cookie** | How many searches the trade site allows in 6 hours with the cookie in patch 1.0. The answer decides which OKR-1 band is in reach. | Operator | The first live pass of E03 |
-| **OQ-54 — Mirror in Crafting Bases** | Whether the Mirror rate also applies to crafting bases. The default is no: a Mirror listing counts as 0 there (PA-9). | Owner | The build of story 4.3 |
 
 **Risks to the whole.**
 
 - **R-19 — Tighter trade limits.** The allowance without a cookie fell from 600 to 300 searches per 6 h, as measured on 2026-12-30. Action: the faster pace, a list under 3,600 triples, and the optional cookie.
 - **R-20 — A list that is too large or too thin.** Niche modifiers multiply triples and return no listings. Action: offline curation, OKR-2, and UJ-14.
-- **R-21 — Penalties from the faster pace.** Action: the pace slows inside the last part of each limit (AD-45), and CM-1 shows the result.
+- **R-21 — Penalties from the faster pace.** One block of the shared address came on 2026-12-31, and the faster pace is a possible cause. Action: the owner lowered the target share to 65% (AD-45), and CM-1 shows the result.
 - **R-22 — An inferred price read as a real one.** A four-modifier jewel can sell far above or below its triples. Action: INV-10, the count of priced triples as `k/4`, and lift.
 - **R-23 — A patch changes modifiers or the trade search.** GM-39 and GM-69 can move. Action: a lost modifier shows as broken, and a lost exact-count filter stops the sync before it searches (AD-46).
 - **R-24 — The AI model misjudges a triple.** A good triple can be pruned. Action: a pinned model version, a fixed set of test cases, exceptions by hand, and review of each difference (AD-52).
-- **R-25 — Prices age past 72 h.** A pass without a cookie has a margin of 2.5 h. A slow pass marks rows as unreliable. The mark is then true. Action: OQ-49 and list size.
+- **R-25 — Prices age past 72 h.** A pass without a cookie takes about 92 h, so the oldest rows are marked as unreliable before the next price. The mark is then true. A pass with the cookie has a margin of 26 h. Action: the cookie, OQ-49 and list size.
 - **R-26 — League change freezes the wrong thing.** Both modes share one active league. Without a rule, a new league would empty Crafting Bases. Action: INV-22.
 
 ## Owner decisions
@@ -384,6 +383,7 @@ The owner settled these on 2026-12-30, except where a row names another date. Cl
 | Coexistence | Crafting-base data is a frozen snapshot of patch 1.0. Rare jewels have their own data. The host switches between the two. |
 | **OQ-48 — Jackpot score and rows** | Four priced triples by default, with scarce rows behind a switch, ordered by Jackpot Score. |
 | **OQ-50 — Synergy order** | Median price by default, with one action to order by qualifying count. |
+| Trade pace (2026-12-31) | The sync aims for 65% of each search limit, at most 65 searches per hour with the session cookie. AD-45 holds the reason. |
 | **OQ-51 — Link to the mode** | The page address can open Rare Jewels directly. |
 | **OQ-52 — Roll quality** | Prices only. Roll quality is not recorded in the first release. |
 | Listing in a currency with no rate | 2026-12-31: it counts as 0 for rare jewels too, as for crafting bases (price checker FR-23). |
@@ -391,6 +391,8 @@ The owner settled these on 2026-12-30, except where a row names another date. Cl
 | **OQ-53 — Later league changes** | 2026-12-31: Crafting Bases shows the previous league's prices with a label, until the first price of the new league (price checker FR-31). This also settles PA-4. |
 | Warning on a low lift | 2026-12-31: only below 0.5 (*4-Mod Jackpot view*). This settles PA-7. |
 | Jackpot with a price of almost 0 | 2026-12-31: hidden (*4-Mod Jackpot view*). Mirror gets a rate. Each other currency with no rate still counts as 0. |
+| **OQ-54 — Mirror in Crafting Bases** | 2026-12-31: no. Mirror counts at its real value in Rare Jewels only, and a Mirror listing still counts as 0 for crafting bases (price checker FR-23). This settles PA-9. |
+| Rates for more currencies | 2026-12-31: none for regal, alch, vaal, annul, aug, transmute, or the greater and perfect chaos, exalted and regal orbs. They stay under price checker FR-23 in both modes. |
 | Archetype filter on jackpots | 2026-12-31: only jackpots where the build can use all four modifiers (*4-Mod Jackpot view*). |
 | Payout Threshold of Rare Jewels | 2026-12-31: the control ends at 2 Divine. The Crafting Bases control does not change. |
 | Alert for a stopped sync | 2026-12-31: none. The owner gets no alert when the sync host stops publishing or its trade login fails. |
@@ -399,14 +401,13 @@ The owner settled these on 2026-12-30, except where a row names another date. Cl
 
 The owner did not decide these. Each is a working default that the owner can change.
 
-- **PA-1 — OKR bands.** The bands of OKR-1 to OKR-3 are proposals. OKR-1 uses the modelled rates in its table. `[ASSUMPTION]`
+- **PA-1 — OKR bands.** The bands of OKR-1 to OKR-3 are proposals. OKR-1 uses the modelled rates in its table. The owner lowered the pace on 2026-12-31 and did not decide on the bands, so their hours stay. `[ASSUMPTION]`
 - **PA-2 — The disputed `Sapphire` modifier stays.** The evidence in GM-70 says that it still rolls. Its 48 active triples stay and count as unvalidated. `[ASSUMPTION]`
 - **PA-3 — No row from a triple that is not tracked.** INV-20 follows from this. The alternative is to track more triples, which costs searches. `[ASSUMPTION]`
 - **PA-5 — Median order with the hit rate beside it.** At least two qualifying triples are needed to lead the default order. `[ASSUMPTION]`
 - **PA-6 — Filter meaning and row limit.** One matching Archetype of several chosen is enough, modifiers match all, and each view starts with 20 rows. When a jackpot matches an Archetype is an owner decision. `[ASSUMPTION]`
 - **PA-8 — No pinned triples.** The curated list has active and pruned triples only. The present sync settings allow no pinned entry. `[ASSUMPTION]`
-- **PA-9 — The Mirror rate is for rare jewels only.** The owner asked for it for jackpots. Without this limit, Mirror listings would also raise crafting-base prices (OQ-54). `[ASSUMPTION]`
 - **PA-10 — Worst trust mark on a closed jackpot row.** The coordinator set this default. On a scarce row, the missing triple does not count, because the words of PA-11 name it. `[ASSUMPTION]`
 - **PA-11 — A scarce row warns about its score.** The coordinator set this default. `[ASSUMPTION]`
 
-PA-4 and PA-7 are settled (*Owner decisions*). Their ids are never reused.
+PA-4, PA-7 and PA-9 are settled (*Owner decisions*). Their ids are never reused.

@@ -4,8 +4,8 @@
 id = 1
 type = "story"
 title = "Raise the shared trade pacer to its target share"
-description = "The even-spread pacer uses most of each trade limit and never fills one. The present rule leaves half of the allowance unused."
-verify = "A closed-loop test over six bucket shapes never reaches a limit, the six-hour buckets reach at least 85 percent, and pnpm check passes."
+description = "The even-spread pacer uses a fixed share of each trade limit and never fills one."
+verify = "A closed-loop test over six bucket shapes never reaches a limit, the six-hour buckets hold a share from 64 to 65 percent, and pnpm check passes."
 covers = ["E01-REQ-01", "E01-REQ-02", "E01-REQ-03"]
 okrs = ["OKR-1"]
 invariants = ["INV-7", "INV-15"]
