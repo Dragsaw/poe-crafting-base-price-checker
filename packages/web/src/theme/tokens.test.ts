@@ -68,8 +68,9 @@ const byName = (a: string, b: string): number => a.localeCompare(b);
 const RETIRED = /^(surround|paper|ink|rule|edge|sepia|ochre|rust)(-|$)/;
 
 describe('the DESIGN.md transcription', () => {
-  it('reads DESIGN.md revision 34', () => {
-    expect(design).toMatch(/^revision: 34$/m);
+  // The reason makes two parallel revisions with one number conflict in git (AGENT-WORKFLOW.md, *Parallel worktrees*).
+  it('reads DESIGN.md revision 34 with its reason', () => {
+    expect(design).toMatch(/^revision: 34 # PR #330, Rare Jewels readability$/m);
   });
 
   it('transcribes every colour exactly, and nothing else', () => {

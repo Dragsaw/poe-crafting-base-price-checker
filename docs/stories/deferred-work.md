@@ -442,6 +442,10 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     `EXPERIENCE.md` (*Price trust*) owns the text. A `league-mismatch` also stays while the searches of the active league
     find only unreadable listings, so "not checked in this league yet" is then not exact either. The link rule of
     `EXPERIENCE.md` says that a never-synced entry has no search id, and such an entry now has one.
+    Two more cases of the string, joined here by the E05 retrospective. After two league changes, an entry can hold a price of
+    an older league than the one on the frozen label (story 5.4; on 2026-12-31 no entry that is not pruned has one). And a
+    Rare Jewels triple with no listings in the last league reads the same words (review of PR #324, `Leaderboard.tsx`).
+    "not checked in this league yet" is true for both.
   retry_when: never — needs a human
 
 - source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
@@ -519,12 +523,9 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   retry_when: never — needs a human
 
 - source_spec: `docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-show-the-3-mod-leaderboard-and-the-mod-synergy-summary-result.md`
-  summary: Settle four small points of the Rare Jewels views from the review of PR #324.
-  evidence: (1) [NOTE FOR UX] A triple with no listings in the last league reads `price from last league`, but it never had a
-    price. The words come from Crafting Bases. (2) `NoPriceGroup` in `Leaderboard.tsx` closes when a filter empties it for a
-    moment. (3)
-    A slider step with all 1,479 rows shown takes 81 to 306 ms. `useDeferredValue` for the lists could help. (4)
-    `BoundedList` repeats the row limit of `RankedList`, and `withoutPriceCopy` repeats `groupCopy` in `list/format.ts`.
+  summary: Settle two small points of the Rare Jewels lists from the review of PR #324.
+  evidence: (1) `NoPriceGroup` in `Leaderboard.tsx` closes when a filter empties it for a moment. (2) A slider step with all
+    1,479 rows shown takes 81 to 306 ms. `useDeferredValue` for the lists could help.
 
 ## Deferred from: the extra review of PR #329 (2026-12-31)
 
@@ -576,15 +577,6 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
 ## Deferred from: rare jewels story 5.4 (2026-12-31)
 
 - source_spec: `docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-label-the-frozen-crafting-bases-prices-after-a-league-change-result.md`
-  summary: [NOTE FOR UX] Decide the words of the reason for a price that is older than the last league.
-  evidence: `league-mismatch` in `packages/web/src/list/row/trust-words.ts` reads `price from last league` (`EXPERIENCE.md`, *Price
-    trust*). After two league changes, an entry can hold a price of an older league than the one on the frozen label. On
-    2026-12-31 no tracked entry that is not pruned has such a price. Decide it with the older entry "Choose words for
-    `league-mismatch` that are also true when no price of the last league exists": its words, "not checked in this league yet",
-    are true here too.
-  retry_when: never — needs a human
-
-- source_spec: `docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-label-the-frozen-crafting-bases-prices-after-a-league-change-result.md`
   summary: [HIGH] [NOTE FOR ARCHITECT] Keep the old prices until a real new price replaces them. Do this before the next league change.
   evidence: Finding 3 of the review of PR #327. `priceOf` in `packages/sync/src/pricing/price-entry.ts` writes `no-exchange-rate`
     over an old price when `data/currencies.json` has no rate of the new league, and `priceEntry` writes `no-listings` over it after
@@ -628,13 +620,8 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   retry_when: never — needs a human
 
 - source_spec: `docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-show-inferred-jackpots-and-check-both-modes-on-the-built-page-result.md`
-  summary: Share the open row of Rare Jewels with that of Crafting Bases.
+  summary: Share the open row, the row limit and the group label of Rare Jewels with those of Crafting Bases.
   evidence: Finding 6 of the review of PR #331. `opening-row.tsx` repeats the open bar, the panel box and the toggle helper of
     `packages/web/src/list/`. The link of a triple line stands 16px further right than that of an expansion line, whose grid has a
-    padding at the right. No figure is wrong.
-
-- source_spec: `docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-label-the-frozen-crafting-bases-prices-after-a-league-change-result.md`
-  summary: Fix the clock of `packages/web/src/App/frozen-prices.test.tsx`, which can fail once a day.
-  evidence: Seen in the pre-push check of PR #331 on 2026-12-31. The test `keeps the label and the old prices beside a new price of
-    a pruned entry` renders two pages with the real clock and compares their HTML. The sync age of the fixture went from
-    `Synced 95d ago` to `Synced 96d ago` between the two. Alone, the file passed three times out of three. The page is right.
+    padding at the right. No figure is wrong. From the review of PR #324: `BoundedList` repeats the row limit of `RankedList`, and
+    `withoutPriceCopy` repeats `groupCopy` in `list/format.ts`.

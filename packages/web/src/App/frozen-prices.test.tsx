@@ -1,7 +1,7 @@
 /** State 51 on the page: the shown league after a league change (FR-31, AD-19, E05-REQ-10). */
 
 import type { DatasetEntry, TrackedEntry } from '@poe/contracts';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { LEVEL_STORAGE_KEY } from '../level/level-storage';
 import { MISSING_FIGURE } from '../list/row/ExpectedValueCell';
@@ -31,8 +31,12 @@ import { pastDebounce, typeInto } from '../test-support/threshold-input';
 import { blocksOf, downloadedText, ready } from './pick-up-filter-support';
 import { frame, payoutField } from './test-support';
 
+/** Two readings of one page must print the same ages. Only `Date` is faked: the debounce needs real timers. */
+beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-31T12:00:00Z') }); });
+
 afterEach(() => {
   unmount();
+  vi.useRealTimers();
   vi.restoreAllMocks();
   localStorage.clear();
 });
