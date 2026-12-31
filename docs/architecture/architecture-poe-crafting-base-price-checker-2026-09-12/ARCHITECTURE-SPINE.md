@@ -6,7 +6,7 @@ altitude: feature
 paradigm: 'functional core / imperative shell with ports-and-adapters at the edges'
 scope: 'Whole system: trade-API sync, price estimation, valuation and ranking, published dataset, web view, and the weights-file contract.'
 status: final
-revision: 62
+revision: 63
 created: '2026-09-12'
 updated: '2026-12-31'
 binds: []
@@ -567,16 +567,21 @@ its own spine (AD-32 to AD-43) governs its inside.
   that follows it returns, because the answered identifier is a valid link to the market the
   player wants to open. `lastSearchId` may therefore be older than
   `lastAttemptedAt`, which is harmless because AD-24 tests the identifier's league and not
-  its age. **A 4xx other than 429 is not a market fact and is not a price state:** it means
+  its age. **A fetch that fails keeps the entry's price state, with one exception:** a stored
+  `no-listings` whose `lastSearchLeague` is absent or is not the league of the answered search
+  becomes `not-yet-synced` with the reason `league-mismatch`. The entry would otherwise claim an
+  empty search in a league where none happened. **A 4xx other than 429 is not a market fact and
+  is not a price state:** it means
   the request `sync` built is malformed — the `valueless` wire shape of OQ-12 is the live
   candidate — and the same defect will fail every entry. **Two exceptions belong to AD-30:** a
   `401` or `403` on a request that carried the session cookie, and a non-429 `4xx` on the
   session probe. Neither is a malformed request. For any other such `4xx`, `sync` stamps `lastAttemptedAt`,
   leaves the entry's **price state** as it was (an answered search still sets its two search
-  fields), writes a record to `sync-report.json`, persists AD-8's `notBefore` and **aborts the
+  fields, and the exception above still holds), writes a record to `sync-report.json`,
+  persists AD-8's `notBefore` and **aborts the
   run non-zero** (Consistency Conventions, *Error shape*) rather than spending the rest of
-  the chunk on requests it knows are broken. **`core` never reads either field**, and
-  neither enters a ranking term.
+  the chunk on requests it knows are broken. **In `core`, only the
+  Rare Jewels code reads the two fields** (AD-49, AD-51), and neither enters a ranking term.
 
 ### AD-10 — Provenance and freshness ride on every derived value and propagate upward
 
