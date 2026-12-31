@@ -13,6 +13,7 @@ context:
   - packages/sync/src/compose-chunk.ts
   - packages/sync/src/dry-run.ts
   - packages/sync/src/chunk/run-chunk/run-start.ts
+  - packages/sync/src/chunk/sync-profile.ts
   - packages/sync/src/chunk/catalogue-check.ts
   - packages/sync/src/chunk/cross-file-gate.ts
   - packages/sync/src/sync/session-state.ts
