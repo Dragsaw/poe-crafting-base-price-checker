@@ -52,8 +52,8 @@ deferred: []
 | E7 | Files that sync did not write since | Checkout holds an older version | The version of `master` | - |
 | E8 | Stop after each step, sync writes again, next tick | - | Exit 0, the newest prices are published | - |
 | E9 | Stop after each step, no new write, next tick | - | Exit 0, the prices are published | - |
-| E10 | Half-written dataset or report | Not JSON, git does not have it | Copied to a unique path in `.git`, version of `master` restored | Warning names the path |
-| E11 | Unreadable progress file, and a fresh sync file exists | It can hold a trade pause | Nothing changed | Exit 2, names the file and the runbook part |
+| E10 | Half-written dataset or report | Not JSON, git does not have it | Copied to a unique path in `.git`, version of `master` restored. Fresh progress beside a cut-off dataset: first its `completed` list is emptied, and its pauses stay | Warning names the path |
+| E11 | Unreadable progress file, and a fresh sync file exists | It can hold a trade pause | Nothing changed. After a person moves it aside: the progress of `master` with an empty `completed` list and its pauses | Exit 2, names the file and the runbook part |
 | E12 | Unreadable progress file, no fresh sync file | Git wrote it in the cut rebase | As E10 | - |
 | E13 | State directory with no `head-name` | Power cut | As E1 | - |
 | E14 | Rebase of a branch other than `master` | - | Nothing changed | Exit 2 |
@@ -111,10 +111,15 @@ Each guard was disabled once in `ops/pi/tick.sh`, and the tests ran without the 
 
 Second round, after the review. Each of these was disabled once too, and a test failed each time: the `git am` refusal, the unreadable `master`, the comparison of the content of an object, the lookup that keeps a lost object from looking like an absent file, the progress and report beside a fresh dataset, the diff of edited files, the warning for an empty file.
 
-Runbook procedures (review rule 5): *Unreadable progress file in a half-done rebase*, step 1 of *Restore a sync file*, and *Damaged file of the other profile* ran as they stand in the text, in throwaway repositories under Git Bash, with a good commit, with none, and with a remote that moved before the push. Each block that changes a file was stopped before the change and run again. Not tested: the *Pause syncing* and resume commands (`systemctl`), `journalctl`, `pnpm test:data` on real damaged files (a fake `pnpm` stood in), and anything on the Pi.
+Third round, after the independent review of PR #312. Each of these was broken once, and a test failed each time: the emptied progress before the dataset is replaced, its place before that step, the emptied progress of `master`, the kept pauses, the three JSON checks around the pair, the comparison with the object database and not with the index, the restore that also deletes, the branch for a failed diff, the warning for unreadable progress of `master`, the NUL bytes in `head-name`, the loop around `git rebase --quit`, and `core.fsync`.
+
+Runbook procedures (review rule 5), first round: *Unreadable progress file in a half-done rebase*, step 1 of *Restore a sync file*, and *Damaged file of the other profile* ran as they stand in the text, in throwaway repositories under Git Bash, with a good commit, with none, and with a remote that moved before the push. Each block that changes a file was stopped before the change and run again. Not tested: the *Pause syncing* and resume commands (`systemctl`), `journalctl`, `pnpm test:data` on real damaged files (a fake `pnpm` stood in), and anything on the Pi.
+
+Second round, the same way: *Unreadable progress file in a half-done rebase* with the move pasted twice and a tick stopped before its first rename; step 1 of *Restore a sync file* with the statuses 0, 2, 3 and 4; *Damaged file of the other profile* with the damage only on the Pi, and with the undo command after a stop; the copy step of *A tick that needs a person*. *Files of the other profile* and *Rebase conflict* were not run again as a whole, because their text did not change. `pi-tick-runbook-damage.test.ts` runs the recovery blocks in CI, with a fake `pnpm` in place of `pnpm test:data`.
 
 ## Plan Change Log
 
+- After the independent review of PR #312: a dataset and a progress file of different versions are never published as a pair. The tick empties `completed` and keeps the pauses, with one rename for each file (E10, E11).
 - After the review: a fresh dataset keeps its progress and report. With the progress of `master`, sync would skip entries that this dataset lacks. E6 now expects the files of the first commit, and E9 the fresh pair.
 
 - Design Notes steps 3 and 4 changed places, and an index reset of the six sync files comes between them. `git restore` refuses an unmerged path also when the pathspec excludes it, so E3 failed. The reset comes after the replacement, because a next tick needs the unmerged entry.
@@ -163,6 +168,25 @@ Runbook procedures (review rule 5): *Unreadable progress file in a half-done reb
   - `[false]` `[reject]` gap, other: a blob that was only staged counts as saved — the next tick commits what a killed tick staged before it starts a rebase, so no rebase is in progress with such a blob.
   - `[low]` `[patch]` OCR, three findings: pause check, empty file, guards with no test — as above. The ledger audit asked for the entry of the pause: added.
 
+### 2026-12-31 — Independent review of PR #312 at c3bcd2d
+
+Its verdict: the design is sound, fix first. Each finding was checked against the code, and none was rejected.
+
+- `[medium]` `[patch]` 1: a cut-off dataset beside newer progress, and a fresh dataset with the progress of `master` — `completed` is emptied and the pauses stay, in an order that a stop cannot break.
+- `[medium]` `[patch]` 2: *Restore a sync file* can say "done" while publishing is stopped — only after status 0; the other statuses go to their procedures.
+- `[low]` `[patch]` 3: a failed diff keeps the rebase open — a warning, and the tick goes on.
+- `[low]` `[defer]` 4: files that a person staged are dropped — ledger.
+- `[low]` `[patch]` 5: the deploy gate reads all six files — runbook.
+- `[low]` `[patch]` 6: two procedures cannot be pasted again — each step now says what to do.
+- `[low]` `[patch]` 7: statuses with no steps — *A tick that needs a person*, named in the messages, the exit table and *Leftovers*.
+- `[low]` `[patch]` 8: a `head-name` of NUL bytes — read as an empty one.
+- `[low]` `[patch]` 9: the damage can be only on the Pi — the test starts at the newest commit, and the runbook has the way out.
+- `[low]` `[no change]` 10: the old script can come back once — a rollout step in the pull request.
+- `[low]` `[defer]` 11: dataset and progress both cut off — added to the ledger entry of the pause, with PR #314.
+- `[low]` `[patch]` 12: both state directories — quit until no rebase is left.
+- `[low]` `[patch]` 13: test gaps — three cases, and the new runbook blocks run in `pi-tick-runbook-damage.test.ts`.
+- Point 9: `core.fsync=all` for each git call of the tick. The ledger entry keeps only the object that is already empty.
+
 ## Design Notes
 
 A blob that is in the object database is not new data: `git cat-file -e "$(git hash-object -- "$file")"`. Compare with the database and not with the index, because an interrupted checkout writes files before the index.
@@ -172,11 +196,11 @@ A blob that is in the object database is not new data: `git cat-file -e "$(git h
 1. Refuse a `git am` and a rebase of another branch (exit 2). An empty or absent `head-name` is no refusal. Log the full ids of `master` and `HEAD`.
 2. Classify each of the six files, before any change: absent, in git, unreadable, fresh. A fresh dataset keeps the readable progress and report beside it. An unreadable progress file that is not unmerged, while a fresh file exists: exit 2.
 3. Copy an unreadable, non-empty file to a `mktemp` path in `.git`. Copy and not move, because sync starts from nothing when a file is absent.
-4. Replace each file that is not kept by the version of `master`, through a temp file in `.git`, `sync` and `mv`. When `master` does not have it, remove it.
+4. Replace each file that is not kept by the version of `master`, through a temp file in `.git`, `sync` and `mv`. Before a dataset that is cut off or absent is replaced, empty the `completed` list of the fresh progress beside it. Beside a fresh dataset, write the progress of `master` with an empty list. When `master` does not have it, remove it.
 5. `git reset --quiet refs/heads/master -- <the six>`: `git restore` refuses an unmerged path, also an excluded one.
-6. Save the diff of other edited files in `.git`. Then `git restore --source=refs/heads/master --staged --worktree` for all but the six.
+6. Save the diff of other edited files in `.git`. When git cannot make it, warn and go on. Then `git restore --source=refs/heads/master --staged --worktree` for all but the six.
 7. `git symbolic-ref HEAD refs/heads/master`, then `git reset --quiet` (index only; it also clears the state of a cherry-pick).
-8. `sync`, then `git rebase --quit`, which only removes the state directory. It is last, so an earlier stop repeats all steps.
+8. `sync`, then `git rebase --quit` until no rebase is left. Each call only removes one state directory. It is last, so an earlier stop repeats all steps.
 
 Verified in a throwaway repository with git 2.45: steps 6 to 8 leave fresh files as they are, also with an unmerged index and with an empty state directory.
 
@@ -197,10 +221,10 @@ Status: built
 
 **Summary:** A tick that finds a half-done rebase moves git back to `master` around the sync files. A file whose content git does not have never leaves the checkout, so there is no save that a stop can strand, and each later tick can do the steps again.
 
-**Files changed:** `ops/pi/tick.sh` (the fix), `test/pi-tick/` (two test files and their setup), `test/pi-tick.test.ts` (one case), `ops/pi/README.md` (one manual step removed, two recoveries added), `docs/stories/deferred-work.md` (one entry removed, five added).
+**Files changed:** `ops/pi/tick.sh` (the fix), `test/pi-tick/` (four test files and their setup), `test/pi-tick.test.ts` (one case), `ops/pi/README.md` (one manual step removed, three parts added), `docs/stories/deferred-work.md` (one entry removed, six added).
 
 **Review:** the triage log holds each finding. No high finding was patched.
 
-**Follow-up review:** recommended, and planned: an independent review comes before the merge. The unverified risk is the behaviour on the Pi with its own git version.
+**Follow-up review:** done; its findings are in the triage log. The unverified risk is the behaviour on the Pi with its own git version.
 
 **Verification:** `pnpm check`, and the tick tests on Linux in the `Tests` run that the pull request names.

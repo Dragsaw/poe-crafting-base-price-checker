@@ -21,6 +21,9 @@ const MARKER = '<<<<<<<';
 /** Each file gets its own content, because the tick compares by content. */
 export const contentOf = (file: string, value: string): string => `{"v":"${value} ${file}"}`;
 
+/** A progress file whose `completed` list the tick emptied. */
+export const clearedOf = (value: string, file = PROGRESS): string => JSON.stringify({ v: `${value} ${file}`, completed: [] }, undefined, 2);
+
 export function write(cwd: string, files: readonly string[], value: string): void {
   for (const file of files) {
     mkdirSync(path.dirname(path.join(cwd, file)), { recursive: true });
@@ -114,6 +117,12 @@ export function expectNoMarker(pi: HalfDoneRebase): void {
   const commits = pi.git('rev-list', 'master', 'origin/master').split('\n');
   expect(pi.sandbox.run('git', ['grep', '-l', MARKER, ...commits], { cwd: pi.pi }).stdout).toBe('');
   expect([...ROOT_OUTPUTS, RATES].filter((file) => readText(pi.pi, file).includes(MARKER))).toEqual([]);
+}
+
+/** The published and local progress file, as one text. */
+export function expectProgress(pi: HalfDoneRebase, text: string, file = PROGRESS): void {
+  expect(readText(pi.pi, file)).toBe(`${text}\n`);
+  expect(pi.sandbox.git(pi.remote, 'show', `master:${file}`)).toBe(text);
 }
 
 /** The refs, the index, the state of the rebase and the text of each data file. */

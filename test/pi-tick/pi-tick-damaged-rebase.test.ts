@@ -4,7 +4,7 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { OPS_PI, readText, writeExecutable, writeLine } from '../pi-tick-sandbox.ts';
-import { contentOf, DATASET, expectInCheckout, expectNoMarker, expectPublished, HalfDoneRebase, JEWEL_OUTPUTS, PROGRESS, PUT_FILE, QUIT, refusedTick, REPORT, RESTORE_OTHERS, ROOT_OUTPUTS, write } from './half-done-rebase.ts';
+import { clearedOf, contentOf, DATASET, expectInCheckout, expectNoMarker, expectProgress, expectPublished, HalfDoneRebase, JEWEL_OUTPUTS, PROGRESS, PUT_FILE, QUIT, refusedTick, REPORT, RESTORE_OTHERS, ROOT_OUTPUTS, write } from './half-done-rebase.ts';
 
 const CUT_OFF = '{"v":"cut-o';
 const HEAD_NAME = '.git/rebase-merge/head-name';
@@ -34,8 +34,10 @@ describe.skipIf(process.platform === 'win32')('ops/pi/tick.sh and what a power c
     const [first = ''] = pi.copies();
     const result = pi.tick();
     expect(result.status, result.output).toBe(0);
-    expectPublished(pi, others, 'fresh');
-    expectPublished(pi, [file], 'committed');
+    expectPublished(pi, [REPORT], file === REPORT ? 'committed' : 'fresh');
+    expectPublished(pi, [DATASET], file === DATASET ? 'committed' : 'fresh');
+    // Beside another dataset, the progress names prices that are not there.
+    expectProgress(pi, file === DATASET ? clearedOf('fresh') : contentOf(PROGRESS, 'fresh'));
     const copies = pi.copies();
     expect(copies).toHaveLength(2);
     expect(copies.map((copy) => readText(pi.pi, copy))).toEqual([CUT_OFF, CUT_OFF]);
@@ -66,7 +68,7 @@ describe.skipIf(process.platform === 'win32')('ops/pi/tick.sh and what a power c
     const result = pi.tick();
     expect(result.status, result.output).toBe(0);
     expectPublished(pi, [DATASET], 'fresh');
-    expectPublished(pi, [PROGRESS], 'committed');
+    expectProgress(pi, clearedOf('committed'));
   });
 
   it('E12: copies an unreadable progress file aside when no sync file is fresh', () => {
@@ -156,12 +158,12 @@ describe.skipIf(process.platform === 'win32')('ops/pi/tick.sh and what a power c
     const result = pi.tick();
     expect(result.status, result.output).toBe(4);
     expectInCheckout(pi, [DATASET], 'fresh');
-    expectInCheckout(pi, [PROGRESS], 'committed');
+    expect(readText(pi.pi, PROGRESS).trim()).toBe(clearedOf('committed'));
     expectNoMarker(pi);
     expect(pi.copies()).toHaveLength(stop === PUT_FILE ? 2 : 1);
   });
 
-  it.each(['no head-name', 'an empty head-name', 'nothing'])('E13: publishes fresh prices when the state directory has %s', (state) => {
+  it.each(['no head-name', 'an empty head-name', 'a head-name of NUL bytes', 'nothing'])('E13: publishes fresh prices when the state directory has %s', (state) => {
     pi.stopBeforeTheFirstCommit();
     write(pi.pi, ROOT_OUTPUTS, 'fresh');
     if (state === 'nothing') {
@@ -170,11 +172,21 @@ describe.skipIf(process.platform === 'win32')('ops/pi/tick.sh and what a power c
     } else if (state === 'no head-name') {
       rmSync(path.join(pi.pi, HEAD_NAME));
     } else {
-      cutOff(HEAD_NAME, '');
+      cutOff(HEAD_NAME, state === 'an empty head-name' ? '' : '\0'.repeat(18));
     }
     const result = pi.tick();
     expect(result.status, result.output).toBe(0);
     expectPublished(pi, ROOT_OUTPUTS, 'fresh');
+  });
+
+  it('ends both rebases when both state directories exist', () => {
+    pi.stopBeforeTheFirstCommit();
+    mkdirSync(path.join(pi.pi, '.git/rebase-apply'));
+    write(pi.pi, ROOT_OUTPUTS, 'fresh');
+    const result = pi.tick();
+    expect(result.status, result.output).toBe(0);
+    expectPublished(pi, ROOT_OUTPUTS, 'fresh');
+    expect(existsSync(path.join(pi.pi, '.git/rebase-apply'))).toBe(false);
   });
 
   it.each(['refs/heads/side', 'detached HEAD'])('E14: refuses a rebase of %s', (name) => {

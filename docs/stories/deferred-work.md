@@ -375,11 +375,14 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
 - source_spec: `docs/stories/plan-keep-prices-after-a-half-done-rebase.md`
   summary: Decide whether the publish tick must keep a trade pause when a power cut truncates only the progress file
     during a half-done rebase.
-  evidence: When the write of a pause to the progress file alone is cut off, no fresh sync file exists. `leave_rebase` in
+  evidence: When the write of a pause to the progress file alone is cut off, no fresh sync file exists. The same is true when the dataset and the progress file are both
+    cut off. `leave_rebase` in
     `ops/pi/tick.sh` then takes the file for one that git wrote, copies it into `.git` and restores the version of
     `master`, which can lack the pause. The same applies to an index entry that is still unmerged after a stopped tick.
     The `git rebase --abort` that the plan replaced had the same loss. An exit 2 would stop the host after each power cut
-    in a checkout.
+    in a checkout. PR #314 is to write the progress file with a temporary file, a flush and a rename. When sync does that,
+    it can no longer leave a cut-off progress file, and this entry can go. The name of the temporary file must match
+    `data/**/*.tmp`, which git ignores: with another name, a leftover gives exit 3 at each tick.
   retry_when: never — needs a human
 
 - source_spec: `docs/stories/plan-keep-prices-after-a-half-done-rebase.md`
@@ -389,9 +392,17 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     `ops/pi/tick.sh`, the new prices are lost. The `git rebase --abort` before it had the same window.
 
 - source_spec: `docs/stories/plan-keep-prices-after-a-half-done-rebase.md`
-  summary: Make git write its objects to disk before the publish tick relies on them.
-  evidence: High if it occurs, and older than this plan. By default, git does not flush loose objects (`core.fsync`), so a
-    power cut can leave an empty object. `leave_rebase` in `ops/pi/tick.sh` compares the content and keeps such a file.
-    The normal steps do not: `git add` reuses the empty object, the commit then points to it, and `git pull --rebase`
-    fails and can remove the sync file from the checkout. A tick with an emptied dataset object showed this under Git
-    Bash. Look at `core.fsync=all` for the git calls of the tick, and at a check of the objects before the pull.
+  summary: Let the publish tick find a git object that is already empty before it commits or pulls.
+  evidence: The cause is closed: `ops/pi/tick.sh` sets `core.fsync=all` for each of its git calls, so a power cut no longer
+    leaves an empty object of a tick (git 2.36 or newer; the Pi has 2.47.3). What stays is an object that is empty from
+    before that change, from a git command by hand, or from a damaged card. `git add` reuses it, the commit then points to
+    it, and `git pull --rebase` fails and can remove the sync file from the checkout. A tick with an emptied dataset object
+    showed this under Git Bash. A check of the objects before the pull would find it.
+
+- source_spec: `docs/stories/plan-keep-prices-after-a-half-done-rebase.md`
+  summary: Keep files that a person staged by hand during a half-done rebase of the publish tick.
+  evidence: The independent review of PR #312 reproduced it. After `git add data` in a half-done rebase, git has the new
+    content, so `leave_rebase` in `ops/pi/tick.sh` takes a sync file for an old one, publishes the version of `master` and
+    exits 0. The new prices stay only as unnamed git objects. A staged edit of another file is also lost, because the
+    saved diff compares with the index. No script or runbook step does this `git add`. A fix can log the object id of each
+    replaced sync file that is in neither `HEAD` nor `master`, and take the diff against `HEAD`.

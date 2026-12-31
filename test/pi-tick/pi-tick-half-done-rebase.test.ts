@@ -4,7 +4,7 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { readText, writeLine } from '../pi-tick-sandbox.ts';
-import { contentOf, DATASET, expectInCheckout, expectNoMarker, expectPublished, HalfDoneRebase, JEWEL_OUTPUTS, PROGRESS, PUT_FILE, QUIT, RATES, REPORT, RESTORE_OTHERS, ROOT_OUTPUTS, write } from './half-done-rebase.ts';
+import { clearedOf, contentOf, DATASET, expectInCheckout, expectNoMarker, expectPublished, HalfDoneRebase, JEWEL_OUTPUTS, PROGRESS, PUT_FILE, QUIT, RATES, REPORT, RESTORE_OTHERS, ROOT_OUTPUTS, write } from './half-done-rebase.ts';
 
 const RESET_OUTPUTS = '  git reset --quiet "refs/heads/$BRANCH" -- "${outputs[@]}"\n';
 const POINT_HEAD = '  git symbolic-ref HEAD "refs/heads/$BRANCH"\n';
@@ -114,6 +114,28 @@ describe.skipIf(process.platform === 'win32')('ops/pi/tick.sh after a half-done 
     expect(statSync(path.join(pi.pi, DATASET)).mode).toBe(statSync(path.join(pi.pi, 'pnpm-lock.yaml')).mode);
   });
 
+  it('takes the version of master after a cut checkout, which writes files before the index', () => {
+    pi.pcPublishes([DATASET]);
+    pi.commit(pi.pi, [PROGRESS], 'committed');
+    pi.rebase('-i');
+    expectInCheckout(pi, [DATASET], 'pc');
+    pi.git('reset', '-q', 'master', '--', DATASET);
+    const result = pi.stoppedTick(QUIT, 'exit 9\n');
+    expect(readText(pi.pi, DATASET).trim(), result.output).toBe('{"v":"dataset.json-0"}');
+  });
+
+  it('removes a new file of the remote, and gets it back with the pull', () => {
+    writeLine(pi.pc, 'new.txt', 'new');
+    pi.sandbox.git(pi.pc, 'add', 'new.txt');
+    pi.stopBeforeTheFirstCommit();
+    expect(existsSync(path.join(pi.pi, 'new.txt'))).toBe(true);
+    write(pi.pi, ROOT_OUTPUTS, 'fresh');
+    const result = pi.tick();
+    expect(result.status, result.output).toBe(0);
+    expectPublished(pi, ROOT_OUTPUTS, 'fresh');
+    expect(readText(pi.pi, 'new.txt')).toBe('new\n');
+  });
+
   it('takes the dataset of master with a fresh progress file', () => {
     pi.stopBeforeTheFirstCommit();
     write(pi.pi, [PROGRESS], 'fresh');
@@ -193,7 +215,7 @@ describe.skipIf(process.platform === 'win32')('ops/pi/tick.sh after a half-done 
     const result = pi.tick();
     expect(result.status, result.output).toBe(4);
     expectInCheckout(pi, [DATASET], 'committed');
-    expectInCheckout(pi, [PROGRESS], 'fresh');
+    expect(readText(pi.pi, PROGRESS).trim()).toBe(clearedOf('fresh'));
     expectInCheckout(pi, [REPORT], 'newest');
     expectNoMarker(pi);
   });

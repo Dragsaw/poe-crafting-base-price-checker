@@ -394,11 +394,13 @@ the value. It removes a stale `.git/index.lock` or `.git/HEAD.lock`, ends a half
 removes a `data/currencies.json.tmp` that a power cut during a refresh left behind. A half-done rebase
 is what a power cut or a timeout of an earlier tick leaves. The tick does not abort it, because that
 drops what sync wrote since. It keeps each sync file whose content git does not have, and with a new `dataset.json`
-also the progress and the report beside it. It sets each other file to the version of the local `master`.
+also the progress and the report beside it. When the dataset or the progress file is cut off or absent, it can
+combine two versions. Then it empties the `completed` list of the progress file and keeps the pause times, so
+that sync prices each entry again. It sets each other file to the version of the local `master`.
 It copies an unreadable file to `.git/poe-tick-unreadable-<name>.<random>` first, and the diff of other
 edited files to `.git/poe-tick-edits.<random>`. A warning names each copy, and also an empty file, which
-needs none. Delete a copy when nobody needs it. A tick that stops on the way loses nothing, and the next
-tick does the steps again. The tick also logs the full commit ids of `master` and `HEAD`. When the
+needs none. When git cannot make that diff, the warning says so. Delete a copy when nobody needs it. A tick
+that stops on the way loses nothing, and the next tick does the steps again. The tick also logs the full commit ids of `master` and `HEAD`. When the
 rebase stopped at an earlier one of several local commits, sync went on from an older dataset. The prices of
 the later commits are then not in the new dataset, but in that `master` commit:
 `git show <commit>:<path>` prints a file of it. The next pass prices these entries again. It checks that `master`
@@ -420,7 +422,7 @@ failed install runs again in the next tick.
 
 | Exit status | Meaning |
 |---|---|
-| 2 | Wrong setup: no repository directory, no git work tree, detached `HEAD`, another branch, a running git process, an unknown `POE_SYNC_PROFILE`, or a `.env` that node cannot read. Also a half-done rebase that the tick cannot end safely: a rebase of another branch, a `git am`, a branch `master` that git cannot read, a sync file that node cannot read, or an unreadable progress file next to unpublished prices (*Unreadable progress file in a half-done rebase* in *4. Recovery*). The rebase and the sync files are then unchanged. |
+| 2 | Wrong setup: no repository directory, no git work tree, detached `HEAD`, another branch, a running git process, an unknown `POE_SYNC_PROFILE`, or a `.env` that node cannot read. Also a half-done rebase that the tick cannot end safely: a rebase of another branch, a `git am`, a branch `master` that git cannot read, a sync file that node cannot read, or an unreadable progress file next to unpublished prices (*Unreadable progress file in a half-done rebase* in *4. Recovery*). The rebase and the sync files are then unchanged. For each case with no other procedure, follow *A tick that needs a person* in *4. Recovery*. |
 | 3 | Drift guard |
 | 4 | `git pull --rebase` failed. A conflicting rebase was aborted. |
 | 5 | `git push` failed |
@@ -743,8 +745,8 @@ Expected: the last line starts with `HEAD is now at`. Go on with step 3.
 
 **Truncated `dataset.json`.** A power cut during a write can leave the `dataset.json` of a profile
 empty or cut off, because sync rewrites the file in place. The same can happen to its
-`sync-progress.json` and `sync-report.json`. The deploy gate stops the deploy for a bad
-`data/dataset.json` and for each bad file in `data/rare-jewels`. Check the six sync files of both profiles:
+`sync-progress.json` and `sync-report.json`. The deploy gate reads all six
+files, and a bad one stops the deploy. Check the six sync files of both profiles:
 
 ```sh
 cd <repo-dir>
@@ -784,16 +786,17 @@ have. So the tick changes nothing until you do these steps. `<path>` is the name
    )
    ```
 
-   Expected: the last line starts with `MOVED to`. When the tick named two files, do this for each.
+   Expected: the last line starts with `MOVED to`. When the tick named two files, do this for each. If `mv`
+   says that the file does not exist, an earlier paste moved it: go on with step 5.
 5. Tick:
 
    ```sh
    COREPACK_ENABLE_DOWNLOAD_PROMPT=0 bash <repo-dir>/ops/pi/tick.sh <repo-dir>; echo "status $?"
    ```
 
-   Expected: `status 0`. The tick puts the progress file of the local `master` in place, and publishes the
-   prices. For `status 3`, follow *Files of the other profile* (*3. Operate*), and do this step again. For
-   any other status, leave syncing paused, and use the exit-status table.
+   Expected: `status 0`. The tick puts the progress file of the local `master` in place, with an empty
+   `completed` list, and publishes the prices. For `status 3`, follow *Files of the other profile*
+   (*3. Operate*), and do this step again. For any other status, leave syncing paused, and use the exit-status table.
 6. Resume syncing. When you came here from another procedure, go back to it instead.
 
 **Restore a sync file.** `<path>` is the bad file.
@@ -806,10 +809,23 @@ have. So the tick changes nothing until you do these steps. `<path>` is the name
    ```
 
    Expected: nothing. If it prints a line, git compares with the wrong commit. Then first do *Check the pause
-   times* and *Copy the sync files aside*, and run *Tick by hand*: it ends the rebase and restores the bad
-   file. If it exits with status 2 and names a progress file, follow *Unreadable progress file in a half-done
-   rebase*. Then check the files again (*Truncated `dataset.json`*). If none is bad, resume syncing, and this
-   procedure is done. If one is still bad, go on with step 2.
+   times* and *Copy the sync files aside*, and tick. The tick ends the rebase and restores the bad file:
+
+   ```sh
+   COREPACK_ENABLE_DOWNLOAD_PROMPT=0 bash <repo-dir>/ops/pi/tick.sh <repo-dir>; echo "status $?"
+   ```
+
+   - `status 0`: check the files again (*Truncated `dataset.json`*). If none is bad, resume syncing, and
+     this procedure is done. If one is still bad, go on with step 2.
+   - `status 2` that names a progress file: follow *Unreadable progress file in a half-done rebase*. Then do
+     this step again.
+   - `status 3` that names files of the other profile: follow *Files of the other profile* (*3. Operate*).
+     Then do this step again.
+   - `status 4`: follow *Rebase conflict*, but do not resume syncing there. Then do this step again.
+   - Any other status: leave syncing paused, and follow *A tick that needs a person*.
+
+   If the first command printed nothing, but one of these procedures sent you back here, tick and read the
+   status in the same way.
 2. Do *Check the pause times*, and then *Copy the sync files aside*. The restore replaces all three files of
    the profile. When only one is bad, the copy is the only place that keeps the unpublished data of the
    other two.
@@ -874,8 +890,7 @@ PC.
 To find the file, use one of these:
 
 - The deploy gate names it: read the failed `pnpm check` step of the `deploy.yml` run. The gate reads
-  `data/dataset.json` and the three files in `data/rare-jewels`. A damaged one stops the deploy of the page
-  for both profiles, whichever is active.
+  all six sync files. A damaged one stops the deploy of the page for both profiles, whichever is active.
 - The check block of *Truncated `dataset.json`* prints `BAD:` and the path. It reads all six files.
 
 `<path>` is the damaged file, and `<sync-dir>` is the directory of its profile.
@@ -889,7 +904,8 @@ To find the file, use one of these:
    git pull --rebase
    ```
 
-   Expected: the first command prints nothing.
+   Expected: the first command prints nothing. If it lists only sync files of that profile, an earlier run of
+   this procedure stopped: run the undo command of step 5, and do this step again.
 3. On the PC, do *Copy the sync files aside*, with the repository root of the PC as `<repo-dir>`. Go on only
    after `COPIED to`.
 4. Find a good commit. List the commits of the file, newest first:
@@ -898,7 +914,7 @@ To find the file, use one of these:
    git log -20 --format='%h %cd' -- <path>
    ```
 
-   Then test them from the second line down, until one prints `GOOD`. That one is `<good-commit>`:
+   Then test them from the first line down, until one prints `GOOD`. That one is `<good-commit>`:
 
    ```sh
    git show <commit>:<path> | node -e "JSON.parse(require('node:fs').readFileSync(0, 'utf8')); console.log('GOOD')"
@@ -920,10 +936,11 @@ To find the file, use one of these:
    pnpm test:data
    ```
 
-   Expected: the gate passes. Then run the check block of *Truncated `dataset.json`* on the PC, because the
-   gate does not read each of the six files. Expected: nothing. Then do step 7. If one of the two names one
-   of the three files, do step 4 again from the next older commit, and then this step. When no commit is
-   good, do step 6. If the gate fails for another reason, commit nothing, undo the change, leave syncing
+   Expected: the gate passes. Then do step 7. If it names one of the three files, do step 4 again from the
+   next older commit, and then this step. When no commit is good, do step 6. If the gate passes and
+   `git status --short` prints nothing, the damage is not in git but only on the Pi. Then omit steps 6 to 8.
+   On the Pi, do step 7 of *Files of the other profile* (*3. Operate*), run *Tick by hand* to status 0, and
+   resume syncing. If the gate fails for another reason, commit nothing, undo the change, leave syncing
    paused, and ask the owner. This undoes it:
 
    ```sh
@@ -951,6 +968,15 @@ To find the file, use one of these:
 8. When you came here from *Restore a sync file*, go on with its step 8. Otherwise run *Tick by hand* on the
    Pi. Expected: status 0. The tick pulls the restore. Then resume syncing.
 
+**A tick that needs a person.** A tick exits with a status that no other part explains, and the next tick
+does the same. Examples are a rebase of another branch, a `git am`, a branch `master` that git cannot read, a
+stale `.git/refs/heads/master.lock`, an empty `.git/index`, and untracked files that the remote also has.
+
+1. Run the *Pause syncing* block.
+2. Do *Copy the sync files aside*. If it fails, change nothing.
+3. Leave syncing paused, change nothing in `.git`, and ask. Send the output of the tick
+   (*Logs*) and of `git -C <repo-dir> status`.
+
 **Untracked sync file.** Before the first tick of a profile, git has no copy of its sync files. Then move
 the three files aside. The next sync of that profile starts from nothing.
 
@@ -975,7 +1001,9 @@ the three files aside. The next sync of that profile starts from nothing.
 
 **Leftovers.** The next tick removes a stale `.git/index.lock`, a stale `.git/HEAD.lock` and a stale
 `data/currencies.json.tmp`. It also ends a half-done rebase and keeps what sync wrote since (*What a tick
-does* in *3. Operate*). No step is necessary, except after status 2.
+does* in *3. Operate*). No step is necessary when the next tick exits with status 0. For another
+status, use the exit-status table (*3. Operate*). When it gives no procedure, follow *A tick that needs a
+person*.
 
 **Dead SD card.** Flash a new card and run this runbook again. The `dataset.json` and
 `sync-progress.json` of each profile are in git, so the loss is at most the data since the last tick.
