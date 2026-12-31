@@ -48,7 +48,9 @@ describe('the session under a second descriptor (E01-REQ-08)', () => {
     const signature = await inputSignature(createFakeFilesystemPort(), profile);
 
     const parts: unknown = JSON.parse(signature);
-    const shared = INPUT_PATHS.filter((path) => path !== TRACKED_PATH);
+    // The gem profile is outside the path map, so no other profile's progress is an input of it.
+    const rootOnly = new Set([TRACKED_PATH, 'data/rare-jewels/sync-progress.json']);
+    const shared = INPUT_PATHS.filter((path) => !rootOnly.has(path));
     expect(parts).toEqual([PATHS.tracked, ...shared].map((path) => [path, false, JSON_NULL]));
   });
 

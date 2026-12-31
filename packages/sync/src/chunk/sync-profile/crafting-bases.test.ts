@@ -28,7 +28,7 @@ describe('the default descriptor (E01-REQ-08, INV-15)', () => {
     expect(visited).toEqual([key(A), key(B), key(C)]);
   });
 
-  it('a session watches these seven input files', () => {
+  it('a session watches these eight input files', () => {
     expect(INPUT_PATHS).toEqual([
       'data/tracked.json',
       'data/config.json',
@@ -37,6 +37,7 @@ describe('the default descriptor (E01-REQ-08, INV-15)', () => {
       'data/catalogue/items.json',
       'data/catalogue/stats.json',
       'data/catalogue/filters.json',
+      'data/rare-jewels/sync-progress.json',
     ]);
   });
 

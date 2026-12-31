@@ -86,3 +86,9 @@ Verify: `pnpm exec vitest run --project root pi-tick` on Linux, or the CI log of
 - The new test stands in its own folder, because `test/` already holds the maximum of 25 files.
 - Assumption: exit `2` is the status for an unknown profile, because the tick already uses it for a wrong setup.
 - Assumption: where `.env` holds the line twice, the last one counts, as Node reads the file.
+- Story 1.2 made sync:auth-status print five lines and read both progress files. The runbook still says three lines and one file. An .env edit that only switches the profile also marks the last outcome with (before the last .env change).
+- Story 1.2 also changed what a broken progress file does, and the runbook must say it:
+  - `sync:auth-status` prints `unreadable <path>` in its hold-off line for each progress file that it cannot read.
+  - A broken progress file of either profile stops the sync of both profiles.
+  - The repair is to restore that file from git. A running session continues at its next poll if the file is of the other profile. If the file is of the active profile, the session can wait up to six hours, and a restart ends the wait.
+- The tick must read `POE_SYNC_PROFILE` from `.env` as Node does. Node drops an inline comment and the spaces around an unquoted value. It keeps the spaces inside quotes, and the sync commands refuse a value with such spaces.

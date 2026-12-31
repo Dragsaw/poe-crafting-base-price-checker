@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-import { createFakeClockPort, createFakeFilesystemPort } from '@poe/contracts';
+import { createFakeClockPort, createFakeFilesystemPort, SYNC_PROGRESS_SCHEMA_VERSION } from '@poe/contracts';
 import type { FilesystemPort } from '@poe/contracts';
 import { describe, expect, it } from 'vitest';
 
@@ -17,7 +17,7 @@ const WRITTEN = '2026-12-13T09:00:39.000Z';
 const PAST = '2026-12-14T07:00:00.000Z';
 
 function progressWith(authHoldOffUntil?: string): string {
-  return JSON.stringify({ schemaVersion: 1, ...(authHoldOffUntil !== undefined && { authHoldOffUntil }) });
+  return JSON.stringify({ schemaVersion: SYNC_PROGRESS_SCHEMA_VERSION, completed: [], ...(authHoldOffUntil !== undefined && { authHoldOffUntil }) });
 }
 
 const STATUS = JSON.stringify({
@@ -57,6 +57,8 @@ describe('pnpm sync:auth-status (E6)', () => {
       'pnpm sync:auth-status: cookie: present, valid',
       `pnpm sync:auth-status: hold-off: until ${UNTIL} (written ${WRITTEN}), active`,
       `pnpm sync:auth-status: last outcome: ${WRITTEN} pnpm sync: unauthenticated (expired): leg=fetch status=403 policy=- rules=- baseline=Ip`,
+      'pnpm sync:auth-status: profile: crafting-bases',
+      'pnpm sync:auth-status: search limits: none recorded',
     ]);
     expect(leaksIn(lines.join('\n'))).toEqual([]);
   });
@@ -69,6 +71,8 @@ describe('pnpm sync:auth-status (E6)', () => {
       'pnpm sync:auth-status: cookie: absent',
       'pnpm sync:auth-status: hold-off: none',
       'pnpm sync:auth-status: last outcome: none recorded',
+      'pnpm sync:auth-status: profile: crafting-bases',
+      'pnpm sync:auth-status: search limits: none recorded',
     ]);
   });
 
@@ -84,12 +88,12 @@ describe('pnpm sync:auth-status (E6)', () => {
     expect(leaksIn(lines.join('\n'))).toEqual([]);
   });
 
-  it('unreadable files are reported as absent, exit 0', async () => {
+  it('an unreadable progress file is named, an unreadable status file is absent, exit 0', async () => {
     const { code, lines } = await statusLines({ [PROGRESS_PATH]: '{not json', [AUTH_STATUS_PATH]: '[]' }, {});
 
     expect(code).toBe(0);
-    expect(lines.slice(1)).toEqual([
-      'pnpm sync:auth-status: hold-off: none',
+    expect(lines.slice(1, 3)).toEqual([
+      `pnpm sync:auth-status: hold-off: unreadable ${PROGRESS_PATH}`,
       'pnpm sync:auth-status: last outcome: none recorded',
     ]);
   });
@@ -102,7 +106,7 @@ describe('pnpm sync:auth-status (E6)', () => {
     expect(lines[2]).toBe(`pnpm sync:auth-status: last outcome: ${WRITTEN} pnpm sync: expired [redacted]`);
   });
 
-  it('a filesystem that throws is reported as absent', async () => {
+  it('a filesystem that throws names both progress files', async () => {
     const throwing: FilesystemPort = {
       ...createFakeFilesystemPort(),
       readTextFile: () => Promise.reject(new Error('EACCES')),
@@ -119,8 +123,8 @@ describe('pnpm sync:auth-status (E6)', () => {
     });
 
     expect(code).toBe(0);
-    expect(lines.slice(1)).toEqual([
-      'pnpm sync:auth-status: hold-off: none',
+    expect(lines.slice(1, 3)).toEqual([
+      `pnpm sync:auth-status: hold-off: unreadable ${PROGRESS_PATH}; unreadable data/rare-jewels/sync-progress.json`,
       'pnpm sync:auth-status: last outcome: none recorded',
     ]);
   });

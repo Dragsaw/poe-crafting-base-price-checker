@@ -38,8 +38,17 @@ export type { RateLimitSkip, RateLimitSkipReason } from './trade/rate-limit-head
 // A throw still writes the report, with a `run-failure` record (FR-25).
 export { DATASET_PATH, PROGRESS_PATH, REPORT_PATH, runChunk, TRACKED_PATH } from './chunk/run-chunk';
 /** The one chunk composition `pnpm sync`, `sync:batch` and `sync:dry` share (AD-8, AD-12). */
-export { composeChunk } from './compose-chunk';
-export type { ComposeChunkPorts, ComposedChunk } from './compose-chunk';
+export { bindProfile, composeChunk, selectRunnableProfile, SYNC_PROFILES } from './compose-chunk';
+export type {
+  ComposeChunkPorts,
+  ComposedChunk,
+  ProfileRegistry,
+  ProfileSelection,
+  RunnableProfile,
+} from './compose-chunk';
+/** `POE_SYNC_PROFILE` and the files of each profile (AD-44, AD-46). */
+export { parseSyncProfileName, SYNC_PROFILE_ENV_VAR, SYNC_PROFILE_PATHS } from './rare-jewels/profile-selection';
+export type { ProfileNameResult, SyncProfileName, SyncProfilePaths } from './rare-jewels/profile-selection';
 export { buildDatasetFile } from './chunk/publish-dataset';
 export type { DatasetInputs } from './chunk/publish-dataset';
 export { buildSyncReport, carryRecords } from './chunk/sync-report';

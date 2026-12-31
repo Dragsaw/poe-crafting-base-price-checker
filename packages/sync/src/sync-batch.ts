@@ -4,25 +4,38 @@
 
 import { fileURLToPath } from 'node:url';
 
+import { searchLimitsOf } from './auth-status/search-limits.ts';
 import { createSettleRecorder } from './auth-status/status-file.ts';
 import type { ChunkOutcome } from './chunk/run-chunk.ts';
-import { composeChunk } from './compose-chunk.ts';
-import type { ComposeChunkPorts } from './compose-chunk.ts';
+import { selectRunnableProfile, SYNC_PROFILES } from './compose-chunk.ts';
+import type { ComposeChunkPorts, ProfileRegistry, RunnableProfile } from './compose-chunk.ts';
 import { isInvokedDirectly } from './entry/is-invoked-directly.ts';
 import { createReadOnlyGitPort } from './git/read-only-git-port.ts';
 import { createFetchHttpPort, createNodeFilesystemPort, sleep, systemClock } from './shell.ts';
+import type { PacingState } from './trade/client.ts';
 import { createSessionAuth } from './trade/session-auth.ts';
 import { resolveUserAgent } from './trade/user-agent.ts';
 
 /** The session-only options of `composeChunk` are left out, so the batch chunk paces as before. */
-export type SyncPorts = Omit<ComposeChunkPorts, 'pacing' | 'spread' | 'requests' | 'session'>;
+export type SyncPorts = Omit<ComposeChunkPorts, 'pacing' | 'spread' | 'requests' | 'session' | 'wrapStep'>;
 
 /** Composes one live chunk from its ports and runs it. Throws what the chunk throws. */
-export function runSync(ports: SyncPorts): Promise<ChunkOutcome> {
-  return composeChunk(ports).run();
+export async function runSync(
+  ports: SyncPorts,
+  profile: RunnableProfile = SYNC_PROFILES['crafting-bases'],
+  onEnd?: (pacing: PacingState) => void,
+): Promise<ChunkOutcome> {
+  const chunk = profile.compose(ports);
+  try {
+    return await chunk.run();
+  } finally {
+    onEnd?.(chunk.pacing);
+  }
 }
 
 export interface SyncCommandDependencies extends Omit<SyncPorts, 'userAgent' | 'auth'> {
+  /** The profiles the command can run. Defaults to those this build registers. */
+  readonly profiles?: ProfileRegistry;
   /** Source of `POE_SYNC_USER_AGENT` and the optional `POESESSID` (AD-30). */
   readonly env: Readonly<Record<string, string | undefined>>;
   readonly stdout: (line: string) => void;
@@ -31,7 +44,12 @@ export interface SyncCommandDependencies extends Omit<SyncPorts, 'userAgent' | '
 
 /** The command: the exit code it should end with. `0` on any outcome, `1` on a refusal or a throw. */
 export async function syncCommand(dependencies: SyncCommandDependencies): Promise<number> {
-  const { env, stdout, stderr, ...ports } = dependencies;
+  const { env, stdout, stderr, profiles, ...ports } = dependencies;
+  const selected = selectRunnableProfile(env, profiles);
+  if (!selected.ok) {
+    stderr(`pnpm sync:batch: ${selected.message}`);
+    return 1;
+  }
   const contact = resolveUserAgent(env);
   if (!contact.ok) {
     // Refused before anything is issued (NFR-9).
@@ -44,7 +62,9 @@ export async function syncCommand(dependencies: SyncCommandDependencies): Promis
   const recorder = createSettleRecorder(ports, 'pnpm sync:batch', stderr);
   const auth = createSessionAuth(env, { onSettle: recorder.onSettle });
   try {
-    const outcome = await runSync({ ...ports, userAgent: contact.userAgent, auth });
+    const outcome = await runSync({ ...ports, userAgent: contact.userAgent, auth }, selected.profile, (pacing) => {
+      recorder.recordLimits(auth.redact(searchLimitsOf(pacing)));
+    });
     const kind = outcome.kind === 'deferred' ? `deferred until ${outcome.notBefore}` : outcome.kind;
     stdout(`pnpm sync:batch: ${kind}, ${String(outcome.completed.length)} completed`);
     return 0;
