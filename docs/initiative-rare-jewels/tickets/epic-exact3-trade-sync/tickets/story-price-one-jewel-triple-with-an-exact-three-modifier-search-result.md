@@ -107,6 +107,7 @@ deferred: []
 - The change took `price-entry.ts` to 301 effective lines against the limit of 300. The response parsers therefore moved to `price-entry-leg.ts` with no logic change. The story does not list that file under *Touched files*.
 - The capture test pins the Chaos rate at 0.05 Divine. At the 0.13078 of the crafting-base fixture test, 8 chaos is worth more than 1 divine, and the first two listings would not be the two cheapest.
 - The review fixes were made in the main session, because a resumed subagent runs in the background.
+- Review brief rule 4 binds `risk: high` only, and this story has `risk: medium`. Six parts were still broken once each, and at least one new test failed each time: the exact-count filter removed, its maximum set to 4, the corrupted filter removed, a wrong key function, no sort in Divine, and the missing Divine rate not checked. All changes are restored. The story adds no file that a person maintains.
 - Story acceptance does not apply: the `3-1-` key of `sprint-status.yaml` belongs to an older crafting-base story.
 
 ## Plan Change Log
@@ -135,6 +136,7 @@ deferred: []
   - `[false]` `[reject]` intent-alignment: the missing Divine rate is a rate of another league — `currentRates` drops it, so the step sees no Divine rate.
   - `[false]` `[reject]` intent-alignment: the plan record has no proof of verification — it concerns the plan file only.
 - edge-case-hunter, verification-gap, deferred-ledger-audit, must-discharge-audit and ocr-delegate: zero findings.
+- Review brief rule 3 (merged after this pass): each rejected true finding was checked again. None of them can pass a gate, lose approved data or paid results, or fail on a normal edit of a file that a person maintains. No verdict or route changed.
 
 ## Design Notes
 
