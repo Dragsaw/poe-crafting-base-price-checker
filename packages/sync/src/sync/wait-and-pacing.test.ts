@@ -23,6 +23,8 @@ import { recordObservation } from '../trade/ledger.ts';
 import { parseRateLimitHeaders } from '../trade/rate-limit-headers.ts';
 import { announced, ENTRY, inputs, LEAGUE, LEAGUES_BODY, NOW, SECOND, sessionFor } from './test-support.ts';
 
+const TARGET_SHARE = 0.88;
+
 function headers(policy: string, rule: string, state: string): Record<string, string> {
   return {
     'x-rate-limit-policy': policy,
@@ -56,7 +58,7 @@ describe('the gate-due pre-wait', () => {
     );
     pacing.lanePolicies.set(DATA_LANE, DATA_POLICY);
 
-    expect(preWaitMs(pacing, NOW, true)).toBe(20_000);
+    expect(preWaitMs(pacing, NOW, true)).toBe(Math.ceil(100_000 / (TARGET_SHARE * 10)));
     expect(preWaitMs(pacing, NOW, false)).toBe(0);
     // A cold lane counts as the measured 36 s for the backoff.
     expect(sessionEvenIntervalMs(pacing, false)).toBe(COLD_EVEN_INTERVAL_MS);
@@ -195,13 +197,13 @@ describe('pnpm sync: the session with injected ports', () => {
             await fake.send(request);
             return {
               status: 200,
-              headers: state(searches * 2 - 1),
+              headers: state(searches * 2),
               body: JSON.stringify({ id: 'S0', complexity: 1, result: ['a'], total: 1 }),
             };
           }
           if (request.url === tradeFetchUrl(['a'], 'S0')) {
             await fake.send({ ...request, url: TRADE_LEAGUES_URL });
-            return { status: 200, headers: state(searches * 2), body: listing };
+            return { status: 200, headers: state(searches + 2), body: listing };
           }
           return fake.send(request);
         },
@@ -210,10 +212,8 @@ describe('pnpm sync: the session with injected ports', () => {
 
     expect(await syncSessionCommand(deps)).toBe(0);
 
-    // Iteration 2's pre-wait spreads the 3 left over 10 s (rounded up to a millisecond);
-    // its search leaves 2, so the fetch inside the lock waits 10 000 / 2.
-    expect(sleeps).toEqual([3334]);
-    expect(waits).toEqual([10_000 / 2]);
+    expect(sleeps).toEqual([Math.ceil(10_000 / (TARGET_SHARE * 5))]);
+    expect(waits).toEqual([10_000 / (5 - 4)]);
   });
 
   it('a new pass pre-waits DATA_LANE before the gate runs again', async () => {
@@ -231,7 +231,7 @@ describe('pnpm sync: the session with injected ports', () => {
     expect(await syncSessionCommand(deps)).toBe(0);
 
     expect(http.requests.map((request) => request.method)).toEqual(['GET', 'POST', 'GET', 'POST']);
-    expect(sleeps).toEqual([20_000]);
+    expect(sleeps).toEqual([Math.ceil(100_000 / (TARGET_SHARE * 10))]);
   });
 
   it('no answer on a cold lane waits 36 s, then 72 s, and resets after a reading', async () => {
