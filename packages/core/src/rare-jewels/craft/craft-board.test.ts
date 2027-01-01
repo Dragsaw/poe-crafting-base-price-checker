@@ -28,7 +28,7 @@ function boardOf(input: RareJewelInput, threshold = 1): CraftBoard {
 
 const namesOf = (rows: readonly CraftBoardRow[]): string[] => rows.map(({ jewelType, statIds }) => `${jewelType} ${statIds.join(' ')}`);
 
-const even = (share: number): CraftChance => ({ share, atMost: share });
+const even = (share: number): CraftChance => ({ share, withoutRough: share, atMost: share });
 
 /** Invented chances of pairs at the threshold 1. */
 const chancesOf = (rows: readonly (readonly [stats: string, hit: number, jackpot: number])[]): CraftChances => ({
@@ -60,7 +60,7 @@ describe('craftBoard, the order', () => {
 
   it('leaves out a row with share 0, also with a bound above it (E07-REQ-04)', () => {
     const chances = chancesOf([['p0 s0', 0.5, 0]]);
-    const open = { statIds: ['p1', 's0'], hit: { share: 0, atMost: 0.5 }, jackpot: even(0) };
+    const open = { statIds: ['p1', 's0'], hit: { share: 0, withoutRough: 0, atMost: 0.5 }, jackpot: even(0) };
     expect(namesOf(craftBoard(input, [{ ...chances, pairs: [open, ...chances.pairs] }]).ranked.pairs)).toEqual(['Ruby p0 s0']);
   });
 
@@ -145,6 +145,11 @@ describe('craftBoard, the best third modifiers', () => {
     ]);
   });
 
+  it('put the lower key first at equal prices, whatever the order of the list (E07-REQ-04)', () => {
+    const row = boardOf(pricedInput(items.toReversed())).ranked.pairs.find(({ statIds }) => statIds.join(' ') === 'p0 s0');
+    expect(row?.completions.map(({ statIds }) => statIds)).toEqual([['p2'], ['s1'], ['s2']]);
+  });
+
   it('name the two others of each hit for a single modifier', () => {
     const row = boardOf(pricedInput(items)).ranked.singles.find(({ statIds }) => statIds[0] === 'p1');
     expect(row?.completions.map(({ statIds }) => statIds)).toEqual([['p0', 's0']]);
@@ -160,6 +165,12 @@ describe('craftBoard, the best third modifiers', () => {
     const waiting = [[tracked('p0 p1 s1'), 5], [tracked('p0 s0 s2')], [tracked('p0 p2 s0')], [tracked('p2 p3 s0')]] as const;
     const row = boardOf(pricedInput(waiting)).unfinished[0]?.pairs.find(({ statIds }) => statIds.join(' ') === 'p0 s0');
     expect(row).toMatchObject({ completions: [], openCompletions: 2 });
+  });
+
+  it('count a triple whose search found no listing as one that can still be one (INV-8)', () => {
+    const [hit, unlisted] = [tracked('p0 p1 s1'), tracked('p0 s0 s2')];
+    const { ranked } = boardOf(inputOf([hit, unlisted], [publishedAs(hit, priced(5)), publishedAs(unlisted, { state: 'no-listings' })]));
+    expect(ranked.pairs.find(({ statIds }) => statIds.join(' ') === 'p0 s0')).toMatchObject({ completions: [], openCompletions: 1 });
   });
 
   it('come from every build, also while an Archetype is chosen (E07-REQ-04)', () => {
@@ -212,8 +223,8 @@ describe('craftBoard, a type that is still being priced', () => {
   it('stands apart when each triple is searched and none has a price (E07-REQ-04)', () => {
     const entry = tracked('p0 p1 s0');
     expect(boardOf(inputOf([entry], [publishedAs(entry, { state: 'no-listings' })]))).toEqual({
-      ranked: { singles: [], pairs: [] },
-      unfinished: [{ jewelType: 'Ruby', active: 1, priced: 0, singles: [], pairs: [] }],
+      ranked: { singles: [], pairs: [], canHaveChoice: false },
+      unfinished: [{ jewelType: 'Ruby', active: 1, priced: 0, singles: [], pairs: [], canHaveChoice: true }],
       holdsChosen: true,
     });
   });
@@ -230,6 +241,26 @@ describe('craftBoard, a type that is still being priced', () => {
     expect(sectionsOf({})).toEqual(['Ruby', 'Emerald', 'Sapphire']);
     expect(sectionsOf({ jewelType: 'Emerald' })).toEqual(['Emerald']);
     expect(sectionsOf({ archetypeTags: ['bow'], statIds: ['p0'] })).toEqual(['Ruby', 'Emerald', 'Sapphire']);
+  });
+
+  it('can have a choice only with a row, or with one triple of a chosen build that has every chosen modifier', () => {
+    const entries = [['p0 p1 s0', 'melee'], ['p2 p3 s1', 'bow'], ['p2 p3 s2', 'melee']].map(([stats = '', tag = '']) => tracked(stats, 'Ruby', { archetypeTags: [tag] }));
+    const partOf = (filter: Partial<RareJewelFilter>, priceDivine?: number) => boardOf(pricedInput(entries.map((entry) => [entry, entry === entries[0] ? priceDivine : undefined]), filter)).unfinished[0];
+    const canHave = (filter: Partial<RareJewelFilter>, priceDivine?: number): boolean | undefined => partOf(filter, priceDivine)?.canHaveChoice;
+    // Two modifiers: together in a triple, or each in another one.
+    expect([canHave({ statIds: ['p2', 's1'] }), canHave({ statIds: ['p0', 's1'] })]).toEqual([true, false]);
+    // A build with a modifier, the same way.
+    expect([canHave({ archetypeTags: ['bow'], statIds: ['s1'] }), canHave({ archetypeTags: ['bow'], statIds: ['s2'] })]).toEqual([true, false]);
+    expect(canHave({ archetypeTags: ['totem'] })).toBe(false);
+    // `s3` stands in no triple, but a jewel with it can still become the hit.
+    expect(canHave({ statIds: ['s3'] })).toBe(false);
+    expect([canHave({ statIds: ['s3'] }, 5), partOf({ statIds: ['s3'] }, 5)?.pairs.length]).toEqual([true, 2]);
+  });
+
+  it('gives the same answer for the complete types together', () => {
+    const entries = [[tracked('p0 p1 s0'), 0.1], [tracked('p0 p1 s0', 'Emerald')]] as const;
+    expect(boardOf(pricedInput(entries, { statIds: ['p0'] })).ranked).toEqual({ singles: [], pairs: [], canHaveChoice: true });
+    expect(boardOf(pricedInput(entries, { statIds: ['p3'] })).ranked.canHaveChoice).toBe(false);
   });
 
   it('shows nothing of a type without an active triple, and no pruned triple (INV-19)', () => {

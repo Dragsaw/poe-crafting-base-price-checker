@@ -1505,7 +1505,8 @@ are defaults of the coordinator.
 
 ```text
 [Leaderboard | Craft | Jackpots]   [Single modifiers | Pairs]
-Buy a magic jewel with these modifiers, then craft it to four modifiers. …
+Buy a magic jewel with these modifiers and craft it to four. …
+Ruby is still being priced. Sapphire has no prices yet. They stand below this list.
  #  JEWEL TYPE  BUY WITH                 1.00 DIV OR MORE  10.00 DIV OR MORE  BEST THIRD MODIFIERS (DIV)   MAGIC JEWELS
  1  Emerald     Magnitude of Ailments …  50%               10%                Impale Magnitude  19.50      Search ↗
                 Damaging Ailments deal …                                      …
@@ -1520,7 +1521,10 @@ Sapphire has no prices yet.
 - **The first chance is the largest figure of the row**, because it makes the order.
 - **A chance that is a minimum** (PRD INV-25) reads `at least N%`. The figure rounds down, so the words stay true. A missing price that cannot change the printed percent adds no words.
 - **A whole percent is enough.** The odds are an assumption (GM-87), so a decimal would promise too much.
-- **Type still being priced.** It never stands in the ranked list. It has its own heading, its count and its own ranks below that list. A half-priced type would otherwise look like a bad one. With one Jewel Type chosen, the heading and the count stay. They also stay when the type has no row, because a missing price can be the reason. The section goes only when the type cannot have a chosen modifier or any chosen build.
+- **Type still being priced.** It never stands in the ranked list. It has its own heading, its count and its own ranks below that list. A half-priced type would otherwise look like a bad one. With one Jewel Type chosen, the heading and the count stay. A section with a row always stays. Without a row it stays only when one active triple has a chosen build and every chosen modifier, because then a missing price can be the reason. Its sentence then names the limit that no price reaches, and state 55 does not show above it.
+- **The types that stand apart are named above the ranked list**, because the best row of such a type can be far below the first screen.
+- **A chance that rests on rough prices has a mark.** A rough price counts as a hit, as a current one does. The rough mark stands beside a chance when the printed percent would be another one without the rough prices, for each of the two chances on its own. So a chance without a mark keeps the promise of the footer, `no mark = current price`. A rough price below the limit gives no mark, because it adds nothing to the chance.
+- **The link of a single modifier finds more than its chance describes.** The search also finds magic jewels with a second modifier, and one line says so. A filter for jewels with one modifier is not tested on the trade site (`deferred-work.md`).
 - **Archetype chooses the magic jewels, not the hits.** It keeps a magic jewel when its modifiers stand together in an active triple of a chosen Archetype. It changes no chance, because the buyer can sell a hit of any build. A chance that counted only one build would be too low, and would hide good jewels. One line says this while an Archetype is chosen.
 - **The modifier filter** keeps the magic jewels that hold every chosen modifier. It changes no chance either.
 - **`Search ↗` costs one search.** Each open uses the player's own search allowance on the trade site (GM-88). So only a click opens it, and the page never loads it before.
@@ -1567,14 +1571,17 @@ outline and the journey UJ-17. The note at the top of *Rare Jewels mode* does no
 | Clear a filter, in its open list | `clear choices` |
 | Threshold | `Items worth ≥` · `N.NN div` |
 | Craft switch | `Single modifiers` · `Pairs` · accessibility label, not on screen: `Magic jewels with` |
-| Craft introduction, above the list | `Buy a magic jewel with these modifiers, then craft it to four modifiers. A chance is how often the finished jewel holds a set of three modifiers at this price or more. It assumes that every modifier is equally likely. Prices are asking prices, not sales.` |
-| Craft, while an Archetype is chosen | `The chosen builds pick the magic jewels. A chance still counts hits of every build, because you can sell them all.` |
+| Craft introduction, above the list | `Buy a magic jewel with these modifiers and craft it to four. The percent is the chance that it then holds three modifiers at this price or more. It assumes that every modifier is equally likely, and it counts only sets of three with a known price, so the real chance can be higher. Prices are asking prices, not sales.` |
+| Craft, `Single modifiers`, under the introduction | `The chance is for a jewel with this modifier alone. The search also finds jewels with a second modifier, which changes the chance.` |
+| Craft, above the ranked list, while a type stands apart | `Ruby and Sapphire are still being priced. They stand below this list.` · one type: `Ruby is still being priced. It stands below this list.` · with a type that has no price: `Ruby is still being priced. Sapphire has no prices yet. They stand below this list.` |
+| Craft, while an Archetype is chosen | `This list shows jewels that fit the chosen Archetype. The chance also counts valuable jewels of other Archetypes, because you can sell those too.` |
 | Craft column headings | `Jewel Type` · `Buy with` · `N.NN div or more` · `N.NN div or more` · `Best third modifiers (div)`, or `Best pairs to add (div)` for single modifiers · `Magic jewels` |
 | Craft chance | `N%` · `< 1%` · `0%`, when no hit is known and less than half a percent is open · `100%` only when each finished jewel is a hit, else `99%` at most |
 | Craft chance that is a minimum | `at least N%` · under 1%: `above 0%` · no hit so far: `none yet` |
-| Craft, type still being priced, under its heading | `N of M <Type> triples have a price so far. These chances can still rise.` |
+| Mark tooltip of a Craft chance | `rough · old or thin prices raise this chance. Without them it is <chance>` |
+| Craft, type still being priced, under its heading | `N of M <Type> triples have a price so far. These chances can still rise.` · without a row: `N of M <Type> triples have a price so far. No price so far reaches N.NN div for this choice.` |
 | Craft, type without a price, under its heading | `<Type> has no prices yet.` |
-| Craft, row without best third modifiers | Each known hit of such a row leaves out a modifier that the player buys. Pairs: `No single modifier is enough. It takes two more.` · single modifiers: `No two modifiers are enough. It takes three more.` · both, while a triple with the magic jewel has no price: `None known yet. Some prices are missing.` |
+| Craft, row without best third modifiers | Each known hit of such a row leaves out a modifier that the player buys. Pairs: `No known third modifier reaches this price. It takes two more.` · single modifiers: `No known pair reaches this price. It takes three more.` · both, while a triple with the magic jewel has no price: `None known yet. Some prices are missing.` |
 | Craft link | `Search ↗` · accessibility label, not on screen: `Open the trade search for magic <Type> jewels with <modifiers>` |
 | Statement, state 71 | `Calculating the chances…` |
 | Statement, state 72 | `The chances are not available. Reload the page to try again.` |
@@ -1659,8 +1666,8 @@ The numbers continue *State Patterns*.
 | 72 | The code or the jewel pool of the chances did not load, or the calculation failed | Craft | The statement shows in place of the list. The other views work |
 | 73 | Jewel Type still being priced | Craft | The type has its own section below the ranked list, with its count and its own ranks. The section ends when enough triples have an answer (PRD PA-15) |
 | 74 | Jewel Type without a price | Craft | The heading and the sentence show, and no list. State 53 replaces this when no type has a price |
-| 75 | Two chosen modifiers that no magic jewel can hold | Craft, `Pairs` | The statement shows in place of state 55. This holds for two prefixes, for two suffixes, for a pair that excludes each other, and for modifiers of two Jewel Types |
-| 76 | Two modifiers chosen | Craft, `Single modifiers` | The statement shows in place of state 55 |
+| 75 | Two chosen modifiers that no magic jewel can hold | Craft, both lists | The statement shows in place of states 55 and 76. This holds for two prefixes, for two suffixes, for a pair that excludes each other, and for modifiers of two Jewel Types |
+| 76 | Two modifiers chosen that one magic jewel can hold | Craft, `Single modifiers` | The statement shows in place of state 55, when the chances are there. So `Pairs` never answers with state 75 |
 
 ### Interactions
 

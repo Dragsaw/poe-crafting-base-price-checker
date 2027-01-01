@@ -940,11 +940,11 @@ the count `k/4` print as plain text in `{colors.text-secondary}`, with no badge 
 
 **Craft rows.** A row holds up to two modifiers to buy and three third modifiers, one on each
 line. So it is the one row that grows with its content, and `{spacing.row-height}` is its
-minimum. All cells align at the top. A hairline separates two rows, as elsewhere. The first
+minimum. The first lines of all cells share a baseline. A hairline separates two rows, as elsewhere. The first
 chance prints larger and bolder than the second, in `{colors.text}`, because it makes the
 order. Both chances align right, under their headings. The words `at least` stand on the line
-of the figure, in `{colors.text-secondary}`, so the figures still end at one x. Each price of a
-third modifier keeps a `{spacing.mark-slot}` after it.
+of the figure, in `{colors.text-secondary}`, so the figures still end at one x. Each chance and
+each price of a third modifier keeps a `{spacing.mark-slot}` after it.
 
 **The link of a Craft row.** It reads `Search ↗` in `{colors.accent}`. The bare mark of
 `{components.trade-link}` is for a price that stands beside it. This link opens a search with no

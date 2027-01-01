@@ -1,5 +1,5 @@
 import { RareJewelTypeSchema, type RareJewelType } from '@poe/contracts';
-import { craftChances, type CraftChances, type JewelPool } from '@poe/core';
+import { craftChances, type CraftChance, type CraftChances, type JewelPool } from '@poe/core';
 import { vi } from 'vitest';
 
 import { find } from '../../mode/test-support';
@@ -54,6 +54,9 @@ export async function setThreshold(value: string): Promise<void> {
   typeInto(find('[data-payout-threshold] input') as HTMLInputElement, value);
   await pastDebounce();
 }
+
+/** A chance without rough prices, which no missing price can raise. */
+export const sure = (share: number): CraftChance => ({ share, withoutRough: share, atMost: share });
 
 /** Invented chances for each type, with `pairs` in Ruby alone. */
 export const invented =

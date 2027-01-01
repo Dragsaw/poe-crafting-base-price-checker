@@ -112,6 +112,7 @@ describe('the statement', () => {
   });
 
   it('shows state 54 with counts that ignore the filters', async () => {
+    stubWorker();
     await openMode([PRICED, UNSEARCHED, UNLISTED]);
     const firstPass = `1 of 3 triples have a price from ${TEST_LEAGUE} so far.`;
     expect(statement()).toBe(firstPass);
@@ -119,6 +120,8 @@ describe('the statement', () => {
     expect(statement()).toBe(firstPass);
     // Craft gives the count of each type in its section instead.
     choose('view', 'craft');
+    answerChances();
+    expect(texts('[data-craft-section] [data-list-statement]')).toHaveLength(1);
     expect(texts('[data-list-statement]')).not.toContain(firstPass);
   });
 

@@ -1,3 +1,4 @@
+import type { RareJewelTrackedEntry } from '@poe/contracts';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { closePage, find } from '../../mode/test-support';
@@ -5,7 +6,7 @@ import { TEST_LEAGUE } from '../../test-support/artifact-server';
 import { SEARCHES_UNAVAILABLE } from '../stash-search/stash-search-copy';
 import { stubWorker, worker } from '../stash-search/stash-test-support';
 import { all, cellOf, choose, OLD_LEAGUE, openMode, pick, pricedAt, published, statId, texts, triple, type Triple } from '../test-support';
-import { buyOf, chancesWithout, craftText, hitsOf, invented, openCraft, refuseWorker, rowsOf, setThreshold, statementKinds } from './craft-test-support';
+import { buyOf, chancesWithout, craftText, hitsOf, invented, openCraft, refuseWorker, rowsOf, setThreshold, statementKinds, sure } from './craft-test-support';
 
 beforeEach(stubWorker);
 afterEach(() => {
@@ -21,6 +22,7 @@ const unsearched = (...names: readonly [string, string, string]): Triple => ({ e
 const sections = (): string[] => all('[data-craft-section]').map((section) => section.dataset['craftSection'] ?? '');
 const UNAVAILABLE = 'The chances are not available. Reload the page to try again.';
 const INTRODUCED = 'craft-introduction';
+const NO_PRICE_REACHES = '1 of 2 Emerald triples have a price so far. No price so far reaches 0.25 div for this choice.';
 
 describe('a type that is still being priced (E07-REQ-08, INV-25)', () => {
   it('stands below the ranked list with its heading, its count and its own ranks', async () => {
@@ -46,9 +48,12 @@ describe('a type that is still being priced (E07-REQ-08, INV-25)', () => {
     await openCraft([RUBY, published(triple(['p7', 'p8', 's7'], { jewelType: 'Emerald' }), pricedAt(0.1)), unsearched('p7', 'p9', 's7')]);
     expect(rowsOf()).not.toEqual([]);
     expect(sections()).toEqual(['Emerald']);
-    expect(statementKinds()).toEqual([INTRODUCED, 'type-still-priced']);
+    expect(statementKinds()).toEqual([INTRODUCED, 'types-apart', 'type-still-priced']);
+    expect(craftText('types-apart')).toBe('Emerald is still being priced. It stands below this list.');
     choose('jewel-type', 'Emerald');
-    expect(statementKinds()).toEqual([INTRODUCED, 'no-match', 'type-still-priced']);
+    // The section gives the reason, so no sentence blames the filters.
+    expect(statementKinds()).toEqual([INTRODUCED, 'type-still-priced']);
+    expect(craftText('type-still-priced')).toBe(NO_PRICE_REACHES);
     expect(all('[data-craft-list]')).toEqual([]);
   });
 });
@@ -94,11 +99,53 @@ describe('a type that cannot have the choice', () => {
   });
 });
 
+const emeraldOf = (names: readonly [string, string, string], tag: string): RareJewelTrackedEntry => triple(names, { jewelType: 'Emerald', archetypeTags: [tag] });
+
+describe('a half-priced type under two choices', () => {
+  const HALF = [
+    published(emeraldOf(['p1', 'p2', 's1'], 'bow'), pricedAt(3)),
+    { entry: emeraldOf(['p3', 'p4', 's2'], 'mace') },
+    { entry: emeraldOf(['p5', 'p6', 's3'], 'bow') },
+  ];
+
+  it('stays without a row while one triple has both modifiers, with its reason and no state 55', async () => {
+    await openCraft(HALF);
+    pick('modifiers', statId('p3'), statId('s2'));
+    expect(statementKinds()).toEqual([INTRODUCED, 'type-still-priced']);
+    expect(craftText('type-still-priced')).toContain('1 of 3 Emerald triples have a price so far. No price so far reaches 0.25 div');
+  });
+
+  it('leaves when each modifier, or the build and the modifier, stand only in different triples', async () => {
+    await openCraft(HALF);
+    pick('modifiers', statId('p3'), statId('s3'));
+    expect(statementKinds()).toEqual([INTRODUCED, 'no-match']);
+    pick('modifiers', statId('s3'));
+    pick('archetype', 'bow');
+    expect(statementKinds()).toEqual([INTRODUCED, 'every-build', 'no-match']);
+    pick('archetype', 'bow', 'mace');
+    expect(statementKinds()).toEqual([INTRODUCED, 'every-build', 'type-still-priced']);
+  });
+
+  it('keeps its rows for a modifier that stands in no triple', async () => {
+    const pairWith = { statIds: [statId('p9'), statId('s1')], hit: sure(0.2), jackpot: sure(0) };
+    await openCraft([...HALF, { entry: triple(['p9', 'p1', 's1']) }], ({ jewelType, threshold }) => ({
+      jewelType,
+      threshold,
+      singles: [],
+      pairs: jewelType === 'Emerald' ? [pairWith] : [],
+    }));
+    pick('modifiers', statId('p9'));
+    expect(sections()).toContain('Emerald');
+    expect(rowsOf('Emerald').map((row) => buyOf(row))).toEqual(['Increased p9 + Increased s1']);
+  });
+});
+
 describe('a type without a price (state 74)', () => {
   it('shows its sentence and no list', async () => {
     await openCraft([RUBY, unsearched('p1', 'p2', 's1')]);
     expect(rowsOf()).not.toEqual([]);
     expect(craftText('type-without-price')).toBe('Emerald has no prices yet.');
+    expect(craftText('types-apart')).toBe('Emerald has no prices yet. It stands below this list.');
     expect(rowsOf('Emerald')).toEqual([]);
   });
 
@@ -161,15 +208,20 @@ describe('the states without a list (E07-REQ-09)', () => {
     expect(rowsOf()).toHaveLength(1);
     choose('craft-list', 'singles');
     expect(texts('[data-craft]')).toEqual(['This list shows one modifier at a time. For both modifiers, choose Pairs.']);
+    pick('modifiers', statId('s1'), statId('p2'));
+    expect(statementKinds()).toEqual(['no-magic-jewel']);
+    choose('craft-list', 'pairs');
+    expect(statementKinds()).toEqual(['no-magic-jewel']);
+    choose('craft-list', 'singles');
     expect(find('[data-craft]')?.style.maxWidth).toContain('100vw');
   });
 
   it('shows state 55 by the list on screen, not by the other one', async () => {
-    const pair = { statIds: [statId('p1'), statId('s1')], hit: { share: 0.5, atMost: 0.5 }, jackpot: { share: 0, atMost: 0 } };
+    const pair = { statIds: [statId('p1'), statId('s1')], hit: sure(0.5), jackpot: sure(0) };
     await openCraft([RUBY], invented([pair]));
     expect(statementKinds()).toEqual([INTRODUCED]);
     choose('craft-list', 'singles');
-    expect(statementKinds()).toEqual([INTRODUCED, 'no-match']);
+    expect(statementKinds()).toEqual([INTRODUCED, 'single-alone', 'no-match']);
   });
 
   it('tells two modifiers that no magic jewel can hold (75) from two that only give no hit (55)', async () => {

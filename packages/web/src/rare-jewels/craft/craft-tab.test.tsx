@@ -8,7 +8,7 @@ import { flush, mount, unmount } from '../../test-support/dom';
 import { hover } from '../../test-support/hover';
 import { button, FakeWorker, plainAnswer, press, SOME_TRIPLES, stubClipboard, stubWorker, worker } from '../stash-search/stash-test-support';
 import { all, around, cellOf, choose, clickOn, openMode, pick, pricedAt, published, statId, textOf, texts, triple } from '../test-support';
-import { answerChances, buyOf, craftText, hitsOf, invented, openCraft, realChances, rowsOf, setThreshold, statementKinds, thresholdHeading } from './craft-test-support';
+import { answerChances, buyOf, craftText, hitsOf, invented, openCraft, realChances, rowsOf, setThreshold, sure, statementKinds, thresholdHeading } from './craft-test-support';
 import { magicSearchHref } from './magic-search-link';
 import { useCraftChances } from './use-craft-chances';
 
@@ -29,7 +29,7 @@ const buys = (): string[] => rowsOf().map((row) => buyOf(row));
 const both = (...names: readonly string[]): string => names.map((name) => textOf(name)).join(' + ');
 const activeList = (): string | undefined => find('[data-craft-list-options] [aria-current]')?.textContent;
 /** An invented chance of one half, for one row. */
-const halfOf = (statIds: readonly string[]) => ({ statIds, hit: { share: 0.5, atMost: 0.5 }, jackpot: { share: 0, atMost: 0 } });
+const halfOf = (statIds: readonly string[]) => ({ statIds, hit: sure(0.5), jackpot: sure(0) });
 const onePair = (...names: readonly string[]) => invented([halfOf(names.map((name) => statId(name)))]);
 
 describe('the tab and its switch (E07-REQ-06)', () => {
@@ -181,13 +181,35 @@ describe('the list and the worker (E07-REQ-06)', () => {
 describe('the words above the list (E07-REQ-07, INV-11)', () => {
   it('adds the line about builds while an Archetype is chosen', async () => {
     await openCraft(TRIPLES);
-    expect(craftText('craft-introduction')).toContain('It assumes that every modifier is equally likely.');
+    expect(craftText('craft-introduction')).toContain('It assumes that every modifier is equally likely');
     expect(craftText('every-build')).toBeUndefined();
     pick('archetype', 'sword');
     expect(statementKinds()).toEqual(['craft-introduction', 'every-build']);
-    expect(craftText('every-build')).toContain('hits of every build');
+    expect(craftText('every-build')).toContain('valuable jewels of other Archetypes');
     choose('craft-list', 'singles');
-    expect(statementKinds()).toEqual(['craft-introduction', 'every-build']);
+    expect(statementKinds()).toEqual(['craft-introduction', 'every-build', 'single-alone']);
+  });
+});
+
+const markOf = (row: HTMLElement | undefined, cell: 'hit' | 'jackpot'): HTMLElement | undefined =>
+  row?.querySelector<HTMLElement>(`[data-cell="${cell}"] [data-row-mark]`) ?? undefined;
+
+describe('the mark beside a chance (INV-18)', () => {
+  it('stands on the one that prints another percent without its rough prices, and says so', async () => {
+    // 12.00 div on one listing, and 1.50 div on many: both are hits, and only the first is a jackpot.
+    await openCraft([published(triple(['p1', 'p2', 's1']), pricedAt(12, { listings: 1 })), published(triple(['p1', 'p2', 's2']), pricedAt(1.5))]);
+    const row = rowsOf().find((candidate) => buyOf(candidate) === both('p1', 's1'));
+    expect([cellOf(row, 'hit'), cellOf(row, 'jackpot')]).toEqual(['100%', '100%']);
+    expect([markOf(row, 'hit'), markOf(row, 'jackpot')?.dataset['rowMark']]).toEqual([undefined, 'rough']);
+    hover(markOf(row, 'jackpot'));
+    await flush();
+    expect(document.querySelector('[data-mark-tooltip]')?.textContent).toBe('rough · old or thin prices raise this chance. Without them it is 0%');
+  });
+
+  it('stands on no chance of current prices, and each figure ends at one x', async () => {
+    await openCraft(TRIPLES);
+    expect(all('[data-cell="hit"] [data-row-mark], [data-cell="jackpot"] [data-row-mark]')).toEqual([]);
+    expect(all('[data-cell="hit"] [data-mark-slot], [data-cell="jackpot"] [data-mark-slot]')).toHaveLength(rowsOf().length * 2);
   });
 });
 
@@ -225,7 +247,7 @@ describe('a row (E07-REQ-08)', () => {
     const rows = rowsOf();
     const styleOf = (cell: string): CSSStyleDeclaration | undefined => rows[0]?.querySelector<HTMLElement>(`[data-cell="${cell}"]`)?.style;
     expect(cssNumber(styleOf('hit')?.fontSize ?? '')).toBeGreaterThan(cssNumber(styleOf('jackpot')?.fontSize ?? ''));
-    expect([styleOf('hit')?.textAlign, styleOf('jackpot')?.textAlign]).toEqual(['right', 'right']);
+    expect([styleOf('hit')?.justifyContent, styleOf('jackpot')?.justifyContent]).toEqual(['flex-end', 'flex-end']);
     expect(all('[data-craft-list] [data-column-header] > div').map(({ style }) => style.textAlign)).toEqual(['right', '', '', 'right', 'right', '', '']);
     expect([rows[0], rows.at(-1)].map((row) => row?.style.borderBottom.includes('transparent'))).toEqual([false, true]);
   });
@@ -245,7 +267,7 @@ describe('a row (E07-REQ-08)', () => {
   });
 
   it('sets the words of a minimum in a quieter tone, and a chance of nothing in the quietest', async () => {
-    const pair = { statIds: [statId('p1'), statId('s1')], hit: { share: 0.318, atMost: 0.9 }, jackpot: { share: 0, atMost: 0.9 } };
+    const pair = { statIds: [statId('p1'), statId('s1')], hit: { ...sure(0.318), atMost: 0.9 }, jackpot: { ...sure(0), atMost: 0.9 } };
     await openCraft(TRIPLES, invented([pair]));
     const [row] = rowsOf();
     expect([cellOf(row, 'hit'), cellOf(row, 'jackpot')]).toEqual(['at least 31%', 'none yet']);
@@ -257,11 +279,11 @@ describe('a row (E07-REQ-08)', () => {
     // The hit of `p2` with `s1` leaves one of them out.
     const priced = published(triple(['p1', 'p3', 's1']), pricedAt(5));
     await openCraft([priced], onePair('p2', 's1'));
-    expect(cellOf(rowsOf()[0], 'completions')).toBe('No single modifier is enough. It takes two more.');
+    expect(cellOf(rowsOf()[0], 'completions')).toBe('No known third modifier reaches this price. It takes two more.');
     closePage();
     await openCraft([priced], (request) => ({ ...invented([])(request), singles: request.jewelType === 'Ruby' ? [halfOf([statId('p2')])] : [] }));
     choose('craft-list', 'singles');
-    expect(cellOf(rowsOf()[0], 'completions')).toBe('No two modifiers are enough. It takes three more.');
+    expect(cellOf(rowsOf()[0], 'completions')).toBe('No known pair reaches this price. It takes three more.');
     closePage();
     await openCraft([priced, { entry: triple(['p2', 'p3', 's1']) }], onePair('p2', 's1'));
     expect(cellOf(rowsOf('Ruby')[0], 'completions')).toBe('None known yet. Some prices are missing.');

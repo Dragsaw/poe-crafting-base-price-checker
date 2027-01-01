@@ -648,3 +648,14 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     only two of each for the accuracy of a stash search. So no triple of three prefixes or three suffixes has a price. A claimed
     triple is still found on such a jewel. Nobody has measured how common these jewels are.
   retry_when: never — needs a human
+
+## Deferred from: the page review of rare jewels epic E07 (2027-01-01)
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-craft-tab/tickets/story-show-the-magic-jewels-to-buy-on-the-craft-tab-result.md`
+  summary: Limit the trade search of a single modifier on the Craft tab to magic jewels with one modifier.
+  evidence: The chance of a `Single modifiers` row is for a jewel with that modifier alone. Its link also finds jewels with a second
+    modifier, where the chance is another one (Emerald `Increased Movement Speed` at 1.00 div: 11% alone, 4% to 42% with a second). One
+    sentence on the page says so. The stat catalogue has `pseudo.pseudo_number_of_empty_affix_mods` and `pseudo.pseudo_number_of_affix_mods`.
+    Nobody has tested either on the trade site for magic jewels, and no agent may open that site. After a test, the change is one filter in
+    `packages/web/src/rare-jewels/craft/magic-search-link.ts`, and the sentence goes.
+  retry_when: never — needs a human

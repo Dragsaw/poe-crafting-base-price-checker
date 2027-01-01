@@ -1,8 +1,9 @@
 import type { RareJewelType } from '@poe/contracts';
 import { JACKPOT_LIMIT_DIVINE, type CraftBoardRow, type CraftBoardSection, type CraftChance } from '@poe/core';
 
+import { plural } from '../../shared/text';
 import { JEWEL_TYPE } from '../mode-copy';
-import { limitFigure } from '../stash-search/stash-search-copy';
+import { allOf, limitFigure } from '../stash-search/stash-search-copy';
 
 // EXPERIENCE.md, *Rare Jewels mode*, *Strings* and *Craft tab*.
 
@@ -14,8 +15,9 @@ export const CRAFT_SWITCH_LABEL = 'Magic jewels with';
 export const CRAFT_LIST_WORDS: Readonly<Record<CraftList, string>> = { singles: 'Single modifiers', pairs: 'Pairs' };
 
 export const CRAFT_INTRODUCTION =
-  'Buy a magic jewel with these modifiers, then craft it to four modifiers. A chance is how often the finished jewel holds a set of three modifiers at this price or more. It assumes that every modifier is equally likely. Prices are asking prices, not sales.';
-export const EVERY_BUILD = 'The chosen builds pick the magic jewels. A chance still counts hits of every build, because you can sell them all.';
+  'Buy a magic jewel with these modifiers and craft it to four. The percent is the chance that it then holds three modifiers at this price or more. It assumes that every modifier is equally likely, and it counts only sets of three with a known price, so the real chance can be higher. Prices are asking prices, not sales.';
+export const EVERY_BUILD = 'This list shows jewels that fit the chosen Archetype. The chance also counts valuable jewels of other Archetypes, because you can sell those too.';
+export const SINGLE_ALONE = 'The chance is for a jewel with this modifier alone. The search also finds jewels with a second modifier, which changes the chance.';
 
 const orMore = (limit: number): string => `${limitFigure(limit)} or more`;
 
@@ -52,10 +54,12 @@ function printedPercent(share: number): number {
 }
 
 /** INV-25: a chance that the missing prices can raise by a printed percent reads as a minimum. */
-export function chanceText({ share, atMost }: CraftChance): ChanceText {
+const isMinimum = ({ share, atMost }: CraftChance): boolean => printedPercent(atMost) > printedPercent(share);
+
+function shareText(share: number, isLeast: boolean): ChanceText {
   const percent = printedPercent(share);
   const isNothing = share === 0;
-  if (printedPercent(atMost) > percent) {
+  if (isLeast) {
     if (isNothing) {
       return { figure: 'none yet', isNothing };
     }
@@ -65,9 +69,40 @@ export function chanceText({ share, atMost }: CraftChance): ChanceText {
   return { figure: percent === 0 && !isNothing ? '< 1%' : `${String(percent)}%`, isNothing };
 }
 
-/** State 73. */
-export const stillPricedText = ({ jewelType, active, priced }: Pick<CraftBoardSection, 'jewelType' | 'active' | 'priced'>): string =>
-  `${String(priced)} of ${String(active)} ${jewelType} triples have a price so far. These chances can still rise.`;
+export const chanceText = (chance: CraftChance): ChanceText => shareText(chance.share, isMinimum(chance));
+
+/** The reason of the mark beside a chance that prints another figure without its rough prices. */
+export function roughChanceReason(chance: CraftChance): string | undefined {
+  const [shown, without] = [chanceText(chance), shareText(chance.withoutRough, isMinimum(chance))];
+  if (shown.figure === without.figure && shown.bound === without.bound) {
+    return undefined;
+  }
+  const figure = without.isNothing ? '0%' : [without.bound, without.figure].filter((word) => word !== undefined).join(' ');
+  return `old or thin prices raise this chance. Without them it is ${figure}`;
+}
+
+type SectionCounts = Pick<CraftBoardSection, 'jewelType' | 'active' | 'priced'>;
+
+/** State 73. `emptyAt` is the limit of a list without a row. */
+export function stillPricedText({ jewelType, active, priced }: SectionCounts, emptyAt?: number): string {
+  const count = `${String(priced)} of ${String(active)} ${jewelType} triples have a price so far.`;
+  return emptyAt === undefined ? `${count} These chances can still rise.` : `${count} No price so far reaches ${limitFigure(emptyAt)} for this choice.`;
+}
+
+function typesSentence(sections: readonly SectionCounts[], one: string, several: string): string | undefined {
+  return sections.length === 0 ? undefined : `${allOf(sections.map(({ jewelType }) => jewelType))} ${plural(sections.length, one, several)}.`;
+}
+
+/** Above the ranked list: the types that stand apart from it, with at least one in `sections`. */
+export function apartText(sections: readonly SectionCounts[]): string {
+  return [
+    typesSentence(sections.filter(({ priced }) => priced > 0), 'is still being priced', 'are still being priced'),
+    typesSentence(sections.filter(({ priced }) => priced === 0), 'has no prices yet', 'have no prices yet'),
+    plural(sections.length, 'It stands below this list.', 'They stand below this list.'),
+  ]
+    .filter((sentence) => sentence !== undefined)
+    .join(' ');
+}
 
 /** State 74. */
 export const noPricesText = (jewelType: RareJewelType): string => `${jewelType} has no prices yet.`;
@@ -77,7 +112,7 @@ export function noCompletionText(list: CraftList, { openCompletions }: Pick<Craf
   if (openCompletions > 0) {
     return 'None known yet. Some prices are missing.';
   }
-  return list === 'pairs' ? 'No single modifier is enough. It takes two more.' : 'No two modifiers are enough. It takes three more.';
+  return list === 'pairs' ? 'No known third modifier reaches this price. It takes two more.' : 'No known pair reaches this price. It takes three more.';
 }
 
 export const SEARCH_WORD = 'Search';

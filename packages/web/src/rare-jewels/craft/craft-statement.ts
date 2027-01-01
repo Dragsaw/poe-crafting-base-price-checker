@@ -22,18 +22,19 @@ const when = (isShown: boolean, kind: ModeStatement['kind'], text: string): Mode
 /** State 71. */
 export const CALCULATING: ModeStatement = { kind: 'calculating', text: 'Calculating the chances…' };
 
-/** States 53, 62, 61, 76, 72 and 75, in that order: each one shows alone, in place of the list. */
+/** States 53, 62, 61, 72, 75 and 76, in that order: each one shows alone, in place of the list. */
 export function craftStatement({ counts, league, chosenCount, list, isUnavailable, board }: CraftSituation): ModeStatement | undefined {
   return (
     leagueReset(counts, league) ??
     pastTriples(chosenCount, MAGIC_JEWEL_HOLDS) ??
     when(chosenCount === 3, 'past-pairs', `${MAGIC_JEWEL_HOLDS} For three, see the Leaderboard.`) ??
-    when(chosenCount === 2 && list === 'singles', 'past-single', 'This list shows one modifier at a time. For both modifiers, choose Pairs.') ??
     when(isUnavailable, 'chances-unavailable', 'The chances are not available. Reload the page to try again.') ??
     when(
       chosenCount === 2 && board?.holdsChosen === false,
       'no-magic-jewel',
       'No magic jewel can hold both of these modifiers. It has one prefix and one suffix, and some modifiers exclude each other.',
-    )
+    ) ??
+    // Only after the refusal above could show, so that `Pairs` never leads to it.
+    when(chosenCount === 2 && list === 'singles' && board !== undefined, 'past-single', 'This list shows one modifier at a time. For both modifiers, choose Pairs.')
   );
 }

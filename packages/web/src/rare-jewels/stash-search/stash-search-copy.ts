@@ -67,7 +67,7 @@ export function coverageText({ jewelType, name, search, limit, unpricedCount }: 
 }
 
 /** `Ruby`, `Ruby and Sapphire`, `Ruby, Emerald and Sapphire`. */
-function allOf(jewelTypes: readonly RareJewelType[]): string {
+export function allOf(jewelTypes: readonly RareJewelType[]): string {
   const last = jewelTypes.at(-1) ?? '';
   return jewelTypes.length < 2 ? last : `${jewelTypes.slice(0, -1).join(', ')} and ${last}`;
 }

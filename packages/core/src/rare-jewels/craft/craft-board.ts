@@ -8,7 +8,7 @@ import type { CraftChanceRow, CraftChances } from './craft-chances.ts';
 /** The half of the Craft tab that needs the filters and the clock (AD-54). */
 
 /** A Jewel Type with a larger share of triples not yet searched is still being priced (PA-15). */
-export const STILL_PRICED_SHARE = 1 / 20;
+const STILL_PRICED_SHARE = 1 / 20;
 
 const MAX_COMPLETIONS = 3;
 
@@ -38,8 +38,13 @@ export interface CraftBoardRows {
   readonly pairs: readonly CraftBoardRow[];
 }
 
+export interface CraftBoardPart extends CraftBoardRows {
+  /** It has a row, or one active triple with a chosen build and every chosen modifier. Without either, no price can give it a row. */
+  readonly canHaveChoice: boolean;
+}
+
 /** A Jewel Type that is still being priced. The counts cover all its active triples, before any filter. */
-export interface CraftBoardSection extends CraftBoardRows {
+export interface CraftBoardSection extends CraftBoardPart {
   readonly jewelType: RareJewelType;
   readonly active: number;
   readonly priced: number;
@@ -47,7 +52,7 @@ export interface CraftBoardSection extends CraftBoardRows {
 
 export interface CraftBoard {
   /** The completely priced types, ranked together. */
-  readonly ranked: CraftBoardRows;
+  readonly ranked: CraftBoardPart;
   /** In the order Ruby, Emerald, Sapphire. */
   readonly unfinished: readonly CraftBoardSection[];
   /** Whether a magic jewel with one prefix and one suffix can hold the chosen modifiers, also without a chance of a hit. */
@@ -87,7 +92,7 @@ function completionsOf(statIds: readonly string[], holding: readonly ActiveTripl
 }
 
 /** The rows of one type that pass the filters and can end in a hit, in no order. */
-function rowsOf(input: RareJewelInput, triples: readonly ActiveTriple[], { jewelType, threshold, singles, pairs }: CraftChances): CraftBoardRows {
+function rowsOf(input: RareJewelInput, triples: readonly ActiveTriple[], { jewelType, threshold, singles, pairs }: CraftChances): CraftBoardPart {
   const { filter } = input;
   const byStat = new Map<string, ActiveTriple[]>();
   for (const triple of triples) {
@@ -114,20 +119,23 @@ function rowsOf(input: RareJewelInput, triples: readonly ActiveTriple[], { jewel
         completions: completionsOf(chance.statIds, holding, threshold, input),
         openCompletions: holding.filter((triple) => !isPriced(triple)).length,
       }));
-  return { singles: rowsFrom(singles), pairs: rowsFrom(pairs) };
+  const rows = { singles: rowsFrom(singles), pairs: rowsFrom(pairs) };
+  const isChosen = ({ entry }: ActiveTriple): boolean => hasChosenArchetype(entry.archetypeTags, filter) && hasChosenModifiers(entry.statIds, filter);
+  return { ...rows, canHaveChoice: rows.singles.length > 0 || rows.pairs.length > 0 || triples.some((triple) => isChosen(triple)) };
 }
 
-function inOrder(parts: readonly CraftBoardRows[]): CraftBoardRows {
+function inOrder(parts: readonly CraftBoardPart[]): CraftBoardPart {
   return {
     singles: parts.flatMap(({ singles }) => singles).toSorted(compareRows),
     pairs: parts.flatMap(({ pairs }) => pairs).toSorted(compareRows),
+    canHaveChoice: parts.some(({ canHaveChoice }) => canHaveChoice),
   };
 }
 
 /** The list of the Craft tab. Each item of `chances` is another type, and brings its own threshold: `filter.threshold` can already be newer (AD-54). */
 export function craftBoard(input: RareJewelInput, chances: readonly CraftChances[]): CraftBoard {
   const triples = activeTriples(input).values().toArray();
-  const ranked: CraftBoardRows[] = [];
+  const ranked: CraftBoardPart[] = [];
   const unfinished: CraftBoardSection[] = [];
   const chosen = RareJewelTypeSchema.options
     .filter((jewelType) => isOfChosenType(jewelType, input.filter))

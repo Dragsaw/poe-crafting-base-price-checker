@@ -11,6 +11,8 @@ import { legalKinds } from '../stash-search/legal-kinds.ts';
 /** From 0 to 1. `atMost` also counts the finished jewels that hold a triple without a price (INV-25). */
 export interface CraftChance {
   readonly share: number;
+  /** The share without the hits that only a rough price makes. */
+  readonly withoutRough: number;
   readonly atMost: number;
 }
 
@@ -35,17 +37,24 @@ type Outcome = Omit<CraftChanceRow, 'statIds'>;
 const HIT = 1;
 const JACKPOT = 2;
 const NO_PRICE = 4;
-const LEGAL = 8;
+/** A hit and a jackpot whose price has no trust mark. */
+const SURE_HIT = 8;
+const SURE_JACKPOT = 16;
+const LEGAL = 32;
 
-const chanceOf = (isHit: boolean, isOpen: boolean): CraftChance => ({ share: Number(isHit), atMost: Number(isHit || isOpen) });
+const chanceOf = (marks: number, any: number, sure: number): CraftChance => ({
+  share: Number((marks & any) !== 0),
+  withoutRough: Number((marks & sure) !== 0),
+  atMost: Number((marks & (any | NO_PRICE)) !== 0),
+});
 
 /** The outcome of a finished jewel for each union of the marks of its triples. */
 const OUTCOMES: readonly Outcome[] = Array.from({ length: LEGAL }, (_, marks) => ({
-  hit: chanceOf((marks & HIT) !== 0, (marks & NO_PRICE) !== 0),
-  jackpot: chanceOf((marks & JACKPOT) !== 0, (marks & NO_PRICE) !== 0),
+  hit: chanceOf(marks, HIT, SURE_HIT),
+  jackpot: chanceOf(marks, JACKPOT, SURE_JACKPOT),
 }));
 
-const NOTHING: Outcome = { hit: chanceOf(false, false), jackpot: chanceOf(false, false) };
+const NOTHING: Outcome = { hit: chanceOf(0, HIT, SURE_HIT), jackpot: chanceOf(0, JACKPOT, SURE_JACKPOT) };
 
 const outcomeOf = (facts: number): Outcome => OUTCOMES[facts & (LEGAL - 1)] ?? NOTHING;
 
@@ -53,12 +62,14 @@ const outcomeOf = (facts: number): Outcome => OUTCOMES[facts & (LEGAL - 1)] ?? N
 interface Tally {
   ways: number;
   hit: number;
+  hitSure: number;
   hitAtMost: number;
   jackpot: number;
+  jackpotSure: number;
   jackpotAtMost: number;
 }
 
-const emptyTally = (): Tally => ({ ways: 0, hit: 0, hitAtMost: 0, jackpot: 0, jackpotAtMost: 0 });
+const emptyTally = (): Tally => ({ ways: 0, hit: 0, hitSure: 0, hitAtMost: 0, jackpot: 0, jackpotSure: 0, jackpotAtMost: 0 });
 
 function add(tally: Tally | undefined, { hit, jackpot }: Outcome): void {
   if (tally === undefined) {
@@ -66,18 +77,20 @@ function add(tally: Tally | undefined, { hit, jackpot }: Outcome): void {
   }
   tally.ways += 1;
   tally.hit += hit.share;
+  tally.hitSure += hit.withoutRough;
   tally.hitAtMost += hit.atMost;
   tally.jackpot += jackpot.share;
+  tally.jackpotSure += jackpot.withoutRough;
   tally.jackpotAtMost += jackpot.atMost;
 }
 
 /** The mean over the next modifiers, or `finished` when none can join. */
-function averageOf({ ways, hit, hitAtMost, jackpot, jackpotAtMost }: Tally, finished: Outcome): Outcome {
+function averageOf({ ways, hit, hitSure, hitAtMost, jackpot, jackpotSure, jackpotAtMost }: Tally, finished: Outcome): Outcome {
   return ways === 0
     ? finished
     : {
-        hit: { share: hit / ways, atMost: hitAtMost / ways },
-        jackpot: { share: jackpot / ways, atMost: jackpotAtMost / ways },
+        hit: { share: hit / ways, withoutRough: hitSure / ways, atMost: hitAtMost / ways },
+        jackpot: { share: jackpot / ways, withoutRough: jackpotSure / ways, atMost: jackpotAtMost / ways },
       };
 }
 
@@ -100,12 +113,12 @@ function tripleFacts(size: number): TripleFacts {
   };
 }
 
-function marksOf({ priceDivine }: StashSearchTriple, threshold: number): number {
+function marksOf({ priceDivine, isRough = false }: StashSearchTriple, threshold: number): number {
   if (priceDivine === undefined) {
     return NO_PRICE;
   }
-  const hit = priceDivine >= threshold ? HIT : 0;
-  return priceDivine >= JACKPOT_LIMIT_DIVINE ? hit | JACKPOT : hit;
+  const [hit, jackpot] = isRough ? [HIT, JACKPOT] : [HIT | SURE_HIT, JACKPOT | SURE_JACKPOT];
+  return (priceDivine >= threshold ? hit : 0) | (priceDivine >= JACKPOT_LIMIT_DIVINE ? jackpot : 0);
 }
 
 function markTriples(facts: TripleFacts, { modifiers }: JewelPool, triples: readonly StashSearchTriple[], threshold: number): void {

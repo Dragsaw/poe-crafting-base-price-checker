@@ -6,16 +6,18 @@ import type { CSSProperties, JSX } from 'react';
 import type { StatTexts } from '../../list/combination-text';
 import { CombinationText } from '../../list/expansion/CombinationText';
 import { FIGURE_WEIGHT } from '../../list/row/ExpectedValueCell';
-import { MarkSlot } from '../../list/row/MarkSlot';
+import { MarkPartsSlot, MarkSlot } from '../../list/row/MarkSlot';
+import { VERDICT_WORDS } from '../../list/row/trust-words';
 import { TradeLinkMark } from '../../marks/marks';
 import { formatDivine } from '../../shared/money';
 import { colors, layout, px, spacing, typeStyle } from '../../theme/tokens';
 import { FIGURE } from '../opening-row';
 import { modifierNames, RankCell, ROW_TONES, statParts, TABULAR, TYPE_COLUMN, TypeCell } from '../row-cells';
-import { chanceText, magicSearchLabel, noCompletionText, SEARCH_WORD, type CraftList } from './craft-copy';
+import { chanceText, magicSearchLabel, noCompletionText, roughChanceReason, SEARCH_WORD, type CraftList } from './craft-copy';
 import { magicSearchHref } from './magic-search-link';
 
-const CHANCE_COLUMN = '96px';
+/** 96px for the words, and the slot of the mark. */
+const CHANCE_COLUMN = `calc(96px + ${spacing['mark-slot']})`;
 
 /** The headings and the rows of each list share these columns. */
 export const CRAFT_GRID: CSSProperties = {
@@ -34,10 +36,14 @@ const CHANCE_LOOKS = {
 
 function ChanceCell({ name, chance }: { readonly name: keyof typeof CHANCE_LOOKS; readonly chance: CraftChance }): JSX.Element {
   const { bound, figure, isNothing } = chanceText(chance);
+  const reason = roughChanceReason(chance);
   return (
-    <div data-cell={name} style={{ ...CHANCE_LOOKS[name], ...TABULAR, textAlign: 'right', whiteSpace: 'nowrap', color: isNothing ? colors['text-tertiary'] : colors.text }}>
-      {bound === undefined ? undefined : <span style={{ ...typeStyle('label'), color: colors['text-secondary'] }}>{`${bound} `}</span>}
-      {figure}
+    <div data-cell={name} style={{ ...CHANCE_LOOKS[name], ...TABULAR, display: 'flex', alignItems: 'center', justifyContent: 'flex-end', whiteSpace: 'nowrap', color: isNothing ? colors['text-tertiary'] : colors.text }}>
+      <span>
+        {bound === undefined ? undefined : <span style={{ ...typeStyle('label'), color: colors['text-secondary'] }}>{`${bound} `}</span>}
+        {figure}
+      </span>
+      <MarkPartsSlot parts={reason === undefined ? undefined : { verdict: 'rough', word: VERDICT_WORDS.rough, reason }} opens="above" />
     </div>
   );
 }
