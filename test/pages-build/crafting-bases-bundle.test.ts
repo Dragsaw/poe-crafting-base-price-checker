@@ -3,8 +3,17 @@ import nodePath from 'node:path';
 import { build, type Plugin, type Rolldown } from 'vite';
 import { afterEach, expect, it, vi } from 'vitest';
 
+import jewelPools from '../../packages/web/src/rare-jewels/stash-search/jewel-pools.json' with { type: 'json' };
+
 const CONFIG = nodePath.resolve(import.meta.dirname, '../../packages/web/vite.config.ts');
 const RARE_JEWELS_LITERAL = 'rare-jewel-3mod';
+/** The start of the name of the worker that builds the stash searches (AD-53). */
+const STASH_WORKER = 'stash-search.worker';
+/** The longest plain affix name of the jewel pools. It comes from the file, so a new pool needs no change here. */
+const [POOL_LITERAL = 'no plain name'] = Object.values(jewelPools)
+  .flatMap(({ modifiers }) => modifiers.map(({ affixName }) => affixName))
+  .filter((name) => /^[A-Za-z]+$/.test(name))
+  .toSorted((a, b) => b.length - a.length);
 /** The Rare Jewels folder of any package: `contracts` and `core` have one too (AD-44). */
 const RARE_JEWELS_SOURCE = /\/packages\/([^/]+)\/src\/rare-jewels\//;
 /** The mode itself. Its styles count too: they leave no code in a chunk, so only the import shows them. */
@@ -15,6 +24,8 @@ const RARE_JEWELS_PATH = 'rare-jewels/';
 interface Built {
   readonly chunks: readonly Rolldown.OutputChunk[];
   readonly html: string;
+  /** The other files of the build, and the code of a worker among them. */
+  readonly assets: readonly Rolldown.OutputAsset[];
   /** Each module outside the mode that imports a module of it, statically or not, under `packages/web/src/`. */
   readonly modeImporters: readonly string[];
 }
@@ -43,6 +54,7 @@ async function builtPage(): Promise<Built> {
   const page = files.find((file) => file.fileName === 'index.html');
   return {
     chunks: files.filter((file) => file.type === 'chunk'),
+    assets: files.filter((file) => file.type === 'asset'),
     html: page?.type === 'asset' ? String(page.source) : '',
     modeImporters: [...modeImporters],
   };
@@ -78,7 +90,7 @@ const hasRareJewels = (chunk: Rolldown.OutputChunk): boolean =>
   chunk.code.includes(RARE_JEWELS_LITERAL) || chunk.code.includes(RARE_JEWELS_PATH) || rareJewelsPackages(chunk).length > 0;
 
 it('keeps Rare Jewels out of what Crafting Bases loads (INV-16)', async () => {
-  const { chunks, html, modeImporters } = await builtPage();
+  const { chunks, html, assets, modeImporters } = await builtPage();
   const loaded = staticScript(chunks);
   expect(loaded.size).toBeGreaterThan(0);
   expect(chunks.filter((chunk) => loaded.has(chunk) && hasRareJewels(chunk)).map((chunk) => chunk.fileName)).toEqual([]);
@@ -92,4 +104,11 @@ it('keeps Rare Jewels out of what Crafting Bases loads (INV-16)', async () => {
   expect(lazy.some((chunk) => chunk.code.includes(RARE_JEWELS_LITERAL))).toBe(true);
   expect(lazy.some((chunk) => chunk.code.includes(RARE_JEWELS_PATH))).toBe(true);
   expect(new Set(lazy.flatMap((chunk) => rareJewelsPackages(chunk)))).toEqual(new Set(['contracts', 'core', 'web']));
+  const workers = assets.filter(({ fileName }) => fileName.includes(STASH_WORKER));
+  expect(workers.map(({ source }) => String(source).includes(POOL_LITERAL))).toEqual([true]);
+  // The pool belongs to the worker alone. The mode's own chunk names the worker and must not hold the pool.
+  expect(chunks.filter(({ code }) => code.includes(POOL_LITERAL)).map((chunk) => chunk.fileName)).toEqual([]);
+  const mentions = chunks.filter(({ code }) => code.includes(STASH_WORKER));
+  expect(mentions.map((chunk) => loaded.has(chunk))).toEqual([false]);
+  expect(html).not.toContain(STASH_WORKER);
 }, 120_000);

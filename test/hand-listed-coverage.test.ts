@@ -75,6 +75,7 @@ const TARGETS: readonly Target[] = [
   directoryTarget('tools/dts-specifiers'),
   directoryTarget('tools/entry-guard'),
   directoryTarget('tools/eslint-rules'),
+  directoryTarget('tools/jewel-pools'),
   directoryTarget('tools/jewels-curate'),
   directoryTarget('tools/json-files'),
   directoryTarget('tools/lint-on-edit'),

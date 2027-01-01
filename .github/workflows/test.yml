@@ -1,5 +1,5 @@
 # Runs the full gate on a pull request that changes code, the config that
-# code builds with, the JSON files in `tools/`, each file in `ops/`, or
+# code builds with, the JSON files in `tools/` and `packages/`, each file in `ops/`, or
 # `data/`, whose invariants `pnpm test:data` checks.
 #
 # The workflow starts on every pull request and the filter step skips the rest
@@ -51,6 +51,7 @@ jobs:
               - '**/*.mjs'
               - '**/package.json'
               - 'tools/**/*.json'
+              - 'packages/**/*.json'
               - 'pnpm-lock.yaml'
               - 'pnpm-workspace.yaml'
               - '**/tsconfig*.json'

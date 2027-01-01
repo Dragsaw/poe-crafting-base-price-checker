@@ -2,6 +2,7 @@ import { RareJewelTypeSchema, type RareJewelTrackedFile } from '@poe/contracts';
 import {
   inferFourModJackpots,
   rankRareJewels,
+  stashSearchTriples,
   summariseModSynergy,
   type RareJewelInput,
   type RareJewelJackpot,
@@ -24,6 +25,8 @@ import { ALL_TYPES, ARCHETYPE, JEWEL_TYPE, MODIFIERS, modeStatement, RARE_JEWELS
 import { archetypeGroups, modifierGroups, modifierTexts, RARE_JEWELS_THRESHOLD, useModeFilters, type ModeFilters } from './mode-filters';
 import { CheckOption, PickerButton, PickerPanel, type PickerName, type PickerView } from './Picker';
 import type { RareJewelSet } from './rare-jewel-artifacts';
+import type { TriplesByType } from './stash-search/build-queue';
+import { StashSearchStrip } from './stash-search/StashSearchStrip';
 import { Synergy } from './Synergy';
 
 type ViewName = 'leaderboard' | 'synergy' | 'jackpots';
@@ -201,6 +204,14 @@ function useViewRows(input: RareJewelInput, { view, order, isScarceShown }: Read
   }, [board, input, view, order, isScarceShown]);
 }
 
+/** The input of the stash searches. It takes no filter, so a filter change starts no build (OQ-57). */
+function useStashTriples({ tracked, dataset, config: { league } }: ReadySet, now: number): TriplesByType {
+  return useMemo(() => {
+    const input = { tracked, dataset: dataset.entries, activeLeague: league, now: new Date(now).toISOString() };
+    return { Ruby: stashSearchTriples(input, 'Ruby'), Emerald: stashSearchTriples(input, 'Emerald'), Sapphire: stashSearchTriples(input, 'Sapphire') };
+  }, [tracked, dataset, league, now]);
+}
+
 /** The three views under one set of filters. `core` filters, orders and computes (AD-49). */
 export function ModeViews({ set, now, age }: { readonly set: ReadySet; readonly now: number; readonly age: ReactNode }): JSX.Element {
   const { tracked, dataset, config, catalogueStats } = set;
@@ -220,6 +231,7 @@ export function ModeViews({ set, now, age }: { readonly set: ReadySet; readonly 
     [tracked, dataset, league, now, filter],
   );
   const { board, synergy, jackpots, hasRow, isWithoutSets } = useViewRows(input, { view, order, isScarceShown });
+  const stashTriples = useStashTriples(set, now);
   const archetypeNames = useMemo(() => new Map(tracked.archetypes.map(({ id, name }) => [id, name])), [tracked]);
 
   const statement = modeStatement(board.counts, league, {
@@ -232,6 +244,7 @@ export function ModeViews({ set, now, age }: { readonly set: ReadySet; readonly 
   return (
     <>
       <FilterHeader league={league} age={age} filters={filters} pickers={pickers} />
+      <StashSearchStrip triples={stashTriples} threshold={filter.threshold} />
       <ViewBar view={view} onView={setView} order={order} onOrder={setOrder} isScarceShown={isScarceShown} onScarce={setScarceShown} />
       {statement === undefined ? undefined : <StatementLine kind={statement.kind}>{statement.text}</StatementLine>}
       {view === 'leaderboard' ? <Leaderboard board={board} context={{ stats, archetypeNames, activeLeague: league }} /> : undefined}

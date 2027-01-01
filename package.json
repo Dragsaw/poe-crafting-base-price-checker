@@ -36,6 +36,7 @@
     "catalogue:refresh": "node --env-file-if-exists=.env packages/sync/src/catalogue-refresh.ts",
     "currencies:refresh": "node tools/currencies-refresh/currencies-refresh.ts",
     "jewels:curate": "node tools/jewels-curate/jewels-curate.ts",
+    "jewels:pools": "node tools/jewel-pools/jewel-pools.ts",
     "rare-jewels:check": "node tools/jewels-curate/rare-jewels-check.ts",
     "tracked:lookup": "node .claude/skills/tracked-json/scripts/lookup.ts",
     "tracked:check": "node packages/sync/src/curation/check.ts",

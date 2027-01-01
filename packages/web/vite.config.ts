@@ -24,6 +24,8 @@ export default defineConfig({
   test: {
     name: 'web',
     environment: 'jsdom',
+    // A test of the stash search buttons reads these two. Vitest gives an empty text for any other style sheet.
+    css: { include: [/\/(?:frame|stash-search)\.css/] },
     include: ['src/**/*.test.{ts,tsx}', 'vite.config.test.ts'],
     exclude: ['**/*.data.test.{ts,tsx}', '**/node_modules/**'],
     setupFiles: ['../../test/setup.ts', './src/test-setup.ts'],

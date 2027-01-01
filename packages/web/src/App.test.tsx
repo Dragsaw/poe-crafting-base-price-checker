@@ -300,10 +300,9 @@ describe('the copy', () => {
     });
     expect(Object.keys(sources).length).toBeGreaterThan(10);
     for (const [path, text] of Object.entries(sources)) {
-      // The EV tooltip's count of outcomes worth at least the threshold is one owned use (EXPERIENCE.md, Voice and Tone).
-      // The threshold label is another (Copy Deck, *Threshold*), in its control's source only.
-      // The filter modal's lead is the last (Copy Deck, *Pick-up Filter*), in its copy module only.
-      const owned = text.replaceAll(EXPECTED_VALUE_TOOLTIP_COPY.what, '');
+      // The owned uses are the EV tooltip (EXPERIENCE.md, *Voice and Tone*), and the threshold label and the lead of the filter
+      // modal (*Copy Deck*), each in its own source only. The two `core` identifiers are never printed.
+      const owned = text.replaceAll(EXPECTED_VALUE_TOOLTIP_COPY.what, '').replaceAll(/\b(?:WorthTriple|worthKinds)\b/g, '');
       const scopedOwned: Readonly<Record<string, string>> = {
         './threshold/PayoutThreshold.tsx': `'${THRESHOLD_WORD}'`,
         './pick-up-filter/filter-copy.ts': LEAD_OPENING,

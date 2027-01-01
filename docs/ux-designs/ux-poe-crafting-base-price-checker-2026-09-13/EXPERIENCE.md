@@ -1,9 +1,9 @@
 ---
 title: PoE2 Crafting Base Price Checker — Experience
 status: final
-revision: 53 # Jackpot statement, review of PR #336
+revision: 55 # story 6.2, review of PR #339
 created: 2026-09-13
-updated: 2026-12-31
+updated: 2027-01-01
 sources:
   - docs/prds/prd-poe-crafting-base-price-checker-2026-09-12/prd.md
   - docs/briefs/brief-poe-crafting-base-price-checker-2026-09-12/brief.md
@@ -1474,6 +1474,7 @@ state of both modes, failure screens included, so a failure in one mode never bl
 | Region | Holds |
 |---|---|
 | Mode header | The active league, the sync age, and the filters: Jewel Type, Archetype, modifiers and `Items worth ≥` |
+| Stash search strip | Six buttons: `Jackpot` and `Good`, each for Ruby, Emerald and Sapphire. See *Stash search strip* |
 | View tabs | `Leaderboard` · `Synergy` · `Jackpots` |
 | Statement line | One plain sentence when a state below calls for it. Jackpots stack up to four, in this order: a state, state 64, the jackpot statement, the count of scarce sets |
 | List | The rows of the active view, 20 at first, then the `show-more` control |
@@ -1502,6 +1503,35 @@ or `#`, without a `to` after it, and with a capital first letter. `#% increased 
 prints as `Increased Armour`. A `#` in the middle stays: `Minions deal #% increased Damage`.
 Before an `of`, or before `to` and a second value, the text stays complete: `#% of Damage
 taken Recouped as Life`. Without its value it would speak of all damage. No two tracked modifiers may print the same name.
+
+### Stash search strip
+
+The strip stands directly under the filters and above the view tabs, so it shows in every
+view. Each button copies one finished search text. Words in this order; `[x]` is a button.
+
+```text
+Copy a stash search   Click a button, then paste into the search box of a stash tab that holds only jewels. Good follows the value set above. A triple is a set of three modifiers.
+Jackpot  ≥ 10.00 div   [Ruby] [Emerald] [Sapphire]
+Good     ≥ 1.00 div    [Ruby] [Emerald] [Sapphire]   Preparing…
+Ruby and Sapphire are off: no prices yet.
+Emerald Jackpot: finds all 32 triples with a price of 10.00 div or more. 3 more have no price. About 1 in 5 of the jewels that can light up has such a triple, so check each one.
+Affix names from poe.re.
+```
+
+- The value of `Good` is the value of `Items worth ≥`. The value of `Jackpot` is fixed (OQ-55).
+- The Jewel Type, Archetype and modifier filters change nothing in the strip (OQ-57).
+- The strip speaks of the stash only, because no other place is tested (GM-84). The hint asks
+  for a tab that holds only jewels (GM-85). It stays on screen, because the player needs it after the copy.
+- The buttons of both rows line up. A button keeps its width when it reads `Copied`.
+- A button that is on has a solid outline. A button that is off has a dashed one in the faint line colour. Coordinator default.
+- The coverage line keeps one height for every button and is at least two lines high, so a hover does not move the page.
+- While a new value is prepared, the coverage and the reason lines of `Good` keep their place, unseen. The page moves only when the new answer has other lines.
+- When no button can work, the strip has no coverage line, so it does not ask for a click.
+- All parts wrap in a narrow window.
+
+`[NOTE FOR UX]` The owner has not confirmed the words of the strip. Nor has the owner confirmed state 65, interaction
+16, the dashed outline or the journey UJ-17. They are defaults of the coordinator, and the
+owner sees them on the live page.
 
 ### Strings
 
@@ -1543,6 +1573,31 @@ taken Recouped as Life`. Without its value it would speak of all damage. No two 
 
 A slot split prints as `2 prefixes, 1 suffix` or `1 prefix, 2 suffixes`.
 
+**Strings of the stash search.** `<Search>` is `Jackpot` or `Good`. `<Types>` is
+`Ruby and Sapphire` or `Ruby, Emerald and Sapphire`. `X.XX` is the value of the row, and `Y.YY` a price.
+
+| Place | String |
+|---|---|
+| Title | `Copy a stash search` |
+| Hint | `Click a button, then paste into the search box of a stash tab that holds only jewels. Good follows the value set above. A triple is a set of three modifiers.` |
+| Value of a row | `≥ X.XX div` |
+| Button after a copy, for 2 s | `Copied` |
+| Accessibility label of a button | `Copy the jackpot search for <Type>` · `Copy the search for good <Type> jewels` · none while the button reads `Copied` |
+| Text not ready, once at the end of its row | `Preparing…` |
+| Coverage line, no button in use and one can work | `Point at a button to see what its search finds.` |
+| Coverage, all found | `<Type> <Search>: finds all N triples with a price of X.XX div or more.` · one: `<Type> <Search>: finds the one triple with a price of X.XX div or more.` |
+| Coverage, some left out | `<Type> <Search>: finds N of M triples with a price of X.XX div or more. The highest price it misses is Y.YY div.` |
+| Then, triples without a price | `N more have no price.` · one: `1 more has no price.` |
+| Then, accuracy | `About 1 in N of the jewels that can light up has such a triple, so check each one.` · N is 1: `Most of the jewels that can light up have such a triple, but check each one.` |
+| Then, `Good` only | `A jewel that stays dark can still be valuable.` |
+| Off, no price | `<Type> is off: no prices yet.` · more than one: `<Types> are off: no prices yet.` |
+| Off, nothing at the value, one line for each button | `<Type> <Search> is off: no triple has a price of X.XX div or more.` Then, when some have none: `N <Type> triples have no price yet.` · one: `1 <Type> triple has no price yet.` |
+| Off, no text | `<Type> <Search>: no search text works for these prices.` |
+| Jackpot with a gap | `<Type> Jackpot misses N triples. The highest price among them is Y.YY div.` · one: `<Type> Jackpot misses 1 triple, with a price of Y.YY div.` |
+| Copy refused | `Copy failed. The text below is selected: press Ctrl+C.` |
+| Searches not available, state 70 | `Stash searches are not available. Reload the page to try again.` |
+| Credit | `Affix names from poe.re.` |
+
 ### States
 
 The numbers continue *State Patterns*.
@@ -1563,6 +1618,12 @@ The numbers continue *State Patterns*.
 | 62 | More than three modifiers chosen | Leaderboard and Synergy | As state 61, with its own statement. Jackpots hold sets of four, so there state 64 shows |
 | 63 | First pass, and no set has enough prices | Jackpots | Some triples have no search in the active league yet, and no set makes a row even with no filter. The statement shows in place of state 55, and no list. State 53 goes before it |
 | 64 | Three or more modifiers chosen | Jackpots | The statement shows on its own line, with or without a row. It says what the filter does, so it also explains the empty list of five choices, or of three prefixes |
+| 65 | Stash search ready | Strip | The button is on. With the pointer or the focus on it, it gives the coverage line. The last one clicked gives it only while the page still offers exactly the text that the click copied |
+| 66 | No price, nothing at the value, or no text | Strip | The button is off. The reason shows as a line at all times, not only on hover. It is not an error |
+| 67 | Text not ready | Strip | The button is off, and `Preparing…` ends its row. After a change of `Items worth ≥` this holds for the three `Good` buttons until the new texts arrive, and the old text is never offered. `Jackpot` stays on |
+| 68 | A Jackpot search leaves a triple out | Strip | The gap line shows at all times, before the copy too |
+| 69 | Copy refused, or no clipboard | Strip | The text shows in a read-only field, selected. The field goes after a good copy, or when the page no longer offers that text |
+| 70 | The code or the jewel pool of the searches did not load, or a build failed | Strip | One line replaces the strip. The views work |
 
 ### Interactions
 
@@ -1587,6 +1648,12 @@ The numbers continue *Interaction Primitives*.
     underline and the help cursor. On hover its words open above it, as the odds of an
     expansion line do. A row still opens on a click there. No keyboard path exists, as for
     each tooltip of the page (Accessibility Floor).
+16. **Copy a stash search.** A click copies the finished text, with no other step. Tab moves
+    through the buttons that are on, in reading order, and Enter or Space copies. The button
+    reads `Copied` for 2 s. After a second copy only the last button reads it. After a copy the
+    coverage line speaks of the copied button, until the pointer or the focus moves to another
+    one. Else it speaks of the button with the pointer, else with the focus, else of the last one
+    copied. It speaks of a copied button only while the page still offers exactly that text.
 
 **What survives a reload:** the mode, through the address, and this mode's own Payout
 Threshold. Every other control starts over. The two modes never share a threshold.
@@ -1599,6 +1666,11 @@ Threshold. Every other control starts over. The two modes never share a threshol
 - **UJ-16:** after a league change, the mode shows state 53, then state 54. Crafting Bases
   shows state 51 until its first price of the new league arrives. **Failure path:** the
   league setting is still old, and the league in the header is the signal.
+- **UJ-17:** the player puts a batch of jewels into a stash tab that holds only jewels, clicks
+  Jackpot for the Jewel Type and pastes the text into the search box of the stash. Then the
+  player does the same with Good, and checks each jewel that lights up against the
+  Leaderboard. **Failure path:** the button is off and its line says why (state 66), or the
+  copy is refused and the text shows selected (state 69).
 
 ## Coverage Self-Check
 
@@ -1606,8 +1678,8 @@ Threshold. Every other control starts over. The two modes never share a threshol
   with numbered steps, a climax beat and a failure path. UJ-5's
   partial support and UJ-6's labelled old prices are stated as such. The
   protagonist is "the player" by override.
-- **Rare Jewels coverage: provisional.** States 51–64, interactions 11–15 and the
-  journeys UJ-11 to UJ-13 and UJ-16 live in *Rare Jewels mode*. UJ-14 and UJ-15 have no
+- **Rare Jewels coverage: provisional.** States 51–70, interactions 11–16 and the
+  journeys UJ-11 to UJ-13, UJ-16 and UJ-17 live in *Rare Jewels mode*. UJ-14 and UJ-15 have no
   screen.
 - **State coverage of Crafting Bases: 52 numbered rows, 50 live.** States 1–50 plus 12a and 15a.
   States 19 and 36 are retired. States 42 and 43 cover one published recipe

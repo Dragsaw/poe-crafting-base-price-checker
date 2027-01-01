@@ -14,9 +14,7 @@ export const FILTER_MODAL_TITLE = 'Pick-up filter';
 export const FOLDER_PATH = String.raw`%UserProfile%\Documents\My Games\Path of Exile 2`;
 
 export const COPY_LABEL = 'Copy';
-export const COPIED_LABEL = 'Copied';
-/** How long the copy action reads `Copied`. */
-export const COPIED_MS = 2000;
+export { COPIED_LABEL, COPIED_MS } from '../shared/copied';
 
 export const FILTER_STEPS = [
   'Download your NeverSink filter from FilterBlade for offline use, and save it in this folder:',
