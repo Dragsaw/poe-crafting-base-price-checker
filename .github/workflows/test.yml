@@ -1,6 +1,7 @@
 # Runs the full gate on a pull request that changes code, the config that
-# code builds with, the JSON files in `tools/` and `packages/`, each file in `ops/`, or
-# `data/`, whose invariants `pnpm test:data` checks.
+# code builds with, or a file that a test reads: `data/`, `ops/`, `fixtures/`
+# and the documents listed by name. Without its glob, such a change passes here
+# and then stops each deploy, because `deploy.yml` runs the same gate.
 #
 # The workflow starts on every pull request and the filter step skips the rest
 # when nothing relevant changed. A `paths:` trigger would skip the whole run, and
@@ -50,8 +51,16 @@ jobs:
               - '**/*.cts'
               - '**/*.mjs'
               - '**/package.json'
-              - 'tools/**/*.json'
-              - 'packages/**/*.json'
+              - 'packages/**'
+              - 'tools/**'
+              - 'test/**'
+              - 'fixtures/**'
+              - 'docs/stories/deferred-work.md'
+              - 'docs/stories/sprint-status.yaml'
+              - 'docs/ux-designs/**/DESIGN.md'
+              - 'docs/ux-designs/**/EXPERIENCE.md'
+              - 'docs/architecture/**/ARCHITECTURE-SPINE.md'
+              - 'docs/initiative-rare-jewels/seed/**'
               - 'pnpm-lock.yaml'
               - 'pnpm-workspace.yaml'
               - '**/tsconfig*.json'
