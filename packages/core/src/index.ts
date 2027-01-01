@@ -162,6 +162,12 @@ export type { JewelPool, JewelPoolModifier, JewelPoolSources } from './rare-jewe
 export { GOOD_SEARCH_SHARE, JACKPOT_LIMIT_DIVINE, stashSearches, stashSearchTriples } from './rare-jewels/stash-search.ts';
 export type { StashSearch, StashSearches, StashSearchTriple, WorthTriple } from './rare-jewels/stash-search.ts';
 
+/** The craft chances of each magic jewel, and the ranked list of the Craft tab (AD-54). */
+export { craftBoard, STILL_PRICED_SHARE } from './rare-jewels/craft/craft-board.ts';
+export type { CraftBoard, CraftBoardRow, CraftBoardRows, CraftBoardSection, CraftCompletion } from './rare-jewels/craft/craft-board.ts';
+export { craftChances } from './rare-jewels/craft/craft-chances.ts';
+export type { CraftChance, CraftChanceRow, CraftChances } from './rare-jewels/craft/craft-chances.ts';
+
 /** Pool coverage (AD-27). */
 export { poolCoverage } from './coverage.ts';
 export type { PoolCoverage } from './coverage.ts';

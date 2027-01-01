@@ -413,7 +413,6 @@ Owns CAP-8. Replaces the Mod-Synergy Summary of E04 and E05 with the Craft tab. 
 Saved for this epic:
 
 - The jewel pools and the background worker of E06 already hold what the calculation needs (AD-53, AD-54).
-- Nobody has confirmed that the trade site opens a search that the page writes into the address (GM-88). The tab must work without the link.
 - A Jewel Type without prices, and one with half of them, must read well. Both occurred on 2027-01-01.
 
 **Order.** Take up E01 and E02 first, side by side. E02 is the first choice if only one can start, because three epics need its contracts. E03 and E04 follow, side by side. E05 can start its page shell after E02. This document is least sure of E03, because it holds the first full live pass and OQ-49.

@@ -1,7 +1,7 @@
 import { compareByCodeUnit } from '@poe/contracts';
 import type { NotYetSyncedReason, PriceObservation, PriceTrust } from '@poe/contracts';
 
-import { activeTriples, hasChosenArchetype, hasChosenModifiers, isOfChosenType, searchFieldsOf, trustOfTriple } from './priced-triples.ts';
+import { activeTriples, hasChosenArchetype, hasChosenModifiers, isNotYetSearched, isOfChosenType, searchFieldsOf, trustOfTriple } from './priced-triples.ts';
 import type { ActiveRareJewelEntry, ActiveTriple, RareJewelFilter, RareJewelInput, RareJewelSearchFields } from './priced-triples.ts';
 
 /** An active triple without a price in the active league; it has no figure at all (INV-8). */
@@ -23,7 +23,7 @@ export interface RareJewelRow extends RareJewelUnpriced {
 export interface RareJewelCounts {
   readonly active: number;
   readonly priced: number;
-  /** No price, and no answered search in the active league. An `unresolvable` triple is not one, because no pass can search it. */
+  /** The triples of `isNotYetSearched`. */
   readonly notYetSearched: number;
 }
 
@@ -95,9 +95,7 @@ export function rankRareJewels(input: RareJewelInput): RareJewelLeaderboard {
   let notYetSearched = 0;
   for (const triple of triples.values()) {
     priced += Number(triple.price.state === 'priced');
-    notYetSearched += Number(
-      triple.price.state === 'not-yet-synced' && triple.published?.lastSearchLeague !== input.activeLeague,
-    );
+    notYetSearched += Number(isNotYetSearched(triple, input.activeLeague));
     if (isChosen(triple, input.filter)) {
       group(triple, input, groups);
     }

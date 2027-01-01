@@ -1574,7 +1574,7 @@ outline and the journey UJ-17. The note at the top of *Rare Jewels mode* does no
 | Craft chance that is a minimum | `at least N%` · under 1%: `above 0%` · no hit so far: `none yet` |
 | Craft, type still being priced, under its heading | `N of M <Type> triples have a price so far. These chances can still rise.` |
 | Craft, type without a price, under its heading | `<Type> has no prices yet.` |
-| Craft, no third modifier is enough alone | `No single modifier is enough. It takes two more.` |
+| Craft, row without best third modifiers | Each hit of such a row leaves out a modifier that the player buys. Pairs: `No single modifier is enough. It takes two more.` · single modifiers: `No two modifiers are enough. It takes three more.` |
 | Craft link | `Search ↗` · accessibility label, not on screen: `Open the trade search for magic <Type> jewels with <modifiers>` |
 | Statement, state 71 | `Calculating the chances…` |
 | Statement, state 72 | `The chances are not available. Reload the page to try again.` |

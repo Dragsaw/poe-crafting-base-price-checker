@@ -81,6 +81,11 @@ export function activeTriples({ tracked, dataset, activeLeague, now, filter }: R
   return triples;
 }
 
+/** No price, and no answered search in the active league. An `unresolvable` triple is not one, because no pass can search it. */
+export function isNotYetSearched({ price, published }: ActiveTriple, activeLeague: string): boolean {
+  return price.state === 'not-yet-synced' && published?.lastSearchLeague !== activeLeague;
+}
+
 /** Reads the resolved state, so the verdict and the price state never disagree. */
 export function trustOfTriple({ entry, published }: ActiveTriple, { activeLeague, now }: RareJewelInput): PriceTrust {
   return entryTrust(entry, published, activeLeague, now);
