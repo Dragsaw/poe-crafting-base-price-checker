@@ -63,7 +63,7 @@ describe('the statement', () => {
 
   it('takes the league from the config, not from the dataset (INV-12, INV-21)', async () => {
     const search = { lastSearchId: 'old', lastSearchLeague: OLD_LEAGUE };
-    await openMode([published(triple(['p1', 'p2', 's1']), pricedAt(5, { league: OLD_LEAGUE }), search)], OLD_LEAGUE);
+    await openMode([published(triple(['p1', 'p2', 's1']), pricedAt(5, { league: OLD_LEAGUE }), search)]);
     expect(find('[data-header-bar] [data-league]')?.textContent).toBe(TEST_LEAGUE);
     expect(statement()).toBe(`No triple has a price from ${TEST_LEAGUE} yet.`);
     clickOn(find('[data-show-more="without-price"]'));
