@@ -185,7 +185,7 @@ export function clickOn(element: HTMLElement | undefined): void {
 }
 
 /** Clicks the inactive segment `id` of the control `name`. */
-export function choose(name: 'jewel-type' | 'view' | 'order', id: string): void {
+export function choose(name: 'jewel-type' | 'view' | 'craft-list', id: string): void {
   clickOn(find(`button[data-${name}-option="${CSS.escape(id)}"]`));
 }
 

@@ -1520,7 +1520,7 @@ Sapphire has no prices yet.
 - **The first chance is the largest figure of the row**, because it makes the order.
 - **A chance that is a minimum** (PRD INV-25) reads `at least N%`. The figure rounds down, so the words stay true. A missing price that cannot change the printed percent adds no words.
 - **A whole percent is enough.** The odds are an assumption (GM-87), so a decimal would promise too much.
-- **Type still being priced.** It never stands in the ranked list. It has its own heading, its count and its own ranks below that list. A half-priced type would otherwise look like a bad one. With one Jewel Type chosen, the heading and the count stay.
+- **Type still being priced.** It never stands in the ranked list. It has its own heading, its count and its own ranks below that list. A half-priced type would otherwise look like a bad one. With one Jewel Type chosen, the heading and the count stay. They also stay when the type has no row, because a missing price can be the reason. The section goes only when the type cannot have a chosen modifier or any chosen build.
 - **Archetype chooses the magic jewels, not the hits.** It keeps a magic jewel when its modifiers stand together in an active triple of a chosen Archetype. It changes no chance, because the buyer can sell a hit of any build. A chance that counted only one build would be too low, and would hide good jewels. One line says this while an Archetype is chosen.
 - **The modifier filter** keeps the magic jewels that hold every chosen modifier. It changes no chance either.
 - **`Search ↗` costs one search.** Each open uses the player's own search allowance on the trade site (GM-88). So only a click opens it, and the page never loads it before.

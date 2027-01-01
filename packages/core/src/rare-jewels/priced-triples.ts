@@ -29,7 +29,7 @@ export interface RareJewelInput {
   /** ISO-8601, the clock that the trust verdicts read ages against (AD-10). */
   readonly now: string;
   readonly filter: RareJewelFilter;
-  /** Only the jackpot inference reads it; the leaderboard and the synergy summary ignore it (AD-49). */
+  /** Only the jackpot inference reads it; the leaderboard ignores it (AD-49). */
   readonly weights?: WeightsFile;
 }
 

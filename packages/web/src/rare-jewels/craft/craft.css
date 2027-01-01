@@ -1,0 +1,9 @@
+/* The link of a Craft row. Token custom properties and inline styles hold its colour. */
+
+.fg-search-link {
+  text-decoration: none;
+}
+
+.fg-search-link:hover {
+  text-decoration: underline;
+}

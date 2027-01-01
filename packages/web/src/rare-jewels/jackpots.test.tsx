@@ -69,7 +69,7 @@ const ofKind = (kind: string): string | undefined => find(`[data-list-statement=
 const expandControl = (): HTMLElement | undefined => find('[data-expand-affordance="jackpots"]');
 const coverage = (): (string | undefined)[] => jackpotRows().map((row) => cellOf(row, 'inferred')?.slice(0, 'inferred 4/4'.length));
 
-const parts = (): boolean[] => ['[data-triple-row]', '[data-anchor-row]', '[data-jackpot-row]', '[data-option="scarce"]'].map((part) => find(part) !== undefined);
+const parts = (): boolean[] => ['[data-triple-row]', '[data-craft]', '[data-jackpot-row]', '[data-option="scarce"]'].map((part) => find(part) !== undefined);
 const scarceSets = (count: number): Triple[] => Array.from({ length: count }, (_, index) => setOf([pricedAt(9), pricedAt(9), UNLISTED, pricedAt(9)], { id: `q${String(index)}` })).flat();
 const fullSets = (count: number): Triple[] => Array.from({ length: count }, (_, index) => pricedSet([1, 1, 1, 1], { id: `f${String(index)}` })).flat();
 
@@ -102,7 +102,7 @@ describe('the parts of each view', () => {
   it('shows one list, and the scarce control in Jackpots alone', async () => {
     await openMode(FULL);
     expect(parts()).toEqual([true, false, false, false]);
-    choose('view', 'synergy');
+    choose('view', 'craft');
     expect(parts()).toEqual([false, true, false, false]);
     choose('view', 'jackpots');
     expect(parts()).toEqual([false, false, true, true]);
@@ -155,7 +155,7 @@ describe('the scarce control', () => {
     expect(coverage()).toEqual(['inferred 4/4']);
     clickOn(scarceControl());
     expect(coverage()).toEqual(['inferred 4/4', 'inferred 3/4']);
-    choose('view', 'synergy');
+    choose('view', 'craft');
     expect(scarceControl()).toBeUndefined();
     choose('view', 'jackpots');
     expect(coverage()).toEqual(['inferred 4/4', 'inferred 3/4']);
@@ -295,7 +295,7 @@ describe('state 64', () => {
 describe('the words', () => {
   it('are those of EXPERIENCE.md', () => {
     const counts = { active: 8, priced: 7, notYetSearched: 1, noListings: 0, unresolvable: 0 };
-    const view = { hasRow: false, threshold: 0.25, isPastPairs: false, pastTriples: 0, isWithoutSets: true };
+    const view = { hasRow: false, threshold: 0.25, chosenCount: 0, isWithoutSets: true };
     const words = [
       JACKPOT_STATEMENT,
       SCARCE_CONTROL,
@@ -327,6 +327,6 @@ describe('the words', () => {
 
   it('names the three views', async () => {
     await openMode(FULL);
-    expect(texts('[data-view-option]')).toEqual(['Leaderboard', 'Synergy', 'Jackpots']);
+    expect(texts('[data-view-option]')).toEqual(['Leaderboard', 'Craft', 'Jackpots']);
   });
 });

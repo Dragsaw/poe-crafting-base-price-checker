@@ -7,8 +7,6 @@ import { priced } from '../rank/test-support.ts';
 import { inferFourModJackpots } from './jackpots.ts';
 import { rankRareJewels } from './leaderboard.ts';
 import type { RareJewelInput } from './priced-triples.ts';
-// eslint-disable-next-line unicorn/name-replacements -- AD-49 fixes this name.
-import { summariseModSynergy } from './synergy.ts';
 import { inputOf, publishedAs } from './test-support.ts';
 
 // The gate of AD-49, not its 100 ms: that figure is checked by hand (`rank/budget.data.test.ts` has the reason).
@@ -69,25 +67,22 @@ const weights = weightsOf({ jewel: Object.fromEntries(JEWEL_TYPES.map((jewelType
 const base = inputOf(entries, dataset);
 const input: RareJewelInput = { ...base, tracked: { ...base.tracked, archetypes }, weights };
 
-describe('the three rare-jewels derivations over 3,600 active triples (AD-49)', () => {
+describe('the two rare-jewels derivations over 3,600 active triples (AD-49)', () => {
   it('prices 3,600 active triples', () => {
     const { rows, counts } = rankRareJewels(input);
     expect(counts).toEqual({ active: 3600, priced: 3600, notYetSearched: 0 });
     expect(rows).toHaveLength(3600);
   });
 
-  it('gives an anchor for each modifier and pair, and a row for each of the 3,600 sets', () => {
-    const { singles, pairs } = summariseModSynergy(input);
-    expect([singles.length, pairs.length]).toEqual([360, 1620]);
+  it('gives a row for each of the 3,600 sets', () => {
     expect(inferFourModJackpots(input)).toHaveLength(3600);
   });
 
-  it.skipIf(!isTimed)('derives all three under the budget', async ({ annotate }) => {
+  it.skipIf(!isTimed)('derives both under the budget', async ({ annotate }) => {
     const samples: number[] = [];
     while (samples.length < SAMPLES || (samples.length < MAX_SAMPLES && Math.min(...samples) >= BUDGET_MS)) {
       const started = Date.now();
       rankRareJewels(input);
-      summariseModSynergy(input);
       inferFourModJackpots(input);
       samples.push(Date.now() - started);
     }

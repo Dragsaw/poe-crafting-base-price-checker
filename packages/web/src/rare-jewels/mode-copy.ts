@@ -1,9 +1,7 @@
 import type { RareJewelSplit } from '@poe/contracts';
-import type { RareJewelCounts, RareJewelSynergyAnchor } from '@poe/core';
+import type { RareJewelCounts } from '@poe/core';
 
 import type { LegendItem } from '../list/FooterLegend';
-import { shareText } from '../list/format';
-import { MISSING_FIGURE } from '../list/row/ExpectedValueCell';
 import { formatDivine, formatThreshold } from '../shared/money';
 import { DENOMINATION, DIV_UNIT } from '../shared/product';
 import { glyphs } from '../theme/tokens';
@@ -18,9 +16,6 @@ export const FIND = 'Find';
 export const NO_MODIFIER_FOUND = 'No modifier has these words.';
 export const JEWEL_TYPE = 'Jewel Type';
 export const ALL_TYPES = 'All';
-
-export const SINGLES_HEADING = 'Single modifiers';
-export const PAIRS_HEADING = 'Pairs';
 
 export const LEADERBOARD_LABELS = {
   rank: '#',
@@ -40,32 +35,6 @@ export const SPLIT_WORDS: Readonly<Record<RareJewelSplit, readonly [string, stri
 
 export function withoutPriceCopy(count: number, isOpen: boolean): string {
   return `${isOpen ? glyphs.close : glyphs.open} ${String(count)} without a price`;
-}
-
-/** State 58, for an anchor whose figure is absent. */
-export function absentFigure({ pricedCount }: Pick<RareJewelSynergyAnchor, 'pricedCount'>): string {
-  return `${MISSING_FIGURE} ${pricedCount === 0 ? 'no price yet' : 'none qualify'}`;
-}
-
-function figure(word: string, value: number | undefined, anchor: RareJewelSynergyAnchor): string {
-  return value === undefined ? absentFigure(anchor) : `${word} ${formatDivine(value)} ${DIV_UNIT}`;
-}
-
-export const medianText = (anchor: RareJewelSynergyAnchor): string => figure('median', anchor.medianDivine, anchor);
-
-/** The hover words of the mark beside a median. */
-export const ROUGH_MEDIAN_REASON = 'rests on an unreliable price';
-
-export const bestText = (anchor: RareJewelSynergyAnchor): string => figure('best', anchor.maxDivine, anchor);
-
-/** Never 100% while one triple fails, however many pass. */
-export function hitRateText(anchor: RareJewelSynergyAnchor): string {
-  const { hitRate, pricedCount, qualifyingCount } = anchor;
-  if (hitRate === undefined) {
-    return absentFigure(anchor);
-  }
-  const share = shareText(Math.min(hitRate, qualifyingCount < pricedCount ? 0.99 : 1), 1);
-  return `${String(qualifyingCount)} of ${String(pricedCount)} qualify (${share})`;
 }
 
 export const SCARCE_CONTROL = 'Show sets with one unlisted triple';
@@ -109,39 +78,56 @@ export function scarceCountText(scarce: number, full: number): string {
 export const chosenModifiersText = (count: number): string => `Shows the sets that hold all ${String(count)} chosen modifiers. A set has two prefixes and two suffixes.`;
 
 export interface ModeStatement {
-  readonly kind: 'league-reset' | 'past-pairs' | 'past-triples' | 'no-complete-set' | 'no-match' | 'first-pass';
+  readonly kind:
+    | 'league-reset'
+    | 'past-single'
+    | 'past-pairs'
+    | 'past-triples'
+    | 'no-complete-set'
+    | 'no-match'
+    | 'first-pass'
+    | 'calculating'
+    | 'chances-unavailable'
+    | 'no-magic-jewel';
   readonly text: string;
 }
 
 interface ViewState {
   readonly hasRow: boolean;
   readonly threshold: number;
-  /** Synergy with more modifiers chosen than a pair holds. */
-  readonly isPastPairs: boolean;
-  /** How many modifiers are chosen past what a triple holds, in a view of triples. */
-  readonly pastTriples: number;
+  /** The modifiers that the filter holds, in a view of triples alone. */
+  readonly chosenCount: number;
   /** Jackpots during the first pass, when no set makes a row even without a filter. */
   readonly isWithoutSets: boolean;
 }
 
-/** States 53, 62, 61, 63, 55 and 54, in that order. `counts` ignores the filters, so a narrow filter never gives state 53. */
+/** State 53. `counts` ignores the filters, so a narrow filter never gives it. */
+export const leagueReset = (counts: RareJewelCounts, league: string): ModeStatement | undefined =>
+  counts.priced === 0 ? { kind: 'league-reset', text: `No triple has a price from ${league} yet.` } : undefined;
+
+/** State 62. `limit` says what the view can hold. */
+export function pastTriples(chosenCount: number, limit: string): ModeStatement | undefined {
+  if (chosenCount <= 3) {
+    return undefined;
+  }
+  return { kind: 'past-triples', text: chosenCount === 4 ? `${limit} For four, see Jackpots.` : 'No jewel can have all of these modifiers.' };
+}
+
+/** State 55. */
+export const noMatchText = (threshold: number): string => `Nothing matches these filters at ${formatThreshold(threshold)} ${DIV_UNIT}.`;
+
+/** States 53, 62, 63, 55 and 54 of the Leaderboard and Jackpots, in that order. */
 export function modeStatement(counts: RareJewelCounts, league: string, view: ViewState): ModeStatement | undefined {
-  if (counts.priced === 0) {
-    return { kind: 'league-reset', text: `No triple has a price from ${league} yet.` };
-  }
-  if (view.pastTriples > 0) {
-    const rest = view.pastTriples === 1 ? 'For four, see Jackpots.' : 'No jewel can have all of these.';
-    return { kind: 'past-triples', text: `The Leaderboard and Synergy price three modifiers at a time. ${rest}` };
-  }
-  if (view.isPastPairs) {
-    return { kind: 'past-pairs', text: 'Synergy compares one or two modifiers. For three, see the Leaderboard.' };
+  const withoutList = leagueReset(counts, league) ?? pastTriples(view.chosenCount, 'The Leaderboard prices three modifiers at a time.');
+  if (withoutList !== undefined) {
+    return withoutList;
   }
   const firstPass = `${String(counts.priced)} of ${String(counts.active)} triples have a price from ${league} so far.`;
   if (view.isWithoutSets) {
     return { kind: 'no-complete-set', text: `${firstPass} No set has four usable prices yet.` };
   }
   if (!view.hasRow) {
-    return { kind: 'no-match', text: `Nothing matches these filters at ${formatThreshold(view.threshold)} ${DIV_UNIT}.` };
+    return { kind: 'no-match', text: noMatchText(view.threshold) };
   }
   return counts.notYetSearched > 0 ? { kind: 'first-pass', text: firstPass } : undefined;
 }

@@ -465,7 +465,7 @@ One probabilistic model is in use: TypeSafe Jev, in the offline curation tool (A
 | Files | kebab-case, at most 25 files in a directory, no nested `index.ts`. |
 | Keys | `rare-jewel-min3` and `rare-jewel-4mod` arrays with stat ids sorted by code unit. |
 | Fixtures | `fixtures/trade-rare-jewel-*.json`, without personal identifiers, outside the digest pattern. |
-| Names | `prunedReason`, `MIN_SYNERGY_SUPPORT`. No other spelling. |
+| Names | `prunedReason`. No other spelling. |
 | Live data in tests | A check of a committed `data/` file goes in a `*.data.test.ts` file. Other tests use a small frozen list. |
 
 ## Stack

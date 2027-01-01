@@ -1,8 +1,17 @@
 import type { RareJewelType } from '@poe/contracts';
-import { stashSearches, type JewelPool, type StashSearches, type StashSearchTriple } from '@poe/core';
+import { craftChances, stashSearches, type CraftChances, type JewelPool, type StashSearches, type StashSearchTriple } from '@poe/core';
+
+/** What the worker answers to each kind of request. */
+export interface ResultByKind {
+  readonly searches: StashSearches;
+  readonly chances: CraftChances;
+}
+
+export type BuildKind = keyof ResultByKind;
 
 /** What the worker builds from: one jewel type at one Payout Threshold, in Divine. */
-export interface StashSearchRequest {
+export interface BuildRequest<Kind extends BuildKind = BuildKind> {
+  readonly kind: Kind;
   readonly jewelType: RareJewelType;
   readonly triples: readonly StashSearchTriple[];
   readonly threshold: number;
@@ -11,6 +20,10 @@ export interface StashSearchRequest {
 /** The shape of `jewel-pools.json`, which `pnpm jewels:pools` writes. */
 export type JewelPools = Readonly<Record<RareJewelType, JewelPool>>;
 
-export function buildRequest(pools: JewelPools, { jewelType, triples, threshold }: StashSearchRequest): StashSearches {
-  return stashSearches(pools[jewelType], triples, threshold);
+type Builders = { readonly [Kind in BuildKind]: (pool: JewelPool, triples: readonly StashSearchTriple[], threshold: number) => ResultByKind[Kind] };
+
+const BUILDERS: Builders = { searches: stashSearches, chances: craftChances };
+
+export function buildRequest<Kind extends BuildKind>(pools: JewelPools, { kind, jewelType, triples, threshold }: BuildRequest<Kind>): ResultByKind[Kind] {
+  return BUILDERS[kind](pools[jewelType], triples, threshold);
 }

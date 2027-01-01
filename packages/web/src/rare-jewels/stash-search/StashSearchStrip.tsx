@@ -4,7 +4,8 @@ import { useState, type CSSProperties, type JSX, type ReactNode } from 'react';
 
 import { GreaterEqualMark } from '../../marks/marks';
 import { COPIED_LABEL } from '../../shared/copied';
-import { colors, headerControls, layout, px, rounded, spacing, stacks, typeStyle } from '../../theme/tokens';
+import { colors, headerControls, layout, px, rounded, stacks, typeStyle } from '../../theme/tokens';
+import { WITHIN_WINDOW } from '../row-cells';
 import type { TriplesByType } from './build-queue';
 import {
   COPY_REFUSED,
@@ -34,8 +35,7 @@ const STRIP: CSSProperties = {
   flexDirection: 'column',
   gap: GAP,
   paddingTop: px(layout.s3),
-  // The frame never gets narrower than `content-min`. This keeps the strip inside a window that does.
-  maxWidth: `calc(100vw - 2 * ${spacing.gutter})`,
+  maxWidth: WITHIN_WINDOW,
 };
 
 const WRAPPING: CSSProperties = { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: GAP };

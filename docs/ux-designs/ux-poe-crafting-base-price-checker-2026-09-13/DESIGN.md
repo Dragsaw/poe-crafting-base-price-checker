@@ -950,8 +950,9 @@ third modifier keeps a `{spacing.mark-slot}` after it.
 `{components.trade-link}` is for a price that stands beside it. This link opens a search with no
 price on the row, so it needs its word. The owner approved it in the mockup of 2027-01-01.
 
-**Craft in a narrow window.** The list scrolls sideways inside its own frame below its minimum
-width. The page does not scroll sideways. The frame takes the focus, so the arrow keys scroll it.
+**Craft in a narrow window.** The page keeps its minimum width (*The frame*). As the stash search
+strip does, the tab stays inside the window. So its texts wrap, and below its minimum width the
+list scrolls sideways in its own frame. The frame takes the focus, so the arrow keys scroll it.
 
 **Hover words of a mark.** In the lists of this mode they open above the mark, right edges
 aligned, and not to its right as `{components.mark-tooltip}` says. To the right of a price or

@@ -6,19 +6,23 @@ import { click, closePage, find, selectMode } from '../mode/test-support';
 import { settleTo } from '../test-support/dom';
 import { hover } from '../test-support/hover';
 import { blur, typeInto } from '../test-support/threshold-input';
+import { answerChances, buyOf, rowsOf, thresholdHeading } from './craft/craft-test-support';
 import { modifierGroups, RARE_JEWELS_THRESHOLD, searched } from './mode-filters';
+import { stubWorker } from './stash-search/stash-test-support';
 import { all, cellOf, choose, openMode, pick, pricedAt, published, statId, textOf, texts, triple, type Triple } from './test-support';
 
 const KEY = 'poe-cbpc.rareJewels.payoutThreshold';
 
 beforeEach(() => {
   localStorage.clear();
+  stubWorker();
 });
 
 afterEach(() => {
   closePage();
   localStorage.clear();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 const TRIPLES: readonly Triple[] = [
@@ -50,14 +54,15 @@ describe('the filters (E05-REQ-12, PA-6)', () => {
     await openMode(TRIPLES);
     pick('archetype', 'sword', 'mace');
     expect(prices()).toEqual(['9.00', '8.00', '6.00']);
-    pick('modifiers', statId('p1'), statId('p2'));
-    expect(prices()).toEqual(['9.00', '8.00']);
-    choose('view', 'synergy');
-    const pair = [textOf('p1'), textOf('p2')].join(' · ');
-    expect(all('[data-anchor-row]').map((row) => [cellOf(row, 'modifiers'), cellOf(row, 'hit-rate')])).toEqual([[pair, '2 of 2 qualify (100%)']]);
+    pick('modifiers', statId('p1'), statId('s1'));
+    expect(prices()).toEqual(['9.00', '6.00']);
+    choose('view', 'craft');
+    answerChances();
+    expect(rowsOf().map((row) => buyOf(row))).toEqual([`${textOf('p1')} + ${textOf('s1')}`]);
+    const pair = [textOf('p1'), textOf('s1')].join(' · ');
     expect([button('archetype'), button('modifiers')]).toEqual(['Archetype (2)Name of sword · Name of mace', `Modifiers (2)${pair}`]);
     choose('view', 'leaderboard');
-    expect(prices()).toEqual(['9.00', '8.00']);
+    expect(prices()).toEqual(['9.00', '6.00']);
   });
 
   it.each([
@@ -163,8 +168,8 @@ describe('the filters (E05-REQ-12, PA-6)', () => {
     choose('jewel-type', 'Ruby');
     pick('archetype', 'sword');
     pick('modifiers', statId('p1'));
-    choose('view', 'synergy');
-    choose('order', 'count');
+    choose('view', 'craft');
+    choose('craft-list', 'singles');
     typeThreshold('1');
     await openMode(TRIPLES);
     expect(find('[data-view-options] [aria-current]')?.textContent).toBe('Leaderboard');
@@ -172,8 +177,8 @@ describe('the filters (E05-REQ-12, PA-6)', () => {
     expect([button('archetype'), button('modifiers')]).toEqual(['Archetypeany', 'Modifiersany']);
     expect(find('[data-picker-panel]')).toBeUndefined();
     expect(input().value).toBe('1.00');
-    choose('view', 'synergy');
-    expect(find('[data-order-options] [aria-current]')?.textContent).toBe('Median price');
+    choose('view', 'craft');
+    expect(find('[data-craft-list-options] [aria-current]')?.textContent).toBe('Pairs');
   });
 });
 
@@ -283,9 +288,9 @@ describe('the threshold of the mode', () => {
     typeThreshold('2.5');
     expect(input().value).toBe('2.00');
     expect(prices()).toHaveLength(4);
-    choose('view', 'synergy');
-    choose('jewel-type', 'Emerald');
-    expect(new Set(texts('[data-cell="hit-rate"]'))).toEqual(new Set(['0 of 1 qualify (0%)']));
+    choose('view', 'craft');
+    answerChances();
+    expect(thresholdHeading()).toBe('2.00 div or more');
   });
 
   it.each([['2', '2.00'], ['2.5', '0.25'], ['abc', '0.25']])('reads the stored value %s as %s', async (stored, shown) => {

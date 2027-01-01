@@ -34,7 +34,7 @@ Before this story, the second view of the mode shows medians of modifiers and pa
 - **E07-REQ-06 — Switch:** WHEN the player opens the tab for the first time, the tab shall show pairs.
 - **E07-REQ-06 — Quick page (OKR-3):** The page shall stay usable while the chances are calculated.
 - **E07-REQ-06 — New threshold:** WHEN the Payout Threshold changes, the tab shall keep the last list with its own limit in the heading until the new list arrives.
-- **E07-REQ-06 — Narrow window:** IF the window is narrower than the list, THEN only the list shall scroll sideways.
+- **E07-REQ-06 — Narrow window:** IF the window is narrower than the list, THEN the tab shall stay inside the window, and the list shall scroll sideways in its own frame.
 - **E07-REQ-07 — Introduction:** The tab shall show the introduction of `EXPERIENCE.md` above the list.
 - **E07-REQ-07 — Every build:** WHILE an Archetype is chosen, the tab shall say that a chance counts hits of every build.
 - **E07-REQ-08 — Minimum in words:** IF a chance is a minimum, THEN the row shall say so in words.

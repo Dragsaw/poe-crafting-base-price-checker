@@ -2,12 +2,18 @@ import type { ModifierWeight } from '@poe/contracts';
 import { describe, expect, it } from 'vitest';
 
 import { isExcludedBy, poolOf } from '../probability.ts';
+import { priced } from '../rank/test-support.ts';
+import { craftBoard } from './craft/craft-board.ts';
 import { craftChances } from './craft/craft-chances.ts';
 import { committed, committedPool, inventedTriples, JEWEL_TYPES } from './stash-search/stash-test-support.ts';
+import { inputOf } from './test-support.ts';
 
 /** The budget of AD-54 for the three types together, with a price for each triple. */
 const BUDGET_MS = 1000;
 const MAX_SAMPLES = 3;
+/** The budget of AD-54 for a step on the page, where each change of a filter makes the list again. */
+const BOARD_BUDGET_MS = 50;
+const MAX_BOARD_SAMPLES = 20;
 // `core` has no Node types, and `import.meta.env` carries no unprefixed variable (AGENT-WORKFLOW.md).
 type WithProcess = { readonly process?: { readonly env: Readonly<Record<string, string | undefined>> } };
 const isTimed = (globalThis as WithProcess).process?.env['RANK_BUDGET_TIMING'] !== 'off';
@@ -28,6 +34,23 @@ it.skipIf(!isTimed)('calculates the chances of the three types under the budget 
   const described = `samples ms: ${samples.join(', ')}`;
   await annotate(described);
   expect(Math.min(...samples), described).toBeLessThan(BUDGET_MS);
+}, 60_000);
+
+it.skipIf(!isTimed)('makes the list of the three types under the budget of the page (OKR-3)', async ({ annotate }) => {
+  const byType = JEWEL_TYPES.map((jewelType) => ({ jewelType, triples: inventedTriples(data, jewelType) }));
+  const chances = byType.map(({ jewelType, triples }) => craftChances(committedPool(data, jewelType), triples, 1));
+  const dataset = byType.flatMap(({ triples }) => triples.map(({ entryKey, priceDivine = 0 }) => ({ entryKey, price: priced(priceDivine) })));
+  const input = inputOf(data.input.tracked.entries, dataset, { threshold: 1 });
+  expect(craftBoard(input, chances).ranked.pairs.length).toBeGreaterThan(1000);
+  const samples: number[] = [];
+  while (samples.length === 0 || (samples.length < MAX_BOARD_SAMPLES && Math.min(...samples) >= BOARD_BUDGET_MS)) {
+    const started = Date.now();
+    craftBoard(input, chances);
+    samples.push(Date.now() - started);
+  }
+  const described = `samples ms: ${samples.join(', ')}`;
+  await annotate(described);
+  expect(Math.min(...samples), described).toBeLessThan(BOARD_BUDGET_MS);
 }, 60_000);
 
 it.each(JEWEL_TYPES)('gives %s a row for each modifier and for each pair that is not excluded (E07-REQ-02)', (jewelType) => {

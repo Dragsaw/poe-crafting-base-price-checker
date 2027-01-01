@@ -2,6 +2,7 @@ import { PUBLISHED_MINIMUM_DIVINE } from '@poe/contracts';
 import type { DatasetEntry, PriceState } from '@poe/contracts';
 import { describe, expect, it } from 'vitest';
 
+import { line, pools, tier, weightsOf } from '../cross-file/test-support.ts';
 import { LEAGUE, NOW, observation, OLD_LEAGUE, permute, priced } from '../rank/test-support.ts';
 import { rankRareJewels } from './leaderboard.ts';
 import type { RareJewelFilter } from './priced-triples.ts';
@@ -230,4 +231,12 @@ describe('rankRareJewels: triples without a price', () => {
     const input = inputOf([EMPTY], [publishedAs(EMPTY, { state: 'no-listings' }, { lastAttemptedAt: NOW })]);
     expect(rankRareJewels(input).noListings[0]?.trust.reasons).toEqual([{ kind: 'no-listings', minutes: 0 }]);
   });
+});
+
+it('gives the same result whatever the Weights File says (INV-11)', () => {
+  const without = inputOf([triple('abc'), triple('abd')], [publishedAs(triple('abc'), priced(3))]);
+  for (const weight of [1, 900]) {
+    const weights = weightsOf({ jewel: { Ruby: pools([tier([line(stat('a'), [1, 2])], { weight })], [tier([line(stat('c'), [1, 2])], { weight })]) } });
+    expect(rankRareJewels({ ...without, weights })).toEqual(rankRareJewels(without));
+  }
 });

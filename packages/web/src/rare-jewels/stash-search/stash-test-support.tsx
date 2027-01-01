@@ -4,14 +4,14 @@ import { act } from 'react';
 import { vi } from 'vitest';
 
 import { find } from '../../mode/test-support';
-import type { StashSearchRequest } from './build-request';
+import type { BuildKind, BuildRequest, ResultByKind } from './build-request';
 import type { TriplesByType } from './build-queue';
 
 /** A worker that answers only when a test says so. */
 export class FakeWorker extends EventTarget {
   static readonly all: FakeWorker[] = [];
   private answered = 0;
-  readonly requests: StashSearchRequest[] = [];
+  readonly requests: BuildRequest[] = [];
   isTerminated = false;
 
   constructor(readonly url: URL) {
@@ -19,7 +19,7 @@ export class FakeWorker extends EventTarget {
     FakeWorker.all.push(this);
   }
 
-  postMessage(request: StashSearchRequest): void {
+  postMessage(request: BuildRequest): void {
     this.requests.push(structuredClone(request));
   }
 
@@ -27,7 +27,7 @@ export class FakeWorker extends EventTarget {
     this.isTerminated = true;
   }
 
-  get last(): StashSearchRequest {
+  get last(): BuildRequest {
     const last = this.requests.at(-1);
     if (last === undefined) {
       throw new Error('no request');
@@ -40,13 +40,13 @@ export class FakeWorker extends EventTarget {
     return this.requests.map(({ jewelType, threshold }) => `${jewelType} ${String(threshold)}`);
   }
 
-  answer(searches: StashSearches): void {
+  answer(result: ResultByKind[BuildKind]): void {
     if (this.answered === this.requests.length) {
       throw new Error('no open request');
     }
     this.answered += 1;
     act(() => {
-      this.dispatchEvent(new MessageEvent('message', { data: structuredClone(searches) }));
+      this.dispatchEvent(new MessageEvent('message', { data: structuredClone(result) }));
     });
   }
 
@@ -57,9 +57,9 @@ export class FakeWorker extends EventTarget {
   }
 
   /** Answers the requests until none is open. */
-  answerAll(searchesOf: (request: StashSearchRequest) => StashSearches): void {
+  answerAll(resultOf: (request: BuildRequest) => ResultByKind[BuildKind]): void {
     while (this.answered < this.requests.length) {
-      this.answer(searchesOf(this.last));
+      this.answer(resultOf(this.last));
     }
   }
 }
@@ -69,12 +69,12 @@ export function stubWorker(): void {
   vi.stubGlobal('Worker', FakeWorker);
 }
 
-/** The worker of the strip on screen. */
-export function worker(): FakeWorker {
-  const live = FakeWorker.all.filter(({ isTerminated }) => !isTerminated);
+/** The live worker of the strip, or that of the Craft tab. */
+export function worker(kind: BuildKind = 'searches'): FakeWorker {
+  const live = FakeWorker.all.filter(({ isTerminated, requests }) => !isTerminated && requests[0]?.kind === kind);
   const [only] = live;
   if (only === undefined || live.length > 1) {
-    throw new Error(`${String(live.length)} live workers`);
+    throw new Error(`${String(live.length)} live workers for ${kind}`);
   }
   return only;
 }
@@ -93,7 +93,7 @@ export function ready(text: string, over: { readonly found?: readonly number[]; 
 }
 
 /** A text of its own for each search, type and threshold. */
-export const plainAnswer = ({ jewelType, threshold }: StashSearchRequest): StashSearches => ({
+export const plainAnswer = ({ jewelType, threshold }: BuildRequest): StashSearches => ({
   jackpot: ready(`${jewelType} jackpot`),
   good: ready(`${jewelType} good ${String(threshold)}`),
   unpricedCount: 0,

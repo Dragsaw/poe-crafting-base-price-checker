@@ -1,5 +1,5 @@
 import type { RareJewelType } from '@poe/contracts';
-import { stashSearches, type JewelPool, type StashSearchTriple } from '@poe/core';
+import { craftChances, stashSearches, type JewelPool, type StashSearchTriple } from '@poe/core';
 import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -251,7 +251,7 @@ function triplesOf({ modifiers }: JewelPool): readonly StashSearchTriple[] {
   ];
 }
 
-it('has a worker that answers a request with what core returns', async () => {
+it('has a worker that answers each kind of request with what core returns', async () => {
   const pools = poolFile as unknown as JewelPools;
   const posted: unknown[] = [];
   const scope = new EventTarget();
@@ -261,8 +261,10 @@ it('has a worker that answers a request with what core returns', async () => {
   });
   await import('./stash-search.worker');
   const triples = triplesOf(pools.Ruby);
-  scope.dispatchEvent(new MessageEvent('message', { data: { jewelType: 'Ruby', triples, threshold: 2 } }));
-  expect(posted).toEqual([stashSearches(pools.Ruby, triples, 2)]);
+  for (const kind of ['searches', 'chances']) {
+    scope.dispatchEvent(new MessageEvent('message', { data: { kind, jewelType: 'Ruby', triples, threshold: 2 } }));
+  }
+  expect(posted).toEqual([stashSearches(pools.Ruby, triples, 2), craftChances(pools.Ruby, triples, 2)]);
 });
 
 it.each([1, 2])('copies the text that core returns for the same prices at %s div', async (threshold) => {
