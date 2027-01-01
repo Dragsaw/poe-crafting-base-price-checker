@@ -1,0 +1,15 @@
+Item Class: Jewels
+Rarity: Rare
+Soul Shine
+Emerald
+--------
+Item Level: 78
+--------
+{ Prefix Modifier "Venomous" (Tier: 1) — Damage, Ailment }
+10(8-12)% increased Magnitude of Poison you inflict
+{ Suffix Modifier "of Speed" (Tier: 1) — Speed }
+2(1-2)% increased Movement Speed
+{ Suffix Modifier "of Alacrity" (Tier: 1) — Attack, Speed }
+3(2-4)% increased Attack Speed
+--------
+Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.
