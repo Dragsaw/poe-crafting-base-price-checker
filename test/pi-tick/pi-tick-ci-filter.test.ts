@@ -44,7 +44,7 @@ describe('the path filter of the Tests workflow', () => {
     'docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md',
     'docs/initiative-rare-jewels/seed/jev-curation-report.md',
   ])('runs the gate for a change of %s', (file) => {
-    expect(existsSync(path.join(REPO_ROOT, file))).toBe(true);
+    expect(existsSync(path.join(REPO_ROOT, file)), `${file} moved: correct this list and the globs of test.yml`).toBe(true);
     const globs = codeGlobs(readText(REPO_ROOT, '.github/workflows/test.yml'));
     expect(globs.filter((glob) => path.posix.matchesGlob(file, glob))).not.toEqual([]);
   });

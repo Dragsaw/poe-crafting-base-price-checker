@@ -14,7 +14,7 @@ headless: true
 
 | Story | Status | PR | First review | Independent review |
 | --- | --- | --- | --- | --- |
-| 6.1 Search texts in `core` | built | #338 | 38 findings, 14 medium | 13 findings, all fixed |
+| 6.1 Search texts in `core` | built | #338 | 38 findings, 14 medium | 13 findings fixed, 13 rejected |
 | 6.2 Six copy buttons | built | #339 | 44 findings, 11 medium | 14 findings and 4 decisions. All fixed, and a recheck closed them |
 
 - `pending_tickets`: none. Both rows are `built`, and `bmad-agent-po` closes the epic.
@@ -41,11 +41,11 @@ headless: true
 
 ## Lessons
 
-### 1. The second reader helped, and three guards still had no test
+### 1. No proof that the second reader helped: three guards still had no test
 
-The E05 retrospective changed rule 4 of the *Review brief*: five kinds of break for a page, and an agent that did not write the code names the breaks. Story 6.2 followed both. That agent named 23 of the 31 breaks. The reviewer then made four new breaks, and three passed.
+The E05 retrospective changed rule 4 of the *Review brief*: five kinds of break for a page, and an agent that did not write the code names the breaks. Story 6.2 followed both. That agent named 23 of the 31 breaks. Each one failed a test, and none of them was one of the three below. The record does not say whether a test was added because of them. The reviewer then made four new breaks, and three passed.
 
-The counts do not show whether this is better than E05. The reviewer of #331 reported 18 breaks that passed, but the reviewer of #339 tried only four. What can be read is why each of the three was missed:
+The counts do not show whether this is better than E05 either. The reviewer of #331 reported 18 breaks that passed, but the reviewer of #339 tried only four. What can be read is why each of the three was missed:
 
 | Guard | Why no test failed |
 | --- | --- |
@@ -79,13 +79,13 @@ A check before the merge exists already. `pnpm check` compares the file with the
 
 **Recommendation:** the build is the simpler end state. It is not small and not urgent, because the inputs change only by hand. The ledger holds it for the architect.
 
-### 4. GM-67 was incomplete, and the page text is right
+### 4. GM-67 can have an exception, and the page text is right
 
-Potent Liquid Contempt adds `+1 Suffix Modifier allowed` or `+1 Prefix Modifier allowed` to a rare Ruby, Emerald or Sapphire (poe2db item page; the trade catalogue lists both). So "at most two prefixes and two suffixes" has an exception. GM-86 holds it, and GM-67 points to it.
+Potent Liquid Contempt adds `+1 Suffix Modifier allowed` or `+1 Prefix Modifier allowed` to a rare Ruby, Emerald or Sapphire (poe2db item page; the trade catalogue lists both). So "at most two prefixes and two suffixes" can have an exception. GM-86 holds the item text. The full jewel stays **unconfirmed** there, and GM-67 points to it.
 
 `No jewel can have all of these.` shows from the fifth chosen modifier on. The added modifier takes a slot itself, and the page does not offer it as a choice. At most four others fit, so the text stays. Guides use different words for the result: [poe2budget](https://poe2budget.com/guides/poe2-crafting-time-lost-jewels) counts five with the added one, for Time-Lost jewels, and says that nobody verified it in the game. [insanebuild](https://insanebuild.gg/blog/path-of-exile-2/poe-2-crafting-changes-1-0) says that the jewel with five modifiers is gone since 1.0. Neither gives five free ones. The patch notes of GGG could not be read here.
 
-Such a jewel can hold three prefixes or three suffixes, and Rare Jewels prices no such triple. That is a question of scope: owner question 3.
+If the item works as its text says, such a jewel can hold three prefixes or three suffixes. Rare Jewels prices no such triple. That is a question of scope: owner question 3.
 
 ### 5. Measuring in the game first saved a redesign
 
@@ -100,7 +100,7 @@ The owner tested five texts before the build. The result dropped the exact type 
 | 1 | Two leagues in the page test data by default | F3 | Applied |
 | 2 | The pull request gate runs for each kind of file that a test reads | F2 | Applied |
 | 3 | Rule 4: undo the reason in each new comment | F6, F11 | Applied |
-| 4 | GM-86, and the exception in GM-67 | Lesson 4 | Applied |
+| 4 | GM-86, and a pointer to it in GM-67 | Lesson 4 | Applied |
 | 5 | Ledger: the words of the strip, the pools in the build, jewels with a 3+1 split | Lessons 3 and 4, story 6.2 | Applied, three entries |
 | 6 | Story 3.3: read the six searches after the pass | *Still open* | Applied as a note |
 | 7 | Prune: nothing removed from `AGENTS.md` | No line of it caused friction in this epic | None |
@@ -117,7 +117,7 @@ Rejected, for the formal reason at the top. When the owner completes UJ-17, or a
 
 1. Will you paste the searches in the game (UJ-17), or do you accept E06 without it? Recommended: paste the three that are ready today. Text 1 of the test guide, pasted in a merchant tab and in the inventory, also answers GM-84.
 2. Do you confirm the words of the strip? Recommended: look at them on the live page during that paste.
-3. Must Rare Jewels cover jewels with three prefixes or three suffixes (GM-86)? Recommended: not now. First see in the game or on the trade site whether such jewels are common.
+3. Have you seen a rare Ruby, Emerald or Sapphire with three prefixes or three suffixes since 1.0 (GM-86)? If yes, must Rare Jewels cover them? Recommended: not before you know that they are common.
 4. Should `master` refuse a merge with a red check? Recommended: yes, with an exception for the sync host, which pushes directly.
 5. Can you copy a few rare jewels from the game (Ctrl+Alt+C) into a text file? They replace the guessed tag words, name and price notes in the tests.
 
