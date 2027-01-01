@@ -47,5 +47,6 @@ describe('the wordings of a stat line (E06-REQ-03)', () => {
 
   it('keeps both signs open for a stat without a range (GM-70)', () => {
     expect(statLineWordings('#% increased Life')).toEqual(['1% increased Life', '1% reduced Life']);
+    expect(() => statLineWordings('#% increased Life', [[1, 2], [3, 4]])).toThrow(/1 values and 2 ranges/);
   });
 });

@@ -41,7 +41,7 @@ function caseOf(jewelType: string): Case {
   return found;
 }
 
-/** The rare jewel with these modifiers and with a fourth one or not, built apart from the check of the builder. */
+/** The whole text of a jewel with these modifiers. */
 function itemOf({ modifiers }: JewelPool, statIds: readonly string[], jewelType: JewelPool['jewelType'], wordingAt: 0 | -1): string {
   return jewelText(
     jewelType,
@@ -50,6 +50,8 @@ function itemOf({ modifiers }: JewelPool, statIds: readonly string[], jewelType:
       .map(({ slot, affixName, wordings }) => ({ slot, affixName, line: wordings.at(wordingAt) ?? '' })),
   );
 }
+
+const sum = (list: readonly { readonly priceDivine: number }[]): number => list.reduce((total, { priceDivine }) => total + priceDivine, 0);
 
 describe.each(JEWEL_TYPES)('with invented prices, the stash searches of %s', (jewelType) => {
   it('have a pool with a name and a text for each modifier (E06-REQ-05)', () => {
@@ -72,12 +74,16 @@ describe.each(JEWEL_TYPES)('with invented prices, the stash searches of %s', (je
 
   it('mark each triple that they claim, and no jewel of another type (E06-REQ-03)', () => {
     const { pool, searches } = caseOf(jewelType);
+    const kinds = legalKinds(pool);
+    const at = new Map(pool.modifiers.map(({ statId }, index) => [statId, index]));
     const others = JEWEL_TYPES.filter((other) => other !== jewelType);
     for (const search of [readyOf(searches.jackpot), readyOf(searches.good)]) {
       const tests = groupTests(search.text);
       for (const { statIds } of search.found) {
         expect(isMarkedBy(tests, itemOf(pool, statIds, jewelType, 0))).toBe(true);
         expect(isMarkedBy(tests, itemOf(pool, statIds, jewelType, -1))).toBe(true);
+        const fourth = pool.modifiers.find((_, index) => kinds.canHold([...statIds.map((statId) => at.get(statId) ?? -1), index]));
+        expect(isMarkedBy(tests, itemOf(pool, [...statIds, fourth?.statId ?? ''], jewelType, 0))).toBe(true);
         expect(others.filter((other) => isMarkedBy(tests, itemOf(pool, statIds, other, 0)))).toEqual([]);
       }
     }
@@ -94,6 +100,14 @@ describe.each(JEWEL_TYPES)('with invented prices, the stash searches of %s', (je
       expect(worthKinds).toBeLessThanOrEqual(markedKinds);
     }
     expect(readyOf(good).worthKinds / readyOf(good).markedKinds).toBeGreaterThanOrEqual(GOOD_SEARCH_SHARE);
+  });
+
+  // Loose floors: the builder gives about 1.5 times these figures. A text with one group, or with the worst of its tries, is far below.
+  it('mark few wrong kinds and hold much of the worth', () => {
+    const { jackpot, good } = caseOf(jewelType).searches;
+    expect(readyOf(jackpot).worthKinds / readyOf(jackpot).markedKinds).toBeGreaterThan(0.03);
+    const { found, leftOut } = readyOf(good);
+    expect(sum(found) / (sum(found) + sum(leftOut))).toBeGreaterThan(0.6);
   });
 
   it('give the same text again, also for another order of the triples', () => {

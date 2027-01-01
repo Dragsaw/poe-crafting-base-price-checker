@@ -48,6 +48,11 @@ describe('the Jackpot search (E06-REQ-01)', () => {
     expect(keysOf(leftOut)).toEqual(keysOf(APART.slice(12)));
   });
 
+  it('marks no other kind when groups can tell them apart', () => {
+    const triples = ['p0 p1 s0', 'p0 p1 s1', 'p0 p1 s2', 'p0 s0 s1'].map((stats) => tripleAt(stats, JACKPOT_LIMIT_DIVINE));
+    expect(readyOf(stashSearches(smallPool(6, 6), triples, 1).jackpot)).toMatchObject({ found: { length: 4 }, markedKinds: 16, worthKinds: 16 });
+  });
+
   it('has no text when no piece is safe', () => {
     const pool = smallPool(3, 3);
     const mute = { ...pool, modifiers: pool.modifiers.map((modifier) => ({ ...modifier, wordings: ['9% abc'] })) };
@@ -62,6 +67,23 @@ describe('the Good search (E06-REQ-02)', () => {
     const good = readyOf(stashSearches(smallPool(6, 6), triples, 1).good);
     expect(good.worthKinds / good.markedKinds).toBeGreaterThanOrEqual(GOOD_SEARCH_SHARE);
     expect(new Set(keysOf([...good.found, ...good.leftOut]))).toEqual(new Set(keysOf(triples)));
+  });
+});
+
+/** The triples that the Good search keeps when the one at each index has this price. Never all of them. */
+const keptAt = (priceOf: (at: number) => number): string[] => {
+  const triples = APART.map(({ entryKey }, at) => tripleAt(entryKey, priceOf(at)));
+  const { found, leftOut } = readyOf(stashSearches(wordyPool(), triples, 1).good);
+  expect(leftOut.length).toBeGreaterThan(0);
+  return keysOf(found);
+};
+
+describe('the Good search, when not every triple fits', () => {
+  it('keeps the dear triples, whichever they are', () => {
+    expect(keptAt((at) => (at < 2 ? 90 : 1)).slice(0, 2)).toEqual(keysOf(APART.slice(0, 2)));
+    expect(keptAt((at) => (at > 10 ? 90 : 1)).slice(0, 2)).toEqual(keysOf(APART.slice(11)));
+    // Three of the 13 fit: both at 5 Divine, and one at 4.
+    expect(new Set(keptAt((at) => 1 + (at % 5)))).toEqual(new Set(keysOf([4, 8, 9].flatMap((at) => APART[at] ?? []))));
   });
 });
 
@@ -108,8 +130,14 @@ describe('both searches', () => {
     expect(stashSearches(smallPool(6, 6), triples.toReversed(), 1)).toEqual(stashSearches(smallPool(6, 6), triples, 1));
   });
 
-  it('refuse a stat outside the pool and a threshold that is no number', () => {
-    expect(() => stashSearches(smallPool(4, 4), [tripleAt('p0 p1 zz', 9)], 1)).toThrow(/zz is not in the jewel pool of Ruby/);
+  it('name a triple with a modifier that the pool does not hold', () => {
+    const gone = tripleAt('p0 p1 zz', JACKPOT_LIMIT_DIVINE + 1);
+    const { jackpot } = stashSearches(smallPool(4, 4), [gone, tripleAt('p2 p3 s0', JACKPOT_LIMIT_DIVINE)], 1);
+    expect([keysOf(readyOf(jackpot).found), keysOf(readyOf(jackpot).leftOut)]).toEqual([['p2 p3 s0'], ['p0 p1 zz']]);
+    expect(stashSearches(smallPool(4, 4), [gone], 1).jackpot).toEqual({ state: 'no-text', leftOut: [gone] });
+  });
+
+  it('refuse a threshold that is no number', () => {
     expect(() => stashSearches(smallPool(4, 4), [], NaN)).toThrow(RangeError);
   });
 });

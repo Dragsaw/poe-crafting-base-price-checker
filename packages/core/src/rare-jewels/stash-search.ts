@@ -46,7 +46,7 @@ export type StashSearch =
   | { readonly state: 'no-price' }
   /** Triples have a price, and each one is below the limit. */
   | { readonly state: 'none-at-limit' }
-  /** Triples are at the limit, and no text can hold one of them. */
+  /** Triples are at the limit, and no text holds one of them within the limits of a text and, for Good, at the share. */
   | { readonly state: 'no-text'; readonly leftOut: readonly WorthTriple[] };
 
 export interface StashSearches {
@@ -58,7 +58,7 @@ export interface StashSearches {
 
 interface WorthSet {
   readonly triples: readonly WorthTriple[];
-  /** The modifier indexes of each triple, in the same order. */
+  /** The modifier indexes of each triple, in the same order. A stat outside the pool has the index -1, which no jewel can hold. */
   readonly indexes: readonly (readonly number[])[];
   readonly worthKinds: readonly (readonly number[])[];
 }
@@ -80,15 +80,7 @@ function worthSet({ pool, kinds }: Workshop, priced: readonly WorthTriple[], lim
   const triples = priced
     .filter(({ priceDivine }) => priceDivine >= limitDivine)
     .toSorted((a, b) => b.priceDivine - a.priceDivine || compareByCodeUnit(a.entryKey, b.entryKey));
-  const indexes = triples.map(({ statIds }) =>
-    statIds.map((statId) => {
-      const index = indexOf.get(statId);
-      if (index === undefined) {
-        throw new Error(`stash search: ${statId} is not in the jewel pool of ${pool.jewelType}`);
-      }
-      return index;
-    }),
-  );
+  const indexes = triples.map(({ statIds }) => statIds.map((statId) => indexOf.get(statId) ?? -1));
   return { triples, indexes, worthKinds: kinds.holding(indexes.filter((modifiers) => kinds.canHold(modifiers))) };
 }
 

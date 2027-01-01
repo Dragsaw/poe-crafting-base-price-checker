@@ -9,8 +9,10 @@ import type { SeededRandom } from './seeded-random.ts';
 const SEED = 54;
 const PASSES = 10;
 const CANDIDATES = 30;
-/** Full rebuilds that one pass may lose before it only repairs. It bounds the time on a long list. */
+const TIGHTENING_CANDIDATES = 150;
+/** Full rebuilds that one pass may lose before it only repairs. A rebuild costs more on a long list, so a long list gets fewer. */
 const MAX_FAILED_REBUILDS = 30;
+const MAX_REBUILT_TRIPLES = 9000;
 /** How far a price may move in the order of a later pass. */
 const ORDER_SPREAD = 0.6;
 
@@ -79,7 +81,7 @@ function extended(search: Search, current: Composition, triple: number): Composi
 
 function rebuilt({ space, goal, random }: Search, triples: readonly number[]): Composition | undefined {
   const candidates = candidateGroups(space, triples, random, CANDIDATES);
-  const next = compose(candidates, space.slots, goal.room, (composition) => hasShare(composition, goal));
+  const next = compose(candidates, space.slots, { room: goal.room, isEnough: (composition) => hasShare(composition, goal) });
   return next !== undefined && hasShare(next, goal) ? next : undefined;
 }
 
@@ -88,9 +90,10 @@ function onePass(search: Search, order: readonly number[]): Composition | undefi
   const kept: number[] = [];
   let current: Composition | undefined;
   let failedRebuilds = 0;
+  const maxFailedRebuilds = Math.min(MAX_FAILED_REBUILDS, MAX_REBUILT_TRIPLES / order.length);
   for (const triple of order) {
     let next = current && extended(search, current, triple);
-    if (next === undefined && failedRebuilds < MAX_FAILED_REBUILDS) {
+    if (next === undefined && failedRebuilds < maxFailedRebuilds) {
       next = rebuilt(search, [...kept, triple]);
       failedRebuilds += next === undefined ? 1 : 0;
     }
@@ -102,6 +105,12 @@ function onePass(search: Search, order: readonly number[]): Composition | undefi
     kept.push(triple);
   }
   return current;
+}
+
+/** Spends the characters that are left on fewer wrong marks. Each triple of the text stays in it. */
+function tightened({ space, goal, random }: Search, { groups, masks }: Composition): Composition | undefined {
+  const held = space.triples.keys().filter((triple) => isInAllGroups(masks, space.triples[triple] ?? [], groups.length)).toArray();
+  return compose(candidateGroups(space, held, random, TIGHTENING_CANDIDATES), space.slots, { room: goal.room, start: groups });
 }
 
 /** Holds triples by price, highest first, at the goal share. Several orders run, and the highest total price wins. */
@@ -126,5 +135,5 @@ export function goodGroups(space: SearchSpace, goal: GoodSearchGoal): Compositio
     best = found;
     bestTotal = total;
   }
-  return best;
+  return best && tightened(search, best);
 }

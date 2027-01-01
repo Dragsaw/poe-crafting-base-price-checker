@@ -66,14 +66,21 @@ function bestNextGroup({ groups, masks, marked }: Composition, options: readonly
   return best?.group;
 }
 
-/** Adds the group that removes the most kinds for each character, until `isEnough` holds or no group helps. */
+interface ComposeGoal {
+  readonly room: number;
+  /** Stops the text early. Without it, groups come until none helps. */
+  readonly isEnough?: (composition: Composition) => boolean;
+  /** The groups that the text already has. */
+  readonly start?: readonly CandidateGroup[];
+}
+
+/** Adds the group that removes the most kinds for each character, again and again. */
 export function compose(
   candidates: readonly CandidateGroup[],
   slots: readonly Slot[],
-  room: number,
-  isEnough: (composition: Composition) => boolean,
+  { room, isEnough, start = [] }: ComposeGoal,
 ): Composition | undefined {
-  let composition = compositionOf([], slots);
+  let composition = compositionOf(start, slots);
   const options = candidates.map((group): Option => ({ group, removed: composition.marked }));
   while (composition.groups.length < MAX_GROUPS) {
     const next = bestNextGroup(composition, options, slots, room - charactersOf(composition.groups));
@@ -81,7 +88,7 @@ export function compose(
       break;
     }
     composition = compositionOf([...composition.groups, next], slots);
-    if (isEnough(composition)) {
+    if (isEnough?.(composition) === true) {
       break;
     }
   }

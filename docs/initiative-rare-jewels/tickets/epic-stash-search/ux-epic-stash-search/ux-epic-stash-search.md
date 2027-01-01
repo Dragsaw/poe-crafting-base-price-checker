@@ -40,7 +40,7 @@ Emerald jackpot: finds all 21 triples. 193 have no price yet. About 1 in 7 marke
 | Accuracy | `About 1 in N marked kinds is worth it, so check each one.` |
 | Good search, always | `No mark does not mean worthless.` |
 | No triple at this value | `No <Type> triple has a price of N.NN div or more.` |
-| No text can hold a triple | `No search text fits these <Type> triples.` |
+| No text holds a triple, or none is accurate enough | `No useful search text for these <Type> triples.` |
 | No price at all | `No <Type> price yet.` |
 | Text not ready | `Preparing…` |
 | Copy refused by the browser | `Copy failed. Select the text and copy it.` with the text in a field |

@@ -56,9 +56,9 @@ function listedTiers(pools: WeightsClassPools): StatTier[] {
   );
 }
 
-/** The stats of the archetype pools that the Weights File lists in neither slot (A-4, GM-70). */
-function unlistedTiers(jewelType: RareJewelType, archetypes: JewelPoolSources['archetypes'], listed: readonly StatTier[]): StatTier[] {
-  const known = new Set(listed.map(({ statId }) => statId));
+/** The stats of the archetype pools that the Weights File names in neither slot (A-4, GM-70). A `not-in-game` stat is named, so it stays out. */
+function unlistedTiers(jewelType: RareJewelType, archetypes: JewelPoolSources['archetypes'], pools: WeightsClassPools): StatTier[] {
+  const known = new Set(SLOTS.flatMap((slot) => pools[slot].entries.flatMap((tier) => tier.lines.map(({ statId }) => statId))));
   const slotOf = rareJewelStatSlots(archetypes);
   const tracked = archetypes
     .filter((archetype) => archetype.jewelType === jewelType)
@@ -93,25 +93,32 @@ function excludedPairsOf(pools: WeightsClassPools, modifiers: readonly RareJewel
   );
 }
 
+/** One modifier for each stat, with the wordings of all its tiers. */
+function modifiersOf(tiers: readonly StatTier[], texts: ReadonlyMap<string, readonly string[]>, affixNames: ReadonlyMap<string, string>): readonly JewelPoolModifier[] {
+  const byStat = new Map<string, JewelPoolModifier>();
+  for (const { slot, statId, ranges } of tiers) {
+    const affixName = affixNames.get(statId);
+    const ofStat = texts.get(statId) ?? [];
+    if (affixName === undefined || ofStat.length === 0) {
+      throw new Error(`jewel pool: ${statId} has no ${affixName === undefined ? 'affix name' : 'catalogue text'}`);
+    }
+    const earlier = byStat.get(statId);
+    if (earlier !== undefined && earlier.slot !== slot) {
+      throw new Error(`jewel pool: the Weights File lists ${statId} in both slots`);
+    }
+    const wordings = [...(earlier?.wordings ?? []), ...ofStat.flatMap((text) => statLineWordings(text, ranges))];
+    byStat.set(statId, { slot, statId, affixName, wordings: [...new Set(wordings)] });
+  }
+  return byStat.values().toArray().toSorted((a, b) => compareByCodeUnit(a.slot, b.slot) || compareByCodeUnit(a.statId, b.statId));
+}
+
 /** The modifiers that a jewel of the type can hold. Throws on a modifier without a name or a text. */
 export function jewelPool(jewelType: RareJewelType, { weights, archetypes, stats, affixNames = JEWEL_AFFIX_NAMES }: JewelPoolSources): JewelPool {
   const lookup = poolOf(weights, 'jewel', jewelType);
   if (!lookup.ok) {
     throw new Error(`jewel pool: the Weights File does not list ${jewelType}`);
   }
-  const listed = listedTiers(lookup.pools);
-  const tiers = [...listed, ...unlistedTiers(jewelType, archetypes, listed)];
-  const texts = textsByStat(stats);
-  const byStat = new Map<string, JewelPoolModifier>();
-  for (const { slot, statId, ranges } of tiers) {
-    const affixName = affixNames.get(statId);
-    const ofStat = texts.get(statId) ?? [];
-    if (affixName === undefined || ofStat.length === 0) {
-      throw new Error(`jewel pool: ${statId} of ${jewelType} has no ${affixName === undefined ? 'affix name' : 'catalogue text'}`);
-    }
-    const wordings = [...(byStat.get(statId)?.wordings ?? []), ...ofStat.flatMap((text) => statLineWordings(text, ranges))];
-    byStat.set(statId, { slot, statId, affixName, wordings: [...new Set(wordings)] });
-  }
-  const modifiers = byStat.values().toArray().toSorted((a, b) => compareByCodeUnit(a.slot, b.slot) || compareByCodeUnit(a.statId, b.statId));
+  const tiers = [...listedTiers(lookup.pools), ...unlistedTiers(jewelType, archetypes, lookup.pools)];
+  const modifiers = modifiersOf(tiers, textsByStat(stats), affixNames);
   return { jewelType, modifiers, excludedPairs: excludedPairsOf(lookup.pools, modifiers) };
 }

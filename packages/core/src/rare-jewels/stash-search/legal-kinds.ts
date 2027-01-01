@@ -38,6 +38,7 @@ export function legalKinds({ modifiers, excludedPairs }: JewelPool): LegalKinds 
   const isCrossExcluded = excludedPairs.some(([a, b]) => modifiers[indexOf.get(a) ?? -1]?.slot !== modifiers[indexOf.get(b) ?? -1]?.slot);
 
   const canHold = (held: readonly number[]): boolean =>
+    held.every((index) => index >= 0) &&
     held.every((left, at) => held.slice(at + 1).every((right) => isPair(left, right))) &&
     (['prefix', 'suffix'] as const).every((slot) => held.filter((index) => modifiers[index]?.slot === slot).length <= 2);
 

@@ -631,3 +631,14 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     old key also stops matching. No loss is known: the committed `exceptions.json` is empty, and the reviewer found no checkpoint
     on the PC. The verdict of the model does not depend on the search, so an id from the jewel type and the stat ids is enough.
     Read old checkpoints with either key start, or say in the change that they are lost.
+
+## Deferred from: rare jewels story 6.1 (2027-01-01)
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-stash-search/tickets/story-build-the-stash-search-texts-from-the-triple-prices-result.md`
+  summary: Check the tag words, the rare jewel name and the price notes of the rebuilt jewel text against real copied rare jewels.
+  evidence: The repository has no source for these three. `packages/core/src/rare-jewels/jewel-text.ts` holds a guessed list in
+    `TAG_WORDS`, `?` as the rare name and two `Note:` forms. The only real copied jewel is
+    `packages/advisor/fixtures/magic-jewel.txt`, a magic jewel with one modifier. A missing tag word or note form lets a piece
+    mark wrong jewels. A random rare name can hold a piece by chance, and the check cannot see it. The check needs copies of
+    rare jewels from the game.
+  retry_when: never — needs a human

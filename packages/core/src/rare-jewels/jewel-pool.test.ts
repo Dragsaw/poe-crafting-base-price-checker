@@ -39,6 +39,8 @@ describe('jewelPool (E06-REQ-05)', () => {
     const [first, second] = PREFIXES;
     const gone: ModifierWeight[] = first && second ? [first, { ...second, weight: 0, weightSource: 'not-in-game' }] : [];
     expect(jewelPool('Sapphire', sourcesOf(gone)).modifiers.map(({ statId }) => statId)).toEqual(['a', 'c', 'x']);
+    const tracked = [{ jewelType: 'Sapphire' as const, prefixStatIds: ['a', 'b'], suffixStatIds: ['c', 'x'] }];
+    expect(jewelPool('Sapphire', sourcesOf(gone, { archetypes: tracked })).modifiers.map(({ statId }) => statId)).toEqual(['a', 'c', 'x']);
   });
 
   it('keeps each catalogue text of a stat as a possible wording', () => {
@@ -51,10 +53,10 @@ describe('jewelPool (E06-REQ-05)', () => {
   });
 
   it('throws and names the stat without an affix name or a text', () => {
-    expect(() => jewelPool('Sapphire', sourcesOf(PREFIXES, { affixNames: new Map([...affixNames].slice(1)) }))).toThrow(/a of Sapphire has no affix name/);
-    expect(() => jewelPool('Sapphire', sourcesOf(PREFIXES, { stats: catalogueOf({ ...TEXTS, x: '' }) }))).toThrow(/x of Sapphire has no catalogue text/);
-    expect(() => jewelPool('Sapphire', sourcesOf(PREFIXES, { stats: catalogueOf({ a: 'A', b: 'B', c: 'C' }) }))).toThrow(
-      /x of Sapphire has no catalogue text/,
+    expect(() => jewelPool('Sapphire', sourcesOf(PREFIXES, { affixNames: new Map([...affixNames].slice(1)) }))).toThrow(/a has no affix name/);
+    expect(() => jewelPool('Sapphire', sourcesOf(PREFIXES, { stats: catalogueOf({ ...TEXTS, x: '' }) }))).toThrow(/x has no catalogue text/);
+    expect(() => jewelPool('Sapphire', sourcesOf(PREFIXES, { stats: catalogueOf({ a: '#% A', b: '#% B', c: '#% C' }) }))).toThrow(
+      /x has no catalogue text/,
     );
   });
 
@@ -63,5 +65,6 @@ describe('jewelPool (E06-REQ-05)', () => {
     expect(() => jewelPool('Sapphire', sourcesOf([tier([line('a', [1, 2]), line('b', [1, 2])])]))).toThrow(/exactly one line/);
     const both = [{ jewelType: 'Sapphire' as const, prefixStatIds: ['x'], suffixStatIds: ['x'] }];
     expect(() => jewelPool('Sapphire', sourcesOf(PREFIXES, { archetypes: both }))).toThrow(/x has no single slot/);
+    expect(() => jewelPool('Sapphire', sourcesOf([...PREFIXES, tier([line('c', [1, 2])])]))).toThrow(/lists c in both slots/);
   });
 });

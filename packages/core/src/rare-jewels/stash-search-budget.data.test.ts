@@ -3,7 +3,7 @@ import { expect, it } from 'vitest';
 import { stashSearches } from './stash-search.ts';
 import { committed, committedPool, JEWEL_TYPES, inventedTriples } from './stash-search/stash-test-support.ts';
 
-/** The budget of AD-53 for all six texts, pools included, with a price for each triple. */
+/** The budget of AD-53 for all six texts, pools included, with a price for each triple and the lowest threshold. */
 const BUDGET_MS = 8000;
 const MAX_SAMPLES = 3;
 // `core` has no Node types, and `import.meta.env` carries no unprefixed variable (AGENT-WORKFLOW.md).
@@ -17,7 +17,7 @@ it.skipIf(!isTimed)('builds the six texts under the budget', async ({ annotate }
   while (samples.length === 0 || (samples.length < MAX_SAMPLES && Math.min(...samples) >= BUDGET_MS)) {
     const started = Date.now();
     for (const jewelType of JEWEL_TYPES) {
-      stashSearches(committedPool(data, jewelType), inventedTriples(data, jewelType), 0.25);
+      stashSearches(committedPool(data, jewelType), inventedTriples(data, jewelType), 0);
     }
     samples.push(Date.now() - started);
   }

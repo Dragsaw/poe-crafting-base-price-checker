@@ -295,7 +295,7 @@ INV-20 has a visible effect on the approved list. 416 sets have three active tri
 The player crafts a batch and then asks two questions. Each Jewel Type has one Stash Search for each question.
 
 - **Jackpot:** does a jewel hold a triple with a price of at least 10 Divine (OQ-55)? The search finds **every** such triple. When no jewel is marked, no jewel in the tab holds a triple that the page prices at that value.
-- **Good:** does a jewel hold a triple with a price of at least the Payout Threshold? The search finds as many of these triples as it can, highest price first, while at least 1 in 5 of the kinds of jewel that it marks is worth the threshold (OQ-56). The owner prefers more good jewels over fewer wrong marks.
+- **Good:** does a jewel hold a triple with a price of at least the Payout Threshold? The search holds the triples with the highest total price that it can find a text for, while at least 1 in 5 of the kinds of jewel that it marks is worth the threshold (OQ-56). A dear triple can therefore give way to several cheaper ones. The owner prefers more good jewels over fewer wrong marks.
 - **Kind of jewel:** one legal set of two prefixes and two suffixes (GM-15, GM-16, GM-67). Each kind counts once, because no source gives spawn weights (GM-66). The share of marked kinds is therefore not a chance in the game.
 - **Real prices only:** both searches use the prices of triples, never a Jackpot Score. A Jackpot Score is never above the highest of its triple prices. A set with a score of at least 10 Divine therefore always holds a triple that the Jackpot search finds.
 - **Every build:** both searches cover all triples of their Jewel Type. No filter of the page changes them, apart from the Payout Threshold for the Good search (OQ-57).

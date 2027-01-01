@@ -3,7 +3,7 @@ title: 'Build the stash search texts from the triple prices'
 type: feature
 ticket: '1'
 created: '2027-01-01'
-status: in-review
+status: built
 baseline_revision: '01013ef84fa48dd4909e04221c83677c810c743f'
 route: full
 route_source: auto
@@ -12,7 +12,7 @@ review: 'thorough'
 review_source: 'auto'
 lenses_ran: [blind-hunter, edge-case-hunter, verification-gap, intent-alignment, deferred-ledger-audit, ocr-delegate]
 review_loop_iteration: 0
-followup_review_recommended: false
+followup_review_recommended: true
 context:
   - docs/initiative-rare-jewels/tickets/epic-stash-search/tickets/story-build-the-stash-search-texts-from-the-triple-prices.md
   - docs/initiative-rare-jewels/arch-spine-rare-jewels/arch-spine-rare-jewels.md
@@ -22,7 +22,14 @@ context:
   - packages/core/src/rare-jewels/priced-triples.ts
   - packages/advisor/fixtures/magic-jewel.txt
 warnings: [oversized]
-deferred: []
+deferred:
+  - summary: >-
+      Check the tag words, the rare jewel name and the price notes of the rebuilt jewel text against real copied rare jewels.
+    evidence: |-
+      The repository has no source for these three. A missing tag word or note form lets a piece mark wrong jewels. The check needs copies from the game.
+    location: >-
+      packages/core/src/rare-jewels/jewel-text.ts
+    severity: medium
 ---
 
 <intent-contract>
@@ -111,8 +118,17 @@ deferred: []
 ## Implementation Notes
 
 - The parts of the builder and the check are in `packages/core/src/rare-jewels/stash-search/`. The modules that the plan names are at their planned paths.
-- A search has a fourth state, `no-text`: triples are at the limit, and no text can hold one of them. An impossible triple is the only known case.
+- A search has a fourth state, `no-text`: triples are at the limit, and no text holds one of them within the limits. For Good, the share can be the cause too.
 - The repository has no source for the tag words, for the name of a rare jewel and for the price notes. `jewel-text.ts` holds a wide list of tags, `?` as the name, and two forms of a note.
+- *Broken guards* after the review patches. Each break was made once and taken back:
+
+  | Break | Failing test |
+  | --- | --- |
+  | Good: worst pass kept, order reversed, or stop after the first triple | "keeps the dear triples", and the floor in the data test |
+  | Good: last step starts without the groups of the text | "keeps the share of worth kinds" |
+  | Jackpot: worst try kept | the floor in the data test, all three types |
+  | One group in place of ten | "stops at ten groups", and the data test |
+  | A range mismatch does not throw | "keeps both signs open" |
 
 ## Plan Change Log
 
@@ -121,6 +137,49 @@ deferred: []
 - The internal parts are in a subdirectory, because a directory holds at most 25 TypeScript files.
 
 ## Review Triage Log
+
+### 2027-01-01 — Review pass
+
+- verdicts: 38 findings — high 0, medium 14, low 18, false 6, maybe-false 0
+- findings:
+  - `[medium]` `[defer]` Ledger audit: no entry for the unsourced tag words, rare name and price notes — confirmed. Entry added to `deferred-work.md`.
+  - `[medium]` `[patch]` Verification gap: the Good search can drop dear triples with no failing test — filed evidence. Two tests added, and three breaks fail them (see *Broken guards*).
+  - `[medium]` `[patch]` Verification gap: the Jackpot search can lose its accuracy with no failing test — filed evidence. An exact count on a small pool and a floor on the committed pools added.
+  - `[false]` `[reject]` Intent: expectations are proven on rebuilt texts, and the builder, check and tests share one matcher — true and stated in the research note, *Limits*. The matcher has its own tests with hand-written texts and the in-game results. It names no wrong outcome.
+  - `[medium]` `[patch]` Intent: the Good search can leave out a dearer triple for cheaper ones, and the story says "highest first" — the PRD, the story and AD-53 now state the highest total price.
+  - `[false]` `[reject]` Intent: "about 1 in 5" is a hard floor in the code — the PRD states "at least 1 in 5", and the owner accepted about that value.
+  - `[low]` `[reject]` Intent: a triple that no jewel can hold goes to `leftOut` whatever its price — correct: no text can find it, and INV-24 wants it named.
+  - `[low]` `[patch]` Intent: `no-text` is a fourth state that the story does not name — comment, UX text and story 6.2 cover it.
+  - `[false]` `[reject]` Intent: lists in place of counts — the caller takes the length. No wrong outcome.
+  - `[false]` `[reject]` Intent: documents beyond *Touched files* — the task asked for them.
+  - `[false]` `[reject]` Intent: the story itself was edited — by decision of the owner.
+  - `[low]` `[reject]` Intent: the results table drops the split of wrong kinds — the owner chose the share on the older split. A new split changes no decision.
+  - `[low]` `[patch]` Edge case: a stat in both slots silently takes one — throws now, with a test.
+  - `[low]` `[patch]` Edge case: an archetype stat that is `not-in-game` comes back into the pool — it stays out now, with a test.
+  - `[medium]` `[patch]` Edge case: 30 tries for each step can miss a fitting group — 100 tries now. A longer retry after the bisection changed the result of none of 431 random lists, so it is not in the code.
+  - `[medium]` `[patch]` Edge case: the fitting group is thrown away, so `no-text` can be wrong — the group is now a candidate in each try.
+  - `[medium]` `[patch]` Edge case: `no-text` also means "no text at the share" — comment and UX text corrected.
+  - `[low]` `[reject]` Edge case: `excludedPairs` with an unknown stat — only `jewelPool` makes the pairs, from the same modifiers.
+  - `[low]` `[reject]` Edge case: a negative `more` value — no pool text has one, and GM-53 covers only `increased`.
+  - `[low]` `[patch]` Blind: `not-in-game` stat comes back — same as above.
+  - `[low]` `[patch]` Blind: a stat in both slots — same as above.
+  - `[medium]` `[patch]` Blind: the fitting group is thrown away — same as above.
+  - `[medium]` `[patch]` Blind: "does not fit" is a heuristic — same as above, and AD-53 says so.
+  - `[medium]` `[patch]` Blind: `no-text` has a second cause — same as above.
+  - `[low]` `[patch]` Blind: the data test claims a fourth modifier that it never adds — it adds one now.
+  - `[low]` `[reject]` Blind: the test of found triples shares code with the check — known limit, and a real rare jewel is the cure (deferred entry).
+  - `[low]` `[patch]` Blind: the comment on `TAG_WORDS` is false and `Area` is missing — both corrected.
+  - `[low]` `[patch]` Blind: a range mismatch is silent — throws now, with a test. Negative `more`: rejected as above.
+  - `[medium]` `[patch]` Blind: a stat outside the pool throws only when its triple is dear, and both texts are lost — such a triple now goes to `leftOut`.
+  - `[medium]` `[patch]` Blind: the Good search leaves characters unused — a last step adds groups. The real Emerald text went from 210 to 234 characters and from 20.0% to 20.9% right.
+  - `[medium]` `[patch]` Blind: the PRD and the builder follow different Good rules — same as the intent row.
+  - `[low]` `[patch]` Blind: the budget times only 0.25 Divine — it times 0 now.
+  - `[low]` `[reject]` Blind: `Math.exp` can differ between engines — each engine still gives a checked text.
+  - `[low]` `[reject]` Blind: the affix names have no age check — a new name can only add a wrong mark. The table states its source and patch.
+  - `[low]` `[patch]` Blind: AD-53 lacks the piece minimum of five letters for one word — added.
+  - `[false]` `[reject]` Blind: PRD and spine became final without a new version — the drafts were never on `master`.
+  - `[medium]` `[patch]` OCR: the Jackpot search can leave out triples that would fit — same as the edge-case row.
+  - `[low]` `[patch]` OCR: the data test never adds a fourth modifier — same as the blind row.
 
 ## Design Notes
 
@@ -147,3 +206,15 @@ deferred: []
 - `pnpm check:fast` -- expected: pass
 
 **Agent browser checks:** none. `packages/web` does not import the new functions, so the page cannot change. Story 6.2 owns the page.
+
+## Auto Run Result
+
+Status: built
+
+- **Change:** pure functions in `packages/core/src/rare-jewels/` make the Jackpot and the Good search text of one Jewel Type, with the triples that each text finds and leaves out. Nothing changes on screen.
+- **Files:** the affix names (`jewel-affix-names.ts`), the pool (`jewel-pool.ts`), the rebuilt item text (`jewel-text.ts`), the pieces (`search-pieces.ts`), the public function (`stash-search.ts`), its parts (`stash-search/`), a test beside each module, and the exports in `index.ts`.
+- **Review:** 38 findings. 24 rows are patched (medium 13, low 11), 1 is deferred and 13 are rejected. The reasons are in the log above.
+- **Follow-up review:** recommended, because more than one medium finding was patched. The risk is the last step of the Good search and the changed fit search, which no reviewer has read yet.
+- **Verification:** `pnpm check` passes. Unit and data tests of `rare-jewels`: 216 pass.
+- **Budget:** all six texts at a threshold of 0 took 12 s during `pnpm check`. A long list now gets fewer full rebuilds, and the same case takes 3.5 s alone. The texts for real prices did not change.
+- **Residual risks:** the match is proven on rebuilt item texts, with one real copied jewel as evidence. Ruby and Sapphire have no prices yet. GM-84 is open.

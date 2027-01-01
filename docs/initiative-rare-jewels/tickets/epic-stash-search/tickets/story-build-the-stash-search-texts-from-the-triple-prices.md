@@ -32,7 +32,7 @@ Before this story, no code can say which short text marks the valuable jewels. A
 
 - **E06-REQ-01 — Every jackpot:** The Jackpot text shall find each triple at or above the limit.
 - **E06-REQ-01 — No fit:** IF the triples do not all fit, THEN the function shall drop the lowest prices first and return the dropped triples.
-- **E06-REQ-02 — Good search:** The Good text shall keep the accuracy share of the PRD and add triples by price, highest first.
+- **E06-REQ-02 — Good search:** The Good text shall keep the accuracy share of the PRD and hold the triples with the highest total price that it can.
 - **E06-REQ-03 — Limits:** Each text shall have at most 250 characters, at most ten groups and the form of `AD-53`.
 - **E06-REQ-03 — Safe pieces:** No piece shall match a fixed line of a jewel, a tag, a header word, or the affix name of a modifier whose stat line it does not match.
 - **E06-REQ-03 — Type word:** Each text shall start with the plain type word and never with `^emerald$` (GM-85).

@@ -17,7 +17,7 @@ The owner chose 10 Divine for the Jackpot search and about 1 in 5 for the Good s
 | Search | Prices of | Limit | Length | Triples found | Right | Dearest one left out |
 | --- | --- | --- | --- | --- | --- | --- |
 | Jackpot | 10:59 | 10 | 170 | 21 of 21 | 15% | none |
-| Good | 10:59 | 1 | 210 | 128 of 144 | 20% | 1.8 Divine |
+| Good | 10:59 | 1 | 234 | 128 of 144 | 21% | 1.8 Divine |
 | Good | 10:59 | 0.25 | 248 | 232 of 280 | 20% | 2.5 Divine |
 | Jackpot | 06:59 | 10 | 185 | 14 of 14 | 39% | none |
 | Good | 06:59 | 1 | 230 | 104 of 114 | 21% | 1.0 Divine |
@@ -29,9 +29,9 @@ Ruby and Sapphire have no price, so they have no text. The next table uses INVEN
 
 | Type, INVENTED prices | Jackpot found, length, right | Good at 1 Divine | Good at 0.25 Divine |
 | --- | --- | --- | --- |
-| Ruby | 17 of 17, 248, 8% | 24 of 87 | 113 of 230 |
-| Emerald | 20 of 20, 242, 6% | 18 of 112 | 131 of 322 |
-| Sapphire | 17 of 17, 235, 5% | 32 of 94 | 76 of 259 |
+| Ruby | 17 of 17, 242, 7% | 24 of 87 | 113 of 230 |
+| Emerald | 20 of 20, 248, 6% | 18 of 112 | 129 of 322 |
+| Sapphire | 17 of 17, 242, 6% | 32 of 94 | 76 of 259 |
 
 ## Choice of accuracy for the Good search (throwaway script, Emerald, real prices, limit 1)
 
@@ -63,7 +63,7 @@ emerald "ts d|d mo|es o" "ts d|e of a|ck y|d un" "d mo|d im|al h|f poi|o in" "ts
 Good, Emerald, 1 Divine:
 
 ```text
-emerald "ts d|d mo|s yo|d un|o ma" "ts d|d mo|o in|d im|f poi|tal d|d un" "ts d|y rate$|s yo|d bo|k da|a ta|e bo|o ma|d un|ck s" "d mo|d im|al h|o in|f poi|e bo|s yo|o ma|ck s" "ts d|d mo|e of a|ck y|k da|g sk"
+emerald "ts d|d mo|s yo|d un|o ma" "ts d|d mo|o in|d im|f poi|tal d|d un" "ts d|y rate$|s yo|d bo|k da|a ta|e bo|o ma|d un|ck s" "d mo|d im|al h|o in|f poi|e bo|s yo|o ma|ck s" "ts d|d mo|e of a|ck y|k da|g sk" "d mo|e of a|ck s|al d"
 ```
 
 ## Limits of the result

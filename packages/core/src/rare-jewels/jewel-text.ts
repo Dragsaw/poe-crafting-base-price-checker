@@ -60,6 +60,9 @@ function printsOf(range: ValueRange | undefined, before: string, after: string):
 /** Each wording that the game can print for a catalogue text, with one tier range for each `#`. */
 export function statLineWordings(catalogueText: string, ranges?: readonly ValueRange[]): readonly string[] {
   const [first = '', ...rest] = catalogueText.replaceAll(MARKUP, '$1').split('#');
+  if (ranges !== undefined && ranges.length !== rest.length) {
+    throw new Error(`jewel text: "${catalogueText}" has ${String(rest.length)} values and ${String(ranges.length)} ranges`);
+  }
   let wordings = [first];
   for (const [index, after] of rest.entries()) {
     wordings = wordings.flatMap((before) =>
@@ -110,9 +113,9 @@ export function jewelText(jewelType: RareJewelType, modifiers: readonly RebuiltM
   ].join('\n');
 }
 
-/** Wider than the tags that the repository's copies show: a tag too many costs a piece, and a missing one marks wrong jewels. */
+/** A guess, because no source lists the tags: one too many costs a piece, and a missing one marks wrong jewels. */
 const TAG_WORDS =
-  'Ailment, Armour, Attack, Attribute, Aura, Bleed, Block, Caster, Chaos, Charm, Cold, Critical, Curse, Damage, Defences, Elemental, ' +
+  'Ailment, Area, Armour, Attack, Attribute, Aura, Bleed, Block, Caster, Chaos, Charm, Cold, Critical, Curse, Damage, Defences, Elemental, ' +
   'Energy Shield, Evasion, Fire, Flask, Freeze, Ignite, Life, Lightning, Mana, Minion, Physical, Poison, Resistance, Shock, Speed, Totem';
 
 /** The lines of a jewel that say nothing about its modifiers. No piece may match one of them (AD-53). */
