@@ -11,6 +11,8 @@ import { COVERAGE_HINT, NAMES_CREDIT, PREPARING_WORD, SEARCHES_UNAVAILABLE, STRI
 import { button, coverage, FakeWorker, plainAnswer, ready, SOME_TRIPLES, stubWorker, worker } from './stash-test-support';
 import { StashSearchStrip } from './StashSearchStrip';
 
+const sheets = import.meta.glob<string>(['../../frame/frame.css', './stash-search.css'], { eager: true, query: '?raw', import: 'default' });
+
 beforeEach(stubWorker);
 afterEach(() => {
   unmount();
@@ -31,6 +33,7 @@ const lines = (): string[] => [...(mountedContainer()?.querySelectorAll('[data-s
 const preparing = (row: string): string | undefined => find(`[data-stash-row="${row}"] [data-stash-preparing]`)?.textContent;
 
 const hintAndCredit = (): (string | undefined)[] => [find('[data-stash-hint]')?.textContent, find('[data-stash-line="credit"]')?.textContent];
+const outlineOf = (each: HTMLElement): string => getComputedStyle(each).borderTopStyle;
 const shown = (): string | undefined => mountedContainer()?.textContent;
 /** The button that the coverage line speaks of. */
 const starts = (): string | undefined => coverage()?.split(':', 1)[0];
@@ -79,6 +82,16 @@ describe('the build queue', () => {
     worker().answer(plainAnswer(worker().last));
     expect(worker().log.slice(3)).toEqual(['Ruby 1.1', 'Emerald 1.3', 'Sapphire 1.3', 'Ruby 1.3']);
     expect(on()).toEqual([...JACKPOTS, 'good-Emerald', 'good-Sapphire']);
+  });
+
+  it('keeps a Good text on when its value returns before the late answer for another one', () => {
+    open();
+    rerender(strip(2));
+    rerender(strip(1));
+    expect(on()).toEqual([...JACKPOTS, ...GOODS]);
+    worker().answer(plainAnswer(worker().last));
+    expect(on()).toEqual([...JACKPOTS, ...GOODS]);
+    expect(worker().log.slice(3)).toEqual(['Ruby 2']);
   });
 
   it('offers nothing of old prices, not even an answer that was under way', () => {
@@ -135,33 +148,51 @@ describe('a button that is off (E06-REQ-08)', () => {
   it('says once that types have no price', () => {
     open(answerFor({ Ruby: NO_PRICE, Sapphire: NO_PRICE }));
     expect(on()).toEqual(['jackpot-Emerald', 'good-Emerald']);
-    expect(lines()).toEqual(['No Ruby or Sapphire prices yet.']);
+    expect(lines()).toEqual(['Ruby and Sapphire are off: no prices yet.']);
   });
 
   it('gives a reason when all types are off', () => {
     open(() => NO_PRICE);
-    expect(lines()).toEqual(['No Ruby, Emerald or Sapphire prices yet.']);
+    expect(lines()).toEqual(['Ruby, Emerald and Sapphire are off: no prices yet.']);
     unmount();
     open(() => BELOW);
     expect(on()).toEqual([]);
     expect(lines()).toHaveLength(6);
   });
 
+  it('asks for no click while no button can work, and still does while the texts are prepared', () => {
+    mount(strip(1));
+    expect(coverage()).toBe(COVERAGE_HINT);
+    worker().answerAll(() => BELOW);
+    expect(find('[data-stash-coverage]')).toBeUndefined();
+    rerender(strip(2));
+    expect(find('[data-stash-coverage]')).toBeUndefined();
+    worker().answerAll(() => ({ ...BELOW, good: ready('g') }));
+    expect(coverage()).toBe(COVERAGE_HINT);
+  });
+
   it('says for each row that nothing is at its value', () => {
     open(answerFor({ Ruby: BELOW, Sapphire: { ...BELOW, good: ready('s') } }));
     expect(on()).toEqual(['jackpot-Emerald', 'good-Emerald', 'good-Sapphire']);
     expect(lines()).toEqual([
-      'No Ruby triple has a price of 10.00 div or more. 937 more have no price yet.',
-      'No Sapphire triple has a price of 10.00 div or more. 937 more have no price yet.',
-      'No Ruby triple has a price of 1.00 div or more. 937 more have no price yet.',
+      'Ruby Jackpot is off: no triple has a price of 10.00 div or more. 937 Ruby triples have no price yet.',
+      'Sapphire Jackpot is off: no triple has a price of 10.00 div or more. 937 Sapphire triples have no price yet.',
+      'Ruby Good is off: no triple has a price of 1.00 div or more. 937 Ruby triples have no price yet.',
     ]);
   });
 
-  it('drops the line of Good while a new threshold is under way', () => {
+  it('keeps the place of the lines of Good, unseen, while a new threshold is under way', () => {
     open(answerFor({ Ruby: { ...BELOW, jackpot: ready('r') } }));
-    expect(lines()).toEqual(['No Ruby triple has a price of 1.00 div or more. 937 more have no price yet.']);
+    expect(lines()).toEqual(['Ruby Good is off: no triple has a price of 1.00 div or more. 937 Ruby triples have no price yet.']);
+    const before = find('[data-stash-coverage]')?.childElementCount;
     rerender(strip(0.5));
     expect(lines()).toEqual([]);
+    const past = find('[data-stash-line="past-reason"]');
+    expect([past?.style.visibility, past?.ariaHidden]).toEqual(['hidden', 'true']);
+    expect(past?.textContent).toMatch(/^Ruby Good is off: /);
+    expect(find('[data-stash-coverage]')?.childElementCount).toBe(before);
+    worker().answerAll(plainAnswer);
+    expect(find('[data-stash-line="past-reason"]')).toBeUndefined();
   });
 
   it('says that no search text works', () => {
@@ -190,11 +221,19 @@ it('shows the hint and the credit before and after the texts are ready (E06-REQ-
   expect(hintAndCredit()).toEqual([STRIP_HINT, NAMES_CREDIT]);
 });
 
-it('marks each value as a least value, and each button with its state, without colour (INV-18)', () => {
+it('marks each value as a least value (INV-18)', () => {
   open();
   expect(mountedContainer()?.querySelectorAll('[data-stash-limit] svg')).toHaveLength(2);
-  expect(buttons().every((each) => each.classList.contains('fg-stash-button'))).toBe(true);
   expect(button('jackpot', 'Ruby').ariaLabel).toBe('Copy the jackpot search for Ruby');
+});
+
+it('draws a solid outline on a button that is on, and a dashed one on a button that is off (INV-18)', () => {
+  open((request) => (request.jewelType === 'Ruby' ? { jackpot: { state: 'no-price' }, good: { state: 'no-price' }, unpricedCount: 1 } : plainAnswer(request)));
+  const style = document.createElement('style');
+  style.textContent = Object.values(sheets).join('\n');
+  mountedContainer()?.append(style);
+  expect([outlineOf(button('good', 'Emerald')), outlineOf(button('good', 'Ruby'))]).toEqual(['solid', 'dashed']);
+  style.remove();
 });
 
 describe('the coverage line (E06-REQ-07)', () => {
@@ -212,6 +251,16 @@ describe('the coverage line (E06-REQ-07)', () => {
     act(() => {
       button('good', 'Ruby').blur();
     });
+    expect(coverage()).toBe(COVERAGE_HINT);
+  });
+
+  it('forgets the pointer that left while the button was off', () => {
+    open();
+    hover(button('good', 'Ruby'));
+    rerender(strip(2));
+    // A browser sends the events of a button that is off to the element around it.
+    leave(button('good', 'Ruby').parentElement);
+    worker().answerAll(plainAnswer);
     expect(coverage()).toBe(COVERAGE_HINT);
   });
 

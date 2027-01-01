@@ -4,7 +4,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { isCurrent, startBuilds, type Answer, type BuildQueue, type TriplesByType, type Wanted } from './build-queue';
 
-export type SearchState = StashSearch | { readonly state: 'preparing' };
+/** `last` is the answer for the threshold before, which only keeps its place on the page. */
+export type SearchState = StashSearch | { readonly state: 'preparing'; readonly last?: StashSearch };
 
 interface TypeSearches {
   readonly jackpot: SearchState;
@@ -26,7 +27,7 @@ function searchesOf(answer: Answer | undefined, jewelType: RareJewelType, wanted
   }
   const { jackpot, good, unpricedCount } = answer.searches;
   // The Jackpot limit is fixed, so an answer for another threshold still gives its text.
-  return { jackpot, good: isCurrent(answer, wanted) ? good : PREPARING, unpricedCount };
+  return { jackpot, good: isCurrent(answer, wanted) ? good : { ...PREPARING, last: good }, unpricedCount };
 }
 
 /** The six searches, built in a worker that lives as long as the strip (AD-53). */

@@ -4,13 +4,14 @@ import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { find } from '../../mode/test-support';
+import { COPIED_MS } from '../../shared/copied';
 import { mount, rerender, unmount } from '../../test-support/dom';
+import { hover, leave } from '../../test-support/hover';
 import { buildRequest, type JewelPools } from './build-request';
 import poolFile from './jewel-pools.json';
 import { COPY_REFUSED, COVERAGE_HINT } from './stash-search-copy';
 import { button, coverage, plainAnswer, press, refusedField, SOME_TRIPLES, stubClipboard, stubWorker, worker } from './stash-test-support';
 import { StashSearchStrip } from './StashSearchStrip';
-import { COPIED_MS } from './use-copied';
 
 const written: string[] = [];
 
@@ -103,8 +104,33 @@ describe('a copy (E06-REQ-06)', () => {
     expect(coverage()).toBe(COVERAGE_HINT);
     worker().answerAll(plainAnswer);
     expect(button('good', 'Ruby').textContent).toBe('Ruby');
+    // The clipboard holds the text of 1 div, so no line may describe the one of 2 div as copied.
+    expect(coverage()).toBe(COVERAGE_HINT);
     await press(button('good', 'Ruby'));
     expect(written).toEqual(['Ruby good 1', 'Ruby good 2']);
+  });
+});
+
+describe('the coverage line after a copy', () => {
+  it('speaks of the copied button until the pointer moves to another one', async () => {
+    open();
+    hover(button('good', 'Emerald'));
+    await press(button('good', 'Ruby'));
+    expect(coverage()).toMatch(/^Ruby Good: /);
+    leave(button('good', 'Emerald'));
+    expect(coverage()).toMatch(/^Ruby Good: /);
+    hover(button('jackpot', 'Sapphire'));
+    expect(coverage()).toMatch(/^Sapphire Jackpot: /);
+  });
+
+  it('does not come back for a new text after a refused copy', async () => {
+    open();
+    refuse();
+    await press(button('good', 'Ruby'));
+    expect(coverage()).toMatch(/^Ruby Good: /);
+    rerender(strip(2));
+    worker().answerAll(plainAnswer);
+    expect(coverage()).toBe(COVERAGE_HINT);
   });
 });
 
@@ -196,10 +222,27 @@ describe('a refused copy (E06-REQ-08)', () => {
   });
 });
 
-/** Two prefixes and a suffix, which the pool allows together. */
-function triplesOf({ modifiers, excludedPairs }: JewelPool): readonly StashSearchTriple[] {
-  const excluded = new Set(excludedPairs.flat());
-  const ofSlot = (slot: string): string[] => modifiers.filter((modifier) => modifier.slot === slot && !excluded.has(modifier.statId)).map(({ statId }) => statId);
+const modifier = (slot: 'prefix' | 'suffix', name: string, word: string): JewelPool['modifiers'][number] => ({
+  slot,
+  statId: `explicit.stat_${name}`,
+  affixName: name,
+  wordings: [`10(5-15)% increased ${word}`],
+});
+
+/** INVENTED and small, so that an update of the live data cannot change what these tests expect. */
+function smallPool(jewelType: RareJewelType): JewelPool {
+  return {
+    jewelType,
+    modifiers: [modifier('prefix', 'Brawny', 'Yodelling'), modifier('prefix', 'Chilly', 'Whittling'), modifier('prefix', 'Dusky', 'Juggling'), modifier('suffix', 'of Quartz', 'Knitting')],
+    excludedPairs: [],
+  };
+}
+
+const POOLS: JewelPools = { Ruby: smallPool('Ruby'), Emerald: smallPool('Emerald'), Sapphire: smallPool('Sapphire') };
+
+/** Three triples of the first prefixes and the first suffix. */
+function triplesOf({ modifiers }: JewelPool): readonly StashSearchTriple[] {
+  const ofSlot = (slot: string): string[] => modifiers.filter((each) => each.slot === slot).map(({ statId }) => statId);
   const [[a = '', b = '', c = ''], [s = '']] = [ofSlot('prefix'), ofSlot('suffix')];
   return [
     { entryKey: 'dear', statIds: [a, b, s], priceDivine: 12 },
@@ -208,39 +251,36 @@ function triplesOf({ modifiers, excludedPairs }: JewelPool): readonly StashSearc
   ];
 }
 
-describe('with the real builder and the real pools', () => {
+it('has a worker that answers a request with what core returns', async () => {
   const pools = poolFile as unknown as JewelPools;
-
-  it('has a worker that answers a request with what core returns', async () => {
-    const posted: unknown[] = [];
-    const scope = new EventTarget();
-    vi.stubGlobal('addEventListener', scope.addEventListener.bind(scope));
-    vi.stubGlobal('postMessage', (answer: unknown) => {
-      posted.push(answer);
-    });
-    await import('./stash-search.worker');
-    const triples = triplesOf(pools.Ruby);
-    scope.dispatchEvent(new MessageEvent('message', { data: { jewelType: 'Ruby', triples, threshold: 2 } }));
-    expect(posted).toEqual([stashSearches(pools.Ruby, triples, 2)]);
+  const posted: unknown[] = [];
+  const scope = new EventTarget();
+  vi.stubGlobal('addEventListener', scope.addEventListener.bind(scope));
+  vi.stubGlobal('postMessage', (answer: unknown) => {
+    posted.push(answer);
   });
+  await import('./stash-search.worker');
+  const triples = triplesOf(pools.Ruby);
+  scope.dispatchEvent(new MessageEvent('message', { data: { jewelType: 'Ruby', triples, threshold: 2 } }));
+  expect(posted).toEqual([stashSearches(pools.Ruby, triples, 2)]);
+});
 
-  it.each([1, 2])('copies the text that core returns for the same prices at %s div', async (threshold) => {
-    const triples = { Ruby: triplesOf(pools.Ruby), Emerald: triplesOf(pools.Emerald), Sapphire: triplesOf(pools.Sapphire) };
-    mount(strip(threshold, triples));
-    worker().answerAll((request) => buildRequest(pools, request));
-    const types: readonly RareJewelType[] = ['Ruby', 'Emerald', 'Sapphire'];
-    for (const jewelType of types) {
-      const { jackpot, good } = stashSearches(pools[jewelType], triples[jewelType], threshold);
-      // eslint-disable-next-line no-await-in-loop -- sequential on purpose: the clipboard holds one text at a time
-      await press(button('jackpot', jewelType));
-      expect(written.at(-1)).toBe(jackpot.state === 'ready' ? jackpot.text : jackpot.state);
-      expect(coverage()).toContain(`${jewelType} Jackpot: finds the one triple with a price of 10.00 div or more. 1 more has no price yet.`);
-      // eslint-disable-next-line no-await-in-loop -- sequential on purpose: the clipboard holds one text at a time
-      await press(button('good', jewelType));
-      expect(written.at(-1)).toBe(good.state === 'ready' ? good.text : good.state);
-      expect(written.at(-1)).toMatch(new RegExp(`^${jewelType.toLowerCase()} "`));
-      const found = threshold === 1 ? 'all 2 triples' : 'the one triple';
-      expect(coverage()).toContain(`${jewelType} Good: finds ${found} with a price of ${threshold.toFixed(2)} div or more. 1 more has no price yet.`);
-    }
-  });
+it.each([1, 2])('copies the text that core returns for the same prices at %s div', async (threshold) => {
+  const triples = { Ruby: triplesOf(POOLS.Ruby), Emerald: triplesOf(POOLS.Emerald), Sapphire: triplesOf(POOLS.Sapphire) };
+  mount(strip(threshold, triples));
+  worker().answerAll((request) => buildRequest(POOLS, request));
+  const types: readonly RareJewelType[] = ['Ruby', 'Emerald', 'Sapphire'];
+  for (const jewelType of types) {
+    const { jackpot, good } = stashSearches(POOLS[jewelType], triples[jewelType], threshold);
+    // eslint-disable-next-line no-await-in-loop -- sequential on purpose: the clipboard holds one text at a time
+    await press(button('jackpot', jewelType));
+    expect(written.at(-1)).toBe(jackpot.state === 'ready' ? jackpot.text : jackpot.state);
+    expect(coverage()).toContain(`${jewelType} Jackpot: finds the one triple with a price of 10.00 div or more. 1 more has no price.`);
+    // eslint-disable-next-line no-await-in-loop -- sequential on purpose: the clipboard holds one text at a time
+    await press(button('good', jewelType));
+    expect(written.at(-1)).toBe(good.state === 'ready' ? good.text : good.state);
+    expect(written.at(-1)).toMatch(new RegExp(`^${jewelType.toLowerCase()} "`));
+    const found = threshold === 1 ? 'all 2 triples' : 'the one triple';
+    expect(coverage()).toContain(`${jewelType} Good: finds ${found} with a price of ${threshold.toFixed(2)} div or more. 1 more has no price.`);
+  }
 });

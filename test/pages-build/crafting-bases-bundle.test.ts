@@ -3,11 +3,17 @@ import nodePath from 'node:path';
 import { build, type Plugin, type Rolldown } from 'vite';
 import { afterEach, expect, it, vi } from 'vitest';
 
+import jewelPools from '../../packages/web/src/rare-jewels/stash-search/jewel-pools.json' with { type: 'json' };
+
 const CONFIG = nodePath.resolve(import.meta.dirname, '../../packages/web/vite.config.ts');
 const RARE_JEWELS_LITERAL = 'rare-jewel-3mod';
-/** The start of the name of the worker that builds the stash searches, and a name that only its jewel pools hold (AD-53). */
+/** The start of the name of the worker that builds the stash searches (AD-53). */
 const STASH_WORKER = 'stash-search.worker';
-const POOL_LITERAL = 'Clashing';
+/** The longest plain affix name of the jewel pools. It comes from the file, so a new pool needs no change here. */
+const [POOL_LITERAL = 'no plain name'] = Object.values(jewelPools)
+  .flatMap(({ modifiers }) => modifiers.map(({ affixName }) => affixName))
+  .filter((name) => /^[A-Za-z]+$/.test(name))
+  .toSorted((a, b) => b.length - a.length);
 /** The Rare Jewels folder of any package: `contracts` and `core` have one too (AD-44). */
 const RARE_JEWELS_SOURCE = /\/packages\/([^/]+)\/src\/rare-jewels\//;
 /** The mode itself. Its styles count too: they leave no code in a chunk, so only the import shows them. */
@@ -100,7 +106,9 @@ it('keeps Rare Jewels out of what Crafting Bases loads (INV-16)', async () => {
   expect(new Set(lazy.flatMap((chunk) => rareJewelsPackages(chunk)))).toEqual(new Set(['contracts', 'core', 'web']));
   const workers = assets.filter(({ fileName }) => fileName.includes(STASH_WORKER));
   expect(workers.map(({ source }) => String(source).includes(POOL_LITERAL))).toEqual([true]);
-  const mentions = chunks.filter(({ code }) => code.includes(STASH_WORKER) || code.includes(POOL_LITERAL));
+  // The pool belongs to the worker alone. The mode's own chunk names the worker and must not hold the pool.
+  expect(chunks.filter(({ code }) => code.includes(POOL_LITERAL)).map((chunk) => chunk.fileName)).toEqual([]);
+  const mentions = chunks.filter(({ code }) => code.includes(STASH_WORKER));
   expect(mentions.map((chunk) => loaded.has(chunk))).toEqual([false]);
   expect(html).not.toContain(STASH_WORKER);
 }, 120_000);

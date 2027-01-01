@@ -6,9 +6,9 @@ description: >-
   The game's rarity colours say what each row is, bronze marks what the player
   can operate, and every other colour appears only when a price needs attention.
 status: final
-revision: 34 # PR #330, Rare Jewels readability
+revision: 35 # story 6.2, review of PR #339
 created: 2026-09-13
-updated: 2026-12-31
+updated: 2027-01-01
 sources:
   - docs/prds/prd-poe-crafting-base-price-checker-2026-09-12/prd.md
   - docs/briefs/brief-poe-crafting-base-price-checker-2026-09-12/brief.md
@@ -949,6 +949,12 @@ a median they would cover the next cell, and the highest price stands at the edg
 `{colors.surface}`. Its label stands before it, so it has no placeholder.
 `clear choices` has the look of `{components.show-more}`. It stands after the field, on a row
 of one fixed height, so the first choice moves no name in the list.
+
+**The stash search buttons.** They keep the look of `{components.filter-button}`, with no open
+sign, and not the accent text of the copy action in `{components.filter-modal}`. Each has an
+outline at rest: solid `{colors.line-strong}` when it is on, dashed `{colors.line}` when it is
+off. An off button prints in `{colors.text-tertiary}` and has no hover look. Solid against
+dashed is the cue without colour. These are defaults of the coordinator.
 
 ## Do's and Don'ts
 

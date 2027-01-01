@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-/** How long a button reads `Copied`. */
-export const COPIED_MS = 2000;
+import { COPIED_MS } from '../../shared/copied';
 
 interface CopyResult {
   readonly key: string;
@@ -20,7 +19,7 @@ interface FailedCopy {
 
 interface Copying {
   readonly copy: (key: string, text: string) => Promise<void>;
-  /** The key of the last copy, for as long as the page is open. */
+  /** The key of the last copy, while the page still offers exactly that text. */
   readonly lastKey: string | undefined;
   readonly copiedKey: string | undefined;
   readonly failed: FailedCopy | undefined;
@@ -74,7 +73,7 @@ export function useCopied(textOf: (key: string) => string | undefined): Copying 
   const shown = isOffered && result.isShown ? result : undefined;
   return {
     copy,
-    lastKey: result?.key,
+    lastKey: isOffered ? result.key : undefined,
     copiedKey: shown?.isCopied === true ? shown.key : undefined,
     failed: shown?.isCopied === false ? shown : undefined,
   };

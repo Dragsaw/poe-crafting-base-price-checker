@@ -1,13 +1,14 @@
 /*
- * The buttons of the stash searches take the look of `{components.filter-button}`. A button that is on has an
- * outline and one that is off has none, so the state does not rest on colour alone (INV-18).
+ * The buttons of the stash searches take the look of `{components.filter-button}`. A button that is on has a solid
+ * outline and one that is off a dashed one, so the state does not rest on colour alone (INV-18).
  */
 .fg-stash-button.fg-filter-button:enabled {
   border-color: var(--fg-color-line-strong);
 }
 
 .fg-stash-button.fg-filter-button:disabled {
-  border-color: transparent;
+  border-style: dashed;
+  border-color: var(--fg-color-line);
   background: none;
   color: var(--fg-color-text-tertiary);
   cursor: default;

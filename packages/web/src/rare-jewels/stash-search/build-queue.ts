@@ -58,9 +58,14 @@ export function startBuilds({ onAnswer, onFailure }: { readonly onAnswer: (answe
       return;
     }
     const answer = { request: running, searches: data };
+    const { jewelType } = running;
     running = undefined;
-    answers.set(answer.request.jewelType, answer);
-    onAnswer(answer);
+    const held = answers.get(jewelType);
+    // A threshold that went away and came back: the late answer must not replace the one that is right.
+    if (held === undefined || wanted === undefined || !isCurrent(held, wanted)) {
+      answers.set(jewelType, answer);
+      onAnswer(answer);
+    }
     sendNext();
   });
   worker.addEventListener('error', () => {

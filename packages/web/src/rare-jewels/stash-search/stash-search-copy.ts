@@ -12,18 +12,17 @@ export type SearchName = 'jackpot' | 'good';
 export const SEARCH_WORDS: Readonly<Record<SearchName, string>> = { jackpot: 'Jackpot', good: 'Good' };
 
 export const STRIP_TITLE = 'Copy a stash search';
-export const STRIP_HINT = 'Click a button, then paste into the search box of a stash tab that holds only jewels.';
+export const STRIP_HINT = 'Click a button, then paste into the search box of a stash tab that holds only jewels. Good follows the value set above. A triple is a set of three modifiers.';
 export const COVERAGE_HINT = 'Point at a button to see what its search finds.';
-export const COPIED = 'Copied';
 export const PREPARING_WORD = 'Preparing…';
-export const COPY_REFUSED = 'Copy failed. Select the text and copy it.';
+export const COPY_REFUSED = 'Copy failed. The text below is selected: press Ctrl+C.';
 export const SEARCHES_UNAVAILABLE = 'Stash searches are not available. Reload the page to try again.';
 export const NAMES_CREDIT = 'Affix names from poe.re.';
 const STAYS_DARK = 'A jewel that stays dark can still be valuable.';
 
 const sentences = (parts: readonly (string | undefined)[]): string => parts.filter((part) => part !== undefined).join(' ');
 
-type ReadySearch = Extract<StashSearch, { state: 'ready' }>;
+export type ReadySearch = Extract<StashSearch, { state: 'ready' }>;
 
 /** The figure of a limit, as the threshold control prints it. */
 export const limitFigure = (limit: number): string => `${formatThreshold(limit)} ${DIV_UNIT}`;
@@ -45,11 +44,9 @@ function accuracyText({ markedKinds, worthKinds }: ReadySearch): string | undefi
   }
   const oneIn = Math.round(markedKinds / worthKinds);
   return oneIn <= 1
-    ? 'Most of the possible jewels that light up have such a price, but check each one.'
-    : `About 1 in ${String(oneIn)} of the possible jewels that light up has such a price, so check each one.`;
+    ? 'Most of the jewels that can light up have such a triple, but check each one.'
+    : `About 1 in ${String(oneIn)} of the jewels that can light up has such a triple, so check each one.`;
 }
-
-const unpricedText = (count: number): string | undefined => (count === 0 ? undefined : `${String(count)} more ${plural(count, 'has', 'have')} no price yet.`);
 
 export interface Coverage {
   readonly jewelType: RareJewelType;
@@ -63,23 +60,26 @@ export interface Coverage {
 export function coverageText({ jewelType, name, search, limit, unpricedCount }: Coverage): string {
   return sentences([
     `${jewelType} ${SEARCH_WORDS[name]}: ${foundText(search, limit)}`,
-    unpricedText(unpricedCount),
+    unpricedCount === 0 ? undefined : `${String(unpricedCount)} more ${plural(unpricedCount, 'has', 'have')} no price.`,
     accuracyText(search),
     name === 'good' ? STAYS_DARK : undefined,
   ]);
 }
 
-/** `Ruby`, `Ruby or Sapphire`, `Ruby, Emerald or Sapphire`. */
-function anyOf(jewelTypes: readonly RareJewelType[]): string {
+/** `Ruby`, `Ruby and Sapphire`, `Ruby, Emerald and Sapphire`. */
+function allOf(jewelTypes: readonly RareJewelType[]): string {
   const last = jewelTypes.at(-1) ?? '';
-  return jewelTypes.length < 2 ? last : `${jewelTypes.slice(0, -1).join(', ')} or ${last}`;
+  return jewelTypes.length < 2 ? last : `${jewelTypes.slice(0, -1).join(', ')} and ${last}`;
 }
 
-export const noPriceText = (jewelTypes: readonly RareJewelType[]): string => `No ${anyOf(jewelTypes)} prices yet.`;
+export const noPriceText = (jewelTypes: readonly RareJewelType[]): string => `${allOf(jewelTypes)} ${plural(jewelTypes.length, 'is', 'are')} off: no prices yet.`;
 
 /** INV-24: with few prices, nothing at the limit says little, so the line gives the triples without a price too. */
-export const noneAtLimitText = (jewelType: RareJewelType, limit: number, unpricedCount: number): string =>
-  sentences([`No ${jewelType} triple has ${priceText(limit)}.`, unpricedText(unpricedCount)]);
+export const noneAtLimitText = (jewelType: RareJewelType, name: SearchName, { limit, unpricedCount }: Pick<Coverage, 'limit' | 'unpricedCount'>): string =>
+  sentences([
+    `${jewelType} ${SEARCH_WORDS[name]} is off: no triple has ${priceText(limit)}.`,
+    unpricedCount === 0 ? undefined : `${String(unpricedCount)} ${jewelType} ${plural(unpricedCount, 'triple has', 'triples have')} no price yet.`,
+  ]);
 
 export const noAccurateText = (jewelType: RareJewelType, name: SearchName): string => `${jewelType} ${SEARCH_WORDS[name]}: no search text works for these prices.`;
 

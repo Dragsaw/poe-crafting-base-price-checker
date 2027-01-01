@@ -3,10 +3,10 @@ import './stash-search.css';
 import { useState, type CSSProperties, type JSX, type ReactNode } from 'react';
 
 import { GreaterEqualMark } from '../../marks/marks';
+import { COPIED_LABEL } from '../../shared/copied';
 import { colors, headerControls, layout, px, rounded, spacing, stacks, typeStyle } from '../../theme/tokens';
 import type { TriplesByType } from './build-queue';
 import {
-  COPIED,
   COPY_REFUSED,
   copyLabel,
   COVERAGE_HINT,
@@ -18,7 +18,7 @@ import {
   STRIP_HINT,
   STRIP_TITLE,
 } from './stash-search-copy';
-import { reasonLines, stripRows, type StripEntry, type StripRow } from './strip-entries';
+import { canOffer, reasonLines, stripRows, type StripEntry, type StripRow } from './strip-entries';
 import { useCopied } from './use-copied';
 import { useStashSearches, type StashSearchBoard } from './use-stash-searches';
 
@@ -40,9 +40,9 @@ const STRIP: CSSProperties = {
 
 const WRAPPING: CSSProperties = { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: GAP };
 
-function Line({ part, children }: { readonly part: string; readonly children: ReactNode }): JSX.Element {
+function Line({ part, isHidden = false, children }: { readonly part: string; readonly isHidden?: boolean; readonly children: ReactNode }): JSX.Element {
   return (
-    <p data-stash-line={part} style={{ margin: 0 }}>
+    <p data-stash-line={part} aria-hidden={isHidden ? true : undefined} style={{ margin: 0, visibility: isHidden ? 'hidden' : undefined }}>
       {children}
     </p>
   );
@@ -90,7 +90,7 @@ function CopyButton({ entry, isCopied, actions }: { readonly entry: StripEntry; 
           textAlign: 'center',
         }}
       >
-        {isCopied ? COPIED : jewelType}
+        {isCopied ? COPIED_LABEL : jewelType}
       </button>
     </span>
   );
@@ -150,10 +150,16 @@ function RefusedCopy({ text }: { readonly text: string }): JSX.Element {
 
 /**
  * Every line stands in one grid cell and one of them is visible, so a hover never changes the height of the page.
- * The least height is two lines, so the `Good` lines that go and come with a new threshold do not either.
+ * A `Good` line of the threshold before stays there unseen until the new one comes, for the same reason.
  */
 function CoverageLine({ entries, activeKey }: { readonly entries: readonly StripEntry[]; readonly activeKey: string | undefined }): JSX.Element {
-  const lines = [{ key: undefined, text: COVERAGE_HINT }, ...entries.flatMap(({ key, offer }) => (offer === undefined ? [] : { key, text: offer.coverage }))];
+  const lines = [
+    { key: undefined, text: COVERAGE_HINT },
+    ...entries.flatMap(({ key, offer, pastCoverage }) => {
+      const text = offer?.coverage ?? pastCoverage;
+      return text === undefined ? [] : { key, text };
+    }),
+  ];
   return (
     <div data-stash-coverage="" style={{ ...typeStyle('note'), display: 'grid', minHeight: '2.8em' }}>
       {lines.map(({ key, text }) => (
@@ -171,17 +177,34 @@ function CoverageLine({ entries, activeKey }: { readonly entries: readonly Strip
 }
 
 function ReadyStrip({ byType, threshold }: { readonly byType: StashSearchBoard['byType']; readonly threshold: number }): JSX.Element {
-  const [pointed, onPoint] = useState<string>();
-  const [focused, onFocus] = useState<string>();
+  const [pointed, setPointed] = useState<string>();
+  const [focused, setFocused] = useState<string>();
+  /** The button of the last click, until the pointer or the focus moves to another one. */
+  const [held, setHeld] = useState<string>();
   const rows = stripRows(byType, threshold);
   const entries = rows.flatMap((row) => row.entries);
   const offerOf = (key: string | undefined): StripEntry['offer'] => entries.find((entry) => entry.key === key)?.offer;
   const { copy, lastKey, copiedKey, failed } = useCopied((key) => offerOf(key)?.text);
   const onCopy = ({ key, offer }: StripEntry): void => {
-    if (offer !== undefined) {
-      void copy(key, offer.text);
+    if (offer === undefined) {
+      return;
     }
+    setHeld(key);
+    void copy(key, offer.text);
   };
+  const moveTo = (key: string | undefined): void => {
+    setHeld((current) => (key === undefined || key === current ? current : undefined));
+  };
+  const onPoint = (key: string | undefined): void => {
+    setPointed(key);
+    moveTo(key);
+  };
+  const onFocus = (key: string | undefined): void => {
+    setFocused(key);
+    moveTo(key);
+  };
+  // `lastKey` is not set when the page no longer offers the copied text, so the line never describes another one.
+  const subjects = [held === lastKey ? held : undefined, pointed, focused, lastKey];
   return (
     <section data-stash-strip="" aria-label={STRIP_TITLE} style={STRIP}>
       <div style={{ ...WRAPPING, columnGap: px(layout.s3) }}>
@@ -192,12 +215,12 @@ function ReadyStrip({ byType, threshold }: { readonly byType: StashSearchBoard['
         <SearchRow key={row.name} row={row} copiedKey={copiedKey} actions={{ onCopy, onPoint, onFocus }} />
       ))}
       {failed === undefined ? undefined : <RefusedCopy key={failed.attempt} text={failed.text} />}
-      {reasonLines(rows).map((text) => (
-        <Line key={text} part="reason">
+      {reasonLines(rows).map(({ text, isPast }) => (
+        <Line key={text} part={isPast ? 'past-reason' : 'reason'} isHidden={isPast}>
           {text}
         </Line>
       ))}
-      <CoverageLine entries={entries} activeKey={[pointed, focused, lastKey].find((key) => offerOf(key) !== undefined)} />
+      {canOffer(rows) ? <CoverageLine entries={entries} activeKey={subjects.find((key) => offerOf(key) !== undefined)} /> : undefined}
       <Line part="credit">{NAMES_CREDIT}</Line>
     </section>
   );

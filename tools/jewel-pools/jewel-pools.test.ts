@@ -36,8 +36,15 @@ function makeDataDirectory(): string {
   return directory;
 }
 
+const OLD = '{"old":true}\n';
+
+/** Runs with an old file in place, as each run after the first does. */
 async function run(dataDirectory: string) {
   const target = nodePath.join(dataDirectory, 'out/jewel-pools.json');
+  mkdirSync(nodePath.dirname(target), { recursive: true });
+  if (!existsSync(target)) {
+    writeFileSync(target, OLD);
+  }
   const out = textSink();
   const error = textSink();
   const code = await writePools({ dataDirectory, target, out, error });
@@ -62,7 +69,7 @@ describe('writePools', () => {
     const { code, target, error } = await run(directory);
     expect(code).toBe(1);
     expect(error).toContain(`${nodePath.join(directory, name)} is absent`);
-    expect(existsSync(target)).toBe(false);
+    expect(readFileSync(target, 'utf8')).toBe(OLD);
   });
 
   it('writes nothing when a modifier has no catalogue text, and names it', async () => {
@@ -71,7 +78,7 @@ describe('writePools', () => {
     const { code, target, error } = await run(directory);
     expect(code).toBe(1);
     expect(error).toMatch(/^jewels:pools: jewel pool: explicit\.stat_\d+ has no catalogue text\n$/);
-    expect(existsSync(target)).toBe(false);
+    expect(readFileSync(target, 'utf8')).toBe(OLD);
   });
 });
 
@@ -84,12 +91,16 @@ it('fails, and does not say that it wrote, when the file cannot be written', asy
   expect(error).toMatch(/^jewels:pools: /);
 });
 
-it('refuses an unknown argument, and by default writes the file that the page bundles', () => {
+it('refuses an unknown argument', () => {
   const script = nodePath.join(import.meta.dirname, 'jewel-pools.ts');
   const refused = spawnSync(process.execPath, [script, '--bogus'], { encoding: 'utf8' });
   expect([refused.status, refused.stdout]).toEqual([1, '']);
   expect(refused.stderr).toContain('usage: pnpm jewels:pools');
-  expect(existsSync(POOLS_PATH)).toBe(true);
+});
+
+it('names the file that the worker of the page bundles', () => {
+  const workerPath = nodePath.join(nodePath.dirname(POOLS_PATH), 'stash-search.worker.ts');
+  expect(readFileSync(workerPath, 'utf8')).toContain(`from './${nodePath.basename(POOLS_PATH)}'`);
 });
 
 it('prints an empty list on one line', () => {
