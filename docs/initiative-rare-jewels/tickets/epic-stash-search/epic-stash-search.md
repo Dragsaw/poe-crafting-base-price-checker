@@ -24,7 +24,7 @@ risk: medium
 
 Delivers PRD E06 (CAP-7). After a crafting session, the player copies one of two searches for a Jewel Type and pastes it into the stash. The first marks jackpots. The second marks good jewels in general.
 
-The in-game test of 2027-01-01 confirmed the form of the searches. OQ-55 to OQ-57 are open. Story 6.1 uses the recommended values as provisional constants. Story 6.2 waits for the answers.
+The in-game test of 2027-01-01 confirmed the form of the searches. The owner settled OQ-55 to OQ-57 on the same day.
 
 ## Outcome
 
@@ -53,7 +53,7 @@ None. No OKR of the initiative measures the check after a session.
 - **E06-REQ-04 — Honest coverage:** Each text shall carry its counts from the check of `AD-53`.
 - **E06-REQ-05 — Jewel pool:** The builder shall take its modifiers from the jewel pool of `AD-53`, with item text and affix names.
 - **E06-REQ-06 — One click:** WHEN the player clicks a button, the page shall copy a finished text.
-- **E06-REQ-07 — Words:** The page shall show the coverage, the accuracy, the triples without a price and the active filters in words.
+- **E06-REQ-07 — Words:** The page shall show the coverage, the accuracy and the triples without a price in words.
 - **E06-REQ-08 — Off with a reason:** IF a search has no triple, no text yet or no pool, THEN its button shall be off and the reason shall show.
 
 - **E06-REQ-09 — Pool on the page:** Rare Jewels shall get the jewel pool without a fetch of `weights.json`.
@@ -74,6 +74,7 @@ None. No OKR of the initiative measures the check after a session.
 ## Boundaries
 
 - Non-goal: a price or a verdict for one jewel (PRD, *Later*).
+- Non-goal: a search for one build or for chosen modifiers (OQ-57).
 - Non-goal: a second Good search for one type (PA-14).
 - Non-goal: a search that leaves out rings, magic items or other item types. The tab holds only jewels (owner, 2027-01-01).
 - Non-goal: any program that reads or controls the game. The player copies and pastes.
@@ -93,5 +94,5 @@ None. No OKR of the initiative measures the check after a session.
 - Decision: 2027-01-01, the [in-game test](stash-search-test-guide.md) confirmed GM-81 and GM-82. The design does not depend on `^emerald$` (GM-85).
 - Decision: 2027-01-01, no story changes `data/`. The pool is made by a function, and story 6.2 settles how the page gets it.
 - Open question: GM-84, whether the search works in a merchant tab and in the inventory. The page does not claim it.
-- Open question: OQ-55 to OQ-57.
+- Decision: 2027-01-01, the owner settled OQ-55 to OQ-57. The PRD's *Owner decisions* holds them.
 - Assumption: Ruby and Sapphire prices will have a spread like the one of Emerald. The first real prices decide.

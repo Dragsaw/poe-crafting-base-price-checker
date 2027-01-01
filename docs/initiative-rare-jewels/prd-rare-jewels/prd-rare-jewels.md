@@ -25,7 +25,7 @@ sources:
 - [Journeys](#journeys): UJ-11 to UJ-17
 - [Capabilities Matrix](#capabilities-matrix): CAP-1 to CAP-7
 - [Epic map](#epic-map): E01 to E06, first epic and least-sure epic
-- [Deferred decisions and risks](#deferred-decisions-and-risks): OQ-49, OQ-55 to OQ-57 and R-19 to R-27
+- [Deferred decisions and risks](#deferred-decisions-and-risks): OQ-49 and R-19 to R-27
 - [Owner decisions](#owner-decisions): what the owner settled
 - [Assumptions](#assumptions): PA-1 to PA-14, defaults that the owner can change
 
@@ -87,7 +87,7 @@ OKR-4 is retired. INV-13 and INV-15 state its rule. The id is never reused.
 
 ## Scope and non-goals
 
-**In now.** E01 to E05 ship in the first release. E06 follows. The in-game test is done. The owner's answers to OQ-55 to OQ-57 are open, and the build uses the recommended values until then.
+**In now.** E01 to E05 ship in the first release. E06 follows.
 
 - Uncorrupted rare `Ruby`, `Emerald` and `Sapphire` jewels (GM-22, GM-66, GM-67).
 - A hand-curated list of Jewel Triples. It covers the 24 archetypes of the Broad Meta preset and one Duelist archetype for Sand Disk and Banner modifiers.
@@ -95,7 +95,7 @@ OKR-4 is retired. INV-13 and INV-15 state its rule. The id is never reused.
 - The three views, and one page that holds both modes.
 - A faster sync pace that stays inside the trade site's limits.
 - One switch on the sync host that selects crafting bases or rare jewels.
-- Two stash searches for each Jewel Type that the player copies with one click (E06, draft).
+- Two stash searches for each Jewel Type that the player copies with one click (E06).
 
 **Later, and what brings each in.**
 
@@ -292,13 +292,13 @@ INV-20 has a visible effect on the approved list. 416 sets have three active tri
 
 ### Stash search
 
-`[DRAFT]` The player crafts a batch and then asks two questions. Each Jewel Type has one Stash Search for each question.
+The player crafts a batch and then asks two questions. Each Jewel Type has one Stash Search for each question.
 
-- **Jackpot:** does a jewel hold a triple with a price of at least 5 Divine (provisional, OQ-55)? The search finds **every** such triple. When no jewel is marked, no jewel in the tab holds a triple that the page prices at that value.
-- **Good:** does a jewel hold a triple with a price of at least the Payout Threshold? The search finds as many of these triples as it can, highest price first, while at least 1 in 3 of the kinds of jewel that it marks is worth the threshold (provisional, OQ-56).
+- **Jackpot:** does a jewel hold a triple with a price of at least 10 Divine (OQ-55)? The search finds **every** such triple. When no jewel is marked, no jewel in the tab holds a triple that the page prices at that value.
+- **Good:** does a jewel hold a triple with a price of at least the Payout Threshold? The search finds as many of these triples as it can, highest price first, while at least 1 in 5 of the kinds of jewel that it marks is worth the threshold (OQ-56). The owner prefers more good jewels over fewer wrong marks.
 - **Kind of jewel:** one legal set of two prefixes and two suffixes (GM-15, GM-16, GM-67). Each kind counts once, because no source gives spawn weights (GM-66). The share of marked kinds is therefore not a chance in the game.
-- **Real prices only:** both searches use the prices of triples, never a Jackpot Score. A Jackpot Score is never above the highest of its triple prices. A set with a score of at least 5 Divine therefore always holds a triple that the Jackpot search finds.
-- **Filters** (provisional, OQ-57)**:** both follow the Archetype filter and the modifier filter. The Jewel Type filter changes nothing, because each Jewel Type has its own search (OQ-57).
+- **Real prices only:** both searches use the prices of triples, never a Jackpot Score. A Jackpot Score is never above the highest of its triple prices. A set with a score of at least 10 Divine therefore always holds a triple that the Jackpot search finds.
+- **Every build:** both searches cover all triples of their Jewel Type. No filter of the page changes them, apart from the Payout Threshold for the Good search (OQ-57).
 - **No fit:** IF the Jackpot search cannot hold every triple, THEN it drops the lowest prices first, and the page says so before the copy (INV-24).
 - **Jewels only:** the player searches a tab that holds only jewels (owner, 2027-01-01). The searches do not try to leave out other items, such as an Emerald Ring.
 - **No price:** a triple without a price is in no search. The page states their number.
@@ -320,7 +320,7 @@ The price checker holds UJ-1 to UJ-7, and the Augment Advisor holds UJ-8 to UJ-1
 - **UJ-15 — Switch the sync host.** The player publishes the last crafting-base prices, sets the rare-jewels profile and restarts the sync (E01). Rare-jewel prices then publish every 4 hours (E03). The crafting-base data stays as it was.
 - **UJ-16 — League reset.** The player sets the new league. Rare Jewels shows that no triple has a price yet, and the rows return as the sync finds them (E03, E04, E05). Crafting Bases shows the prices of the previous league under their own label (E05). When the host syncs crafting bases again, the first price of the new league ends them.
 
-- **UJ-17 — Check a batch after a crafting session.** `[DRAFT]` The player finishes a batch of jewels. One click copies the Jackpot search for that Jewel Type, and the player pastes it into the stash (E06). Nothing is marked, so there is no known jackpot. A second click copies the Good search. It marks a few jewels, and the player checks each one against the leaderboard.
+- **UJ-17 — Check a batch after a crafting session.** The player finishes a batch of jewels. One click copies the Jackpot search for that Jewel Type, and the player pastes it into the stash (E06). Nothing is marked, so there is no known jackpot. A second click copies the Good search. It marks a few jewels, and the player checks each one against the leaderboard.
 
 ## Capabilities Matrix
 
@@ -332,7 +332,7 @@ The price checker holds UJ-1 to UJ-7, and the Augment Advisor holds UJ-8 to UJ-1
 | **CAP-4 — Leaderboard and synergy** | The ranking of triples and the summary of anchors | E04, E05 | OKR-3 |
 | **CAP-5 — Jackpot inference** | Four-modifier sets valued from their triples | E04, E05 | OKR-3 |
 | **CAP-6 — Rare Jewels mode** | One page with two modes, at no cost to Crafting Bases | E05 | OKR-3 |
-| **CAP-7 — Stash search** (draft) | Two searches for each Jewel Type that mark valuable jewels in the stash, with their coverage in words | E06 | none |
+| **CAP-7 — Stash search** | Two searches for each Jewel Type that mark valuable jewels in the stash, with their coverage in words | E06 | none |
 
 ## Epic map
 
@@ -389,7 +389,7 @@ Saved for this epic:
 
 ### E06: Stash search for valuable jewels
 
-`[DRAFT]` Owns CAP-7. Delivers two searches for each Jewel Type, each copied with one click. Done when the player completes UJ-17 in the game, and a test proves that the Jackpot search finds every triple that it claims. Moves no OKR: OKR-3 measures the lookup before a session, and this epic serves the check after it. Needs E04 and E05. The in-game test of 2027-01-01 confirmed what the searches need (GM-74, GM-77, GM-81, GM-82).
+Owns CAP-7. Delivers two searches for each Jewel Type, each copied with one click. Done when the player completes UJ-17 in the game, and a test proves that the Jackpot search finds every triple that it claims. Moves no OKR: OKR-3 measures the lookup before a session, and this epic serves the check after it. Needs E04 and E05. The in-game test of 2027-01-01 confirmed what the searches need (GM-74, GM-77, GM-81, GM-82).
 
 Saved for this epic:
 
@@ -403,9 +403,6 @@ Saved for this epic:
 | Id | Decision or question | Who settles it | Needed by |
 | --- | --- | --- | --- |
 | **OQ-49 — Search allowance with the session cookie** | How many searches the trade site allows in 6 hours with the cookie in patch 1.0. The answer decides which OKR-1 band is in reach. | Operator | The first live pass of E03 |
-| **OQ-55 — Jackpot limit** | From which triple price is a jewel a jackpot? Recommended: 5 Divine, 25 Emerald triples on 2027-01-01. The highest Jackpot Score on that day was 4.19 Divine, so a limit on scores would say less. | Owner | E06 |
-| **OQ-56 — Accuracy of the Good search** | How many marked kinds must be worth the threshold? Recommended: 1 in 3. For Emerald at 1 Divine this finds 76 of 114 triples. A share of 1 in 2 finds 46, and 1 in 5 finds 87. | Owner | E06 |
-| **OQ-57 — Filters** | Do the searches follow the Archetype and modifier filters? Recommended: yes, and the page names an active filter beside the searches. | Owner | E06 |
 
 **Risks to the whole.**
 
@@ -447,6 +444,9 @@ The owner settled these on 2026-12-30, except where a row names another date. Cl
 | Archetype filter on jackpots | 2026-12-31: only jackpots where the build can use all four modifiers (*4-Mod Jackpot view*). |
 | Payout Threshold of Rare Jewels | 2026-12-31: the control ends at 2 Divine. The Crafting Bases control does not change. |
 | Alert for a stopped sync | 2026-12-31: none. The owner gets no alert when the sync host stops publishing or its trade login fails. |
+| **OQ-55 — Jackpot limit of the stash search** | 2027-01-01: a triple price of 10 Divine or more. |
+| **OQ-56 — Accuracy of the Good search** | 2027-01-01: about 1 in 5 marked kinds is worth the threshold. |
+| **OQ-57 — Filters and the stash search** | 2027-01-01: the searches always cover all builds. They do not follow the Archetype filter or the modifier filter. |
 | Stash tab of the stash search | 2027-01-01: the tab holds only jewels. The search spends no characters on other items. |
 
 ## Assumptions

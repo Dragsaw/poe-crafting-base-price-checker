@@ -428,14 +428,12 @@ One probabilistic model is in use: TypeSafe Jev, in the offline curation tool (A
 
 ### AD-53 — Stash search texts
 
-`[DRAFT]` The in-game test is done. The values of OQ-55 to OQ-57 are provisional.
-
 - **Binds:** E06 (INV-16, INV-24, CAP-7)
 - **Prevents:** a text that misses a triple that the page claims, a wait after the click, and a second reading of the game's search rules.
 - **Rule:**
   - **Form:** `emerald "a|b" "c|d"`: the plain type word, then groups that must all match (GM-77). Lower case, at most 250 characters (GM-74), and at most ten groups, which is what the in-game test proves. The text never holds the exact line `^emerald$` (GM-85).
   - **Construction:** each group holds at least one piece of each chosen triple. A chosen triple can therefore never be lost. The builder adds the group that removes the most wrong kinds for each character. It stops at the share of OQ-56 or when no group fits.
-  - **Provisional values:** the limit of OQ-55 and the share of OQ-56 are named constants in one file. The caller gives the list of triples, so either answer to OQ-57 needs no change in `core`.
+  - **Values:** the limit of OQ-55 and the share of OQ-56 are two named constants in one file. The caller gives every active triple of the type (OQ-57).
   - **Jackpot:** all triples at or above the limit are chosen, and all characters may serve accuracy. **Good:** triples join by price, highest first. A triple that breaks the share is left out. Several orders run from a fixed seed, and the one with the highest total price wins.
   - **Piece:** a part of the modifier's stat line, at least four characters, with no space at either end. It may end in `$` or start with `^\d.+` (GM-81). It matches no fixed line of a jewel, no tag and no header word (GM-75). It matches no affix name, unless the stat line of that modifier holds the piece too. A stat line has more than one possible wording, for example with and without a `+`. A piece matches all of them or none.
   - **Check:** before the page offers a text, it tests the text again on rebuilt item texts. The stated counts come from this test and not from the construction.
@@ -443,8 +441,8 @@ One probabilistic model is in use: TypeSafe Jev, in the offline curation tool (A
   - **Jewel pool:** the modifiers of one type with slot, item text, affix name and the pairs that can exist together. A pure function makes it from `weights.json`, the stat catalogue, the archetype pools and one table of affix names in `core`. The table comes from the public data of poe.re, because `weights.json` holds no names. A data test fails when a modifier of a pool has no name.
   - **Delivery to the page:** story 6.2 decides how the page gets the pool without `weights.json` (INV-16). It extends AD-50 and AD-51.
   - **Missing pool:** the searches are off with a reason. The three views work.
-  - **Place:** a pure function in `packages/core/src/rare-jewels/`. `web` runs it away from the main thread after the data or a filter changes, and never on the click. A click copies a finished text.
-  - **Budget:** under 8 s for all six texts in the background, and no step on the main thread above 50 ms. The throwaway model took 0.3 s for the Emerald Jackpot text, 1.6 s for the Good text at 1 Divine and 3.0 s at 0.25 Divine. With one pass, the Good text takes 0.2 s to 0.8 s and finds 5% to 11% fewer triples.
+  - **Place:** a pure function in `packages/core/src/rare-jewels/`. `web` runs it away from the main thread after the data or the Payout Threshold changes, and never on the click. A click copies a finished text.
+  - **Budget:** under 8 s for all six texts in the background, and no step on the main thread above 50 ms. `packages/core/src/rare-jewels/stash-search-budget.data.test.ts` holds the timed gate.
 - **Rejected:** one text for all types (PA-14), one group for each triple (too long), and guessed Jackpot Scores as input (INV-10).
 - **Why:** the game reads each line alone (GM-82), so a text cannot say "these three or those three" directly. A list of groups that all must match can say the same.
 
@@ -514,7 +512,7 @@ erDiagram
 | Search body and pricing step | proposed (AD-48) | E03 | `packages/sync/src/rare-jewels/` |
 | Read-time derivations and row shapes | proposed (AD-49) | E04 | `packages/core/src/rare-jewels/` |
 | Published files and loader descriptors | proposed (AD-50, AD-51) | E05 | `packages/web/src/rare-jewels/` |
-| Jewel pool file and search text | draft (AD-53) | E06 | `packages/contracts/src/rare-jewels/`, `packages/core/src/rare-jewels/` |
+| Jewel pool and search texts | proposed (AD-53) | E06 | `packages/contracts/src/rare-jewels/`, `packages/core/src/rare-jewels/` |
 
 ## Capability map
 

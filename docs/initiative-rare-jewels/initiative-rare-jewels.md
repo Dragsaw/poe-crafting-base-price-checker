@@ -47,7 +47,7 @@ The bands and the measurement rules live in the PRD's *OKRs* section.
 | CAP-4 | Leaderboard and synergy | E04, E05 | OKR-3 |
 | CAP-5 | Jackpot inference | E04, E05 | OKR-3 |
 | CAP-6 | Rare Jewels mode | E05 | OKR-3 |
-| CAP-7 | Stash search (draft) | E06 | none |
+| CAP-7 | Stash search | E06 | none |
 
 ## Invariants
 
@@ -123,4 +123,4 @@ The PRD's *Invariants* section binds every child. Each line gives the handle and
 - Decision: 2026-12-31, the owner replaced the search for exactly three modifiers with a search for at least the three modifiers of a triple. Story 3.4 builds it, before the live pass of story 3.3 can count.
 - Decision: 2026-12-31, the owner settled OQ-54: the Mirror rate is for rare jewels only. The PRD's *Owner decisions* holds it.
 - Decision: 2027-01-01, the owner asked for a stash search and said that separate searches for Ruby, Emerald and Sapphire are fine. The in-game test ran on the same day, and GM-74, GM-77, GM-81, GM-82 and GM-85 hold its results. The stash tab of the test and of the use holds only jewels.
-- Open question: OQ-55 to OQ-57, the jackpot limit, the accuracy of the Good search and the filters. Story 6.1 uses the recommended values as provisional constants. The owner answers before story 6.2.
+- Decision: 2027-01-01, the owner settled OQ-55 to OQ-57: 10 Divine, about 1 in 5, and always all builds. The PRD's *Owner decisions* holds them.

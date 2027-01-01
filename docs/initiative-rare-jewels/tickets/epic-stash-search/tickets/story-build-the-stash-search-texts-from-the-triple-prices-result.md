@@ -3,14 +3,14 @@ title: 'Build the stash search texts from the triple prices'
 type: feature
 ticket: '1'
 created: '2027-01-01'
-status: in-progress
+status: in-review
 baseline_revision: '01013ef84fa48dd4909e04221c83677c810c743f'
 route: full
 route_source: auto
 risk: medium
-review: ''
-review_source: ''
-lenses_ran: []
+review: 'thorough'
+review_source: 'auto'
+lenses_ran: [blind-hunter, edge-case-hunter, verification-gap, intent-alignment, deferred-ledger-audit, ocr-delegate]
 review_loop_iteration: 0
 followup_review_recommended: false
 context:
@@ -41,8 +41,8 @@ deferred: []
 
 - INV-8, INV-10, INV-12, INV-15, INV-19 and INV-24 hold. No Jackpot Score is an input.
 - `AD-53` owns the form of a text and the rules for a piece. The PRD's *Stash search* owns the two rules for what a search finds.
-- The jackpot limit (5 Divine) and the Good share (1 in 3) are provisional. Each is one named constant, and both stand in one file.
-- The caller gives the list of triples. The builder applies no filter of its own.
+- The jackpot limit is 10 Divine (OQ-55) and the Good share is 1 in 5 (OQ-56). Each is one named constant, and both stand in one file.
+- The searches cover every active triple of the type. No filter of the page changes them (OQ-57).
 - The same input gives the same text. No clock, no time limit and no unseeded random number decides the result.
 - The reported counts come from a match of the finished text against rebuilt item texts.
 
@@ -56,9 +56,9 @@ deferred: []
 
 | ID | Scenario | Input / State | Expected Output / Behavior | Error Handling |
 |----|----------|--------------|---------------------------|----------------|
-| E06-REQ-01 | Jackpot search | Triples at, above and below 5 Divine | The text finds each triple at 5 or more. A price of exactly 5 counts | None |
+| E06-REQ-01 | Jackpot search | Triples at, above and below 10 Divine | The text finds each triple at 10 or more. A price of exactly 10 counts | None |
 | E06-REQ-01, INV-24 | Jackpot triples do not fit | No text within the limits holds them all | The lowest prices go first. `leftOut` names each one | None |
-| E06-REQ-02 | Good search | Many triples at or above the threshold | At least 1 in 3 marked kinds is worth the threshold. `leftOut` names the rest | None |
+| E06-REQ-02 | Good search | Many triples at or above the threshold | At least 1 in 5 marked kinds is worth the threshold. `leftOut` names the rest | None |
 | E06-REQ-04, INV-8 | No price at all | Each triple unpriced | No text, and the state says "no price". The count of unpriced triples shows | Not an error |
 | E06-REQ-04 | No price at the limit | Prices, all below it | No text, and the state says "none at the limit" | Not an error |
 | E06-REQ-04 | One priced triple | One triple at the limit, all others unpriced | A text that finds it | None |
@@ -91,26 +91,34 @@ deferred: []
 
 **Execution:**
 
-- [ ] `packages/core/src/rare-jewels/jewel-affix-names.ts` -- the table of affix names by stat id, with a credit to https://poe.re -- already written and staged by the planner. Do not edit its content.
-- [ ] `packages/core/src/rare-jewels/jewel-pool.ts` -- the jewel pool of one type: slot, possible stat lines, affix name, pairs that can exist -- E06-REQ-05.
-- [ ] `packages/core/src/rare-jewels/jewel-text.ts` -- possible wordings of a stat line, and the rebuilt text of a whole jewel in the layout of `magic-jewel.txt` -- E06-REQ-03, E06-REQ-04.
-- [ ] `packages/core/src/rare-jewels/search-pieces.ts` -- the pieces that obey `AD-53` -- E06-REQ-03.
-- [ ] `packages/core/src/rare-jewels/stash-search.ts` -- the two provisional constants, the builder, the check, and the function that takes triples from a `RareJewelInput` -- E06-REQ-01 to E06-REQ-04.
-- [ ] `packages/core/src/index.ts` -- exports that story 6.2 needs.
-- [ ] One test file beside each module -- each row of the matrix, and each new guard broken once.
-- [ ] `packages/core/src/rare-jewels/stash-search.data.test.ts` -- the committed data: each modifier has a name and a text, each claimed triple is found, no other type is marked, the same text twice, and the timed budget.
+- [x] `packages/core/src/rare-jewels/jewel-affix-names.ts` -- the table of affix names by stat id, with a credit to https://poe.re -- already written and staged by the planner. Do not edit its content.
+- [x] `packages/core/src/rare-jewels/jewel-pool.ts` -- the jewel pool of one type: slot, possible stat lines, affix name, pairs that can exist -- E06-REQ-05.
+- [x] `packages/core/src/rare-jewels/jewel-text.ts` -- possible wordings of a stat line, and the rebuilt text of a whole jewel in the layout of `magic-jewel.txt` -- E06-REQ-03, E06-REQ-04.
+- [x] `packages/core/src/rare-jewels/search-pieces.ts` -- the pieces that obey `AD-53` -- E06-REQ-03.
+- [x] `packages/core/src/rare-jewels/stash-search.ts` -- the two constants, the builder, the check, and the function that takes triples from a `RareJewelInput` -- E06-REQ-01 to E06-REQ-04.
+- [x] `packages/core/src/index.ts` -- exports that story 6.2 needs.
+- [x] One test file beside each module -- each row of the matrix, and each new guard broken once.
+- [x] `packages/core/src/rare-jewels/stash-search.data.test.ts` -- the committed data: each modifier has a name and a text, each claimed triple is found, no other type is marked, the same text twice, and the timed budget.
 
 **Acceptance Criteria:**
 
 - E06-REQ-01: WHEN the committed data is the input, each Jackpot text shall find every triple at or above the limit, or name it in `leftOut`.
 - E06-REQ-03: The rebuilt text of `Recover 1(1-2)% of maximum Life on Kill` shall equal `magic-jewel.txt`, apart from the tags after the tier.
 - E06-REQ-03: WHEN the base type of a matching jewel changes to another Jewel Type, the text shall not find it.
-- E06-REQ-02: A change of either provisional value shall need an edit of one line.
+- E06-REQ-02: A change of either value shall need an edit of one line.
 - INV-15: The suites of Crafting Bases and the Advisor shall pass unchanged.
 
 ## Implementation Notes
 
+- The parts of the builder and the check are in `packages/core/src/rare-jewels/stash-search/`. The modules that the plan names are at their planned paths.
+- A search has a fourth state, `no-text`: triples are at the limit, and no text can hold one of them. An impossible triple is the only known case.
+- The repository has no source for the tag words, for the name of a rare jewel and for the price notes. `jewel-text.ts` holds a wide list of tags, `?` as the name, and two forms of a note.
+
 ## Plan Change Log
+
+- 2027-01-01, a change of the intent by the owner, before the review: 10 Divine in place of 5, 1 in 5 in place of 1 in 3, and no page filter. The contract above holds the new values. `stashSearchTriples` lost its two filters. KEEP: the builder itself did not change.
+- The timed case is in `stash-search-budget.data.test.ts`, because `pnpm test:budget` runs only files with `budget.data` in the name.
+- The internal parts are in a subdirectory, because a directory holds at most 25 TypeScript files.
 
 ## Review Triage Log
 

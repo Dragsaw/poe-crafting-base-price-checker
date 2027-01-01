@@ -26,7 +26,7 @@ risk: medium
 
 Before this story, no code can say which short text marks the valuable jewels. After it, a pure function gives two texts for each Jewel Type, with the count of triples that each one finds and leaves out. This story changes nothing on screen.
 
-**Provisional values.** The owner has not answered OQ-55 to OQ-57. The story uses the recommended values: 5 Divine, and 1 in 3. Each one is a named constant, and both stand in one file. The caller gives the list of triples, so the answer to OQ-57 changes no code in `core`.
+**Values.** The owner settled 10 Divine (OQ-55) and about 1 in 5 (OQ-56). Each one is a named constant, and both stand in one file. The searches cover every active triple of the type (OQ-57).
 
 ## Requirements
 
@@ -37,7 +37,7 @@ Before this story, no code can say which short text marks the valuable jewels. A
 - **E06-REQ-03 — Safe pieces:** No piece shall match a fixed line of a jewel, a tag, a header word, or the affix name of a modifier whose stat line it does not match.
 - **E06-REQ-03 — Type word:** Each text shall start with the plain type word and never with `^emerald$` (GM-85).
 - **E06-REQ-03 — Real wording:** A piece shall match each possible wording of a stat line, or none. This covers a leading `+`, a value without a range (GM-51) and a negative roll that reads `reduced` (GM-53).
-- **E06-REQ-03 — Same result:** The same data and filters shall give the same text on each run.
+- **E06-REQ-03 — Same result:** The same data and threshold shall give the same text on each run.
 - **E06-REQ-04 — Counts:** The function shall take its counts from a second match on rebuilt item texts.
 - **E06-REQ-04 — Without a price:** The function shall return the count of active triples without a price.
 - **E06-REQ-05 — Pool:** A pure function shall make the jewel pool from the Weights File, the archetype pools, the stat catalogue and the table of affix names.
