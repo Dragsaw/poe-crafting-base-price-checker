@@ -405,10 +405,6 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     of AD-47 has the same limit. No jewel modifier in the present `data/weights.json` has a `blockedByTags` value, so revisit this when one has.
   retry_when: never — needs a human
 
-- source_spec: `docs/initiative-rare-jewels/tickets/epic-pure-valuation-core/tickets/story-infer-four-modifier-jackpots-from-triple-prices-result.md`
-  summary: Share one `getOrAdd` helper between `synergy.ts` and `jackpots.ts` in `packages/core/src/rare-jewels/`.
-  evidence: Each file has a private copy, because story 4.2 forbids a change to the code of story 4.1.
-
 - source_spec: `docs/initiative-rare-jewels/tickets/epic-pure-valuation-core/tickets/story-hide-near-zero-and-mixed-jackpots-and-give-mirror-a-rate-result.md`
   summary: Warn in `pnpm currencies:refresh` when a rate makes a very large jump from the rate in the file.
   evidence: `planRates` in `tools/currencies-refresh/plan.ts` accepts each price above 0 from poe2scout, for every currency. A wrong
@@ -497,22 +493,12 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
 ## Deferred from: rare jewels story 5.2 (2026-12-31)
 
 - source_spec: `docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-show-the-3-mod-leaderboard-and-the-mod-synergy-summary-result.md`
-  summary: [NOTE FOR UX] Write the open words and controls of the Leaderboard and Synergy views in `EXPERIENCE.md`.
-  evidence: *Rare Jewels mode* does not state eight points that `packages/web/src/rare-jewels/` had to choose. (1) The headings
-    `Single modifiers` and `Pairs`. (2) The column labels of the Leaderboard, and the
-    accessibility labels `View` and `Order`. (3) The picker: a header button opens one panel
-    under the header, with checkboxes. Only its search field, its count and `clear choices` are written. (4) A new Jewel Type drops the choices that the type does not have. (5) The
-    view table puts the highest price before the hit rate, but the sentence below it and PA-5 put the hit rate directly
-    beside the median. The page follows the sentence. (6) A picker button is 200px wide and cuts the chosen
-    names, against *What may be cut*. The full names show on hover. The Archetypes cell of a Leaderboard row does the same. (7) State 55 shows in the Leaderboard when only triples
-    without a price match, and the no-price group stands below it. (8) A change of view closes open pairs, the no-price group and grown lists.
-  retry_when: never — needs a human
-
-- source_spec: `docs/initiative-rare-jewels/prd-rare-jewels/prd-rare-jewels.md`
-  summary: [NOTE FOR PM] Decide if the PRD must state when a Synergy figure counts as rough.
-  evidence: Finding 11 of the review of PR #330. `best` has the trust of its own price, and the median is rough when a middle
-    price is rough. AD-49 and `EXPERIENCE.md` both state this rule in full. It changes what the player can rely on, and the PRD
-    has the same kind of rule for Jackpots (PA-10). The rule is a default of the coordinator, not a decision of the owner.
+  summary: [NOTE FOR UX] Write the open words and controls of the Leaderboard view in `EXPERIENCE.md`.
+  evidence: *Rare Jewels mode* does not state six points that `packages/web/src/rare-jewels/` had to choose. (1) The column labels of the
+    Leaderboard, and the accessibility label `View`. (2) The picker: a header button opens one panel
+    under the header, with checkboxes. Only its search field, its count and `clear choices` are written. (3) A new Jewel Type drops the choices that the type does not have. (4) A picker button is 200px wide and cuts the chosen
+    names, against *What may be cut*. The full names show on hover. The Archetypes cell of a Leaderboard row does the same. (5) State 55 shows in the Leaderboard when only triples
+    without a price match, and the no-price group stands below it. (6) A change of view closes open rows, the no-price group and grown lists.
   retry_when: never — needs a human
 
 - source_spec: `docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-show-the-3-mod-leaderboard-and-the-mod-synergy-summary-result.md`
