@@ -278,4 +278,34 @@ Status: built
 - **Review:** 44 findings. 19 rows are patched (medium 11, low 8), none is deferred and 25 are rejected. The reasons are in the log above.
 - **Follow-up review:** recommended, because more than one medium finding was patched. The risk is the changed strings and the rule that hides a late refusal, which no reviewer has read yet.
 - **Verification:** see *Guard breaks* and *Agent browser checks (after review)*. `pnpm check` passes.
-- **Residual risks:** the owner has not confirmed the strings. UJ-17, the paste in the game, is open. GM-84 is open.
+- **Residual risks:** the owner has not confirmed the strings. *Code Review* below changed some of them. UJ-17, the paste in the game, is open. GM-84 is open.
+
+## Code Review
+
+### 2027-01-01 — separate review of PR #339, depth high
+
+14 findings and 4 decisions. All 14 are fixed. The decisions are defaults of the coordinator, and `EXPERIENCE.md` revision 55 says so. Each "break" below makes a test fail.
+
+- [x] F1: after a new value the coverage line described a text that the clipboard did not hold. It now shows only while the page offers exactly the copied text. Break: always keep the last key.
+- [x] F2: a pull request with only `jewel-pools.json` skipped the gate. The filter has `packages/**/*.json` now. Checked with the glob library, not with a CI run.
+- [x] F3: a test gives the price file another league than the config. Break: read the league of the price file.
+- [x] F4: a late answer no longer replaces a right one. Break: accept each answer.
+- [x] F5: the reason and coverage lines of `Good` keep their place, unseen, while a new value is prepared. Breaks: drop each of the two.
+- [x] F6: a test for the pointer that leaves while the button is off. Break: listen on the button.
+- [x] F7: the copy test has a small pool of its own. It passes with the first prefix of each live pool removed.
+- [x] F8: the failure cases of the tool start with an old file. Break: empty the file first. The wrong title is corrected.
+- [x] F9: the paragraphs on `catalogue:refresh` and `jewels:curate` name `pnpm jewels:pools`.
+- [x] F10: `Copied` and its 2 s are in `shared/copied.ts`.
+- [x] F11: no chunk of the page may hold the pool. Break: import the pool in the strip.
+- [x] F12: the bundle test takes its name from the pool file. It passes with the first prefix of each pool removed.
+- [x] F13: a test compares the outlines of an on and an off button. Break: no dashed rule.
+- [x] F14: a test reads the rows before the answer. Break: the rows wait for the texts.
+- D1 new words, D2 look of the Filter button (`DESIGN.md` revision 35), D3 line of the copied button first, D4 UJ-17 in *Flows*.
+
+**Agent browser checks (after this review).** Session `poe-5ede3cf4a118`, 2027-01-01, 18:40 to 18:45 +0100, at 1400 and 400 px on the built page. Commit `d3809982bd523c788a23b6a339461e53dfd3d3ab`, clean tree. Screenshots: `C:/Users/ilyal/AppData/Roaming/orca/chat-scratch/120d5b6410249c1251566dc1d4ae7c88/fix339/`.
+
+- Off buttons are dashed, on buttons solid. With no prices there is one reason and no coverage line.
+- Copy at 1.00 div, then 2.00 div: the line goes back to the hint. Back at 1.00 div it describes the copied text again.
+- Copy by keyboard with the pointer on another button: the line describes the copied button, until the pointer moves to another one.
+- Refused copy: the field has the focus and all of its text is selected.
+- The list kept one position during each change of `Items worth ≥`, with real prices, with a `Good` button off, and with no prices.
