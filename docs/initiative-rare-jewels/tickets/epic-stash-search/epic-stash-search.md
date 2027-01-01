@@ -1,0 +1,92 @@
+---
+type: epic
+title: "Stash search for valuable jewels"
+parent: initiative-rare-jewels
+covers: [CAP-7]
+okrs: []
+invariants: [INV-8, INV-10, INV-12, INV-15, INV-16, INV-18, INV-19, INV-24]
+sources:
+  - docs/initiative-rare-jewels/prd-rare-jewels/prd-rare-jewels.md
+companions:
+  - docs/initiative-rare-jewels/arch-spine-rare-jewels/arch-spine-rare-jewels.md
+  - docs/initiative-rare-jewels/tickets/epic-stash-search/research-stash-search.md
+  - docs/initiative-rare-jewels/tickets/epic-stash-search/stash-search-test-guide.md
+  - docs/initiative-rare-jewels/tickets/epic-stash-search/ux-epic-stash-search/ux-epic-stash-search.md
+  - docs/domain/game-mechanics.md
+after: []
+refined: false
+risk: medium
+---
+
+# Stash search for valuable jewels
+
+## Description
+
+Delivers PRD E06 (CAP-7). After a crafting session, the player copies one of two searches for a Jewel Type and pastes it into the stash. The first marks jackpots. The second marks good jewels in general.
+
+This epic is a **draft**. It starts only after the owner runs the in-game test and answers OQ-55 to OQ-57.
+
+## Outcome
+
+The player checks a full tab with one click and one paste for each search, and knows what the search does not cover (UJ-17).
+
+## OKRs
+
+None. No OKR of the initiative measures the check after a session.
+
+## Invariants
+
+- **INV-8 — A missing price is never zero:** The epic shall obey the PRD's `INV-8`.
+- **INV-10 — Inferred is visible:** The epic shall obey the PRD's `INV-10`.
+- **INV-12 — Active league only:** The epic shall obey the PRD's `INV-12`.
+- **INV-15 — Crafting Bases and Advisor untouched:** The epic shall obey the PRD's `INV-15`.
+- **INV-16 — No cost to Crafting Bases:** The epic shall obey the PRD's `INV-16`.
+- **INV-18 — Never colour alone:** The epic shall obey the PRD's `INV-18`.
+- **INV-19 — Pruned is out:** The epic shall obey the PRD's `INV-19`.
+- **INV-24 — A search never claims more than it covers:** The epic shall obey the PRD's `INV-24`.
+
+## Requirements
+
+- **E06-REQ-01 — Jackpot search:** The builder shall make one text for each Jewel Type that finds every triple at or above the jackpot limit, or report each triple that it leaves out.
+- **E06-REQ-02 — Good search:** The builder shall make one text for each Jewel Type that follows the accuracy rule of the PRD's *Stash search*.
+- **E06-REQ-03 — Game rules:** Each text shall keep the form, the pieces and the length of `AD-53`.
+- **E06-REQ-04 — Honest coverage:** Each text shall carry its counts from the check of `AD-53`.
+- **E06-REQ-05 — Jewel pool:** The mode shall read the modifier pool from the jewel pool file of `AD-53`.
+- **E06-REQ-06 — One click:** WHEN the player clicks a button, the page shall copy a finished text.
+- **E06-REQ-07 — Words:** The page shall show the coverage, the accuracy, the triples without a price and the active filters in words.
+- **E06-REQ-08 — Off with a reason:** IF a search has no triple, no text yet or no pool, THEN its button shall be off and the reason shall show.
+
+## Story Coverage Matrix
+
+| Story | Slice | Requirements covered | Binding invariants | OKRs |
+| --- | --- | --- | --- | --- |
+| 6.1 | Jewel pool file and the search text builder | E06-REQ-01, E06-REQ-02, E06-REQ-03, E06-REQ-04, E06-REQ-05 | INV-8, INV-10, INV-12, INV-15, INV-19, INV-24 | none |
+| 6.2 | The six copy buttons and their words | E06-REQ-06, E06-REQ-07, E06-REQ-08 | INV-15, INV-16, INV-18, INV-24 | none |
+
+## Done when
+
+- A test proves that each Jackpot text finds every triple that it claims, on rebuilt item texts.
+- The player completes UJ-17 in the game: copy, paste, and a check of the marked jewels.
+- A test proves that Crafting Bases loads no new code or data.
+
+## Boundaries
+
+- Non-goal: a price or a verdict for one jewel (PRD, *Later*).
+- Non-goal: a second Good search for one type (PA-14).
+- Non-goal: any program that reads or controls the game. The player copies and pastes.
+- Touch point: `EXPERIENCE.md` and its pinned revision. Only story 6.2 changes them.
+
+## References
+
+- parent — docs/initiative-rare-jewels/initiative-rare-jewels.md, Capabilities
+- prd — docs/initiative-rare-jewels/prd-rare-jewels/prd-rare-jewels.md, *Stash search*, UJ-17, OQ-55 to OQ-57
+- architecture — docs/initiative-rare-jewels/arch-spine-rare-jewels/arch-spine-rare-jewels.md, AD-53
+- domain — docs/domain/game-mechanics.md, GM-74 to GM-84
+
+## Notes
+
+- Decision: 2027-01-01, one text for each Jewel Type. The [research note](research-stash-search.md) holds the numbers.
+- Decision: 2027-01-01, the Jackpot search uses triple prices and not Jackpot Scores, because a score is a guess and never above its highest triple price.
+- Open question: GM-81 to GM-84, which the [in-game test](stash-search-test-guide.md) answers.
+- Open question: OQ-55 to OQ-57.
+- Assumption: Ruby and Sapphire prices will have a spread like the one of Emerald. The first real prices decide.

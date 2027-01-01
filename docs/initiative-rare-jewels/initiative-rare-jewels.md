@@ -21,7 +21,7 @@ risk: medium
 
 ## Description
 
-Prices for curated rare `Ruby`, `Emerald` and `Sapphire` jewels in Path of Exile 2, as a second mode of the existing web page. The [PRD](prd-rare-jewels/prd-rare-jewels.md) owns what the player gets. The [architecture spine](arch-spine-rare-jewels/arch-spine-rare-jewels.md) owns how (`AD-44` to `AD-52`). Game facts are cited by `GM-n` from [game-mechanics.md](../domain/game-mechanics.md). This file holds only the contract that epics and stories build against.
+Prices for curated rare `Ruby`, `Emerald` and `Sapphire` jewels in Path of Exile 2, as a second mode of the existing web page. The [PRD](prd-rare-jewels/prd-rare-jewels.md) owns what the player gets. The [architecture spine](arch-spine-rare-jewels/arch-spine-rare-jewels.md) owns how (`AD-44` to `AD-53`). Game facts are cited by `GM-n` from [game-mechanics.md](../domain/game-mechanics.md). This file holds only the contract that epics and stories build against.
 
 ## Outcome
 
@@ -47,6 +47,7 @@ The bands and the measurement rules live in the PRD's *OKRs* section.
 | CAP-4 | Leaderboard and synergy | E04, E05 | OKR-3 |
 | CAP-5 | Jackpot inference | E04, E05 | OKR-3 |
 | CAP-6 | Rare Jewels mode | E05 | OKR-3 |
+| CAP-7 | Stash search (draft) | E06 | none |
 
 ## Invariants
 
@@ -75,6 +76,7 @@ The PRD's *Invariants* section binds every child. Each line gives the handle and
 - **INV-21 — Links open the active league:** Every child shall keep PRD INV-21 (AD-51).
 - **INV-22 — Frozen prices carry their label:** Every child shall keep PRD INV-22 (price checker FR-31, AD-19).
 - **INV-23 — Results of the present search only:** Every child shall keep PRD INV-23 (AD-47).
+- **INV-24 — A search never claims more than it covers:** Every child shall keep PRD INV-24 (AD-53).
 
 ## Done when
 
@@ -82,6 +84,7 @@ The PRD's *Invariants* section binds every child. Each line gives the handle and
 - The curated list matches the [approved seed](seed/README.md) and passes the legality check (E02, `AD-47`).
 - The operator completes one full live rare-jewels pass within the Passable band of OKR-1, and no crafting-base data file changes (E03).
 - The player completes UJ-11 to UJ-13 on the published site within the Passable band of OKR-3 (E04, E05).
+- The player completes UJ-17 in the game (E06).
 - `pnpm check` passes with the Crafting Bases and Advisor suites unchanged, except where INV-22 applies.
 
 ## Boundaries
@@ -119,3 +122,5 @@ The PRD's *Invariants* section binds every child. Each line gives the handle and
 - Open question: OQ-49, the search allowance with the session cookie in patch 1.0. The operator answers it in the first live pass.
 - Decision: 2026-12-31, the owner replaced the search for exactly three modifiers with a search for at least the three modifiers of a triple. Story 3.4 builds it, before the live pass of story 3.3 can count.
 - Decision: 2026-12-31, the owner settled OQ-54: the Mirror rate is for rare jewels only. The PRD's *Owner decisions* holds it.
+- Decision: 2027-01-01, the owner asked for a stash search and said that separate searches for Ruby, Emerald and Sapphire are fine. E06 is a draft until the in-game test is done.
+- Open question: OQ-55 to OQ-57, the jackpot limit, the accuracy of the Good search and the filters. The owner answers them before E06 starts.

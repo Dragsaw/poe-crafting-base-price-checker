@@ -1,0 +1,49 @@
+# E06 build order. Draft: 6.1 waits for the in-game test and for OQ-55 to OQ-57. 6.2 needs 6.1.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Build the stash search texts from the triple prices"
+description = "A pure function turns the prices into two search texts for each jewel type and states exactly what each text finds and leaves out."
+verify = "Tests prove that each jackpot text finds every claimed triple on rebuilt item texts, stays within 250 characters and is the same on each run."
+covers = ["E06-REQ-01", "E06-REQ-02", "E06-REQ-03", "E06-REQ-04", "E06-REQ-05"]
+okrs = []
+invariants = ["INV-8", "INV-10", "INV-12", "INV-15", "INV-19", "INV-24"]
+context = [
+  "docs/initiative-rare-jewels/arch-spine-rare-jewels/arch-spine-rare-jewels.md",
+  "docs/initiative-rare-jewels/prd-rare-jewels/prd-rare-jewels.md",
+  "docs/initiative-rare-jewels/tickets/epic-stash-search/research-stash-search.md",
+  "docs/domain/game-mechanics.md",
+  "packages/core/src/rare-jewels/legality.ts",
+  "packages/core/src/rare-jewels/priced-triples.ts",
+  "packages/advisor/fixtures/magic-jewel.txt",
+]
+after = ["4.2"]
+hitl = true
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Copy a stash search with one click"
+description = "Six buttons above the views copy the jackpot search or the good search for one jewel type, and one line says what the search covers."
+verify = "Component tests cover each state and string, a browser check copies each text, and the owner completes UJ-17 in the game."
+covers = ["E06-REQ-06", "E06-REQ-07", "E06-REQ-08"]
+okrs = []
+invariants = ["INV-15", "INV-16", "INV-18", "INV-24"]
+context = [
+  "docs/initiative-rare-jewels/tickets/epic-stash-search/ux-epic-stash-search/ux-epic-stash-search.md",
+  "docs/initiative-rare-jewels/arch-spine-rare-jewels/arch-spine-rare-jewels.md",
+  "docs/ux-designs/ux-poe-crafting-base-price-checker-2026-09-13/EXPERIENCE.md",
+  "packages/web/src/rare-jewels/ModeViews.tsx",
+  "packages/web/src/rare-jewels/mode-filters.ts",
+  "packages/web/src/rare-jewels/rare-jewel-artifacts.ts",
+  "packages/web/src/pick-up-filter/PickUpFilter.tsx",
+  "packages/web/src/list/row/trust-words.test.ts",
+  "_bmad/custom/prompts/agent-browser-checks.md",
+]
+after = [1, "5.3"]
+hitl = true
+risk = "medium"
+refine = true

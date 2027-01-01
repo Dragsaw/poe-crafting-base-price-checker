@@ -1,13 +1,13 @@
 ---
 title: "Rare jewels — architecture spine"
 template: arch-spine
-version: 1.5.0
-status: final
+version: 1.6.0
+status: draft
 created: "2026-12-30"
-updated: "2026-12-31"
+updated: "2027-01-01"
 altitude: initiative
 paradigm: "functional core / imperative shell, with rare-jewels submodules in four packages, one chunk runner with two profiles, and offline AI curation"
-binds: [E01, E02, E03, E04, E05]
+binds: [E01, E02, E03, E04, E05, E06]
 sources:
   - docs/initiative-rare-jewels/initiative-rare-jewels.md
   - docs/initiative-rare-jewels/prd-rare-jewels/prd-rare-jewels.md
@@ -16,7 +16,7 @@ sources:
   - docs/initiative-rare-jewels/seed/jev-curation-report.md
   - docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md (AD-1, AD-3, AD-4, AD-7, AD-8, AD-9, AD-10, AD-12, AD-13, AD-15, AD-16, AD-17, AD-19, AD-20, AD-24, AD-25, AD-30, revision 64)
   - docs/initiative-augment-advisor/arch-spine-2026-12-06/arch-spine-augment-advisor.md (AD-32 to AD-43 id allocation)
-  - docs/domain/game-mechanics.md (GM-15, GM-16, GM-35, GM-39, GM-40, GM-65, GM-66, GM-67, GM-68, GM-69, GM-70, GM-73)
+  - docs/domain/game-mechanics.md (GM-15, GM-16, GM-35, GM-39, GM-40, GM-65, GM-66, GM-67, GM-68, GM-69, GM-70, GM-73 to GM-84)
   - fixtures/trade-rare-jewel-exact3-search.json
   - fixtures/trade-rare-jewel-exact3-fetch.json
   - data/weights.json
@@ -30,7 +30,7 @@ sources:
 - [Coupling radar](#coupling-radar): cross-epic seams and the AD that settles each
 - [Design paradigm and boundaries](#design-paradigm-and-boundaries): modules, dependency fence, telemetry
 - [AI and probabilistic boundaries](#ai-and-probabilistic-boundaries): where the one model runs
-- [Invariants and decisions](#invariants-and-decisions): AD-44 to AD-52
+- [Invariants and decisions](#invariants-and-decisions): AD-44 to AD-53
 - [Consistency conventions](#consistency-conventions): files, keys, fixtures, names
 - [Stack](#stack): inherited versions and the offline API
 - [Structural seed and operations](#structural-seed-and-operations): deployment, scaffold, entities, operational bounds
@@ -45,7 +45,7 @@ sources:
 
 **Driving documents.** The [initiative](../initiative-rare-jewels.md) and its [PRD](../prd-rare-jewels/prd-rare-jewels.md) state what to build. The [price checker spine](../../architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md) owns every AD below AD-32. This spine cites those by id. Game facts are cited from [game-mechanics.md](../../domain/game-mechanics.md) by `GM-n`.
 
-**Id ranges.** This spine holds `AD-44` to `AD-52`. The price checker spine allocates the next id, `AD-53`.
+**Id ranges.** This spine holds `AD-44` to `AD-53`. The price checker spine allocates the next id, `AD-54`.
 
 **Numeric bounds.**
 
@@ -68,6 +68,7 @@ sources:
 | INV-16, INV-18, INV-21 | AD-51 |
 | INV-17 | AD-52 |
 | INV-22 | price checker AD-19 |
+| INV-24 | AD-53 |
 
 **Price checker ADs that this spine uses.**
 
@@ -425,6 +426,26 @@ One probabilistic model is in use: TypeSafe Jev, in the offline curation tool (A
 - **Build registration:** `tools/jewels-curate/` joins three hand-written lists: `tsconfig.tools.json`, the `root` project of `vitest.config.ts`, and `TARGETS` in `test/hand-listed-coverage.test.ts`. Its data test lives in `packages/sync/src/rare-jewels/`.
 - **Why:** the method is the one that the owner's approved list came from, so a difference in a later run means a changed input.
 
+### AD-53 — Stash search texts
+
+`[DRAFT]` It waits for the in-game test and for OQ-55 to OQ-57.
+
+- **Binds:** E06 (INV-16, INV-24, CAP-7)
+- **Prevents:** a text that misses a triple that the page claims, a wait after the click, and a second reading of the game's search rules.
+- **Rule:**
+  - **Form:** `^emerald$ "a|b" "c|d"`: the base type line, then groups that must all match (GM-77). Lower case, at most 250 characters (GM-74).
+  - **Construction:** each group holds at least one piece of each chosen triple. A chosen triple can therefore never be lost. The builder adds the group that removes the most wrong kinds for each character. It stops at the share of OQ-56 or when no group fits.
+  - **Jackpot:** all triples at or above the limit are chosen, and all characters may serve accuracy. **Good:** triples join by price, highest first. A triple that breaks the share is left out. Several orders run from a fixed seed, and the one with the highest total price wins.
+  - **Piece:** a part of the modifier's stat line, at least four characters, with no space at either end. It may end in `$` or start with `^\d.+` (GM-81). It matches no fixed line of a jewel, no tag and no header word (GM-75). It matches no affix name, unless the stat line of that modifier holds the piece too.
+  - **Check:** before the page offers a text, it tests the text again on rebuilt item texts. The stated counts come from this test and not from the construction.
+  - **Kinds:** two prefixes and two suffixes of the pool that GM-15 and GM-16 allow together.
+  - **Jewel pool file:** a small derived file under `data/rare-jewels/` with the modifiers of the three types: stat id, slot, text, mod group and affix names. A tool makes it from `weights.json`, the stat catalogue and one imported list of affix names, because `weights.json` holds none. CI compares it with the first two. Rare Jewels loads it, and Crafting Bases does not. The mode still does not fetch `weights.json` for this.
+  - **Missing pool:** the searches are off with a reason. The three views work.
+  - **Place:** a pure function in `packages/core/src/rare-jewels/`. `web` runs it in small idle steps after the data or a filter changes, and never on the click. A click copies a finished text.
+  - **Budget:** under 2 s for all six texts, and no step above 50 ms. The throwaway model needs 0.04 s to 0.3 s for one pass of one Emerald text.
+- **Rejected:** one text for all types (PA-14), one group for each triple (too long), and guessed Jackpot Scores as input (INV-10).
+- **Why:** the game reads each line alone (GM-82), so a text cannot say "these three or those three" directly. A list of groups that all must match can say the same.
+
 ## Consistency conventions
 
 | Concern | Convention |
@@ -491,6 +512,7 @@ erDiagram
 | Search body and pricing step | proposed (AD-48) | E03 | `packages/sync/src/rare-jewels/` |
 | Read-time derivations and row shapes | proposed (AD-49) | E04 | `packages/core/src/rare-jewels/` |
 | Published files and loader descriptors | proposed (AD-50, AD-51) | E05 | `packages/web/src/rare-jewels/` |
+| Jewel pool file and search text | draft (AD-53) | E06 | `packages/contracts/src/rare-jewels/`, `packages/core/src/rare-jewels/` |
 
 ## Capability map
 
@@ -501,6 +523,7 @@ erDiagram
 | E03 | CAP-3 | `sync/src/rare-jewels/` and the `sync` shells | AD-44, AD-46, AD-48 |
 | E04 | CAP-4, CAP-5 | `core/src/rare-jewels/` | AD-44, AD-49 |
 | E05 | CAP-4, CAP-5, CAP-6 | `web/src/`, `tools/prune-pages.mjs` | AD-44, AD-50, AD-51, price checker AD-19 |
+| E06 | CAP-7 | `contracts/src/rare-jewels/`, `core/src/rare-jewels/`, `web/src/rare-jewels/`, `tools/` | AD-44, AD-49, AD-50, AD-51, AD-53 |
 
 ## Cross-initiative changes to the price checker
 
@@ -516,7 +539,7 @@ The price checker documents hold these changes since spine revision 64 and PRD r
 | Crafting Bases shows the previous league under a label until the first price of the active league | AD-19, PRD FR-31 | E05 |
 | The crafting-bases profile leaves out the `mirror` rate | AD-20, PRD FR-23 | E04, story 4.3 |
 | Three more published files | AD-24 | E05 |
-| Id allocation from AD-53 | *Retired AD map* | none |
+| Id allocation from AD-54 | *Retired AD map* | none |
 
 ## Explicitly deferred decisions
 

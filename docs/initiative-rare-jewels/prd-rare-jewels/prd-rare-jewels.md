@@ -1,14 +1,14 @@
 ---
 title: "Rare jewels price intelligence"
 template: prd
-version: 1.10.0
-status: final
+version: 1.11.0
+status: draft
 created: "2026-12-30"
-updated: "2026-12-31"
+updated: "2027-01-01"
 sources:
   - docs/initiative-rare-jewels/forge-rare-jewels/forge-rare-jewels.md
   - docs/initiative-rare-jewels/seed/README.md
-  - docs/domain/game-mechanics.md (GM-15, GM-16, GM-22, GM-23, GM-30, GM-35, GM-38, GM-39, GM-40, GM-65, GM-66, GM-67, GM-68, GM-69, GM-70, GM-73)
+  - docs/domain/game-mechanics.md (GM-15, GM-16, GM-22, GM-23, GM-30, GM-35, GM-38, GM-39, GM-40, GM-65, GM-66, GM-67, GM-68, GM-69, GM-70, GM-73 to GM-84)
   - docs/prds/prd-poe-crafting-base-price-checker-2026-09-12/prd.md (§2.2, §3, FR-5, FR-10, FR-12, FR-23, FR-31, NFR-10)
   - PRODUCT.md
 ---
@@ -20,14 +20,14 @@ sources:
 - [Problem and users](#problem-and-users): what the player cannot see today, why now, and who is out
 - [OKRs](#okrs): full-pass time, curated signal yield, lookup time, counter-metrics
 - [Scope and non-goals](#scope-and-non-goals): in now, later, never, and what changes in the existing product
-- [Invariants](#invariants): INV-1 to INV-23, rules that every epic inherits
+- [Invariants](#invariants): INV-1 to INV-24, rules that every epic inherits
 - [Shared nouns and seams](#shared-nouns-and-seams): Jewel Type, Archetype, Jewel Triple and others, then the price and view rules with the jackpot formulas
-- [Journeys](#journeys): UJ-11 to UJ-16
-- [Capabilities Matrix](#capabilities-matrix): CAP-1 to CAP-6
-- [Epic map](#epic-map): E01 to E05, first epic and least-sure epic
-- [Deferred decisions and risks](#deferred-decisions-and-risks): OQ-49 and R-19 to R-26
+- [Journeys](#journeys): UJ-11 to UJ-17
+- [Capabilities Matrix](#capabilities-matrix): CAP-1 to CAP-7
+- [Epic map](#epic-map): E01 to E06, first epic and least-sure epic
+- [Deferred decisions and risks](#deferred-decisions-and-risks): OQ-49, OQ-55 to OQ-57 and R-19 to R-27
 - [Owner decisions](#owner-decisions): what the owner settled
-- [Assumptions](#assumptions): PA-1 to PA-13, defaults that the owner can change
+- [Assumptions](#assumptions): PA-1 to PA-14, defaults that the owner can change
 
 ## Problem and users
 
@@ -47,7 +47,7 @@ Checks by hand on the trade site are slow. A scan of expensive listings fails, b
 
 **Who it serves.** The owner alone, who is the player, the curator and the operator (price checker PRD §2.2).
 
-**Non-users.** Other players, and a player who wants advice on a jewel in hand.
+**Non-users.** Other players, and a player who wants a verdict on one jewel in hand. The stash search (CAP-7) marks jewels to look at. It gives no price and no verdict for one jewel.
 
 ## OKRs
 
@@ -87,7 +87,7 @@ OKR-4 is retired. INV-13 and INV-15 state its rule. The id is never reused.
 
 ## Scope and non-goals
 
-**In now.** All five epics ship in the first release.
+**In now.** E01 to E05 ship in the first release. E06 follows, after the in-game test and the owner's answers to OQ-55 to OQ-57.
 
 - Uncorrupted rare `Ruby`, `Emerald` and `Sapphire` jewels (GM-22, GM-66, GM-67).
 - A hand-curated list of Jewel Triples. It covers the 24 archetypes of the Broad Meta preset and one Duelist archetype for Sand Disk and Banner modifiers.
@@ -95,10 +95,11 @@ OKR-4 is retired. INV-13 and INV-15 state its rule. The id is never reused.
 - The three views, and one page that holds both modes.
 - A faster sync pace that stays inside the trade site's limits.
 - One switch on the sync host that selects crafting bases or rare jewels.
+- Two stash searches for each Jewel Type that the player copies with one click (E06, draft).
 
 **Later, and what brings each in.**
 
-- **Advice on a rare jewel in hand.** When stash review by hand becomes a bottleneck after E05.
+- **Advice on one rare jewel in hand.** A price or a verdict for a pasted jewel. When the stash search of E06 leaves too many jewels to check by hand.
 - **Price trends between snapshots.** When the owner wants week-over-week movement.
 
 **Never.**
@@ -164,6 +165,8 @@ Every epic inherits these rules. Ids are stable.
 - **INV-22 — Frozen prices carry their label:** WHILE Crafting Bases shows prices of a league that is not active, it shall label them as price checker FR-31 states.
 - **INV-23 — Results of the present search only:** IF an earlier form of the search gave a price or an empty result, THEN the rare-jewels sync and views shall treat that triple as not searched yet.
 
+- **INV-24 — A search never claims more than it covers:** WHEN the page offers a stash search, it shall state how many valuable triples the search finds, how many it leaves out, and that a marked jewel still needs a check.
+
 ## Shared nouns and seams
 
 The nouns of price checker PRD §3 keep their meaning. This table adds the nouns of Rare Jewels.
@@ -175,6 +178,7 @@ The nouns of price checker PRD §3 keep their meaning. This table adds the nouns
 | **Jewel Triple** | Three modifiers on one Jewel Type: two prefixes and one suffix, or one prefix and two suffixes (GM-67) | active, pruned | Curated list. Its price is in the rare-jewels prices |
 | **Synergy Anchor** | One modifier or one pair, summarised over its triples | derived | nobody, derived on read |
 | **Inferred Jackpot** | Two prefixes and two suffixes, valued from four Jewel Triples | four priced, or scarce with three | nobody, derived on read |
+| **Stash Search** | A text that the player pastes into the stash search box of the game. It marks the jewels of one Jewel Type that can hold a valuable triple. | Jackpot, Good | nobody, derived on read |
 | **Sync Profile** | The workload that the sync host runs | crafting bases, rare jewels | Sync host setting |
 
 ```mermaid
@@ -286,6 +290,18 @@ The score still orders the sets by the prices that a player meets. The page says
 
 INV-20 has a visible effect on the approved list. 416 sets have three active triples and a pruned fourth, and 91 more have a fourth that was never a candidate. None of these 507 sets can become a row, scarce or not. 3,628 sets have four active triples. Only those can become a row.
 
+### Stash search
+
+`[DRAFT]` The player crafts a batch and then asks two questions. Each Jewel Type has one Stash Search for each question.
+
+- **Jackpot:** does a jewel hold a triple with a price of at least 5 Divine (OQ-55)? The search finds **every** such triple. When no jewel is marked, no jewel in the tab holds a triple that the page prices at that value.
+- **Good:** does a jewel hold a triple with a price of at least the Payout Threshold? The search finds as many of these triples as it can, highest price first, while at least 1 in 3 of the kinds of jewel that it marks is worth the threshold (OQ-56).
+- **Kind of jewel:** one legal set of two prefixes and two suffixes (GM-15, GM-16, GM-67). Each kind counts once, because no source gives spawn weights (GM-66). The share of marked kinds is therefore not a chance in the game.
+- **Real prices only:** both searches use the prices of triples, never a Jackpot Score. A Jackpot Score is never above the highest of its triple prices. A set with a score of at least 5 Divine therefore always holds a triple that the Jackpot search finds.
+- **Filters:** both follow the Archetype filter and the modifier filter. The Jewel Type filter changes nothing, because each Jewel Type has its own search (OQ-57).
+- **No fit:** IF the Jackpot search cannot hold every triple, THEN it drops the lowest prices first, and the page says so before the copy (INV-24).
+- **No price:** a triple without a price is in no search. The page states their number.
+
 ### Frozen Crafting Bases prices
 
 Price checker FR-31 owns this rule: which league's prices Crafting Bases shows after a league change, their label, and their end. The rule is the same at every league change.
@@ -303,6 +319,8 @@ The price checker holds UJ-1 to UJ-7, and the Augment Advisor holds UJ-8 to UJ-1
 - **UJ-15 — Switch the sync host.** The player publishes the last crafting-base prices, sets the rare-jewels profile and restarts the sync (E01). Rare-jewel prices then publish every 4 hours (E03). The crafting-base data stays as it was.
 - **UJ-16 — League reset.** The player sets the new league. Rare Jewels shows that no triple has a price yet, and the rows return as the sync finds them (E03, E04, E05). Crafting Bases shows the prices of the previous league under their own label (E05). When the host syncs crafting bases again, the first price of the new league ends them.
 
+- **UJ-17 — Check a batch after a crafting session.** `[DRAFT]` The player finishes a batch of jewels. One click copies the Jackpot search for that Jewel Type, and the player pastes it into the stash (E06). Nothing is marked, so there is no known jackpot. A second click copies the Good search. It marks a few jewels, and the player checks each one against the leaderboard.
+
 ## Capabilities Matrix
 
 | ID | Capability | Owning Epics | OKRs Moved |
@@ -313,6 +331,7 @@ The price checker holds UJ-1 to UJ-7, and the Augment Advisor holds UJ-8 to UJ-1
 | **CAP-4 — Leaderboard and synergy** | The ranking of triples and the summary of anchors | E04, E05 | OKR-3 |
 | **CAP-5 — Jackpot inference** | Four-modifier sets valued from their triples | E04, E05 | OKR-3 |
 | **CAP-6 — Rare Jewels mode** | One page with two modes, at no cost to Crafting Bases | E05 | OKR-3 |
+| **CAP-7 — Stash search** (draft) | Two searches for each Jewel Type that mark valuable jewels in the stash, with their coverage in words | E06 | none |
 
 ## Epic map
 
@@ -367,6 +386,15 @@ Saved for this epic:
 - `EXPERIENCE.md` owns every word and control, and `DESIGN.md` owns the look. Both hold provisional entries for this mode.
 - A failure in Crafting Bases data must not block Rare Jewels, and the reverse.
 
+### E06: Stash search for valuable jewels
+
+`[DRAFT]` Owns CAP-7. Delivers two searches for each Jewel Type, each copied with one click. Done when the player completes UJ-17 in the game, and a test proves that the Jackpot search finds every triple that it claims. Moves no OKR: OKR-3 measures the lookup before a session, and this epic serves the check after it. Needs E04 and E05. It starts only after the in-game test confirms GM-77, GM-81 and GM-82.
+
+Saved for this epic:
+
+- The page does not load the modifier pool today. AD-53 settles how it gets one.
+- Ruby and Sapphire had no price on 2027-01-01. Their searches stay off until the first prices arrive.
+
 **Order.** Take up E01 and E02 first, side by side. E02 is the first choice if only one can start, because three epics need its contracts. E03 and E04 follow, side by side. E05 can start its page shell after E02. This document is least sure of E03, because it holds the first full live pass and OQ-49.
 
 ## Deferred decisions and risks
@@ -374,6 +402,9 @@ Saved for this epic:
 | Id | Decision or question | Who settles it | Needed by |
 | --- | --- | --- | --- |
 | **OQ-49 — Search allowance with the session cookie** | How many searches the trade site allows in 6 hours with the cookie in patch 1.0. The answer decides which OKR-1 band is in reach. | Operator | The first live pass of E03 |
+| **OQ-55 — Jackpot limit** | From which triple price is a jewel a jackpot? Recommended: 5 Divine, 25 Emerald triples on 2027-01-01. The highest Jackpot Score on that day was 4.19 Divine, so a limit on scores would say less. | Owner | E06 |
+| **OQ-56 — Accuracy of the Good search** | How many marked kinds must be worth the threshold? Recommended: 1 in 3. For Emerald at 1 Divine this finds 76 of 114 triples. A share of 1 in 2 finds 46, and 1 in 5 finds 87. | Owner | E06 |
+| **OQ-57 — Filters** | Do the searches follow the Archetype and modifier filters? Recommended: yes, and the page names an active filter beside the searches. | Owner | E06 |
 
 **Risks to the whole.**
 
@@ -385,6 +416,7 @@ Saved for this epic:
 - **R-24 — The AI model misjudges a triple.** A good triple can be pruned. Action: a pinned model version, a fixed set of test cases, exceptions by hand, and review of each difference (AD-52).
 - **R-25 — Prices age past 72 h.** A pass without a cookie takes about 92 h, so the oldest rows are marked as unreliable before the next price. The mark is then true. A pass with the cookie has a margin of 26 h. Action: the cookie, OQ-49 and list size.
 - **R-26 — League change freezes the wrong thing.** Both modes share one active league. Without a rule, a new league would empty Crafting Bases. Action: INV-22.
+- **R-27 — A search that marks nothing is read as "worthless".** The search knows only triples with a price, and a game patch can change the search box. Action: INV-24, the count of triples without a price, and the in-game test before the build.
 
 ## Owner decisions
 
@@ -429,5 +461,7 @@ The owner did not decide these. Each is a working default that the owner can cha
 - **PA-11 — A scarce row warns about its score.** The coordinator set this default. `[ASSUMPTION]`
 - **PA-12 — Jackpot formulas stay after the change of the search.** Score, coherence, lift and the warning below 0.5 keep their formulas, and one sentence above the list says that one listed jewel can set several of the prices. No row is hidden or marked for it. The alternative is a mark on each row whose four prices are equal and rest on one listing each. That mark does not find one jewel that is the cheapest of several listings in all four searches. `[ASSUMPTION]`
 - **PA-13 — The lift warning stays, although it can blame the wrong modifier.** When the price of the left-out triple comes from jewels that have the modifier, the lift compares nothing, and the warning below 0.5 is wrong. The published data does not show when this is so. Open question for the owner after the first full pass, together with PA-12: shall the warning stay, have a mark, or not show when the left-out triple has few listings? Story 3.3 counts both cases first. `[ASSUMPTION]`
+
+- **PA-14 — One search for each Jewel Type.** One search for all three types finds fewer valuable jewels, and none of the modelled Sapphire jackpots. The owner said on 2027-01-01 that separate searches are fine. A second Good search for one type is possible later. `[ASSUMPTION]`
 
 PA-4, PA-7 and PA-9 are settled (*Owner decisions*). Their ids are never reused.
