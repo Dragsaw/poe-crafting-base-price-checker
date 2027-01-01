@@ -1,0 +1,15 @@
+Item Class: Jewels
+Rarity: Rare
+Apocalypse Bliss
+Emerald
+--------
+Item Level: 69
+--------
+{ Prefix Modifier "Venomous" (Tier: 1) — Damage, Ailment }
+9(8-12)% increased Magnitude of Poison you inflict
+{ Prefix Modifier "Acrimonious" (Tier: 1) — Damage, Ailment }
+11(8-12)% increased Magnitude of Ailments you inflict
+{ Suffix Modifier "of Enduring" (Tier: 1) — Ailment }
+14(12-18)% increased Elemental Ailment Threshold
+--------
+Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.
