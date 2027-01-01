@@ -259,3 +259,31 @@ Status: built
 - **Follow-up review:** recommended, because more than one medium finding was patched. The risk: the rule for a type without rows is new and came after the review. The separate review of the page that the coordinator planned covers it.
 - **Verification:** the commands above pass. The full `pnpm check` runs in the pre-push hook and in CI. The browser list passes after the last change of code.
 - **Residual risks:** the link was opened by the coordinator for one Emerald pair, signed in. A visitor who is not signed in, a single modifier, Ruby and Sapphire are not tested. UJ-18 is a step of the owner.
+
+## Page review of PR #343 (2027-01-01)
+
+A separate agent reviewed the page and found no wrong chance and no wrong link. The coordinator decided the points F1 to F14. `EXPERIENCE.md`, *Craft tab*, holds the rules and the words that changed, as defaults of the coordinator. They replace what the sections above say about a type without rows, about states 75 and 76, and about the introduction.
+
+- **Fixed:** F1 to F4, F6 to F14, and the words of F5. The filter of F5 is in `deferred-work.md`.
+- **Guards:** each fixed behaviour was broken once, 18 breaks in total. A test failed on each.
+- **One word differs from the decision:** the introduction says `three modifiers at this price`, not `worth this price`. `EXPERIENCE.md`, *Voice and Tone*, keeps `worth` for the threshold, and a test refuses it elsewhere.
+- **Time gates:** 235 ms of 1000 for the chances, 30 ms of 50 for the list.
+
+### Agent browser checks (after the page review)
+
+- **Sessions:** `poe-934f9176d73e-rev1400` and `poe-934f9176d73e-rev420`. **Time:** 2027-01-01 23:11 to 23:12 local. **Code:** the same as in the commit that fixes the review, clean tree. **Page:** the production build, served by `vite preview`, at 1400 and at 420 px. The trade site was blocked.
+- **Screenshots:** `C:/Users/ilyal/AppData/Roaming/orca/chat-scratch/d8c1cbd1f2fcb72895dd0c72e7296aea/craft-tab/after-review/`, 28 files. Each name ends with the width.
+
+| Check | Result |
+|---|---|
+| F1, `Increased Damage with Plant Skills` | Pass. Ruby shows its nine pairs, the first with `at least 1%` |
+| F2, Mace Slam with `Increased amount of Life Leeched` | Pass. State 55, and no Ruby section |
+| F3, `Increased Armour` with `Increased Life Regeneration rate` | Pass. The Ruby section gives the reason, with no state 55 above it |
+| F7, two suffixes, and a pair that one jewel can hold | Pass. The refusal in both lists, and state 76 for the other |
+| A marked chance | Pass. Rank 1, `10%`: `Without them it is 9%` |
+| Both introductions, and the line above the ranked list | Pass. Ruby and Sapphire each have their own words |
+| A chosen build | Pass |
+| Keyboard, and the two other views | Pass. At 420 px the arrow key scrolls the list, and Tab goes to its first link |
+| Network | Pass. No request to the trade site |
+
+Not walked again: a new limit while the old list stays, and the page without a worker. Component tests cover both.
