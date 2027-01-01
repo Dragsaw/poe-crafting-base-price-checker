@@ -148,7 +148,7 @@ Every epic inherits these rules. Ids are stable.
 - **INV-9 — Derived on read:** The rare-jewels views shall derive every row from the published prices at read time.
 - **INV-10 — Inferred is visible:** The 4-Mod Jackpot view shall mark every row as inferred, with its count of priced triples.
 - **INV-11 — Equal odds, and the page says so:** The rare-jewels views shall use no spawn weight (GM-66). WHEN they show a chance, they shall say that it assumes equal odds (GM-87).
-- **INV-25 — A chance without all prices is a minimum:** IF a tracked triple that a finished jewel can hold has no price, THEN the Craft tab shall show the chance as a minimum.
+- **INV-25 — A chance without all prices is a minimum:** IF triples without a price could raise a chance to a higher whole percent, THEN the Craft tab shall show the chance as a minimum.
 - **INV-12 — Active league only:** IF an observation belongs to another league, THEN the rare-jewels views shall leave it out (price checker FR-31).
 
 **Coexistence.**
@@ -250,7 +250,7 @@ Example with three prefixes `P1` to `P3` and three suffixes `S1` to `S3`. The ma
 | Every modifier fits every other | Four finished jewels, each with a chance of 1 in 4. Two hold `P2` | 50% |
 | `P2` and `S2` exclude each other | `P2 + S3` and `P3 + S2` at 3 in 8 each, and `P3 + S3` at 1 in 4. One holds `P2` | 37.5% |
 
-**A missing price makes a chance a minimum.** A triple without a price counts as no hit. A row says "at least" when such a triple of the list can still be on the finished jewel.
+**A missing price makes a chance a minimum.** A triple without a price counts as no hit. So each chance has an upper bound: the chance if each of these triples were a hit. A row says "at least" when that bound is a higher whole percent than the chance. On 2027-01-01 this holds for 27 of 995 Emerald pairs, and for 500 of 516 pairs of the half-priced Ruby.
 
 **A Jewel Type that is still being priced** never ranks among the others. It has its own list below them, with the count of its priced triples. This holds while more than 1 in 20 of its active triples have no answered search in the active league (PA-15).
 
@@ -490,6 +490,6 @@ The owner did not decide these. Each is a working default that the owner can cha
 - **PA-13 — The lift warning stays, although it can blame the wrong modifier.** When the price of the left-out triple comes from jewels that have the modifier, the lift compares nothing, and the warning below 0.5 is wrong. The published data does not show when this is so. Open question for the owner after the first full pass, together with PA-12: shall the warning stay, have a mark, or not show when the left-out triple has few listings? Story 3.3 counts both cases first. `[ASSUMPTION]`
 
 - **PA-14 — One search for each Jewel Type.** One search for all three types finds fewer valuable jewels, and none of the modelled Sapphire jackpots. The owner said on 2027-01-01 that separate searches are fine. A second Good search for one type is possible later. `[ASSUMPTION]`
-- **PA-15 — When a Jewel Type counts as still being priced.** The coordinator set the bound of 1 in 20. A bound of zero would move a whole type down when a curation pass adds a few triples, or when one search fails again and again. A row with a missing price says "at least" in both lists. `[ASSUMPTION]`
+- **PA-15 — When a Jewel Type counts as still being priced.** The coordinator set the bound of 1 in 20. A bound of zero would move a whole type down when a curation pass adds a few triples, or when one search fails again and again. The rule for "at least" holds in both lists. `[ASSUMPTION]`
 
 PA-4, PA-7 and PA-9 are settled (*Owner decisions*). PA-5 ended with the synergy summary. Their ids are never reused.

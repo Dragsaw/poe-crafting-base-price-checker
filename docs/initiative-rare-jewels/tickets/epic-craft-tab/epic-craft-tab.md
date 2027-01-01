@@ -47,7 +47,7 @@ The player opens one tab, reads the best pairs to buy, and opens the trade searc
 
 - **E07-REQ-01 — Chance:** The calculation shall give the exact chance of a hit and of a jackpot for each magic jewel, by the PRD's *Craft tab* rule.
 - **E07-REQ-02 — Legal jewels:** The calculation shall return a row for each magic jewel that can exist, and for no other.
-- **E07-REQ-03 — Minimum:** IF a finished jewel without a hit can hold a tracked triple without a price, THEN the calculation shall mark the chance as a minimum.
+- **E07-REQ-03 — Minimum:** IF a finished jewel without a hit can hold an active triple without a price, THEN the calculation shall return the upper bound of the chance too.
 - **E07-REQ-04 — List:** The board shall apply the filters, the order, the best third modifiers and the split by Jewel Type of the PRD.
 - **E07-REQ-05 — Budget:** The calculation shall meet the budget of `AD-54`, away from the main thread.
 - **E07-REQ-06 — Tab:** The page shall show the tab as `EXPERIENCE.md`, *Craft tab*, describes it, so that its first screen answers what to buy (OKR-3).
@@ -93,6 +93,7 @@ The player opens one tab, reads the best pairs to buy, and opens the trade searc
 - Decision: 2027-01-01, coordinator default: no epic PRD and no epic UX run. The initiative PRD and the UX documents hold the rule, the states and the strings.
 - Decision: 2027-01-01, coordinator default: two stories. 7.1 changes nothing on screen, so its calculation gets a review of its own before the page uses it.
 - Decision: 2027-01-01, coordinator default: the Archetype filter chooses the magic jewels and changes no chance. `EXPERIENCE.md`, *Craft tab*, holds the reason.
+- Decision: 2027-01-01, coordinator default: a row says "at least" only when the missing prices could change the printed percent. The first draft marked each row with any missing price. That was 147 of 995 Emerald pairs, for a possible change of less than one point on most of them.
 - Decision: 2027-01-01, coordinator default: a Jewel Type counts as still being priced while more than 1 in 20 of its active triples have no answer (PA-15).
 - Open question: GM-88, does the trade site accept a search in its address? The coordinator has a sample link tested. Until then the column does not show.
 - Open question: GM-87, are the odds of a jewel craft equal? No source confirms it.

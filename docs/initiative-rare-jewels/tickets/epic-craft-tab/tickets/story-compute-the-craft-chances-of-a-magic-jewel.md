@@ -35,7 +35,7 @@ Before this story, no code can say how often a magic jewel ends as a valuable on
 - **E07-REQ-02 — Excluded pair:** IF two modifiers exclude each other, THEN no row and no finished jewel shall hold both.
 - **E07-REQ-02 — One-way block:** IF a jewel modifier of the committed data blocks another one in one order only, THEN a data test shall fail (GM-16).
 - **E07-REQ-02 — Small pool:** IF no more modifier can join before the jewel has four, THEN the jewel shall count as finished.
-- **E07-REQ-03 — Minimum:** IF a finished jewel without a hit can hold an active triple without a price, THEN the calculation shall mark that chance as a minimum.
+- **E07-REQ-03 — Minimum:** IF a finished jewel without a hit can hold an active triple without a price, THEN the calculation shall return the chance with that jewel as a hit as the upper bound.
 - **E07-REQ-04 — Order:** The board shall order by the chance of a hit, then by the chance of a jackpot.
 - **E07-REQ-04 — No chance:** IF a magic jewel has no chance of a hit, THEN the board shall leave it out.
 - **E07-REQ-04 — Filters:** The Jewel Type, Archetype and modifier filters shall remove rows without a change to a chance.

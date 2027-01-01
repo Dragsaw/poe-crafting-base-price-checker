@@ -1518,7 +1518,7 @@ Sapphire has no prices yet.
 
 - **Pairs first.** The owner buys pairs most of the time. The switch keeps the order of the mockup, with `Single modifiers` first.
 - **The first chance is the largest figure of the row**, because it makes the order.
-- **A chance that is a minimum** reads `at least N%`. The figure rounds down, so the words stay true.
+- **A chance that is a minimum** (PRD INV-25) reads `at least N%`. The figure rounds down, so the words stay true. A missing price that cannot change the printed percent adds no words.
 - **A whole percent is enough.** The odds are an assumption (GM-87), so a decimal would promise too much.
 - **Type still being priced.** It never stands in the ranked list. It has its own heading, its count and its own ranks below that list. A half-priced type would otherwise look like a bad one. With one Jewel Type chosen, the heading and the count stay.
 - **Archetype chooses the magic jewels, not the hits.** It keeps a magic jewel when its modifiers stand together in an active triple of a chosen Archetype. It changes no chance, because the buyer can sell a hit of any build. A chance that counted only one build would be too low, and would hide good jewels. One line says this while an Archetype is chosen.
@@ -1570,7 +1570,7 @@ outline and the journey UJ-17. The note at the top of *Rare Jewels mode* does no
 | Craft introduction, above the list | `Buy a magic jewel with these modifiers, then craft it to four modifiers. A chance is how often the finished jewel holds a set of three modifiers at this price or more. It assumes that every modifier is equally likely. Prices are asking prices, not sales.` |
 | Craft, while an Archetype is chosen | `The chosen builds pick the magic jewels. A chance still counts hits of every build, because you can sell them all.` |
 | Craft column headings | `Jewel Type` · `Buy with` · `N.NN div or more` · `N.NN div or more` · `Best third modifiers (div)`, or `Best pairs to add (div)` for single modifiers · `Magic jewels` |
-| Craft chance | `N%` · `< 1%` · `0%`, only when no hit is possible |
+| Craft chance | `N%` · `< 1%` · `0%`, when no hit is known and less than half a percent is open · `100%` only when each finished jewel is a hit, else `99%` at most |
 | Craft chance that is a minimum | `at least N%` · under 1%: `above 0%` · no hit so far: `none yet` |
 | Craft, type still being priced, under its heading | `N of M <Type> triples have a price so far. These chances can still rise.` |
 | Craft, type without a price, under its heading | `<Type> has no prices yet.` |
