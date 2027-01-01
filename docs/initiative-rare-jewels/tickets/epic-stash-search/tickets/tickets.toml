@@ -1,4 +1,4 @@
-# E06 build order. Draft: 6.1 waits for the in-game test and for OQ-55 to OQ-57. 6.2 needs 6.1.
+# E06 build order. 6.1 uses provisional values for OQ-55 to OQ-57. 6.2 needs 6.1 and the answers to OQ-55 to OQ-57.
 
 [[entry]]
 id = 1
@@ -19,7 +19,7 @@ context = [
   "packages/advisor/fixtures/magic-jewel.txt",
 ]
 after = ["4.2"]
-hitl = true
+hitl = false
 risk = "medium"
 refine = true
 
@@ -29,7 +29,7 @@ type = "story"
 title = "Copy a stash search with one click"
 description = "Six buttons above the views copy the jackpot search or the good search for one jewel type, and one line says what the search covers."
 verify = "Component tests cover each state and string, a browser check copies each text, and the owner completes UJ-17 in the game."
-covers = ["E06-REQ-06", "E06-REQ-07", "E06-REQ-08"]
+covers = ["E06-REQ-06", "E06-REQ-07", "E06-REQ-08", "E06-REQ-09"]
 okrs = []
 invariants = ["INV-15", "INV-16", "INV-18", "INV-24"]
 context = [

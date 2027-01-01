@@ -3,7 +3,7 @@ id: 2
 type: story
 title: "Copy a stash search with one click"
 parent: epic-stash-search
-covers: [E06-REQ-06, E06-REQ-07, E06-REQ-08]
+covers: [E06-REQ-06, E06-REQ-07, E06-REQ-08, E06-REQ-09]
 okrs: []
 invariants: [INV-15, INV-16, INV-18, INV-24]
 context:
@@ -28,14 +28,18 @@ risk: medium
 
 Before this story, the player compares each jewel with the list by eye. After it, six buttons stand above the views: Jackpot and Good, each for Ruby, Emerald and Sapphire. One click copies the text, and one line says what it covers.
 
+**Gate.** Do not start before the owner has answered OQ-55 to OQ-57.
+
 ## Requirements
 
+- **E06-REQ-09 — Pool on the page:** The mode shall get the jewel pool in a small file that the build or a tool makes, and not fetch `weights.json` for it.
+- **E06-REQ-09 — Off the main thread:** The page shall build the texts without a pause that the player can notice.
 - **E06-REQ-06 — One click:** WHEN the player clicks a button, the page shall copy the finished text, with no wait and no other step.
 - **E06-REQ-06 — Never old:** IF the data or a filter changed and the new text is not ready, THEN the page shall not copy the old text.
 - **E06-REQ-07 — Coverage:** The strip shall show the coverage line of the UX companion for the button in use.
 - **E06-REQ-07 — Filters:** WHILE an Archetype or a modifier is chosen, the strip shall name it.
 - **E06-REQ-08 — Off with a reason:** IF a search has no triple at its value, THEN its button shall be off and the reason shall show as text.
-- **E06-REQ-08 — Missing pool:** IF the jewel pool file does not load, THEN one line shall replace the strip and the views shall work.
+- **E06-REQ-08 — Missing pool:** IF the jewel pool does not load, THEN one line shall replace the strip and the views shall work.
 - **E06-REQ-08 — Copy refused:** IF the browser refuses the copy, THEN the page shall show the text in a field, selected.
 
 ## Invariants & Boundaries
@@ -59,7 +63,7 @@ Before this story, the player compares each jewel with the list by eye. After it
 | Crafting Bases loads nothing new | The test of `AD-51`, extended by the pool file |
 | Rule 7 of the review brief | Read the strip as a player: each word, each control, each button that is off |
 | The page stays quick | A filter change shows its rows before the texts are ready |
-| UJ-17 | Owner step: copy and paste all searches in the game. A jewel that holds a priced jackpot triple must light up. Then compare ten marked jewels with the leaderboard |
+| UJ-17 | Owner step: copy and paste all searches in a stash tab that holds only jewels. A jewel that holds a priced jackpot triple must light up. Then compare ten marked jewels with the leaderboard |
 
 ## References
 

@@ -15,8 +15,8 @@ context:
   - packages/core/src/rare-jewels/priced-triples.ts
   - packages/advisor/fixtures/magic-jewel.txt
 after: ["4.2"]
-refined: false
-hitl: true
+refined: true
+hitl: false
 risk: medium
 ---
 
@@ -26,7 +26,7 @@ risk: medium
 
 Before this story, no code can say which short text marks the valuable jewels. After it, a pure function gives two texts for each Jewel Type, with the count of triples that each one finds and leaves out. This story changes nothing on screen.
 
-**Gate.** Do not start before the in-game test is done and the owner has answered OQ-55 to OQ-57. IF the test retires GM-81 or GM-82, THEN change `AD-53` first.
+**Provisional values.** The owner has not answered OQ-55 to OQ-57. The story uses the recommended values: 5 Divine, and 1 in 3. Each one is a named constant, and both stand in one file. The caller gives the list of triples, so the answer to OQ-57 changes no code in `core`.
 
 ## Requirements
 
@@ -35,10 +35,14 @@ Before this story, no code can say which short text marks the valuable jewels. A
 - **E06-REQ-02 — Good search:** The Good text shall keep the accuracy share of the PRD and add triples by price, highest first.
 - **E06-REQ-03 — Limits:** Each text shall have at most 250 characters, at most ten groups and the form of `AD-53`.
 - **E06-REQ-03 — Safe pieces:** No piece shall match a fixed line of a jewel, a tag, a header word, or the affix name of a modifier whose stat line it does not match.
+- **E06-REQ-03 — Type word:** Each text shall start with the plain type word and never with `^emerald$` (GM-85).
+- **E06-REQ-03 — Real wording:** A piece shall match each possible wording of a stat line, or none. This covers a leading `+`, a value without a range (GM-51) and a negative roll that reads `reduced` (GM-53).
 - **E06-REQ-03 — Same result:** The same data and filters shall give the same text on each run.
 - **E06-REQ-04 — Counts:** The function shall take its counts from a second match on rebuilt item texts.
 - **E06-REQ-04 — Without a price:** The function shall return the count of active triples without a price.
-- **E06-REQ-05 — Pool file:** A tool shall write the jewel pool file, and a check shall fail when the file does not agree with `weights.json` or the stat catalogue.
+- **E06-REQ-05 — Pool:** A pure function shall make the jewel pool from the Weights File, the archetype pools, the stat catalogue and the table of affix names.
+- **E06-REQ-05 — Names:** A test on the committed data shall fail when a modifier of a pool has no affix name.
+- **E06-REQ-04 — Few prices:** IF a Jewel Type has no price, or no price at the limit, THEN the function shall return no text and say which of the two it is.
 - **E06-REQ-05 — Partial pool:** The function shall accept the `Sapphire` pool, which is `partial` (A-4).
 
 ## Invariants & Boundaries
@@ -50,8 +54,8 @@ Before this story, no code can say which short text marks the valuable jewels. A
   - `INV-15` (Crafting Bases and Advisor untouched)
   - `INV-19` (Pruned is out)
   - `INV-24` (A search never claims more than it covers)
-- Touched files: `packages/core/src/rare-jewels/`, `packages/contracts/src/rare-jewels/`, one tool under `tools/`, and the new pool file under `data/rare-jewels/`.
-- Must not change: `packages/web`, `packages/sync`, `packages/advisor`, and every other file in `data/`.
+- Touched files: `packages/core/src/rare-jewels/` and the exports of `packages/core`.
+- Must not change: `packages/web`, `packages/sync`, `packages/advisor`, and every file in `data/`.
 
 ## Verification
 
@@ -73,4 +77,4 @@ Before this story, no code can say which short text marks the valuable jewels. A
 
 ## Notes
 
-- Assumption: the builder picks a public source for the affix names, and records it with its date as a `GM-n` fact.
+- Decision: 2027-01-01, the affix names come from the public data of [poe.re](https://poe.re), patch 1.0.1. Its data terms allow small free tools and ask for a credit. Each modifier of the three pools has one name there.

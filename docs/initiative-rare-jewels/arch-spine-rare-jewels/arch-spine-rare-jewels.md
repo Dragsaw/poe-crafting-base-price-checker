@@ -16,7 +16,7 @@ sources:
   - docs/initiative-rare-jewels/seed/jev-curation-report.md
   - docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md (AD-1, AD-3, AD-4, AD-7, AD-8, AD-9, AD-10, AD-12, AD-13, AD-15, AD-16, AD-17, AD-19, AD-20, AD-24, AD-25, AD-30, revision 64)
   - docs/initiative-augment-advisor/arch-spine-2026-12-06/arch-spine-augment-advisor.md (AD-32 to AD-43 id allocation)
-  - docs/domain/game-mechanics.md (GM-15, GM-16, GM-35, GM-39, GM-40, GM-65, GM-66, GM-67, GM-68, GM-69, GM-70, GM-73 to GM-84)
+  - docs/domain/game-mechanics.md (GM-15, GM-16, GM-35, GM-39, GM-40, GM-65, GM-66, GM-67, GM-68, GM-69, GM-70, GM-73 to GM-85)
   - fixtures/trade-rare-jewel-exact3-search.json
   - fixtures/trade-rare-jewel-exact3-fetch.json
   - data/weights.json
@@ -428,20 +428,22 @@ One probabilistic model is in use: TypeSafe Jev, in the offline curation tool (A
 
 ### AD-53 — Stash search texts
 
-`[DRAFT]` It waits for the in-game test and for OQ-55 to OQ-57.
+`[DRAFT]` The in-game test is done. The values of OQ-55 to OQ-57 are provisional.
 
 - **Binds:** E06 (INV-16, INV-24, CAP-7)
 - **Prevents:** a text that misses a triple that the page claims, a wait after the click, and a second reading of the game's search rules.
 - **Rule:**
-  - **Form:** `^emerald$ "a|b" "c|d"`: the base type line, then groups that must all match (GM-77). Lower case, at most 250 characters (GM-74), and at most ten groups, which is what the in-game test proves.
+  - **Form:** `emerald "a|b" "c|d"`: the plain type word, then groups that must all match (GM-77). Lower case, at most 250 characters (GM-74), and at most ten groups, which is what the in-game test proves. The text never holds the exact line `^emerald$` (GM-85).
   - **Construction:** each group holds at least one piece of each chosen triple. A chosen triple can therefore never be lost. The builder adds the group that removes the most wrong kinds for each character. It stops at the share of OQ-56 or when no group fits.
+  - **Provisional values:** the limit of OQ-55 and the share of OQ-56 are named constants in one file. The caller gives the list of triples, so either answer to OQ-57 needs no change in `core`.
   - **Jackpot:** all triples at or above the limit are chosen, and all characters may serve accuracy. **Good:** triples join by price, highest first. A triple that breaks the share is left out. Several orders run from a fixed seed, and the one with the highest total price wins.
-  - **Piece:** a part of the modifier's stat line, at least four characters, with no space at either end. It may end in `$` or start with `^\d.+` (GM-81). It matches no fixed line of a jewel, no tag and no header word (GM-75). It matches no affix name, unless the stat line of that modifier holds the piece too.
+  - **Piece:** a part of the modifier's stat line, at least four characters, with no space at either end. It may end in `$` or start with `^\d.+` (GM-81). It matches no fixed line of a jewel, no tag and no header word (GM-75). It matches no affix name, unless the stat line of that modifier holds the piece too. A stat line has more than one possible wording, for example with and without a `+`. A piece matches all of them or none.
   - **Check:** before the page offers a text, it tests the text again on rebuilt item texts. The stated counts come from this test and not from the construction.
   - **Kinds:** two prefixes and two suffixes of the pool that GM-15 and GM-16 allow together.
-  - **Jewel pool file:** a small derived file under `data/rare-jewels/` with the modifiers of the three types: stat id, slot, text, mod group and affix names. A tool makes it from `weights.json`, the stat catalogue and one imported list of affix names, because `weights.json` holds none. CI compares it with the first two. Rare Jewels loads it, and Crafting Bases does not. The mode still does not fetch `weights.json` for this. The file extends the published files of AD-50 and the data of the mode in AD-51.
+  - **Jewel pool:** the modifiers of one type with slot, item text, affix name and the pairs that can exist together. A pure function makes it from `weights.json`, the stat catalogue, the archetype pools and one table of affix names in `core`. The table comes from the public data of poe.re, because `weights.json` holds no names. A data test fails when a modifier of a pool has no name.
+  - **Delivery to the page:** story 6.2 decides how the page gets the pool without `weights.json` (INV-16). It extends AD-50 and AD-51.
   - **Missing pool:** the searches are off with a reason. The three views work.
-  - **Place:** a pure function in `packages/core/src/rare-jewels/`. `web` runs it in small idle steps after the data or a filter changes, and never on the click. A click copies a finished text.
+  - **Place:** a pure function in `packages/core/src/rare-jewels/`. `web` runs it away from the main thread after the data or a filter changes, and never on the click. A click copies a finished text.
   - **Budget:** under 8 s for all six texts in the background, and no step on the main thread above 50 ms. The throwaway model took 0.3 s for the Emerald Jackpot text, 1.6 s for the Good text at 1 Divine and 3.0 s at 0.25 Divine. With one pass, the Good text takes 0.2 s to 0.8 s and finds 5% to 11% fewer triples.
 - **Rejected:** one text for all types (PA-14), one group for each triple (too long), and guessed Jackpot Scores as input (INV-10).
 - **Why:** the game reads each line alone (GM-82), so a text cannot say "these three or those three" directly. A list of groups that all must match can say the same.

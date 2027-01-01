@@ -6,7 +6,7 @@ created: "2027-01-01"
 
 # Stash search: proposed text for EXPERIENCE.md
 
-Story 6.2 puts this text into `EXPERIENCE.md`, *Rare Jewels mode*, after the owner confirms it. Until then `EXPERIENCE.md` does not change, because tests pin its revision.
+The values `5.00 div` and `1 in 3` are provisional (OQ-55, OQ-56), and so are the words for an active filter (OQ-57). Story 6.2 puts this text into `EXPERIENCE.md`, *Rare Jewels mode*, after the owner confirms it. Until then `EXPERIENCE.md` does not change, because tests pin its revision.
 
 ## Region
 
@@ -22,7 +22,9 @@ Emerald jackpot: finds all 25 triples. 443 have no price yet. About 1 in 6 marke
 - One click on a button copies its text. No filter has to change first.
 - All six buttons always show. The Jewel Type filter does not change them.
 - The value of `Good` is the value of `Items worth ≥`. The value of `Jackpot` is fixed.
-- The last line speaks of the button that has the pointer or the focus, or else of the last one copied. Before that it reads: `Copy one, then paste it into the search box of your stash.`
+- The strip speaks of the stash only. The owner has not tested a merchant tab or the inventory (GM-84).
+- The player needs a tab that holds only jewels. The first line says so, because an Emerald Ring can light up too (GM-85).
+- The last line speaks of the button that has the pointer or the focus, or else of the last one copied. Before that it reads: `Copy one, then paste it into the search box of a stash tab with only jewels.`
 
 ## Strings
 
@@ -31,6 +33,7 @@ Emerald jackpot: finds all 25 triples. 443 have no price yet. About 1 in 6 marke
 | Title | `Copy a stash search` |
 | Button after a copy, for 2 s | `Copied` |
 | Accessibility label of a button | `Copy the jackpot search for Emerald` · `Copy the search for good Emerald jewels` |
+| Hint, before the first copy | `Copy one, then paste it into the search box of a stash tab with only jewels.` |
 | Coverage, all found | `<Type> <search>: finds all N triples.` |
 | Coverage, some left out | `<Type> <search>: finds N of M triples. The dearest one left out is worth N.NN div.` |
 | Triples without a price | `N have no price yet.` |

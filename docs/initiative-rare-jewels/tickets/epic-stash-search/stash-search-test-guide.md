@@ -1,5 +1,24 @@
 # In-game test of the stash search
 
+## Results
+
+The owner ran the test on 2027-01-01 in a stash tab. The facts are in `docs/domain/game-mechanics.md`.
+
+| Text | Seen | Fact |
+| --- | --- | --- |
+| 1 | Every Emerald lit up, and no Ruby or Sapphire | The groups must all match, and a piece can hold a space (GM-77) |
+| 2 | The same items as with text 1: both Emeralds and the Emerald Ring | The exact line did not narrow the search (GM-85). The design uses the plain type word |
+| 3 | Only Emeralds with Attack Speed | Ten groups and all 250 characters are read (GM-74, GM-77) |
+| 4 | Emeralds with Movement Speed and with Attack Speed | `$` and `^\d.+` work inside a choice (GM-81) |
+| 5 | Nothing | A pattern does not reach into the next line (GM-82) |
+| Merchant tab, inventory | Not reported | Still open (GM-84) |
+
+Texts 2 and 4 do not fit together easily. Both stand here as seen, without an explanation.
+
+The owner also decided that the tab holds only jewels. The searches spend no characters on rings or magic items.
+
+## The test
+
 The texts are in [stash-search-test-texts.txt](stash-search-test-texts.txt), one per line, in the order below. Copy each line exactly. The game client must be in English.
 
 **Put these in one stash tab first.** Without them, "nothing lights up" says nothing.
