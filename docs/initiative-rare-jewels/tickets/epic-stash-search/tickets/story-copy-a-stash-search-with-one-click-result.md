@@ -3,7 +3,7 @@ title: 'Copy a stash search with one click'
 type: feature
 ticket: '2'
 created: '2027-01-01'
-status: in-review
+status: built
 baseline_revision: '502ef37814d88109ff0cc86b22cd493b561371ee'
 route: full
 route_source: auto
@@ -12,7 +12,7 @@ review: thorough
 review_source: auto
 lenses_ran: [blind-hunter, edge-case-hunter, verification-gap, intent-alignment, deferred-ledger-audit, impeccable-design-review, ocr-delegate]
 review_loop_iteration: 0
-followup_review_recommended: false
+followup_review_recommended: true
 context:
   - docs/initiative-rare-jewels/tickets/epic-stash-search/tickets/story-copy-a-stash-search-with-one-click.md
   - docs/initiative-rare-jewels/tickets/epic-stash-search/ux-epic-stash-search/ux-epic-stash-search.md
@@ -91,17 +91,17 @@ deferred: []
 
 **Execution:**
 
-- [ ] `tools/jewel-pools/jewel-pools.ts` and `pnpm jewels:pools` in `package.json` -- reads `data/weights.json`, `data/catalogue/stats.json` and the archetypes of `data/rare-jewels/tracked.json`, and writes the three pools to `packages/web/src/rare-jewels/stash-search/jewel-pools.json` with one modifier on each line -- the small file of E06-REQ-09 (about 28 kB). Add a test for the tool.
-- [ ] `packages/web/src/rare-jewels/stash-search/jewel-pools.data.test.ts` -- the committed file equals `jewelPool` over the committed data, for each type. Its failure message says `run pnpm jewels:pools`.
-- [ ] `packages/web/src/rare-jewels/stash-search/build-request.ts` and `stash-search.worker.ts` -- a pure function from a request (type, triples, threshold) to `StashSearches`, and a thin worker around it. Only the worker imports the pool file.
-- [ ] `packages/web/src/rare-jewels/stash-search/use-stash-searches.ts` -- owns the worker. Sends one request at a time, the type that waits longest first. After each answer it sends the newest threshold. Exposes for each type and search: `preparing` or a `StashSearch`, and `unavailable` for the whole.
-- [ ] `packages/web/src/rare-jewels/stash-search/stash-search-copy.ts` -- the strings of *Design Notes*, as functions.
-- [ ] `packages/web/src/rare-jewels/stash-search/use-copied.ts` -- `navigator.clipboard.writeText`, the key that was copied last, the 2 s, and the key whose copy failed.
-- [ ] `packages/web/src/rare-jewels/stash-search/StashSearchStrip.tsx` with its CSS -- the strip.
-- [ ] `packages/web/src/rare-jewels/ModeViews.tsx` -- mounts the strip. Filter changes must not re-create its input.
-- [ ] Tests beside each part for each row of the matrix. Use answers written by hand for the states, and one test with the real builder and a real pool.
-- [ ] `docs/ux-designs/ux-poe-crafting-base-price-checker-2026-09-13/EXPERIENCE.md`, *Rare Jewels mode* -- region, strings, states 65 to 70 and interaction 16, in the words of *Design Notes*. Revision 54 with a reason, and the pin in `trust-words.test.ts`. A test holds each string against the document, as `rare-jewels.test.tsx` does.
-- [ ] `docs/initiative-rare-jewels/arch-spine-rare-jewels/arch-spine-rare-jewels.md`, AD-53 *Delivery to the page* -- the decision of *Design Notes*. `AGENT-WORKFLOW.md`, *A new Weights File* -- add the step `pnpm jewels:pools`, and name the new test as a cause.
+- [x] `tools/jewel-pools/jewel-pools.ts` and `pnpm jewels:pools` in `package.json` -- reads `data/weights.json`, `data/catalogue/stats.json` and the archetypes of `data/rare-jewels/tracked.json`, and writes the three pools to `packages/web/src/rare-jewels/stash-search/jewel-pools.json` with one modifier on each line -- the small file of E06-REQ-09 (about 28 kB). Add a test for the tool.
+- [x] `packages/web/src/rare-jewels/stash-search/jewel-pools.data.test.ts` -- the committed file equals `jewelPool` over the committed data, for each type. Its failure message says `run pnpm jewels:pools`.
+- [x] `packages/web/src/rare-jewels/stash-search/build-request.ts` and `stash-search.worker.ts` -- a pure function from a request (type, triples, threshold) to `StashSearches`, and a thin worker around it. Only the worker imports the pool file.
+- [x] `packages/web/src/rare-jewels/stash-search/use-stash-searches.ts` -- owns the worker. Sends one request at a time, the type that waits longest first. After each answer it sends the newest threshold. Exposes for each type and search: `preparing` or a `StashSearch`, and `unavailable` for the whole.
+- [x] `packages/web/src/rare-jewels/stash-search/stash-search-copy.ts` -- the strings of *Design Notes*, as functions.
+- [x] `packages/web/src/rare-jewels/stash-search/use-copied.ts` -- `navigator.clipboard.writeText`, the key that was copied last, the 2 s, and the key whose copy failed.
+- [x] `packages/web/src/rare-jewels/stash-search/StashSearchStrip.tsx` with its CSS -- the strip.
+- [x] `packages/web/src/rare-jewels/ModeViews.tsx` -- mounts the strip. Filter changes must not re-create its input.
+- [x] Tests beside each part for each row of the matrix. Use answers written by hand for the states, and one test with the real builder and a real pool.
+- [x] `docs/ux-designs/ux-poe-crafting-base-price-checker-2026-09-13/EXPERIENCE.md`, *Rare Jewels mode* -- region, strings, states 65 to 70 and interaction 16, in the words of *Design Notes*. Revision 54 with a reason, and the pin in `trust-words.test.ts`. A test holds each string against the document, as `rare-jewels.test.tsx` does.
+- [x] `docs/initiative-rare-jewels/arch-spine-rare-jewels/arch-spine-rare-jewels.md`, AD-53 *Delivery to the page* -- the decision of *Design Notes*. `AGENT-WORKFLOW.md`, *A new Weights File* -- add the step `pnpm jewels:pools`, and name the new test as a cause.
 
 **Acceptance Criteria:**
 
@@ -112,9 +112,102 @@ deferred: []
 
 ## Implementation Notes
 
+- **`worth`:** the plan used the word for a price. *Voice and Tone* and a test in `App.test.tsx` keep it for the Payout Threshold, so the strings now say "a price of". That test also read the names `WorthTriple` and `worthKinds` of `core` as text, and it now skips these two names. This is the one change to a Crafting Bases suite beside the revision pin.
+- **Strings changed after the review:** see the log. `EXPERIENCE.md` owns them.
+- **Real prices of 2027-01-01:** Emerald has both searches. Ruby has a Good search, and nothing at 10 div. Sapphire has no prices.
+- **New gate cause:** `pnpm test:data` fails after a change of the catalogue, the archetypes or the affix names until `pnpm jewels:pools` runs (`AGENT-WORKFLOW.md`, *A new Weights File*).
+
+### Guard breaks
+
+Each break ran alone against the tests of the strip or the tool. Every one made a test fail, and the run without a break passed. An agent that did not write the code named B01 to B23.
+
+- **Strip (B01 to B11):** not in the Jackpots view; no credit; no hint; last copy before focus; one key for all refused copies; label of Good on Jackpot; `Preparing…` only while all prepare; `Copied` on both rows; no `≥`; no class of the on and off look; coverage lines not stacked.
+- **Copy (B12, C4):** the timer of a good copy hides a later refusal; a late refusal returns with the old threshold.
+- **Lines (B13 to B18, C5, C8):** Good without the count of unpriced triples; a gap of one triple silent; only the first gap shown; no line when all three types are off (no price, and nothing at the value); a tiny price as `0.00`; an off line without the unpriced count; the threshold in the Jackpot row.
+- **Build (B19, B20, C1 to C3, C6, C7):** a fixed threshold in the builder and in the worker; an old Good text on offer; old prices on offer; the worker not ended; another league; two requests at once.
+- **Tool (B21 to B23):** a failed write that reports success; a wrong argument that exits 0; another file name.
+
+### Agent browser checks (after review)
+
+Session `poe-5ede3cf4a118`, 2027-01-01 18:02 +0100, on the built and pruned `packages/web/dist` served under a subpath. Commit `7e697a073f7d3f63d9efccc8b0465e765e140c76` holds that tree, and the tree was clean. Screenshots are in `C:/Users/ilyal/AppData/Roaming/orca/chat-scratch/120d5b6410249c1251566dc1d4ae7c88/check62/`.
+
+| Check | Result |
+| --- | --- |
+| Buttons at the committed data | Emerald both on, Ruby Good on, the other three off with a reason (`1-good-emerald-copied.png`) |
+| Clipboard against `core` | Equal for the three ready buttons at 0.25 div and at 1.00 div, by a click. Equal by Enter and by Space at 1.00 div |
+| Threshold 0.25 to 1.00 div | Good goes off and `Preparing…` shows. Jackpot stays on. All are back after 0.6 s. The height of the strip does not change |
+| Jewel Type and view | Text of the strip the same, no new build (`3-filters.png`). Archetype and modifiers: component test only |
+| No prices at all | Six buttons off, one line (`4-no-prices.png`) |
+| A few Ruby and Emerald prices | Reasons and counts show (`5-few.png`) |
+| Worker file missing | One line in place of the strip, the list works (`6-worker-missing.png`) |
+| Copy refused | Text in the field, all selected, field has the focus (`7-refused.png`) |
+| Keyboard | Tab goes through the buttons that are on, in reading order (`8-keyboard.png`) |
+| 600 and 400 px | The strip stays inside the window (`9-narrow-600.png`, `9-narrow-400.png`) |
+| Main thread | No task of 50 ms or more from load to the last text, and none after the threshold change. The six texts were ready 0.9 s after the strip opened |
+| `/` | Requests no file of the strip |
+| Page errors | None |
+
+The page has one theme, which is dark.
+
 ## Plan Change Log
 
 ## Review Triage Log
+
+### 2027-01-01 — Review pass
+
+- verdicts: 44 findings — high 0, medium 11, low 18, false 14, maybe-false 1
+- findings:
+  - Blind Hunter
+    - `[medium]` `[patch]` A copy refused after the threshold changed comes back with the old threshold and takes the focus — true: the effect ran only when the offer changed. It now reads the result too, with a test.
+    - `[low]` `[patch]` The unavailable line names a cause that can be wrong — it names no cause now.
+    - `[low]` `[reject]` One build error removes all texts — the builder gives the same result on each run, and `core` tests hold it. A state for each type adds a branch for no known case.
+    - `[false]` `[reject]` No `messageerror` handler — requests and answers are plain JSON values, which always clone.
+    - `[low]` `[patch]` A new threshold can change the height — the coverage line is at least two lines high. Measured: no change.
+    - `[low]` `[patch]` "Accurate enough" is wrong for Jackpot — the line says that no search text works for these prices.
+    - `[low]` `[patch]` No evidence for the 50 ms criterion — measured, see the browser checks.
+    - `[low]` `[reject]` Triples are prepared three times — no task reached 50 ms.
+    - `[low]` `[reject]` Jackpot is built again for each threshold — the texts are back after 0.6 s, and a change needs a new function in `core`.
+    - `[low]` `[patch]` The fake worker can answer a request that nobody sent — it throws now.
+    - `[low]` `[reject]` The pool file is cast — the data test compares the file with the output of `core`.
+    - `[low]` `[reject]` No size limit for the worker — it is 39 kB. A limit would be one more gate for data updates.
+    - `[false]` `[reject]` `Copied` has no label — *Strings of the stash search* decides this.
+    - `[low]` `[reject]` `DESIGN.md` has no entry for the strip — it reuses the filter button, and the design lens found the contract met but for its own four points.
+    - `[false]` `[reject]` The record is not complete — true of the plan during the review only.
+  - Edge Case Hunter
+    - `[medium]` `[patch]` Late refusal — the same defect as the first row.
+    - `[low]` `[reject]` A late refusal gives no feedback — the button is off and says `Preparing…`, and an old text may not show.
+    - `[maybe-false]` `[reject]` A ready search that finds no triple — `core` builds only from triples that the pool can hold. A case from real prices would settle it. If true, low.
+    - `[low]` `[reject]` `App.test.tsx` changed beside the pin — needed for two names of `core`, and stated in the notes.
+  - Verification Gap
+    - `[medium]` `[patch]` No test holds the credit and the hint on the strip — added.
+    - `[medium]` `[patch]` No test makes two refused copies in a row — added.
+    - `[medium]` `[patch]` No test runs the worker module — added.
+    - `[medium]` `[patch]` Late refusal — the same defect as the first row.
+  - Intent Alignment
+    - `[false]` `[reject]` Clipboard only as a stub — the browser checks read the real one.
+    - `[medium]` `[patch]` The worker module never runs in a test — added.
+    - `[false]` `[reject]` Main thread not measured — measured.
+    - `[false]` `[reject]` No test that the rows come before the texts — the rows do not read the worker.
+    - `[false]` `[reject]` The pool cannot fail alone — it is part of the worker file, and that case was checked.
+    - `[false]` `[reject]` Prices do not change during a visit — true, and the guard costs nothing.
+    - `[false]` `[reject]` UJ-17 is not in the diff — it is the step of the owner.
+    - `[low]` `[reject]` The owner did not confirm the strings — the memlog and the report say so.
+    - `[false]` `[reject]` No `⚠` at a gap — a line in words shows at all times.
+    - `[low]` `[reject]` The gap of Good shows only in the coverage line — the ticket asks for that line for the button in use, and it shows at the latest with the copy.
+    - `[medium]` `[patch]` With "Most of the jewels", no word asks for a check (INV-24) — added.
+    - `[medium]` `[patch]` The line for nothing at the value hides how many triples have no price — it gives the count now, one line for each button.
+    - `[false]` `[reject]` "Triple" as an internal word — the page uses it in all three views and explains it in the footer.
+    - `[false]` `[reject]` Files outside the list of the ticket — they follow from the bundled pool.
+    - `[false]` `[reject]` `App.test.tsx` — see Edge Case Hunter.
+    - `[false]` `[reject]` `prune-pages.mjs` not changed — no published file.
+  - Deferred Ledger Auditor: no findings.
+  - Impeccable Design Reviewer
+    - `[medium]` `[patch]` The field of a refused copy is not in the verbatim type — it is now.
+    - `[low]` `[patch]` Wrong fill of that field — `{colors.surface}` now.
+    - `[low]` `[patch]` A new threshold can move the list — see Blind Hunter.
+    - `[low]` `[patch]` The coverage line wraps in a label type — `{typography.note}` now.
+  - OCR Delegate Reviewer
+    - `[medium]` `[patch]` Late refusal — the same defect as the first row.
 
 ## Design Notes
 
@@ -175,3 +268,14 @@ These change the proposal of the UX companion in four points. "Marked kinds" is 
 - Narrow window (about 600 and 400 px wide). The page has one theme, which is dark.
 - Longest main-thread task while the texts are built, on the built `dist`.
 - `/` on the built `dist` requests no stash-search file.
+
+## Auto Run Result
+
+Status: built
+
+- **Change:** the strip *Copy a stash search* stands under the filters of Rare Jewels. Six buttons copy a Jackpot or a Good search for Ruby, Emerald or Sapphire.
+- **Files:** the strip, its worker and its tests in `packages/web/src/rare-jewels/stash-search/`, the tool `tools/jewel-pools/` with its file `jewel-pools.json`, the mount in `ModeViews.tsx`, and the bundle test. Documents: `EXPERIENCE.md` revision 54, AD-53 and `AGENT-WORKFLOW.md`.
+- **Review:** 44 findings. 19 rows are patched (medium 11, low 8), none is deferred and 25 are rejected. The reasons are in the log above.
+- **Follow-up review:** recommended, because more than one medium finding was patched. The risk is the changed strings and the rule that hides a late refusal, which no reviewer has read yet.
+- **Verification:** see *Guard breaks* and *Agent browser checks (after review)*. `pnpm check` passes.
+- **Residual risks:** the owner has not confirmed the strings. UJ-17, the paste in the game, is open. GM-84 is open.

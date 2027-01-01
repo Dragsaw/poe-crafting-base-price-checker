@@ -6,7 +6,7 @@ created: "2027-01-01"
 
 # Stash search: proposed text for EXPERIENCE.md
 
-The PRD owns the two values (OQ-55, OQ-56). Story 6.2 puts this text into `EXPERIENCE.md`, *Rare Jewels mode*, after the owner confirms it. Until then `EXPERIENCE.md` does not change, because tests pin its revision.
+The PRD owns the two values (OQ-55, OQ-56). This was the proposal for story 6.2. `EXPERIENCE.md`, *Rare Jewels mode*, owns the text now, and its words differ from the ones below.
 
 ## Region
 
