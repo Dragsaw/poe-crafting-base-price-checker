@@ -12,7 +12,7 @@ export const STILL_PRICED_SHARE = 1 / 20;
 
 const MAX_COMPLETIONS = 3;
 
-/** Shares are compared in these steps: a rounding error must not hide the second key of the order. */
+/** Shares are compared in these steps, so that a rounding error hardly ever hides the second key of the order. */
 const SHARE_STEP = 1e-12;
 
 /** The other modifiers of one hit that holds the magic jewel. */
@@ -27,8 +27,10 @@ export interface CraftBoardRow extends CraftChanceRow {
   readonly jewelType: RareJewelType;
   /** `[jewelType, ...statIds]`, serialised. */
   readonly rowKey: string;
-  /** The dearest first. Empty when each hit of the row leaves out one of its modifiers. */
+  /** The dearest first. Empty when each known hit of the row leaves out one of its modifiers. */
   readonly completions: readonly CraftCompletion[];
+  /** The active triples without a price that hold the magic jewel: each can still turn out to be a completion (INV-8). */
+  readonly openCompletions: number;
 }
 
 export interface CraftBoardRows {
@@ -110,6 +112,7 @@ function rowsOf(input: RareJewelInput, triples: readonly ActiveTriple[], { jewel
         jewelType,
         rowKey: JSON.stringify([jewelType, ...chance.statIds]),
         completions: completionsOf(chance.statIds, holding, threshold, input),
+        openCompletions: holding.filter((triple) => !isPriced(triple)).length,
       }));
   return { singles: rowsFrom(singles), pairs: rowsFrom(pairs) };
 }

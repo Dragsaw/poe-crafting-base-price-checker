@@ -63,7 +63,7 @@ const tier = (id: string, addsTags: readonly string[], blockedByTags: readonly s
 });
 
 describe('a block in one order only', () => {
-  // The sum of AD-54 bars a pair in both orders, so it would be wrong for such a block.
+  // The pool lists only the pairs that are barred in both orders, so the sum of AD-54 would allow such a block.
   it.each(JEWEL_TYPES)('exists for no modifier of %s (E07-REQ-02, GM-16)', (jewelType) => {
     const lookup = poolOf(data.sources.weights, 'jewel', jewelType);
     const tiers = lookup.ok ? [...lookup.pools.prefix.entries, ...lookup.pools.suffix.entries] : [];

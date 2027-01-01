@@ -194,3 +194,22 @@ Status: built
 - **Follow-up review:** yes. The coordinator asked for one at high depth, because the whole tab rests on this calculation.
 - **Verification:** the rare-jewels tests, the typecheck and the lint of the changed files pass. The three types take 173 ms against the limit of 1 s.
 - **Residual risk:** `mode-states.test.tsx` fails until story 7.2, because it reads the synergy strings from `EXPERIENCE.md`. So this story cannot be a pull request of its own.
+
+## Code Review
+
+### 2027-01-01
+
+Extra review at high depth that the coordinator asked for. Lenses: enclosing flow, cross-file and claims, verification gap, intent alignment, standards, OCR delegate, and one gap sweep after the fixes. Skipped: security and concurrency (no trust boundary, no shared state), design (no web file).
+
+> **Code review complete.** 0 `decision-needed`, 6 `patch`, 0 `defer`, 2 rejected.
+
+- [x] [Review][Patch] A row without best third modifiers can still wait for a price, so "no single modifier is enough" is not known. 68 Ruby pairs today. New field `openCompletions`, and its own words in `EXPERIENCE.md` [craft-board.ts]
+- [x] [Review][Patch] No test for a completion at exactly the limit [craft-board.test.ts]
+- [x] [Review][Patch] No test that completions come from every build while an Archetype is chosen [craft-board.test.ts]
+- [x] [Review][Patch] No test that an Archetype triple without a price, or with a low one, keeps its magic jewel [craft-board.test.ts]
+- [x] [Review][Patch] The comment on one-way blocks said the opposite of the effect [craft-budget.data.test.ts]
+- [x] [Review][Patch] The comment on the comparison step promised too much [craft-board.ts]
+- Rejected: completions can name an illegal triple — no active triple of the committed list is illegal or outside its pool (two reviewers measured it), and the sync refuses such a list.
+- Rejected: two equal shares can fall on two sides of a step — no case at 11 thresholds on the committed data, and both rows print the same percent.
+
+The sum, the legality and the order had no finding. Five more breaks of the new guards each made a test fail.

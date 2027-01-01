@@ -95,6 +95,13 @@ describe('craftBoard, the filters', () => {
     expect(namesOf(filtered({ archetypeTags: ['totem', 'bow'] }).ranked.pairs)).toContain('Emerald p0 s0');
   });
 
+  it('keeps a magic jewel of the Archetype whose own triple has no price or a low one (E07-REQ-04)', () => {
+    const own = (stats: string): RareJewelTrackedEntry => tracked(stats, 'Ruby', { archetypeTags: ['melee'] });
+    const hit = tracked('p0 p1 s0', 'Ruby', { archetypeTags: ['bow'] });
+    const { unfinished } = boardOf(pricedInput([[hit, 5], [own('p0 s0 s1')], [own('p1 s0 s2'), 0.1]], { archetypeTags: ['melee'] }));
+    expect(namesOf(unfinished[0]?.pairs ?? []).toSorted(compareByCodeUnit)).toEqual(['Ruby p0 s0', 'Ruby p0 s1', 'Ruby p1 s0', 'Ruby p1 s2']);
+  });
+
   it('keeps the rows with every chosen modifier, and the rows of the chosen type (E07-REQ-04)', () => {
     const { ranked } = filtered({ jewelType: 'Ruby', statIds: ['p0', 's1'] });
     expect(namesOf(ranked.pairs)).toEqual(['Ruby p0 s1']);
@@ -141,6 +148,25 @@ describe('craftBoard, the best third modifiers', () => {
   it('name the two others of each hit for a single modifier', () => {
     const row = boardOf(pricedInput(items)).ranked.singles.find(({ statIds }) => statIds[0] === 'p1');
     expect(row?.completions.map(({ statIds }) => statIds)).toEqual([['p0', 's0']]);
+  });
+
+  it('count a triple that costs exactly the limit (E07-REQ-04)', () => {
+    const row = boardOf(pricedInput([[tracked('p0 p1 s0'), 1]])).ranked.pairs.find(({ statIds }) => statIds.join(' ') === 'p0 s0');
+    expect(row).toMatchObject({ completions: [{ statIds: ['p1'], priceDivine: 1 }], openCompletions: 0 });
+  });
+
+  it('stay empty, with the count of the triples that can still be one (INV-8)', () => {
+    // The hit leaves `s0` out.
+    const waiting = [[tracked('p0 p1 s1'), 5], [tracked('p0 s0 s2')], [tracked('p0 p2 s0')], [tracked('p2 p3 s0')]] as const;
+    const row = boardOf(pricedInput(waiting)).unfinished[0]?.pairs.find(({ statIds }) => statIds.join(' ') === 'p0 s0');
+    expect(row).toMatchObject({ completions: [], openCompletions: 2 });
+  });
+
+  it('come from every build, also while an Archetype is chosen (E07-REQ-04)', () => {
+    const melee = tracked('p0 p1 s0', 'Ruby', { archetypeTags: ['melee'] });
+    const bow = tracked('p0 p2 s0', 'Ruby', { archetypeTags: ['bow'] });
+    const { ranked } = boardOf(pricedInput([[melee, 2], [bow, 9]], { archetypeTags: ['melee'] }));
+    expect(ranked.pairs.find(({ statIds }) => statIds.join(' ') === 'p0 s0')?.completions.map(({ priceDivine }) => priceDivine)).toEqual([9, 2]);
   });
 
   it('follow the limit of the chances and not the newer one of the filter (AD-54)', () => {
