@@ -1,4 +1,5 @@
 import type { RareJewelTrackedEntry } from '@poe/contracts';
+import type { CraftChance } from '@poe/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { closePage, find } from '../../mode/test-support';
@@ -22,6 +23,8 @@ const unsearched = (...names: readonly [string, string, string]): Triple => ({ e
 const sections = (): string[] => all('[data-craft-section]').map((section) => section.dataset['craftSection'] ?? '');
 const UNAVAILABLE = 'The chances are not available. Reload the page to try again.';
 const INTRODUCED = 'craft-introduction';
+/** No chance yet, and the most that the missing prices can give. */
+const upTo = (atMost: number): CraftChance => ({ share: 0, withoutRough: 0, atMost });
 const NO_PRICE_REACHES = '1 of 2 Emerald triples have a price so far. No price so far reaches 0.25 div for this choice.';
 
 describe('a type that is still being priced (E07-REQ-08, INV-25)', () => {
@@ -115,11 +118,15 @@ describe('a half-priced type under two choices', () => {
     expect(craftText('type-still-priced')).toContain('1 of 3 Emerald triples have a price so far. No price so far reaches 0.25 div');
   });
 
-  it('leaves when each modifier, or the build and the modifier, stand only in different triples', async () => {
+  it('stays when the two modifiers stand only in different triples: the craft can add the rest of either', async () => {
     await openCraft(HALF);
     pick('modifiers', statId('p3'), statId('s3'));
-    expect(statementKinds()).toEqual([INTRODUCED, 'no-match']);
-    pick('modifiers', statId('s3'));
+    expect(statementKinds()).toEqual([INTRODUCED, 'type-still-priced']);
+  });
+
+  it('leaves when the build and the modifier stand only in different triples', async () => {
+    await openCraft(HALF);
+    pick('modifiers', statId('p3'));
     pick('archetype', 'bow');
     expect(statementKinds()).toEqual([INTRODUCED, 'every-build', 'no-match']);
     pick('archetype', 'bow', 'mace');
@@ -175,7 +182,12 @@ describe('a type without a price (state 74)', () => {
     await openCraft([RUBY, unsearched('p1', 'p2', 's1')]);
     await setThreshold('2');
     pick('modifiers', statId('p1'));
-    worker('chances').answerAll((request) => ({ jewelType: request.jewelType, threshold: request.threshold, singles: [], pairs: [] }));
+    worker('chances').answerAll(({ jewelType, threshold }) => ({
+      jewelType,
+      threshold,
+      singles: [],
+      pairs: [{ statIds: [statId('p1'), statId('s1')], hit: upTo(jewelType === 'Emerald' ? 0.5 : 0), jackpot: upTo(0) }],
+    }));
     expect(craftText('no-match')).toBe('Nothing matches these filters at 2.00 div.');
     expect(statementKinds()).toEqual([INTRODUCED, 'no-match', 'type-without-price']);
   });

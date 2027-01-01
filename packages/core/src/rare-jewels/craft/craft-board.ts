@@ -39,12 +39,14 @@ export interface CraftBoardRows {
 }
 
 export interface CraftBoardPart extends CraftBoardRows {
-  /** It has a row, or one active triple with a chosen build and every chosen modifier. Without either, no price can give it a row. */
+  /** A magic jewel passes the filters, with or without a chance. */
   readonly canHaveChoice: boolean;
 }
 
 /** A Jewel Type that is still being priced. The counts cover all its active triples, before any filter. */
-export interface CraftBoardSection extends CraftBoardPart {
+export interface CraftBoardSection extends CraftBoardRows {
+  /** It has a row, or a missing price can still give it one. No triple needs to hold both chosen modifiers: the craft adds two. */
+  readonly canHaveRow: boolean;
   readonly jewelType: RareJewelType;
   readonly active: number;
   readonly priced: number;
@@ -91,8 +93,14 @@ function completionsOf(statIds: readonly string[], holding: readonly ActiveTripl
     }));
 }
 
+/** A magic jewel that passes the filters, and the active triples that hold it. */
+interface CraftCandidate {
+  readonly chance: CraftChanceRow;
+  readonly holding: readonly ActiveTriple[];
+}
+
 /** The rows of one type that pass the filters and can end in a hit, in no order. */
-function rowsOf(input: RareJewelInput, triples: readonly ActiveTriple[], { jewelType, threshold, singles, pairs }: CraftChances): CraftBoardPart {
+function partOf(input: RareJewelInput, triples: readonly ActiveTriple[], { jewelType, threshold, singles, pairs }: CraftChances): CraftBoardPart & Pick<CraftBoardSection, 'canHaveRow'> {
   const { filter } = input;
   const byStat = new Map<string, ActiveTriple[]>();
   for (const triple of triples) {
@@ -107,11 +115,14 @@ function rowsOf(input: RareJewelInput, triples: readonly ActiveTriple[], { jewel
   // Without a choice, a pair also stays when it stands together in no triple.
   const isOfChosenBuild = (holding: readonly ActiveTriple[]): boolean =>
     filter.archetypeTags.length === 0 || holding.some(({ entry }) => hasChosenArchetype(entry.archetypeTags, filter));
-  const rowsFrom = (rows: readonly CraftChanceRow[]): CraftBoardRow[] =>
+  const candidatesOf = (rows: readonly CraftChanceRow[]): CraftCandidate[] =>
     rows
-      .filter(({ statIds, hit }) => hit.share > 0 && hasChosenModifiers(statIds, filter))
+      .filter(({ statIds }) => hasChosenModifiers(statIds, filter))
       .map((chance) => ({ chance, holding: holdingOf(chance.statIds) }))
-      .filter(({ holding }) => isOfChosenBuild(holding))
+      .filter(({ holding }) => isOfChosenBuild(holding));
+  const rowsFrom = (candidates: readonly CraftCandidate[]): CraftBoardRow[] =>
+    candidates
+      .filter(({ chance }) => chance.hit.share > 0)
       .map(({ chance, holding }) => ({
         ...chance,
         jewelType,
@@ -119,9 +130,15 @@ function rowsOf(input: RareJewelInput, triples: readonly ActiveTriple[], { jewel
         completions: completionsOf(chance.statIds, holding, threshold, input),
         openCompletions: holding.filter((triple) => !isPriced(triple)).length,
       }));
-  const rows = { singles: rowsFrom(singles), pairs: rowsFrom(pairs) };
-  const isChosen = ({ entry }: ActiveTriple): boolean => hasChosenArchetype(entry.archetypeTags, filter) && hasChosenModifiers(entry.statIds, filter);
-  return { ...rows, canHaveChoice: rows.singles.length > 0 || rows.pairs.length > 0 || triples.some((triple) => isChosen(triple)) };
+  const ofSingles = candidatesOf(singles);
+  const ofPairs = candidatesOf(pairs);
+  const candidates = [...ofSingles, ...ofPairs];
+  return {
+    singles: rowsFrom(ofSingles),
+    pairs: rowsFrom(ofPairs),
+    canHaveChoice: candidates.length > 0,
+    canHaveRow: candidates.some(({ chance }) => chance.hit.atMost > 0),
+  };
 }
 
 function inOrder(parts: readonly CraftBoardPart[]): CraftBoardPart {
@@ -146,13 +163,13 @@ export function craftBoard(input: RareJewelInput, chances: readonly CraftChances
     if (active.length === 0) {
       continue;
     }
-    const rows = rowsOf(input, active, ofType);
+    const part = partOf(input, active, ofType);
     const priced = active.filter((triple) => isPriced(triple)).length;
     const notYetSearched = active.filter((triple) => isNotYetSearched(triple, input.activeLeague)).length;
     if (priced === 0 || notYetSearched / active.length > STILL_PRICED_SHARE) {
-      unfinished.push({ jewelType, active: active.length, priced, ...inOrder([rows]) });
+      unfinished.push({ jewelType, active: active.length, priced, canHaveRow: part.canHaveRow, singles: part.singles.toSorted(compareRows), pairs: part.pairs.toSorted(compareRows) });
     } else {
-      ranked.push(rows);
+      ranked.push(part);
     }
   }
   return {

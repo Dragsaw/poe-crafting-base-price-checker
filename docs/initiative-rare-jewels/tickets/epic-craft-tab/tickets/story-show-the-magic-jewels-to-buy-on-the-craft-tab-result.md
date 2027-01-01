@@ -287,3 +287,31 @@ A separate agent reviewed the page and found no wrong chance and no wrong link. 
 | Network | Pass. No request to the trade site |
 
 Not walked again: a new limit while the old list stays, and the page without a worker. Component tests cover both.
+
+### Recheck: a type without rows (N1, 2027-01-01)
+
+The recheck closed F1 to F14 and found one defect, N1. The rule for F2 hid a type when no triple held both chosen modifiers. But the craft adds two modifiers, so a missing price can still give such a pair a chance. `EXPERIENCE.md`, *Type still being priced*, holds the new rule, a default of the coordinator.
+
+A one-off count compared the page with a second calculation: each missing price set to 1000 div, and the filters written out again. It used the committed data at 1 div.
+
+| Choice | Type | Choices | A missing price can give a row | The type shows | Wrong | Wrong before |
+|---|---|---|---|---|---|---|
+| One modifier | Ruby | 41 | 41 | 41 | 0 | 0 |
+| One modifier | Sapphire | 46 | 46 | 46 | 0 | 3 |
+| Two modifiers that one magic jewel can hold | Ruby | 414 | 414 | 414 | 0 | 82 |
+| Two modifiers that one magic jewel can hold | Sapphire | 525 | 523 | 523 | 0 | 328 |
+| One build with one modifier | Ruby | 1025 | 88 | 88 | 0 | 0 |
+| One build with one modifier | Sapphire | 1150 | 106 | 106 | 0 | 0 |
+
+- **Other limits:** 0 wrong at 0.25 and at 10 div too, and at 1 div for all modifiers of the pool.
+- **Old rule and new rule:** for a build with a modifier they agree in each choice, at each limit.
+- **State 55** now reads if a magic jewel of a complete type passes the filters, with or without a chance. It does not read the bound: a complete type with low prices would else lose state 55 beside a type without a price.
+- **Guards:** five rules were broken once each. A test failed on each.
+- **Browser:** session `poe-934f9176d73e-rev1400`, 2027-01-01 23:45 local, the production build of the code in this commit, 1400 px, the trade site blocked and no request to it. Screenshots: `C:/Users/ilyal/AppData/Roaming/orca/chat-scratch/d8c1cbd1f2fcb72895dd0c72e7296aea/craft-tab/n1/`, 4 files.
+
+| Check | Result |
+|---|---|
+| `Increased maximum Energy Shield` with `Increased Freeze Buildup with Quarterstaves` | Pass. `Sapphire has no prices yet.`, and no state 55 |
+| `Increased Damage with Warcries` with `Increased Life Regeneration rate` | Pass. The Ruby section says that no price so far reaches 1.00 div, and no state 55 |
+| Mace Slam with `Increased amount of Life Leeched` | Pass. State 55, and no Ruby section |
+| No filter | Pass. The ranked list, the Ruby section and the Sapphire section |

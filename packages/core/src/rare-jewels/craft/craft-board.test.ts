@@ -224,7 +224,7 @@ describe('craftBoard, a type that is still being priced', () => {
     const entry = tracked('p0 p1 s0');
     expect(boardOf(inputOf([entry], [publishedAs(entry, { state: 'no-listings' })]))).toEqual({
       ranked: { singles: [], pairs: [], canHaveChoice: false },
-      unfinished: [{ jewelType: 'Ruby', active: 1, priced: 0, singles: [], pairs: [], canHaveChoice: true }],
+      unfinished: [{ jewelType: 'Ruby', active: 1, priced: 0, singles: [], pairs: [], canHaveRow: true }],
       holdsChosen: true,
     });
   });
@@ -243,24 +243,32 @@ describe('craftBoard, a type that is still being priced', () => {
     expect(sectionsOf({ archetypeTags: ['bow'], statIds: ['p0'] })).toEqual(['Ruby', 'Emerald', 'Sapphire']);
   });
 
-  it('can have a choice only with a row, or with one triple of a chosen build that has every chosen modifier', () => {
+  it('can have a row exactly when a missing price can still bring a magic jewel of the choice over the limit', () => {
     const entries = [['p0 p1 s0', 'melee'], ['p2 p3 s1', 'bow'], ['p2 p3 s2', 'melee']].map(([stats = '', tag = '']) => tracked(stats, 'Ruby', { archetypeTags: [tag] }));
     const partOf = (filter: Partial<RareJewelFilter>, priceDivine?: number) => boardOf(pricedInput(entries.map((entry) => [entry, entry === entries[0] ? priceDivine : undefined]), filter)).unfinished[0];
-    const canHave = (filter: Partial<RareJewelFilter>, priceDivine?: number): boolean | undefined => partOf(filter, priceDivine)?.canHaveChoice;
-    // Two modifiers: together in a triple, or each in another one.
-    expect([canHave({ statIds: ['p2', 's1'] }), canHave({ statIds: ['p0', 's1'] })]).toEqual([true, false]);
-    // A build with a modifier, the same way.
+    const canHave = (filter: Partial<RareJewelFilter>, priceDivine?: number): boolean | undefined => partOf(filter, priceDivine)?.canHaveRow;
+    // Two modifiers: together in a triple, or each in another one. The craft can add the two that are missing.
+    expect([canHave({ statIds: ['p2', 's1'] }), canHave({ statIds: ['p0', 's1'] })]).toEqual([true, true]);
+    // A build with a modifier needs one triple with both: it says which jewels the player uses.
     expect([canHave({ archetypeTags: ['bow'], statIds: ['s1'] }), canHave({ archetypeTags: ['bow'], statIds: ['s2'] })]).toEqual([true, false]);
     expect(canHave({ archetypeTags: ['totem'] })).toBe(false);
     // `s3` stands in no triple, but a jewel with it can still become the hit.
-    expect(canHave({ statIds: ['s3'] })).toBe(false);
+    expect(canHave({ statIds: ['s3'] })).toBe(true);
     expect([canHave({ statIds: ['s3'] }, 5), partOf({ statIds: ['s3'] }, 5)?.pairs.length]).toEqual([true, 2]);
   });
 
-  it('gives the same answer for the complete types together', () => {
+  it('cannot have a row for a choice that only priced triples below the limit can complete', () => {
+    const entries = [[tracked('p0 p1 s0', 'Ruby', { archetypeTags: ['bow'] }), 0.1], [tracked('p2 p3 s1')], [tracked('p2 p3 s2')]] as const;
+    const canHave = (filter: Partial<RareJewelFilter>): boolean | undefined => boardOf(pricedInput(entries, filter)).unfinished[0]?.canHaveRow;
+    expect([canHave({ archetypeTags: ['bow'], statIds: ['p0', 's0'] }), canHave({ statIds: ['p2', 's0'] })]).toEqual([false, true]);
+  });
+
+  it('says if a complete type has a magic jewel of the choice, also without a chance', () => {
     const entries = [[tracked('p0 p1 s0'), 0.1], [tracked('p0 p1 s0', 'Emerald')]] as const;
     expect(boardOf(pricedInput(entries, { statIds: ['p0'] })).ranked).toEqual({ singles: [], pairs: [], canHaveChoice: true });
-    expect(boardOf(pricedInput(entries, { statIds: ['p3'] })).ranked.canHaveChoice).toBe(false);
+    // `p3` stands in no triple, but a magic jewel can hold it. None can hold two prefixes.
+    const canHave = (...statIds: string[]): boolean => boardOf(pricedInput(entries, { statIds })).ranked.canHaveChoice;
+    expect([canHave('p3'), canHave('p0', 'p3')]).toEqual([true, false]);
   });
 
   it('shows nothing of a type without an active triple, and no pruned triple (INV-19)', () => {

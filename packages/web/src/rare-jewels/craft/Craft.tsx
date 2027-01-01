@@ -85,7 +85,7 @@ function Section({ section, context }: { readonly section: CraftBoardSection; re
 function Board({ board, context }: { readonly board: CraftBoard; readonly context: ListContext }): JSX.Element {
   const { list, threshold } = context;
   const { ranked } = board;
-  const unfinished = board.unfinished.filter(({ canHaveChoice }) => canHaveChoice);
+  const unfinished = board.unfinished.filter(({ canHaveRow }) => canHaveRow);
   // A half-priced type gives its own reason. One without a price gives none for a complete type that has no row.
   const isExplained = ranked.canHaveChoice ? unfinished.some(({ priced }) => priced > 0) : unfinished.length > 0;
   return (
