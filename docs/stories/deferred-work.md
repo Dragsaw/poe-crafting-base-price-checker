@@ -659,3 +659,19 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     Nobody has tested either on the trade site for magic jewels, and no agent may open that site. After a test, the change is one filter in
     `packages/web/src/rare-jewels/craft/magic-search-link.ts`, and the sentence goes.
   retry_when: never — needs a human
+
+## Deferred from: the retrospective of rare jewels epic E07 (2027-01-02)
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-craft-tab/epic-craft-tab-retrospective.md`
+  summary: Owner check of the Craft tab: UJ-18 on the published page and in the game, and the trade links that nobody has opened.
+  evidence: The *Done when* of epic E07 asks for UJ-18. One link was opened, for an Emerald pair in a signed-in browser (GM-88). Nobody has
+    opened the link of a Ruby, of a Sapphire or of a single modifier, and nobody has opened one without a login. Sapphire has no price yet,
+    so its rows exist only after the price pass (story 3.3). No agent may open the trade site.
+  retry_when: never — needs a human
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-craft-tab/epic-craft-tab-retrospective.md`
+  summary: Move the unattended builds from `bmad-build-auto` to `bmad-agent-dev`, after the Rare Jewels initiative.
+  evidence: BMad marks `bmad-build-auto` as deprecated (7.3.0). `_bmad/custom/bmad-agent-dev.toml` has two settings, and the browser check rule, the
+    four project lenses and the end steps are only in `bmad-build-auto.toml`. `.claude/skills/deferred-work-sweep/SKILL.md` calls the old skill and
+    reads the names and fields of its result file. The retrospective, *Lesson 4*, lists each part of the change and the order.
+  retry_when: never — needs a human
