@@ -54,7 +54,7 @@ The player opens one tab, reads the best pairs to buy, and opens the trade searc
 - **E07-REQ-07 — Plain words:** The tab shall say in words that the chances assume equal odds and that the prices are asking prices.
 - **E07-REQ-08 — Unfinished prices:** IF a Jewel Type is still being priced, THEN the tab shall show it in its own section, below the ranked list.
 - **E07-REQ-09 — Failure:** IF the calculation is not available, THEN the tab shall say so and the other views shall work.
-- **E07-REQ-10 — Trade link:** The tab shall link each row to the search for that magic jewel (GM-88).
+- **E07-REQ-10 — Trade link:** The tab shall link each row to the search for that magic jewel, by the PRD's *Craft tab* rule (GM-88, GM-90).
 - **E07-REQ-11 — No synergy summary:** The product shall hold no view, code or word that only the synergy summary needed.
 
 ## Story Coverage Matrix
@@ -85,7 +85,7 @@ The player opens one tab, reads the best pairs to buy, and opens the trade searc
 - architecture — docs/initiative-rare-jewels/arch-spine-rare-jewels/arch-spine-rare-jewels.md, AD-53, AD-54
 - ux — docs/ux-designs/ux-poe-crafting-base-price-checker-2026-09-13/EXPERIENCE.md, *Craft tab*
 - design — docs/ux-designs/ux-poe-crafting-base-price-checker-2026-09-13/DESIGN.md, *Rare Jewels mode*
-- domain — docs/domain/game-mechanics.md, GM-10, GM-15, GM-16, GM-66, GM-87 to GM-89
+- domain — docs/domain/game-mechanics.md, GM-10, GM-15, GM-16, GM-66, GM-87 to GM-90
 
 ## Notes
 
@@ -96,4 +96,6 @@ The player opens one tab, reads the best pairs to buy, and opens the trade searc
 - Decision: 2027-01-01, coordinator default: a row says "at least" only when the missing prices could change the printed percent. The first draft marked each row with any missing price. That was 147 of 995 Emerald pairs, for a possible change of less than one point on most of them.
 - Decision: 2027-01-01, coordinator default: a Jewel Type counts as still being priced while more than 1 in 20 of its active triples have no answer (PA-15).
 - Decision: 2027-01-01, the coordinator tested a sample link in a signed-in browser. The site accepts a search in its address (GM-88), so the column shows from the start. Not tested: a visitor who is not signed in, a single modifier, Ruby and Sapphire.
+- Decision: 2027-01-02, the owner decided what the link of a single modifier finds. The PRD's *Owner decisions* holds it, and GM-88 and GM-90 hold what is tested.
+- Note: 2027-01-02, the owner's first reaction: the tab "does seem useful". Other comments come later. This does not accept each word of the tab.
 - Open question: GM-87, are the odds of a jewel craft equal? No source confirms it.

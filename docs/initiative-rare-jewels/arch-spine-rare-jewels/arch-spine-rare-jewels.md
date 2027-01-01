@@ -1,10 +1,10 @@
 ---
 title: "Rare jewels — architecture spine"
 template: arch-spine
-version: 1.7.0
+version: 1.8.0
 status: final
 created: "2026-12-30"
-updated: "2027-01-01"
+updated: "2027-01-02"
 altitude: initiative
 paradigm: "functional core / imperative shell, with rare-jewels submodules in four packages, one chunk runner with two profiles, and offline AI curation"
 binds: [E01, E02, E03, E04, E05, E06, E07]
@@ -16,7 +16,7 @@ sources:
   - docs/initiative-rare-jewels/seed/jev-curation-report.md
   - docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md (AD-1, AD-3, AD-4, AD-7, AD-8, AD-9, AD-10, AD-12, AD-13, AD-15, AD-16, AD-17, AD-19, AD-20, AD-24, AD-25, AD-30, revision 64)
   - docs/initiative-augment-advisor/arch-spine-2026-12-06/arch-spine-augment-advisor.md (AD-32 to AD-43 id allocation)
-  - docs/domain/game-mechanics.md (GM-15, GM-16, GM-35, GM-39, GM-40, GM-65, GM-66, GM-67, GM-68, GM-69, GM-70, GM-73 to GM-85, GM-87 to GM-89)
+  - docs/domain/game-mechanics.md (GM-15, GM-16, GM-35, GM-39, GM-40, GM-65, GM-66, GM-67, GM-68, GM-69, GM-70, GM-73 to GM-85, GM-87 to GM-90)
   - fixtures/trade-rare-jewel-exact3-search.json
   - fixtures/trade-rare-jewel-exact3-fetch.json
   - data/weights.json
@@ -452,7 +452,7 @@ One probabilistic model is in use: TypeSafe Jev, in the offline curation tool (A
   - **Worker:** the worker file and the pool file of AD-53 serve both. A request names its kind. The Craft tab starts an instance of its own when it opens and stops it when it closes, because a running build of stash texts cannot stop and can take seconds. Crafting Bases loads none of it (INV-16).
   - **Threshold change:** the tab keeps the last list until the new answer arrives. Its column label prints the limit of the list that it shows, so label and figures always agree.
   - **Failure:** when the worker or the pool does not load, the tab says so. The other views work.
-  - **Trade link:** the page writes the search into the address (GM-88): the jewel type, rarity `magic`, uncorrupted, and the modifiers of the row, with the listing status that AD-48 uses. One function makes the address, so the form can change in one place. GM-89 gives another form, without an order, if the site no longer accepts this one. The page never opens or prefetches a link by itself, because each load costs the visitor one search of their own allowance.
+  - **Trade link:** the page writes the search into the address (GM-88): the jewel type, rarity `magic`, uncorrupted, and the modifiers of the row, with the listing status that AD-48 uses. For a single modifier it also asks for one empty modifier slot (GM-90). One function makes the address, so the form can change in one place. GM-89 gives another form, without an order, if the site no longer accepts this one. The page never opens or prefetches a link by itself, because each load costs the visitor one search of their own allowance.
   - **Budget:** under 1 s for all three types in the worker, and no step above 50 ms on the main thread. `packages/core/src/rare-jewels/craft-budget.data.test.ts` holds a timed gate for each: the chances of the three types, and `craftBoard` on the page.
 - **Rejected:** random trials (PRD), the computation on the main thread (it needs the pool file, AD-53), one queue for both kinds of request (the tab would wait for the texts), and a fetch of `weights.json`.
 - **Why:** the pool, the legality and the prices exist already, so a chance needs no new data and no new request.

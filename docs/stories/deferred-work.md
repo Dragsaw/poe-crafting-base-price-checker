@@ -649,23 +649,13 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     triple is still found on such a jewel. Nobody has measured how common these jewels are.
   retry_when: never — needs a human
 
-## Deferred from: the page review of rare jewels epic E07 (2027-01-01)
-
-- source_spec: `docs/initiative-rare-jewels/tickets/epic-craft-tab/tickets/story-show-the-magic-jewels-to-buy-on-the-craft-tab-result.md`
-  summary: Limit the trade search of a single modifier on the Craft tab to magic jewels with one modifier.
-  evidence: The chance of a `Single modifiers` row is for a jewel with that modifier alone. Its link also finds jewels with a second
-    modifier, where the chance is another one (Emerald `Increased Movement Speed` at 1.00 div: 11% alone, 4% to 42% with a second). One
-    sentence on the page says so. The stat catalogue has `pseudo.pseudo_number_of_empty_affix_mods` and `pseudo.pseudo_number_of_affix_mods`.
-    Nobody has tested either on the trade site for magic jewels, and no agent may open that site. After a test, the change is one filter in
-    `packages/web/src/rare-jewels/craft/magic-search-link.ts`, and the sentence goes.
-  retry_when: never — needs a human
-
 ## Deferred from: the retrospective of rare jewels epic E07 (2027-01-02)
 
 - source_spec: `docs/initiative-rare-jewels/tickets/epic-craft-tab/epic-craft-tab-retrospective.md`
   summary: Owner check of the Craft tab: UJ-18 on the published page and in the game, and the trade links that nobody has opened.
-  evidence: The *Done when* of epic E07 asks for UJ-18. One link was opened, for an Emerald pair in a signed-in browser (GM-88). Nobody has
-    opened the link of a Ruby, of a Sapphire or of a single modifier, and nobody has opened one without a login. Sapphire has no price yet,
+  evidence: The *Done when* of epic E07 asks for UJ-18. Three links were opened in a signed-in browser: an Emerald pair, and a single
+    modifier of an Emerald and of a Ruby (GM-88, GM-90). Nobody has opened the link of a Sapphire or of a Ruby pair, and nobody has opened
+    one without a login. The owner's first reaction of 2027-01-02, "does seem useful", does not replace UJ-18. Sapphire has no price yet,
     so its rows exist only after the price pass (story 3.3). No agent may open the trade site.
   retry_when: never — needs a human
 

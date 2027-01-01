@@ -11,9 +11,13 @@ it('makes the address that the trade site opened (E07-REQ-10)', () => {
   expect(magicSearchHref({ jewelType: 'Emerald', statIds }, 'Conquerors of Wraeclast')).toBe(SAMPLE);
 });
 
-it('searches for one modifier, in the league of the page (INV-21)', () => {
+it('searches for jewels with one modifier alone, in the league of the page (INV-21, GM-90)', () => {
   const address = new URL(magicSearchHref({ jewelType: 'Ruby', statIds: ['explicit.stat_1'] }, 'Next/League'));
   expect(address.pathname).toBe('/trade2/search/poe2/Next%2FLeague');
   const { query } = JSON.parse(address.searchParams.get('q') ?? '') as { query: { type: string; stats: unknown } };
-  expect([query.type, query.stats]).toEqual(['Ruby', [{ type: 'and', filters: [{ id: 'explicit.stat_1', value: {}, disabled: false }] }]]);
+  const filters = [
+    { id: 'explicit.stat_1', value: {}, disabled: false },
+    { id: 'pseudo.pseudo_number_of_empty_affix_mods', value: { min: 1 }, disabled: false },
+  ];
+  expect([query.type, query.stats]).toEqual(['Ruby', [{ type: 'and', filters }]]);
 });

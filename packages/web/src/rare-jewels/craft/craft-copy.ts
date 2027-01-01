@@ -17,7 +17,6 @@ export const CRAFT_LIST_WORDS: Readonly<Record<CraftList, string>> = { singles: 
 export const CRAFT_INTRODUCTION =
   'Buy a magic jewel with these modifiers and craft it to four. The percent is the chance that it then holds three modifiers at this price or more. It assumes that every modifier is equally likely, and it counts only sets of three with a known price, so the real chance can be higher. Prices are asking prices, not sales.';
 export const EVERY_BUILD = 'This list shows jewels that fit the chosen Archetype. The chance also counts valuable jewels of other Archetypes, because you can sell those too.';
-export const SINGLE_ALONE = 'The chance is for a jewel with this modifier alone. The search also finds jewels with a second modifier, which changes the chance.';
 
 const orMore = (limit: number): string => `${limitFigure(limit)} or more`;
 

@@ -1,10 +1,10 @@
 ---
 title: "Rare jewels price intelligence"
 template: prd
-version: 1.12.0
+version: 1.13.0
 status: final
 created: "2026-12-30"
-updated: "2027-01-01"
+updated: "2027-01-02"
 sources:
   - docs/initiative-rare-jewels/forge-rare-jewels/forge-rare-jewels.md
   - docs/initiative-rare-jewels/seed/README.md
@@ -242,6 +242,7 @@ Each view first shows its top 20 rows and can show the rest, as price checker FR
 - **Order:** the higher chance of a hit comes first, then the higher chance of a jackpot.
 - **Best third modifiers:** the three modifiers that make the dearest hits with the magic jewel, each with the price of its triple. A single modifier shows the two others of each of its three dearest hits.
 - **No chance:** a magic jewel that leads to no hit has no row.
+- **Trade link:** each row links to the trade search for the magic jewels that its chance describes. The link of a single modifier finds only jewels with this modifier alone.
 
 Example with three prefixes `P1` to `P3` and three suffixes `S1` to `S3`. The magic jewel holds `P1` and `S1`. Only the triple `P1 + P2 + S1` is a hit.
 
@@ -472,6 +473,7 @@ The owner settled these on 2026-12-30, except where a row names another date. Cl
 | Craft tab | 2027-01-01: one tab replaces the synergy summary, as in the mockup that the owner approved. The owner buys magic jewels in bulk, crafts them to rare, and used the summary for this only. |
 | Crafting value | 2027-01-01: the page shows the chances of a craft. This reverses the decision of 2026-12-30 against an expected value of Regal or Exalted Orbs on this page. |
 | Cost of a craft | 2027-01-01: nothing, for jewels. A craft therefore always goes to four modifiers. |
+| Link of a single modifier | 2027-01-02: it searches for jewels that have only this modifier. |
 | Odds of a craft | 2027-01-01: each modifier is equally likely, and nobody measures it. The owner is fairly sure, and no source confirms it (GM-87). |
 
 ## Assumptions
