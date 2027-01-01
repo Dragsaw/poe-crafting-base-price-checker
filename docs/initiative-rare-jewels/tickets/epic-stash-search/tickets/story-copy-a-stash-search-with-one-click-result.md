@@ -3,7 +3,7 @@ title: 'Copy a stash search with one click'
 type: feature
 ticket: '2'
 created: '2027-01-01'
-status: built
+status: done
 baseline_revision: '502ef37814d88109ff0cc86b22cd493b561371ee'
 route: full
 route_source: auto
@@ -309,3 +309,9 @@ Status: built
 - Copy by keyboard with the pointer on another button: the line describes the copied button, until the pointer moves to another one.
 - Refused copy: the field has the focus and all of its text is selected.
 - The list kept one position during each change of `Items worth ≥`, with real prices, with a `Good` button off, and with no prices.
+
+## Acceptance
+
+2027-01-01: the owner accepted the story. UJ-17 passed on the live page with the three searches that were ready: Emerald Jackpot, Emerald Good and Ruby Good. They marked the right jewels in the jewel tab, and they also work in a merchant tab and in the inventory (GM-84). The owner confirmed the words and the look of the buttons. This closes the open points under *Residual risks*. Ruby Jackpot and both Sapphire searches were off, so nobody has tested them. Story 3.3 reads them after the price pass.
+
+One marked jewel was a false hit: a rare Emerald without a tracked triple. Its line `Damaging Ailments deal damage 6(4-6)% faster` alone meets each group of the Good text at 0.05, 0.1 and 0.25 div. From 0.5 div on, the text does not mark it. The search works as designed: a text cannot count modifiers (GM-82), and Good promises only about 1 hit in 5. The jewel is test data now (`test/fixtures/jewels/rare-emerald.txt`).

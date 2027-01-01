@@ -22,7 +22,7 @@ Emerald jackpot: finds all 21 triples. 193 have no price yet. About 1 in 7 marke
 - One click on a button copies its text. No filter has to change first.
 - All six buttons always show. The Jewel Type, Archetype and modifier filters do not change them or their texts (OQ-57).
 - The value of `Good` is the value of `Items worth ≥`. The value of `Jackpot` is fixed.
-- The strip speaks of the stash only. The owner has not tested a merchant tab or the inventory (GM-84).
+- The strip speaks of the stash only. The searches also work in a merchant tab and in the inventory (GM-84).
 - The player needs a tab that holds only jewels. The first line says so, because an Emerald Ring can light up too (GM-85).
 - The last line speaks of the button that has the pointer or the focus, or else of the last one copied. Before that it reads: `Copy one, then paste it into the search box of a stash tab with only jewels.`
 

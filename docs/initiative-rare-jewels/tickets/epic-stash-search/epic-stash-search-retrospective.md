@@ -1,23 +1,23 @@
 ---
 epic: epic-stash-search
 date: 2027-01-01
-verdict: rejected
+verdict: accepted-with-open-items
 criteria: declared
 headless: true
 ---
 
 # Retrospective: stash search for valuable jewels (E06)
 
-**The verdict is formal.** Both stories are built and merged, and no defect is open. The epic asks that the player completes UJ-17 in the game. That has not happened, and nobody has decided to accept the epic without it. The skill then allows only `rejected`. Owner question 1 asks for the paste or the decision.
+**The owner accepted the epic on 2027-01-01.** The owner pasted the searches of the live page in the game (UJ-17), and they marked the right jewels. Emerald Jackpot, Emerald Good and Ruby Good were ready at that time. Ruby Jackpot and both Sapphire searches are not tested. Before this test the verdict was `rejected`, for the missing paste alone.
 
 ## Epic summary
 
 | Story | Status | PR | First review | Independent review |
 | --- | --- | --- | --- | --- |
-| 6.1 Search texts in `core` | built | #338 | 38 findings, 14 medium | 13 findings fixed, 13 rejected |
-| 6.2 Six copy buttons | built | #339 | 44 findings, 11 medium | 14 findings and 4 decisions. All fixed, and a recheck closed them |
+| 6.1 Search texts in `core` | done | #338 | 38 findings, 14 medium | 13 findings fixed, 13 rejected |
+| 6.2 Six copy buttons | done | #339 | 44 findings, 11 medium | 14 findings and 4 decisions. All fixed, and a recheck closed them |
 
-- `pending_tickets`: none. Both rows are `built`, and `bmad-agent-po` closes the epic.
+- `pending_tickets`: none. Both rows are `done`.
 - Sources: the epic, both stories and result files, both PRs and their three CI runs (all green), the review and the recheck of #339, the merged code, and the retrospectives of E01 and E05. No session transcript was read.
 - The deploy of each merge commit succeeded.
 
@@ -26,17 +26,14 @@ headless: true
 | *Done when* | Result on 2027-01-01 |
 | --- | --- |
 | Each Jackpot text finds every triple that it claims, on rebuilt item texts | Holds. `stash-search.data.test.ts` |
-| The player completes UJ-17 in the game | **Open.** Owner step |
+| The player completes UJ-17 in the game | Holds. Owner, 2027-01-01, with the three searches that were ready |
 | Crafting Bases loads no new code or data | Holds. `crafting-bases-bundle.test.ts`, and the browser check of the reviewer |
 
 ### Still open
 
 | Point | Where it is recorded |
 | --- | --- |
-| The paste in the game (UJ-17) | Epic, *Done when*. Story 6.2, *Verification* |
-| GM-84: merchant tab and inventory | `game-mechanics.md`, unconfirmed. The page claims nothing about them |
-| Real copied rare jewels as test data | `deferred-work.md`, story 6.1 |
-| The owner's view of the page words | `EXPERIENCE.md`, and a ledger entry since this retrospective |
+| More real copied rare jewels as test data. The first one is an Emerald of 2027-01-01 | `deferred-work.md`, story 6.1 |
 | Ruby and Sapphire searches with full prices. The pass runs until about 2 January, evening | A note in story 3.3 since this retrospective |
 
 ## Lessons
@@ -101,7 +98,7 @@ The owner tested five texts before the build. The result dropped the exact type 
 | 2 | The pull request gate runs for each kind of file that a test reads | F2 | Applied |
 | 3 | Rule 4: undo the reason in each new comment | F6, F11 | Applied |
 | 4 | GM-86, and a pointer to it in GM-67 | Lesson 4 | Applied |
-| 5 | Ledger: the words of the strip, the pools in the build, jewels with a 3+1 split | Lessons 3 and 4, story 6.2 | Applied, three entries |
+| 5 | Ledger: the words of the strip, the pools in the build, jewels with a 3+1 split | Lessons 3 and 4, story 6.2 | Applied, three entries. The owner has confirmed the words since, so that entry is gone |
 | 6 | Story 3.3: read the six searches after the pass | *Still open* | Applied as a note |
 | 7 | Prune: nothing removed from `AGENTS.md` | No line of it caused friction in this epic | None |
 
@@ -111,19 +108,19 @@ The owner tested five texts before the build. The result dropped the exact type 
 
 ## Verdict
 
-Rejected, for the formal reason at the top. When the owner completes UJ-17, or accepts the epic without it, the verdict is accepted with open items.
+Accepted with open items, by the owner on 2027-01-01. The items are those of *Still open*.
 
 ## Owner questions
 
-1. Will you paste the searches in the game (UJ-17), or do you accept E06 without it? Recommended: paste the three that are ready today. Text 1 of the test guide, pasted in a merchant tab and in the inventory, also answers GM-84.
-2. Do you confirm the words of the strip? Recommended: look at them on the live page during that paste.
+1. Will you paste the searches in the game (UJ-17)? **Answered 2027-01-01:** done. They mark the right jewels, and they work in a merchant tab and in the inventory too.
+2. Do you confirm the words of the strip? **Answered 2027-01-01:** yes, the words and the look of the buttons.
 3. Have you seen a rare Ruby, Emerald or Sapphire with three prefixes or three suffixes since 1.0 (GM-86)? If yes, must Rare Jewels cover them? Recommended: not before you know that they are common.
 4. Should `master` refuse a merge with a red check? Recommended: yes, with an exception for the sync host, which pushes directly.
-5. Can you copy a few rare jewels from the game (Ctrl+Alt+C) into a text file? They replace the guessed tag words, name and price notes in the tests.
+5. Can you copy a few rare jewels from the game (Ctrl+Alt+C) into a text file? **First answer 2027-01-01:** one Emerald, which is a test now. A Ruby and a Sapphire are the most useful next ones.
 
 ## Assumptions
 
-The owner has not decided any of these.
+The owner has not decided any of these. They were written before the acceptance.
 
 - The skill lets a headless run propose only. The task of the coordinator approves small, clear fixes, so they followed in the same pull request.
 - That task also covers the edits of `AGENT-WORKFLOW.md`, `game-mechanics.md` and the note in story 3.3. No requirement changed.

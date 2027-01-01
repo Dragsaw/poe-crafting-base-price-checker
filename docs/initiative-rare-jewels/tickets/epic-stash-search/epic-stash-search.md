@@ -93,6 +93,6 @@ None. No OKR of the initiative measures the check after a session.
 - Decision: 2027-01-01, the Jackpot search uses triple prices and not Jackpot Scores, because a score is a guess and never above its highest triple price.
 - Decision: 2027-01-01, the [in-game test](stash-search-test-guide.md) confirmed GM-81 and GM-82. The design does not depend on `^emerald$` (GM-85).
 - Decision: 2027-01-01, no story changes `data/`. The pool is made by a function, and story 6.2 settles how the page gets it.
-- Open question: GM-84, whether the search works in a merchant tab and in the inventory. The page does not claim it.
+- Decision: 2027-01-01, the owner accepted the epic after a test of the live page in the game (UJ-17). The copied searches marked the right jewels. They also work in a merchant tab and in the inventory (GM-84). Emerald Jackpot, Emerald Good and Ruby Good were ready at that time. Ruby Jackpot and both Sapphire searches had no text yet, so nobody has tested them. The record of story 6.2 explains one false hit of a Good search.
 - Decision: 2027-01-01, the owner settled OQ-55 to OQ-57. The PRD's *Owner decisions* holds them.
 - Assumption: Ruby and Sapphire prices will have a spread like the one of Emerald. The first real prices decide.
