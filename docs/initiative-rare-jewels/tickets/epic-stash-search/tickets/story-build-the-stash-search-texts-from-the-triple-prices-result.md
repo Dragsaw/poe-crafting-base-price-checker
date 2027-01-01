@@ -3,7 +3,7 @@ title: 'Build the stash search texts from the triple prices'
 type: feature
 ticket: '1'
 created: '2027-01-01'
-status: built
+status: done
 baseline_revision: '89bef90252c091bf1d4591bb9a84154841ad41fb'
 route: full
 route_source: auto
@@ -248,3 +248,7 @@ Rejected:
 - Ten descriptive notes of the intent lens: one layout proof from a magic jewel, one shared matcher, a guessed tag list, invented prices for Ruby and Sapphire, "cannot fit" as a search result, spare characters for accuracy, kind counts from masks, the narrow test of other types, the caller's list, and lists in place of counts. Each one is a documented limit or a choice that the contract allows. None names a wrong result.
 
 Broken guards of this pass: the share check after the last step, the share check for a first triple, and `canCoexist` always true. Each break failed at least one test. The runbook step was tried: without one name, `pnpm test:data` prints `jewel pool: explicit.stat_1004011302 has no affix name`.
+
+## Acceptance
+
+2027-01-01: the owner accepted the story. The copied texts marked the right jewels in the game: Emerald Jackpot, Emerald Good and Ruby Good. Ruby Jackpot and both Sapphire searches had no text yet, so nobody has tested them. GM-84 is confirmed. The first real copied rare jewel is a test now (`real-jewel.test.ts`), and `deferred-work.md` says which copies are still missing. Story 6.2 records a false hit of the Good search.

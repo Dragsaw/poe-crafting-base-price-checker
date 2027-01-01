@@ -140,7 +140,7 @@ The owner tested five search texts in the game on 2027-01-01, in a stash tab. Th
 | GM-81 | Inside a choice in quotes, `$` at the end of a piece binds to the end of a modifier line, and `^\d.+` at the start of a piece binds to a line that starts with a number: `"ent speed$\|^\d.+ck speed$"` marked the Emeralds with `increased Movement Speed` and with `increased Attack Speed`. | owner, in-game test (text 4); poe2.re issue 21, 2025-01-14 | 2027-01-01 |
 | GM-82 | The search tests each line of an item on its own. One pattern does not match text on two lines: `^\d.+x modifier` marked nothing. A search therefore cannot count modifiers. | owner, in-game test (text 5); the author of poe2.re, issues 133 (2026-05-25) and 210 (2026-07-10) | 2027-01-01 |
 | GM-83 | What the game does with a pasted text above 250 characters. Two sources disagree: the text is cut (allthings.how, 2026-12-23), or the paste fails (poe2.re issues). | the two sources named | **unconfirmed** |
-| GM-84 | The search box of a merchant tab reads the same lines as the stash search box. One guide says so for the vendor window only. The owner's test did not report the merchant tab or the inventory. | exilesbase, 2026-12-31 | **unconfirmed** |
+| GM-84 | The search box of a merchant tab and the search of the inventory take the same search texts as the stash search box. | owner, in-game test with the copied searches Emerald Jackpot, Emerald Good and Ruby Good | 2027-01-01 |
 | GM-85 | `^emerald$ "m lev"` marked the same items as `emerald "m lev"`: both Emeralds and an Emerald Ring. An exact base type line thus did not narrow the search. The reason is not known, and GM-81 shows that `$` works on a modifier line. | owner, in-game test (texts 1 and 2) | 2027-01-01 |
 
 ## Trade site and pricing

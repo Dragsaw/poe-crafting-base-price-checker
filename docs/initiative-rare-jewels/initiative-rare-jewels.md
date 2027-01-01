@@ -124,3 +124,4 @@ The PRD's *Invariants* section binds every child. Each line gives the handle and
 - Decision: 2026-12-31, the owner settled OQ-54: the Mirror rate is for rare jewels only. The PRD's *Owner decisions* holds it.
 - Decision: 2027-01-01, the owner asked for a stash search and said that separate searches for Ruby, Emerald and Sapphire are fine. The in-game test ran on the same day, and GM-74, GM-77, GM-81, GM-82 and GM-85 hold its results. The stash tab of the test and of the use holds only jewels.
 - Decision: 2027-01-01, the owner settled OQ-55 to OQ-57: 10 Divine, about 1 in 5, and always all builds. The PRD's *Owner decisions* holds them.
+- Decision: 2027-01-01, the owner accepted epic E06 after a test in the game. The record is in the [epic](tickets/epic-stash-search/epic-stash-search.md).

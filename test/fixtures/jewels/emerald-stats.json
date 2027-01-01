@@ -1,0 +1,391 @@
+{
+  "result": [
+    {
+      "id": "explicit",
+      "label": "Explicit",
+      "entries": [
+        {
+          "id": "explicit.stat_2106365538",
+          "text": "#% increased Evasion Rating",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_2250533757",
+          "text": "#% increased Movement Speed",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_2231156303",
+          "text": "#% increased Lightning Damage",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_3556824919",
+          "text": "#% increased Critical Damage Bonus",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_681332047",
+          "text": "#% increased Attack Speed",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_3141070085",
+          "text": "#% increased Elemental Damage",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_3759663284",
+          "text": "#% increased Projectile Speed",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_1839076647",
+          "text": "#% increased Projectile Damage",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_1389754388",
+          "text": "#% increased Charm Effect Duration",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_293638271",
+          "text": "#% increased chance to Shock",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_2843214518",
+          "text": "#% increased Attack Damage",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_1836676211",
+          "text": "#% increased Flask Charges gained",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_624954515",
+          "text": "#% increased Accuracy Rating",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_4188894176",
+          "text": "#% increased Damage with Bows",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_818778753",
+          "text": "Damage Penetrates #% Lightning Resistance",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_3585532255",
+          "text": "#% increased Charm Charges gained",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_427684353",
+          "text": "#% increased Damage with Crossbows",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_4045894391",
+          "text": "#% increased Damage with Quarterstaves",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_821241191",
+          "text": "#% increased Life Recovery from Flasks",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_2487305362",
+          "text": "#% increased Magnitude of Poison you inflict",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_3668351662",
+          "text": "#% increased Shock Duration",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_1829102168",
+          "text": "#% increased Duration of Damaging Ailments on Enemies",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_3544800472",
+          "text": "#% increased Elemental Ailment Threshold",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_2839066308",
+          "text": "#% increased amount of Mana Leeched",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_2321178454",
+          "text": "#% Surpassing chance to Pierce a target",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_440490623",
+          "text": "#% increased Magnitude of Damaging Ailments you inflict with Critical Hits",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_3741323227",
+          "text": "#% increased Flask Effect Duration",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_2222186378",
+          "text": "#% increased Mana Recovery from Flasks",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_2527686725",
+          "text": "#% increased Magnitude of Shock you inflict",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_21071013",
+          "text": "Herald Skills deal #% increased Damage",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_1852872083",
+          "text": "#% increased Damage with Hits against Rare and Unique Enemies",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_1303248024",
+          "text": "#% increased Magnitude of Ailments you inflict",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_169946467",
+          "text": "#% increased Accuracy Rating with Bows",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_627767961",
+          "text": "#% increased Damage while you have an active Charm",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_1200678966",
+          "text": "#% increased bonuses gained from Equipped Quiver",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_1772247089",
+          "text": "#% increased chance to inflict Ailments",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_1004011302",
+          "text": "#% increased Cooldown Recovery Rate",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_3192728503",
+          "text": "#% increased Crossbow Reload speed",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_1697447343",
+          "text": "#% increased Freeze Buildup with Quarterstaves",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_1238227257",
+          "text": "Debuffs on you expire #% faster",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_2594634307",
+          "text": "Mark Skills have #% increased Skill Effect Duration",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_1062710370",
+          "text": "#% increased Duration of Ignite, Shock and Chill on Enemies",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_1714971114",
+          "text": "Mark Skills have #% increased Use Speed",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_3473929743",
+          "text": "#% increased Pin Buildup",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_2011656677",
+          "text": "#% increased Poison Duration",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_1405298142",
+          "text": "#% increased Stun Threshold if you haven't been Stunned Recently",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_1011760251",
+          "text": "#% to Maximum Lightning Resistance",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_924253255",
+          "text": "#% increased Slowing Potency of Debuffs on You",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_3003542304",
+          "text": "Projectiles have #% chance for an additional Projectile when Forking",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_712554801",
+          "text": "#% increased Effect of your Mark Skills",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_1585769763",
+          "text": "#% increased Blind Effect",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_4081947835",
+          "text": "Projectiles have #% chance to Chain an additional time from terrain",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_538241406",
+          "text": "Damaging Ailments deal damage #% faster",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_3590792340",
+          "text": "#% increased Mana Flask Charges gained",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_4009879772",
+          "text": "#% increased Life Flask Charges gained",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_2696027455",
+          "text": "#% increased Damage with Spears",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_234296660",
+          "text": "Companions deal #% increased Damage",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_1805182458",
+          "text": "Companions have #% increased maximum Life",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_3028809864",
+          "text": "#% increased Melee Damage if you've dealt a Projectile Attack Hit in the past eight seconds",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_3596695232",
+          "text": "#% increased Projectile Damage if you've dealt a Melee Hit in the past eight seconds",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_2518900926",
+          "text": "#% increased Damage with Plant Skills",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_1569159338",
+          "text": "#% increased Parry Damage",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_1697951953",
+          "text": "#% increased Hazard Damage",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_3401186585",
+          "text": "#% increased Parried Debuff Duration",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_1911237468",
+          "text": "#% increased Stun Threshold while Parrying",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_3725547027",
+          "text": "Shades have #% increased maximum Life",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_2401517567",
+          "text": "#% increased Shade duration",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_3459470913",
+          "text": "Hazards have #% Surpassing Chance to Rearm",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_3127297696",
+          "text": "Fragment Skills deal #% increased Damage",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_3379340589",
+          "text": "You can apply # Maximum Impales on targets",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_2158964500",
+          "text": "#% Surpassing chance to extract an additional Impale",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_2745872050",
+          "text": "#% increased Sand Disk Travel Distance",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_4245807640",
+          "text": "#% increased Damage with Ambushing Skills",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_1876670776",
+          "text": "Sand Disks have #% increased Area of Effect",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_859094198",
+          "text": "#% increased Impale Magnitude",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_3417757416",
+          "text": "#% increased Cooldown Recovery Rate for throwing Traps",
+          "type": "explicit"
+        }
+      ]
+    }
+  ],
+  "schemaVersion": "1.0.0"
+}

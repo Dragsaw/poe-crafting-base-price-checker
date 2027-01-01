@@ -11,7 +11,7 @@ The owner ran the test on 2027-01-01 in a stash tab. The facts are in `docs/doma
 | 3 | Only Emeralds with Attack Speed | Ten groups and all 250 characters are read (GM-74, GM-77) |
 | 4 | Emeralds with Movement Speed and with Attack Speed | `$` and `^\d.+` work inside a choice (GM-81) |
 | 5 | Nothing | A pattern does not reach into the next line (GM-82) |
-| Merchant tab, inventory | Not reported | Still open (GM-84) |
+| Merchant tab, inventory | Not reported in this test. The owner tried both later on the same day, with searches copied from the live page, and both work | GM-84 |
 
 Texts 2 and 4 do not fit together easily. Both stand here as seen, without an explanation.
 

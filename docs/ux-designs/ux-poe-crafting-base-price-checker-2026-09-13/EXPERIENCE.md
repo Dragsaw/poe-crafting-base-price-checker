@@ -1520,18 +1520,17 @@ Affix names from poe.re.
 
 - The value of `Good` is the value of `Items worth ≥`. The value of `Jackpot` is fixed (OQ-55).
 - The Jewel Type, Archetype and modifier filters change nothing in the strip (OQ-57).
-- The strip speaks of the stash only, because no other place is tested (GM-84). The hint asks
+- The strip speaks of the stash. The same texts work in a merchant tab and in the inventory (GM-84). The hint asks
   for a tab that holds only jewels (GM-85). It stays on screen, because the player needs it after the copy.
 - The buttons of both rows line up. A button keeps its width when it reads `Copied`.
-- A button that is on has a solid outline. A button that is off has a dashed one in the faint line colour. Coordinator default.
+- A button that is on has a solid outline. A button that is off has a dashed one in the faint line colour.
 - The coverage line keeps one height for every button and is at least two lines high, so a hover does not move the page.
 - While a new value is prepared, the coverage and the reason lines of `Good` keep their place, unseen. The page moves only when the new answer has other lines.
 - When no button can work, the strip has no coverage line, so it does not ask for a click.
 - All parts wrap in a narrow window.
 
-`[NOTE FOR UX]` The owner has not confirmed the words of the strip. Nor has the owner confirmed state 65, interaction
-16, the dashed outline or the journey UJ-17. They are defaults of the coordinator, and the
-owner sees them on the live page.
+The owner confirmed the strip on the live page on 2027-01-01: its words, state 65, interaction 16, the dashed
+outline and the journey UJ-17. The note at the top of *Rare Jewels mode* does not apply to them.
 
 ### Strings
 

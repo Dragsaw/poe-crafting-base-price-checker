@@ -636,21 +636,15 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
 
 - source_spec: `docs/initiative-rare-jewels/tickets/epic-stash-search/tickets/story-build-the-stash-search-texts-from-the-triple-prices-result.md`
   summary: Check the tag words, the rare jewel name and the price notes of the rebuilt jewel text against real copied rare jewels.
-  evidence: The repository has no source for these three. `packages/core/src/rare-jewels/jewel-text.ts` holds a guessed list in
-    `TAG_WORDS`, `?` as the rare name and two `Note:` forms. The only real copied jewel is
-    `packages/advisor/fixtures/magic-jewel.txt`, a magic jewel with one modifier. A missing tag word or note form lets a piece
-    mark wrong jewels. A random rare name can hold a piece by chance, and the check cannot see it. The check needs copies of
-    rare jewels from the game.
+  evidence: One real rare jewel exists since 2027-01-01: `test/fixtures/jewels/rare-emerald.txt`, an Emerald with the tags Damage,
+    Elemental, Lightning, Attack and Ailment. `real-jewel.test.ts` reads it, and it confirms the layout, the wording and these tags.
+    Its note had the form `~b/o 5 chaos`, which the list of fixed lines covers. Still missing: a rare Ruby and a rare Sapphire, the
+    other words of the guessed list `TAG_WORDS` in `packages/core/src/rare-jewels/jewel-text.ts`, a `~price` note, a modifier that
+    prints `+` or `reduced`, and a corrupted or fractured jewel. A missing tag word or note form lets a piece mark wrong jewels. A
+    random rare name can hold a piece by chance, and the check cannot see it. The check needs more copies from the game.
   retry_when: never — needs a human
 
 ## Deferred from: the retrospective of rare jewels epic E06 (2027-01-01)
-
-- source_spec: `docs/initiative-rare-jewels/tickets/epic-stash-search/tickets/story-copy-a-stash-search-with-one-click-result.md`
-  summary: [NOTE FOR UX] Confirm the words and the look of the stash search strip with the owner.
-  evidence: Story 6.2 asks for text that the owner confirmed. `EXPERIENCE.md` revision 55, *Rare Jewels mode*, says that the
-    owner has not confirmed the words of the strip, state 65, interaction 16, the dashed outline of an off button or UJ-17. They
-    are defaults of the coordinator.
-  retry_when: never — needs a human
 
 - source_spec: `docs/initiative-rare-jewels/tickets/epic-stash-search/epic-stash-search-retrospective.md`
   summary: [NOTE FOR ARCHITECT] Decide if the build makes the jewel pools, in place of the committed file `jewel-pools.json`.

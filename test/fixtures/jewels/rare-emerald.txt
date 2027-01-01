@@ -1,0 +1,17 @@
+Item Class: Jewels
+Rarity: Rare
+Maelström Curio
+Emerald
+--------
+Item Level: 80
+--------
+{ Prefix Modifier "Humming" (Tier: 1) — Damage, Elemental, Lightning }
+8(8-12)% increased Lightning Damage
+{ Prefix Modifier "Bolting" (Tier: 1) — Damage, Attack }
+11(9-12)% increased Damage with Crossbows
+{ Suffix Modifier "of Diminishing" (Tier: 1) }
+Debuffs on you expire 8(6-9)% faster
+{ Suffix Modifier "of Decrepifying" (Tier: 1) — Damage, Ailment }
+Damaging Ailments deal damage 6(4-6)% faster
+--------
+Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.

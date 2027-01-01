@@ -954,7 +954,8 @@ of one fixed height, so the first choice moves no name in the list.
 sign, and not the accent text of the copy action in `{components.filter-modal}`. Each has an
 outline at rest: solid `{colors.line-strong}` when it is on, dashed `{colors.line}` when it is
 off. An off button prints in `{colors.text-tertiary}` and has no hover look. Solid against
-dashed is the cue without colour. These are defaults of the coordinator.
+dashed is the cue without colour. The owner confirmed this look on 2027-01-01, so the note at
+the top of this section does not apply to it.
 
 ## Do's and Don'ts
 
