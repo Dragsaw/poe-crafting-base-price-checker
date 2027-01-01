@@ -1911,9 +1911,9 @@ its own spine (AD-32 to AD-43) governs its inside.
 ## Retired AD map
 
 Ids are never reused. AD-32 to AD-43 belong to the Augment advisor's spine
-(`docs/initiative-augment-advisor/arch-spine-2026-12-06/`), and AD-44 to AD-53 belong to
+(`docs/initiative-augment-advisor/arch-spine-2026-12-06/`), and AD-44 to AD-54 belong to
 the Rare Jewels spine (`docs/initiative-rare-jewels/arch-spine-rare-jewels/`); this spine
-allocates its next AD from AD-54.
+allocates its next AD from AD-55.
 A citation of a retired id resolves here: AD-2 → AD-1; AD-6 → AD-9;
 AD-14 → AD-19; AD-18 → AD-17; AD-21, AD-22 → AD-3; AD-23 → AD-12; AD-26 → AD-7; AD-28, AD-29 → AD-11.
 

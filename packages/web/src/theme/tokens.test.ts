@@ -69,8 +69,8 @@ const RETIRED = /^(surround|paper|ink|rule|edge|sepia|ochre|rust)(-|$)/;
 
 describe('the DESIGN.md transcription', () => {
   // The reason makes two parallel revisions with one number conflict in git (AGENT-WORKFLOW.md, *Parallel worktrees*).
-  it('reads DESIGN.md revision 35 with its reason', () => {
-    expect(design).toMatch(/^revision: 35 # story 6\.2, review of PR #339$/m);
+  it('reads DESIGN.md revision 36 with its reason', () => {
+    expect(design).toMatch(/^revision: 36 # epic E07, the Craft tab$/m);
   });
 
   it('transcribes every colour exactly, and nothing else', () => {

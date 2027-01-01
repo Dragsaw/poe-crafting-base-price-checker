@@ -6,7 +6,7 @@ description: >-
   The game's rarity colours say what each row is, bronze marks what the player
   can operate, and every other colour appears only when a price needs attention.
 status: final
-revision: 35 # story 6.2, review of PR #339
+revision: 36 # epic E07, the Craft tab
 created: 2026-09-13
 updated: 2027-01-01
 sources:
@@ -937,12 +937,25 @@ sticky, so `{spacing.header-height}` and the header's width budget do not change
 **Rows.** They keep `{spacing.row-height}`, the mark slot and the open-row bar. Modifiers
 print in `{colors.rarity-magic-dim}`, as mod text does elsewhere. The word `inferred` and
 the count `k/4` print as plain text in `{colors.text-secondary}`, with no badge or chip.
-In Synergy, the median and the highest price each keep a `{spacing.mark-slot}` after the
-figure, so the figures end at one x.
+
+**Craft rows.** A row holds up to two modifiers to buy and three third modifiers, one on each
+line. So it is the one row that grows with its content, and `{spacing.row-height}` is its
+minimum. All cells align at the top. A hairline separates two rows, as elsewhere. The first
+chance prints larger and bolder than the second, in `{colors.text}`, because it makes the
+order. Both chances align right, under their headings. The words `at least` stand on the line
+of the figure, in `{colors.text-secondary}`, so the figures still end at one x. Each price of a
+third modifier keeps a `{spacing.mark-slot}` after it.
+
+**The link of a Craft row.** It reads `Search ↗` in `{colors.accent}`. The bare mark of
+`{components.trade-link}` is for a price that stands beside it. This link opens a search with no
+price on the row, so it needs its word. The owner approved it in the mockup of 2027-01-01.
+
+**Craft in a narrow window.** The list scrolls sideways inside its own frame below its minimum
+width. The page does not scroll sideways. The frame takes the focus, so the arrow keys scroll it.
 
 **Hover words of a mark.** In the lists of this mode they open above the mark, right edges
 aligned, and not to its right as `{components.mark-tooltip}` says. To the right of a price or
-a median they would cover the next cell, and the highest price stands at the edge of the list.
+a figure they would cover the next cell, and the last price stands at the edge of the list.
 
 **The picker's text field.** It takes the figure box of `{components.threshold-control}`, at
 280px and left-aligned, on `{colors.surface-raised}`, because the list sits on
@@ -975,7 +988,7 @@ the top of this section does not apply to it.
 | Open the sync report and a ranked row in place, pushing the page down. Keep `{components.filter-modal}` as the one modal | Put the sync report or a ranked row in an overlay, a dropdown, a modal or a drawer |
 | Keep tooltips for explanation only, left-aligned | Put an action, a link or a control in a tooltip |
 | Carry rank emphasis with weight and the rank numeral's colour | Make a top-ranked row taller or its type larger |
-| Hold every ranked row at `{spacing.row-height}` and every expansion line at `{spacing.line-height-expansion}`. A pruned line's reason line is the one addition. An appendix row is the one exception: a wrapped note grows it past `{spacing.line-height-expansion}` | Vary row height by rank, content or state |
+| Hold every ranked row at `{spacing.row-height}` and every expansion line at `{spacing.line-height-expansion}`. A pruned line's reason line is the one addition. An appendix row is one exception: a wrapped note grows it past `{spacing.line-height-expansion}`. A Craft row is the other (*Rare Jewels mode*) | Vary row height by rank, content or state |
 | Reserve `{spacing.mark-slot}` on every row | Let figures shift when a mark appears |
 | Print `—` for a missing price only beside a mark | Print `0`, `0.00` or a blank where a figure is missing, or a `—` with no mark to explain it |
 | Print the uncostable phrase in the Craft Cost slot | Cost an uncostable recipe at zero |
