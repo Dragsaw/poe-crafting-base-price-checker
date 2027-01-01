@@ -54,7 +54,7 @@ The player opens one tab, reads the best pairs to buy, and opens the trade searc
 - **E07-REQ-07 — Plain words:** The tab shall say in words that the chances assume equal odds and that the prices are asking prices.
 - **E07-REQ-08 — Unfinished prices:** IF a Jewel Type is still being priced, THEN the tab shall show it in its own section, below the ranked list.
 - **E07-REQ-09 — Failure:** IF the calculation is not available, THEN the tab shall say so and the other views shall work.
-- **E07-REQ-10 — Trade link:** WHEN a person has confirmed the address form (GM-88), the tab shall link each row to the search for that magic jewel.
+- **E07-REQ-10 — Trade link:** The tab shall link each row to the search for that magic jewel (GM-88).
 - **E07-REQ-11 — No synergy summary:** The product shall hold no view, code or word that only the synergy summary needed.
 
 ## Story Coverage Matrix
@@ -95,5 +95,5 @@ The player opens one tab, reads the best pairs to buy, and opens the trade searc
 - Decision: 2027-01-01, coordinator default: the Archetype filter chooses the magic jewels and changes no chance. `EXPERIENCE.md`, *Craft tab*, holds the reason.
 - Decision: 2027-01-01, coordinator default: a row says "at least" only when the missing prices could change the printed percent. The first draft marked each row with any missing price. That was 147 of 995 Emerald pairs, for a possible change of less than one point on most of them.
 - Decision: 2027-01-01, coordinator default: a Jewel Type counts as still being priced while more than 1 in 20 of its active triples have no answer (PA-15).
-- Open question: GM-88, does the trade site accept a search in its address? The coordinator has a sample link tested. Until then the column does not show.
+- Decision: 2027-01-01, the coordinator tested a sample link in a signed-in browser. The site accepts a search in its address (GM-88), so the column shows from the start. Not tested: a visitor who is not signed in, a single modifier, Ruby and Sapphire.
 - Open question: GM-87, are the odds of a jewel craft equal? No source confirms it.

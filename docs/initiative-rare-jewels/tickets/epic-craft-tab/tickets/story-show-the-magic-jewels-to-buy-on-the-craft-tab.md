@@ -26,7 +26,7 @@ risk: medium
 
 ## Description
 
-Before this story, the second view of the mode shows medians of modifiers and pairs. After it, that place holds the Craft tab, which ranks the magic jewels to buy. A person does two steps: the test of the sample trade link, and UJ-18 on the published site.
+Before this story, the second view of the mode shows medians of modifiers and pairs. After it, that place holds the Craft tab, which ranks the magic jewels to buy. A person does one step: UJ-18 on the published site.
 
 ## Requirements
 
@@ -42,8 +42,8 @@ Before this story, the second view of the mode shows medians of modifiers and pa
 - **E07-REQ-08 — No price:** IF a Jewel Type has no price, THEN the tab shall say so and show no row for it.
 - **E07-REQ-09 — Failure:** IF the worker or the pool does not load, THEN the tab shall show the statement of state 72.
 - **E07-REQ-09 — Impossible choice:** IF no magic jewel can hold the chosen modifiers, THEN the tab shall show the statement of state 61, 62, 75 or 76.
-- **E07-REQ-10 — Link held back:** WHILE no person has confirmed the address form, the tab shall show no link and no heading for it.
-- **E07-REQ-10 — Link:** WHEN the form is confirmed, each row shall link to the trade search of `AD-54` in the active league.
+- **E07-REQ-10 — Link:** Each row shall link to the trade search of `AD-54` in the active league.
+- **E07-REQ-10 — Only a click:** The page shall open or load no trade search before the player opens a link.
 - **E07-REQ-11 — Removal:** The product shall hold no synergy view, function, string or test.
 
 ## Invariants & Boundaries
@@ -68,7 +68,7 @@ Before this story, the second view of the mode shows medians of modifiers and pa
 | The stash search strip still works while the tab calculates | Component test with both workers |
 | Rule 7 of the review brief | Read the tab as a player: each word, each figure, each filter |
 | Real, missing and half prices, each filter, both switches, narrow window, keyboard | Browser check with screenshots |
-| The link | Owner step: open the sample link and see the filters of the site |
+| The link | A test compares the address with the sample that the coordinator opened on the trade site. No agent opens it |
 | UJ-18 (OKR-3) | Owner step on the published site |
 
 ## References

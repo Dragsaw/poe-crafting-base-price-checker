@@ -1523,7 +1523,7 @@ Sapphire has no prices yet.
 - **Type still being priced.** It never stands in the ranked list. It has its own heading, its count and its own ranks below that list. A half-priced type would otherwise look like a bad one. With one Jewel Type chosen, the heading and the count stay.
 - **Archetype chooses the magic jewels, not the hits.** It keeps a magic jewel when its modifiers stand together in an active triple of a chosen Archetype. It changes no chance, because the buyer can sell a hit of any build. A chance that counted only one build would be too low, and would hide good jewels. One line says this while an Archetype is chosen.
 - **The modifier filter** keeps the magic jewels that hold every chosen modifier. It changes no chance either.
-- **`Search ↗` waits for a check.** No source confirms the address of the trade site (GM-88). Until a person has confirmed it, the column and its heading do not show.
+- **`Search ↗` costs one search.** Each open uses the player's own search allowance on the trade site (GM-88). So only a click opens it, and the page never loads it before.
 
 ### Stash search strip
 
@@ -1574,6 +1574,7 @@ outline and the journey UJ-17. The note at the top of *Rare Jewels mode* does no
 | Craft chance that is a minimum | `at least N%` · under 1%: `above 0%` · no hit so far: `none yet` |
 | Craft, type still being priced, under its heading | `N of M <Type> triples have a price so far. These chances can still rise.` |
 | Craft, type without a price, under its heading | `<Type> has no prices yet.` |
+| Craft, no third modifier is enough alone | `No single modifier is enough. It takes two more.` |
 | Craft link | `Search ↗` · accessibility label, not on screen: `Open the trade search for magic <Type> jewels with <modifiers>` |
 | Statement, state 71 | `Calculating the chances…` |
 | Statement, state 72 | `The chances are not available. Reload the page to try again.` |
