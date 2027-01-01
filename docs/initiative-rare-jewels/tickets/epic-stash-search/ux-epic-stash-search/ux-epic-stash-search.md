@@ -44,6 +44,7 @@ Emerald jackpot: finds all 21 triples. 193 have no price yet. About 1 in 7 marke
 | No price at all | `No <Type> price yet.` |
 | Text not ready | `Preparing…` |
 | Copy refused by the browser | `Copy failed. Select the text and copy it.` with the text in a field |
+| Credit, when the page holds the affix names | `Affix names from poe.re.` |
 | Jewel pool file missing | `Stash searches are not available: a data file did not load.` |
 
 ## States

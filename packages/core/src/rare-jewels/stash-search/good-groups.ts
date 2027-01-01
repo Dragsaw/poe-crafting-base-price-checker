@@ -107,10 +107,15 @@ function onePass(search: Search, order: readonly number[]): Composition | undefi
   return current;
 }
 
-/** Spends the characters that are left on fewer wrong marks. Each triple of the text stays in it. */
-function tightened({ space, goal, random }: Search, { groups, masks }: Composition): Composition | undefined {
+/**
+ * Spends the characters that are left on fewer wrong marks. Each triple of the text stays in it. A new group can remove kinds
+ * that are worth it by a triple outside the text, so the share is checked again.
+ */
+function tightened({ space, goal, random }: Search, best: Composition): Composition {
+  const { groups, masks } = best;
   const held = space.triples.keys().filter((triple) => isInAllGroups(masks, space.triples[triple] ?? [], groups.length)).toArray();
-  return compose(candidateGroups(space, held, random, TIGHTENING_CANDIDATES), space.slots, { room: goal.room, start: groups });
+  const next = compose(candidateGroups(space, held, random, TIGHTENING_CANDIDATES), space.slots, { room: goal.room, start: groups });
+  return next !== undefined && hasShare(next, goal) ? next : best;
 }
 
 /** Holds triples by price, highest first, at the goal share. Several orders run, and the highest total price wins. */

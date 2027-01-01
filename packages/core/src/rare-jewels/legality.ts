@@ -105,11 +105,16 @@ const PAIR_DETAILS = {
   'rare-jewel-blocked-tag': 'block each other by tag in both draw orders',
 } as const;
 
+/** Whether one jewel can hold both modifiers. An unlisted stat gives no proof against it. */
+export function canCoexist(verdict: RareJewelPairVerdict): verdict is 'legal' | 'unknown' {
+  return verdict === 'legal' || verdict === 'unknown';
+}
+
 function pairFaults(pools: WeightsClassPools, modifiers: readonly RareJewelModifier[]): Fault[] {
   const pairs = modifiers.flatMap((left, index) => modifiers.slice(index + 1).map((right) => [left, right] as const));
   return pairs.flatMap(([left, right]): Fault[] => {
     const verdict = rareJewelPairLegality(pools, left, right);
-    return verdict === 'legal' || verdict === 'unknown' ? [] : [[verdict, `${left.statId} and ${right.statId} ${PAIR_DETAILS[verdict]}`]];
+    return canCoexist(verdict) ? [] : [[verdict, `${left.statId} and ${right.statId} ${PAIR_DETAILS[verdict]}`]];
   });
 }
 

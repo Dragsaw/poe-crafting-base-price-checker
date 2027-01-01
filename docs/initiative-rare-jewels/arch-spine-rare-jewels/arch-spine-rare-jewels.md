@@ -35,7 +35,7 @@ sources:
 - [Stack](#stack): inherited versions and the offline API
 - [Structural seed and operations](#structural-seed-and-operations): deployment, scaffold, entities, operational bounds
 - [Contract index](#contract-index): shared contracts and their paths
-- [Capability map](#capability-map): E01 to E05 against the ADs
+- [Capability map](#capability-map): E01 to E06 against the ADs
 - [Cross-initiative changes to the price checker](#cross-initiative-changes-to-the-price-checker): what the other spine and PRD now say
 - [Explicitly deferred decisions](#explicitly-deferred-decisions): owner and trigger for each
 - [Assumptions](#assumptions): A-1 to A-12
@@ -512,7 +512,7 @@ erDiagram
 | Search body and pricing step | proposed (AD-48) | E03 | `packages/sync/src/rare-jewels/` |
 | Read-time derivations and row shapes | proposed (AD-49) | E04 | `packages/core/src/rare-jewels/` |
 | Published files and loader descriptors | proposed (AD-50, AD-51) | E05 | `packages/web/src/rare-jewels/` |
-| Jewel pool and search texts | proposed (AD-53) | E06 | `packages/contracts/src/rare-jewels/`, `packages/core/src/rare-jewels/` |
+| Jewel pool and search texts | proposed (AD-53) | E06 | `packages/core/src/rare-jewels/` |
 
 ## Capability map
 
@@ -523,7 +523,7 @@ erDiagram
 | E03 | CAP-3 | `sync/src/rare-jewels/` and the `sync` shells | AD-44, AD-46, AD-48 |
 | E04 | CAP-4, CAP-5 | `core/src/rare-jewels/` | AD-44, AD-49 |
 | E05 | CAP-4, CAP-5, CAP-6 | `web/src/`, `tools/prune-pages.mjs` | AD-44, AD-50, AD-51, price checker AD-19 |
-| E06 | CAP-7 | `contracts/src/rare-jewels/`, `core/src/rare-jewels/`, `web/src/rare-jewels/`, `tools/` | AD-44, AD-49, AD-50, AD-51, AD-53 |
+| E06 | CAP-7 | `core/src/rare-jewels/`, `web/src/rare-jewels/`, `tools/` | AD-44, AD-49, AD-50, AD-51, AD-53 |
 
 ## Cross-initiative changes to the price checker
 

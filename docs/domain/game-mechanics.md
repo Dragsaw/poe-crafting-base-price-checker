@@ -3,7 +3,7 @@ title: PoE2 game mechanics — reference
 type: domain-reference
 status: living
 created: 2026-11-30
-updated: 2026-12-31
+updated: 2027-01-01
 ---
 
 # PoE2 game mechanics

@@ -2,7 +2,7 @@ import { compareByCodeUnit } from '@poe/contracts';
 import type { RareJewelType } from '@poe/contracts';
 
 import type { JewelPool } from './jewel-pool.ts';
-import { activeTriples } from './priced-triples.ts';
+import { activeTriples, assertThreshold } from './priced-triples.ts';
 import type { RareJewelFilter, RareJewelInput } from './priced-triples.ts';
 import { searchPieces } from './search-pieces.ts';
 import { MAX_CHARACTERS } from './stash-search/compose-groups.ts';
@@ -120,9 +120,7 @@ function stashSearch(workshop: Workshop, priced: readonly WorthTriple[], limitDi
 
 /** Both searches for the triples that the caller gives. `threshold` is the Payout Threshold, in Divine. */
 export function stashSearches(pool: JewelPool, triples: readonly StashSearchTriple[], threshold: number): StashSearches {
-  if (!Number.isFinite(threshold) || threshold < 0) {
-    throw new RangeError(`stash search: threshold must be a finite number >= 0, got ${String(threshold)}`);
-  }
+  assertThreshold(threshold);
   const typeWord = pool.jewelType.toLowerCase();
   const workshop: Workshop = { pool, kinds: legalKinds(pool), pieces: searchPieces(pool), typeWord, room: MAX_CHARACTERS - typeWord.length };
   const { room } = workshop;

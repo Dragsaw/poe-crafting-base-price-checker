@@ -2,7 +2,7 @@ import { compareByCodeUnit, PUBLISHED_MINIMUM_DIVINE, rareJewelStatSlots } from 
 import type { PriceState, PriceTrust, RareJewelStatSlots, RareJewelType, WeightsFile } from '@poe/contracts';
 
 import { poolOf } from '../probability.ts';
-import { rareJewelPairLegality } from './legality.ts';
+import { canCoexist, rareJewelPairLegality } from './legality.ts';
 import type { RareJewelModifier } from './legality.ts';
 import { activeTriples, hasChosenArchetype, hasChosenModifiers, isOfChosenType, searchFieldsOf, trustOfTriple } from './priced-triples.ts';
 import type { ActiveRareJewelEntry, ActiveTriple, RareJewelFilter, RareJewelInput, RareJewelSearchFields } from './priced-triples.ts';
@@ -203,8 +203,7 @@ function legalityOf(weights: WeightsFile | undefined): (set: JackpotSet) => bool
     const ofLeft = getOrAdd(ofType, left.statId, () => new Map<string, boolean>());
     return getOrAdd(ofLeft, right.statId, () => {
       const lookup = poolOf(weights, 'jewel', jewelType);
-      const verdict = lookup.ok ? rareJewelPairLegality(lookup.pools, left, right) : 'unknown';
-      return verdict === 'legal' || verdict === 'unknown';
+      return !lookup.ok || canCoexist(rareJewelPairLegality(lookup.pools, left, right));
     });
   };
   return ({ jewelType, prefixes, suffixes }) => {

@@ -68,6 +68,21 @@ describe('the Good search (E06-REQ-02)', () => {
     expect(good.worthKinds / good.markedKinds).toBeGreaterThanOrEqual(GOOD_SEARCH_SHARE);
     expect(new Set(keysOf([...good.found, ...good.leftOut]))).toEqual(new Set(keysOf(triples)));
   });
+
+  it('spends the characters that are left on fewer wrong marks', () => {
+    // The five kinds that hold the triple are the least that a text can mark. The share alone allows 25.
+    const { good } = stashSearches(smallPool(6, 6), [tripleAt('p0 p1 s0', 2)], 1);
+    expect(readyOf(good)).toMatchObject({ markedKinds: 5, worthKinds: 5 });
+  });
+
+  it('has no text when a text exists and none reaches the share', () => {
+    const pool = smallPool(6, 6);
+    const alike = { ...pool, modifiers: pool.modifiers.map((modifier) => ({ ...modifier, wordings: ['9% increased Yodel'] })) };
+    const only = tripleAt('p0 p1 s0', JACKPOT_LIMIT_DIVINE);
+    const { jackpot, good } = stashSearches(alike, [only], 1);
+    expect(jackpot.state).toBe('ready');
+    expect(good).toEqual({ state: 'no-text', leftOut: [only] });
+  });
 });
 
 /** The triples that the Good search keeps when the one at each index has this price. Never all of them. */

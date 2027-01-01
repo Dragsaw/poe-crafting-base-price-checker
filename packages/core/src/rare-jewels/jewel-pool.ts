@@ -7,7 +7,7 @@ import type { Slot } from '../probability.ts';
 import { JEWEL_AFFIX_NAMES } from './jewel-affix-names.ts';
 import { statLineWordings } from './jewel-text.ts';
 import type { ValueRange } from './jewel-text.ts';
-import { rareJewelPairLegality } from './legality.ts';
+import { canCoexist, rareJewelPairLegality } from './legality.ts';
 import type { RareJewelModifier } from './legality.ts';
 
 /** The jewel pool of one type (AD-53): plain data, so that it can also travel as a file. */
@@ -88,7 +88,7 @@ function excludedPairsOf(pools: WeightsClassPools, modifiers: readonly RareJewel
   return modifiers.flatMap((left, index) =>
     modifiers
       .slice(index + 1)
-      .filter((right) => !['legal', 'unknown'].includes(rareJewelPairLegality(pools, left, right)))
+      .filter((right) => !canCoexist(rareJewelPairLegality(pools, left, right)))
       .map((right) => [left.statId, right.statId] as const),
   );
 }

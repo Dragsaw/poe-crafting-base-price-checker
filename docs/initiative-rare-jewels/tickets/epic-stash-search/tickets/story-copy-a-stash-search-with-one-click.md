@@ -38,6 +38,7 @@ Before this story, the player compares each jewel with the list by eye. After it
 - **E06-REQ-07 — Every build:** A change of the Jewel Type, Archetype or modifier filter shall not change a text or its words (OQ-57).
 - **E06-REQ-08 — Off with a reason:** IF a search has no text (`no-price`, `none-at-limit` or `no-text`), THEN its button shall be off and the reason shall show as text.
 - **E06-REQ-08 — Missing pool:** IF the jewel pool does not load, THEN one line shall replace the strip and the views shall work.
+- **E06-REQ-09 — Credit:** IF the published pool holds the affix names, THEN the strip shall name poe.re as their source, because its data terms ask for a credit.
 - **E06-REQ-08 — Copy refused:** IF the browser refuses the copy, THEN the page shall show the text in a field, selected.
 
 ## Invariants & Boundaries
@@ -47,7 +48,7 @@ Before this story, the player compares each jewel with the list by eye. After it
   - `INV-16` (No cost to Crafting Bases)
   - `INV-18` (Never colour alone)
   - `INV-24` (A search never claims more than it covers)
-- Touched files: `packages/web/src/rare-jewels/`, `tools/prune-pages.mjs`, and `packages/web/src/list/row/trust-words.test.ts` for the revision only.
+- Touched files: `packages/web/src/rare-jewels/`, `tools/prune-pages.mjs`, and `packages/web/src/list/row/trust-words.test.ts` for the revision only. IF the pool travels as a file, THEN its schema goes into `packages/contracts/src/rare-jewels/` first, as a change of its own.
 - Touched document: `EXPERIENCE.md`, with the text of the UX companion as the owner confirmed it.
 - Must not change: `App.tsx`, the rows of the three views, `packages/advisor`.
 - The page computes no count of its own. It shows what `core` returns.

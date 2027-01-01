@@ -393,7 +393,7 @@ Owns CAP-7. Delivers two searches for each Jewel Type, each copied with one clic
 
 Saved for this epic:
 
-- The page does not load the modifier pool today. AD-53 settles how it gets one.
+- The page does not load the modifier pool today. Story 6.2 settles how it gets one (AD-53).
 - Ruby and Sapphire had no price on 2027-01-01. Their searches stay off until the first prices arrive.
 
 **Order.** Take up E01 and E02 first, side by side. E02 is the first choice if only one can start, because three epics need its contracts. E03 and E04 follow, side by side. E05 can start its page shell after E02. This document is least sure of E03, because it holds the first full live pass and OQ-49.

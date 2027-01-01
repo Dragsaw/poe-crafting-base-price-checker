@@ -95,7 +95,7 @@ describe.each(JEWEL_TYPES)('with invented prices, the stash searches of %s', (je
       expect(text).toMatch(new RegExp(String.raw`^${jewelType.toLowerCase()}(?: "[a-z \\^$|.+]+"){1,10}$`));
       expect(text.length).toBeLessThanOrEqual(250);
       const pieces = text.matchAll(/"([^"]+)"/g).flatMap(([, group = '']) => group.split('|')).toArray();
-      expect(pieces.filter((piece) => !/^(?:\^\\d\.\+)?(?=[a-z]{5}|.{0,3} )[a-z][a-z ]{2,}[a-z]\$?$/.test(piece))).toEqual([]);
+      expect(pieces.filter((piece) => !/^(?:\^\\d\.\+)?(?=[a-z]{5}|[a-z]+ )[a-z][a-z ]{2,}[a-z]\$?$/.test(piece))).toEqual([]);
       expect(worthKinds).toBeGreaterThan(0);
       expect(worthKinds).toBeLessThanOrEqual(markedKinds);
     }
@@ -116,15 +116,21 @@ describe.each(JEWEL_TYPES)('with invented prices, the stash searches of %s', (je
   }, 60_000);
 });
 
-it('counts the kinds of the research note, which hold no forbidden pair (GM-15, GM-16)', () => {
-  const counts = JEWEL_TYPES.map((jewelType) => {
-    let count = 0;
-    legalKinds(caseOf(jewelType).pool).forEach(() => {
-      count++;
-    });
-    return count;
+// No exact count: a new Weights File changes it, and no deploy may fail for that.
+it.each(JEWEL_TYPES)('counts kinds of %s, and none holds a forbidden pair (GM-15, GM-16)', (jewelType) => {
+  const { modifiers, excludedPairs } = caseOf(jewelType).pool;
+  const at = new Map(modifiers.map(({ statId }, index) => [statId, index]));
+  const keyOf = (left: number, right: number): number => Math.min(left, right) * modifiers.length + Math.max(left, right);
+  const excluded = new Set(excludedPairs.map(([left, right]) => keyOf(at.get(left) ?? -1, at.get(right) ?? -1)));
+  let count = 0;
+  let forbidden = 0;
+  legalKinds(caseOf(jewelType).pool).forEach((p1, p2, s1, s2) => {
+    count++;
+    forbidden += [keyOf(p1, p2), keyOf(s1, s2), keyOf(p1, s1), keyOf(p1, s2), keyOf(p2, s1), keyOf(p2, s2)].some((key) => excluded.has(key)) ? 1 : 0;
   });
-  expect(counts).toEqual([111_504, 480_247, 180_939]);
+  expect(excluded.size).toBeGreaterThan(0);
+  expect(count).toBeGreaterThan(50_000);
+  expect(forbidden).toBe(0);
 });
 
 it('can find a triple with the modifier that the Weights File does not list (A-4, GM-70)', () => {

@@ -4,7 +4,7 @@ type: feature
 ticket: '1'
 created: '2027-01-01'
 status: built
-baseline_revision: '01013ef84fa48dd4909e04221c83677c810c743f'
+baseline_revision: '89bef90252c091bf1d4591bb9a84154841ad41fb'
 route: full
 route_source: auto
 risk: medium
@@ -125,7 +125,7 @@ deferred:
   | Break | Failing test |
   | --- | --- |
   | Good: worst pass kept, order reversed, or stop after the first triple | "keeps the dear triples", and the floor in the data test |
-  | Good: last step starts without the groups of the text | "keeps the share of worth kinds" |
+  | Good: last step left out | "spends the characters that are left" |
   | Jackpot: worst try kept | the floor in the data test, all three types |
   | One group in place of ten | "stops at ten groups", and the data test |
   | A range mismatch does not throw | "keeps both signs open" |
@@ -218,3 +218,33 @@ Status: built
 - **Verification:** `pnpm check` passes. Unit and data tests of `rare-jewels`: 216 pass.
 - **Budget:** all six texts at a threshold of 0 took 12 s during `pnpm check`. A long list now gets fewer full rebuilds, and the same case takes 3.5 s alone. The texts for real prices did not change.
 - **Residual risks:** the match is proven on rebuilt item texts, with one real copied jewel as evidence. Ruby and Sapphire have no prices yet. GM-84 is open.
+
+## Code Review
+
+### 2027-01-01 — extra review, depth high
+
+**Code review complete.** 0 `decision-needed`, 13 `patch`, 0 `defer`, 13 rejected.
+
+Lenses: enclosing-flow, cross-file-history, verification-gap, intent-alignment, standards-and-context, ocr-delegate. Not run: security-concurrency (no such surface) and impeccable-design-review (no page file).
+
+- [x] [Review][Patch] The last step of the Good search did not check the share again. Five lenses found it, and none could make it fail on real pools. The step now keeps the old text when the share would fall, and a test with a built case holds it. [packages/core/src/rare-jewels/stash-search/good-groups.ts:115]
+- [x] [Review][Patch] No test covered `no-text` for a Good search that cannot reach the share. [packages/core/src/rare-jewels/stash-search.test.ts:73]
+- [x] [Review][Patch] Exact kind counts on live data would block a deploy after a new Weights File. The test now checks that no kind holds a forbidden pair. [packages/core/src/rare-jewels/stash-search.data.test.ts:120]
+- [x] [Review][Patch] The form test refused a piece such as `cold r`, which AD-53 allows. [packages/core/src/rare-jewels/stash-search.data.test.ts:98]
+- [x] [Review][Patch] The rule for two modifiers on one jewel had three copies. `canCoexist` is the one copy now. [packages/core/src/rare-jewels/legality.ts:108]
+- [x] [Review][Patch] The check of the threshold was a copy of `assertThreshold`. [packages/core/src/rare-jewels/stash-search.ts:122]
+- [x] [Review][Patch] The runbook for a new Weights File did not name a missing affix name, and the list of timed gates lacked AD-53. [AGENT-WORKFLOW.md:35, 74]
+- [x] [Review][Patch] The PRD and AD-53 each said that the other settles how the page gets the pool. Story 6.2 settles it. [prd-rare-jewels.md:396]
+- [x] [Review][Patch] The spine gave the pool a place in `contracts`, and the code has it in `core`. Story 6.2 now names the schema as a first change of its own, if the pool travels as a file. [arch-spine-rare-jewels.md:515]
+- [x] [Review][Patch] No story carried the credit that poe.re asks for. Story 6.2 and the UX companion have it now. [story-copy-a-stash-search-with-one-click.md]
+- [x] [Review][Patch] Two labels still said "E01 to E05", and `game-mechanics.md` had an old date.
+- [x] [Review][Patch] Gap sweep: no test held the last step of the Good search after the share check came in. [packages/core/src/rare-jewels/stash-search.test.ts:73]
+- [x] [Review][Patch] Gap sweep: the new runbook step gave one wrong remedy for four messages. [AGENT-WORKFLOW.md:79]
+
+Rejected:
+
+- A piece can match the name line of a magic jewel, for example `e of a` in `Sapphire of Acclimatisation` (two lenses). True, and out of scope by the contract: no work to leave out magic items. The loss is one wrong mark.
+- The budget inside `pnpm check` is not recorded (standards). The timed case runs there and passed under 8 s after the fix.
+- Ten descriptive notes of the intent lens: one layout proof from a magic jewel, one shared matcher, a guessed tag list, invented prices for Ruby and Sapphire, "cannot fit" as a search result, spare characters for accuracy, kind counts from masks, the narrow test of other types, the caller's list, and lists in place of counts. Each one is a documented limit or a choice that the contract allows. None names a wrong result.
+
+Broken guards of this pass: the share check after the last step, the share check for a first triple, and `canCoexist` always true. Each break failed at least one test. The runbook step was tried: without one name, `pnpm test:data` prints `jewel pool: explicit.stat_1004011302 has no affix name`.

@@ -1,4 +1,4 @@
-# Rare jewels epics in build order, matching the PRD Epic map (E01 to E05).
+# Rare jewels epics in build order, matching the PRD Epic map (E01 to E06).
 # Story order and cross-epic `after` live in each epic's tickets/tickets.toml.
 
 [[epic]]
