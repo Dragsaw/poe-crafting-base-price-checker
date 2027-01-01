@@ -7,7 +7,7 @@ import jewelPools from '../../packages/web/src/rare-jewels/stash-search/jewel-po
 
 const CONFIG = nodePath.resolve(import.meta.dirname, '../../packages/web/vite.config.ts');
 const RARE_JEWELS_LITERAL = 'rare-jewel-3mod';
-/** The start of the name of the worker that builds the stash searches (AD-53). */
+/** The start of the name of the one worker, for the stash searches and the chances (AD-53, AD-54). */
 const STASH_WORKER = 'stash-search.worker';
 /** The longest plain affix name of the jewel pools. It comes from the file, so a new pool needs no change here. */
 const [POOL_LITERAL = 'no plain name'] = Object.values(jewelPools)
@@ -110,5 +110,7 @@ it('keeps Rare Jewels out of what Crafting Bases loads (INV-16)', async () => {
   expect(chunks.filter(({ code }) => code.includes(POOL_LITERAL)).map((chunk) => chunk.fileName)).toEqual([]);
   const mentions = chunks.filter(({ code }) => code.includes(STASH_WORKER));
   expect(mentions.map((chunk) => loaded.has(chunk))).toEqual([false]);
+  // One place starts a worker, for both kinds of request.
+  expect(chunks.flatMap(({ code }) => code.match(/new Worker\(/g) ?? [])).toHaveLength(1);
   expect(html).not.toContain(STASH_WORKER);
 }, 120_000);

@@ -1,4 +1,4 @@
-# Rare jewels epics in build order, matching the PRD Epic map (E01 to E06).
+# Rare jewels epics in build order, matching the PRD Epic map (E01 to E07).
 # Story order and cross-epic `after` live in each epic's tickets/tickets.toml.
 
 [[epic]]
@@ -62,4 +62,17 @@ okrs = []
 after = [
   { epic = 4, needs = "the legality check and the priced triples (stories 4.1 and 4.2)" },
   { epic = 5, needs = "the mode, its filters and its loader (stories 5.1 to 5.3)" },
+]
+
+[[epic]]
+id = 7
+slug = "epic-craft-tab"
+title = "Craft tab for magic jewels"
+description = "The player sees which magic jewels to buy in bulk, ranked by the chance that a craft ends in a valuable jewel. The tab replaces the synergy summary."
+covers = ["CAP-8"]
+okrs = ["OKR-3"]
+after = [
+  { epic = 4, needs = "the priced triples and the trust marks (story 4.1)" },
+  { epic = 5, needs = "the mode, its views and its filters (stories 5.1 to 5.3)" },
+  { epic = 6, needs = "the jewel pools, their web worker and the jackpot limit (stories 6.1 and 6.2)" },
 ]

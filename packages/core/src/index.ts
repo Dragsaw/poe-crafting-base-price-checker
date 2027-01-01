@@ -142,16 +142,6 @@ export type {
 } from './rare-jewels/leaderboard.ts';
 export type { ActiveRareJewelEntry, RareJewelFilter, RareJewelInput, RareJewelSearchFields } from './rare-jewels/priced-triples.ts';
 
-/** The synergy anchors of single modifiers and pairs, and their support bound (AD-49). */
-export { MIN_SYNERGY_SUPPORT, summariseModSynergy } from './rare-jewels/synergy.ts';
-export type {
-  RareJewelCompletion,
-  RareJewelPairAnchor,
-  RareJewelSynergy,
-  RareJewelSynergyAnchor,
-  RareJewelSynergyOrder,
-} from './rare-jewels/synergy.ts';
-
 /** The four-modifier jackpots inferred from triple prices, at read time (AD-49). */
 export { inferFourModJackpots } from './rare-jewels/jackpots.ts';
 export type { RareJewelJackpot, RareJewelJackpotConstituent, RareJewelJackpotLift } from './rare-jewels/jackpots.ts';
@@ -161,6 +151,12 @@ export { jewelPool } from './rare-jewels/jewel-pool.ts';
 export type { JewelPool, JewelPoolModifier, JewelPoolSources } from './rare-jewels/jewel-pool.ts';
 export { GOOD_SEARCH_SHARE, JACKPOT_LIMIT_DIVINE, stashSearches, stashSearchTriples } from './rare-jewels/stash-search.ts';
 export type { StashSearch, StashSearches, StashSearchTriple, WorthTriple } from './rare-jewels/stash-search.ts';
+
+/** The craft chances of each magic jewel, and the ranked list of the Craft tab (AD-54). */
+export { craftBoard } from './rare-jewels/craft/craft-board.ts';
+export type { CraftBoard, CraftBoardPart, CraftBoardRow, CraftBoardRows, CraftBoardSection, CraftCompletion } from './rare-jewels/craft/craft-board.ts';
+export { craftChances } from './rare-jewels/craft/craft-chances.ts';
+export type { CraftChance, CraftChanceRow, CraftChances } from './rare-jewels/craft/craft-chances.ts';
 
 /** Pool coverage (AD-27). */
 export { poolCoverage } from './coverage.ts';

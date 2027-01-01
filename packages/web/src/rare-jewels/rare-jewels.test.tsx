@@ -48,7 +48,7 @@ describe('the ready mode', () => {
     open({ rare: { 'rare-jewels/sync-report.json': finishedAgo(40) } });
     await settleTo('ready');
     expect(header()).toEqual([TEST_LEAGUE, 'Synced 40m ago', NO_PRICE_YET]);
-    expect(find('[data-view-options]')?.textContent).toBe('LeaderboardSynergyJackpots');
+    expect(find('[data-view-options]')?.textContent).toBe('LeaderboardCraftJackpots');
     expect(find('[data-controls-row]')?.textContent).toContain('AllRubyEmeraldSapphire');
     expect(find('[data-footer-legend]')).toBeDefined();
     expect(isSwitchAboveFrame()).toBe(true);

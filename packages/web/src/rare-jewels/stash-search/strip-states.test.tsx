@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { find } from '../../mode/test-support';
 import { mount, mountedContainer, rerender, unmount } from '../../test-support/dom';
 import { hover, leave } from '../../test-support/hover';
-import type { StashSearchRequest } from './build-request';
+import type { BuildRequest } from './build-request';
 import { COVERAGE_HINT, NAMES_CREDIT, PREPARING_WORD, SEARCHES_UNAVAILABLE, STRIP_HINT } from './stash-search-copy';
 import { button, coverage, FakeWorker, plainAnswer, ready, SOME_TRIPLES, stubWorker, worker } from './stash-test-support';
 import { StashSearchStrip } from './StashSearchStrip';
@@ -21,7 +21,7 @@ afterEach(() => {
 
 const strip = (threshold: number, triples = SOME_TRIPLES) => <StashSearchStrip triples={triples} threshold={threshold} />;
 
-function open(answer: (request: StashSearchRequest) => StashSearches = plainAnswer): void {
+function open(answer: (request: BuildRequest) => StashSearches = plainAnswer): void {
   mount(strip(1));
   worker().answerAll(answer);
 }
@@ -141,7 +141,7 @@ describe('a worker that fails (E06-REQ-08)', () => {
 });
 
 describe('a button that is off (E06-REQ-08)', () => {
-  const answerFor = (states: Partial<Record<RareJewelType, StashSearches>>) => (request: StashSearchRequest): StashSearches => states[request.jewelType] ?? plainAnswer(request);
+  const answerFor = (states: Partial<Record<RareJewelType, StashSearches>>) => (request: BuildRequest): StashSearches => states[request.jewelType] ?? plainAnswer(request);
   const NO_PRICE: StashSearches = { jackpot: { state: 'no-price' }, good: { state: 'no-price' }, unpricedCount: 4 };
   const BELOW: StashSearches = { jackpot: { state: 'none-at-limit' }, good: { state: 'none-at-limit' }, unpricedCount: 937 };
 

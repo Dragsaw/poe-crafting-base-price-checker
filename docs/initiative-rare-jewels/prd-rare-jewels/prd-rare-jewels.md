@@ -1,14 +1,14 @@
 ---
 title: "Rare jewels price intelligence"
 template: prd
-version: 1.11.0
+version: 1.12.0
 status: final
 created: "2026-12-30"
 updated: "2027-01-01"
 sources:
   - docs/initiative-rare-jewels/forge-rare-jewels/forge-rare-jewels.md
   - docs/initiative-rare-jewels/seed/README.md
-  - docs/domain/game-mechanics.md (GM-15, GM-16, GM-22, GM-23, GM-30, GM-35, GM-38, GM-39, GM-40, GM-65, GM-66, GM-67, GM-68, GM-69, GM-70, GM-73 to GM-85)
+  - docs/domain/game-mechanics.md (GM-15, GM-16, GM-22, GM-23, GM-30, GM-35, GM-38, GM-39, GM-40, GM-65, GM-66, GM-67, GM-68, GM-69, GM-70, GM-73 to GM-85, GM-87)
   - docs/prds/prd-poe-crafting-base-price-checker-2026-09-12/prd.md (§2.2, §3, FR-5, FR-10, FR-12, FR-23, FR-31, NFR-10)
   - PRODUCT.md
 ---
@@ -20,28 +20,28 @@ sources:
 - [Problem and users](#problem-and-users): what the player cannot see today, why now, and who is out
 - [OKRs](#okrs): full-pass time, curated signal yield, lookup time, counter-metrics
 - [Scope and non-goals](#scope-and-non-goals): in now, later, never, and what changes in the existing product
-- [Invariants](#invariants): INV-1 to INV-24, rules that every epic inherits
+- [Invariants](#invariants): INV-1 to INV-25, rules that every epic inherits
 - [Shared nouns and seams](#shared-nouns-and-seams): Jewel Type, Archetype, Jewel Triple and others, then the price and view rules with the jackpot formulas
-- [Journeys](#journeys): UJ-11 to UJ-17
-- [Capabilities Matrix](#capabilities-matrix): CAP-1 to CAP-7
-- [Epic map](#epic-map): E01 to E06, first epic and least-sure epic
-- [Deferred decisions and risks](#deferred-decisions-and-risks): OQ-49 and R-19 to R-27
+- [Journeys](#journeys): UJ-11 to UJ-18
+- [Capabilities Matrix](#capabilities-matrix): CAP-1 to CAP-8
+- [Epic map](#epic-map): E01 to E07, first epic and least-sure epic
+- [Deferred decisions and risks](#deferred-decisions-and-risks): OQ-49 and R-19 to R-28
 - [Owner decisions](#owner-decisions): what the owner settled
-- [Assumptions](#assumptions): PA-1 to PA-14, defaults that the owner can change
+- [Assumptions](#assumptions): PA-1 to PA-15, defaults that the owner can change
 
 ## Problem and users
 
 **Readers and inputs.** This document is for the agents that design, slice and build Rare Jewels. Its inputs are the [forge](../forge-rare-jewels/forge-rare-jewels.md) and the [approved seed](../seed/README.md). The [architecture spine](../arch-spine-rare-jewels/arch-spine-rare-jewels.md) owns every mechanism. [game-mechanics.md](../../domain/game-mechanics.md) owns every game fact, cited here as `GM-n`.
 
-**The problem.** The player collects hundreds of `Ruby`, `Emerald` and `Sapphire` jewels. Each jewel modifier has one tier (GM-66), and the orbs that finish a jewel cost little beside its sale price. Market knowledge is therefore the limit, not crafting odds. The player cannot answer three questions quickly:
+**The problem.** The player collects hundreds of `Ruby`, `Emerald` and `Sapphire` jewels. Each jewel modifier has one tier (GM-66), and the orbs that finish a jewel cost little beside its sale price. Market knowledge is therefore the limit, not the cost of a craft. The player cannot answer three questions quickly:
 
 1. Which sets of three modifiers on a rare jewel sell above the player's Payout Threshold?
-2. Which single modifiers and pairs often lead to a valuable set of three?
+2. Which magic jewels are worth buying, because a craft often ends in a valuable set of three?
 3. Which four-modifier jewels combine modifiers that all hold value together, with no dead fourth modifier?
 
 Checks by hand on the trade site are slow. A scan of expensive listings fails, because irrational asking prices fill the top of the market. A blind product of all modifiers fails too, because most of its combinations fit no build. Each league reset erases what the player learned (GM-38).
 
-**What this is.** Rare Jewels is a second mode of the existing web page. It shows prices for a curated list of sets of three modifiers. From those prices it derives three views: the 3-Mod Leaderboard, the Mod-Synergy Summary and the 4-Mod Jackpot view.
+**What this is.** Rare Jewels is a second mode of the existing web page. It shows prices for a curated list of sets of three modifiers. From those prices it derives three views: the 3-Mod Leaderboard, the Craft tab and the 4-Mod Jackpot view.
 
 **Why now.** The owner freezes the crafting-base data at patch 1.0. The one sync host is then free to price jewels.
 
@@ -76,7 +76,7 @@ Both measures read the first full pass of the present search (INV-23). Results o
 
 | Id | Measure | Today | Passable | Good | Excellent | How measured, when read | Epics |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **OKR-3 — Pre-session lookup time** | Time to find the best triples, anchors and jackpots for one Jewel Type | minutes of manual search | 60 s | 30 s | 15 s | The owner's timed check, in the first week of E05 use | E04, E05 |
+| **OKR-3 — Pre-session lookup time** | Time to find the best triples, magic jewels to buy and jackpots for one Jewel Type | minutes of manual search | 60 s | 30 s | 15 s | The owner's timed check, in the first week of E05 use | E04, E05, E07 |
 
 OKR-4 is retired. INV-13 and INV-15 state its rule. The id is never reused.
 
@@ -87,7 +87,7 @@ OKR-4 is retired. INV-13 and INV-15 state its rule. The id is never reused.
 
 ## Scope and non-goals
 
-**In now.** E01 to E05 ship in the first release. E06 follows.
+**In now.** E01 to E05 ship in the first release. E06 and E07 follow.
 
 - Uncorrupted rare `Ruby`, `Emerald` and `Sapphire` jewels (GM-22, GM-66, GM-67).
 - A hand-curated list of Jewel Triples. It covers the 24 archetypes of the Broad Meta preset and one Duelist archetype for Sand Disk and Banner modifiers.
@@ -96,10 +96,12 @@ OKR-4 is retired. INV-13 and INV-15 state its rule. The id is never reused.
 - A faster sync pace that stays inside the trade site's limits.
 - One switch on the sync host that selects crafting bases or rare jewels.
 - Two stash searches for each Jewel Type that the player copies with one click (E06).
+- The chance that a magic jewel becomes a valuable rare jewel, for each magic jewel worth a look (E07).
 
 **Later, and what brings each in.**
 
 - **Advice on one rare jewel in hand.** A price or a verdict for a pasted jewel. When the stash search of E06 leaves too many jewels to check by hand.
+- **The most to pay for a magic jewel.** The sync host looks up what the magic jewels of the Craft tab cost, and the tab shows the most that the player should pay. This is an idea of 2027-01-01, with no plan yet.
 - **Price trends between snapshots.** When the owner wants week-over-week movement.
 
 **Never.**
@@ -107,7 +109,7 @@ OKR-4 is retired. INV-13 and INV-15 state its rule. The id is never reused.
 - **`Diamond` and `Time-Lost_*` jewels.** The owner excluded them.
 - **A market scan to discover modifiers.** Irrational asking prices spoil the signal.
 - **AI in the running product.** AI judgments happen only in offline curation (INV-17).
-- **Expected value of Regal or Exalted Orbs.** The cost is negligible, and no source publishes jewel spawn weights (GM-66).
+- **Measured odds of jewel modifiers.** The owner takes equal odds as good enough (GM-87).
 - **Trade searches for four-modifier jewels.** They multiply the search budget.
 - **A Pick-up Filter for rare jewels.** Rare jewels drop unidentified (GM-23, GM-30).
 
@@ -145,7 +147,8 @@ Every epic inherits these rules. Ids are stable.
 
 - **INV-9 — Derived on read:** The rare-jewels views shall derive every row from the published prices at read time.
 - **INV-10 — Inferred is visible:** The 4-Mod Jackpot view shall mark every row as inferred, with its count of priced triples.
-- **INV-11 — No crafting value:** The rare-jewels views shall show no expected value and use no spawn weight (GM-66).
+- **INV-11 — Equal odds, and the page says so:** The rare-jewels views shall use no spawn weight (GM-66). WHEN they show a chance, they shall say that it assumes equal odds (GM-87).
+- **INV-25 — A chance without all prices is a minimum:** IF triples without a price could raise a chance to a higher whole percent, THEN the Craft tab shall show the chance as a minimum.
 - **INV-12 — Active league only:** IF an observation belongs to another league, THEN the rare-jewels views shall leave it out (price checker FR-31).
 
 **Coexistence.**
@@ -176,7 +179,7 @@ The nouns of price checker PRD §3 keep their meaning. This table adds the nouns
 | **Jewel Type** | `Ruby`, `Emerald` or `Sapphire` | fixed | Curated list |
 | **Archetype** | A named patch 1.0 build theme on one Jewel Type. It seeds modifier pools and labels triples. | fixed per curation | Curated list |
 | **Jewel Triple** | Three modifiers on one Jewel Type: two prefixes and one suffix, or one prefix and two suffixes (GM-67) | active, pruned | Curated list. Its price is in the rare-jewels prices |
-| **Synergy Anchor** | One modifier or one pair, summarised over its triples | derived | nobody, derived on read |
+| **Magic Jewel** | What the player buys to craft: one modifier, or one prefix and one suffix, on one Jewel Type. It has a chance of a hit | derived | nobody, derived on read |
 | **Inferred Jackpot** | Two prefixes and two suffixes, valued from four Jewel Triples | four priced, or scarce with three | nobody, derived on read |
 | **Stash Search** | A text that the player pastes into the stash search box of the game. It marks the jewels of one Jewel Type that can hold a valuable triple. | Jackpot, Good | nobody, derived on read |
 | **Sync Profile** | The workload that the sync host runs | crafting bases, rare jewels | Sync host setting |
@@ -185,7 +188,7 @@ The nouns of price checker PRD §3 keep their meaning. This table adds the nouns
 erDiagram
   JewelType ||--o{ Archetype : "has"
   Archetype }o--o{ JewelTriple : "labels"
-  JewelTriple }o--o{ SynergyAnchor : "is summarised by"
+  JewelTriple }o--o{ MagicJewel : "can come from"
   JewelTriple }o--o{ InferredJackpot : "is one of four in"
 ```
 
@@ -217,35 +220,39 @@ flowchart LR
 
 **Filters.** The table states which filter applies to which view.
 
-| Filter | 3-Mod Leaderboard | Mod-Synergy Summary | 4-Mod Jackpot view |
+| Filter | 3-Mod Leaderboard | Craft tab | 4-Mod Jackpot view |
 | --- | --- | --- | --- |
-| Jewel Type | the triple's type | the anchor's type | the jackpot's type |
-| Archetype, one or more | triples with any chosen Archetype | triples with any chosen Archetype | jackpots whose four triples all carry the same chosen Archetype |
-| Modifier, one or more | triples that hold every chosen modifier | anchors that hold every chosen modifier | jackpots that hold every chosen modifier |
-| Payout Threshold | price at or above it | decides which triples qualify | Jackpot Score at or above it |
+| Jewel Type | the triple's type | the magic jewel's type | the jackpot's type |
+| Archetype, one or more | triples with any chosen Archetype | magic jewels whose modifiers stand together in an active triple with any chosen Archetype. No chance changes | jackpots whose four triples all carry the same chosen Archetype |
+| Modifier, one or more | triples that hold every chosen modifier | magic jewels that hold every chosen modifier. No chance changes | jackpots that hold every chosen modifier |
+| Payout Threshold | price at or above it | decides which triples are hits | Jackpot Score at or above it |
 
 Each view first shows its top 20 rows and can show the rest, as price checker FR-5 does. The Payout Threshold of this mode survives a reload. The filter rules and the row limit are PA-6.
 
 **3-Mod Leaderboard.** It lists every active triple with a price in the active league that passes the filters. The highest price comes first. A second group counts and lists the triples that have no price, with the reason for each. Trust marks follow price checker FR-10 and FR-12.
 
-**Mod-Synergy Summary.** A Synergy Anchor is one modifier or one pair. It covers every active triple that contains it. For each anchor the view shows:
+**Craft tab.** The player buys a magic jewel with one good modifier or a good pair, and crafts it until it has two prefixes and two suffixes. Each row is one such magic jewel: one modifier, or one prefix and one suffix (GM-10) that one jewel can hold (GM-15, GM-16). Pairs show first, and one action shows the single modifiers.
 
-- the count of its triples that have a price
-- the count of those that qualify, which means a price at or above the Payout Threshold
-- the hit rate, which is the second count divided by the first
-- the median and the highest price of its qualifying triples
-- for a pair, the three best third modifiers by price, from qualifying triples
+- **Hit:** the finished jewel holds at least one Jewel Triple with a price at or above the limit.
+- **Chance of a hit:** the limit is the Payout Threshold. A second chance uses the jackpot limit of OQ-55.
+- **How a craft runs:** the orbs cost nothing beside the jewel, so each craft goes to four modifiers. One modifier joins at a time, until the jewel has two prefixes and two suffixes.
+- **Equal odds:** each addition takes one of all modifiers of the Jewel Type that can still join the jewel. Each one is equally likely (GM-87). A full slot and the modifiers on the jewel (GM-15, GM-16) decide what can still join.
+- **Exact:** the chance is the sum over every way to finish the jewel. It is no sample.
+- **Every build:** a hit of any Archetype counts, because the player sells the jewel.
+- **Order:** the higher chance of a hit comes first, then the higher chance of a jackpot.
+- **Best third modifiers:** the three modifiers that make the dearest hits with the magic jewel, each with the price of its triple. A single modifier shows the two others of each of its three dearest hits.
+- **No chance:** a magic jewel that leads to no hit has no row.
 
-A figure that has no input is absent, never zero. The default order is the median price, for anchors with at least two qualifying triples (PA-5). The other anchors follow. One action changes the order to the qualifying count.
+Example with three prefixes `P1` to `P3` and three suffixes `S1` to `S3`. The magic jewel holds `P1` and `S1`. Only the triple `P1 + P2 + S1` is a hit.
 
-The hit rate always stands beside the median, because the median alone can mislead. Example at a threshold of 2 Divine:
+| Case | Ways to finish | Chance of a hit |
+| --- | --- | --- |
+| Every modifier fits every other | Four finished jewels, each with a chance of 1 in 4. Two hold `P2` | 50% |
+| `P2` and `S2` exclude each other | `P2 + S3` and `P3 + S2` at 3 in 8 each, and `P3 + S3` at 1 in 4. One holds `P2` | 37.5% |
 
-| Anchor | Triples with a price | Qualifying | Hit rate | Median of qualifying | Place in the default order |
-| --- | --- | --- | --- | --- | --- |
-| A | 40 | 2 | 5% | 10 Divine | first |
-| B | 40 | 30 | 75% | 5 Divine | second |
+**A missing price makes a chance a minimum.** A triple without a price counts as no hit. So each chance has an upper bound: the chance if each of these triples were a hit. A row says "at least" when that bound is a higher whole percent than the chance. On 2027-01-01 this holds for 27 of 995 Emerald pairs, and for 500 of 516 pairs of the half-priced Ruby.
 
-Anchor A pays more when it pays, but it pays in 1 of 20 triples. Anchor B is the safer jewel to finish.
+**A Jewel Type that is still being priced** never ranks among the others. It has its own list below them, with the count of its priced triples. This holds while more than 1 in 20 of its active triples have no answered search in the active league (PA-15).
 
 **4-Mod Jackpot view.** A jackpot `Q` is a legal set of two prefixes and two suffixes on one Jewel Type. It has four triples, one for each modifier left out. The four can come from different Archetypes.
 
@@ -314,13 +321,14 @@ While the host syncs rare jewels, no crafting-base price of a new league can arr
 The price checker holds UJ-1 to UJ-7, and the Augment Advisor holds UJ-8 to UJ-10. The person in each journey is the owner.
 
 - **UJ-11 — Scan before a session.** The player opens Rare Jewels and picks a Jewel Type and an Archetype (E05). The leaderboard shows the most valuable triples (E04) from the last synced prices (E03). The player opens a trade link to see the listings (E05).
-- **UJ-12 — Decide on a jewel with one or two modifiers.** The player finds a magic Sapphire with two good modifiers. The Mod-Synergy Summary shows how often that pair pays, how much, and with which third modifier (E04, E05). The player decides whether to finish the jewel.
+- **UJ-12 — Decide on a jewel with one or two modifiers.** The player finds a magic Sapphire with two good modifiers. The Craft tab shows how often that pair ends in a hit or a jackpot, and with which third modifiers (E07). The player decides whether to finish the jewel.
 - **UJ-13 — Hunt a jackpot.** The player opens the 4-Mod Jackpot view and reads the best sets (E04, E05). The four triples and the lift of each modifier help to find a dead modifier (PA-13 names a case where lift is wrong). The player can turn on scarce rows.
 - **UJ-14 — Curate the list.** After a meta shift, the player edits the pools or the exceptions (E02). The offline tool proposes a new list, and the player reviews the difference and commits it (E02). The next sync uses it (E03).
 - **UJ-15 — Switch the sync host.** The player publishes the last crafting-base prices, sets the rare-jewels profile and restarts the sync (E01). Rare-jewel prices then publish every 4 hours (E03). The crafting-base data stays as it was.
 - **UJ-16 — League reset.** The player sets the new league. Rare Jewels shows that no triple has a price yet, and the rows return as the sync finds them (E03, E04, E05). Crafting Bases shows the prices of the previous league under their own label (E05). When the host syncs crafting bases again, the first price of the new league ends them.
 
 - **UJ-17 — Check a batch after a crafting session.** The player finishes a batch of jewels. One click copies the Jackpot search for that Jewel Type, and the player pastes it into the stash (E06). Nothing is marked, so there is no known jackpot. A second click copies the Good search. It marks a few jewels, and the player checks each one against the leaderboard.
+- **UJ-18 — Buy magic jewels in bulk.** The player opens the Craft tab and reads the pairs with the best chance (E07). A link opens the trade search for magic jewels with that pair. The player buys many of them, crafts each one to four modifiers, and checks the batch as in UJ-17.
 
 ## Capabilities Matrix
 
@@ -329,10 +337,11 @@ The price checker holds UJ-1 to UJ-7, and the Augment Advisor holds UJ-8 to UJ-1
 | **CAP-1 — Faster safe pace and one-switch host** | The sync uses a fixed share of the trade site's allowance and leaves room for the owner's own searches, and the host runs one of two workloads | E01 | OKR-1 |
 | **CAP-2 — Curated list** | A legal list with no duplicates and with Archetype labels, made and changed offline | E02 | OKR-1, OKR-2 |
 | **CAP-3 — Live prices for triples** | Prices of jewels with at least the three modifiers of a triple, kept apart from the crafting-base data | E03 | OKR-1, OKR-2 |
-| **CAP-4 — Leaderboard and synergy** | The ranking of triples and the summary of anchors | E04, E05 | OKR-3 |
+| **CAP-4 — Leaderboard** | The ranking of triples. Until E07 it also had a summary of modifiers and pairs | E04, E05 | OKR-3 |
 | **CAP-5 — Jackpot inference** | Four-modifier sets valued from their triples | E04, E05 | OKR-3 |
 | **CAP-6 — Rare Jewels mode** | One page with two modes, at no cost to Crafting Bases | E05 | OKR-3 |
 | **CAP-7 — Stash search** | Two searches for each Jewel Type that mark valuable jewels in the stash, with their coverage in words | E06 | none |
+| **CAP-8 — Craft tab** | The magic jewels to buy, ranked by the chance that a craft ends in a valuable jewel | E07 | OKR-3 |
 
 ## Epic map
 
@@ -375,6 +384,7 @@ Owns CAP-4 and CAP-5 with E05. Delivers the ranking, the anchors and the jackpot
 
 Saved for this epic:
 
+- E07 replaced the anchors on 2027-01-01.
 - The views must answer without delay on 3,600 triples (AD-49).
 - The rules must work when the Weights File is absent.
 
@@ -396,6 +406,15 @@ Saved for this epic:
 - The page does not load the modifier pool today. Story 6.2 settles how it gets one (AD-53).
 - Ruby and Sapphire had no price on 2027-01-01. Their searches stay off until the first prices arrive.
 
+### E07: Craft tab for magic jewels
+
+Owns CAP-8. Replaces the Mod-Synergy Summary of E04 and E05 with the Craft tab. Done when tests prove the *Craft tab* rule with its worked example, the player completes UJ-18 on the published site, and Crafting Bases loads nothing new. Moves OKR-3. Needs E04, E05, and the jewel pools of E06.
+
+Saved for this epic:
+
+- The jewel pools and the background worker of E06 already hold what the calculation needs (AD-53, AD-54).
+- A Jewel Type without prices, and one with half of them, must read well. Both occurred on 2027-01-01.
+
 **Order.** Take up E01 and E02 first, side by side. E02 is the first choice if only one can start, because three epics need its contracts. E03 and E04 follow, side by side. E05 can start its page shell after E02. This document is least sure of E03, because it holds the first full live pass and OQ-49.
 
 ## Deferred decisions and risks
@@ -416,6 +435,8 @@ Saved for this epic:
 - **R-26 — League change freezes the wrong thing.** Both modes share one active league. Without a rule, a new league would empty Crafting Bases. Action: INV-22.
 - **R-27 — A search that marks nothing is read as "worthless".** The search knows only triples with a price, and a game patch can change the search box. Action: INV-24, the count of triples without a price, and the in-game test of 2027-01-01.
 
+- **R-28 — A chance read as a promise.** No source confirms equal odds (GM-87), and the prices are asking prices. Action: INV-11, INV-25, and the words on the tab.
+
 ## Owner decisions
 
 The owner settled these on 2026-12-30, except where a row names another date. Closed ids are never reused.
@@ -427,10 +448,10 @@ The owner settled these on 2026-12-30, except where a row names another date. Cl
 | AI | TypeSafe Jev in offline curation only. The running product stays deterministic. |
 | Four-modifier jackpots | Pieced together from three-modifier prices. |
 | Search for a triple | 2026-12-31: jewels with at least the three modifiers. This replaces the search of 2026-12-30 for jewels with exactly three. Of the first 77 triples searched, 44 had no listing, and 22 of the 33 prices rested on one listing. The owner declined a comparison test first. The old search does not stay as an option. |
-| Views | A three-modifier leaderboard and a synergy summary, beside the jackpots. |
+| Views | A three-modifier leaderboard and a synergy summary, beside the jackpots. On 2027-01-01 the Craft tab replaced the synergy summary. |
 | Coexistence | Crafting-base data is a frozen snapshot of patch 1.0. Rare jewels have their own data. The host switches between the two. |
 | **OQ-48 — Jackpot score and rows** | Four priced triples by default, with scarce rows behind a switch, ordered by Jackpot Score. |
-| **OQ-50 — Synergy order** | Median price by default, with one action to order by qualifying count. |
+| **OQ-50 — Synergy order** | Median price by default, with one action to order by qualifying count. This ended on 2027-01-01 with the synergy summary. |
 | Trade pace (2026-12-31) | The sync aims for 65% of each search limit, at most 65 searches per hour with the session cookie. AD-45 holds the reason. |
 | **OQ-51 — Link to the mode** | The page address can open Rare Jewels directly. |
 | **OQ-52 — Roll quality** | Prices only. Roll quality is not recorded in the first release. |
@@ -448,6 +469,10 @@ The owner settled these on 2026-12-30, except where a row names another date. Cl
 | **OQ-56 — Accuracy of the Good search** | 2027-01-01: about 1 in 5 marked kinds is worth the threshold. |
 | **OQ-57 — Filters and the stash search** | 2027-01-01: the searches always cover all builds. They do not follow the Archetype filter or the modifier filter. |
 | Stash tab of the stash search | 2027-01-01: the tab holds only jewels. The search spends no characters on other items. |
+| Craft tab | 2027-01-01: one tab replaces the synergy summary, as in the mockup that the owner approved. The owner buys magic jewels in bulk, crafts them to rare, and used the summary for this only. |
+| Crafting value | 2027-01-01: the page shows the chances of a craft. This reverses the decision of 2026-12-30 against an expected value of Regal or Exalted Orbs on this page. |
+| Cost of a craft | 2027-01-01: nothing, for jewels. A craft therefore always goes to four modifiers. |
+| Odds of a craft | 2027-01-01: each modifier is equally likely, and nobody measures it. The owner is fairly sure, and no source confirms it (GM-87). |
 
 ## Assumptions
 
@@ -456,7 +481,6 @@ The owner did not decide these. Each is a working default that the owner can cha
 - **PA-1 — OKR bands.** The bands of OKR-1 to OKR-3 are proposals. OKR-1 uses the modelled rates in its table. The owner lowered the pace on 2026-12-31 and did not decide on the bands, so their hours stay. `[ASSUMPTION]`
 - **PA-2 — The disputed `Sapphire` modifier stays.** The evidence in GM-70 says that it still rolls. Its 48 active triples stay and count as unvalidated. `[ASSUMPTION]`
 - **PA-3 — No row from a triple that is not tracked.** INV-20 follows from this. The alternative is to track more triples, which costs searches. `[ASSUMPTION]`
-- **PA-5 — Median order with the hit rate beside it.** At least two qualifying triples are needed to lead the default order. `[ASSUMPTION]`
 - **PA-6 — Filter meaning and row limit.** One matching Archetype of several chosen is enough, modifiers match all, and each view starts with 20 rows. When a jackpot matches an Archetype is an owner decision. `[ASSUMPTION]`
 - **PA-8 — No pinned triples.** The curated list has active and pruned triples only. The present sync settings allow no pinned entry. `[ASSUMPTION]`
 - **PA-10 — Worst trust mark on a closed jackpot row.** The coordinator set this default. On a scarce row, the missing triple does not count, because the words of PA-11 name it. `[ASSUMPTION]`
@@ -465,5 +489,6 @@ The owner did not decide these. Each is a working default that the owner can cha
 - **PA-13 — The lift warning stays, although it can blame the wrong modifier.** When the price of the left-out triple comes from jewels that have the modifier, the lift compares nothing, and the warning below 0.5 is wrong. The published data does not show when this is so. Open question for the owner after the first full pass, together with PA-12: shall the warning stay, have a mark, or not show when the left-out triple has few listings? Story 3.3 counts both cases first. `[ASSUMPTION]`
 
 - **PA-14 — One search for each Jewel Type.** One search for all three types finds fewer valuable jewels, and none of the modelled Sapphire jackpots. The owner said on 2027-01-01 that separate searches are fine. A second Good search for one type is possible later. `[ASSUMPTION]`
+- **PA-15 — When a Jewel Type counts as still being priced.** The coordinator set the bound of 1 in 20. A bound of zero would move a whole type down when a curation pass adds a few triples, or when one search fails again and again. The rule for "at least" holds in both lists. `[ASSUMPTION]`
 
-PA-4, PA-7 and PA-9 are settled (*Owner decisions*). Their ids are never reused.
+PA-4, PA-7 and PA-9 are settled (*Owner decisions*). PA-5 ended with the synergy summary. Their ids are never reused.

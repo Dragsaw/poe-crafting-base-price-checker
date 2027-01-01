@@ -46,7 +46,7 @@ it('does not change with a filter or a view, and then starts no build (E06-REQ-0
   pick('modifiers', statId('p2'));
   choose('view', 'jackpots');
   expect(find('[data-stash-strip]')).toBeDefined();
-  choose('view', 'synergy');
+  choose('view', 'craft');
   expect(all('[data-option]:checked').length).toBeGreaterThan(0);
   // eslint-disable-next-line unicorn/no-null -- boundary: `isEqualNode` takes `null` for no node
   expect(find('[data-stash-strip]')?.isEqualNode(before ?? null)).toBe(true);
@@ -78,7 +78,7 @@ it('keeps the views when the searches are not available', async () => {
   expect(find('[data-stash-line="unavailable"]')?.textContent).toBe(SEARCHES_UNAVAILABLE);
   expect(find('[data-stash-strip]')).toBeUndefined();
   expect(all('[data-triple-row]').length).toBeGreaterThan(0);
-  choose('view', 'synergy');
+  choose('view', 'craft');
   expect(find('[data-frame]')?.dataset['state']).toBe('ready');
 });
 

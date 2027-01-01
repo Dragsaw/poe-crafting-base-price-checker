@@ -1,10 +1,12 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { FOOTER_LEGEND_ITEMS } from '../list/FooterLegend';
 import { closePage, find, selectMode } from '../mode/test-support';
 import { TEST_LEAGUE } from '../test-support/artifact-server';
 import { settleTo } from '../test-support/dom';
 import { blur, typeInto } from '../test-support/threshold-input';
+import { answerChances, rowsOf } from './craft/craft-test-support';
+import { stubWorker } from './stash-search/stash-test-support';
 import {
   all,
   cellOf,
@@ -38,13 +40,13 @@ const experience = Object.values(
 afterEach(() => {
   closePage();
   localStorage.clear();
+  vi.unstubAllGlobals();
 });
 
 const NO_MATCH = 'Nothing matches these filters at 0.25 div.';
-const PAST_PAIRS = 'Synergy compares one or two modifiers. For three, see the Leaderboard.';
-const PAST_TRIPLES = 'The Leaderboard and Synergy price three modifiers at a time.';
+const PAST_TRIPLES = 'The Leaderboard prices three modifiers at a time.';
 const AT_FOUR = `${PAST_TRIPLES} For four, see Jackpots.`;
-const PAST_FOUR = `${PAST_TRIPLES} No jewel can have all of these.`;
+const PAST_FOUR = 'No jewel can have all of these modifiers.';
 const PRICE_MEANING = 'The price of a triple is for a jewel with at least its three modifiers. The jewel can have a fourth.';
 const PRICED = published(triple(['p1', 'p2', 's1']), pricedAt(3));
 const UNSEARCHED: Triple = { entry: triple(['p1', 'p3', 's2']) };
@@ -57,7 +59,7 @@ describe('the statement', () => {
     expect(statement()).toBe(`No triple has a price from ${TEST_LEAGUE} yet.`);
     expect(find('[data-show-more="without-price"]')?.textContent).toBe('+ 3 without a price');
     expect(all('[data-triple-row], [data-column-header]')).toEqual([]);
-    choose('view', 'synergy');
+    choose('view', 'craft');
     expect(statement()).toBe(`No triple has a price from ${TEST_LEAGUE} yet.`);
   });
 
@@ -84,7 +86,7 @@ describe('the statement', () => {
     expect(all('[data-unpriced-row]').map((row) => cellOf(row, 'trust'))).toEqual(earlier.map(() => 'pending · not checked yet'));
     expect(all('[data-unpriced-row] a')).toEqual([]);
     expect(find('[data-no-price-group]')?.textContent).not.toMatch(/\d\.\d\d/);
-    for (const view of ['jackpots', 'synergy', 'leaderboard']) {
+    for (const view of ['jackpots', 'craft', 'leaderboard']) {
       choose('view', view);
       expect(statement()).toBe(`No triple has a price from ${TEST_LEAGUE} yet.`);
       expect(all('[data-triple-row], [data-jackpot-row]')).toEqual([]);
@@ -109,23 +111,18 @@ describe('the statement', () => {
     expect(statement()).toBe(`1 of 4 triples have a price from ${TEST_LEAGUE} so far.`);
   });
 
-  it('shows no state 55 in Synergy above the one pair that two modifiers leave', async () => {
-    await openMode([PRICED]);
-    choose('view', 'synergy');
-    pick('modifiers', statId('p1'), statId('p2'));
-    expect(texts('[data-list-heading]')).toEqual(['Pairs']);
-    expect(all('[data-anchor-row]')).toHaveLength(1);
-    expect(statement()).toBeUndefined();
-  });
-
   it('shows state 54 with counts that ignore the filters', async () => {
+    stubWorker();
     await openMode([PRICED, UNSEARCHED, UNLISTED]);
     const firstPass = `1 of 3 triples have a price from ${TEST_LEAGUE} so far.`;
     expect(statement()).toBe(firstPass);
     pick('modifiers', statId('p2'));
     expect(statement()).toBe(firstPass);
-    choose('view', 'synergy');
-    expect(statement()).toBe(firstPass);
+    // Craft gives the count of each type in its section instead.
+    choose('view', 'craft');
+    answerChances();
+    expect(texts('[data-craft-section] [data-list-statement]')).toHaveLength(1);
+    expect(texts('[data-list-statement]')).not.toContain(firstPass);
   });
 
   it.each([
@@ -136,42 +133,15 @@ describe('the statement', () => {
     pick('modifiers', statId(triples.includes(UNSEARCHED) ? 'p3' : 'p4'));
     expect(texts('[data-list-statement]')).toEqual([NO_MATCH]);
     expect(find('[data-show-more="without-price"]')?.textContent).toBe('+ 1 without a price');
-    // The anchors of the triple are rows of the other view.
-    choose('view', 'synergy');
-    expect(statement()).not.toBe(NO_MATCH);
-    expect(statement() ?? '').not.toContain('No triple');
   });
 
-  it('shows state 55 in Synergy when no anchor holds the chosen modifiers, and no heading', async () => {
-    await openMode([PRICED, UNSEARCHED]);
-    choose('view', 'synergy');
-    pick('modifiers', statId('p2'), statId('p3'));
-    expect(statement()).toBe(NO_MATCH);
-    expect(all('[data-list-heading]')).toEqual([]);
-  });
-
-  it('shows state 61 in Synergy at three chosen modifiers, and only there', async () => {
-    await openMode([PRICED, UNSEARCHED]);
-    choose('view', 'synergy');
-    pick('modifiers', statId('p1'), statId('p2'));
-    expect(statement()).not.toBe(PAST_PAIRS);
-    pick('modifiers', statId('s1'));
-    expect(statement()).toBe(PAST_PAIRS);
-    choose('view', 'leaderboard');
-    expect(statement()).not.toBe(PAST_PAIRS);
-    expect(all('[data-triple-row]')).toHaveLength(1);
-  });
-
-  it('shows state 62 in both views from the fourth chosen modifier on', async () => {
+  it('shows state 62 in the Leaderboard from the fourth chosen modifier on', async () => {
     await openMode([PRICED, UNSEARCHED]);
     pick('modifiers', statId('p1'), statId('p2'), statId('s1'));
     expect(statement()).not.toContain(PAST_TRIPLES);
     for (const [next, words] of [['p3', AT_FOUR], ['s2', PAST_FOUR]] as const) {
       pick('modifiers', statId(next));
-      for (const view of ['synergy', 'leaderboard']) {
-        choose('view', view);
-        expect(statement()).toBe(words);
-      }
+      expect(statement()).toBe(words);
     }
   });
 
@@ -181,9 +151,9 @@ describe('the statement', () => {
     expect(statement()).toBe(`No triple has a price from ${TEST_LEAGUE} yet.`);
   });
 
-  it('shows state 53 before state 61', async () => {
+  it('shows state 53 before state 61 in Craft', async () => {
     await openMode([UNSEARCHED]);
-    choose('view', 'synergy');
+    choose('view', 'craft');
     pick('modifiers', statId('p1'), statId('p3'), statId('s2'));
     expect(statement()).toBe(`No triple has a price from ${TEST_LEAGUE} yet.`);
   });
@@ -207,20 +177,13 @@ describe('the statement', () => {
       'N of M triples have a price from <league> so far.',
       'Nothing matches these filters at N.NN div.',
       '+ N without a price',
-      'median N.NN div',
-      'best N.NN div',
-      'N of M qualify (P%)',
       '2 prefixes, 1 suffix',
       '1 prefix, 2 suffixes',
-      'no price yet',
-      'none qualify',
-      PAST_PAIRS,
       AT_FOUR,
       PAST_FOUR,
       PRICE_MEANING,
       'clear choices',
       'No modifier has these words.',
-      'rests on an unreliable price',
     ]) {
       expect(experience).toContain(`\`${words}\``);
     }
@@ -230,7 +193,7 @@ describe('the statement', () => {
 describe('the words of the mode', () => {
   it('has its own footer in each view, and Crafting Bases keeps its items (E03-REQ-14, INV-15)', async () => {
     await openMode([PRICED]);
-    for (const view of ['jackpots', 'synergy', 'leaderboard']) {
+    for (const view of ['jackpots', 'craft', 'leaderboard']) {
       choose('view', view);
       expect(texts('[data-legend-item]')).toEqual([
         'no mark = current price',
@@ -247,18 +210,23 @@ describe('the words of the mode', () => {
   });
 
   it('names no EV, craft cost, expected value or jackpot, on screen or in a label', async () => {
+    stubWorker();
     await openMode([PRICED, UNLISTED, BROKEN]);
     const shown = (): string | undefined => {
       const frame = find('[data-frame]')?.cloneNode(true) as HTMLElement | undefined;
       // The tab of the third view holds its name.
       frame?.querySelector('[data-view-options]')?.remove();
+      // The strip names its own search.
+      frame?.querySelector('[data-stash-strip]')?.remove();
       return frame?.textContent;
     };
-    const words = (): string => [shown(), ...all('[aria-label]').map((element) => element.getAttribute('aria-label'))].join(' ');
+    const words = (): string => [shown(), ...all('[aria-label]').filter((element) => element.closest('[data-stash-strip]') === null).map((element) => element.getAttribute('aria-label'))].join(' ');
     const forbidden = /\bEV\b|craft cost|expected value|jackpot/i;
     clickOn(find('[data-show-more="without-price"]'));
     expect(words()).not.toMatch(forbidden);
-    choose('view', 'synergy');
+    choose('view', 'craft');
+    answerChances();
+    expect(rowsOf()).not.toEqual([]);
     expect(words()).not.toMatch(forbidden);
   });
 });

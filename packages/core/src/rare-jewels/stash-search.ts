@@ -2,7 +2,7 @@ import { compareByCodeUnit } from '@poe/contracts';
 import type { RareJewelType } from '@poe/contracts';
 
 import type { JewelPool } from './jewel-pool.ts';
-import { activeTriples, assertThreshold } from './priced-triples.ts';
+import { activeTriples, assertThreshold, trustOfTriple } from './priced-triples.ts';
 import type { RareJewelFilter, RareJewelInput } from './priced-triples.ts';
 import { searchPieces } from './search-pieces.ts';
 import { MAX_CHARACTERS } from './stash-search/compose-groups.ts';
@@ -28,10 +28,12 @@ export interface StashSearchTriple {
   readonly entryKey: string;
   readonly statIds: readonly string[];
   readonly priceDivine?: number;
+  /** The price has a trust mark. A text ignores it, and the craft chances mark their figures with it (AD-54). */
+  readonly isRough?: boolean;
 }
 
 /** A triple at or above the limit of its search. */
-export type WorthTriple = Required<StashSearchTriple>;
+export type WorthTriple = StashSearchTriple & { readonly priceDivine: number };
 
 export type StashSearch =
   | (KindCounts & {
@@ -139,13 +141,17 @@ const NO_FILTER: RareJewelFilter = { archetypeTags: [], statIds: [], threshold: 
 
 /** Every active triple of one type. */
 export function stashSearchTriples(input: Omit<RareJewelInput, 'filter' | 'weights'>, jewelType: RareJewelType): readonly StashSearchTriple[] {
-  return activeTriples({ ...input, filter: NO_FILTER })
+  const unfiltered = { ...input, filter: NO_FILTER };
+  return activeTriples(unfiltered)
     .values()
     .filter(({ entry }) => entry.jewelType === jewelType)
-    .map(({ entry, entryKey, price }) => ({
-      entryKey,
-      statIds: entry.statIds,
-      ...(price.state === 'priced' && { priceDivine: price.observation.priceDivine }),
+    .map((triple) => ({
+      entryKey: triple.entryKey,
+      statIds: triple.entry.statIds,
+      ...(triple.price.state === 'priced' && {
+        priceDivine: triple.price.observation.priceDivine,
+        ...(trustOfTriple(triple, unfiltered).verdict !== 'current' && { isRough: true }),
+      }),
     }))
     .toArray();
 }

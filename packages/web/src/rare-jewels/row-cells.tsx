@@ -22,6 +22,9 @@ const CUT_TONES = { tier: colors['text-secondary'], joiner: colors['text-seconda
 /** Wide enough for the label `Jewel Type`. */
 export const TYPE_COLUMN = '80px';
 
+/** The frame never gets narrower than `content-min`. This keeps a part inside a window that does. */
+export const WITHIN_WINDOW = `calc(100vw - 2 * ${spacing.gutter})`;
+
 export const TABULAR: CSSProperties = { fontVariantNumeric: 'tabular-nums' };
 
 /** One row of any list of the mode, on the grid that `columns` gives. */
@@ -66,7 +69,7 @@ export function statParts(statIds: readonly string[], stats: StatTexts): readonl
   return statIds.map((statId) => ({ text: statText(statId, stats), verbatim: !stats.has(statId) }));
 }
 
-function modifierNames(statIds: readonly string[], stats: StatTexts): string {
+export function modifierNames(statIds: readonly string[], stats: StatTexts): string {
   return statIds.map((statId) => statText(statId, stats)).join(JOINER);
 }
 

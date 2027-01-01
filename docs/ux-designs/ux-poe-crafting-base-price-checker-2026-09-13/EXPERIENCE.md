@@ -1,7 +1,7 @@
 ---
 title: PoE2 Crafting Base Price Checker — Experience
 status: final
-revision: 55 # story 6.2, review of PR #339
+revision: 56 # epic E07, the Craft tab
 created: 2026-09-13
 updated: 2027-01-01
 sources:
@@ -1475,7 +1475,7 @@ state of both modes, failure screens included, so a failure in one mode never bl
 |---|---|
 | Mode header | The active league, the sync age, and the filters: Jewel Type, Archetype, modifiers and `Items worth ≥` |
 | Stash search strip | Six buttons: `Jackpot` and `Good`, each for Ruby, Emerald and Sapphire. See *Stash search strip* |
-| View tabs | `Leaderboard` · `Synergy` · `Jackpots` |
+| View tabs | `Leaderboard` · `Craft` · `Jackpots` |
 | Statement line | One plain sentence when a state below calls for it. Jackpots stack up to four, in this order: a state, state 64, the jackpot statement, the count of scarce sets |
 | List | The rows of the active view, 20 at first, then the `show-more` control |
 | No-price group | Leaderboard only: the triples without a price, closed at first |
@@ -1487,22 +1487,47 @@ follow Epistemics, *Price trust*. Money follows Domain Vocabulary, *Money*.
 | View | Columns of a row | An open row shows |
 |---|---|---|
 | Leaderboard | rank · Jewel Type · three modifiers with their slot split · Archetypes · price and mark · ↗ | nothing more, so the row does not open |
-| Synergy, single modifiers and pairs in two lists | rank · Jewel Type · modifiers · median · highest · hit rate · qualifying count of priced count | for a pair, the three best third modifiers with their prices |
+| Craft, pairs or single modifiers | rank · Jewel Type · modifiers to buy · chance at the Payout Threshold · chance at the jackpot limit · best third modifiers with price and mark · `Search ↗` | everything stands on the row, so the row does not open |
 | Jackpots | rank · Jewel Type · four modifiers · Jackpot Score and mark · coherence · `inferred k/4` | the four triples with price or state and ↗, and the lift of each modifier |
-
-The hit rate stands directly beside the median, never behind a hover (PRD PA-5).
-
-In Synergy, the mark of a price stands beside `best`, with the reasons of that price on
-hover. The median takes ◐ when the price in the middle is rough. With two middle prices,
-one rough price is enough. Thus a figure with no mark rests on a current price. Other
-prices of the row can still be rough. An open pair shows its three highest prices with
-their marks.
 
 **Modifier names.** This mode prints the trade text of a modifier without its leading `#%`
 or `#`, without a `to` after it, and with a capital first letter. `#% increased Armour`
 prints as `Increased Armour`. A `#` in the middle stays: `Minions deal #% increased Damage`.
 Before an `of`, or before `to` and a second value, the text stays complete: `#% of Damage
 taken Recouped as Life`. Without its value it would speak of all damage. No two tracked modifiers may print the same name.
+
+### Craft tab
+
+The player buys magic jewels in bulk and crafts them. So a row answers one question: which
+magic jewel do I buy? The PRD, *Craft tab*, owns the rule of a craft, a hit and the order.
+The owner approved the layout as a mockup on 2027-01-01. The strings and the states below
+are defaults of the coordinator.
+
+```text
+[Leaderboard | Craft | Jackpots]   [Single modifiers | Pairs]
+Buy a magic jewel with these modifiers and craft it to four. …
+Ruby is still being priced. Sapphire has no prices yet. They stand below this list.
+ #  JEWEL TYPE  BUY WITH                 1.00 DIV OR MORE  10.00 DIV OR MORE  BEST THIRD MODIFIERS (DIV)   MAGIC JEWELS
+ 1  Emerald     Magnitude of Ailments …  50%               10%                Impale Magnitude  19.50      Search ↗
+                Damaging Ailments deal …                                      …
+Ruby
+319 of 858 Ruby triples have a price so far. These chances can still rise.
+ 1  Ruby        …                        at least 31%      none yet           …                            Search ↗
+Sapphire
+Sapphire has no prices yet.
+```
+
+- **Pairs first.** The owner buys pairs most of the time. The switch keeps the order of the mockup, with `Single modifiers` first.
+- **The first chance is the largest figure of the row**, because it makes the order.
+- **A chance that is a minimum** (PRD INV-25) reads `at least N%`. The figure rounds down, so the words stay true. A missing price that cannot change the printed percent adds no words.
+- **A whole percent is enough.** The odds are an assumption (GM-87), so a decimal would promise too much.
+- **Type still being priced.** It never stands in the ranked list. It has its own heading, its count and its own ranks below that list. A half-priced type would otherwise look like a bad one. With one Jewel Type chosen, the heading and the count stay. A section with a row always stays. Without a row it stays only when a magic jewel that passes the filters can still get a chance of a hit from a missing price. That jewel can hold two chosen modifiers that stand together in no triple, because the craft adds two more. Its sentence then names the limit that no price reaches, and state 55 does not show above it.
+- **The types that stand apart are named above the ranked list**, because the best row of such a type can be far below the first screen.
+- **A chance that rests on rough prices has a mark.** A rough price counts as a hit, as a current one does. The rough mark stands beside a chance when the printed percent would be another one without the rough prices, for each of the two chances on its own. So a chance without a mark keeps the promise of the footer, `no mark = current price`. A rough price below the limit gives no mark, because it adds nothing to the chance.
+- **The link of a single modifier finds more than its chance describes.** The search also finds magic jewels with a second modifier, and one line says so. A filter for jewels with one modifier is not tested on the trade site (`deferred-work.md`).
+- **Archetype chooses the magic jewels, not the hits.** It keeps a magic jewel when its modifiers stand together in an active triple of a chosen Archetype. It changes no chance, because the buyer can sell a hit of any build. A chance that counted only one build would be too low, and would hide good jewels. One line says this while an Archetype is chosen.
+- **The modifier filter** keeps the magic jewels that hold every chosen modifier. It changes no chance either.
+- **`Search ↗` costs one search.** Each open uses the player's own search allowance on the trade site (GM-88). So only a click opens it, and the page never loads it before.
 
 ### Stash search strip
 
@@ -1545,9 +1570,23 @@ outline and the journey UJ-17. The note at the top of *Rare Jewels mode* does no
 | Search in the modifier list | `Find` · with no result: `No modifier has these words.` |
 | Clear a filter, in its open list | `clear choices` |
 | Threshold | `Items worth ≥` · `N.NN div` |
-| Synergy order | `Median price` · `Times it qualifies` |
-| Synergy figures | `median N.NN div` · `best N.NN div` · `N of M qualify (P%)` |
-| Hover words of a marked median | `rough` · `rests on an unreliable price` |
+| Craft switch | `Single modifiers` · `Pairs` · accessibility label, not on screen: `Magic jewels with` |
+| Craft introduction, above the list | `Buy a magic jewel with these modifiers and craft it to four. The percent is the chance that it then holds three modifiers at this price or more. It assumes that every modifier is equally likely, and it counts only sets of three with a known price, so the real chance can be higher. Prices are asking prices, not sales.` |
+| Craft, `Single modifiers`, under the introduction | `The chance is for a jewel with this modifier alone. The search also finds jewels with a second modifier, which changes the chance.` |
+| Craft, above the ranked list, while a type stands apart | `Ruby and Sapphire are still being priced. They stand below this list.` · one type: `Ruby is still being priced. It stands below this list.` · with a type that has no price: `Ruby is still being priced. Sapphire has no prices yet. They stand below this list.` |
+| Craft, while an Archetype is chosen | `This list shows jewels that fit the chosen Archetype. The chance also counts valuable jewels of other Archetypes, because you can sell those too.` |
+| Craft column headings | `Jewel Type` · `Buy with` · `N.NN div or more` · `N.NN div or more` · `Best third modifiers (div)`, or `Best pairs to add (div)` for single modifiers · `Magic jewels` |
+| Craft chance | `N%` · `< 1%` · `0%`, when no hit is known and less than half a percent is open · `100%` only when each finished jewel is a hit, else `99%` at most |
+| Craft chance that is a minimum | `at least N%` · under 1%: `above 0%` · no hit so far: `none yet` |
+| Mark tooltip of a Craft chance | `rough · old or thin prices raise this chance. Without them it is <chance>` |
+| Craft, type still being priced, under its heading | `N of M <Type> triples have a price so far. These chances can still rise.` · without a row: `N of M <Type> triples have a price so far. No price so far reaches N.NN div for this choice.` |
+| Craft, type without a price, under its heading | `<Type> has no prices yet.` |
+| Craft, row without best third modifiers | Each known hit of such a row leaves out a modifier that the player buys. Pairs: `No known third modifier reaches this price. It takes two more.` · single modifiers: `No known pair reaches this price. It takes three more.` · both, while a triple with the magic jewel has no price: `None known yet. Some prices are missing.` |
+| Craft link | `Search ↗` · accessibility label, not on screen: `Open the trade search for magic <Type> jewels with <modifiers>` |
+| Statement, state 71 | `Calculating the chances…` |
+| Statement, state 72 | `The chances are not available. Reload the page to try again.` |
+| Statement, state 75 | `No magic jewel can hold both of these modifiers. It has one prefix and one suffix, and some modifiers exclude each other.` |
+| Statement, state 76 | `This list shows one modifier at a time. For both modifiers, choose Pairs.` |
 | Jackpot row | `score N.NN div` · `coherence 0.NN` · `inferred 4/4` or `inferred 3/4` |
 | Jackpot mark tooltip, when a priced triple is rough | `rough · N of 4 prices are old or thin`, and `N of 3` on a `3/4` row |
 | Scarce row, under its figures | `score leaves out the unlisted triple · can be much too high` |
@@ -1564,8 +1603,8 @@ outline and the journey UJ-17. The note at the top of *Rare Jewels mode* does no
 | Statement, state 53 | `No triple has a price from <league> yet.` |
 | Statement, state 54 | `N of M triples have a price from <league> so far.` |
 | Statement, state 55 | `Nothing matches these filters at N.NN div.` |
-| Statement, state 61 | `Synergy compares one or two modifiers. For three, see the Leaderboard.` |
-| Statement, state 62 | With four: `The Leaderboard and Synergy price three modifiers at a time. For four, see Jackpots.` · with more: `The Leaderboard and Synergy price three modifiers at a time. No jewel can have all of these.` |
+| Statement, state 61 | `A magic jewel holds at most two modifiers. For three, see the Leaderboard.` |
+| Statement, state 62 | Leaderboard, with four: `The Leaderboard prices three modifiers at a time. For four, see Jackpots.` · Craft, with four: `A magic jewel holds at most two modifiers. For four, see Jackpots.` · both, with more: `No jewel can have all of these modifiers.` |
 | Statement, state 63 | `N of M triples have a price from <league> so far. No set has four usable prices yet.` |
 | Statement, state 64 | `Shows the sets that hold all N chosen modifiers. A set has two prefixes and two suffixes.` |
 | Mode failure, state 57 | `Rare Jewels cannot be shown. Reload the page, or use Crafting Bases.` · action `Reload` |
@@ -1606,15 +1645,15 @@ The numbers continue *State Patterns*.
 | 51 | Prices of the previous league, no price from the active league yet | Crafting Bases | The frozen label takes the place of the league. The frozen statement shows in `{components.list-statement}`. It names the active league as `data/config.json` spells it, so the player also sees a mistyped name (FR-32). It stands above the statement of state 25, 35 or 50 and replaces none of them. Prices, order and links stay those of the previous league. One link can go before its price does: after a search of the active league that gave no price, the stored search is no longer of the league on the label, so the line keeps its old price and has no ↗. Age marks still apply, so a price of 3 days or older reads `rough`. The first price of the active league ends this state for the whole page: the league name returns, the frozen statement goes, only prices of that league rank, and each entry with only an old price reads as not yet synced (FR-31, AD-19) |
 | 52 | No rare-jewels data published | Rare Jewels | The tracked list or the prices are absent. The statement shows, and no list |
 | 53 | League reset | Rare Jewels | No active triple has a price in the active league. The statement shows, and the no-price group holds every triple |
-| 54 | First pass not finished | Rare Jewels | Some triples have a price, and others have no search in the active league yet. The rows that exist rank as usual. The statement gives the count |
+| 54 | First pass not finished | Rare Jewels | Some triples have a price, and others have no search in the active league yet. The rows that exist rank as usual. The statement gives the count. Craft gives the count of each type in its own section instead (state 73) |
 | 55 | Filters match nothing | Any view | The statement shows. The filters stay as they are |
 | 56 | A file refused or not received | Rare Jewels | The failure screen of states 26 and 28, under the mode switch, with its retry |
 | 57 | The mode's code did not load, or failed while it drew the page | Rare Jewels | The mode-failure string and its action, under the mode switch |
-| 58 | Figure with no input | Synergy | The cell holds `—` beside the words `no price yet` or `none qualify` |
+| 58 | Retired on 2027-01-01 with the synergy summary | | |
 | 59 | Lift below 0.5 | Jackpots, open row | The words of the lift string, in `{colors.trust-rough}`. A lift from 0.5 up to 1 shows with no words |
 | 60 | Scarce row | Jackpots | It follows the full rows. The closed and the open row show the scarce string. The mark comes from the three priced triples. The fourth triple prints `no listings`, never a figure |
-| 61 | Three modifiers chosen | Synergy | The statement shows in place of state 55, and no list. State 53 goes before it. The choices stay as they are |
-| 62 | More than three modifiers chosen | Leaderboard and Synergy | As state 61, with its own statement. Jackpots hold sets of four, so there state 64 shows |
+| 61 | Three modifiers chosen | Craft | The statement shows in place of state 55, and no list. State 53 goes before it. The choices stay as they are |
+| 62 | More than three modifiers chosen | Leaderboard and Craft | As state 61, with its own statement. Jackpots hold sets of four, so there state 64 shows |
 | 63 | First pass, and no set has enough prices | Jackpots | Some triples have no search in the active league yet, and no set makes a row even with no filter. The statement shows in place of state 55, and no list. State 53 goes before it |
 | 64 | Three or more modifiers chosen | Jackpots | The statement shows on its own line, with or without a row. It says what the filter does, so it also explains the empty list of five choices, or of three prefixes |
 | 65 | Stash search ready | Strip | The button is on. With the pointer or the focus on it, it gives the coverage line. The last one clicked gives it only while the page still offers exactly the text that the click copied |
@@ -1623,6 +1662,12 @@ The numbers continue *State Patterns*.
 | 68 | A Jackpot search leaves a triple out | Strip | The gap line shows at all times, before the copy too |
 | 69 | Copy refused, or no clipboard | Strip | The text shows in a read-only field, selected. The field goes after a good copy, or when the page no longer offers that text |
 | 70 | The code or the jewel pool of the searches did not load, or a build failed | Strip | One line replaces the strip. The views work |
+| 71 | First chances not ready | Craft | The statement shows in place of the list. After a change of `Items worth ≥` the last list stays, with the limit of that list in its heading, until the new one arrives |
+| 72 | The code or the jewel pool of the chances did not load, or the calculation failed | Craft | The statement shows in place of the list. The other views work |
+| 73 | Jewel Type still being priced | Craft | The type has its own section below the ranked list, with its count and its own ranks. The section ends when enough triples have an answer (PRD PA-15) |
+| 74 | Jewel Type without a price | Craft | The heading and the sentence show, and no list. State 53 replaces this when no type has a price |
+| 75 | Two chosen modifiers that no magic jewel can hold | Craft, both lists | The statement shows in place of states 55 and 76. This holds for two prefixes, for two suffixes, for a pair that excludes each other, and for modifiers of two Jewel Types |
+| 76 | Two modifiers chosen that one magic jewel can hold | Craft, `Single modifiers` | The statement shows in place of state 55, when the chances are there. So `Pairs` never answers with state 75 |
 
 ### Interactions
 
@@ -1638,8 +1683,8 @@ The numbers continue *Interaction Primitives*.
     no letter, such as `12%`. It hides names and changes no choice. It is empty again each
     time the list opens. `clear choices` stands beside the field while the filter has a
     choice. It also removes the choices that the search hides.
-13. **Change the view or the order.** Tabs and the synergy order are reading state. They
-    start at `Leaderboard` and `Median price`.
+13. **Change the view or the switch.** The tabs and the switch of the Craft tab are reading
+    state. They start at `Leaderboard` and `Pairs`.
 14. **Show scarce rows.** Off at first, on each load. While it is on and the list has a
     row, one line directly above the list counts the scarce and the full sets that match the
     filters. The scarce rows can start far below the first 20 rows.
@@ -1653,6 +1698,9 @@ The numbers continue *Interaction Primitives*.
     coverage line speaks of the copied button, until the pointer or the focus moves to another
     one. Else it speaks of the button with the pointer, else with the focus, else of the last one
     copied. It speaks of a copied button only while the page still offers exactly that text.
+17. **Open the trade search for a magic jewel.** `Search ↗` opens a new tab with a search for
+    uncorrupted magic jewels of that type with the modifiers of the row. Tab moves through the
+    links in reading order, and Enter opens one.
 
 **What survives a reload:** the mode, through the address, and this mode's own Payout
 Threshold. Every other control starts over. The two modes never share a threshold.
@@ -1662,6 +1710,10 @@ Threshold. Every other control starts over. The two modes never share a threshol
 - **UJ-11, UJ-12, UJ-13:** pick a Jewel Type, open the tab, read the first rows, open one
   row or its ↗. **Failure path:** state 54, 55 or 63 says why the list is
   short, and state 64 what the choice of modifiers asks for.
+- **UJ-12, UJ-18 in the Craft tab:** the player opens the tab, sets `Items worth ≥`, reads the
+  first pairs, and opens `Search ↗` on one. The player buys many of these jewels, crafts each one
+  to four modifiers and checks the batch as in UJ-17. **Failure path:** the type is still being
+  priced (state 73), so its chances read `at least` and stand below the ranked list.
 - **UJ-16:** after a league change, the mode shows state 53, then state 54. Crafting Bases
   shows state 51 until its first price of the new league arrives. **Failure path:** the
   league setting is still old, and the league in the header is the signal.
@@ -1677,8 +1729,8 @@ Threshold. Every other control starts over. The two modes never share a threshol
   with numbered steps, a climax beat and a failure path. UJ-5's
   partial support and UJ-6's labelled old prices are stated as such. The
   protagonist is "the player" by override.
-- **Rare Jewels coverage: provisional.** States 51–70, interactions 11–16 and the
-  journeys UJ-11 to UJ-13, UJ-16 and UJ-17 live in *Rare Jewels mode*. UJ-14 and UJ-15 have no
+- **Rare Jewels coverage: provisional.** States 51–76, interactions 11–17 and the
+  journeys UJ-11 to UJ-13 and UJ-16 to UJ-18 live in *Rare Jewels mode*. UJ-14 and UJ-15 have no
   screen.
 - **State coverage of Crafting Bases: 52 numbered rows, 50 live.** States 1–50 plus 12a and 15a.
   States 19 and 36 are retired. States 42 and 43 cover one published recipe

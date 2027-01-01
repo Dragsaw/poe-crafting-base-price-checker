@@ -29,7 +29,7 @@ export interface RareJewelInput {
   /** ISO-8601, the clock that the trust verdicts read ages against (AD-10). */
   readonly now: string;
   readonly filter: RareJewelFilter;
-  /** Only the jackpot inference reads it; the leaderboard and the synergy summary ignore it (AD-49). */
+  /** Only the jackpot inference reads it; the leaderboard ignores it (AD-49). */
   readonly weights?: WeightsFile;
 }
 
@@ -79,6 +79,11 @@ export function activeTriples({ tracked, dataset, activeLeague, now, filter }: R
     triples.set(entryKey, { entry, entryKey, price, published: published && { ...published, price } });
   }
   return triples;
+}
+
+/** No price, and no answered search in the active league. An `unresolvable` triple is not one, because no pass can search it. */
+export function isNotYetSearched({ price, published }: ActiveTriple, activeLeague: string): boolean {
+  return price.state === 'not-yet-synced' && published?.lastSearchLeague !== activeLeague;
 }
 
 /** Reads the resolved state, so the verdict and the price state never disagree. */

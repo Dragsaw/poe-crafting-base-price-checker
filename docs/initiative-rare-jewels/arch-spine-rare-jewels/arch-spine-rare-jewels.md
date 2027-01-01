@@ -1,13 +1,13 @@
 ---
 title: "Rare jewels — architecture spine"
 template: arch-spine
-version: 1.6.0
+version: 1.7.0
 status: final
 created: "2026-12-30"
 updated: "2027-01-01"
 altitude: initiative
 paradigm: "functional core / imperative shell, with rare-jewels submodules in four packages, one chunk runner with two profiles, and offline AI curation"
-binds: [E01, E02, E03, E04, E05, E06]
+binds: [E01, E02, E03, E04, E05, E06, E07]
 sources:
   - docs/initiative-rare-jewels/initiative-rare-jewels.md
   - docs/initiative-rare-jewels/prd-rare-jewels/prd-rare-jewels.md
@@ -16,7 +16,7 @@ sources:
   - docs/initiative-rare-jewels/seed/jev-curation-report.md
   - docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md (AD-1, AD-3, AD-4, AD-7, AD-8, AD-9, AD-10, AD-12, AD-13, AD-15, AD-16, AD-17, AD-19, AD-20, AD-24, AD-25, AD-30, revision 64)
   - docs/initiative-augment-advisor/arch-spine-2026-12-06/arch-spine-augment-advisor.md (AD-32 to AD-43 id allocation)
-  - docs/domain/game-mechanics.md (GM-15, GM-16, GM-35, GM-39, GM-40, GM-65, GM-66, GM-67, GM-68, GM-69, GM-70, GM-73 to GM-85)
+  - docs/domain/game-mechanics.md (GM-15, GM-16, GM-35, GM-39, GM-40, GM-65, GM-66, GM-67, GM-68, GM-69, GM-70, GM-73 to GM-85, GM-87 to GM-89)
   - fixtures/trade-rare-jewel-exact3-search.json
   - fixtures/trade-rare-jewel-exact3-fetch.json
   - data/weights.json
@@ -30,12 +30,12 @@ sources:
 - [Coupling radar](#coupling-radar): cross-epic seams and the AD that settles each
 - [Design paradigm and boundaries](#design-paradigm-and-boundaries): modules, dependency fence, telemetry
 - [AI and probabilistic boundaries](#ai-and-probabilistic-boundaries): where the one model runs
-- [Invariants and decisions](#invariants-and-decisions): AD-44 to AD-53
+- [Invariants and decisions](#invariants-and-decisions): AD-44 to AD-54
 - [Consistency conventions](#consistency-conventions): files, keys, fixtures, names
 - [Stack](#stack): inherited versions and the offline API
 - [Structural seed and operations](#structural-seed-and-operations): deployment, scaffold, entities, operational bounds
 - [Contract index](#contract-index): shared contracts and their paths
-- [Capability map](#capability-map): E01 to E06 against the ADs
+- [Capability map](#capability-map): E01 to E07 against the ADs
 - [Cross-initiative changes to the price checker](#cross-initiative-changes-to-the-price-checker): what the other spine and PRD now say
 - [Explicitly deferred decisions](#explicitly-deferred-decisions): owner and trigger for each
 - [Assumptions](#assumptions): A-1 to A-12
@@ -45,7 +45,7 @@ sources:
 
 **Driving documents.** The [initiative](../initiative-rare-jewels.md) and its [PRD](../prd-rare-jewels/prd-rare-jewels.md) state what to build. The [price checker spine](../../architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md) owns every AD below AD-32. This spine cites those by id. Game facts are cited from [game-mechanics.md](../../domain/game-mechanics.md) by `GM-n`.
 
-**Id ranges.** This spine holds `AD-44` to `AD-53`. The price checker spine allocates the next id, `AD-54`.
+**Id ranges.** This spine holds `AD-44` to `AD-54`. The price checker spine allocates the next id, `AD-55`.
 
 **Numeric bounds.**
 
@@ -63,7 +63,8 @@ sources:
 | INV-5, INV-6, INV-8 | AD-48, AD-49 |
 | INV-23 | AD-47 |
 | INV-7, INV-14 | AD-45, AD-46 |
-| INV-9 to INV-12, INV-19, INV-20 | AD-49 |
+| INV-9, INV-10, INV-12, INV-19, INV-20 | AD-49 |
+| INV-11, INV-25 | AD-54 |
 | INV-13, INV-15 | AD-44, AD-46, AD-50, AD-51 |
 | INV-16, INV-18, INV-21 | AD-51 |
 | INV-17 | AD-52 |
@@ -310,23 +311,12 @@ One probabilistic model is in use: TypeSafe Jev, in the offline curation tool (A
 
 ### AD-49 — Read-time derivations
 
-- **Binds:** E04, E05 (INV-8 to INV-12, INV-19, INV-20, OQ-48, OQ-50)
+- **Binds:** E04, E05, E07 (INV-8 to INV-12, INV-19, INV-20, OQ-48)
 - **Prevents:** two readings of the PRD rules, and a figure with no input shown as a number.
 - **Rule:** `packages/core/src/rare-jewels/` implements the PRD's *Price and view rules*. The PRD owns the formulas. This AD settles only what the PRD leaves open.
   - **Input:** the tracked file, the dataset, the active league, the clock, a filter and optionally the Weights File. The filter holds `jewelType`, `archetypeTags`, `statIds` and `threshold`. `core` filters and orders, and `web` does not (AD-4).
   - **Priced:** a `priced` observation of an active entry in the active league. A price at the published minimum of AD-20, 0.0001 Divine, counts as priced.
-  - **Empty input:** `hitRate` is absent when `pricedCount` is 0. `medianDivine` and `maxDivine` are absent when `qualifyingCount` is 0. An anchor with no priced triple stays in the result.
   - **`rankRareJewels`:** orders by price, then `sampleSize`, both descending, then the entry key. It returns the unpriced entries grouped by price state. A price from another league resolves to `league-mismatch`, as in AD-19.
-  - **`summariseModSynergy`:** returns anchors for single modifiers and for pairs. `MIN_SYNERGY_SUPPORT = 2` is the one name for the support bound.
-
-    | Order | Sort keys |
-    | --- | --- |
-    | `median` | support reached first, `medianDivine` descending with absent last, `qualifyingCount` descending, anchor key |
-    | `count` | `qualifyingCount` descending, `medianDivine` descending with absent last, anchor key |
-
-  - **Trust of the synergy figures:** an anchor carries `maxTrust`, the trust of the price that `maxDivine` shows, and `isMedianRough`. Of triples with one price, a `current` one gives the trust of that price, and else the first entry key does. `isMedianRough` is true when the price in the middle has a verdict other than `current`, or, for an even count, when at least one of the two middle prices has. `maxTrust` is absent when `maxDivine` is, and `isMedianRough` is then false.
-  - **Anchor key:** `[jewelType, ...stat ids]`, with the stat ids sorted by code unit. An anchor belongs to one jewel type.
-  - **`topCompletions`:** at most three, from qualifying triples, by price descending and then stat id.
   - **`inferFourModJackpots`:** pairs each two-prefix triple set with each two-suffix set. The slot comes from AD-47. All four triples must be active.
     - With a Weights File it also applies GM-15 and GM-16 to the whole set. Without one it relies on the four triples, because each pair of modifiers occurs in at least one of them.
     - A row needs a price above the published minimum of AD-20 in each priced constituent, at `coverage` 3 and 4. The dataset schema refuses 0, so a test for a positive price never fails. `sync` and `core` read that minimum from one constant in `packages/contracts`.
@@ -338,7 +328,8 @@ One probabilistic model is in use: TypeSafe Jev, in the offline curation tool (A
     - Each row holds `inferred: true`, `coverage`, the four constituents with their price state and link fields, and `lift`.
   - **Trust:** `entryTrust` takes `Pick<TrackedEntry, 'status'>`, so both modes use the same age and sample bounds.
   - **No weights:** the code never reads `ModifierWeight.weight` (INV-11).
-  - **Budget:** the three derivations together take under 100 ms on 3,600 triples, checked by hand. `packages/core/src/rare-jewels/budget.data.test.ts` holds the timed gate at 250 ms, under the `RANK_BUDGET_TIMING` rule of `AGENT-WORKFLOW.md`.
+  - **Ended:** the synergy summary of this AD and its names ended with E07. AD-54 holds what replaced it.
+  - **Budget:** the leaderboard and the jackpots together take under 100 ms on 3,600 triples, checked by hand. `packages/core/src/rare-jewels/budget.data.test.ts` holds the timed gate at 250 ms, under the `RANK_BUDGET_TIMING` rule of `AGENT-WORKFLOW.md`.
 - **Why:** pure functions over published files need no new sync work and no new request.
 
 ### AD-50 — Published rare-jewels artifacts (extends AD-24)
@@ -354,7 +345,7 @@ One probabilistic model is in use: TypeSafe Jev, in the offline curation tool (A
 
 ### AD-51 — Mode router and lazy Rare Jewels mode
 
-- **Binds:** E05 (INV-10, INV-15, INV-16, INV-18, INV-21, OQ-51)
+- **Binds:** E05, E07 (INV-10, INV-15, INV-16, INV-18, INV-21, OQ-51)
 - **Prevents:** one mode that fails because of the other, and new code or requests in Crafting Bases.
 - **Rule:**
   - **Router:** a thin component above the present `App` reads `?mode`. `rare-jewels` opens Rare Jewels. An absent or unknown value opens Crafting Bases.
@@ -365,7 +356,7 @@ One probabilistic model is in use: TypeSafe Jev, in the offline curation tool (A
   - **Absent data:** an absent `tracked.json` or `dataset.json` is the empty state, not a failure.
   - **Mode switch:** it sits above the header bar, outside `[data-header-bar]`.
   - **Threshold:** the mode stores its Payout Threshold under its own `localStorage` key.
-  - **Trade link:** AD-24's rule holds: active entry, `lastSearchId` present and `lastSearchLeague` equal to the active league.
+  - **Trade link:** AD-24's rule holds: active entry, `lastSearchId` present and `lastSearchLeague` equal to the active league. The link of the Craft tab has no stored search and follows AD-54.
   - **Words and look:** `EXPERIENCE.md`, *Rare Jewels mode*, owns strings, states and controls. `DESIGN.md`, *Rare Jewels mode*, owns tokens.
 - **Verification:** a test proves that `/` does not load the lazy module. A test proves that a refused root file does not block `?mode=rare-jewels`. The last browser check runs on the built and pruned `dist`.
 - **Why:** a query parameter works on static hosting without a router dependency or a Vite change.
@@ -446,6 +437,26 @@ One probabilistic model is in use: TypeSafe Jev, in the offline curation tool (A
 - **Rejected:** one text for all types (PA-14), one group for each triple (too long), and guessed Jackpot Scores as input (INV-10).
 - **Why:** the game reads each line alone (GM-82), so a text cannot say "these three or those three" directly. A list of groups that all must match can say the same.
 
+### AD-54 — Craft chances
+
+- **Binds:** E07 (INV-8, INV-11, INV-12, INV-16, INV-19, INV-25, CAP-8)
+- **Prevents:** a sampled chance, a second reading of the exclusion rules, a page that stops while it computes, and a half-priced type that ranks as a complete one.
+- **Rule:** the PRD's *Craft tab* owns the rule of a craft, a hit and the order.
+  - **Two halves:** `craftChances` needs the jewel pool, so it runs in the worker. `craftBoard` needs the filters, the clock and the trust marks, so it runs on the page. Both are pure functions in `packages/core/src/rare-jewels/`.
+  - **`craftChances`:** takes a pool, every active triple of the type (`stashSearchTriples`) and the Payout Threshold. It returns one row for each modifier and for each pair of one prefix and one suffix that can stand together, also when the chance is 0. So a missing pair means that no magic jewel can hold it.
+  - **Chance:** each row holds the chance of a hit and of a jackpot, as `{ share, withoutRough, atMost }`. `withoutRough` leaves out the hits that only a price with a trust mark makes, and `stashSearchTriples` says which prices have one. The jackpot limit is `JACKPOT_LIMIT_DIVINE` of AD-53. `atMost` adds the finished jewels without a hit that hold an active triple without a price (INV-25). The page compares the three at the precision that it prints.
+  - **Exact sum:** the function adds the probability of each finished jewel over every order of the additions. It uses no random number. Each step divides by the count of modifiers that can still join at that step.
+  - **Legality:** only the pool's `excludedPairs` decide (AD-53). Those pairs are barred in both orders. A block in one order only (GM-16) would need the order too. No jewel modifier has one now, and a data test fails when one appears.
+  - **`craftBoard`:** takes the `RareJewelInput` and the chances of each type. It drops the rows with no chance of a hit, applies the three filters, orders, adds the best third modifiers with the trust of each price and the count of triples that can still be one (INV-8), and splits the types into complete ones and ones that are still being priced. The bound of PA-15 is one named constant. The ranked part says if it can have the player's choice, and each type that is still being priced says if it has a row or can still get one. So the page reads no tracked entry for that.
+  - **Filters:** no filter except the Payout Threshold reaches `craftChances`. A change of another filter starts no new computation.
+  - **Worker:** the worker file and the pool file of AD-53 serve both. A request names its kind. The Craft tab starts an instance of its own when it opens and stops it when it closes, because a running build of stash texts cannot stop and can take seconds. Crafting Bases loads none of it (INV-16).
+  - **Threshold change:** the tab keeps the last list until the new answer arrives. Its column label prints the limit of the list that it shows, so label and figures always agree.
+  - **Failure:** when the worker or the pool does not load, the tab says so. The other views work.
+  - **Trade link:** the page writes the search into the address (GM-88): the jewel type, rarity `magic`, uncorrupted, and the modifiers of the row, with the listing status that AD-48 uses. One function makes the address, so the form can change in one place. GM-89 gives another form, without an order, if the site no longer accepts this one. The page never opens or prefetches a link by itself, because each load costs the visitor one search of their own allowance.
+  - **Budget:** under 1 s for all three types in the worker, and no step above 50 ms on the main thread. `packages/core/src/rare-jewels/craft-budget.data.test.ts` holds a timed gate for each: the chances of the three types, and `craftBoard` on the page.
+- **Rejected:** random trials (PRD), the computation on the main thread (it needs the pool file, AD-53), one queue for both kinds of request (the tab would wait for the texts), and a fetch of `weights.json`.
+- **Why:** the pool, the legality and the prices exist already, so a chance needs no new data and no new request.
+
 ## Consistency conventions
 
 | Concern | Convention |
@@ -454,7 +465,7 @@ One probabilistic model is in use: TypeSafe Jev, in the offline curation tool (A
 | Files | kebab-case, at most 25 files in a directory, no nested `index.ts`. |
 | Keys | `rare-jewel-min3` and `rare-jewel-4mod` arrays with stat ids sorted by code unit. |
 | Fixtures | `fixtures/trade-rare-jewel-*.json`, without personal identifiers, outside the digest pattern. |
-| Names | `prunedReason`, `MIN_SYNERGY_SUPPORT`. No other spelling. |
+| Names | `prunedReason`. No other spelling. |
 | Live data in tests | A check of a committed `data/` file goes in a `*.data.test.ts` file. Other tests use a small frozen list. |
 
 ## Stack
@@ -488,7 +499,7 @@ erDiagram
   Archetype ||--o{ RareJewelTrackedEntry : "tags"
   RareJewelTrackedEntry ||--o| DatasetEntry : "canonical key"
   DatasetEntry ||--o| PriceObservation : "when priced"
-  RareJewelTrackedEntry }o--o{ SynergyAnchor : "read time"
+  RareJewelTrackedEntry }o--o{ CraftRow : "read time"
   RareJewelTrackedEntry }o--o{ InferredJackpot : "four of, read time"
 ```
 
@@ -513,6 +524,7 @@ erDiagram
 | Read-time derivations and row shapes | proposed (AD-49) | E04 | `packages/core/src/rare-jewels/` |
 | Published files and loader descriptors | proposed (AD-50, AD-51) | E05 | `packages/web/src/rare-jewels/` |
 | Jewel pool and search texts | proposed (AD-53) | E06 | `packages/core/src/rare-jewels/` |
+| Craft chances and the Craft tab | proposed (AD-54) | E07 | `packages/core/src/rare-jewels/` |
 
 ## Capability map
 
@@ -524,6 +536,7 @@ erDiagram
 | E04 | CAP-4, CAP-5 | `core/src/rare-jewels/` | AD-44, AD-49 |
 | E05 | CAP-4, CAP-5, CAP-6 | `web/src/`, `tools/prune-pages.mjs` | AD-44, AD-50, AD-51, price checker AD-19 |
 | E06 | CAP-7 | `core/src/rare-jewels/`, `web/src/rare-jewels/`, `tools/` | AD-44, AD-49, AD-50, AD-51, AD-53 |
+| E07 | CAP-8 | `core/src/rare-jewels/`, `web/src/rare-jewels/` | AD-49, AD-51, AD-53, AD-54 |
 
 ## Cross-initiative changes to the price checker
 
@@ -539,7 +552,7 @@ The price checker documents hold these changes since spine revision 64 and PRD r
 | Crafting Bases shows the previous league under a label until the first price of the active league | AD-19, PRD FR-31 | E05 |
 | The crafting-bases profile leaves out the `mirror` rate | AD-20, PRD FR-23 | E04, story 4.3 |
 | Three more published files | AD-24 | E05 |
-| Id allocation from AD-54 | *Retired AD map* | none |
+| Id allocation from AD-55 | *Retired AD map* | none |
 
 ## Explicitly deferred decisions
 
@@ -550,6 +563,7 @@ The price checker documents hold these changes since spine revision 64 and PRD r
 | Fix of the `Sapphire` pool in the Weights File producer | Producer repository | Before anyone reads "unvalidated" as a defect of the list |
 | Rare-jewel advice in the Advisor | PRD, *Later* | Stash review by hand is a bottleneck |
 | Price trends | PRD, *Later* | The owner asks for them |
+| The most to pay for a magic jewel | PRD, *Later* | The owner asks for it. It needs new searches on the sync host |
 | Automatic pool updates from build statistics | E02 | Manual updates feel repetitive |
 
 ## Assumptions
@@ -557,7 +571,6 @@ The price checker documents hold these changes since spine revision 64 and PRD r
 The owner has not decided these. The PRD's PA-n entries hold the player-facing ones.
 
 - **A-1 — Searches limit the pass, not fetches.** The observed fetch limit is more than three times wider. A pass sends at most one fetch for each search, also when almost every search finds a listing.
-- **A-2 — Support bound of 2.** See PRD PA-5.
 - **A-3 — The quality gate of AD-52 is enough.** All 21 graded cases pass in the seed run.
 - **A-4 — The `Sapphire` pool can stay `partial`.** Nothing may require a `complete` pool.
 - **A-5 — Only `no-listings` makes a scarce row.** An entry that no run searched gives no evidence.
@@ -566,7 +579,7 @@ The owner has not decided these. The PRD's PA-n entries hold the player-facing o
 - **A-11 — Retirement of calibration cases.** The coordinator of the build set this working default: a stated reason retires a case. The builder chose the minimum of 10 positive and 5 negative cases. The coordinator added the minimum of two negative cases for each jewel type.
 - **A-12 — The present search is not measured yet.** Each result should have the three modifiers, and some should have a fourth, on each jewel type. The coordinator checks this live after the merge, and story 3.3 records it.
 
-A-9 is retired: no search uses the filter of GM-69. The id is never reused.
+A-9 is retired: no search uses the filter of GM-69. A-2 ended with the synergy summary. The ids are never reused.
 
 ## Open questions
 
