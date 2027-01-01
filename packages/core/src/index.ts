@@ -156,6 +156,12 @@ export type {
 export { inferFourModJackpots } from './rare-jewels/jackpots.ts';
 export type { RareJewelJackpot, RareJewelJackpotConstituent, RareJewelJackpotLift } from './rare-jewels/jackpots.ts';
 
+/** The stash searches and the jewel pool that they read (AD-53). */
+export { jewelPool } from './rare-jewels/jewel-pool.ts';
+export type { JewelPool, JewelPoolModifier, JewelPoolSources } from './rare-jewels/jewel-pool.ts';
+export { GOOD_SEARCH_SHARE, JACKPOT_LIMIT_DIVINE, stashSearches, stashSearchTriples } from './rare-jewels/stash-search.ts';
+export type { StashSearch, StashSearches, StashSearchTriple, WorthTriple } from './rare-jewels/stash-search.ts';
+
 /** Pool coverage (AD-27). */
 export { poolCoverage } from './coverage.ts';
 export type { PoolCoverage } from './coverage.ts';

@@ -3,7 +3,7 @@ title: PoE2 game mechanics — reference
 type: domain-reference
 status: living
 created: 2026-11-30
-updated: 2026-12-31
+updated: 2027-01-01
 ---
 
 # PoE2 game mechanics
@@ -35,7 +35,7 @@ search or the Pick-up Filter.**
   An **assumption** is a rule the model needs that no source confirms; it is marked
   **assumption, unconfirmed** and names any competing belief.
 - **In scope:** how the game rolls and levels modifiers, what the crafting orbs do, item
-  classes and base types, drops, the item text the game copies, the in-game item filter, the trade site's search
+  classes and base types, drops, the item text the game copies, the in-game search box, the in-game item filter, the trade site's search
   semantics, and leagues. **Out of scope:** the trade API's HTTP plumbing (endpoints,
   rate-limit headers, authentication), which AD-8, AD-25 and AD-30 own; counts measured on
   the current weights file, which stay with the AD they support.
@@ -122,6 +122,25 @@ search or the Pick-up Filter.**
 | GM-52 | In the advanced copy, a property line can end with a bracketed word after its value. Observed: `Armour: 311 (augmented)` and `Evasion Rating: 283 (augmented)` on a body armour with a prefix that adds to those defences, and `Lightning Damage: 3-36 (lightning)` on a weapon. Only these forms are seen; their full set is unconfirmed. | owner captures of a magic body armour and a magic crossbow | 2026-12-06 |
 | GM-53 | A stat that the trade catalogue writes as `#% increased …` and that rolls negative in a tier shows in the advanced copy as `reduced`, with the number's absolute value and its range in reverse order. Example: `46(50-46)% reduced Poison Duration on you` is stat `#% increased Poison Duration on you` at -46, in the tier range -50 to -46. Every negative range in the 2026-12-06 Weights File belongs to an `increased` text. Some stats are written `reduced` in the catalogue itself and roll positive, for example `#% reduced Ignite Duration on you` at 46 to 50. | owner capture of a magic body armour, against `data/weights.json` (Body Armours str/dex suffix T3) and `data/catalogue/stats.json`, 2026-12-06 | 2026-12-06 |
 | GM-54 | The advanced copy of an unidentified item says in its text that the item is unidentified. The exact line and its place are not yet captured. | owner | 2026-12-06 |
+
+## Stash search box
+
+The owner tested five search texts in the game on 2027-01-01, in a stash tab. The texts and the results are in `docs/initiative-rare-jewels/tickets/epic-stash-search/stash-search-test-guide.md`. A row without the owner as a source rests on outside sources only.
+
+| Id | Fact | Source | Confirmed |
+| --- | --- | --- | --- |
+| GM-74 | The search box of the stash takes at most 250 characters. Before 0.5.0 the limit was 50. | GGG, 0.5.0 patch notes (forum thread 3932540); the limit of 50: poe2.re issue 41, 2025-01-27. The owner's test: the game read a text of exactly 250 characters to its end | 2027-01-01 |
+| GM-75 | The search matches the advanced description of an item (GM-41). It thus also matches the modifier header with the affix name, the tier and the tags, and the roll range. | GGG, 0.5.0 patch notes (forum thread 3932540); false hits on header words: poe2.re issues 189, 190 (2026-06-23) and 201 (2026-06-29) | 2026-05-22 |
+| GM-76 | The rolled value stands directly before its range, for example `+32(30-33)`. A search for digits followed directly by `% increased` therefore fails on a modifier with a range. | poe2.re issues 189 and 190 | 2026-06-23 |
+| GM-77 | Groups with a space between them must all match. Inside one group, `\|` means "or". Quotes keep a group with spaces together. Without quotes, each space starts a new group. | poe2.re issues 21 (2025-01-14), 152 (2026-05-29), 171 and 188 (2026-06-22); allthings.how, 2026-12-23. The owner's test: a type word with a group, a piece with a space, and ten groups after the type word all work | 2027-01-01 |
+| GM-78 | The search ignores upper and lower case, and it matches the language of the game client. | allthings.how, 2026-12-23 (case); manualdoexilado, 2026-12-26 (language) | 2026-12-26 |
+| GM-79 | The search also reads the item name, the base type, the rarity line and the item level. One guide (allthings.how, 2026-12-23) says that rarity does not work. | poe2.re issues 106 (2025-12-10), 214 (2026-07-11) and 598 (2026-12-12), and the texts that poe2.re makes | 2026-12-12 |
+| GM-80 | A `!` at the start of a group, inside its quotes, means "must not match". | allthings.how | 2026-12-23 |
+| GM-81 | Inside a choice in quotes, `$` at the end of a piece binds to the end of a modifier line, and `^\d.+` at the start of a piece binds to a line that starts with a number: `"ent speed$\|^\d.+ck speed$"` marked the Emeralds with `increased Movement Speed` and with `increased Attack Speed`. | owner, in-game test (text 4); poe2.re issue 21, 2025-01-14 | 2027-01-01 |
+| GM-82 | The search tests each line of an item on its own. One pattern does not match text on two lines: `^\d.+x modifier` marked nothing. A search therefore cannot count modifiers. | owner, in-game test (text 5); the author of poe2.re, issues 133 (2026-05-25) and 210 (2026-07-10) | 2027-01-01 |
+| GM-83 | What the game does with a pasted text above 250 characters. Two sources disagree: the text is cut (allthings.how, 2026-12-23), or the paste fails (poe2.re issues). | the two sources named | **unconfirmed** |
+| GM-84 | The search box of a merchant tab reads the same lines as the stash search box. One guide says so for the vendor window only. The owner's test did not report the merchant tab or the inventory. | exilesbase, 2026-12-31 | **unconfirmed** |
+| GM-85 | `^emerald$ "m lev"` marked the same items as `emerald "m lev"`: both Emeralds and an Emerald Ring. An exact base type line thus did not narrow the search. The reason is not known, and GM-81 shows that `$` works on a modifier line. | owner, in-game test (texts 1 and 2) | 2027-01-01 |
 
 ## Trade site and pricing
 

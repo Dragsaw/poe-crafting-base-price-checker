@@ -1,4 +1,4 @@
-# Rare jewels epics in build order, matching the PRD Epic map (E01 to E05).
+# Rare jewels epics in build order, matching the PRD Epic map (E01 to E06).
 # Story order and cross-epic `after` live in each epic's tickets/tickets.toml.
 
 [[epic]]
@@ -50,4 +50,16 @@ okrs = ["OKR-3"]
 after = [
   { epic = 2, needs = "the contracts (story 2.1)" },
   { epic = 4, needs = "the leaderboard and synergy functions (story 4.1) and the jackpot function (stories 4.2 and 4.3)" },
+]
+
+[[epic]]
+id = 6
+slug = "epic-stash-search"
+title = "Stash search for valuable jewels"
+description = "One click copies a search for the stash that marks jackpots or good jewels of one jewel type, and the page says what the search covers."
+covers = ["CAP-7"]
+okrs = []
+after = [
+  { epic = 4, needs = "the legality check and the priced triples (stories 4.1 and 4.2)" },
+  { epic = 5, needs = "the mode, its filters and its loader (stories 5.1 to 5.3)" },
 ]

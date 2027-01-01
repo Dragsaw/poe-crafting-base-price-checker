@@ -1,0 +1,5 @@
+emerald "m lev"
+^emerald$ "m lev"
+emerald "ts d|d mo|m lev" "ts d|y rate$|d bo|to i|x mod" "nt s|m lev" "d mo|to i|e of a|ts o|x mod" "ts d|d mo|to i|m lev" "al d|d co|e of a|th h|x mod" "d mo|to i|m lev" "ts d|d co|ts y|x mod" "f ai|d fa|poiso|m lev|zqzqzqzqzqzqzqzqzqzqz" "ck speed"
+emerald "ent speed$|^\d.+ck speed$"
+emerald "^\d.+x modifier"

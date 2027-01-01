@@ -57,7 +57,7 @@ function priceInLeague(published: DatasetEntry | undefined, activeLeague: string
 }
 
 /** `rank`'s own rule: a `NaN` threshold would empty every view without a word. */
-function assertThreshold(threshold: number): void {
+export function assertThreshold(threshold: number): void {
   if (!Number.isFinite(threshold) || threshold < 0) {
     throw new RangeError(`rare jewels: threshold must be a finite number >= 0, got ${String(threshold)}`);
   }
