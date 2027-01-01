@@ -15,7 +15,7 @@ Facts about the search box are `GM-74` to `GM-84` in `docs/domain/game-mechanics
 | Search | Prices | Limit | Length | Triples found | Ten dearest found | Right | Wrong kinds: low price / no price yet / not on the list | Share of all kinds that light up |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Jackpot, Emerald | real | 5 | 191 | 25 of 25 | 10 | 17% | 1,138 / 399 / 2,432 | 1.00% |
-| Jackpot, Ruby | INVENTED | 5 | 240 | 12 of 12 | 10 | 40% | 169 / 0 / 294 | 0.70% |
+| Jackpot, Ruby | INVENTED | 5 | 195 | 12 of 12 | 10 | 39% | 194 / 0 / 288 | 0.71% |
 | Jackpot, Sapphire | INVENTED | 5 | 41 | 4 of 4 | 4 of 4 | 14% | 172 / 0 / 562 | 0.47% |
 | Good, Emerald | real | 1 | 195 | 76 of 114 | 9 | 35% | 1,152 / 478 / 3,018 | 1.49% |
 | Good, Emerald | real | 0.25 | 198 | 136 of 224 | 9 | 35% | 953 / 597 / 6,751 | 2.64% |
@@ -23,6 +23,8 @@ Facts about the search box are `GM-74` to `GM-84` in `docs/domain/game-mechanics
 | Good, Sapphire | INVENTED | 1 | 247 | 9 of 24 | 5 | 34% | 162 / 0 / 373 | 0.45% |
 
 The Jackpot search for Emerald also marks all 4 sets with a Jackpot Score of at least 2, and 16 of the 17 with at least 1. Only sets with four real prices count here.
+
+All texts have at most ten groups. The accuracy and the count of the Good search depend on the time that the builder gets (`AD-53`, *Budget*). That the Jackpot search finds all triples does not.
 
 ## Choice of accuracy for the Good search (Emerald, real prices, limit 1)
 
@@ -45,12 +47,18 @@ The Jackpot search finds all three of these dearest triples.
 
 `^emerald$` costs 10 characters with its space, `^sapphire$` 11 and `^ruby$` 7. The plain word costs 2 fewer. It also matches an Emerald Ring, a `Time-Lost Emerald`, and a modifier text that names the type. The exact line also leaves out magic jewels, which cannot hold a triple.
 
-## Two example texts (real prices of 2027-01-01)
+## Example texts (real prices of 2027-01-01)
 
 Jackpot, Emerald, 5 Divine, 191 characters:
 
 ```text
 ^emerald$ "ts d|d mo|e of a" "ts d|y rate$|d bo|to i|ou c" "nt s|infli" "d mo|to i|e of a|ts o|th h" "ts d|d mo|to i|d im" "al d|d co|e of a|th h|to p" "d mo|to i|de o" "ts d|d co|ts y|bonus"
+```
+
+Good, Emerald, 0.25 Divine (the value that the page starts with), 198 characters:
+
+```text
+^emerald$ "d mo|ts d|th h|e of a" "ent s|ts d|k da|d im|y rate$|ck y" "d mo|enemi|ts y" "e of a|th h|d co|ts d|to m|d bo" "d mo|al d|enemi|d im" "d mo|th h|e of a|ts o" "d mo|ng a|d at|e of a|recov"
 ```
 
 Good, Emerald, 1 Divine, 195 characters:
@@ -59,10 +67,11 @@ Good, Emerald, 1 Divine, 195 characters:
 ^emerald$ "d mo|ts d|k da|e of a" "d mo|al d|d im|to i|ck s" "d mo|k da|infli" "e of a|th h|d co|ts d|to p" "e of a|d mo|to i|th h|d cr" "d mo|ts d|d im|k da|th s" "e of a|th h|y rate$|ts d|d bo"
 ```
 
-A second check, apart from the model, ran both texts on rebuilt item texts. It found 25 of 25 and 76 of 114 triples, and no Ruby with the same modifiers.
+A second check, apart from the model, ran the Jackpot text and the Good text at 1 Divine on rebuilt item texts. It found 25 of 25 and 76 of 114 triples, and no Ruby with the same modifiers.
 
 ## Limits of the result
 
+- "Finds every jackpot triple" is proven on rebuilt item texts only. The wording comes from the trade catalogue. The repository has one real copied jewel, with one modifier. The claim also needs GM-81 and GM-82, which the in-game test decides.
 - A random name of a rare jewel can hold a piece by chance and light up (poe2.re issue 214). No list of these names is in the repository.
 - The affix names came from a public data set of patch 1.0.1. One Emerald modifier has no name there. A name can only add a wrong mark. It cannot hide a jewel.
 - One listed jewel can set the price of several triples (PRD PA-12). A single wrong asking price can therefore put a triple into the Jackpot search.

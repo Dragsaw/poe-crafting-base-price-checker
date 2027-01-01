@@ -433,16 +433,16 @@ One probabilistic model is in use: TypeSafe Jev, in the offline curation tool (A
 - **Binds:** E06 (INV-16, INV-24, CAP-7)
 - **Prevents:** a text that misses a triple that the page claims, a wait after the click, and a second reading of the game's search rules.
 - **Rule:**
-  - **Form:** `^emerald$ "a|b" "c|d"`: the base type line, then groups that must all match (GM-77). Lower case, at most 250 characters (GM-74).
+  - **Form:** `^emerald$ "a|b" "c|d"`: the base type line, then groups that must all match (GM-77). Lower case, at most 250 characters (GM-74), and at most ten groups, which is what the in-game test proves.
   - **Construction:** each group holds at least one piece of each chosen triple. A chosen triple can therefore never be lost. The builder adds the group that removes the most wrong kinds for each character. It stops at the share of OQ-56 or when no group fits.
   - **Jackpot:** all triples at or above the limit are chosen, and all characters may serve accuracy. **Good:** triples join by price, highest first. A triple that breaks the share is left out. Several orders run from a fixed seed, and the one with the highest total price wins.
   - **Piece:** a part of the modifier's stat line, at least four characters, with no space at either end. It may end in `$` or start with `^\d.+` (GM-81). It matches no fixed line of a jewel, no tag and no header word (GM-75). It matches no affix name, unless the stat line of that modifier holds the piece too.
   - **Check:** before the page offers a text, it tests the text again on rebuilt item texts. The stated counts come from this test and not from the construction.
   - **Kinds:** two prefixes and two suffixes of the pool that GM-15 and GM-16 allow together.
-  - **Jewel pool file:** a small derived file under `data/rare-jewels/` with the modifiers of the three types: stat id, slot, text, mod group and affix names. A tool makes it from `weights.json`, the stat catalogue and one imported list of affix names, because `weights.json` holds none. CI compares it with the first two. Rare Jewels loads it, and Crafting Bases does not. The mode still does not fetch `weights.json` for this.
+  - **Jewel pool file:** a small derived file under `data/rare-jewels/` with the modifiers of the three types: stat id, slot, text, mod group and affix names. A tool makes it from `weights.json`, the stat catalogue and one imported list of affix names, because `weights.json` holds none. CI compares it with the first two. Rare Jewels loads it, and Crafting Bases does not. The mode still does not fetch `weights.json` for this. The file extends the published files of AD-50 and the data of the mode in AD-51.
   - **Missing pool:** the searches are off with a reason. The three views work.
   - **Place:** a pure function in `packages/core/src/rare-jewels/`. `web` runs it in small idle steps after the data or a filter changes, and never on the click. A click copies a finished text.
-  - **Budget:** under 2 s for all six texts, and no step above 50 ms. The throwaway model needs 0.04 s to 0.3 s for one pass of one Emerald text.
+  - **Budget:** under 8 s for all six texts in the background, and no step on the main thread above 50 ms. The throwaway model took 0.3 s for the Emerald Jackpot text, 1.6 s for the Good text at 1 Divine and 3.0 s at 0.25 Divine. With one pass, the Good text takes 0.2 s to 0.8 s and finds 5% to 11% fewer triples.
 - **Rejected:** one text for all types (PA-14), one group for each triple (too long), and guessed Jackpot Scores as input (INV-10).
 - **Why:** the game reads each line alone (GM-82), so a text cannot say "these three or those three" directly. A list of groups that all must match can say the same.
 

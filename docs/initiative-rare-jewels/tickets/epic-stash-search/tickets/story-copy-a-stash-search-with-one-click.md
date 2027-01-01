@@ -59,7 +59,7 @@ Before this story, the player compares each jewel with the list by eye. After it
 | Crafting Bases loads nothing new | The test of `AD-51`, extended by the pool file |
 | Rule 7 of the review brief | Read the strip as a player: each word, each control, each button that is off |
 | The page stays quick | A filter change shows its rows before the texts are ready |
-| UJ-17 | Owner step: copy and paste all searches in the game, and compare ten marked jewels with the leaderboard |
+| UJ-17 | Owner step: copy and paste all searches in the game. A jewel that holds a priced jackpot triple must light up. Then compare ten marked jewels with the leaderboard |
 
 ## References
 

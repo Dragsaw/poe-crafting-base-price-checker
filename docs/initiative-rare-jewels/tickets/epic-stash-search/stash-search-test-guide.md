@@ -13,7 +13,7 @@ The texts are in [stash-search-test-texts.txt](stash-search-test-texts.txt), one
 | --- | --- | --- | --- |
 | 1 | Does the type word work together with a second group, and may a piece hold a space? | Every Emerald lights up, and no Ruby or Sapphire | Yes. An Emerald Ring may light up too |
 | | | Rubies and Sapphires light up too | The groups do not all have to match. The design fails |
-| | | Nothing lights up | Pieces with a space, or the item level line, do not work. Stop here and report it |
+| | | Nothing lights up | Pieces with a space, or the item level line, do not work. Skip texts 2 and 3, which use the same line, and go on with texts 4 and 5 |
 | 2 | Can the search ask for the exact line `Emerald`? | Only rare Emeralds light up, with no magic one and no ring | Yes. The design uses this form |
 | | | The same items as with text 1 | `^` and `$` are ignored. The design uses the plain word |
 | | | Nothing lights up | `^` and `$` do not work here. The design uses the plain word |
