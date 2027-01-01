@@ -183,7 +183,7 @@ describe('an open row', () => {
   });
 
   it('links to the league of the config, not that of the dataset file (INV-21)', async () => {
-    await openJackpots(pricedSet([1, 1, 1, 1], { search: [{ lastSearchId: 'abc', lastSearchLeague: TEST_LEAGUE }] }), OLD_LEAGUE);
+    await openJackpots(pricedSet([1, 1, 1, 1], { search: [{ lastSearchId: 'abc', lastSearchLeague: TEST_LEAGUE }] }));
     clickOn(jackpotRows()[0]);
     expect(all('[data-open-jackpot] a').map((link) => (link as HTMLAnchorElement).href)).toEqual([`${TRADE_SEARCH_ROOT}/${encodeURIComponent(TEST_LEAGUE)}/abc`]);
   });

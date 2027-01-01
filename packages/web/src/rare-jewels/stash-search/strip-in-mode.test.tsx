@@ -27,8 +27,7 @@ const TRIPLES = [
 ];
 
 it('stands under the filters and above the view tabs, and asks for the prices of the active league', async () => {
-  // The config names another league than the price file, as after a league change.
-  await openMode(TRIPLES, OLD_LEAGUE);
+  await openMode(TRIPLES);
   const strip = find('[data-stash-strip]');
   expect(strip?.previousElementSibling?.hasAttribute('data-header-bar')).toBe(true);
   expect(strip?.nextElementSibling?.hasAttribute('data-view-bar')).toBe(true);

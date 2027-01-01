@@ -199,6 +199,7 @@ These rules bind every review and every agent that triages or fixes review findi
    - **The default:** change the default of an optional argument, and call the function without it.
    - **The position:** apply a rule for each item of a list to the first item only, then to the last.
    - **Zero, empty and absent:** drop an item whose value is 0, an empty list or a missing field.
+   - **The reason in a comment:** list each new comment that says why the code is so, for example "only", "so that" or "because". Undo what it explains.
 
    On a page, also try each of these that fits. Give the test two rows that differ, because one row hides most of them:
    - **The wrong place:** draw the list, row, mark or control also in the other views, and leave it out on the one special row.

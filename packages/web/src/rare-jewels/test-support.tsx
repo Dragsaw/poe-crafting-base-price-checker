@@ -131,12 +131,15 @@ function catalogue({ entries }: RareJewelTrackedFile): ArtifactAnswer {
   };
 }
 
-/** Serves the files of `triples` and opens the mode on them. The config always names `TEST_LEAGUE`. */
-export async function openMode(triples: readonly Triple[], datasetLeague = TEST_LEAGUE): Promise<void> {
+/**
+ * Serves the files of `triples` and opens the mode on them. The config names `TEST_LEAGUE` and the price file
+ * `OLD_LEAGUE`, as after a league change, so a test fails when the page reads the league of the price file.
+ */
+export async function openMode(triples: readonly Triple[]): Promise<void> {
   const tracked = trackedFile(triples);
   const dataset: DatasetFile = {
     schemaVersion: '1.0.0',
-    league: datasetLeague,
+    league: OLD_LEAGUE,
     generatedAt: new Date().toISOString(),
     entries: triples.flatMap((item) => item.published ?? []),
     currencyRates: [],
@@ -149,8 +152,8 @@ export async function openMode(triples: readonly Triple[], datasetLeague = TEST_
   await settleTo('ready');
 }
 
-export async function openJackpots(triples: readonly Triple[], datasetLeague = TEST_LEAGUE): Promise<void> {
-  await openMode(triples, datasetLeague);
+export async function openJackpots(triples: readonly Triple[]): Promise<void> {
+  await openMode(triples);
   choose('view', 'jackpots');
 }
 

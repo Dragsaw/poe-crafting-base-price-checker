@@ -642,3 +642,28 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     mark wrong jewels. A random rare name can hold a piece by chance, and the check cannot see it. The check needs copies of
     rare jewels from the game.
   retry_when: never — needs a human
+
+## Deferred from: the retrospective of rare jewels epic E06 (2027-01-01)
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-stash-search/tickets/story-copy-a-stash-search-with-one-click-result.md`
+  summary: [NOTE FOR UX] Confirm the words and the look of the stash search strip with the owner.
+  evidence: Story 6.2 asks for text that the owner confirmed. `EXPERIENCE.md` revision 55, *Rare Jewels mode*, says that the
+    owner has not confirmed the words of the strip, state 65, interaction 16, the dashed outline of an off button or UJ-17. They
+    are defaults of the coordinator.
+  retry_when: never — needs a human
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-stash-search/epic-stash-search-retrospective.md`
+  summary: [NOTE FOR ARCHITECT] Decide if the build makes the jewel pools, in place of the committed file `jewel-pools.json`.
+  evidence: AD-53 commits the file, and a person runs `pnpm jewels:pools` after a change of the weights, the stat catalogue, the
+    archetypes or the affix names. An old file fails `pnpm check`, so it can stop each deploy when it reaches `master`. A Vite plugin
+    that calls `jewelPool` would remove the command, its tool and that failure. It changes AD-53 and `packages/web/vite.config.ts`,
+    and it must also serve `pnpm dev` and Vitest. A missing affix name or catalogue text would still stop the build.
+  retry_when: never — needs a human
+
+- source_spec: `docs/initiative-rare-jewels/tickets/epic-stash-search/epic-stash-search-retrospective.md`
+  summary: [NOTE FOR PM] Decide if Rare Jewels must cover jewels with three prefixes or three suffixes (GM-86).
+  evidence: Potent Liquid Contempt allows a split of 1+3 or 3+1 beside its own modifier. `packages/contracts/src/rare-jewels/tracked-file.ts`
+    allows only `2P+1S` and `1P+2S`, Jackpots has two of each, and `packages/core/src/rare-jewels/stash-search/legal-kinds.ts` counts
+    only two of each for the accuracy of a stash search. So no triple of three prefixes or three suffixes has a price. A claimed
+    triple is still found on such a jewel. Nobody has measured how common these jewels are.
+  retry_when: never — needs a human
