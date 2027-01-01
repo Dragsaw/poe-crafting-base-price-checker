@@ -2,7 +2,7 @@
 title: "Rare jewels — architecture spine"
 template: arch-spine
 version: 1.6.0
-status: draft
+status: final
 created: "2026-12-30"
 updated: "2027-01-01"
 altitude: initiative

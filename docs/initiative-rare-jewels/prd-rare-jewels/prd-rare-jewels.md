@@ -2,7 +2,7 @@
 title: "Rare jewels price intelligence"
 template: prd
 version: 1.11.0
-status: draft
+status: final
 created: "2026-12-30"
 updated: "2027-01-01"
 sources:
