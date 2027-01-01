@@ -71,13 +71,14 @@ Run `currencies:refresh` when the rates in `data/currencies.json` look stale, an
 
 Run `jewels:curate` when the jewel pools change, and review its diff before you commit it. An agent can run `pnpm jewels:curate --dry-run`, which sends nothing and does not read the key. No live run has tested the prompt texts yet. Before you accept the first live list, compare it with the seed. Look first at these groups: Sand Disk with one banner modifier, totem with warcry, energy shield with life recovered on kill, focus energy shield with a minion modifier, and cooldown recovery with a bow, quiver or pierce modifier.
 
-**A new Weights File.** Run `pnpm test:data` before you commit a new `data/weights.json`. It checks the rare-jewels list and the curation pools against that file (AD-47, AD-52). It fails when an active triple becomes illegal, or when a `complete` pool loses a stat that `tools/jewels-curate/pools.json` holds. It also fails when a jewel modifier has no affix name (AD-53). The pre-push hook and CI then refuse the update. If it reaches `master` anyway, no deploy runs: the whole page keeps its last version, Crafting Bases included, until this is corrected.
+**A new Weights File.** Run `pnpm test:data` before you commit a new `data/weights.json`. It checks the rare-jewels list and the curation pools against that file (AD-47, AD-52). It fails when an active triple becomes illegal, or when a `complete` pool loses a stat that `tools/jewels-curate/pools.json` holds. It also fails when a jewel modifier has no affix name, or when the jewel pools of the page are not those of the committed data (AD-53). The pre-push hook and CI then refuse the update. If it reaches `master` anyway, no deploy runs: the whole page keeps its last version, Crafting Bases included, until this is corrected.
 
 1. Run `pnpm rare-jewels:check`. It names each illegal triple and the reason.
 2. If the Weights File is wrong, correct it in its producer.
 3. If the game changed, set each named triple to `pruned` with a `prunedReason` in `data/rare-jewels/tracked.json`. Also remove a lost stat from its archetypes in `tools/jewels-curate/pools.json`. This needs no AI request, and a later `pnpm jewels:curate` gives no such triple.
 4. If the message is `jewel pool: <stat id> has no affix name`, add the stat id and its name to `packages/core/src/rare-jewels/jewel-affix-names.ts`. The head of that file names the source. If the message is `has no catalogue text`, `data/catalogue/stats.json` does not hold the stat: refresh the catalogue with `pnpm catalogue:refresh`. If it is `does not list <type>`, the fault is in the Weights File (step 2). If it is `has no single slot in the archetype pools`, correct the archetypes in `data/rare-jewels/tracked.json`. The messages `does not hold exactly one line` and `in both slots` need a code change.
-5. Run `pnpm test:data` again.
+5. Run `pnpm jewels:pools` and commit the file that it writes. A change of `data/catalogue/stats.json`, of the archetypes in `data/rare-jewels/tracked.json` or of the affix names can also need this step. `packages/web/src/rare-jewels/stash-search/jewel-pools.data.test.ts` names it.
+6. Run `pnpm test:data` again.
 
 Fixture hygiene:
 

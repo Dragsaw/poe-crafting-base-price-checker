@@ -9,6 +9,6 @@
     "types": ["vite/client"],
     "tsBuildInfoFile": "../../node_modules/.cache/tsconfig.web.tsbuildinfo"
   },
-  "include": ["src"],
+  "include": ["src", "src/**/*.json"],
   "references": [{ "path": "../contracts" }, { "path": "../core" }]
 }

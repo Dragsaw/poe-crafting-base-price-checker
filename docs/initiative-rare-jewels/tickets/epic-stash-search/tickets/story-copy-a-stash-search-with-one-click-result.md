@@ -3,14 +3,14 @@ title: 'Copy a stash search with one click'
 type: feature
 ticket: '2'
 created: '2027-01-01'
-status: ready-for-dev
-baseline_revision: ''
+status: in-review
+baseline_revision: '502ef37814d88109ff0cc86b22cd493b561371ee'
 route: full
 route_source: auto
 risk: medium
-review: ''
-review_source: ''
-lenses_ran: []
+review: thorough
+review_source: auto
+lenses_ran: [blind-hunter, edge-case-hunter, verification-gap, intent-alignment, deferred-ledger-audit, impeccable-design-review, ocr-delegate]
 review_loop_iteration: 0
 followup_review_recommended: false
 context:
@@ -127,7 +127,7 @@ Copy a stash search   Click a button, then paste into the search box of a stash 
 Jackpot  ≥ 10.00 div   [Ruby] [Emerald] [Sapphire]
 Good     ≥ 1.00 div    [Ruby] [Emerald] [Sapphire]   Preparing…
 No Ruby or Sapphire prices yet.
-Emerald Jackpot: finds all 32 triples worth 10.00 div or more. 3 more have no price yet. About 1 in 5 of the possible jewels that light up is worth it, so check each one.
+Emerald Jackpot: finds all 32 triples with a price of 10.00 div or more. 3 more have no price yet. About 1 in 5 of the possible jewels that light up has such a price, so check each one.
 Affix names from poe.re.
 ```
 
@@ -137,18 +137,18 @@ The buttons of both rows line up. A button keeps its width when it reads `Copied
 
 | Part | String |
 | --- | --- |
-| Coverage, all | `<Type> <Search>: finds all N triples worth X.XX div or more.` · one: `<Type> <Search>: finds the one triple worth X.XX div or more.` |
-| Coverage, some | `<Type> <Search>: finds N of M triples worth X.XX div or more. The best one it misses is worth Y.YY div.` |
+| Coverage, all | `<Type> <Search>: finds all N triples with a price of X.XX div or more.` · one: `<Type> <Search>: finds the one triple with a price of X.XX div or more.` |
+| Coverage, some | `<Type> <Search>: finds N of M triples with a price of X.XX div or more. The highest price it misses is Y.YY div.` |
 | Without a price, when not 0 | `N more have no price yet.` · one: `1 more has no price yet.` |
-| Accuracy, 1 in N with N = round(marked / worth) | `About 1 in N of the possible jewels that light up is worth it, so check each one.` · N is 1: `Most of the possible jewels that light up are worth it.` |
-| Good, after the accuracy | `A jewel that stays dark can still be worth something.` |
+| Accuracy, 1 in N with N = round(marked / worth) | `About 1 in N of the possible jewels that light up has such a price, so check each one.` · N is 1: `Most of the possible jewels that light up have such a price, but check each one.` |
+| Good, after the accuracy | `A jewel that stays dark can still be valuable.` |
 | Off, no price | `No Ruby prices yet.` · `No Ruby or Sapphire prices yet.` · all three: `No Ruby, Emerald or Sapphire prices yet.` |
-| Off, nothing at the limit | `No Ruby triple is worth X.XX div or more.` · types joined as above. One line for Jackpot and one for Good |
-| Off, no text | `<Type> <Search>: no search is accurate enough.` |
-| Jackpot with a gap, always on screen | `<Type> Jackpot misses N triples. The best one is worth Y.YY div.` · one: `<Type> Jackpot misses 1 triple, worth Y.YY div.` |
+| Off, nothing at the limit | `No Ruby triple has a price of X.XX div or more.` · then the sentence for triples without a price. One line for each button |
+| Off, no text | `<Type> <Search>: no search text works for these prices.` |
+| Jackpot with a gap, always on screen | `<Type> Jackpot misses N triples. The highest price among them is Y.YY div.` · one: `<Type> Jackpot misses 1 triple, with a price of Y.YY div.` |
 | Not ready | `Preparing…`, once at the end of the row |
 | Copy refused | `Copy failed. Select the text and copy it.` |
-| Unavailable | `Stash searches are not available: a file did not load. Reload the page to try again.` |
+| Unavailable | `Stash searches are not available. Reload the page to try again.` |
 | Accessibility label | `Copy the jackpot search for Emerald` · `Copy the search for good Emerald jewels`. While the button reads `Copied`, no label |
 
 These change the proposal of the UX companion in four points. "Marked kinds" is a term of the model and not of the player. The hint stays on screen, because the player needs it after the copy. The warning for a gap uses words and no `⚠`, because the page has its own marks. `Preparing…` stands once in a row, so each button keeps its name.
@@ -165,7 +165,7 @@ These change the proposal of the UX companion in four points. "Marked kinds" is 
 
 **Agent browser checks:** run by the main session, not by the implementer.
 
-- All six buttons at the committed data: Emerald on, Ruby and Sapphire off with their line.
+- All six buttons at the committed data: Emerald on, Ruby Good on, Ruby Jackpot and Sapphire off with their line.
 - A click on each ready button, and the clipboard content against the output of `core`.
 - A threshold change: Good goes off, comes back with a new text, and Jackpot stays on. The clipboard after the change equals `core` at the new value.
 - Archetype, Jewel Type and modifier filters change nothing in the strip.
