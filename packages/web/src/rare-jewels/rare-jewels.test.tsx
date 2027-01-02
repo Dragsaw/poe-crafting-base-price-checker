@@ -7,7 +7,7 @@ import { click, closePage, find, isSwitchAboveFrame, openPage } from '../mode/te
 import { PageRouter } from '../mode/PageRouter';
 import { gate, sharedServer, TEST_LEAGUE, type ArtifactAnswer } from '../test-support/artifact-server';
 import { flush, mount, settleTo } from '../test-support/dom';
-import { serveBothModes } from '../test-support/rare-jewels-server';
+import { rareDatasetPricedAt, serveBothModes } from '../test-support/rare-jewels-server';
 import { report } from '../test-support/sync-report-fixtures';
 import { PageProvider } from '../theme/PageProvider';
 import { NO_PRICES_PUBLISHED, RareJewels } from './RareJewels';
@@ -38,14 +38,14 @@ function header(): readonly (string | undefined)[] {
   return ['[data-header-bar] [data-league]', '[data-header-bar] [data-slot="sync"]', '[data-list-statement]'].map((selector) => find(selector)?.textContent);
 }
 
-const finishedAgo = (minutes: number): ArtifactAnswer => ({
-  kind: 'json',
-  body: report({ runFinishedAt: new Date(Date.now() - minutes * 60_000).toISOString() }),
-});
+const minutesAgo = (minutes: number): string => new Date(Date.now() - minutes * 60_000).toISOString();
+const ABORTED: ArtifactAnswer = { kind: 'json', body: report({ runStartedAt: minutesAgo(5) }) };
+const FINISHED: ArtifactAnswer = { kind: 'json', body: report({ runStartedAt: minutesAgo(5), runFinishedAt: minutesAgo(4) }) };
+const PRICED: ArtifactAnswer = { kind: 'json', body: rareDatasetPricedAt(minutesAgo(40)) };
 
 describe('the ready mode', () => {
   it('shows the league and the sync age, the three views, the filters and state 53', async () => {
-    open({ rare: { 'rare-jewels/sync-report.json': finishedAgo(40) } });
+    open({ rare: { 'rare-jewels/sync-report.json': FINISHED, 'rare-jewels/dataset.json': PRICED } });
     await settleTo('ready');
     expect(header()).toEqual([TEST_LEAGUE, 'Synced 40m ago', NO_PRICE_YET]);
     expect(find('[data-view-options]')?.textContent).toBe('LeaderboardCraftJackpots');
@@ -54,8 +54,20 @@ describe('the ready mode', () => {
     expect(isSwitchAboveFrame()).toBe(true);
   });
 
+  it('keeps the age of the prices when the last run stopped early', async () => {
+    open({ rare: { 'rare-jewels/sync-report.json': ABORTED, 'rare-jewels/dataset.json': PRICED } });
+    await settleTo('ready');
+    expect(header()[1]).toBe('Synced 40m ago');
+  });
+
+  it('reads Not synced yet beside a report without a price', async () => {
+    open({ rare: { 'rare-jewels/sync-report.json': FINISHED } });
+    await settleTo('ready');
+    expect(header()[1]).toBe(NOT_SYNCED_YET);
+  });
+
   it('opens with no sync report, and does not need the weights file', async () => {
-    open({ rare: { 'rare-jewels/sync-report.json': ABSENT }, root: { weights: { kind: 'status', status: 500 } } });
+    open({ rare: { 'rare-jewels/sync-report.json': ABSENT, 'rare-jewels/dataset.json': PRICED }, root: { weights: { kind: 'status', status: 500 } } });
     await settleTo('ready');
     expect(header()).toEqual([TEST_LEAGUE, NOT_SYNCED_YET, NO_PRICE_YET]);
   });

@@ -107,7 +107,7 @@ function builtFromGroups(input: PanelInput): FigureGroup[] {
     ],
     [
       text(`${LAST_SYNCED_LABEL} `),
-      valueOrUnknown(lastSynced(input.report, input.now)),
+      valueOrUnknown(lastSynced(input.syncedAt, input.now)),
       text(` | ${TRACKED_LIST_EDITED_LABEL} `),
       valueOrUnknown(edit === undefined ? undefined : `${edit.date}${edit.suffix}`),
     ],
@@ -119,6 +119,8 @@ function builtFromGroups(input: PanelInput): FigureGroup[] {
 /** The panel's inputs: the published files, the load's clock, and what `web` checked at load (AD-17). */
 export interface PanelInput {
   readonly report: SyncReport | undefined;
+  /** From `syncedAt`, never from the report's run times. */
+  readonly syncedAt: number | undefined;
   readonly weights: Parsed<'weights'> | undefined;
   readonly absent: readonly TolerableKey[];
   readonly now: number;

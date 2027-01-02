@@ -539,13 +539,6 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
 ## Deferred from: rare jewels story 5.4 (2026-12-31)
 
 - source_spec: `docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-label-the-frozen-crafting-bases-prices-after-a-league-change-result.md`
-  summary: [NOTE FOR UX] Show the `league-mismatch` record of the sync report in Problems and on the sync button.
-  evidence: Finding 1 of the review of PR #327. A wrong league name in `data/config.json` stops each sync run, and
-    `sync-report.json` holds a `league-mismatch` record, but `packages/web/src/frame/problem-summary.ts` does not read it. The
-    statement of state 51 now names the wrong league. The Problems column still says nothing, and it has no string for it (FR-32).
-  retry_when: never — needs a human
-
-- source_spec: `docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-label-the-frozen-crafting-bases-prices-after-a-league-change-result.md`
   summary: [NOTE FOR PM] Say in `docs/epics.md` that a league change no longer empties the page.
   evidence: Finding 6c of the review of PR #327. UX-DR42 and Story 2.7 still describe the honest-empty page after a league reset.
     FR-31 now shows the previous league's prices under a label, and state 23 needs a dataset with no price that counts.
@@ -664,4 +657,16 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   evidence: BMad marks `bmad-build-auto` as deprecated (7.3.0). `_bmad/custom/bmad-agent-dev.toml` has two settings, and the browser check rule, the
     four project lenses and the end steps are only in `bmad-build-auto.toml`. `.claude/skills/deferred-work-sweep/SKILL.md` calls the old skill and
     reads the names and fields of its result file. The retrospective, *Lesson 4*, lists each part of the change and the order.
+  retry_when: never — needs a human
+
+## Deferred from: the sync age shows the newest price (2027-01-02)
+
+- source_spec: `docs/stories/plan-sync-age-from-newest-price.md`
+  summary: [NOTE FOR UX] Say in Problems and on the sync button that the last sync stopped at a `league-mismatch`.
+  evidence: Finding 1 of the review of PR #327. A wrong league name in `data/config.json` stops each sync run. The sync age now
+    grows, and the statement of state 51 names the wrong league, but `packages/web/src/frame/problem-summary.ts` does not read the
+    record, and Problems has no string for it (FR-32). The record alone is not enough: sync carries old records forward, so the
+    report of a finished run can still hold one (`data/sync-report.json` did on 2027-01-02). The line must also need a report
+    without `runFinishedAt`, and a record whose `configuredLeague` is the league of `data/config.json`, or it is a false alarm.
+    A carried record of the same league beside another failure still passes both tests.
   retry_when: never — needs a human

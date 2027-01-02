@@ -10,6 +10,7 @@ import { absenceLine, DIAGNOSIS_LEAD, NOT_MEASURED, PANEL_HEADINGS, UNKNOWN } fr
 function input(overrides: Partial<PanelInput> = {}): PanelInput {
   return {
     report: report(),
+    syncedAt: NOW,
     weights: WEIGHTS,
     absent: [],
     now: NOW,
@@ -63,10 +64,10 @@ describe('the panel copy', () => {
 
   it('prints the two attribution lines in Built from', () => {
     const published = report(
-      { runStartedAt: '2026-09-26T11:18:00Z', runFinishedAt: '2026-09-26T11:19:00Z' },
+      { runStartedAt: '2026-09-26T11:30:00Z', runFinishedAt: '2026-09-26T11:31:00Z' },
       { trackedListEditedAt: { source: 'file-modified', at: '2026-09-25T09:00:00Z' } },
     );
-    const built = panelColumns(input({ report: published }))[3];
+    const built = panelColumns(input({ report: published, syncedAt: Date.parse('2026-09-26T11:19:00Z') }))[3];
     expect(texts(built)).toEqual([
       'Weights File producer poe-mod-weights-producer | generatedAt 2026-09-26 | gamePatch 0.5.5\nLast synced 41 minutes ago | Tracked List last edited 2026-09-25 (not committed)',
     ]);
@@ -88,7 +89,7 @@ describe('the panel copy', () => {
   });
 
   it('reads every report figure unknown when sync-report.json is absent', () => {
-    const [, run, cover, built] = panelColumns(input({ report: undefined, absent: ['syncReport'] }));
+    const [, run, cover, built] = panelColumns(input({ report: undefined, syncedAt: undefined, absent: ['syncReport'] }));
     expect(texts(run)).toEqual([`Requests ${UNKNOWN}`, `${UNKNOWN} entries not reached in the last sync pass`]);
     expect(texts(cover)).toEqual([`Pool coverage ${UNKNOWN}`]);
     expect(groupText(built[0] ?? []).split('\n', 2)[1]).toBe(`Last synced ${UNKNOWN} | Tracked List last edited ${UNKNOWN}`);

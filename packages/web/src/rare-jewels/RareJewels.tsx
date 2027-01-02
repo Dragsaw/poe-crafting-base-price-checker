@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState, type JSX } from 'react';
 import { FailureScreen, TRY_AGAIN } from '../frame/FailureScreen';
 import { Frame } from '../frame/Frame';
 import { HeaderBar } from '../frame/HeaderBar';
+import { syncedAt } from '../frame/header-facts';
 import { syncAgeFace } from '../frame/sync-button-face';
 import { loadDescriptorSet, type LoadOutcomeOf } from '../load/load-artifacts';
 import { PendingFrame } from '../mode/PendingFrame';
@@ -58,7 +59,7 @@ export function RareJewels(): JSX.Element {
 function ReadyFrame({ set, now }: { readonly set: RareJewelSet; readonly now: number }): JSX.Element {
   const age = (
     <span data-sync-age="" style={{ ...typeStyle('label'), color: colors['text-secondary'], marginLeft: 'auto' }}>
-      {syncAgeFace(set.syncReport, now).text}
+      {syncAgeFace(syncedAt(set.syncReport, set.dataset?.entries ?? []), now).text}
     </span>
   );
   const { tracked, dataset } = set;

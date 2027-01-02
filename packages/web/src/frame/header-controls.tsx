@@ -12,6 +12,7 @@ import { PayoutThreshold } from '../threshold/PayoutThreshold';
 import type { HeaderSlot } from './HeaderBar';
 import { SyncButton } from './SyncButton';
 import { SyncReportPanel } from './SyncReportPanel';
+import { syncedAt } from './header-facts';
 import { panelColumns } from './panel-columns';
 import { problemSummary } from './problem-summary';
 import { syncButtonFace } from './sync-button-face';
@@ -84,10 +85,12 @@ export function readyControls(input: ReadyControlsInput): ReadyControls {
     minChunkSearches: set.config.minChunkSearches,
     prunedKeys: new Set(set.tracked.entries.filter((entry) => entry.status === 'pruned').map((entry) => canonicalKey(entry))),
   });
+  const at = syncedAt(set.syncReport, set.dataset.entries);
   const panel = input.isReportOpen ? (
     <SyncReportPanel
       columns={panelColumns({
         report: set.syncReport,
+        syncedAt: at,
         weights: set.weights,
         absent: input.absent,
         now: input.now,
@@ -115,7 +118,7 @@ export function readyControls(input: ReadyControlsInput): ReadyControls {
       ),
       sync: (
         <SyncButton
-          face={syncButtonFace(problems, set.syncReport, input.now)}
+          face={syncButtonFace(problems, at, input.now)}
           open={input.isReportOpen}
           onToggle={input.onReportToggle}
         />

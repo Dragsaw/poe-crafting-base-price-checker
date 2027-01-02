@@ -1,7 +1,7 @@
 ---
 title: PoE2 Crafting Base Price Checker — Experience
 status: final
-revision: 57 # the link of a single modifier on the Craft tab
+revision: 58 # the sync age is the age of the newest price
 created: 2026-09-13
 updated: 2027-01-02
 sources:
@@ -408,7 +408,10 @@ celebration of a good number. State words are lower case. A reason is a fragment
 with no full stop. A tooltip and the footer use sentences.
 
 **An age names its clock**, the event it counts from. `priced` counts from the
-price observation, and `tried` counts from the last attempt to price (FR-12). The
+price observation, and `tried` counts from the last attempt to price (FR-12).
+`Synced` and `Last synced` count from the newest price in the dataset of the mode on
+screen, never from the last sync run, and without a sync report or without any price
+the sync age is unknown (Copy Deck, *Sync button, sync time unknown*). The
 Tracked List edit date says whether it came from a commit (Copy Deck).
 
 **Ages**. Round N down.

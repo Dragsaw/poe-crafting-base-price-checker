@@ -33,6 +33,7 @@ function mountPanel(overrides: Partial<PanelInput> = {}): HTMLElement {
   const input: PanelInput = {
     weights: VALID_BODIES.weights as PanelInput['weights'],
     absent: [],
+    syncedAt: NOW,
     now: NOW,
     problems: problemSummary([unpriced(rawEntry('Lost'), { state: 'unresolvable' })], report, CURATION),
     crossFileFailures: [FAILURE],
