@@ -996,7 +996,7 @@ its own spine (AD-32 to AD-43) governs its inside.
   | Query field | Value |
   | --- | --- |
   | **the unit filter** | **`raw` entry:** `query.type` (top level, **not** a filter) = the entry's `baseTypeId`, verbatim. **`crafted` entry:** `type_filters.category` = the entry's `categoryId`, verbatim, **plus the class discriminator below**. The two branches are chosen by the entry's kind (AD-5) and never mixed |
-  | **the class discriminator** | **`crafted` entry only.** Derived from the entry's `className` (`buildSearchBody`) and emitted as one of: an `equipment_filters` **defence signature**; `query.type` carrying the class's base type, for `jewel`; or **nothing at all**, where the entry's `categoryId` carries one class and the category filter is already exact, and for `armour.shield` (below) |
+  | **the class discriminator** | **`crafted` entry only.** Derived from the entry's `className` (`buildSearchBody`) and emitted as one of: an `equipment_filters` **defence signature**; `query.type` carrying the class's base type, for `jewel`; or **nothing at all**, where the entry's `categoryId` carries one class and the category filter is already exact, and for the two plain classes of `armour.shield`, whose crafted entries AD-17 refuses (below) |
   | `type_filters.rarity` | `magic` for a `crafted` entry, `normal` for a `raw` entry |
   | `type_filters.ilvl` | **`raw` entry only:** `min` = the entry's `itemLevelMin`. A `crafted` entry emits no item-level filter |
   | stat filters | **one per distinct `statId`** across both affixes, in one `and` group: a `banded` line carries **both `min` and `max`**; a `valueless` line carries the stat id and **no edges at all**. A `hybrid` reference contributes one filter per line, and a **summed `statId`** is **one** filter, below |
@@ -1083,8 +1083,8 @@ its own spine (AD-32 to AD-43) governs its inside.
     instead, because a jewel class's name is a base type name (GM-22, `buildSearchBody`).
   - **`armour.shield`'s two classes, `Targes` and `Tower_Shields`, are not separated.** Their names
     carry no defence suffix, and `buildSearchBody` emits no discriminator for them, so two entries
-    with the same modifiers give the same search. A crafted entry of either class would be priced across both, and the class
-    discriminability check (AD-17) passes it today. No crafted shield is tracked.
+    with the same modifiers give the same search. A crafted entry of either class would be priced across both, so the class
+    discriminability check (AD-17) refuses it. No crafted shield is tracked.
 
   **The `max 0` half cannot be contradicted by the Combination's own stat filters.** The
   defence types decide the rollable pool (GM-21), and that is exactly what the weights
@@ -1359,7 +1359,7 @@ its own spine (AD-32 to AD-43) governs its inside.
   | **Empty containment set** | a reference contains no entry under the scope — a validation error, never a `P = 0` | `packages/core/src/cross-file/empty-containment.ts` |
   | **`coOccur`** | two entries overlap under AD-17's predicate and any of their four references is hybrid, so a single item satisfies both and the partition is not a partition | `coOccur` in `packages/core/src/cross-file.ts`, `packages/contracts/src/overlap.ts` |
   | **Line-set completeness** | a reference names fewer lines than a tier its search reaches — a hybrid naming a subset of a tier's lines, or a single-line band reaching into a hybrid tier — or a hybrid's contained tiers span more than one `modGroup` | `lineSetCompleteness` in `packages/core/src/cross-file.ts` |
-  | **Class discriminability** | the entry's `categoryId` carries **more than one** `className` in `weights.json`, and the entry's own `className` yields no class discriminator under `WEIGHTS-FILE-SCHEMA.md`'s `className` grammar — so AD-16 would price the entry across sibling classes while FR-1 guarantees it does not. **This is the only check that reads the weights file for something other than a pool**. It passes `armour.shield` today (AD-16) | `packages/core/src/cross-file/class-discriminability.ts` |
+  | **Class discriminability** | the entry's `categoryId` carries **more than one** `className` in `weights.json`, and AD-16 has no class discriminator for the entry's own `className`: it has no defence suffix, and the category is not `jewel` — so AD-16 would price the entry across sibling classes while FR-1 guarantees it does not. **This is the only check that reads the weights file for something other than a pool**. Today it refuses each crafted `Targes` or `Tower_Shields` entry (AD-16) | `packages/core/src/cross-file/class-discriminability.ts` |
   | **Kind agreement** | **per line**: a **valueless** reference line has a **banded** scoped line on its `statId` — a line's kind is read from **whether its `ranges` is empty**, since the weights contract has no `kind` field. **A banded reference line never disagrees**, because a tier that rolls no number reads as the value 1, the band `[1, 1]`: one `statId` may carry a valueless tier beside a banded one (*"Loads an additional bolt"* is 1 beside the `[2, 2]` tier). The quantifier stays **universal, not existential** for that case: one banded line is a defect however many valueless lines agree. `contracts` separately owns the **within-file** half, which a per-file schema sees on its own | `packages/core/src/cross-file/kind-agreement.ts` |
   | **Co-rollable combination** | no prefix tier and suffix tier of the entry's containment sets under the scope can be on one item in either draw order: in each order the two share a `modGroup`, or the first's `addsTags` meets the second's `blockedByTags`. This is a validation error, never a `P = 0` | `packages/core/src/cross-file/co-rollable.ts` |
 

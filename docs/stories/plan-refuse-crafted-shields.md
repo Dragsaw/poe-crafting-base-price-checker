@@ -18,12 +18,6 @@ context:
 warnings: []
 deferred:
   - summary: >-
-      WEIGHTS-FILE-SCHEMA.md, AD-16 and AD-17 do not match the refusal of crafted shields.
-    evidence: |-
-      The className grammar and the list of file errors say that each class is distinguishable. Recorded in
-      docs/stories/deferred-work.md as a note for the architect.
-    severity: medium
-  - summary: >-
       A weights file that holds only one shield class would let a crafted shield pass the check.
     evidence: |-
       classDiscriminability passes a category with one class. Recorded in docs/stories/deferred-work.md with the entry
@@ -52,6 +46,12 @@ deferred:
 - **Files:** `packages/core/src/cross-file/class-discriminability.ts`, `scope-and-marks.test.ts` beside it, `docs/domain/game-mechanics.md`, `docs/stories/deferred-work.md`.
 - **Simpler than planned:** a plain class with a sibling passes only in `jewel`. The test "all classes are plain" goes, because the weights schema refuses a mixed category and the search separates a plain jewel class in each case.
 - **Proof on the real files:** a one-off script ran the `main` of `pnpm tracked:check` on the real list plus one crafted entry (T1 life, T1 cold resistance, item level 82), held in memory. Before the change, `Targes` and `Tower_Shields` each gave exit 0. After it, each gives exit 1, and the only issue is `class-discriminability`. The real list gives exit 0 before and after. `data/tracked.json` did not change.
+
+### Documents, after the review
+
+The coordinator asked for the document change in the same pull request, after step 4 merged. `bmad-agent-architect` corrected the statements about the check in AD-16, AD-17 and `WEIGHTS-FILE-SCHEMA.md`. No decision changed. The spine keeps revision 76, because step 5 takes the next number. The ledger note for the architect is gone, because its work is done here.
+
+An independent review of the documents gave three findings, all fixed: the rebase had removed the `retry_when` line of another ledger entry, and two sentences were wider than the code.
 
 ### Breaks of the guard
 
@@ -96,8 +96,8 @@ deferred:
 Status: built
 
 - **Summary:** a crafted `Targes` or `Tower_Shields` entry fails the class check, and so `pnpm tracked:check` and the gate at the start of a sync run. Jewels pass as before.
-- **Files:** the check, its tests, GM-21 and GM-58, and the ledger (one entry cancelled, two added).
-- **Review:** 7 findings. Patched: 3 low, in two places. Deferred: 4, in two ledger entries. Rejected: none.
+- **Files:** the check, its tests, GM-21 and GM-58, and the ledger (one entry cancelled, one added), and the statements about the check in the spine and `WEIGHTS-FILE-SCHEMA.md`.
+- **Review:** 7 findings. Patched: 3 low, in two places. Deferred: 4. One is in the ledger entry about the shield search. The other three are one document conflict, which this pull request then corrected. Rejected: none.
 - **Follow-up review:** not recommended.
 - **Verification:** the commands in *Verification*, and the breaks in *Implementation Notes*.
 - **Residual risk:** the single-class case in the triage log.
