@@ -187,14 +187,6 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     text and settled against story 3.1's tests. Remove this entry once the owner reports the sample and the p95.
   retry_when: never — needs a human
 
-- source_spec: `docs/initiative-augment-advisor/tickets/epic-augment-or-vendor/tickets/story-augment-or-vendor-at-the-vendor-end-to-end-plan.md`
-  summary: [NOTE FOR ARCHITECT] Decide whether the Advisor's Local Data swap may block the main process for about 0.5 s, now that
-    buildAdvisorIndices runs core's crossFileChecks over every crafted class to find Unrankable classes.
-  evidence: packages/advisor/src/domain/sell-index.ts unrankableOf calls crossFileChecks(set.tracked.entries,
-    weights) at each swap, as AD-36 and AD-39 place the indices. Over the committed data/ it took 470-640 ms in a
-    Vitest run (2026-12-07). AD-34 runs the tap path in the main process, so a tap during a swap can pass INV-7.
-    Options: run the swap's index build off the main thread, or check cross-file per class on its first tap.
-
 ## Deferred from: Augment advisor story 4.1 review (2026-12-07)
 
 - source_spec: `docs/initiative-augment-advisor/tickets/epic-stays-current/tickets/story-local-data-refreshes-every-hour-and-a-day-old-set-marks-its-badges-stale-plan.md`
@@ -700,4 +692,14 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     `data/weights.json`. `unrankableReasonOf` in `packages/core/src/rank.ts` then gives `pool partial`, and the page names that reason.
     The `crafting-bases` profile of sync still prices the 12 active `Sapphire` entries of `data/tracked.json`. The correction belongs to the weights producer
     (*Explicitly deferred decisions* of the Rare Jewels spine). Remove this entry when a new weights file marks both pools `complete`.
+  retry_when: never — needs a human
+
+- source_spec: `docs/initiative-augment-advisor/tickets/epic-augment-or-vendor/tickets/story-augment-or-vendor-at-the-vendor-end-to-end-plan.md`
+  summary: [NOTE FOR ARCHITECT] Decide whether the Advisor's Local Data swap may block the main process for about 0.5 s, now that
+    buildAdvisorIndices runs core's crossFileChecks over every crafted class to find Unrankable classes.
+  evidence: packages/advisor/src/domain/sell-index.ts unrankableOf calls crossFileChecks(set.tracked.entries,
+    weights) at each swap, as AD-36 and AD-39 place the indices. Over the committed data/ it took 470-640 ms in a
+    Vitest run (2026-12-07). AD-34 runs the tap path in the main process, so a tap during a swap can pass INV-7.
+    Options: run the swap's index build off the main thread, or check cross-file per class on its first tap.
+    The Advisor is parked since 2027-01-02, so this waits until the owner takes it up again.
   retry_when: never — needs a human
