@@ -3,7 +3,7 @@ import { MINUTE_MS } from '@poe/core';
 import { act } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { absenceLine, NOT_SYNCED_YET, PANEL_HEADINGS, SYNCED_LABEL, TRACKED_LIST_EDITED_LABEL, UNKNOWN } from '../frame/trust-copy';
+import { absenceLine, LAST_SYNCED_LABEL, NOT_SYNCED_YET, PANEL_HEADINGS, SYNCED_LABEL, TRACKED_LIST_EDITED_LABEL, UNKNOWN } from '../frame/trust-copy';
 import { MARK_COLORS } from '../marks/marks';
 import { serveArtifacts, VALID_BODIES, type ArtifactAnswer } from '../test-support/artifact-server';
 import { ARTIFACT_ORDER, type ArtifactKey } from '../load/artifacts';
@@ -29,7 +29,7 @@ interface World {
   readonly answers?: Partial<Record<ArtifactKey, ArtifactAnswer>>;
 }
 
-/** One priced base, `broken` lost bases and `pinned` pinned bases; the report finished 40 minutes ago. */
+/** One priced base, `broken` lost bases and `pinned` pinned bases, all priced an hour ago; the report finished 40 minutes ago. */
 function serveWorld({ broken = 0, pinned = 0, records = [], report = {}, answers = {} }: World = {}): ReturnType<typeof serveArtifacts> {
   const now = Date.now();
   const kept = rawEntry('Wide Belt');
@@ -94,10 +94,27 @@ describe('the sync button (states 30, 31)', () => {
     serveWorld();
     mount();
     await settleTo('ready');
-    expect(face()).toEqual({ kind: 'synced', text: `${SYNCED_LABEL} 40m ago`, mark: undefined });
+    expect(face()).toEqual({ kind: 'synced', text: `${SYNCED_LABEL} 1h ago`, mark: undefined });
     // The open sign is the only drawing: no dot, no count, no colour of its own.
     expect([...syncButton().querySelectorAll('svg')].map((svg) => svg.dataset['mark'])).toEqual(['open-sign']);
     expect(syncButton().textContent).not.toMatch(/problem|0 /);
+  });
+
+  it('keeps the age of the prices when the last run stopped early', async () => {
+    serveWorld({ report: { runFinishedAt: undefined } });
+    mount();
+    await settleTo('ready');
+    expect(face().text).toBe(`${SYNCED_LABEL} 1h ago`);
+    toggleReport();
+    expect(panelLines(BUILT_FROM).find((line) => line.startsWith(LAST_SYNCED_LABEL))).toMatch(/^Last synced 1 hour ago \|/);
+  });
+
+  it('prints the age in the report while a problem count holds', async () => {
+    serveWorld({ broken: 2 });
+    mount();
+    await settleTo('ready');
+    toggleReport();
+    expect(panelLines(BUILT_FROM).find((line) => line.startsWith(LAST_SYNCED_LABEL))).toMatch(/^Last synced 1 hour ago \|/);
   });
 
   it('counts the broken dataset entries, never the report records, led by ✕ in the broken colour (state 31)', async () => {

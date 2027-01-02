@@ -38,6 +38,18 @@ const DATASET: DatasetFile = {
   currencyRates: [],
 };
 
+/** The dataset with its one triple priced at `observedAt`, in an earlier league so that no row shows. */
+export function rareDatasetPricedAt(observedAt: string): DatasetFile {
+  const exchangeObservation = { currencyId: 'divine', rate: 1, source: 'measured', league: 'Standard', asOf: observedAt } as const;
+  return {
+    ...DATASET,
+    entries: DATASET.entries.map((entry) => ({
+      ...entry,
+      price: { state: 'priced', observation: { league: 'Standard', observedAt, priceDivine: 1, sampleSize: 10, exchangeObservation } },
+    })),
+  };
+}
+
 const RARE_BODIES = {
   'rare-jewels/tracked.json': TRACKED,
   'rare-jewels/dataset.json': DATASET,

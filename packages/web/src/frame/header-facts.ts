@@ -1,3 +1,5 @@
+import type { DatasetEntry } from '@poe/contracts';
+
 import type { Parsed } from '../load/artifacts';
 import { relativeAge, utcDate } from '../shared/time';
 import { NOT_COMMITTED_SUFFIX } from './trust-copy';
@@ -22,14 +24,19 @@ export function weightsFacts(weights: WeightsEnvelope | undefined): readonly [We
   ];
 }
 
-/** The run's finish, or its start on an aborted run. */
-export function syncedAt(report: SyncReport): number {
-  return Date.parse(report.runFinishedAt ?? report.runStartedAt);
+/** The instant of the newest price, or `undefined` with no sync report or no price (EXPERIENCE.md, *An age names its clock*). */
+export function syncedAt(report: SyncReport | undefined, entries: readonly DatasetEntry[]): number | undefined {
+  if (report === undefined) {
+    return undefined;
+  }
+  // Instants, not strings: `…08Z` and `…08.500Z` sort wrongly as text.
+  const instants = entries.flatMap(({ price }) => (price.state === 'priced' ? Date.parse(price.observation.observedAt) : []));
+  return instants.length === 0 ? undefined : Math.max(...instants);
 }
 
-/** `Last synced`: the run's age against the load's `now`. */
-export function lastSynced(report: SyncReport | undefined, now: number): string | undefined {
-  return report === undefined ? undefined : relativeAge(now - syncedAt(report));
+/** `Last synced`: the age of the newest price against the load's `now`. */
+export function lastSynced(at: number | undefined, now: number): string | undefined {
+  return at === undefined ? undefined : relativeAge(now - at);
 }
 
 /** The Tracked List edit date (FR-18): a bare UTC date, with the plain suffix for a `file-modified` clock. */

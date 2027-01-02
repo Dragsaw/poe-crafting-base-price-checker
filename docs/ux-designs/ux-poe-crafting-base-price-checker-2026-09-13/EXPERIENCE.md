@@ -408,7 +408,10 @@ celebration of a good number. State words are lower case. A reason is a fragment
 with no full stop. A tooltip and the footer use sentences.
 
 **An age names its clock**, the event it counts from. `priced` counts from the
-price observation, and `tried` counts from the last attempt to price (FR-12). The
+price observation, and `tried` counts from the last attempt to price (FR-12).
+`Synced` and `Last synced` count from the newest price in the dataset of the mode on
+screen, never from the last sync run, and without a sync report or without any price
+the sync age is unknown (Copy Deck, *Sync button, sync time unknown*). The
 Tracked List edit date says whether it came from a commit (Copy Deck).
 
 **Ages**. Round N down.
@@ -420,10 +423,6 @@ Tracked List edit date says whether it came from a commit (Copy Deck).
   `Synced just now`, `Synced Nm ago`, `Synced Nh ago` or `Synced Nd ago`. The
   compact forms keep the header inside its width budget (DESIGN.md, Layout &
   Spacing).
-- **What the sync age means:** in both modes, on the button, in the header and after
-  `Last synced`, it is the age of the newest price in the dataset of the mode on
-  screen, never the time of the last sync run, and without a sync report or without
-  any price it is unknown (Copy Deck, *Sync button, sync time unknown*).
 
 | Do | Don't |
 |---|---|

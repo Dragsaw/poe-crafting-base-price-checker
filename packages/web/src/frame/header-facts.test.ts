@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { BASE_REPORT, report, WEIGHTS } from '../test-support/sync-report-fixtures';
 import { NOW } from '../test-support/dom';
-import { lastSynced, trackedListEdit, weightsFacts } from './header-facts';
+import { priced, rawEntry, unpriced } from '../test-support/list-fixtures';
+import { lastSynced, syncedAt, trackedListEdit, weightsFacts } from './header-facts';
 
 describe('line one', () => {
   it('reads producer, generatedAt as a UTC date, and gamePatch from the header', () => {
@@ -36,13 +37,36 @@ describe('line two', () => {
     expect(trackedListEdit(undefined)).toBeUndefined();
   });
 
-  it('reads Last synced from runFinishedAt, else runStartedAt, and unknown with no report', () => {
-    expect(lastSynced(report({ runStartedAt: '2026-09-26T10:00:00Z', runFinishedAt: '2026-09-26T11:19:00Z' }), NOW)).toBe(
-      '41 minutes ago',
-    );
-    const started = report({ runStartedAt: '2026-09-26T10:00:00Z' });
-    delete started.runFinishedAt;
-    expect(lastSynced(started, NOW)).toBe('2 hours ago');
+  it('reads Last synced as a relative age, and unknown without an instant', () => {
+    expect(lastSynced(Date.parse('2026-09-26T11:19:00Z'), NOW)).toBe('41 minutes ago');
     expect(lastSynced(undefined, NOW)).toBeUndefined();
+  });
+});
+
+describe('the sync age', () => {
+  // The newest price is neither first nor last, and the last one sorts after it as text.
+  const NEWEST = '2026-12-07T22:01:46.912Z';
+  const PRICES = [
+    priced(rawEntry('Old'), 1, '2026-12-01T10:00:00Z'),
+    priced(rawEntry('Newest'), 1, NEWEST),
+    priced(rawEntry('Second'), 1, '2026-12-07T22:01:46Z'),
+    unpriced(rawEntry('Searched later'), { state: 'no-listings' }, '2026-12-10T10:00:00Z'),
+  ];
+  const aborted = report({ runStartedAt: '2026-12-10T23:00:15.783Z' });
+  const finished = report({ runStartedAt: '2026-12-10T23:00:15.783Z', runFinishedAt: '2026-12-10T23:05:00.000Z' });
+
+  it.each([
+    ['an aborted run', aborted],
+    ['a finished run', finished],
+  ])('is that of the newest price after %s, never of the run', (_run, syncReport) => {
+    const at = syncedAt(syncReport, PRICES);
+    expect(at).toBe(Date.parse(NEWEST));
+    expect(lastSynced(at, Date.parse('2026-12-11T03:00:08Z'))).toBe('3 days ago');
+  });
+
+  it('is unknown without a report, and without a price', () => {
+    expect(syncedAt(undefined, PRICES)).toBeUndefined();
+    expect(syncedAt(finished, PRICES.slice(-1))).toBeUndefined();
+    expect(syncedAt(finished, [])).toBeUndefined();
   });
 });
