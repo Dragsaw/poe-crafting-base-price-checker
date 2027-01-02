@@ -5,8 +5,15 @@ import { SYNC_PROFILE_PATHS } from '../../rare-jewels/profile-selection.ts';
 import { DIRECTIONS } from '../../rare-jewels/test-support.ts';
 import { SESSION_COOKIE_ENV_VAR } from '../../trade/session-auth.ts';
 import { listOf } from './lists.test-support.ts';
-import { COLD_MS, countOf, HOUR_MS, HTML, keyAt, LIMITS, runSession, SIX_HOURS_MS, status } from './test-support.ts';
+import { COLD_MS, countOf, HOUR_MS, HTML, keyAt, runSession, SIX_HOURS_MS, status } from './test-support.ts';
 import type { Sent } from './test-support.ts';
+
+const LIMITS: Record<string, string> = {
+  'x-rate-limit-policy': 'short-policy',
+  'x-rate-limit-rules': 'Ip',
+  'x-rate-limit-ip': '5:10:60',
+  'x-rate-limit-ip-state': '1:10:0',
+};
 
 const CONTROL_LINE = 'sync: 2 entries failed in a row; checking the trade site with';
 const STOP_LINE = 'sync: safety stop:';

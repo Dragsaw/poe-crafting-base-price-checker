@@ -42,8 +42,8 @@ describe('decideFailure (AD-9)', () => {
   });
 
   it('an answer ends the series and keeps the other counts', () => {
-    const counts = countsAfterAnswer(after([unanswered('a'), unusable('b'), unanswered('c')]), 'c');
-    expect(counts).toEqual({ series: new Set(), failedOnce: new Set(['a']), unusableAnswers: 1 });
+    const counts = countsAfterAnswer(after([unanswered('a'), unusable('b'), unanswered('c')]), 'c', 'rotation');
+    expect(counts).toEqual({ series: new Set(), failedOnce: new Set(['a']), unusableAnswers: 1, heldBack: new Set() });
   });
 
   it('a refused control opens the series and itself, and stops', () => {
@@ -52,7 +52,7 @@ describe('decideFailure (AD-9)', () => {
       isDone: false,
       isStop: true,
       reopened: ['a', 'b', 'c'],
-      counts: { series: new Set(), failedOnce: new Set(), unusableAnswers: 0 },
+      counts: { series: new Set(), failedOnce: new Set(), unusableAnswers: 0, heldBack: new Set() },
     });
   });
 
@@ -75,7 +75,7 @@ describe('decideFailure (AD-9)', () => {
     for (let index = 1; index < UNUSABLE_ANSWERS_BEFORE_STOP; index += 1) {
       const decision = decideFailure(counts, unusable(`bad ${String(index)}`));
       expect(decision.isStop).toBe(false);
-      counts = countsAfterAnswer(decision.counts, 'good');
+      counts = countsAfterAnswer(decision.counts, 'good', 'rotation');
     }
     const tenth = decideFailure(counts, unusable('bad 10'));
     expect(tenth).toMatchObject({ isDone: true, isStop: true, reopened: [] });

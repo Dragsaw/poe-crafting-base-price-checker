@@ -38,7 +38,7 @@ const filesWith = (entries: readonly DatasetEntry[], completed: readonly Tracked
 
 /** A session in which `A` and `B` were refused in a row. */
 const afterTwo = (): EntryFailures => ({
-  counts: { series: new Set([key(A), key(B)]), failedOnce: new Set(), unusableAnswers: 2 },
+  counts: { series: new Set([key(A), key(B)]), failedOnce: new Set(), unusableAnswers: 2, heldBack: new Set() },
 });
 const sessionOf = (entryFailures: EntryFailures): ChunkSession => ({ maxEntries: 1, entryFailures });
 const refusing = (entry: TrackedEntry) => (): Promise<StepResult> =>
@@ -111,7 +111,7 @@ describe('the safety stop (AD-9)', () => {
     await expect(run({ ...ports, session: sessionOf(memory) }, refusing(C))).rejects.toBeInstanceOf(MalformedRequestError);
 
     expect(await progressOf(fs)).toMatchObject({ completed: [], notBefore: SIX_HOURS_ON });
-    expect(memory.counts).toEqual({ series: new Set(), failedOnce: new Set(), unusableAnswers: 0 });
+    expect(memory.counts).toEqual({ series: new Set(), failedOnce: new Set(), unusableAnswers: 0, heldBack: new Set() });
     expect(logs).toContain(`sync: safety stop: too many requests got a refused or an unreadable answer; no request before ${SIX_HOURS_ON}`);
   });
 

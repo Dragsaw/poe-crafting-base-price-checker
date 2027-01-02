@@ -53,10 +53,10 @@ function recordStep<Entry extends CuratedEntry>(state: RunState<Entry>, result: 
 }
 
 /** A step for an `unresolvable` base type sends no request, so it shows nothing about the site. */
-function noteAnswer<Entry extends CuratedEntry>(state: RunState<Entry>, key: string, result: CompletedStep): void {
+function noteAnswer<Entry extends CuratedEntry>(state: RunState<Entry>, { entry, row }: Visit<Entry>, result: CompletedStep): void {
   const memory = state.ports.session?.entryFailures;
   if (memory !== undefined && result.entry?.price.state !== 'unresolvable') {
-    memory.counts = countsAfterAnswer(memory.counts, key);
+    memory.counts = countsAfterAnswer(memory.counts, state.profile.keyOf(entry), row);
   }
 }
 
@@ -145,7 +145,7 @@ async function visitEntries<Entry extends CuratedEntry>(
     if (result.kind === 'yielded') {
       return yieldedEnding(state, next, result);
     }
-    noteAnswer(state, key, result);
+    noteAnswer(state, next, result);
     state.completed.push(key);
     if (result.hasNoReadableListing === true) {
       unreadable.push(key);

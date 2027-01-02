@@ -3,8 +3,15 @@ import { describe, expect, it } from 'vitest';
 import { timeoutError } from '../../pricing/price-entry.test-support.ts';
 import { DIRECTIONS } from '../../rare-jewels/test-support.ts';
 import { listOf } from './lists.test-support.ts';
-import { countOf, HOUR_MS, HTML, keyAt, LIMITS, runSession, status } from './test-support.ts';
+import { countOf, HOUR_MS, HTML, keyAt, runSession, status } from './test-support.ts';
 import type { Answer } from './test-support.ts';
+
+const LIMITS: Record<string, string> = {
+  'x-rate-limit-policy': 'short-policy',
+  'x-rate-limit-rules': 'Ip',
+  'x-rate-limit-ip': '5:10:60',
+  'x-rate-limit-ip-state': '1:10:0',
+};
 
 const BAD = 1;
 const usual: Answer = undefined;
@@ -110,6 +117,36 @@ describe('a pinned entry that always fails (AD-9)', () => {
     expect(countOf(run.searched, pinned)).toBeGreaterThanOrEqual(2);
     // Never two in a row: each other entry gets its turn.
     expect(run.searched.some((key, index) => key === pinned && run.searched[index + 1] === pinned)).toBe(false);
+  });
+
+  it('two with another error, and a good one: each other entry is priced', async () => {
+    const list = listOf('crafting-bases', 8, { isPriced: true, pinned: [0, 1, 2] });
+    const bad = list.keys.slice(0, 2);
+
+    const run = await runSession(list, {
+      answer: (key) => (bad.includes(key) ? new Error('boom') : undefined),
+      isEnd: ({ searches }) => searches.length >= 30,
+    });
+
+    for (const key of list.keys.slice(2)) {
+      expect(run.searched).toContain(key);
+    }
+    for (const key of bad) {
+      expect(countOf(run.searched, key)).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it('another error in a list with no other kind of entry: the other pinned entries go first', async () => {
+    const list = listOf('crafting-bases', 4, { isPriced: true, pinned: [0, 1, 2, 3] });
+    const bad = keyAt(list.keys, 0);
+
+    const run = await runSession(list, {
+      answer: (key) => (key === bad ? new Error('boom') : undefined),
+      isEnd: ({ searches }) => searches.length >= 6,
+    });
+
+    expect(run.searched.slice(0, 4)).toEqual(list.keys);
+    expect(run.searched.slice(4)).toEqual([bad, bad]);
   });
 
   it.each([400, 503])('%i: tried again after its maximum age, and never done', async (code) => {

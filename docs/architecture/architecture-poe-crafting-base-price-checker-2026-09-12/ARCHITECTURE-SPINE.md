@@ -6,7 +6,7 @@ altitude: feature
 paradigm: 'functional core / imperative shell with ports-and-adapters at the edges'
 scope: 'Whole system: trade-API sync, price estimation, valuation and ranking, published dataset, web view, and the weights-file contract.'
 status: final
-revision: 76
+revision: 77
 created: '2026-09-12'
 updated: '2027-01-02'
 binds: []
@@ -624,7 +624,7 @@ its own spine (AD-32 to AD-43) governs its inside.
   - An entry with **no answer or another error** is done for this pass at its second failure in the same process.
   - A `pinned` entry is in no pass, so it is never done. Its new `lastAttemptedAt` holds it back for the pinned maximum
     age (AD-7). After an error before that time is set,
-    the next attempt goes to the rotation, and the pinned entry is due again after an answered attempt.
+    the other entries go first until an entry of the rotation is answered.
 
   **Two failures in a row are tested before they are believed.** They can come from two bad entries, or from a site that
   refuses this address. So when two different entries failed with no answered attempt after the first, the next attempt is a

@@ -17,6 +17,8 @@ export interface FailureCounts {
   /** The entries whose next failure with no answer ends their pass. */
   readonly failedOnce: ReadonlySet<string>;
   readonly unusableAnswers: number;
+  /** The pinned entries that failed since the last answer in the rotation: a control shows nothing about the order. */
+  readonly heldBack: ReadonlySet<string>;
 }
 
 /** A session owns one object for all its chunks. No file holds it. */
@@ -25,7 +27,7 @@ export interface EntryFailures {
 }
 
 export function createEntryFailures(): EntryFailures {
-  return { counts: { series: new Set(), failedOnce: new Set(), unusableAnswers: 0 } };
+  return { counts: { series: new Set(), failedOnce: new Set(), unusableAnswers: 0, heldBack: new Set() } };
 }
 
 export function isControlDue({ series }: FailureCounts): boolean {
@@ -48,8 +50,13 @@ export interface FailureDecision {
 
 const without = (keys: ReadonlySet<string>, removed: ReadonlySet<string>): ReadonlySet<string> => keys.difference(removed);
 
-export function countsAfterAnswer(counts: FailureCounts, key: string): FailureCounts {
-  return { ...counts, series: new Set(), failedOnce: without(counts.failedOnce, new Set([key])) };
+export function countsAfterAnswer(counts: FailureCounts, key: string, row: VisitRow): FailureCounts {
+  return {
+    ...counts,
+    series: new Set(),
+    failedOnce: without(counts.failedOnce, new Set([key])),
+    heldBack: row === 'rotation' ? new Set() : counts.heldBack,
+  };
 }
 
 function afterStop(counts: FailureCounts): FailureCounts {
@@ -69,6 +76,7 @@ export function decideFailure(before: FailureCounts, { key, kind, row }: FailedA
     ...before,
     series: new Set([...before.series, key]),
     unusableAnswers: before.unusableAnswers + (isUnusable ? 1 : 0),
+    heldBack: row === 'pinned' ? new Set([...before.heldBack, key]) : before.heldBack,
   };
   if (row === 'control') {
     return afterFailedControl(counted, kind);

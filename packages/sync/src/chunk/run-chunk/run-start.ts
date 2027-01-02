@@ -95,15 +95,14 @@ function chooseControl<Entry extends CuratedEntry>(
   return newestPriced(candidates, profile.keyOf, orderDataset);
 }
 
-/** A pinned entry that failed before its attempt time was set stays first in the order, so it waits for an answer. */
+/** A pinned entry that failed before its attempt time was set stays first in the order, so the others go before it. */
 function withoutFailedPinned<Entry extends CuratedEntry>(
   { ports, profile }: RunState<Entry>,
   plan: ChunkOrder<Entry>,
 ): ChunkOrder<Entry> {
-  const series = ports.session?.entryFailures?.counts.series;
-  return series === undefined || plan.rotation.length === 0
-    ? plan
-    : { ...plan, pinned: plan.pinned.filter((entry) => !series.has(profile.keyOf(entry))) };
+  const heldBack = ports.session?.entryFailures?.counts.heldBack;
+  const pinned = plan.pinned.filter((entry) => heldBack?.has(profile.keyOf(entry)) !== true);
+  return pinned.length + plan.rotation.length === 0 ? plan : { ...plan, pinned };
 }
 
 export function planOrder<Entry extends CuratedEntry>(

@@ -34,12 +34,6 @@ interface Saved {
 
 export const status = (code: number, headers: Record<string, string> = {}): HttpResponse => ({ status: code, headers, body: '{"error":{}}' });
 export const HTML: HttpResponse = { status: 200, headers: {}, body: '<html></html>' };
-export const LIMITS: Record<string, string> = {
-  'x-rate-limit-policy': 'short-policy',
-  'x-rate-limit-rules': 'Ip',
-  'x-rate-limit-ip': '5:10:60',
-  'x-rate-limit-ip-state': '1:10:0',
-};
 
 function keyOfSearch(name: SyncProfileName, request: HttpRequest): string {
   if (name === 'rare-jewels') {
