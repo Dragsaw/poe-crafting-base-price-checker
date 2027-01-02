@@ -54,10 +54,10 @@ describe('runChunk: the Sync Report', () => {
       entryKey: key(D),
       price: { state: 'not-yet-synced', reason: 'never-synced' },
     });
-    // A malformed-request abort remembers the full staleLockAfter.
+    // A malformed-request abort remembers the full staleLockAfter, and its entry is done (AD-9).
     expect(await progressOf(fs)).toEqual({
       schemaVersion: SYNC_PROGRESS_SCHEMA_VERSION,
-      completed: [key(A), key(B)],
+      completed: [key(A), key(B), key(C)],
       notBefore: '2026-09-26T18:00:00.000Z',
     });
 

@@ -8,6 +8,8 @@ import { searchLimitsOf } from './auth-status/search-limits.ts';
 import { createSettleRecorder } from './auth-status/status-file.ts';
 import type { SettleRecorder } from './auth-status/status-file.ts';
 import type { ChunkOutcome } from './chunk/run-chunk.ts';
+import { createEntryFailures } from './chunk/run-chunk/entry-failures.ts';
+import type { EntryFailures } from './chunk/run-chunk/entry-failures.ts';
 import { savePauseOnStop } from './chunk/run-chunk/pause-on-stop.ts';
 import { createUnsavedPause } from './chunk/run-chunk/pause-store.ts';
 import type { UnsavedPause } from './chunk/run-chunk/pause-store.ts';
@@ -24,7 +26,7 @@ import {
   sleep,
   systemClock,
 } from './shell.ts';
-import { INITIAL_SESSION_STATE, isGateDue, isSessionExpired, nextState, nextWait, plus } from './sync/session-state.ts';
+import { INITIAL_SESSION_STATE, isGateDue, nextState, nextWait, plus } from './sync/session-state.ts';
 import type { ChunkContext, ChunkResult, SessionState } from './sync/session-state.ts';
 import { inputSignature, pendingNotBefore } from './sync/session-inputs.ts';
 import { preWait, sessionEvenIntervalMs } from './sync/session-pacing.ts';
@@ -133,6 +135,7 @@ interface SessionRuntime {
   readonly recorder: SettleRecorder;
   readonly pacing: PacingState;
   readonly unsavedPause: UnsavedPause;
+  readonly entryFailures: EntryFailures;
   readonly requests: RequestCounter;
   readonly waitPorts: WithProfile<WaitPorts>;
   readonly stdout: (line: string) => void;
@@ -169,6 +172,7 @@ async function runSessionChunk(runtime: SessionRuntime, state: SessionState): Pr
       session: {
         maxEntries: 1,
         pinnedMaxAgeMs: runtime.pinnedMaxAgeMs,
+        entryFailures: runtime.entryFailures,
         ...(state.passStart !== undefined && { requestsSince: state.passStart }),
         ...(state.confirmedLeague !== undefined && { confirmedLeague: state.confirmedLeague }),
       },
@@ -185,8 +189,6 @@ async function runSessionChunk(runtime: SessionRuntime, state: SessionState): Pr
 
 async function readChunkContext(
   runtime: SessionRuntime,
-  result: ChunkResult,
-  ledgerBefore: PacingState['ledger'],
   isWithGate: boolean,
 ): Promise<WithProfile<ChunkContext>> {
   const { pacing, waitPorts, profile } = runtime;
@@ -196,8 +198,6 @@ async function readChunkContext(
     now,
     profile: profile.files,
     ...(notBefore !== undefined && { notBefore }),
-    // A lost login resets the ledger in place: a new reference, but no State reading.
-    freshReading: !isSessionExpired(result) && pacing.ledger !== ledgerBefore,
     evenIntervalMs: sessionEvenIntervalMs(pacing, isWithGate),
   };
 }
@@ -213,11 +213,10 @@ async function runIteration(runtime: SessionRuntime, state: SessionState): Promi
   }
 
   const before = requests.snapshot();
-  const ledgerBefore = pacing.ledger;
   const result = await runSessionChunk(runtime, state);
   recorder.recordLimits(auth.redact(searchLimitsOf(pacing)));
 
-  const context = await readChunkContext(runtime, result, ledgerBefore, isWithGate);
+  const context = await readChunkContext(runtime, isWithGate);
   const wait = nextWait(result, state, context);
   const next = nextState(state, result, context, { signature, before });
 
@@ -264,6 +263,7 @@ export async function syncSessionCommand(dependencies: SyncSessionDependencies):
     recorder,
     pacing: createPacingState(),
     unsavedPause: createUnsavedPause(),
+    entryFailures: createEntryFailures(),
     requests: createRequestCounter(),
     waitPorts: { fs: ports.fs, clock: ports.clock, sleep: pause, signal, profile: profile.files },
     stdout,

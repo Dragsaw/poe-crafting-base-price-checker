@@ -8,6 +8,12 @@ import type { CuratedEntry } from '../sync-profile.ts';
 import { countFrom } from './run-state.ts';
 import type { RunState } from './run-state.ts';
 
+/** A control that the order does not hold was not due, so its attempt reaches nothing. */
+function attemptedOfOrder<Entry extends CuratedEntry>({ order, control, attempted }: RunState<Entry>): number {
+  const isOutsideOrder = control !== undefined && order?.rotation.includes(control) === false;
+  return isOutsideOrder ? Math.max(0, attempted - 1) : attempted;
+}
+
 export async function writeReport<Entry extends CuratedEntry>(
   state: RunState<Entry>,
   chunkRecords: readonly SyncRunRecord[],
@@ -23,7 +29,7 @@ export async function writeReport<Entry extends CuratedEntry>(
     newRecords: chunkRecords,
     figures: {
       requestsBySource: requestsBetween(countFrom(state), requests.snapshot()),
-      notReachedCount: Math.max(0, eligible - state.attempted),
+      notReachedCount: Math.max(0, eligible - attemptedOfOrder(state)),
       ...(trackedListEditedAt !== undefined && { trackedListEditedAt }),
       ...state.coverageFigures,
     },

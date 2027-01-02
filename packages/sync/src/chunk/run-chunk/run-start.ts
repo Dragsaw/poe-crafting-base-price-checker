@@ -1,10 +1,12 @@
 import { DatasetFileSchema, parseEnvelope } from '@poe/contracts';
+import type { DatasetEntry } from '@poe/contracts';
 import { chunkOrder } from '@poe/core';
 import type { ChunkOrder } from '@poe/core';
 
 import type { CatalogueIds } from '../../catalogue/catalogue-ids.ts';
 import type { ChunkSetup, GateResult } from '../run-chunk.ts';
 import type { CuratedEntry, RunStartCheck } from '../sync-profile.ts';
+import { isControlDue } from './entry-failures.ts';
 import { loadEnvelope } from './load-envelope.ts';
 import type { RunState } from './run-state.ts';
 
@@ -55,14 +57,53 @@ export async function checkRunStart<Entry extends CuratedEntry>(
   return check;
 }
 
+/** The instant of the price, when the last attempt gave it. */
+function lastPricedAt(published: DatasetEntry | undefined): number | undefined {
+  return published?.price.state === 'priced' && published.price.observation.observedAt === published.lastAttemptedAt
+    ? Date.parse(published.lastAttemptedAt)
+    : undefined;
+}
+
+/** The entry with the newest price that its last attempt gave, outside the series of failures. */
+function newestPriced<Entry extends CuratedEntry>(
+  candidates: readonly Entry[],
+  keyOf: (entry: Entry) => string,
+  orderDataset: readonly DatasetEntry[],
+): Entry | undefined {
+  const byKey = new Map(orderDataset.map((entry) => [entry.entryKey, entry]));
+  let newest: { readonly entry: Entry; readonly at: number } | undefined;
+  for (const entry of candidates) {
+    const at = lastPricedAt(byKey.get(keyOf(entry)));
+    if (at !== undefined && (newest === undefined || at > newest.at)) {
+      newest = { entry, at };
+    }
+  }
+  return newest?.entry;
+}
+
+/** The entry most likely to be answered, when two failures in a row need a test (AD-9). */
+function chooseControl<Entry extends CuratedEntry>(
+  { ports, profile }: RunState<Entry>,
+  tracked: readonly Entry[],
+  orderDataset: readonly DatasetEntry[],
+): Entry | undefined {
+  const counts = ports.session?.entryFailures?.counts;
+  if (counts === undefined || !isControlDue(counts)) {
+    return undefined;
+  }
+  const candidates = tracked.filter((entry) => entry.status === 'active' && !counts.series.has(profile.keyOf(entry)));
+  return newestPriced(candidates, profile.keyOf, orderDataset);
+}
+
 export function planOrder<Entry extends CuratedEntry>(
   state: RunState<Entry>,
   check: RunStartCheck,
 ): ChunkOrder<Entry> {
   const { ports, entries, profile } = state;
+  const tracked = entries.filter((entry) => !check.excludedKeys.has(profile.keyOf(entry)));
   const plan = chunkOrder(
     {
-      tracked: entries.filter((entry) => !check.excludedKeys.has(profile.keyOf(entry))),
+      tracked,
       dataset: check.orderDataset,
       completed: state.progress?.completed ?? [],
       now: ports.clock.now(),
@@ -71,6 +112,8 @@ export function planOrder<Entry extends CuratedEntry>(
     profile,
   );
   state.order = plan;
+  const isAnythingDue = plan.pinned.length + plan.rotation.length > 0;
+  state.control = isAnythingDue ? chooseControl(state, tracked, check.orderDataset) : undefined;
   return plan;
 }
 

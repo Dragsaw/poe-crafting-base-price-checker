@@ -31,9 +31,10 @@ function timesToSave<Entry extends CuratedEntry>(state: RunState<Entry>): PauseT
 
 /** Until the dataset is written, a new pass has not begun on disk and no completion counts. */
 function completedNow<Entry extends CuratedEntry>(state: RunState<Entry>): readonly string[] {
-  return state.isDatasetWritten
-    ? [...new Set([...(state.order?.completed ?? []), ...state.rotationCompleted])].toSorted(compareCanonicalKeys)
+  const completed = state.isDatasetWritten
+    ? [...new Set([...(state.order?.completed ?? []), ...state.rotationCompleted, ...state.doneByFailure])].toSorted(compareCanonicalKeys)
     : (state.progress?.completed ?? []);
+  return completed.filter((key) => !state.reopened.includes(key));
 }
 
 function progressFileOf<Entry extends CuratedEntry>(state: RunState<Entry>, times: PauseTimes): SyncProgressFile {

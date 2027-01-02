@@ -1,6 +1,7 @@
 import { isLockHeld } from '../lock.ts';
 import type { ChunkOutcome, ChunkSetup, GateResult } from '../run-chunk.ts';
 import type { CuratedEntry } from '../sync-profile.ts';
+import { settleFailure } from './failure-path.ts';
 import { notBeforeAfter429 } from './not-before.ts';
 import { notePause } from './pause-store.ts';
 import { publish } from './publish-artifacts.ts';
@@ -59,6 +60,9 @@ export async function finishChunk<Entry extends CuratedEntry>(
   // longer its own.
   if (!(await isLockHeld(state.ports.fs, state.mine))) {
     return dispossessedOutcome(state);
+  }
+  if (state.unanswered !== undefined) {
+    settleFailure(state, state.unanswered);
   }
   await publish(state, ready.publication, state.stepEntries);
   await writeReport(state, newRecords(state), state.ports.clock.now());

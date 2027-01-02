@@ -8,6 +8,7 @@ import type { DataFileResult } from '../load-data-file.ts';
 import type { RequestsBySource } from '../request-counter.ts';
 import { acquireLock, isOwnLockReleased } from './lock.ts';
 import { finishChunk, gateYieldOutcome } from './run-chunk/chunk-ending.ts';
+import type { EntryFailures } from './run-chunk/entry-failures.ts';
 import { failRun } from './run-chunk/failure-path.ts';
 import { loadEnvelope } from './run-chunk/load-envelope.ts';
 import { deferIfPaused, loadPenaltyMemory, logFaults } from './run-chunk/pause-deferral.ts';
@@ -135,6 +136,8 @@ export interface ChunkSession {
   readonly confirmedLeague?: string;
   /** Row 1's stale-pinned rule (`chunkOrder`'s `pinnedMaxAgeMs`). */
   readonly pinnedMaxAgeMs?: number;
+  /** The failures of earlier chunks. Without it a refused entry pauses the next runs, as in a batch (AD-9). */
+  readonly entryFailures?: EntryFailures;
 }
 
 /** `'entries'` is reached only under a session's `maxEntries`. */
@@ -177,7 +180,7 @@ export type ChunkOutcome =
       readonly sessionExpired?: true;
     })
   | (ChunkOutcomeBase & { readonly kind: 'busy' })
-  /** A prior 429, rejected request or failed login left a `notBefore` ahead: nothing sent (AD-8). */
+  /** A 429, a safety stop, a refused league check or a failed login left a `notBefore` ahead: nothing sent (AD-8). */
   | (ChunkOutcomeBase & { readonly kind: 'deferred'; readonly notBefore: string })
   | (ChunkOutcomeBase & { readonly kind: 'dispossessed' });
 

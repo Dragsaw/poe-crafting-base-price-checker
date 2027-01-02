@@ -39,7 +39,7 @@ export async function runWait(wait: SessionWait, ports: WaitPorts, signature: st
       return;
     }
     case 'until': {
-      return waitUntil(wait, ports, signature);
+      return waitUntil(wait, ports);
     }
     case 'input-change': {
       return waitForInputChange(wait, ports, signature);
@@ -52,25 +52,17 @@ export async function runWait(wait: SessionWait, ports: WaitPorts, signature: st
 
 async function waitUntil(
   wait: Extract<SessionWait, { kind: 'until' }>,
-  ports: WaitPorts,
-  signature: string,
+  { clock, sleep: pause, signal }: WaitPorts,
 ): Promise<void> {
-  const { clock, sleep: pause, signal } = ports;
-  /* eslint-disable no-await-in-loop -- polling loop: each pause or probe decides whether the next iteration runs */
+  /* eslint-disable no-await-in-loop -- a pause can end early: the clock decides whether the next one runs */
   for (;;) {
     const left = remainingMs(wait.until, clock);
     if (left <= 0 || signal.aborted) {
       return;
     }
-    await pause(wait.orInputChange ? Math.min(left, LOCAL_POLL_MS) : left, signal);
-    if (signal.aborted) {
-      return;
-    }
-    if (wait.orInputChange && (await isInputChanged(ports, signature, true))) {
-      return;
-    }
+    await pause(left, signal);
   }
-  /* eslint-enable no-await-in-loop -- end of the polling loop above */
+  /* eslint-enable no-await-in-loop -- end of the loop above */
 }
 
 async function waitForInputChange(
@@ -108,7 +100,7 @@ async function waitForLock(ports: WaitPorts): Promise<void> {
 export function describeWait(wait: Exclude<SessionWait, { kind: 'none' }>): string {
   switch (wait.kind) {
     case 'until': {
-      return `waiting until ${wait.until} (${wait.reason}${wait.orInputChange ? ', or an input file change' : ''})`;
+      return `waiting until ${wait.until} (${wait.reason})`;
     }
     case 'input-change': {
       return `waiting for an input file under data/ to change (${wait.reason}${

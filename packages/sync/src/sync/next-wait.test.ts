@@ -43,33 +43,34 @@ const outcome = (value: ChunkOutcome): ChunkResult => ({ kind: 'outcome', outcom
 
 const failure = (error: unknown): ChunkResult => ({ kind: 'error', error });
 
+const refusedEntry = [
+  new MalformedRequestError('k', 'search', 400, undefined as never),
+  new UnexpectedTradeResponseError('k', 'search', 'bad'),
+];
+
 describe('nextWait: the session matrix', () => {
-  const COLD: ChunkContext = { now: NOW, freshReading: false, evenIntervalMs: COLD_EVEN_INTERVAL_MS };
+  const COLD: ChunkContext = { now: NOW, evenIntervalMs: COLD_EVEN_INTERVAL_MS };
   const base = { completed: [], entries: [], records: [] };
   const at = (ms: number): string => new Date(Date.parse(NOW) + ms).toISOString();
 
-  it('5xx or timeout with a State reading: 36 s, because its headers can ask for no wait (AD-7)', () => {
-    expect(nextWait(outcome({ ...base, kind: 'yielded' }), INITIAL_SESSION_STATE, { ...COLD, evenIntervalMs: 1, freshReading: true })).toEqual({
+  it('5xx or timeout whose headers ask for no wait: 36 s at least (AD-7)', () => {
+    expect(nextWait(outcome({ ...base, kind: 'yielded' }), INITIAL_SESSION_STATE, { ...COLD, evenIntervalMs: 1 })).toEqual({
       kind: 'until',
       until: at(36_000),
       reason: 'no answer',
-      orInputChange: false,
     });
   });
 
-  it('no answer on a cold lane: 36 s, then 72 s, then back to 36 s after a reading', () => {
+  it('no answer on a cold lane: 36 s, then 72 s, then back to 36 s after an answer', () => {
     const noAnswer = outcome({ ...base, kind: 'yielded', newPass: false });
     const first = nextWait(noAnswer, INITIAL_SESSION_STATE, COLD);
-    expect(first).toEqual({ kind: 'until', until: at(36_000), reason: 'no answer', orInputChange: false });
+    expect(first).toEqual({ kind: 'until', until: at(36_000), reason: 'no answer' });
 
     const once = nextState(INITIAL_SESSION_STATE, noAnswer, COLD, { signature: 's', before: zeroRequests() });
     expect(nextWait(noAnswer, once, COLD)).toMatchObject({ until: at(72_000) });
 
     const twice = nextState(once, noAnswer, COLD, { signature: 's', before: zeroRequests() });
-    const read = nextState(twice, outcome({ ...base, kind: 'bounded', bound: 'entries', newPass: false }), {
-      ...COLD,
-      freshReading: true,
-    }, { signature: 's', before: zeroRequests() });
+    const read = nextState(twice, outcome({ ...base, kind: 'bounded', bound: 'entries', newPass: false }), COLD, { signature: 's', before: zeroRequests() });
     expect(read.backoffCount).toBe(0);
     expect(nextWait(noAnswer, read, COLD)).toMatchObject({ until: at(36_000) });
   });
@@ -81,22 +82,16 @@ describe('nextWait: the session matrix', () => {
       kind: 'until',
       until: at(5000),
       reason: 'a failed login',
-      orInputChange: false,
     });
   });
 
-  it('session-expired with no saved pause: backoff(1) whatever the backoff count, and no fresh reading resets it', () => {
+  it('session-expired with no saved pause: backoff(1) whatever the backoff count', () => {
     const expired = outcome({ ...base, kind: 'yielded', newPass: false, sessionExpired: true });
     const deep: SessionState = { ...INITIAL_SESSION_STATE, backoffCount: 3 };
-    const wait = { kind: 'until', until: at(36_000), reason: 'a failed login', orInputChange: false };
+    const wait = { kind: 'until', until: at(36_000), reason: 'a failed login' };
 
     expect(nextWait(expired, deep, COLD)).toEqual(wait);
-    // Even a context that saw the reset ledger as a reading.
-    expect(nextWait(expired, deep, { ...COLD, freshReading: true })).toEqual(wait);
     expect(nextState(deep, expired, COLD, { signature: 's', before: zeroRequests() }).backoffCount).toBe(1);
-    expect(
-      nextState(deep, expired, { ...COLD, freshReading: true }, { signature: 's', before: zeroRequests() }).backoffCount,
-    ).toBe(1);
   });
 
   it('caps the backoff at the 6 h stale threshold', () => {
@@ -104,19 +99,18 @@ describe('nextWait: the session matrix', () => {
   });
 
   it('other throw: until an input change, or at most the backoff', () => {
-    for (const error of [new UnexpectedTradeResponseError('k', 'search', 'bad'), Object.assign(new Error('EBUSY'), { code: 'EBUSY' })]) {
-      expect(nextWait(failure(error), INITIAL_SESSION_STATE, COLD)).toEqual({
-        kind: 'input-change',
-        reason: 'an unexpected failure',
-        until: at(36_000),
-      });
-    }
+    const error = Object.assign(new Error('EBUSY'), { code: 'EBUSY' });
+    expect(nextWait(failure(error), INITIAL_SESSION_STATE, { ...COLD, evenIntervalMs: 1 })).toEqual({
+      kind: 'input-change',
+      reason: 'an unexpected failure',
+      until: at(36_000),
+    });
   });
 
   it('429: until the notBefore the chunk wrote', () => {
     expect(
       nextWait(outcome({ ...base, kind: 'yielded' }), INITIAL_SESSION_STATE, { ...COLD, notBefore: at(60_000) }),
-    ).toEqual({ kind: 'until', until: at(60_000), reason: 'a 429', orInputChange: false });
+    ).toEqual({ kind: 'until', until: at(60_000), reason: 'a 429' });
   });
 
   it('penalty: a deferred chunk waits until its notBefore', () => {
@@ -124,26 +118,26 @@ describe('nextWait: the session matrix', () => {
       kind: 'until',
       until: at(5000),
       reason: 'a trade penalty',
-      orInputChange: false,
     });
   });
 
-  it('gate 4xx: until the abort notBefore, not ended by an input change', () => {
+  it('gate 4xx: until the abort notBefore', () => {
     expect(
       nextWait(failure(new LeagueRequestRejectedError(404)), INITIAL_SESSION_STATE, {
         ...COLD,
         notBefore: at(STALE_LOCK_AFTER_MS),
       }),
-    ).toMatchObject({ kind: 'until', until: at(STALE_LOCK_AFTER_MS), orInputChange: false });
+    ).toMatchObject({ kind: 'until', until: at(STALE_LOCK_AFTER_MS) });
   });
 
-  it('malformed request: until the abort notBefore, or an input change if sooner', () => {
-    expect(
-      nextWait(failure(new MalformedRequestError('k', 'search', 400, undefined as never)), INITIAL_SESSION_STATE, {
-        ...COLD,
-        notBefore: at(STALE_LOCK_AFTER_MS),
-      }),
-    ).toMatchObject({ kind: 'until', until: at(STALE_LOCK_AFTER_MS), orInputChange: true });
+  it('safety stop: until the abort notBefore, whatever the last answer was', () => {
+    for (const error of refusedEntry) {
+      expect(nextWait(failure(error), INITIAL_SESSION_STATE, { ...COLD, notBefore: at(STALE_LOCK_AFTER_MS) })).toEqual({
+        kind: 'until',
+        until: at(STALE_LOCK_AFTER_MS),
+        reason: 'a rejected request',
+      });
+    }
   });
 
   it('refusal or league mismatch: until an input file changes, with no time bound', () => {
@@ -178,11 +172,14 @@ describe('nextWait: the session matrix', () => {
     expect(mismatch.backoffCount).toBe(0);
   });
 
-  it('a malformed request with no notBefore doubles its backoff like any other throw', () => {
-    const malformed = failure(new MalformedRequestError('k', 'search', 400, undefined as never));
-    const once = nextState(INITIAL_SESSION_STATE, malformed, COLD, { signature: 's', before: zeroRequests() });
-    expect(once.backoffCount).toBe(1);
-    expect(nextWait(malformed, once, COLD)).toMatchObject({ until: at(72_000) });
+  it('a refused or unreadable entry with no stop: the even interval, 36 s at least, and the backoff count ends', () => {
+    const deep: SessionState = { ...INITIAL_SESSION_STATE, backoffCount: 3 };
+    for (const error of refusedEntry) {
+      const wait = (evenIntervalMs: number) => nextWait(failure(error), deep, { ...COLD, evenIntervalMs });
+      expect(wait(1)).toEqual({ kind: 'until', until: at(36_000), reason: 'one entry failed' });
+      expect(wait(90_000)).toMatchObject({ until: at(90_000) });
+      expect(nextState(deep, failure(error), COLD, { signature: 's', before: zeroRequests() }).backoffCount).toBe(0);
+    }
   });
 
   it('nothing due: until an input change, or at most the unresolvable retry interval', () => {
