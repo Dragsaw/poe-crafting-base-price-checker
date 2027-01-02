@@ -6,7 +6,7 @@ import { SEARCH_LANE } from '../endpoints.ts';
 import { invalidRequestsFor, isSuccess } from '../invalid-requests.ts';
 import { rateLimitPolicyOf, ruleNameCount } from '../rate-limit-headers.ts';
 import { describeEvidence, legOf, parsedJson } from './auth-evidence.ts';
-import { fold, logRedacted } from './governor-context.ts';
+import { fold, logRedacted, redactedEvidence } from './governor-context.ts';
 import type { FoldedResponse, GovernorContext, IssuedExchange } from './governor-context.ts';
 import { laneDecision, resetPacingState } from './pacing-state.ts';
 import { headersFor, laneOf } from './request-shape.ts';
@@ -122,7 +122,8 @@ export function errorNameOf(error: unknown): string {
 
 /** A settling search with no answer. Only the error's class: its message may quote the request. */
 export function noteUnansweredLogin(context: GovernorContext, error: unknown): void {
-  noteOpenLogin(context, `leg=probe error=${errorNameOf(error)}`);
+  const evidence = redactedEvidence(context, `error=${errorNameOf(error)}`);
+  noteOpenLogin(context, `leg=probe ${evidence}`);
 }
 
 // The verdict on a settling search. A 2xx is also the entry's answer, so only a refusal yields.

@@ -44,6 +44,7 @@ export function holder(pending?: HoldOffAction): Holder {
       heldOff.push(until);
     },
     pendingHoldOff: () => action,
+    redactEvidence: (text) => text,
     holdOffApplied: (applied) => {
       action = action === applied ? undefined : action;
     },

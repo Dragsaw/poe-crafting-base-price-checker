@@ -34,6 +34,7 @@ describe('runChunk: the session-cookie hold-off (AD-30)', () => {
         calls.push(`settle ${String(until)} ${now}`);
       },
       pendingHoldOff: () => action,
+      redactEvidence: (text) => text,
       holdOffApplied: (applied) => {
         calls.push(`applied ${applied}`);
         if (action === applied) {

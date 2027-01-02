@@ -47,7 +47,7 @@ export type StepResult =
 
 export type ChunkStep<Entry = TrackedEntry> = (entry: Entry) => Promise<StepResult>;
 
-/** The runner's two narrow ports onto the process auth holder, never the cookie (AD-30). */
+/** The runner's narrow ports onto the process auth holder, never the cookie (AD-30). */
 export interface ChunkAuth {
   /** Called once after the lock and `notBefore` check: a due hold-off settles `held-off`. */
   settleHeldOffIfDue(holdOffUntil: string | undefined, now: string): void;
@@ -55,6 +55,8 @@ export interface ChunkAuth {
   pendingHoldOff(): HoldOffAction | undefined;
   /** The progress write applied `action`; the holder stops keeping it. */
   holdOffApplied(action: HoldOffAction): void;
+  /** For the message of a thrown error, which goes into a committed report. */
+  redactEvidence(text: string): string;
 }
 
 /** What the run-start gate sees. Later stories add to it. */

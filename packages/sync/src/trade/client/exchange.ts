@@ -4,7 +4,7 @@ import type { TradeRequest, TradeResult, TradeYieldResult } from '../client.ts';
 import { countInvalidRequest, invalidRequestsFor, isInvalidRequest, isSuccess, isThresholdReached } from '../invalid-requests.ts';
 import { describe429 } from './describe-429.ts';
 import { noteFailedAnswer, noteMissingAnswer } from './failure-evidence.ts';
-import { fold, logRedacted, paceLane, readingFor } from './governor-context.ts';
+import { fold, logRedacted, paceLane, readingFor, redactedEvidence } from './governor-context.ts';
 import type { GovernorContext, IssuedExchange } from './governor-context.ts';
 import { remainingAllowance } from './remaining-allowance.ts';
 import { laneOf } from './request-shape.ts';
@@ -77,7 +77,8 @@ function settleAnswer(context: GovernorContext, issued: IssuedExchange): TradeRe
     }
     return { kind: 'response', ...common, response };
   }
-  logRedacted(context, describe429({ at: respondedAt, lane, policy, waitedMs }, response.headers, pacedOn));
+  const detail = redactedEvidence(context, describe429({ policy, waitedMs }, response.headers, pacedOn));
+  logRedacted(context, `sync: the trade API answered 429 at ${respondedAt} on lane ${lane} ${detail}`);
   return { kind: 'yield', ...common, response, ...penaltyOf(context.pacing, lane, response, folded) };
 }
 

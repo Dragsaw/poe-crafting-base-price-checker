@@ -69,9 +69,9 @@ export async function syncCommand(dependencies: SyncCommandDependencies): Promis
     stdout(`pnpm sync:batch: ${kind}, ${String(outcome.completed.length)} completed`);
     return 0;
   } catch (error) {
-    // The governor already redacted what it passed on; this covers the rest.
-    const redacted = auth.redact(error);
-    stderr(`pnpm sync:batch: ${redacted instanceof Error ? redacted.message : String(redacted)}`);
+    // The text, not the error: `redact` cannot change a frozen error or a `DOMException`.
+    const message = auth.redactEvidence(error instanceof Error ? error.message : String(error));
+    stderr(`pnpm sync:batch: ${message}`);
     return 1;
   } finally {
     // The process ends after this one chunk: no answer settled the holder.

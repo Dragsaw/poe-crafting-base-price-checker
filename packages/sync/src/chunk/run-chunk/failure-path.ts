@@ -58,7 +58,8 @@ async function publishOnFailure<Entry extends CuratedEntry>(
 }
 
 function failureRecordsOf<Entry extends CuratedEntry>(state: RunState<Entry>, error: unknown): SyncRunRecord[] {
-  return failureRecords(error, state.current === undefined ? undefined : state.profile.keyOf(state.current));
+  const currentKey = state.current === undefined ? undefined : state.profile.keyOf(state.current);
+  return failureRecords(error, currentKey, (text) => state.ports.auth?.redactEvidence(text) ?? text);
 }
 
 /** Writes what a throw leaves, then rethrows; a report or publish already tried is not retried. */

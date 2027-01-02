@@ -285,6 +285,26 @@ describe('the cookie never reaches the line', () => {
     expect(h.logs).toEqual([]);
   });
 
+  it('an error name that is the cookie in upper case is withheld, on a login search too', async () => {
+    const named = new DOMException('x', COOKIE_VALUE.toUpperCase());
+    const h = harness({ probe: fails(named) });
+
+    await expect(h.search()).rejects.toBe(named);
+
+    expect(h.logs).toEqual([`${LOGIN_PREFIX} leg=probe [withheld]`]);
+  });
+
+  it.each([
+    ['the policy', { 'x-rate-limit-policy': COOKIE_VALUE.toUpperCase() }],
+    ['a header that the server cut', { 'x-rate-limit-note': `POESESSID=${COOKIE_VALUE.slice(0, 20)}` }],
+  ])('a 429 with the cookie in %s: its line keeps the time and the lane only', async (_label, headers) => {
+    const h = harness({ probe: response(429, { ...headers, 'retry-after': '30' }, '') });
+
+    await h.search();
+
+    expect(h.logs).toEqual([`sync: the trade API answered 429 at ${NOW} on lane ${SEARCH_LANE} [withheld]`]);
+  });
+
   it('an error name that holds the cookie is redacted', async () => {
     const named = new DOMException('x', `Bad ${COOKIE_VALUE}`);
     const h = harness({

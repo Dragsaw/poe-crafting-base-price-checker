@@ -4,7 +4,7 @@
 import type { HttpResponse } from '@poe/contracts';
 
 import { describeEvidence, legOf } from './auth-evidence.ts';
-import { logRedacted } from './governor-context.ts';
+import { logRedacted, redactedEvidence } from './governor-context.ts';
 import type { GovernorContext } from './governor-context.ts';
 import { errorNameOf, evidenceOf } from './session-cookie.ts';
 
@@ -32,5 +32,5 @@ export function noteMissingAnswer(context: GovernorContext, lane: string, error:
   const code = causeCodeOf(error);
   const suffix = code === undefined ? '' : ` code=${code}`;
   const evidence = `error=${errorNameOf(error)}${suffix}`;
-  logRedacted(context, `${PREFIX} leg=${legOf(lane)} ${context.auth?.holder.redactEvidence(evidence) ?? evidence}`);
+  logRedacted(context, `${PREFIX} leg=${legOf(lane)} ${redactedEvidence(context, evidence)}`);
 }

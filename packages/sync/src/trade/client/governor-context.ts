@@ -68,6 +68,11 @@ export function logRedacted({ log, auth }: GovernorContext, line: string): void 
   log?.(auth === undefined ? line : auth.holder.redact(line));
 }
 
+/** For text that can hold a piece of the cookie, and not only the whole value. */
+export function redactedEvidence({ auth }: GovernorContext, text: string): string {
+  return auth === undefined ? text : auth.holder.redactEvidence(text);
+}
+
 // Computed once and waited once: recomputing after the wait would not terminate under a fixed test
 // clock, and `send` queues, so only this call's own responses move the ledger.
 export async function paceLane(context: GovernorContext, lane: string): Promise<number> {
