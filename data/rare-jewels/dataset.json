@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "league": "Conquerors of Wraeclast",
-  "generatedAt": "2027-01-02T10:58:35.778Z",
+  "generatedAt": "2027-01-02T14:58:58.057Z",
   "entries": [
     {
       "entryKey": "[\"rare-jewel-min3\",\"Emerald\",\"explicit.stat_1004011302\",\"explicit.stat_1011760251\",\"explicit.stat_1200678966\"]",
@@ -61919,9 +61919,24 @@
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_280731498\",\"explicit.stat_3141070085\",\"explicit.stat_789117908\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T11:00:21.069Z",
+          "priceDivine": 0.0129,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T11:00:21.069Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q3QrCMAyF3yXXQzp_2OZreClj1C1qpLrSZuoYfXfTiTBBEbxrzsnXJGcAz5o7D-sBWsvUXmANHuvO6Z1BCAlwb1G0jbb2SA4hGQkBtsPL05dG5D0ZRvc0qBEZ79ZQTTyLQDXPVbZIl0UurVdtOgG3ZQIN-ThJ-vfaeAzJR1jAVGVK5at_6Cwv0jQr1I_RZSgnVzyvqyb15FlrxkPr-rfYTnhDEyNz2hG_eyJJmkHMM_n626-tc53luNEEHZeLbAgP22xSxK4BAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_280731498\",\"explicit.stat_3174700878\",\"explicit.stat_3248607513\"]",
@@ -61933,37 +61948,112 @@
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_280731498\",\"explicit.stat_3174700878\",\"explicit.stat_3377888098\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T11:02:13.799Z",
+          "priceDivine": 0.0057,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T11:02:13.799Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q3QrCMAyF3yXXQ6YTWn0NL2WMumUaqa60mT-MvrupQ5igCN415-RrkjNAYMN9gPUAnWPqzrCGgHXvzc4ixAz47lC0jXHuQB4hexICbIeXZ86NyC1ZRj8a1IiMN2epJp4loFroXBXz5UpL68XYXsBtmUFDIU2S_tbYgDH7CBdztVR5rtV_dKGU1jr_NbuM5eSM8bxqUk-etWHcd_7-ltsRr2hTZt544ndPJIkzinmiUH_7tfO-d5w2mqDP5RIb4wNmT-OmrwEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_280731498\",\"explicit.stat_3174700878\",\"explicit.stat_3556824919\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T11:04:07.201Z",
+          "priceDivine": 0.0029,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T11:04:07.201Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q0Q6CMAxF_6XPxICigL_hIyFmQtWaKctWVEL273YSE0zUB9-6e3u69g7gWHHnYD1Aa5jaC6zBYd1ZtdMIPgLuDYq2UcYcySJET0KAcnh56tKIvCfNaEeDGpHxbjTVxLMAbOd5nC2StMil9ap0J2BZRdCQCz9J_15phz76CC-SLM3iOM_-o5fLVT5Pi6T4TVe-mpwxnredvCdlrRgPre3fcjvhDXXIzCpL_O6JJHF6Mc_k6m9TW2s7w2GjCfpcLrDePwB01J0PrwEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_280731498\",\"explicit.stat_3174700878\",\"explicit.stat_3676141501\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T11:06:01.134Z",
+          "priceDivine": 0.0295,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T11:06:01.134Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q3QrCMAyF3yXXQ1addvoaXsqQukWNVFfazB9G391UESaoF96l5-RLk9NDYMNdgEUPrWNqT7CAgHXnzcYixAz45lC0pXFuTx4hexACrPqXZ06NyFuyjP5pUCMyXp2lmniUgPW4zPVEFfNSWs_GdgKuqgwaCukn6d8aGzBmH-GJ0oXO81L_R8_0TBVqmqvfdBWrwRnP89aD96CsDeOu9be33A54QZsy88YTv3siSZxRzCOF-tvU1vvOcdpogD6WS2yMd-tXc3KvAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_280731498\",\"explicit.stat_3174700878\",\"explicit.stat_458438597\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T11:07:55.639Z",
+          "priceDivine": 0.1122,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "chaos",
+            "rate": 0.0561,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T11:07:55.639Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q3QrCMAyF3yXXQ6abtPoaXsoYdYsaqa60mT-MvrupIkxQL7xLz8mXJmeAwIb7AMsBOsfUnWAJAZvem41FiBnwzaFoK-PcnjxC9iAEWA8vz5xakbdkGf3ToFZkvDpLDfEkAfVM56qYlgstrWdjewHXVQYthfST9G-NDRizj3AxVaXKc63-osu5Lgs9X6jfcBWr0RXP6-rRe1Q2hnHX-dtbbAe8oE2ReeOJ3z2RJM0o5pFC821q533vOG00Qh_LJTbGOytAvK-uAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_280731498\",\"explicit.stat_3174700878\",\"explicit.stat_789117908\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T11:09:50.690Z",
+          "priceDivine": 0.0029,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T11:09:50.690Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q3QrCMAyF3yXXQzYVuu01vBxD6hY1UrfSZv4w-u6mirCBIniXnpMvTc4InjUPHsoResvUd1CCx2ZwemcQQgJ8tyjaRlt7JIeQPAkBqvHt6a4VeU-G0b0MakXGmzXUEC8isF3mqVpl6yKX1os2g4BVnUBLPv4k_XttPIbkI7zK1Fqlaa7-olVeZJkq0h9wHerJFa_rtpP3pGw046F391lsJ7yiiZE57YjnnkiSZhDzTL75NrV3brAcN5qgz-UiG8IDkjSE9q4BAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_280731498\",\"explicit.stat_3248607513\",\"explicit.stat_3291658075\"]",
@@ -62024,9 +62114,24 @@
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_280731498\",\"explicit.stat_3248607513\",\"explicit.stat_736967255\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T11:11:46.203Z",
+          "priceDivine": 0.0057,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T11:11:46.203Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q3Q6CMAyF36XXxCDIj76Gl4SYCVVrpixbUQnZu9tpTDBRL7zrzunXtWcEx4p7B6sROsPUnWEFDpveqq1G8BHwYFC0tTLmQBYhehACVOPLU-dW5B1pRvs0qBUZb0ZTQzwLwCYp4yKdL5altF6U7gWs6ghacuEn6d8p7dBHH-E0WZR5XGTz9B-6SPNlXiRZ9huufT254nndZvKelI1i3Hd2eIvtiFfUITKrLPG7J5Kk6cU8kWu-Te2s7Q2HjSboY7nAen8Hc83Z3K4BAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_280731498\",\"explicit.stat_3248607513\",\"explicit.stat_789117908\"]",
@@ -62038,44 +62143,134 @@
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_280731498\",\"explicit.stat_3291658075\",\"explicit.stat_3417757416\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T11:13:42.278Z",
+          "priceDivine": 0.0014,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T11:13:42.278Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Qyw6CMBBF_2XWxIiAKL_hkhBTYdAxVZp28BHSf3eKMcFEXbhr750zjzuAY8W9g2KAzjB1ZyjAYd1btdMIPgK-GxRto4w5kEWIRkKAcnh56tyI3JJmtE-DGpHxZjTVxLMAbBereZ7E6XolpRelewHLKoKGXJgk9a3SDn30EU4W63iZSYfsLzqN8zzL03j5m658NTnjed528p88a8W47-z9LbcjXlGHzKyyxO-eSBKnF_NErv7WtbO2Nxw2mqDjcoH1_gHnFnmRrwEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_280731498\",\"explicit.stat_3291658075\",\"explicit.stat_3459470913\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T11:15:39.125Z",
+          "priceDivine": 0.0029,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T11:15:39.125Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QywrCMBBF_2XWRexLbX_DpRSJ7VRHog3J1Acl_-6kIlRQF-6Se-fM4w7gWHHvoBygM0zdGUpwWPdW7TSCj4DvBkVbK2MOZBGikRBgM7w8dW5Ebkkz2qdBjch4M5pq4lkAtslqvkzjrFhJ6UXpXsBNFUFDLkyS-lZphz76CKdJES9y6ZD_RWd5kS3nRZz-pitfTc54nred_CfPWjHuO3t_y-2IV9QhM6ss8bsnksTpxTyRq7917aztDYeNJui4XGC9fwBFcn3yrwEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_280731498\",\"explicit.stat_3291658075\",\"explicit.stat_3556824919\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T11:17:38.209Z",
+          "priceDivine": 0.0029,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T11:17:38.209Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Qyw6CMBBF_2XWxAiIAr_h0hBTYdQxFZp28BHSf3eqMYFEXbhr750zjzuAY8W9g3KAzjB1LZTgsO6t2mkEHwHfDYq2VsYcySJET0KAzfD2VNuIvCfNaF8GNSLjzWiqiWcB2Cb5fJXGiyKX0ovSvYCbKoKGXJgk9XulHfroI5wmRbzMpEP2F51lyzxZFHHxm658NTrjdd529B89a8V46Ox9ktsJr6hDZlZZ4qknksTpxTyTq7917aztDYeNRuhzucB6_wDUoJAsrwEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_280731498\",\"explicit.stat_3291658075\",\"explicit.stat_3676141501\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T11:19:36.194Z",
+          "priceDivine": 0.0029,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T11:19:36.194Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Qyw6CMBBF_2XWxFgVfPyGS0NMhUHHVGnawUdI_90pxAQSdeGuvXfOPG4LnjU3HjYt1JapvsIGPBaN0weDEBLgp0XRttraEzmEpCME2LVvT19LkSsyjK43qBQZH9ZQQTyJwH62mi7narFeSelNm0bAXZ5AST5OkvpKG48h-QjPZ2uVpdIh_YvOlplaqHSqftN5yAdn9OftB__Bs9CMx9o9R7md8Y4mZua0Ix57IkmcQcwL-eJb19q5xnLcaIB2y0U2hBdLI35RrwEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_280731498\",\"explicit.stat_3291658075\",\"explicit.stat_458438597\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T11:21:35.228Z",
+          "priceDivine": 0.1122,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "chaos",
+            "rate": 0.0561,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T11:21:35.228Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Qyw6CMBBF_2XWxKiAAr_hkhBSYdQxFZp28BHSf3eqMcFEXbhr750zjzuCY8WDg2KE3jD1HRTgsBms2moEHwHfDIq2UcYcyCJED0KAcnx5qmtF3pFmtE-DWpHxajQ1xLMA1Mtsvo4XSZ5J6VnpQcCyiqAlFyZJ_U5phz76CMfLfLFKpUP6D52kWRJnab7-DVe-mlzxvK6e_CfPRjHue3t7i-2IF9QhMqss8bsnkqTpxTyRa7517a0dDIeNJuhjucB6fwfcX697rgEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_280731498\",\"explicit.stat_3291658075\",\"explicit.stat_473429811\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T11:23:35.102Z",
+          "priceDivine": 0.0143,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T11:23:35.102Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QywrCMBBF_2XWRexD2_obLkuR2I46Em1Ipmop-XcnilBBXbhL7p0zjzuCY8W9g9UInWHqzrACh01v1VYj-Ah4MCjaWhlzIIsQPQgBqvHlqXMr8o40o30a1IqMN6OpIZ4FYJMU8zyNs7KQ0ovSvYBVHUFLLkyS-p3SDn30EU6TMl4upMPiHzrL0ywpizj-Dde-nlzxvG4z-U-ejWLcd3Z4i-2IV9QhMqss8bsnkqTpxTyRa7517aztDYeNJuhjucB6fwdKuOOcrgEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_280731498\",\"explicit.stat_3291658075\",\"explicit.stat_538241406\"]",
@@ -62087,100 +62282,310 @@
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_280731498\",\"explicit.stat_3291658075\",\"explicit.stat_789117908\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T11:25:35.449Z",
+          "priceDivine": 0.0029,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T11:25:35.449Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q2QrCMBBF_2Wei9hW7fIbPpYisR11JLYhmbpQ8u9OFKGCIviW3DtnljuCY8WDg3KE3jD1HZTgsBms2moEHwHfDIq2VsYcyCJED0KAanx5qmtF3pFmtE-DWpHxajQ1xLMAbJJ8nqXxosil9Kz0IGBVR9CSC5Okfqe0Qx99hNOkiFdL6bD8h87yIo6zYv5jdO3ryRXP6zaT_-TZKMZ9b29vsR3xgjpEZpUlfvdEkjS9mCdyzbeuvbWD4bDRBH0sF1jv72UrlyKuAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_280731498\",\"explicit.stat_3377888098\",\"explicit.stat_3556824919\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T11:27:36.686Z",
+          "priceDivine": 0.2805,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "chaos",
+            "rate": 0.0561,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T11:27:36.686Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q3Q6CMAyF36XXxKCIDF_DS0LMhKo1U5at-BOyd7fTmGCiXnjXndOva88AnjX3HpYDdJapO8ESPDa90xuDEBLgm0XRVtraPTmE5EEIUA0vT59akbdkGN3ToFZkvFpDDfEkAuuZSotsOi-VtJ616QWs6gRa8vEn6d9q4zEkH-EsKwqlVPonnecLNZuX0_I3XYd6dMbzvPXoPSobzbjr3O0ttwNe0MTMnHbE755IEmcQ80i--Ta1c663HDcaoY_lIhvCHSRaK_mvAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_280731498\",\"explicit.stat_3377888098\",\"explicit.stat_458438597\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T11:29:38.399Z",
+          "priceDivine": 0.561,
+          "sampleSize": 6,
+          "exchangeObservation": {
+            "currencyId": "chaos",
+            "rate": 0.0561,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T11:29:38.399Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q3Q6CMAyF36XXxKhgmLyGl4SYCVVrpixb8Sdk724HMcFEvfCuO6df154ePGvuPBQ9tJapvUABHuvO6Z1BCAnww6JoG23tkRxCMhAClP3L05dG5D0ZRjca1IiMd2uoJp5FYLtU8zxdZGslrVdtOgHLKoGGfPxJ-vfaeAzJRzhN81wpNf-PzlYqS9Vqnf-Gq1BNrhiv207ek7LWjIfWPd5iO-ENTYzMaUf87okkaQYxz-Trb1Nb5zrLcaMJOiwX2RCe_ksUoK4BAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_280731498\",\"explicit.stat_3377888098\",\"explicit.stat_789117908\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T11:31:40.762Z",
+          "priceDivine": 0.0143,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T11:31:40.762Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q3QrCMAyF3yXXQzYntPM1vJQx6hY1Ul1pM38YfXdTRZigCN6l5-RLkzNCYMNDgOUIvWPqT7CEgO3gzcYixAz45lC0lXFuTx4hexACrMeXZ06dyFuyjP5pUCcyXp2llniWgGauc1UWi0pL69nYQcB1nUFHIf0k_VtjA8bsI1yWSmmt8_9opauiUFX-A65jPbnieV0zeU_K1jDuen97i-2AF7QpMm888bsnkqQZxTxSaL9N7b0fHKeNJuhjucTGeAdHPyz5rgEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_280731498\",\"explicit.stat_3417711605\",\"explicit.stat_3556824919\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T11:33:43.875Z",
+          "priceDivine": 0.0029,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T11:33:43.875Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q3Q6CMAyF36XXxDgFAV_DS0LMhKo1U5at-BOyd7fTmGCiXnjXndOva88AnjX3HpYDdJapO8ESPDa90xuDEBLgm0XRVtraPTmE5EEIUA0vT59akbdkGN3ToFZkvFpDDfEkAutZMc3nKi0LaT1r0wtY1Qm05ONP0r_VxmNIPsLzVOW5Uotp9hedZYtilpaq_E3XoR6d8TxvPXqPykYz7jp3e8vtgBc0MTOnHfG7J5LEGcQ8km--Te2c6y3HjUboY7nIhnAHN0MchK8BAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_280731498\",\"explicit.stat_3417711605\",\"explicit.stat_458438597\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T11:35:49.740Z",
+          "priceDivine": 0.0381,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T11:35:49.740Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q0Q6CMAxF_6XPxIiAoL_hIyFmQtWaKctWVEL273YSE0zUB9-6e3u69g7gWHHnYD1Aa5jaC6zBYd1ZtdMIPgLuDYq2UcYcySJET0KAcnh56tKIvCfNaEeDGpHxbjTVxLMAbBfFPE_idFVI61XpTsCyiqAhF36S_r3SDn30EU7SOM_jeDnP_qHTrEiTIlvlv-HKV5Mrxuu2k_ekrBXjobX9W2wnvKEOkVllid89kSRNL-aZXP1tamttZzhsNEGfywXW-wdx6ZOQrgEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_280731498\",\"explicit.stat_3417711605\",\"explicit.stat_473429811\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T11:37:56.144Z",
+          "priceDivine": 0.01,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T11:37:56.144Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q3Q6CMAyF36XXxDBBQV_DS0PMhKo1U5at-BOyd7eTmGCiXnjXndOva08PnjV3HpY9tJapPcMSPNad01uDEBLgu0XRVtraAzmE5EkIsO5fnj43Iu_IMLrBoEZkvFlDNfEkAptpmRaZyheltF606QRcVwk05ONP0r_TxmNIPsJZropCqXk6-4fOiyyfLkqlfsNVqEZXDNdtRu9RWWvGfevub7Ed8YomRua0I373RJI0g5gn8vW3qa1zneW40Qh9LhfZEB7nDt93rgEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_280731498\",\"explicit.stat_3417757416\",\"explicit.stat_3459470913\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T11:40:08.626Z",
+          "priceDivine": 0.0143,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T11:40:08.626Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q3Q6CMAyF36XXxICAE1_DS0PMhKo1U5at-BOyd7fTmGCiXnjXndOva88AnjX3HhYDdJapO8ECPDa90xuDEBLgm0XRltraPTmE5EEIsBpenj61Im_JMLqnQa3IeLWGGuJJBNbTearyrKjm0nrWphdwVSfQko8_Sf9WG48h-QjnRaZUqYps9h9dVoVKqyz_TdehHp3xPG89eo_KRjPuOnd7y-2AFzQxM6cd8bsnksQZxDySb75N7ZzrLceNRuhjuciGcAcWCZ8JrwEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_280731498\",\"explicit.stat_3417757416\",\"explicit.stat_3556824919\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T11:42:24.137Z",
+          "priceDivine": 0.0029,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T11:42:24.137Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q3QrCMAyF3yXXQ5zu19fwcgypW9RIdaXN1DH67qaKMEG98C49J1-anBEcK-4drEboDFN3hhU4bHqrthrBR8CDQdHWypgDWYToQQhQjS9PnVuRd6QZ7dOgVmS8GU0N8SwAm0Uxz5dxUhbSelG6F7CqI2jJhZ-kf6e0Qx99hJdJnOdpnsTZX3SaZsUiKePyN137enLG87zN5D0pG8W47-zwltsRr6hDZlZZ4ndPJInTi3ki13yb2lnbGw4bTdDHcoH1_g6H23LXrwEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_280731498\",\"explicit.stat_3417757416\",\"explicit.stat_473429811\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T11:44:40.444Z",
+          "priceDivine": 0.0114,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T11:44:40.444Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q0W7CMAxF_8XPFVpoIIXf4BFVKLSGGQUaJS6sqvLvc6gmFYntYW_OvT6OfUeIbLmPsB2h80zdDbYQsemDPTqEVAAPHkXbWe8_KSAUT0KA_fjj2Vsr8okcY5gMakXGL--oIV5k4LCsPkyp9KaS1rt1vYD7uoCWYv5J-k_WRUzFW7jUypiV0Wr9H1qbUi83lVJ_w3WqZ1dM1x1m71nZWMZzF4aX2C74QJcjCzYQv3oiSZpJzCvF5repXQi957zRDH0ul9mUvgEVjtSqrgEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_280731498\",\"explicit.stat_3417757416\",\"explicit.stat_538241406\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T11:47:00.927Z",
+          "priceDivine": 0.0561,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "chaos",
+            "rate": 0.0561,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T11:47:00.927Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q3QrCMAyF3yXXQzbXuelreClD6hY1Ul1pM38YfXdTRZigCN6l5-RLkzOAZ829h8UAnWXqTrAAj03v9MYghAT4ZlG0pbZ2Tw4heRACrIaXp0-tyFsyjO5pUCsyXq2hhngSgfW0Sss8U_NKWs_a9AKu6gRa8vEn6d9q4zEkH-FcZWVZlCqb_UMXeTVVmUp_wHWoR1c8r1uP3qOy0Yy7zt3eYjvgBU2MzGlH_O6JJGkGMY_km29TO-d6y3GjEfpYLrIh3AFLSYhyrgEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_280731498\",\"explicit.stat_3417757416\",\"explicit.stat_736967255\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T11:49:24.209Z",
+          "priceDivine": 0.0057,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T11:49:24.209Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q3QrCMAyF3yXXQ5z7qfoaXo4hdYsaqa60mT-MvrupIkxQL7xLz8mXJmcAz5p7D8sBOsvUnWAJHpve6Y1BCAnwzaJoK23tnhxC8iAEqIaXp0-tyFsyjO5pUCsyXq2hhngSgfVsPlVZmi_m0nrWphewqhNoycefpH-rjceQfISzPFWqUHla_kOrrFyUalYUv-E61KMrntetR-9R2WjGXedub7Ed8IImRua0I373RJI0g5hH8s23qZ1zveW40Qh9LBfZEO6WcZxKrgEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_280731498\",\"explicit.stat_3459470913\",\"explicit.stat_3556824919\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T11:51:51.188Z",
+          "priceDivine": 0.0072,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T11:51:51.188Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q3Q6CMAyF36XXxIiAMl_DS0LMhKo1U5at-BOyd7fTmGCiXnjXndOva88AnjX3HpYDdJapO8ESPDa90xuDEBLgm0XRVtraPTmE5EEIUA0vT59akbdkGN3ToFZkvFpDDfEkAutZOV1kaa5KaT1r0wtY1Qm05ONP0r_VxmNIPsJZXqh8MVVp9hddFPNylqtU_abrUI_OeJ63Hr1HZaMZd527veV2wAuamJnTjvjdE0niDGIeyTffpnbO9ZbjRiP0sVxkQ7gDEkpay68BAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_280731498\",\"explicit.stat_3459470913\",\"explicit.stat_473429811\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T11:54:26.391Z",
+          "priceDivine": 0.0086,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T11:54:26.391Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q3Q6CMAyF36XXxAjMAL6Gl4aYCVVrpixb8Sdk726nMYFEvfCuO6df154BPGvuPSwH6CxTd4YleGx6p7cGISTAd4uirbS1B3IIyZMQYD28PX1uRd6RYXQvg1qR8WYNNcSzCGyycl7kqapKab1o0wu4rhNoycefpH-njceQfIRztahUMa_S_B9aFbnKqjJNf8N1qEdXvK7bjN6jstGM-87dJ7Ed8YomRua0I556IkmaQcwT-ebb1M653nLcaIQ-l4tsCA9EeSTurgEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_280731498\",\"explicit.stat_3459470913\",\"explicit.stat_538241406\"]",
@@ -62192,79 +62597,244 @@
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_280731498\",\"explicit.stat_3459470913\",\"explicit.stat_736967255\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T11:57:02.863Z",
+          "priceDivine": 0.0029,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T11:57:02.863Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q3QrCMAyF3yXXQ3Q_bvM1vBxj1C1qpLrSZv4w-u6mijBBvfAuPSdfmpwRHCseHKxG6A1Tf4IVOGwHqzYawUfAN4OirZUxe7II0YMQoBpfnjp1Im9JM9qnQZ3IeDWaWuJZAJq4mOfJIi0LaT0rPQhY1RF05MJP0r9V2qGPPsJJmpVpPi8XyT90nizLZR5n2W-49vXkiud1zeQ9KVvFuOvt7S22A15Qh8isssTvnkiSphfzSK79NrW3djAcNpqgj-UC6_0dx4ZsDq4BAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_280731498\",\"explicit.stat_3556824919\",\"explicit.stat_3676141501\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T11:59:40.282Z",
+          "priceDivine": 0.0443,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T11:59:40.282Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q3Q6CMAyF36XXxDgFBF_DS0LMhKo1U5at-BOyd7fTmGCiXnjXndOva88AnjX3HpYDdJapO8ESPDa90xuDEBLgm0XRVtraPTmE5EEIUA0vT59akbdkGN3ToFZkvFpDDfEkAutZMV3MVVoW0nrWphewqhNoycefpH-rjceQfITnWZYXs7RU5V90vshVqrKp-k3XoR6d8TxvPXqPykYz7jp3e8vtgBc0MTOnHfG7J5LEGcQ8km--Te2c6y3HjUboY7nIhnAHuNG7Ba8BAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_280731498\",\"explicit.stat_3556824919\",\"explicit.stat_458438597\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T12:02:18.940Z",
+          "priceDivine": 1.5,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "divine",
+            "rate": 1,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T12:02:18.940Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q0QrCMAxF_yXPQ9Rt2vkbPsqQukWNVFfaTB2j_27qECaoD76l9-akye3Bs-bWw6qHxjI1F1iBx6p1emcQQgLcWRRtra09kkNInoQAm_7l6Ust8p4MoxsMqkXGuzVUEU8isJ2r6TKdZYWS1qs2rYCbMoGafPxJ-vfaeAzJRzjN84WaZ8Ws-IfOcpWlKi-Wv-EylKMrhuu2o_eorDTjoXHdW2wnvKGJkTntiN89kSTNIOaZfPVtauNcazluNEKfy0U2hAcqhQpgrgEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_280731498\",\"explicit.stat_3556824919\",\"explicit.stat_473429811\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T12:03:17.005Z",
+          "priceDivine": 0.0057,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T12:03:17.005Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q3Q6CMAyF36XXxMiPAr6Gl4SYCVVrpixbUQnZu9tpTDBRL7zrzunXtWcEx4p7B6sROsPUnWEFDpveqq1G8BHwYFC0tTLmQBYhehACVOPLU-dW5B1pRvs0qBUZb0ZTQzwLwCYp5nkaZ2UhrRelewGrOoKWXPhJ-ndKO_TRRzhdLJZFkpVx-Q-d5WmWlEUc_4ZrX0-ueF63mbwnZaMY950d3mI74hV1iMwqS_zuiSRpejFP5JpvUztre8Nhown6WC6w3t8BvGJGh64BAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_280731498\",\"explicit.stat_3556824919\",\"explicit.stat_538241406\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T12:04:14.978Z",
+          "priceDivine": 0.0561,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "chaos",
+            "rate": 0.0561,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T12:04:14.978Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q3QrCMAyF3yXXQ5z7cfM1vBxD6hY1Ul1pM38YfXdThzBBvfAuPSdfmpwBHCvuHawG6AxTd4YVOGx6q7YawUfAd4OirZUxB7II0ZMQoBpenjq3Iu9IM9rRoFZkvBlNDfEsAJtFMV8mcVoW0npRuhewqiNoyYWfpH-ntEMffYSTLMuLRVrG5T90lggbp_P8N1z7enLFeN1m8p6UjWLcd_b-FtsRr6hDZFZZ4ndPJEnTi3ki13yb2lnbGw4bTdDncoH1_gHipRpfrgEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_280731498\",\"explicit.stat_3556824919\",\"explicit.stat_736967255\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T12:05:12.787Z",
+          "priceDivine": 0.0072,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T12:05:12.787Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q3QrCMAyF3yXXQ9zm_nwNL2VI3aJGqitt5g-j7246ESaoF96l5-RLkzOAY8W9g-UAnWHqzrAEh01v1VYj-Aj4blC0lTLmQBYhGgkB1sPLU-dW5B1pRvs0qBUZb0ZTQzwLwCYp50UaL6pSWi9K9wKu6whacuEn6d8p7dBHH-E0y_IyWVRx9Q9dpHmVF0mW_YZrX0-ueF63mbwnZaMY9529v8V2xCvqEJlVlvjdE0nS9GKeyDXfpnbW9obDRhN0XC6w3j8AP50OZ64BAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_280731498\",\"explicit.stat_3556824919\",\"explicit.stat_789117908\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T12:06:58.154Z",
+          "priceDivine": 0.0043,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T12:06:58.154Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q3QrCMAyF3yXXQzZ1bvU1vBxD6hY1Ul1pM38YfXdTRZigCN415-RrkjOAZ829h-UAnWXqTrAEj03v9MYghAT4ZlG0lbZ2Tw4heRACVMPL06dW5C0ZRvc0qBUZr9ZQQzyJwHpapsUsm6tSWs_a9AJWdQIt-ThJ-rfaeAzJR3iW54tyOleZ-ocuSpVlhUp_jK5DPbried16VI-ejWbcde72FtsBL2hiZE474ndPJEkziHkk33z7tXOutxw3GqGP5SIbwh2T8TI5rgEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_280731498\",\"explicit.stat_3676141501\",\"explicit.stat_458438597\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T12:08:43.995Z",
+          "priceDivine": 0.3086,
+          "sampleSize": 5,
+          "exchangeObservation": {
+            "currencyId": "chaos",
+            "rate": 0.0561,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T12:08:43.995Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q3QrCMAyF3yXXQ5z71dfwcgypW9RIdaXN_GH03U0dwgT1wrv0nHxpcgZwrLh3sBqgM0zdGVbgsOmt2moEHwHfDYq2VsYcyCJET0KAanh56tyKvCPNaEeDWpHxZjQ1xLMAbBblvEjidFlK60XpXsCqjqAlF36S_p3SDn30EU7yIo_TOJvH_9BpVqZJmS2L33Dt68kV43WbyXtSNopx39n7W2xHvKIOkVllid89kSRNL-aJXPNtamdtbzhsNEGfywXW-wfL4yS9rgEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_280731498\",\"explicit.stat_3676141501\",\"explicit.stat_789117908\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T12:10:30.841Z",
+          "priceDivine": 0.0157,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T12:10:30.841Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q3QrCMAyF3yXXQ1b_tvkaXsqQukWNVFfaTB2j7246ESYognfNOfma5PTgWXPrYdVDY5maC6zAY9U6vTMIIQHuLIq21tYeySEkAyHApn95-lKLvCfD6J4G1SLj3RqqiCcR2E7zNJupeZFL61WbVsBNmUBNPk6S_r02HkPyEZ4ts6Waq0Wq_qGzvFAqK9Ifo8tQjq54Xrcd1aNnpRkPjeveYjvhDU2MzGlH_O6JJGkGMc_kq2-_Ns61luNGI3RYLrIhPABylxzkrgEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_280731498\",\"explicit.stat_458438597\",\"explicit.stat_473429811\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T12:12:18.763Z",
+          "priceDivine": 0.1403,
+          "sampleSize": 8,
+          "exchangeObservation": {
+            "currencyId": "chaos",
+            "rate": 0.0561,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T12:12:18.763Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q0QrCMAxF_yXPQ5ybrPM3fJQhdYsaqa60mTpG_910IkxQH3xL781JkzuAZ82dh9UArWVqL7ACj3Xn9M4ghAS4tyjaWlt7JIeQjIQAm-Hl6Usj8p4Mo3sa1IiMd2uoJp5FYLtQ8yJL81JJ61WbTsBNlUBDPv4k_XttPIbkI5wvVZ6pZVn8BRdZvihVmv6Gq1BNjnget528J2WtGQ-t699SO-ENTUzMaUf87okkYQYxz-Trb1Nb5zrLcaMJOi4X2RAe_lk-LK0BAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_280731498\",\"explicit.stat_458438597\",\"explicit.stat_789117908\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T12:14:06.970Z",
+          "priceDivine": 0.6964,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "chaos",
+            "rate": 0.0561,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T12:14:06.970Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q0QrCMAxF_yXPQ5xO1vkbPsoYdYsaqa60mTpG_910IkxQBN-ae3Oa5A7gWXPnYT1Aa5naC6zBY905vTMIIQHuLYq20dYeySEkIyHAdnh5-tKIvCfD6J4GNSLj3RqqiWcRqBZqni_TrFDSetWmE3BbJtCQj5Okf6-Nx5B8hLOVypZqVeT_wLkq0jQv5j8ml6GcHPE8rprUk2etGQ-t699SO-ENTUzMaUf87okkYQYxz-Trb7-2znWW40YTdFwusiE8ANHKSpKtAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_280731498\",\"explicit.stat_473429811\",\"explicit.stat_538241406\"]",
@@ -62283,128 +62853,398 @@
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_280731498\",\"explicit.stat_538241406\",\"explicit.stat_736967255\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T12:15:55.751Z",
+          "priceDivine": 0.1403,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "chaos",
+            "rate": 0.0561,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T12:15:55.751Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q3QrCMAyF3yXXQ-b-9TW8lCF1ixqprrSZOkbf3VQRJqgX3qXn5EuTM4Jjxb2D5QidYerOsASHTW_VViP4CHgwKNpKGXMgixA9CAHW48tT51bkHWlG-zSoFRlvRlNDPAvAJqniMp1ni0paL0r3Aq7rCFpy4Sfp3ynt0Ecf4TytkmyexcU_cJkWi6JM8vw3XPt6csTzuM3kPSkbxbjv7PCW2hGvqENiVlnid08kCdOLeSLXfJvaWdsbDhtN0MdygfX-DmktuSytAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_2974417149\",\"explicit.stat_3102607795\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T12:17:44.914Z",
+          "priceDivine": 0.0029,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T12:17:44.914Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QTW7CMBCF7zLrCOEQSMw1uowiZJKhncollj0Bosh3ZxxUKUjQRXfj9_zNz5sgsOEhwH6C3jH1Z9hDwHbw5mgRYgY8OhTtwzj3RR4hmwkB6unXM-dO5BNZRv8wqBMZb85SS7xKwCGvtFJVketK_l6MHYSsmww6CmmUACdjA8bsNa3LolClKvR_6I1a57t1Wert33QTm8Udj_sOi_eibA3jZ-_Hp-C-8Yo2heaNJ372RJI8o5g_FNp3XXvvB8dpowU6L5fYGO9A_QMFsAEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_2974417149\",\"explicit.stat_3141070085\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T12:19:36.629Z",
+          "priceDivine": 0.0842,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "chaos",
+            "rate": 0.0561,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T12:19:36.629Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QywrCMBBF_2XWRRqNtPU3XEqR2I46Em1Ipj4o-XcnilBBXbib3JszjztAYMN9gMUAnWPqTrCAgE3vzcYixAz45lC0pXFuTx4hexACrIaXZ06tyFuyjP5pUCsyXp2lhniSgPW0rJQq9bQq5e_Z2F7IVZ1BSyGNEmBrbMCYfaarQmtVKF39Q8-UVnmR5-X8N13HenTH87716D0qG8O46_ztLbgDXtCm0LzxxO-eSJJnFPNIofnWtfO-d5w2GqGP5RIb4x2uRybdsAEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_2974417149\",\"explicit.stat_3174700878\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T12:21:26.960Z",
+          "priceDivine": 0.0029,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T12:21:26.960Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q3QrCMAyF3yXXQ6wWuvkaXsqQukWNVFfazB9G391UESYognfNOfma5AwQ2XIfYTFA55m6EywgYtMHu3EIqQC-eRRtab3fU0AoHoQAq-Hl2VMr8pYcY3ga1IqMV--oIZ5kYD0rK6VKPatK6T1b1wu5qgtoKeZRAmyti5iKz3RltFZG6eofeq6MNtNpaX7MrlM9uuN533pUj56NZdx14fYW3AEv6HJowQbid08kyTOJeaTYfPu1C6H3nDcaoY_lMpvSHRaC8AiwAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_2974417149\",\"explicit.stat_3248607513\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T12:23:17.857Z",
+          "priceDivine": 0.0029,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T12:23:17.857Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QTY7CMAyF7-J1hSYlTFuuwbKqUKY1YBRolLgwqMrdcUBIRQIW7Jz38vnnjRDY8BBgOULvmPojLCFgO3jzZxFiBnxxKNrKOLcjj5DdCAHq8eGZYyfyhiyjvxvUiYz_zlJLPEvAOi8rpUqdV6X8PRk7CFk3GXQU0igBNsYGjNlruiq0VoXS1Tf0PNfl70-xUPPPdBObyR33-9aT96RsDeO295en4PZ4RptC88YTP3siSZ5RzAOF9l3X3vvBcdpogt6WS2yMV5UGCjKwAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_2974417149\",\"explicit.stat_3291658075\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T12:25:11.120Z",
+          "priceDivine": 0.0057,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T12:25:11.120Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QTW6DMBCF7zJrVNWUFMw1soxQ5MKQTOQEyx7SRsh37zgoEkhtFtmN3_M3P2-CwIbHAPUEg2MaLlBDwHb05ssixAz45lC0rXHuSB4huxMC7KaHZy6dyD1ZRj8b1ImMP85SS_yWgH1eaaWqIteV_L0aOwq5azLoKKRRAvTGBozZ37Qui0KVqtCv0B-5Vp-b6r3cPKeb2CzumO_bL96LsjWMh8HfVsGd8BttCs0bT7z2RJI8o5hnCu1_XQfvR8dpowV6Xy6xMf4CDzhgDLABAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_2974417149\",\"explicit.stat_3377888098\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T12:27:04.884Z",
+          "priceDivine": 0.0043,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T12:27:04.884Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q3QrCMAyF3yXXQ9wcrNtreDmG1C1qpG6lzfxh9N1NFWGCInjXnJOvSc4EnjWPHqoJBss09FCBx3Z0emsQQgJ8syjaWlt7IIeQPAgB6unl6b4TeUeG0T0N6kTGqzXUEi8isMlUmaYqz0olvWdtRiHrJoGOfBwlwE4bjyH5TJdFnqdFmpf_0KtVUSillr9mN6GZ3fG8bzOrZ89WM-4Hd3sL7ogXNDE0px3xuyeS5BnEPJFvv_06ODdajhvN0MdykQ3hDrjiJSGwAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_2974417149\",\"explicit.stat_3417711605\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T12:28:59.251Z",
+          "priceDivine": 0.0029,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T12:28:59.251Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QTQ6CMBCF7zJrYqyigNdwaYipMOqYKk07qIT07k4lJpioC3fT9_rNz-vBs-bWw6qHxjI1F1iBx6p1emcQQgLcWRRtra09kkNInoQAm_7l6Ust8p4MoxsMqkXGuzVUEU8isJ3lhVJ5Oity-XvVphVyUyZQk4-jBNhr4zEkn-kiS1OVqbT4h54Lmim1nC5-02UoR3cM921H71FZacZD47q34E54QxNDc9oRv3siSZ5BzDP56lvXxrnWctxohD6Xi2wID5opE6ewAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_2974417149\",\"explicit.stat_3556824919\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T12:30:54.081Z",
+          "priceDivine": 0.0229,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T12:30:54.081Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q3YrCMBCF32Wui5Aat42v4aWUkm3HdSTakEx1peTdd1JZqOCy4N3knHzzcyaIbHmMsJ1g8EzDBbYQsRuD_XQIqQC-exRtZ70_UkAoZkKA_fTr2Usv8oEcY3gY1IuM395RR7zKQFvWRqlal6aWv1frRiH3TQE9xTxKgIN1EVPxmjaV1qpS2rxDrzebj7rURv1DN6lZ3PG4r128F2VnGb-GcH8K7oQ3dDm0YAPxsyeS5JnEPFPs_uo6hDB6zhst0Hm5zKb0A6p5W4iwAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_2974417149\",\"explicit.stat_3676141501\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T12:32:49.673Z",
+          "priceDivine": 0.0057,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T12:32:49.673Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QywrCMBBF_2XWRYxG2_obLqVIbEcdiTYkUx-U_LsTRaigLtxN7s2Zx-0hsOEuwKKH1jG1J1hAwLrzZmMRYgZ8cyja0ji3J4-QPQgBVv3LM6dG5C1ZRv80qBEZr85STTxKwHpSlEoVelIW8vdsbCfkqsqgoZBGCbA1NmDMPtNlrrXKlS7_oafzfK60mo3Vb7qK1eCO533rwXtQ1oZx1_rbW3AHvKBNoXnjid89kSTPKOaRQv2ta-t95zhtNEAfyyU2xjs1-rX1sAEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_2974417149\",\"explicit.stat_3791899485\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T12:34:45.499Z",
+          "priceDivine": 0.0029,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T12:34:45.499Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q3YrCMBCF32Wuy0LcSBNfw0spEttRR7I2JFN_KHl3J4pQQb3Yu8k5-ebnjJDY8ZBgMUIfmPojLCBhO0S38Qi5Ar4GFG3pQthTRKjuhACr8em5YyfyljxjfBjUiYyX4Kkl_inAemasUkbPrJG_J-cHIVdNBR2lMkqArfMJc_WetrXWqlba_of-ra0y1moz_043uZnc8bhvPXlPytYx7vp4fQnugGf0JbToIvGrJ5LkmcX8o9R-6trHOAQuG03Q-3KFzfkGdpJ_hLABAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_2974417149\",\"explicit.stat_3973629633\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T12:36:42.341Z",
+          "priceDivine": 0.0243,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T12:36:42.341Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QywrCMBBF_2XWRegD2_gbLqVIbKc6Em1Ipj4o-XcnFqGCunA3uTdnHncEz5oHD6sResvUn2EFHpvB6Z1BCAnw3aJoa23tgRxC8iQE2IwvT59bkTsyjG4yqBUZb9ZQQ7yIwDarVJpWRaYq-XvRZhByUyfQko-jBOi08RiSz7QqiyIt00L9Q-eqzJeZWub5b7oO9eyO6b7t7D0rG8247939LbgjXtHE0Jx2xO-eSJJnEPNEvvnWtXdusBw3mqHP5SIbwgP9lbDJsAEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_2974417149\",\"explicit.stat_458438597\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T12:38:43.272Z",
+          "priceDivine": 0.8647,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "chaos",
+            "rate": 0.0561,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T12:38:43.272Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QywrCMBBF_2XWRahGmvgbLqVIbEcdiTYkUx-U_LsTRaigLtxN7s2Zxx0gsuU-wmKAzjN1J1hAxKYPduMQUgF88yja0nq_p4BQPAgBVsPLs6dW5C05xvA0qBUZr95RQzzJwHqqTVlqNTVa_p6t64Vc1QW0FPMoAbbWRUzFZ9pUSpVVqcw_tJprNdNzU_2G61SPznietx69R2VjGXdduL3ldsALupxZsIH43RNJ4kxiHik237p2IfSe80Yj9LFcZlO6A7pMsmGvAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_2974417149\",\"explicit.stat_473429811\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T12:40:49.629Z",
+          "priceDivine": 0.02,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T12:40:49.629Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q0QrCMAxF_yXPQ6gWtvkbPsqQumUaqa60mTpG_910IkxQH3xr7s1pkjtCYMN9gPUInWPqLrCGgHXvzd4ixAx4cCjaxjh3JI-QTYQA2_HlmUsjckuW0T8NakTGu7NUEy8SsFsWpVKFXpaF9F6N7YXcVhk0FNIoAVpjA8bsM13mWqtc6fIfWuerNFip33AVq9kZz_N2s3r2rA3jofPDW24nvKFNmXnjid89kSTOKOaZQv3t18773nHaaIZOyyU2xgcsq_6GrwEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_2974417149\",\"explicit.stat_538241406\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T12:42:59.044Z",
+          "priceDivine": 0.01,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T12:42:59.044Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QywrCMBBF_2XWRUyN2vobLqVIbEcdiTYkUx-U_LsTRaigLtxN7s2Zx-0hsOEuwKKH1jG1J1hAwLrzZmMRYgZ8cyja0ji3J4-QPQgBVv3LM6dG5C1ZRv80qBEZr85STTxKwDovSqUKnZeF_D0b2wm5qjJoKKRRAmyNDRizz3Q511rNlS7_oaeTItdKj2e_4SpWgzOe560H70FZG8Zd629vuR3wgjZl5o0nfvdEkjijmEcK9beurfed47TRAH0sl9gY73Jsol6vAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_2974417149\",\"explicit.stat_736967255\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T12:45:09.188Z",
+          "priceDivine": 0.1122,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "chaos",
+            "rate": 0.0561,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T12:45:09.188Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QywrCMBBF_2XWRWittvE3XEqR2I46Em1Ipj4o-XcnLUIFdeFucm_OPG4PnjV3HlY9tJapvcAKPNad0zuDEBLgh0XR1traIzmEZCAE2PQvT18akfdkGN1oUCMy3q2hmngWgW1WqjQt80yV8veqTSfkpkqgIR9HCbDXxmNIPtOqyPO0SHP1D13Ml2pZZIvFb7gK1eSM8bzt5D0pa814aN3jLbcT3tDEzJx2xO-eSBJnEPNMvv7WtXWusxw3mqDDcpEN4QmvVLZmrwEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_2974417149\",\"explicit.stat_789117908\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T12:47:21.137Z",
+          "priceDivine": 0.0029,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T12:47:21.137Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QwQrCMBBE_2XPRWwptOlveJQisV11JdqQbNVS8u9uLEILiuAtmcnL7M4InjX3HqoROsvUXaECj03v9N4ghAR4sCjaRlt7IoeQvAgBtuPb09dW5AMZRjcZ1IqMD2uoIV5FYJeVKk3LPFOlvL1p0wu5rRNoyccoAQ7aeAzJZ1oVeZ4Waa7-oYuYXaj1j-g61LM1pvV2s_vs2GjGY-eGRW9nvKOJnTntiJeeSFJnEPNCvvn2a-dcbzlONENfw0U2hCcDOIo4rwEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_3102607795\",\"explicit.stat_3141070085\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T12:49:32.751Z",
+          "priceDivine": 0.0029,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T12:49:32.751Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q2QrCMBBF_2Wei6R1aetv-FiKxHbUkWhDMnWh5N-dKEIFRfBtcm_OLHcAz5p7D8sBOsvUnWAJHpve6Y1BCAnwzaJoK23tnhxC8iAEqIaXp0-tyFsyjO5pUCsyXq2hhngSgXVWlGlazLKykL9nbXohqzqBlnwcJcBWG48h-UhPU5UtVJ6X8__oWapypYofdB3q0R3P-9aj96hsNOOuc7e34A54QRNDc9oRv3siSZ5BzCP55lvXzrnectxohD6Wi2wId4_VprGwAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_3102607795\",\"explicit.stat_3174700878\"]",
@@ -62416,9 +63256,24 @@
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_3102607795\",\"explicit.stat_3291658075\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T12:51:45.067Z",
+          "priceDivine": 0.0014,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T12:51:45.067Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q3QrCMAyF3yXXQ7ap-_E1vBxD6hY1Ul1pM3WMvrupIkxQBO_Sc_rl54zgWHHvYDVCZ5i6M6zAYdNbtdUIPgIeDIq2VsYcyCJED0KAanx56tyKvCPNaJ8GtSLjzWhqiGcB2KRFmSTFIi0L-XtRuheyqiNoyYVRAuyUduijj_Q8idMszvNy-Redlkm2LOL8B137enLH877N5D0pG8W47-zwFtwRr6hDaFZZ4ndPJMnTi3ki13zr2lnbGw4bTdDHcoH1_g4uquBgsAEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_3102607795\",\"explicit.stat_3973629633\"]",
@@ -62430,310 +63285,970 @@
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_3102607795\",\"explicit.stat_736967255\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T12:53:58.261Z",
+          "priceDivine": 0.0029,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T12:53:58.261Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q3QrCMAyF3yXXQ7ap-_E1vBxD6hY1Ul1pM3WMvrupIkxQBO_Sc_rl54zgWHHvYDVCZ5i6M6zAYdNbtdUIPgIeDIq2VsYcyCJED0KAanx56tyKvCPNaJ8GtSLjzWhqiGcB2KRFmSTFIi0L-XtRuheyqiNoyYVRAuyUduijj_Q8idMszvNy-Q-dz7Myy9PlD7j29eSM53mbyXtSNopx39nhLbcjXlGHzKyyxO-eSBKnF_NErvnWtbO2Nxw2mqCP5QLr_R37mLHgrwEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_3141070085\",\"explicit.stat_3174700878\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T12:56:16.264Z",
+          "priceDivine": 0.0029,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T12:56:16.264Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q3Q6CMAyF36XXxIBiQF_DS0LIhKI1E5at-BOyd7eTmGCiMfFuPaff2p4RHCseHGxH6A1T38EWHNaDVXuN4CPgu0HRdsqYI1mE6EkIUIwvT3WNyC1pRjsZ1IiMN6OpJl4EoFrmmyTJ0-Uml96L0oOQRRlBQy6MEqBV2qGPPtKrJE3iLI7z9X90lgY4-zG79OXsjum-albPnrViPPT2_hbcCa-oQ2hWWeJ3TyTJ04t5Jld_-7W3djAcNpqhz-UC6_0D1i7687ABAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_3141070085\",\"explicit.stat_3248607513\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T12:58:36.875Z",
+          "priceDivine": 0.0029,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T12:58:36.875Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QywrCMBBF_2XWRZpaNfobLqVIbEcdiTYkUx-U_LsTRaigLtxN7s2Zx-0hsOEuwKKH1jG1J1hAwLrzZmMRYgZ8cyja0ji3J4-QPQgBVv3LM6dG5C1ZRv80qBEZr85STTxKwLrQc6V0Wcy1_D0b2wm5qjJoKKRRAmyNDRizj_RYlSqf5bme_EUXpZ7ms4ka_6arWA3ueN63HrwHZW0Yd62_vQV3wAvaFJo3nvjdE0nyjGIeKdTfurbed47TRgP0sVxiY7wDVaoAybABAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_3141070085\",\"explicit.stat_3291658075\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T13:01:02.039Z",
+          "priceDivine": 0.0086,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T13:01:02.039Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q2QrCMBBF_2WeizR1S_0NH6VIbEcdiTYkUxdK_t2JIlRQBN8m9-bMcnsIbLgLsOihdUztCRYQsO682ViEmAHfHIq2NM7tySNkD0KAVf_yzKkReUuW0T8NakTGq7NUE48SsC50qZSeFKWWv2djOyFXVQYNhTRKgK2xAWP2kR6ricrnea6nf9FFqWZTnc9_0FWsBnc871sP3oOyNoy71t_egjvgBW0KzRtP_O6JJHlGMY8U6m9dW-87x2mjAfpYLrEx3gHPlGr3sAEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_3141070085\",\"explicit.stat_3556824919\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T13:02:00.091Z",
+          "priceDivine": 0.0538,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T13:02:00.091Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QTW7CMBCF7zLrCMUhoQ7XYIkiZJKBDjLEsie0UeS7dxyEFKS2C3bj9_zNz5sgsOEhwHaC3jH1N9hCwHbw5mgRYgY8OhRtZ5z7JI-QzYQA--npmVsn8okso38Y1ImM385SS7xKwKHQtVK6LGotf-_GDkLumww6CmmUACdjA8bsV3qtSpV_5Lmu3qKraqOLslb1_3QTm8Udj_sOi_eibA3juffjS3AX_EKbQvPGE796IkmeUcwrhfavrr33g-O00QKdl0tsjD9q1VFzsAEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_3141070085\",\"explicit.stat_3676141501\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T13:02:58.097Z",
+          "priceDivine": 0.0043,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T13:02:58.097Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q3QrCMAyF3yXXQ1Z_517DSxlSt0wjdStt5g-j7246ESaoF94l5_RLk9ODZ82dh7yH1jK1DeTgseyc3huEkADfLYq20dYeySEkAyHAtn95uqlErskwuqdBlch4s4ZK4kkEdtNsrVQ2n64zeXvRphNyWyRQkY9fCVBr4zEkH-mZmqt0labZ4i96uVrKgEWqftNFKEZ3PO_bjfpRWWrGQ-vub8Gd8Iomhua0I373RJI8g5hn8uW3qa1zneW40QgdlotsCA_1Vr8OsAEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_3141070085\",\"explicit.stat_3791899485\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T13:03:56.182Z",
+          "priceDivine": 0.0143,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T13:03:56.182Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q3YrCMBCF32WuizTaxcTX8FJKybbTdSTakEx1peTdd6IstOCy4N3knHzzcyaIbHmMsJtg8EzDBXYQsR2D_XQIqQC-exRtb70_UkAoHoQAh-nXs5dO5J4cY3ga1ImM395RS7zKQLPWRildrY2Wv1frRiEPdQEdxTxKgN66iKl4SW9UpcptWeqPt-itUdqY6j-6TvXsjud9zew9K1vL-DWE-yK4E97Q5dCCDcRLTyTJM4l5ptj-1XUIYfScN5qhj-Uym9IPtj51f7ABAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_3141070085\",\"explicit.stat_458438597\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T13:04:54.114Z",
+          "priceDivine": 0.7244,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "chaos",
+            "rate": 0.0561,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T13:04:54.114Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QywrCMBBF_2XWRVptMfU3XEqR2E51JNqQTH1Q8u9OLEIFdeFucm_OPO4AnjX3HlYDdJapO8MKPNa90zuDEBLgu0XR1traAzmE5EkIsBlenj43IrdkGN1oUCMy3qyhmngWge1clVmm8nmp5O9Fm17ITZVAQz6OEqDVxmNIPtKLLM_SZZqq4h86L1S-UEW5_A1XoZqcMZ63nbwnZa0Z9527v-V2xCuamJnTjvjdE0niDGKeyNffunbO9ZbjRhP0uVxkQ3gA5elSv68BAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_3141070085\",\"explicit.stat_538241406\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T13:05:52.095Z",
+          "priceDivine": 0.1417,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T13:05:52.095Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QywrCMBBF_2XWRZpaNfobLqVIbEcdiTYkUx-U_LsTRaigLtxN7s2Zx-0hsOEuwKKH1jG1J1hAwLrzZmMRYgZ8cyja0ji3J4-QPQgBVv3LM6dG5C1ZRv80qBEZr85STTxKwLrQc6V0Wcy1_D0b2wm5qjJoKKRRAmyNDRizj_RYlSqf5bme_ENPxrooVZlPf8NVrAZnPM9bD96DsjaMu9bf3nI74AVtyswbT_zuiSRxRjGPFOpvXVvvO8dpowH6WC6xMd4BLclCgK8BAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_3141070085\",\"explicit.stat_789117908\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T13:06:49.994Z",
+          "priceDivine": 0.0043,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T13:06:49.994Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QwQ6CMBBE_2XPxIBiAH_DIyGkwqprKjTtohLSf3erMcFEY-Ktnenr7M4EjhUPDjYT9Iap72ADDpvBqp1G8BHwaFC0rTLmSBYhehAClNPLU10r8p40o30a1IqMN6OpIV4EoF7mRZLk6bLI5e1F6UHIsoqgJReiBNgr7dBHH-lVkiZxFsf5-h86C9lZEf-Irnw1W-O5Xj27z46NYjz0dnzr7YRX1KEzqyzxuyeS1OnFPJNrvv3aWzsYDhPN0MdwgfX-DlydauavAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_3174700878\",\"explicit.stat_3248607513\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T13:07:47.928Z",
+          "priceDivine": 0.0014,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T13:07:47.928Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QywrCMBBF_2XWRdpabfQ3XJYisR11JNqQTH1Q8u9OFKGCunA3uTdnHncAz5p7D8sBOsvUnWAJHpve6Y1BCAnwzaJoK23tnhxC8iAEqIaXp0-tyFsyjO5pUCsyXq2hhngSgXWuFlmminyh5O9Zm17Iqk6gJR9HCbDVxmNIPtLTrCzKNFXlf3ReqHlazrLpb7oO9eiO533r0XtUNppx17nbW3AHvKCJoTntiN89kSTPIOaRfPOta-dcbzluNEIfy0U2hDs5hTLGsAEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_3174700878\",\"explicit.stat_3291658075\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T13:08:45.744Z",
+          "priceDivine": 0.0014,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T13:08:45.744Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Qyw6CMBBF_2XWxAA-KP6GS0JMhVHHVGnawUdI_92pxgQTdeFuem_PPO4AnjX3HpYDdJapO8ESPDa90xuDEBLgm0XRVtraPTmE5EEIUA0vT59akbdkGN3ToFZkvFpDDfEkAutclVmmZnmp5O9Zm17Iqk6gJR9HCbDVxmNIPtLTrJgVaaqK_-i8zBZzlRbz33Qd6tEdz_vWo_eobDTjrnO3t-AOeEETQ3PaEb97IkmeQcwj-eZb18653nLcaIQ-lotsCHeju1j4sAEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_3174700878\",\"explicit.stat_3377888098\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T13:09:43.579Z",
+          "priceDivine": 0.0029,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T13:09:43.579Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q3QrCMAyF3yXXQzYVWn0NL2WMumUaqa60mT-MvrvpRJigCN415-RrkjNAYMN9gPUAnWPqzrCGgHXvzc4ixAz47lC0jXHuQB4hGwkBtsPLM-dG5JYso38a1IiMN2epJp4loJrrVVHo5XylpfdibC_ktsygoZBGCdAaGzBmH-lFoZYqz7X6j14opbXOf80uYzm543lfNaknz9ow7jt_fwvuiFe0KTRvPPG7J5LkGcU8Uai__dp53ztOG03QcbnExvgAFGEd1bABAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_3174700878\",\"explicit.stat_3556824919\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T13:10:43.386Z",
+          "priceDivine": 0.0014,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T13:10:43.386Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QywrCMBBF_2XWRWytNvU3XJYisR11JNqQTH1Q8u9OFKGCunA3uTdnHncAz5p7D8sBOsvUnWAJHpve6Y1BCAnwzaJoK23tnhxC8iAEqIaXp0-tyFsyjO5pUCsyXq2hhngSgXWmyjRVeVYq-XvWpheyqhNoycdRAmy18RiSj_QsLfJiOlXFf_R8vlBZXqblb7oO9eiO533r0XtUNppx17nbW3AHvKCJoTntiN89kSTPIOaRfPOta-dcbzluNEIfy0U2hDsG-mN8sAEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_3174700878\",\"explicit.stat_3676141501\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T13:11:41.259Z",
+          "priceDivine": 0.0072,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T13:11:41.259Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QywrCMBBF_2XWRRqtbfU3XEqR2I46Em1Ipj4o-XcnFqGCunA3uTdnHrcHz5o7D8seWsvUnmEJHuvO6a1BCAnw3aJoK23tgRxC8iQEWPcvT58bkXdkGN1gUCMy3qyhmngSgc20XChVZtNFKX8v2nRCrqsEGvJxlAA7bTyG5CM9U0VWpGlZ_EfnRa4yNU_Vb7oK1eiO4b7N6D0qa824b939LbgjXtHE0Jx2xO-eSJJnEPNEvv7WtXWusxw3GqHP5SIbwgOZeY0BsAEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_3174700878\",\"explicit.stat_3973629633\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T13:12:39.170Z",
+          "priceDivine": 0.0072,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T13:12:39.170Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Qyw6CMBBF_2XWxAgYefyGS0JMhVHHVGjawUdI_92pxgQSdeFuem_PPO4IjhUPDsoResPUd1CCw2awaqcRfAR8NyjaRhlzJIsQPQkBqvHtqa4VeU-a0b4MakXGm9HUEC8CsE3yIo7zVVLk8vei9CBkVUfQkgujBNgr7dBHH-k0zlbZcpln_9FFlq6TYp2mv-na15M7XvdtJ-9J2SjGQ2_vs-BOeEUdQrPKEs89kSRPL-aZXPOta2_tYDhsNEGfywXW-wdRFog9sAEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_3174700878\",\"explicit.stat_458438597\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T13:13:36.958Z",
+          "priceDivine": 0.0386,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T13:13:36.958Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QTQ6CMBCF7zJrYkQxFK_h0hBSYdQxVZp2UAnp3Z1iTDBRF-6m7_WbnzeAZ82dh_UArWVqL7AGj3Xn9M4ghAS4tyjaRlt7JIeQjIQA2-Hl6Usj8p4Mo3sa1IiMd2uoJp5FoFqoIk1VtiiU_L1q0wm5LRNoyMdRAuy18RiSj_QyzbN8Plf5X3S2UtlSrYr8N1yGcnLG87xq8p6UtWY8tK5_y-2ENzQxM6cd8bsnksQZxDyTr791bZ3rLMeNJui4XGRDeACssYSNrwEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_3174700878\",\"explicit.stat_736967255\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T13:14:34.767Z",
+          "priceDivine": 0.0029,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T13:14:34.767Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QywrCMBBF_2XWRdqqTetvuJQisR11JNqQTH1Q8u9OFKGCunA3uTdnHncAz5p7D4sBOsvUnWABHpve6Y1BCAnwzaJoS23tnhxC8iAEWA0vT59akbdkGN3ToFZkvFpDDfEkAuu8rLKsnOVVKX_P2vRCruoEWvJxlABbbTyG5CM9zdRMpWmp_qLVtKgKlc_nv-E61KMznuetR-9R2WjGXedub7kd8IImZua0I373RJI4g5hH8s23rp1zveW40Qh9LBfZEO65qYCKrwEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_3174700878\",\"explicit.stat_789117908\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T13:15:32.616Z",
+          "priceDivine": 0.0029,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T13:15:32.616Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q3QrCMAyF3yXXQzYVuu01vBxD6hY1UrfSZv4w-u6mirCBInjXnJOvSc4InjUPHsoResvUd1CCx2ZwemcQQgJ8tyjaRlt7JIeQPAkBqvHt6a4VeU-G0b0MakXGmzXUEC8isF3mRZbl62WRS-9Fm0HIqk6gJR9HCbDXxmNIPtKrTK1VmubqL1rF2apIf8B1qCdnvM7bTurJs9GMh97dZ7md8IomZua0I557IkmcQcwz-ebbr71zg-W40QR9LhfZEB4VxbzUrwEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_3248607513\",\"explicit.stat_3291658075\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T13:16:30.417Z",
+          "priceDivine": 0.0029,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T13:16:30.417Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QywrCMBBF_2XWRWy1NfU3XJYisR11JNqQTH1Q8u9OFKGCunA3uTdnHncAz5p7D8sBOsvUnWAJHpve6Y1BCAnwzaJoK23tnhxC8iAEqIaXp0-tyFsyjO5pUCsyXq2hhngSgXWmyjRV86xU8vesTS9kVSfQko-jBNhq4zEkH-lZNlfFdJGns__oMi1yJfxvug716I7nfevRe1Q2mnHXudtbcAe8oImhOe2I3z2RJM8g5pF8861r51xvOW40Qh_LRTaEOxvnQfCwAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_3248607513\",\"explicit.stat_3973629633\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T13:17:28.144Z",
+          "priceDivine": 0.0029,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T13:17:28.144Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q3QrCMAyF3yXXQ9ym-_E1vBxD6hY1Ul1pM3WMvrupIkxQBO_Sc_rl54zgWHHvYDVCZ5i6M6zAYdNbtdUIPgIeDIq2VsYcyCJED0KAanx56tyKvCPNaJ8GtSLjzWhqiGcB2CRFGcfFIikL-XtRuheyqiNoyYVRAuyUduijj3SaLIpsni_j9C-6zNMsKbP0B137enLH877N5D0pG8W47-zwFtwRr6hDaFZZ4ndPJMnTi3ki13zr2lnbGw4bTdDHcoH1_g7pSpE1sAEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_3248607513\",\"explicit.stat_736967255\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T13:18:25.890Z",
+          "priceDivine": 0.0029,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T13:18:25.890Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QywrCMBBF_2XWRWxrX_6Gy1IktqOORBuSqQ9K_t2JIlRQF-4m9-bM447gWPHgYDlCb5j6EyzBYTtYtdEIPgK-GRRtpYzZk0WIHoQA9fjy1KkTeUua0T4N6kTGq9HUEs8CsE7KKo7LRVKV8ves9CBk3UTQkQujBNgq7dBHH-k0WZT5vMji9B-6SPMqL5Is-w03vpmc8TxvPXlPylYx7np7e8vtgBfUITOrLPG7J5LE6cU8kmu_de2tHQyHjSboY7nAen8H9Dzh_q8BAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_3291658075\",\"explicit.stat_3417711605\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T13:19:23.623Z",
+          "priceDivine": 0.0043,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T13:19:23.623Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q2QrCMBBF_2WeizRVu_gbPkqR2I46Em1Ipi6U_LsTRaigCL5N7s2Z5Q7gWXPvYTFAZ5m6EyzAY9M7vTEIIQG-WRRtqa3dk0NIHoQAq-Hl6VMr8pYMo3sa1IqMV2uoIZ5EYJ2VlVLlLKtK-XvWphdyVSfQko-jBNhq4zEkH-lpVql8XqbF_C96popCqTz9QdehHt3xvG89eo_KRjPuOnd7C-6AFzQxNKcd8bsnkuQZxDySb7517ZzrLceNRuhjuciGcAeW3iZwsAEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_3291658075\",\"explicit.stat_3556824919\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T13:21:11.796Z",
+          "priceDivine": 0.0029,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T13:21:11.796Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QywrCMBBF_2XWRWy1mvgbLqVIbEcdiTYkUx-U_LsTRaigLtxN7s2Zx-0hsOEuwKKH1jG1J1hAwLrzZmMRYgZ8cyja0ji3J4-QPQgBVv3LM6dG5C1ZRv80qBEZr85STTxKwLpQOs_VtNBK_p6N7YRcVRk0FNIoAbbGBozZR3pS6HxWqvG8_Isuy5kqpjrXv-kqVoM7nvetB-9BWRvGXetvb8Ed8II2heaNJ373RJI8o5hHCvW3rq33neO00QB9LJfYGO-mjm5fsAEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_3291658075\",\"explicit.stat_3676141501\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T13:23:02.401Z",
+          "priceDivine": 0.0029,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T13:23:02.401Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QywrCMBBF_2XWRUy1tfU3XJYisR11JNqQTH1Q8u9OFKGCunA3uTdnHncAz5p7D8sBOsvUnWAJHpve6Y1BCAnwzaJoK23tnhxC8iAEqIaXp0-tyFsyjO5pUCsyXq2hhngSgXValEoV87Qs5O9Zm17Iqk6gJR9HCbDVxmNIPtKztFR5VkwX2V90vsjVXGVT9ZuuQz2643nfevQelY1m3HXu9hbcAS9oYmhOO-J3TyTJM4h5JN9869o511uOG43Qx3KRDeEOOQ2AIrABAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_3291658075\",\"explicit.stat_458438597\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T13:24:53.297Z",
+          "priceDivine": 0.0429,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T13:24:53.297Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QywrCMBBF_2XWRWxtNfU3XJYisR11JNqQTH1Q8u9OFKGCunA3uTdnHncAz5p7D8sBOsvUnWAJHpve6Y1BCAnwzaJoK23tnhxC8iAEqIaXp0-tyFsyjO5pUCsyXq2hhngSgXWmyjRVeVYq-XvWpheyqhNoycdRAmy18RiSj_QsK9N5oaaL4h86L1Q-U0W5-A3XoR6d8TxvPXqPykYz7jp3e8vtgBc0MTOnHfG7J5LEGcQ8km--de2c6y3HjUboY7nIhnAHW66XWa8BAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_3291658075\",\"explicit.stat_473429811\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T13:26:45.536Z",
+          "priceDivine": 0.0057,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T13:26:45.536Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q0QrCMAxF_yXPQ-x0uvkbPo4hdYsaqa60mTpG_91UESaoD7419-Y0yR3As-bOw2qA1jK1Z1iBx7pzemsQQgLcWxRtra09kENIHoQA5fDy9LkReUeG0T0NakTGmzVUE08isEnzQql8nha59F606YQsqwQa8nGUADttPIbkIz1LC7XI8uky-4eeL2dxsFK_4SpUozOe521G9ehZa8Z96_q33I54RRMzc9oRv3siSZxBzBP5-tuvrXOd5bjRCH0sF9kQ7s1J276vAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_3291658075\",\"explicit.stat_789117908\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T13:28:41.735Z",
+          "priceDivine": 0.0029,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T13:28:41.735Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q2wrCMBBE_2Wfi9h66eU3fJQisd3qSrQh2Xqh5N_dWIQWFMG3ZCYnszs9OFbcOSh6aA1Te4ECHFadVXuN4CPgh0HRNsqYI1mE6EUIsO3fnrrUIjekGe1gUC0y3o2mingWgF2S5XGcLZM8k7dXpTsht2UENbkQJUCjtEMffaQXSR6vV9k8Xf1DpyE7zec_oktfjtYY1tuN7qNjpRgPrX1MejvhDXXozCpLPPVEkjq9mGdy1bdfW2s7w2GiEfoaLrDePwHi2q8ArwEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_3377888098\",\"explicit.stat_3973629633\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T13:30:40.782Z",
+          "priceDivine": 0.0381,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T13:30:40.782Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QywrCMBBF_2XWRbQRm_obLqWU2I46Em1Ipj4o-XcnilBBXbib3JszjztAYMN9gOUAnWPqTrCEgE3vzcYixAz45lC0lXFuTx4hexACrIeXZ06tyFuyjP5pUCsyXp2lhniSgDrX5Wym53mp5e_Z2F7IdZVBSyGNEmBrbMCYfaSVKgqt9fRPuizUIi8XSv2mq1iN7njeV4_eo7IxjLvO396CO-AFbQrNG0_87okkeUYxjxSab10773vHaaMR-lgusTHeAQGYPsuwAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_3377888098\",\"explicit.stat_736967255\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T13:32:41.965Z",
+          "priceDivine": 0.0029,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T13:32:41.965Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QywrCMBBF_2XWRWyrNvU3XEqR2I46Em1Ipj4o-XcnFqGCunA3uTdnHrcHz5o7D8seWsvUnmEJHuvO6a1BCAnw3aJoK23tgRxC8iQEWPcvT58bkXdkGN1gUCMy3qyhmngSgU2myjRVs6xU8veiTSfkukqgIR9HCbDTxmNIPtJ5XhRKqel_dJEvykWRzee_4SpUozOG8zaj96isNeO-dfe33I54RRMzc9oRv3siSZxBzBP5-lvX1rnOctxohD6Xi2wID2yiKIWvAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_3417711605\",\"explicit.stat_3556824919\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T13:34:45.035Z",
+          "priceDivine": 0.0029,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T13:34:45.035Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QywrCMBBF_2XWRUxttfU3XJYisR11JNqQTH1Q8u9OFKGCunA3uTdnHncAz5p7D8sBOsvUnWAJHpve6Y1BCAnwzaJoK23tnhxC8iAEqIaXp0-tyFsyjO5pUCsyXq2hhngSgXValEoVWVoW8vesTS9kVSfQko-jBNhq4zEkH-lZphYLpebT_C86z-dFmpWq_E3XoR7d8bxvPXqPykYz7jp3ewvugBc0MTSnHfG7J5LkGcQ8km--de2c6y3HjUboY7nIhnAHRW3i97ABAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_3417711605\",\"explicit.stat_458438597\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T13:36:48.992Z",
+          "priceDivine": 0.0343,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T13:36:48.992Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Qy2rDMBBF_2XWpkR-xLJ_o0tjgmJP0imqLaRxm2D07x0lFBxIu-hudK_OPO4KgQ0vAdoVZsc0T9BCwGHx5mgRYgZ8dSjaq3HujTxCdiME6NYfz0yjyCeyjP5u0CgyXpylgfglAYdcN0rpMm-0_P00dhGy6zMYKaRRApyMDRizp3RRqrpWar-r_kOXlS4LXTX133Af-80Z9_MOm_emHAzjefbXh9ze8QttyswbT_zoiSRxRjE_KAy_dZ29XxynjTbobbnExvgN9hirsq8BAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_3417711605\",\"explicit.stat_473429811\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T13:38:54.443Z",
+          "priceDivine": 0.0029,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T13:38:54.443Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q0QrCMAxF_yXPQ6xON_0NH8eQukWNVFfaTB2j_246ESaoD7419-Y0ye3Bs-bWw7qHxjI1F1iDx6p1emcQQgLcWRRto609kkNIBkKAon95-lKLvCfD6J4G1SLj3RqqiCcR2M7ylVJ5Olvl0nvVphWyKBOoycdRAuy18RiSj_Q8VVmm1HK6-IdOs3kcrNRvuAzl6IznedtRPXpWmvHQuO4ttxPe0MTMnHbE755IEmcQ80y--vZr41xrOW40QoflIhvCA2D_51WvAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_3676141501\",\"explicit.stat_3973629633\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T13:41:03.049Z",
+          "priceDivine": 0.0295,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T13:41:03.049Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QywrCMBBF_2XWRUyrtfU3XJYisR11JNqQTH1Q8u9OFKGCunA3uTdnHncAz5p7D8sBOsvUnWAJHpve6Y1BCAnwzaJoK23tnhxC8iAEqIaXp0-tyFsyjO5pUCsyXq2hhngSgXValEoVs7Qs5O9Zm17Iqk6gJR9HCbDVxmNIPtJZvsjVTM2n6i-6XGR5WuZZ9puuQz2643nfevQelY1m3HXu9hbcAS9oYmhOO-J3TyTJM4h5JN9869o511uOG43Qx3KRDeEOimyQnbABAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_3676141501\",\"explicit.stat_736967255\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T13:43:14.703Z",
+          "priceDivine": 0.0029,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T13:43:14.703Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QywrCMBBF_2XWRUy1L3_DpRSJ7agj0YZk6oOSf3eiCBXUhbvJvTnzuAN41tx7WAzQWabuBAvw2PRObwxCSIBvFkVbamv35BCSByHAanh5-tSKvCXD6J4GtSLj1RpqiCcRWKdlpVQ5T6tS_p616YVc1Qm05OMoAbbaeAzJR3qWF7maq2yq_qGLWV7lRZplv-E61KMznuetR-9R2WjGXedub7kd8IImZua0I373RJI4g5hH8s23rp1zveW40Qh9LBfZEO5ZChiYrwEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_3791899485\",\"explicit.stat_458438597\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T13:45:27.793Z",
+          "priceDivine": 0.0561,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "chaos",
+            "rate": 0.0561,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T13:45:27.793Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QywrCMBBF_2XWRai2NPE3XEqR2I46Em1Ipj4o-XcnFaGCunA3uTdnHneAwIb7AMsBOsfUnWEJAZvem61FiBnw3aFoK-PcgTxCNhICrIeXZ86tyDuyjP5pUCsy3pylhniWgM1c6TxXxVwr-XsxthdyXWfQUkijBNgZGzBmH-lFpXOldaHKf-iiVMVClbr6DdexnpzxPG8zeU_KxjDuO39_y-2IV7QpM2888bsnksQZxTxRaL517bzvHaeNJui4XGJjfAA8zHiwrwEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_3791899485\",\"explicit.stat_538241406\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T13:47:46.671Z",
+          "priceDivine": 4,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "divine",
+            "rate": 1,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T13:47:46.671Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QywrCMBBF_2XWRWytmvgbLqVIbEcdiTYkUx-U_LsTRaigLtxN7s2Zx-0hsOEuwKKH1jG1J1hAwLrzZmMRYgZ8cyja0ji3J4-QPQgBVv3LM6dG5C1ZRv80qBEZr85STTxKwLpQOs9VWWglf8_GdkKuqgwaCmmUAFtjA8bsIz2Z61xpXarpP_R0oooyL8ez33AVq8EZz_PWg_egrA3jrvW3t9wOeEGbMvPGE797IkmcUcwjhfpb19b7znHaaIA-lktsjHf07GiPrwEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_3973629633\",\"explicit.stat_458438597\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T13:50:05.687Z",
+          "priceDivine": 0.071,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "chaos",
+            "rate": 0.0561,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T13:50:05.687Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q3YrCMBCF32Wuy4JN1cTX2EspJbajOxJtSKb-UPLuThShguuFd5Nz8s3PGSGy5SHCaoTeM_VHWEHEdgh24xBSAXz1KNqv9f6PAkJxJwRYj0_PHjuRt-QYw8OgTmS8eEct8U8GmlKb2UxXpdHy92TdIOS6LqCjmEcJsLUuYire0sos1aI0C6W-oau5rpSem-VnuE715IzHec3kPSlby7jrw_Ultz2e0eXMgg3Er55IEmcS80Cx_a9rH8LgOW80Qe_LZTalG3NV7QCvAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_3973629633\",\"explicit.stat_736967255\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T13:52:25.451Z",
+          "priceDivine": 0.0495,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T13:52:25.451Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QTQ6CMBCF7zJrYiIoUK_h0hBSYdQxVZp2UAnp3Z1qTDBRF-6m7_WbnzeCZ829h9UInWXqzrACj03v9NYghAR4sCjaWlt7IIeQPAgBNuPL0-dW5B0ZRvc0qBUZb9ZQQzyLQJ2Waj4vF6kq5e9Fm17ITZVASz6OEmCnjceQfKQzVWR5qvIs-4cWVuVFulz-hqtQTc54nldP3pOy0Yz7zg1vuR3xiiZm5rQjfvdEkjiDmCfyzbeunXO95bjRBH0sF9kQ7mZN6QevAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_3973629633\",\"explicit.stat_789117908\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T13:54:46.137Z",
+          "priceDivine": 0.0029,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T13:54:46.137Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QzQrCMBCE32XPRWwrtvE1PEopsV11JdqQbP2h5N3dVIQKiuAtmcmX2Z0BPGvuPawG6CxTd4YVeGx6p7cGISTAd4uirbW1B3IIyUgIsBlenj63Iu_IMLqnQa3IeLOGGuJZBOqsVGlaLjJVytuLNr2QmyqBlnyMEmCnjceQfKRzVeTLTC3z_B-6iNmFmv-IrkI1WeO5Xj25T46NZtx37v7W2xGvaGJnTjvid08kqTOIeSLffPu1c663HCeaoONwkQ3hAcoh1VmvAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_458438597\",\"explicit.stat_736967255\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T13:57:08.327Z",
+          "priceDivine": 0.0429,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T13:57:08.327Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QywrCMBBF_2XWRbC2NvU3XEqR2E51JNqQTH1Q8u9OFKEFdeFucm_OPO4AnjX3HlYDdJapO8MKPNa90zuDEBLgu0XR1traAzmE5EkIsBnenj43IrdkGN3LoEZkvFlDNfEsAttUlfO5ytJSyd-LNr2QmyqBhnwcJUCrjceQfKSzXGULlZfFP3CxWJbLIs3z33AVqtEVr-u2o_eorDXjvnP3SWxHvKKJkTntiKeeSJJmEPNEvv7WtXOutxw3GqHP5SIbwgPLmJH2rgEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2891184298\",\"explicit.stat_736967255\",\"explicit.stat_789117908\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T13:59:31.005Z",
+          "priceDivine": 0.0014,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T13:59:31.005Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q2wrCMBBE_2Wfi9h66eU3fCxFYrvqSrQh2Xqh5N_dVIQWFMG3ZCYnszs9OFbcOSh6aA1Te4ECHNadVTuN4CPgh0HRNsqYI1mEaCAEKPu3py6NyHvSjPZlUCMy3o2mmngWgG2S5XGcLZM8k7dXpTshyyqChlyIEmCvtEMffaTTxTpfp8lq9RccotN8_iO58tVoi9d229F9dKwV46G1j0ltJ7yhDpVZZYmnnkjSphfzTK7-9mtrbWc4TDRCh-EC6_0TKsNb4q4BAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_293638271\",\"explicit.stat_2974417149\",\"explicit.stat_3067892458\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T14:01:54.492Z",
+          "priceDivine": 0.01,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T14:01:54.492Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QSw7CMAxE7-J1heiHfrgGy6pCoTVgFGiUuEBV5e44IKSygAU7Z8bPsWcCx4oHB-sJesPUX2ANDtvBqp1G8BHwaFC0jTLmSBYhehIC1NPbU5dO5D1pRvsyqBMZ70ZTS7wIwDap0jwtkyKW1qvSg4B1E0FHLvwk_XulHfroC1xkWVzEWfUPnS7zoqySbFX-phvfzM54nbedvWdlqxgPvR0_cjvhDXXIzCpL_OmJJHF6Mc_k2m9Te2sHw2GjGfpcLrDePwBg8enbrwEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_293638271\",\"explicit.stat_2974417149\",\"explicit.stat_3141070085\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T14:02:52.719Z",
+          "priceDivine": 0.0229,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T14:02:52.719Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QwQ6CMAyG36VnYpigqK_hkRAzoWrNlGUrKiF7dzuMCR704K37_35d-w_gWXPnYTNAa5naK2zAY905vTcIIQHuLYq21daeyCEkIyFAObw9fW1EPpBhdC-DGpHxYQ3VxLMI7ObrbJmt5oWS1ps2nYBllUBDPv4k_QdtPIbkC1zkuSpUvv6HzlSu0iJNV4vfdBWqyRmv83aT96SsNeOxdf1Hbme8o4mZOe2IPz2RJM4g5oV8_W1q61xnOW40QcflIhvCEz4ltNCvAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_293638271\",\"explicit.stat_2974417149\",\"explicit.stat_3291658075\"]",
@@ -62745,23 +64260,68 @@
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_293638271\",\"explicit.stat_2974417149\",\"explicit.stat_3556824919\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T14:03:51.132Z",
+          "priceDivine": 0.0043,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T14:03:51.132Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q3QrCMAyF3yXXQ9iPbvM1vBxj1C1qpG6lzfxh9N1NFWG7EMG79Jx8aXImcKx4dLCdYDBMQw9bcNiOVu01go-AHwZF2yljTmQRohchQDV9PNV3Ih9IM9q3QZ3IeDeaWuJVAJqkTDdpkeSxtF6VHgWs6gg6cuEn6T8o7dBHX-A8y-I8zsp_6HS93hRJVsY_6NrXszPe5zWz96xsFeNxsI9Fbme8oQ6ZWWWJl55IEqcX80Ku_TZ1sHY0HDaaoa_lAuv9EzobyYWvAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_293638271\",\"explicit.stat_2974417149\",\"explicit.stat_4236566306\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T14:04:49.339Z",
+          "priceDivine": 0.0029,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T14:04:49.339Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QSw7CMAxE7-J1heiHFLgGS1Sh0LpgFGiUuHxU5e44RUhlAQt2zoyfY88AnjX3HtYDdJapu8AaPNa903uDEBLgh0XRNtraIzmEZCQE2A5vT18akVsyjO5lUCMy3q2hmngWgV22ylW-zMpUWq_a9AJuqwQa8vEn6W-18RiSL3BZFGmZFqt_6CLL1UKpfK5-01WoJme8zttN3pOy1oyHzj0-cjvhDU3MzGlH_OmJJHEGMc_k629TO-d6y3GjCTouF9kQnhqHX6CvAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_293638271\",\"explicit.stat_2974417149\",\"explicit.stat_458438597\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T14:05:47.642Z",
+          "priceDivine": 0.4208,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "chaos",
+            "rate": 0.0561,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T14:05:47.642Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q3Q6CMAyF36XXxASYAr6Gl4aQCVVrpixb8Sdk726HMcELvfCuO6df154RPGsePKxH6C1Tf4E1eGwHp3cGISTAD4uibbS1R3IIyUQIsB3fnr50Iu_JMLqXQZ3IeLeGWuJFBJqsyld5mRWptF61GQTc1gl05ONP0r_XxmNIvsCFUmmRquofWi1LlZfLqvgN16GeXfG6rpm9Z2WrGQ-9e3zEdsIbmhiZ04740xNJ0gxinsm336b2zg2W40YzdFousiE8ATDiup6uAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_293638271\",\"explicit.stat_2974417149\",\"explicit.stat_473429811\"]",
@@ -62773,16 +64333,46 @@
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_293638271\",\"explicit.stat_2974417149\",\"explicit.stat_789117908\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T14:06:46.799Z",
+          "priceDivine": 0.0029,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T14:06:46.799Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QSw7CMAxE7-J1hQhUpOUaLFGFQmvAKNAocfmoyt1xWiGVBSzYOTN-jj09BDbcBVj30Dqm9gprCFh33uwtQsyAnw5F2xjnTuQRsoEQYNu_PXNtRD6QZfSjQY3I-HCWauJZAnaLcrlaFgutpPVmbCfgtsqgoZB-kv6DsQFj9gXWea60yst_aF2USulyXvyGq1hNrhiv203ek7I2jMfWPz9iO-MdbYrMG0_86YkkaUYxLxTqb1Nb7zvHaaMJOiyX2BhfiZaCx64BAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_293638271\",\"explicit.stat_3067892458\",\"explicit.stat_3141070085\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T14:07:45.876Z",
+          "priceDivine": 0.0561,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "chaos",
+            "rate": 0.0561,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T14:07:45.876Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QSQ7CMAxF7-J1hTrQAa7BsqpQaA0YBRolLoOq3B0HhFQkYMHO-d_Psf8IjhUPDpYj9IapP8ESHLaDVRuN4CPgm0HRVsqYPVmE6EEIUI8vT506kbekGe3ToE5kvBpNLfEsAOt0kRVZlZaJtJ6VHgSsmwg6cuEn6d8q7dBHH-EsLspqkc7z6i86mSdxGcdV_ptufDM543neevKelK1i3PX29pbbAS-oQ2ZWWeJ3TySJ04t5JNd-m9pbOxgOG03Qx3KB9f4O1JADnK8BAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_293638271\",\"explicit.stat_3067892458\",\"explicit.stat_3291658075\"]",
@@ -62794,23 +64384,68 @@
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_293638271\",\"explicit.stat_3067892458\",\"explicit.stat_3556824919\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T14:08:45.893Z",
+          "priceDivine": 0.0286,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T14:08:45.893Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q3QrCMAyF3yXXQ3Rzf76Gl2NI3aJGqittpo7RdzdVhAnqhXfpOfnS5IzgWHHvYDVCZ5i6M6zAYdNbtdUIPgIeDIq2VsYcyCJED0KAanx56tyKvCPNaJ8GtSLjzWhqiGcB2MRlkiVFnC-k9aJ0L2BVR9CSCz9J_05phz76CCfzLC_KeJkWf9FpmhXxslyUv-na15MznudtJu9J2SjGfWeHt9yOeEUdMrPKEr97IkmcXswTuebb1M7a3nDYaII-lgus93fQrn7JrwEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_293638271\",\"explicit.stat_3067892458\",\"explicit.stat_4236566306\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T14:09:44.573Z",
+          "priceDivine": 0.0029,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T14:09:44.573Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QywrCMBBF_2XWRbTVWP0Nl6VIbKc6Em1Ipj4o-XcnFaGCunCX3DtnHrcHz5o7D-seWsvUnmENHqvO6Z1BCAnw3aJoG23tgRxCMhACFP3L0-da5IYMo3saVIuMN2uoIp5EYJuuMpXl6XImpRdtOgGLMoGafJwk9Y02HkPyEc6mapmv0vki_4eep5laKCVNftNlKEdnPM_bjv6jZ6UZ9627v-V2xCuamJnTjvjdE0niDGKeyFffurbOdZbjRiN0WC6yITwA8DLo7K8BAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_293638271\",\"explicit.stat_3067892458\",\"explicit.stat_458438597\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T14:10:43.407Z",
+          "priceDivine": 0.0561,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "chaos",
+            "rate": 0.0561,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T14:10:43.407Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q3QrCMAyF3yXXQ3TT_b2GlzKkblEjdSttpo7RdzdVhAnqhXfpOfnS5IzgWHHvoByhM0xdCyU4rHurdhrBR8CDQdHWypgjWYToQQiwGV-eahuR96QZ7dOgRmS8GU018SwA27hI0iSPs4W0XpTuBdxUETTkwk_Sv1faoY8-wsk8zfIiXq7yf2jBlkm-KrLfcOWryRXP67aT96SsFeOhs8NbbCe8og6RWWWJ3z2RJE0v5plc_W1qZ21vOGw0QR_LBdb7OxFWH0CuAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_293638271\",\"explicit.stat_3067892458\",\"explicit.stat_473429811\"]",
@@ -62822,9 +64457,24 @@
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_293638271\",\"explicit.stat_3067892458\",\"explicit.stat_789117908\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T14:11:41.343Z",
+          "priceDivine": 0.0029,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T14:11:41.343Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q3QrCMAyF3yXXQ9ym-_E1vBxD6hY1Ul1pM3WMvrupIkxQBO_Sc_KlyRnBseLewWqEzjB1Z1iBw6a3aqsRfAQ8GBRtrYw5kEWIHoQA1fjy1LkVeUea0T4NakXGm9HUEM8CsEnKNEuLJI-l9aJ0L2BVR9CSCz9J_05phz76CKfzLC_KZLEs_qEFjeO8nP-Aa19Prnhet5m8J2WjGPedHd5iO-IVdYjMKkv87okkaXoxT-Sab1M7a3vDYaMJ-lgusN7fAagiJxmuAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_293638271\",\"explicit.stat_3141070085\",\"explicit.stat_3291658075\"]",
@@ -62836,23 +64486,68 @@
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_293638271\",\"explicit.stat_3141070085\",\"explicit.stat_3556824919\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T14:12:39.605Z",
+          "priceDivine": 0.0114,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T14:12:39.605Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q3Q6CMAyF36XXxPAjAr6Gl4aYCVVrpixbUQnZu9tpTDBRL7zrzunXtWcEx4p7B8sROsPUnWEJDpveqq1G8BHwYFC0lTLmQBYhehACrMeXp86tyDvSjPZpUCsy3oymhngWgE1aZYusTItEWi9K9wKu6whacuEn6d8p7dBHH-EsmSdxEcdl_hed54synVdJ9ZuufT0543neZvKelI1i3Hd2eMvtiFfUITOrLPG7J5LE6cU8kWu-Te2s7Q2HjSboY7nAen8H-rfDfq8BAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_293638271\",\"explicit.stat_3141070085\",\"explicit.stat_4236566306\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T14:13:37.635Z",
+          "priceDivine": 0.0029,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T14:13:37.635Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q3QrCMAyF3yXXQ7ZV689reClD6hY1Ul1pM38YfXdTRZigXniXnpMvTU4PgQ13ARY9tI6pPcECAtadNxuLEDPgm0PRlsa5PXmE7EEIsOpfnjk1Im_JMvqnQY3IeHWWauJRAtblXGk1K6eFtJ6N7QRcVRk0FNJP0r81NmDMPsKqGBf5NM9nk3_ocan0RGuV6990FavBGc_z1oP3oKwN4671t7fcDnhBmzLzxhO_eyJJnFHMI4X629TW-85x2miAPpZLbIx32itVW68BAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_293638271\",\"explicit.stat_3141070085\",\"explicit.stat_458438597\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T14:14:35.435Z",
+          "priceDivine": 0.8927,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "chaos",
+            "rate": 0.0561,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T14:14:35.435Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q0Q6CMAxF_6XPxICAoL_hoyFmQtWaKctWVEL273YSE0zUB9-6e3u69g7gWHHnYDVAa5jaC6zAYd1ZtdMIPgLuDYq2VsYcySJET0KAzfDy1KUReU-a0Y4GNSLj3WiqiWcB2M6X6SIt50UirVelOwE3VQQNufCT9O-Vduijj3CaZElcxHGZ_0NneZmlZb4sfsOVryZXjNdtJ-9JWSvGQ2v7t9hOeEMdIrPKEr97IkmaXswzufrb1NbaznDYaII-lwus9w9vR1pArgEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_293638271\",\"explicit.stat_3141070085\",\"explicit.stat_473429811\"]",
@@ -62864,9 +64559,24 @@
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_293638271\",\"explicit.stat_3141070085\",\"explicit.stat_789117908\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T14:15:33.662Z",
+          "priceDivine": 0.0029,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T14:15:33.662Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q3Q6CMAyF36XXxDBRAV_DS0LMhKo1U5at-BOyd7fTmGCiXnjXndOva88AnjX3HpYDdJapO8ESPDa90xuDEBLgm0XRVtraPTmE5EEIUA0vT59akbdkGN3ToFZkvFpDDfEkAutpmS2yYporaT1r0wtY1Qm05ONP0r_VxmNIPsKZmqk0T9Ni_g-dF6VSeZkWv-E61KMrntetR-9R2WjGXedub7Ed8IImRua0I373RJI0g5hH8s23qZ1zveW40Qh9LBfZEO7WM2IZrgEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_293638271\",\"explicit.stat_3291658075\",\"explicit.stat_3556824919\"]",
@@ -62976,37 +64686,112 @@
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2941585404\",\"explicit.stat_3141070085\",\"explicit.stat_3417757416\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T14:16:31.805Z",
+          "priceDivine": 0.0043,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T14:16:31.805Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QywrCMBBF_2XWRRpNrfobLqVIbEcdiTYkUx-U_LsTRaigLtxN7s2Zx-0hsOEuwKKH1jG1J1hAwLrzZmMRYgZ8cyja0ji3J4-QPQgBVv3LM6dG5C1ZRv80qBEZr85STTxKwHo816qYFTrX8vdsbCfkqsqgoZBGCbA1NmDMPtITpVVe5vms-IvWqiyLUqvpb7qK1eCO533rwXtQ1oZx1_rbW3AHvKBNoXnjid89kSTPKOaRQv2ta-t95zhtNEAfyyU2xjuzyOyysAEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2941585404\",\"explicit.stat_3141070085\",\"explicit.stat_3459470913\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T14:17:29.753Z",
+          "priceDivine": 0.0057,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T14:17:29.753Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QywrCMBBF_2XWRVJN0fobLqWU2I46Em1Ipj4o-XcnilBBXbib3JszjztAYMN9gOUAnWPqTrCEgE3vzcYixAz45lC0lXFuTx4hexACrIeXZ06tyFuyjP5pUCsyXp2lhniSgHpa6rxYFFpp-Xs2thdyXWXQUkijBNgaGzBmH-lZrnM1V2pR_EXrotRzVeaz33QVq9Edz_vq0XtUNoZx1_nbW3AHvKBNoXnjid89kSTPKOaRQvOta-d97zhtNEIfyyU2xjsRrOjRsAEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2941585404\",\"explicit.stat_3141070085\",\"explicit.stat_3556824919\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T14:18:27.582Z",
+          "priceDivine": 0.0043,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T14:18:27.582Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QTW7CMBCF7zLrCCVg04RrsIwiZJKBTmWIZU9oUeS7d5wIKUjQRXfj9_zNzxshsOEhwG6E3jH1V9hBwHbw5mgRYgZ8dyja3jj3SR4hmwgB6vHhmWsn8okso58N6kTGH2epJV4l4LCuVKFLrXIlf2_GDkLWTQYdhTRKgJOxAWP2kt4Uqsg_8rzU_6K13pZrVRXV33QTm8Ud832HxXtRtobx3Pv7U3Bf-I02heaNJ372RJI8o5gXCu27rr33g-O00QKdlktsjL-AfgUPsAEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2941585404\",\"explicit.stat_3141070085\",\"explicit.stat_473429811\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T14:19:25.329Z",
+          "priceDivine": 0.0114,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T14:19:25.329Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QywrCMBBF_2XWRRpNsfobLqWU2I46Em1Ipj4o-XcnilBBXbib3JszjztAYMN9gOUAnWPqTrCEgE3vzcYixAz45lC0lXFuTx4hexACrIeXZ06tyFuyjP5pUCsyXp2lhniSgHq60KooC51r-Xs2thdyXWXQUkijBNgaGzBmH-mZ0iqf53lZ_EPr-UxPF6VSv-EqVqMznufVo_eobAzjrvO3t9wOeEGbMvPGE797IkmcUcwjheZb18773nHaaIQ-lktsjHe9U1rQrwEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2941585404\",\"explicit.stat_3141070085\",\"explicit.stat_538241406\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T14:20:23.147Z",
+          "priceDivine": 0.0856,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T14:20:23.147Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QywrCMBBF_2XWRVJNtfobLqVIbEcdiTYkUx-U_LsTRaigLtxN7s2Zx-0hsOEuwKKH1jG1J1hAwLrzZmMRYgZ8cyja0ji3J4-QPQgBVv3LM6dG5C1ZRv80qBEZr85STTxKwHo813lRFlpp-Xs2thNyVWXQUEijBNgaGzBmH-lJrnM1U6os_qGLSTnWuVbT33AVq8EZz_PWg_egrA3jrvW3t9wOeEGbMvPGE797IkmcUcwjhfpb19b7znHaaIA-lktsjHfjlAYIrwEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2941585404\",\"explicit.stat_3248607513\",\"explicit.stat_3291658075\"]",
@@ -63053,37 +64838,112 @@
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2941585404\",\"explicit.stat_3248607513\",\"explicit.stat_736967255\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T14:21:21.104Z",
+          "priceDivine": 0.0029,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T14:21:21.104Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QywrCMBBF_2XWRbRtWvU3XJYisR11JNqQTH1Q8u9OFKGCunA3uTdnHncAz5p7D8sBOsvUnWAJHpve6Y1BCAnwzaJoK23tnhxC8iAEqIaXp0-tyFsyjO5pUCsyXq2hhngSgXW6yGdqrvJpLn_P2vRCVnUCLfk4SoCtNh5D8pHO0nxeTEs1y_6hy6xYFGWq1G-4DvXojOd569F7VDaacde521tuB7ygiZk57YjfPZEkziDmkXzzrWvnXG85bjRCH8tFNoQ7OmGldq8BAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2941585404\",\"explicit.stat_3291658075\",\"explicit.stat_3417757416\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T14:22:18.883Z",
+          "priceDivine": 0.0029,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T14:22:18.883Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QywrCMBBF_2XWRawmVv0Nl6VIbEcdiTYkUx-U_LsTRaigLtxN7s2Zx-0hsOEuwLKH1jG1J1hCwLrzZmMRYgZ8cyjayji3J4-QPQgByv7lmVMj8pYso38a1IiMV2epJh4lYD1ZqFzPtRor-Xs2thOyrDJoKKRRAmyNDRizj_R0sshnej4u9F-0yotCFyqf_aarWA3ueN63HrwHZW0Yd62_vQV3wAvaFJo3nvjdE0nyjGIeKdTfurbed47TRgP0sVxiY7wDf5PTnrABAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2941585404\",\"explicit.stat_3291658075\",\"explicit.stat_3459470913\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T14:23:17.202Z",
+          "priceDivine": 0.0014,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T14:23:17.202Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QywrCMBBF_2XWRVpN1PobLqVIbEcdiTYkUx-U_LsTRaigLtxN7s2Zx-0hsOEuwKKH1jG1J1hAwLrzZmMRYgZ8cyja0ji3J4-QPQgBVv3LM6dG5C1ZRv80qBEZr85STTxKwHpcqkLPtcqV_D0b2wm5qjJoKKRRAmyNDRizj_RkXBZTPc9n-i9a6VLN8rKY_KarWA3ueN63HrwHZW0Yd62_vQV3wAvaFJo3nvjdE0nyjGIeKdTfurbed47TRgP0sVxiY7wD3ffX_bABAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2941585404\",\"explicit.stat_3291658075\",\"explicit.stat_3556824919\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T14:24:15.368Z",
+          "priceDivine": 0.0029,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T14:24:15.368Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QywrCMBBF_2XWRWxttPU3XJYisR11JNqQTH1Q8u9OFKGCunA3uTdnHncAz5p7D8sBOsvUnWAJHpve6Y1BCAnwzaJoK23tnhxC8iAEqIaXp0-tyFsyjO5pUCsyXq2hhngSgXVW5qkqVD7N5e9Zm17Iqk6gJR9HCbDVxmNIPtKzrEznqpgu1F-0UvMiy8u0_E3XoR7d8bxvPXqPykYz7jp3ewvugBc0MTSnHfG7J5LkGcQ8km--de2c6y3HjUboY7nIhnAHTCU6I7ABAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2941585404\",\"explicit.stat_3291658075\",\"explicit.stat_473429811\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T14:25:13.599Z",
+          "priceDivine": 0.0029,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T14:25:13.599Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QywrCMBBF_2XWRWxNtfU3XJYisR11JNqQTH1Q8u9OFKGCunA3uTdnHncAz5p7D8sBOsvUnWAJHpve6Y1BCAnwzaJoK23tnhxC8iAEqIaXp0-tyFsyjO5pUCsyXq2hhngSgXVWqjQvcjVV8vesTS9kVSfQko-jBNhq4zEkH-lZVqbzvJgu8n9otZiprCzS9Ddch3p0xvO89eg9KhvNuOvc7S23A17QxMycdsTvnkgSZxDzSL751rVzrrccNxqhj-UiG8IdAxSfNq8BAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2941585404\",\"explicit.stat_3291658075\",\"explicit.stat_538241406\"]",
@@ -63095,51 +64955,156 @@
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2941585404\",\"explicit.stat_3417757416\",\"explicit.stat_3459470913\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T14:26:58.979Z",
+          "priceDivine": 0.0229,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T14:26:58.979Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QTQ6CMBCF7zJrYkCLiNdwaYipMOqYKk07qIT07k41JpioC3fT9_rNzxvAs-bOw3KA1jK1Z1iCx7pzemsQQgLcWxRtpa09kENIHoQA6-Hl6XMj8o4Mo3sa1IiMN2uoJp5EYDMtVZYvcpUq-XvRphNyXSXQkI-jBNhp4zEkH-mZyooiL1Q2_4_OS1WkZTb7TVehGt3xvG8zeo_KWjPuW9e_BXfEK5oYmtOO-N0TSfIMYp7I19-6ts51luNGI_SxXGRDuAOOjDUGsAEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2941585404\",\"explicit.stat_3417757416\",\"explicit.stat_3556824919\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T14:28:46.537Z",
+          "priceDivine": 0.0029,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T14:28:46.537Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QywrCMBBF_2XWRawm1vobLqVIbEcdiTYkUx-U_LsTRaigLtxN7s2Zx-0hsOEuwKKH1jG1J1hAwLrzZmMRYgZ8cyja0ji3J4-QPQgBVv3LM6dG5C1ZRv80qBEZr85STTxKwHpSqlzPtRor-Xs2thNyVWXQUEijBNgaGzBmH-mpyotCFyqf_UVrPZtPVJmXv-kqVoM7nvetB-9BWRvGXetvb8Ed8II2heaNJ373RJI8o5hHCvW3rq33neO00QB9LJfYGO8fXtjYsAEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2941585404\",\"explicit.stat_3417757416\",\"explicit.stat_473429811\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T14:30:33.069Z",
+          "priceDivine": 0.0043,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T14:30:33.069Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QywrCMBBF_2XWRYymVv0Nl6VIbEcdiTYkUx-U_LsTRaigLtxN7s2Zx-0hsOEuwLKH1jG1J1hCwLrzZmMRYgZ8cyjayji3J4-QPQgByv7lmVMj8pYso38a1IiMV2epJh4lYD1ZaJXPcz3W8vdsbCdkWWXQUEijBNgaGzBmH-mpVkWRF1rN_qF1MdWTxVyp33AVq8EZz_PWg_egrA3jrvW3t9wOeEGbMvPGE797IkmcUcwjhfpb19b7znHaaIA-lktsjHdcIqgArwEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2941585404\",\"explicit.stat_3417757416\",\"explicit.stat_538241406\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T14:32:22.148Z",
+          "priceDivine": 0.0381,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T14:32:22.148Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q3QrCMAyF3yXXQ5x2Tn0NL8eQukWNVFfaTB2j727qECYognfpOf3yc3rwrLn1sO6hsUzNBdbgsWqd3hmEkAB3FkXbaGuP5BCSJyFA0b88falF3pNhdINBtch4t4Yq4kkEtrOVSrNlpqZK_l61aYUsygRq8nGUAHttPIbkIz1XaZ5nuUoX_9DZfDlTqZr-gMtQjs4YztuO3qOy0oyHxnVvuZ3whiZm5rQjfvdEkjiDmGfy1beujXOt5bjRCH0uF9kQHgLl9NivAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2941585404\",\"explicit.stat_3417757416\",\"explicit.stat_736967255\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T14:34:12.614Z",
+          "priceDivine": 0.0029,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T14:34:12.614Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Qy47CMAxF_8XrClFImoHfYIkqFFoDRoFGictDVf4dB4RUpGEWs3PuzfHjDhDZch9hOUDnmbozLCFi0we7dQipAL57FG1lvT9QQCiehADr4e3ZcyvyjhxjeBnUiow376ghnmRgM1uoUv9oNVXy92JdL-S6LqClmEcJsLMuYip-peeqNEYbVVb_oc28WlRmpvXfcJ3q0Rmv8zaj96hsLOO-C_eP3I54RZczCzYQf3oiSZxJzBPF5lvXLoTec95ohD6Xy2xKD9_d4OCvAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2941585404\",\"explicit.stat_3459470913\",\"explicit.stat_3556824919\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T14:36:01.867Z",
+          "priceDivine": 0.0014,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T14:36:01.867Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QTW7CMBCF7zLrCBGw25hrsIwi5CYDncrFlj2Bosh37xhUKZFoF92N3_M3P2-CxJbHBLsJfGDyZ9hBwn6M9s0h5Ar4FlC0vQ3hnSJCdScEaKcfz54HkY_kGOPDoEFk_AqOeuJVAQ4bo2rdaLVW8vdi3Shk21UwUCqjBDhalzBXT-mt0ka9rk29_Ret9UuzUaY2f9Nd7mZ3PO47zN6zsreMJx9vi-A-8IquhBZtJF56IkmeWcxPSv1vXX2MY-Cy0Qy9L1fYnL8Bis_wxLABAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2941585404\",\"explicit.stat_3459470913\",\"explicit.stat_473429811\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T14:37:52.155Z",
+          "priceDivine": 0.0029,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T14:37:52.155Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QywrCMBBF_2XWRaxNqfU3XEopsR11JNqQTH1Q8u9OKkIFdeFucm_OPO4AnjX3HlYDdJapO8MKPDa901uDEBLgu0XR1traAzmEZCQE2AwvT59bkXdkGN3ToFZkvFlDDfEsAvWiVGm-zNVcyd-LNr2QmyqBlnwcJcBOG48h-UhnKi9VMS_T7B9aFZlalMs0_Q1XoZqc8TyvnrwnZaMZ9527v-V2xCuamJnTjvjdE0niDGKeyDffunbO9ZbjRhN0XC6yITwADdVYRK8BAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2941585404\",\"explicit.stat_3459470913\",\"explicit.stat_538241406\"]",
@@ -63158,23 +65123,68 @@
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2941585404\",\"explicit.stat_3556824919\",\"explicit.stat_473429811\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T14:39:43.822Z",
+          "priceDivine": 0.0029,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T14:39:43.822Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QywrCMBBF_2XWRWxNtfU3XJYisR11JNqQTH1Q8u9OFKGCunA3uTdnHncAz5p7D8sBOsvUnWAJHpve6Y1BCAnwzaJoK23tnhxC8iAEqIaXp0-tyFsyjO5pUCsyXq2hhngSgXVWqjQvcjVV8vesTS9kVSfQko-jBNhq4zEkH-lZns-LTJVp-Q-tFjOVlUWa_obrUI_OeJ63Hr1HZaMZd527veV2wAuamJnTjvjdE0niDGIeyTffunbO9ZbjRiP0sVxkQ7gD9c46La8BAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2941585404\",\"explicit.stat_3556824919\",\"explicit.stat_538241406\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T14:41:35.525Z",
+          "priceDivine": 0.0481,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T14:41:35.525Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QywrCMBBF_2XWRawm0vobLqVIbKc6Em1Ipj4o-XcnilBBXbib3JszjztAYMN9gOUAnWPqTrCEgHXvzdYixAz45lC0lXFuTx4hexACrIeXZ06NyC1ZRv80qBEZr85STTxJwGZWqlwXWk2V_D0b2wu5rjJoKKRRArTGBozZR3qu9aKYqTIv_6H1XNhcTRe_4SpWozOe521G71FZG8Zd529vuR3wgjZl5o0nfvdEkjijmEcK9beunfe947TRCH0sl9gY76sJZvWvAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2941585404\",\"explicit.stat_3556824919\",\"explicit.stat_736967255\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T14:43:28.088Z",
+          "priceDivine": 0.0014,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T14:43:28.088Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QywrCMBBF_2XWRWxtqvU3XEqR2E51JNqQTH1Q8u9OFKGCunA3uTdnHncAz5p7D8sBOsvUnWAJHuve6a1BCAnwzaJoK23tnhxC8iAEWA8vT58akVsyjO5pUCMyXq2hmngSgU1W5qlaqHyay9-zNr2Q6yqBhnwcJUCrjceQfKRnShWLLC_T8h96PivKYp4p9RuuQjU643neZvQelbVm3HXu9pbbAS9oYmZOO-J3TySJM4h5JF9_69o511uOG43Qx3KRDeEOdjFyza8BAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2941585404\",\"explicit.stat_473429811\",\"explicit.stat_538241406\"]",
@@ -63193,44 +65203,134 @@
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2941585404\",\"explicit.stat_538241406\",\"explicit.stat_736967255\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T14:45:20.946Z",
+          "priceDivine": 0.0057,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T14:45:20.946Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QywrCMBBF_2XWRbQm9fEbLkuR2I46Em1Ipj4o-XcnilBBXbib3Jszj9tDYMNdgGUPrWNqT7CEgHXnzcYixAz45lC0lXFuTx4hexAClP3LM6dG5C1ZRv80qBEZr85STTxKwDpfqImeazVW8vdsbCdkWWXQUEijBNgaGzBmH2k9nedqosbFP_BsWiyKWa71b7iK1eCK53XrwXtQ1oZx1_rbW2wHvKBNkXnjid89kSTNKOaRQv2ta-t95zhtNEAfyyU2xjsHO1largEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2974417149\",\"explicit.stat_3067892458\",\"explicit.stat_3556824919\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T14:47:15.142Z",
+          "priceDivine": 2.5245,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "chaos",
+            "rate": 0.0561,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T14:47:15.142Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q3QrCMAyF3yXXQ9zs3OZreClD6hY1Ul1pM38YfXdTRZigCN415-RrkjOAZ829h8UAnWXqTrAAj03v9MYghAT4ZlG0pbZ2Tw4heRACrIaXp0-tyFsyjO5pUCsyXq2hhngSgXVWFUqlRaoq6T1r0wu5qhNoycdRAmy18RiSj_RsOi_KKlN5-Red5_MyU1X6Y3Yd6tEdz_vWo3r0bDTjrnO3t-AOeEETQ3PaEb97IkmeQcwj-ebbr51zveW40Qh9LBfZEO7qh8y4sAEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2974417149\",\"explicit.stat_3067892458\",\"explicit.stat_4236566306\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T14:49:10.699Z",
+          "priceDivine": 0.0352,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T14:49:10.699Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q3Q6CMAyF36XXxCgOEF_DS0PMhKo1U5at-BOyd7eTmGCiXnjXnrOva08PnjV3HpY9tJapPcMSPNad01uDEBLgu0XRVtraAzmE5EkIsO5fnj43Iu_IMLrBoEZkvFlDNfEkApu0LJSaFTNVytuLNp2Q6yqBhnz8SoCdNh5D8pGeT_NiUaYqW_xDq3SeZ3kuQ37TVahGdwz3bUb9qKw1475197fgjnhFE0Nz2hG_eyJJnkHME_n629TWuc5y3GiEPpeLbAgPyhtanbABAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2974417149\",\"explicit.stat_3067892458\",\"explicit.stat_458438597\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T14:51:07.180Z",
+          "priceDivine": 4.6318,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "chaos",
+            "rate": 0.0561,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T14:51:07.180Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QywrCMBBF_2XWRXxE2_obLkuR2I46Em1Ipmop-XcnFqGCunA3uTdnHrcHz5pbD-seGsvUXGANHqvW6Z1BCAlwZ1G0jbb2SA4heRICFP3L05da5D0ZRjcYVIuMd2uoIp5EYDvPU6Vm6Uzl8veqTStkUSZQk4-jBNhr4zEkH-nFdJVm-Vwts39owdQiW-bpb7gM5eiM4bzt6D0qK814aFz3ltsJb2hiZk474ndPJIkziHkmX33r2jjXWo4bjdDncpEN4QFV5bNDrwEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2974417149\",\"explicit.stat_3067892458\",\"explicit.stat_473429811\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T14:53:03.417Z",
+          "priceDivine": 0.0424,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T14:53:03.417Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QywrCMBBF_2XWRWyNtvU3XJYisR11JNqQTH1Q8u9OFKGCunA3uTdnHncAz5p7D8sBOsvUnWAJHpve6Y1BCAnwzaJoK23tnhxC8iAEqIaXp0-tyFsyjO5pUCsyXq2hhngSgXVW5kqleapK-XvWpheyqhNoycdRAmy18RiSj_RsusiLMlPz4h9a5TOVlUWa_obrUI_OeJ63Hr1HZaMZd527veV2wAuamJnTjvjdE0niDGIeyTffunbO9ZbjRiP0sVxkQ7gDwwL_pK8BAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2974417149\",\"explicit.stat_3067892458\",\"explicit.stat_789117908\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T14:55:00.055Z",
+          "priceDivine": 0.0215,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T14:55:00.055Z",
+      "lastSearchId": "H4sIAAAAAAAAA52Q3QqCQBCF32WuJdQs09foUkQ2nWpiy2V37AfZd2-2CAyKoLvZc_abnzOCY8WDg3KE3jD1JyjBYTtYtdEIPgK-GRRtrYzZk0WIHoQA1fjy1KkTeUua0T4N6kTGq9HUEs8C0KRFnmVJnmSF_D0rPQhZ1RF05MIoAbZKO_TRR3oeL_NVkWaL1T-0oEmSF_EPuPb15Iznec3kPSlbxbjr7e0ttwNeUIfMrLLE755IEqcX80iu_da1t3YwHDaaoI_lAuv9HeyRixqvAQAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2974417149\",\"explicit.stat_3102607795\",\"explicit.stat_3141070085\"]",
@@ -63242,16 +65342,46 @@
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2974417149\",\"explicit.stat_3102607795\",\"explicit.stat_3174700878\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T14:56:57.847Z",
+          "priceDivine": 0.0029,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T14:56:57.847Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QTQ6CMBCF7zJrYkDRitdwaYipMOqYKk07qIT07k4lJpioC3fT9_rNz-vBs-bWw6qHxjI1F1iBx6p1emcQQgLcWRRtra09kkNInoQAm_7l6Ust8p4MoxsMqkXGuzVUEU8isJ0WKs8zleWF_L1q0wq5KROoycdRAuy18RiSj_QsS6eLVKli_h-tcpWmS7X8TZehHN0x3LcdvUdlpRkPjevegjvhDU0MzWlH_O6JJHkGMc_kq29dG-day3GjEfpcLrIhPACdW1AYsAEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2974417149\",\"explicit.stat_3102607795\",\"explicit.stat_3248607513\"]",
       "price": {
-        "state": "not-yet-synced",
-        "reason": "never-synced"
-      }
+        "state": "priced",
+        "observation": {
+          "league": "Conquerors of Wraeclast",
+          "observedAt": "2027-01-02T14:58:56.786Z",
+          "priceDivine": 0.0029,
+          "sampleSize": 10,
+          "exchangeObservation": {
+            "currencyId": "exalted",
+            "rate": 0.0029,
+            "source": "measured",
+            "league": "Conquerors of Wraeclast",
+            "asOf": "2027-01-02T11:00:08Z"
+          }
+        }
+      },
+      "lastAttemptedAt": "2027-01-02T14:58:56.786Z",
+      "lastSearchId": "H4sIAAAAAAAAA52QywrCMBBF_2XWRexDa_0Nl1IktqOOxDYkU7WU_LuTilBBXbib3JszjzuAY8Wdg_UArWFqG1iDw6qzaq8RfATcGxRto4w5kUWIRkKA7fDyVFOLfCDNaJ8G1SLj3WiqiGcB2CVFnmVxHmeF_L0q3Qm5LSOoyYVRAhyUduijj3Qaz5PlPM-LxV90kq2EXsTpb7r05eSO5327yXtSVorx2Nr-Lbgz3lCH0KyyxO-eSJKnF_NCrvrWtbW2Mxw2mqDjcoH1_gEe36oisAEAAA",
+      "lastSearchLeague": "Conquerors of Wraeclast"
     },
     {
       "entryKey": "[\"rare-jewel-min3\",\"Sapphire\",\"explicit.stat_2974417149\",\"explicit.stat_3102607795\",\"explicit.stat_3291658075\"]",
@@ -65647,56 +67777,56 @@
       "rate": 1,
       "source": "measured",
       "league": "Conquerors of Wraeclast",
-      "asOf": "2027-01-02T07:00:08Z"
+      "asOf": "2027-01-02T11:00:08Z"
     },
     {
       "currencyId": "exalted",
-      "rate": 0.0028,
+      "rate": 0.0029,
       "source": "measured",
       "league": "Conquerors of Wraeclast",
-      "asOf": "2027-01-02T07:00:08Z"
+      "asOf": "2027-01-02T11:00:08Z"
     },
     {
       "currencyId": "chaos",
-      "rate": 0.0554,
+      "rate": 0.0561,
       "source": "measured",
       "league": "Conquerors of Wraeclast",
-      "asOf": "2027-01-02T07:00:08Z"
+      "asOf": "2027-01-02T11:00:08Z"
     },
     {
       "currencyId": "greater-orb-of-transmutation",
-      "rate": 0.001,
+      "rate": 0.0009,
       "source": "measured",
       "league": "Conquerors of Wraeclast",
-      "asOf": "2027-01-02T07:00:08Z"
+      "asOf": "2027-01-02T11:00:08Z"
     },
     {
       "currencyId": "greater-orb-of-augmentation",
-      "rate": 0.0012,
+      "rate": 0.0011,
       "source": "measured",
       "league": "Conquerors of Wraeclast",
-      "asOf": "2027-01-02T07:00:08Z"
+      "asOf": "2027-01-02T11:00:08Z"
     },
     {
       "currencyId": "perfect-orb-of-transmutation",
-      "rate": 0.0373,
+      "rate": 0.0357,
       "source": "measured",
       "league": "Conquerors of Wraeclast",
-      "asOf": "2027-01-02T07:00:08Z"
+      "asOf": "2027-01-02T11:00:08Z"
     },
     {
       "currencyId": "perfect-orb-of-augmentation",
-      "rate": 0.206,
+      "rate": 0.207,
       "source": "measured",
       "league": "Conquerors of Wraeclast",
-      "asOf": "2027-01-02T07:00:08Z"
+      "asOf": "2027-01-02T11:00:08Z"
     },
     {
       "currencyId": "mirror",
-      "rate": 3160,
+      "rate": 3250,
       "source": "measured",
       "league": "Conquerors of Wraeclast",
-      "asOf": "2027-01-02T07:00:08Z"
+      "asOf": "2027-01-02T11:00:08Z"
     }
   ]
 }
