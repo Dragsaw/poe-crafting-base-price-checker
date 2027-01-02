@@ -6,9 +6,9 @@ altitude: feature
 paradigm: 'functional core / imperative shell with ports-and-adapters at the edges'
 scope: 'Whole system: trade-API sync, price estimation, valuation and ranking, published dataset, web view, and the weights-file contract.'
 status: final
-revision: 75
+revision: 76
 created: '2026-09-12'
-updated: '2026-12-31'
+updated: '2027-01-02'
 binds: []
 sources:
   - docs/stories/archive/spec-tracked-hybrid-mods/SPEC.md
@@ -266,7 +266,7 @@ its own spine (AD-32 to AD-43) governs its inside.
   drop one:
 
   - **`categoryId` alone cannot identify a pool.** `className → categoryId` is many-to-one,
-    and **6 of 29 categories carry more
+    and **6 of 30 categories carry more
     than one class** — `armour.chest` carries seven, `jewel` eight.
   - **`className` alone cannot produce a search**, because it is never a value the trade API
     accepts, and reaching `categoryId` through the weights file would make pricing depend on
@@ -830,7 +830,8 @@ its own spine (AD-32 to AD-43) governs its inside.
   second workload silently consuming the same bucket; and the named risk — *"a
   stale top five that the user trusts is worse than no tool"* — becoming the steady state
   because nothing ever prompts a review.
-- **Rule:** Exactly **four** sources generate a request, and nothing else does:
+- **Rule:** Exactly **four** sources generate a trade request, beside AD-13's explicit
+  re-recording command, and nothing else does:
 
   | Source | Cadence | Cost |
   | --- | --- | --- |
@@ -839,8 +840,8 @@ its own spine (AD-32 to AD-43) governs its inside.
   | Session probe (AD-30) | the pricing search that settles the auth state: once per process, when a valid cookie is not held off. One more after each search that settles nothing. | none of its own: it is the entry's search, counted here and not under the tracked list |
   | Catalogue refresh (AD-25) | explicit command, patch cadence, never on the chunk path | four requests |
 
-  **`data/currencies.json` is not a source.** AD-20 makes it a hand-maintained committed
-  file, read and never fetched against. Under the rare-jewels profile, another tracked list
+  **`data/currencies.json` is not a source.** AD-20 makes it a committed
+  file, which `sync` reads and never fetches. Under the rare-jewels profile, another tracked list
   takes the place of `data/tracked.json` (AD-46), so the count of sources does not grow.
   A fifth concurrent source is an amendment to this AD, not an implementation detail.
   `sync-report.json` must report requests consumed **per source a chunk spends** — the
@@ -868,8 +869,8 @@ its own spine (AD-32 to AD-43) governs its inside.
 
   **The gates run in cost order, free before costly**, under the lock and in exactly this
   sequence: AD-8's `notBefore` check; the file loads and their load-time validation, including AD-7's
-  pinned-cap inequality; the cross-file gate, or the `weights-absent` record in its
-  place; the catalogue check; the rotation order (AD-7); then the league gate, the only one
+  pinned-cap inequality; the catalogue check; the cross-file gate, or the `weights-absent`
+  record in its place; the rotation order (AD-7); then the league gate, the only one
   that costs a request; then the rotation. No request precedes an offline check that could
   have aborted the run. Because the order exists before the league request, **a league
   request that gets no answer — a 429, a 5xx, a timeout — is a chunk yield with no entry
@@ -891,8 +892,8 @@ its own spine (AD-32 to AD-43) governs its inside.
 
   **Curation is an edit and a commit.** No component writes either workload file at
   runtime. `TrackedEntry` carries an explicit `status` of `active`, `pinned` or `pruned`
-  as **schema members, not conventions**. `pinned` means *refreshed every chunk, exempt
-  from rotation*, subject to AD-7's cap. `pruned` is a **tombstone** carrying its reason:
+  as **schema members, not conventions**. `pinned` means *refreshed ahead of the
+  rotation and exempt from it*, on the cadence of AD-7's row 1 and subject to AD-7's cap. `pruned` is a **tombstone** carrying its reason:
   `sync` excludes it from the workload **and** AD-17's sum excludes it from `tracked(class)`,
   because pruning that left the last-good price contributing would be a no-op on the
   ranking. `sync-report.json` records the date of the last tracked-list edit, **derived by
@@ -919,10 +920,10 @@ its own spine (AD-32 to AD-43) governs its inside.
   unauthenticated budget: AD-30's cookie is opt-in and may drop mid-run, so a full refresh
   must complete without it, at the pace `prd.md` SM-C1 and UJ-6 accept for that case. One tracked entry always costs one search. Currency rates
   (AD-20) and a recipe's ranking effect (AD-4, AD-17) cost nothing at sync time: rates are
-  hand-maintained, never fetched, and a second recipe changes only what `core` computes at
+  committed data that `sync` never fetches, and a second recipe changes only what `core` computes at
   read time against prices already synced. **`pinned` entries spend from that
-  headroom differently** — a search in *every* chunk, so their daily cost scales with
-  invocation cadence rather than with list size, which is the real reason AD-7's cap
+  headroom differently** — a search on each refresh of AD-7's row 1, so their daily cost scales with
+  that cadence rather than with list size, which is the real reason AD-7's cap
   exists.
 
   **Every price in the system is an asking price.** The system never observes a sale, and
@@ -971,8 +972,10 @@ its own spine (AD-32 to AD-43) governs its inside.
   `target="_blank" rel="noopener"` link to the trade site issues no request from the page
   and leaves the page unchanged, so it is neither a write path nor the runtime call AD-24
   forbids. The distinction is **who acts**. **The consequence runs the other way too:**
-  because `web` may not make the call, `web` cannot mint a trade-site search itself, so
-  any search a link targets must have been issued by `sync` and persisted (AD-9).
+  because `web` may not make the call, `web` cannot obtain a search identifier itself, so
+  any identifier a link targets must have been issued to `sync` and persisted (AD-9). A link
+  that holds the whole search in its address needs no identifier (GM-88), and AD-54 owns the
+  one use.
 
   **A download the player starts is permitted on the same test.** `web` may hand the
   browser a file it built in memory (a `Blob` behind an `<a download>`), and the browser's
@@ -1065,19 +1068,23 @@ its own spine (AD-32 to AD-43) governs its inside.
 
   **No base outside the class contributes to a crafted row's price** — `prd.md` FR-1 states
   that as an absolute, and the class discriminator is what makes it true. It is exact in
-  every fan-out category, at no extra search.
+  every fan-out category except `armour.shield` (below), at no extra search.
 
-  **The discriminator is exact.** Measured against `data/weights.json`, 6 of 29 categories
-  fan out over 36 of 59 classes, and they split cleanly in two:
+  **The discriminator is exact for five of the six fan-out categories.** Measured against
+  `data/weights.json` of 2026-12-30, 6 of 30 categories fan out over 35 of 59 classes, and they
+  split in three:
 
-  - **Five armour families — 28 classes — are separated completely by defence.** The classes
+  - **Four armour families — 25 classes — are separated completely by defence.** The classes
     of a family are exactly the distinct non-empty subsets of {armour, evasion, energy
     shield}: `armour.chest` carries all seven, `armour.boots` / `armour.gloves` /
-    `armour.helmet` carry six each (the seven less the triple), `armour.shield` carries the
-    three containing armour. **No sibling shares a triple**, so a signature of `min 1` on
+    `armour.helmet` carry six each (the seven less the triple). **No sibling shares a triple**, so a signature of `min 1` on
     each defence the class has and `max 0` on each it lacks admits exactly one class.
   - **`jewel`'s eight classes carry no defences at all** and are separated by `query.type`
     instead, because a jewel class's name is a base type name (GM-22, `buildSearchBody`).
+  - **`armour.shield`'s two classes, `Targes` and `Tower_Shields`, are not separated.** Their names
+    carry no defence suffix, and `buildSearchBody` emits no discriminator for them, so two entries
+    with the same modifiers give the same search. A crafted entry of either class would be priced across both, and the class
+    discriminability check (AD-17) passes it today. No crafted shield is tracked.
 
   **The `max 0` half cannot be contradicted by the Combination's own stat filters.** The
   defence types decide the rollable pool (GM-21), and that is exactly what the weights
@@ -1085,7 +1092,7 @@ its own spine (AD-32 to AD-43) governs its inside.
   energy-shield modifier sits in a `Body_Armours_dex` pool, so a dex chest cannot roll one
   and cannot be excluded by `es: {"max": 0}`. A curator cannot author the contradictory
   entry; were one authored anyway, the empty containment set (AD-17) rejects it at load with
-  the offending reference named, rather than ranking it on a guess. Across all 28
+  the offending reference named, rather than ranking it on a guess. Across all 25
   defence-suffixed classes, no pool carries a flat modifier granting a defence its class
   lacks, so the filter and the pool agree by construction.
 
@@ -1560,8 +1567,8 @@ its own spine (AD-32 to AD-43) governs its inside.
   **Each rate in the file declares its own `league` and its own `asOf`, and `sync` copies
   both through unchanged into the `CurrencyRate` it writes.** `sync` must **not** stamp a
   rate with the active league the way it stamps a price, because a fetched rate was observed
-  at the moment of stamping and a hand-maintained one was not: stamping would relabel last
-  league's hand-typed number as current on the first run after a reset, silently, for every
+  at the moment of stamping and a committed one was not: stamping would relabel last
+  league's number as current on the first run after a reset, silently, for every
   craft cost in the system. That is AD-19's *"central threat to the one-year horizon"*
   re-entering through the currency path.
 
@@ -1570,7 +1577,7 @@ its own spine (AD-32 to AD-43) governs its inside.
   league** (AD-19) — a recipe costed from it is **uncostable**, never costed from the stale
   rate.
 
-  **Staleness needs no new mechanism.** A hand-maintained rate is `measured` under AD-10 —
+  **Staleness needs no new mechanism.** A committed rate is `measured` under AD-10 —
   measured by the player against the in-game exchange, which is what that level has always
   meant — and no provenance value is invented for this case. **A rate's `asOf` does not age
   a crafted row's timestamp**: the Craft Cost rates are not timestamp inputs of that row
@@ -2153,11 +2160,12 @@ poe-crafting-base-price-checker/
   unfinished `tracked.json` edit into a data commit. A human-invoked `publish` command that
   commits those paths and pushes would give the hand publish the same guard without putting git
   back on the chunk path. **Revisit if** a mixed commit actually costs the player something.
-- **Automated currency rates.** AD-20 makes the rate hand-maintained committed data, because
-  `trade2` exposes no exchange surface. The two paths back are a per-currency search
+- **Currency rates that `sync` fetches.** AD-20 makes the rate committed data, because
+  `trade2` exposes no exchange surface. The sync host's scheduled job already refreshes the
+  committed file, outside the product (AD-3, `ops/pi/README.md`). The two paths into `sync` are a per-currency search
   filtered to divine-denominated listings — which costs a search per row against AD-7's cap
   and needs a query shape AD-16 does not define — or a third-party rate source, which
-  introduces a dependency the product currently has none of. **Revisit if** the player's
+  introduces a dependency the product currently has none of. **Revisit if** that
   refresh cadence proves slower than the rates move, which AD-10's propagated `asOf` is
   what makes observable.
 - **Per-band conditional item level.** AD-17 models the craft as occurring at exactly the
@@ -2167,9 +2175,6 @@ poe-crafting-base-price-checker/
   the source publishes unnamed, entering the denominator but never a numerator. Rejected
   because it is a new way for a producer to hide weight. **Revisit if** unnamed rows recur at
   scale after a patch.
-- **Mod-group conditional probability.** AD-17 assumes independent affix draws; group
-  exclusion makes the second weakly conditional. **Revisit when** measured weights land and
-  the error becomes estimable.
 - **OAuth, and any credential flow beyond a pasted cookie.** AD-30 adopts the session cookie
   as an opt-in. OAuth has no trade scope and is closed to new registrations. An interactive
   login, a read of the cookie from a browser profile, and an embedded browser are each out of
@@ -2186,19 +2191,10 @@ poe-crafting-base-price-checker/
 
 ## Open Questions
 
-- **OQ-12 — the wire shape of a `valueless` stat filter.** **The unit is settled**
-  (GM-31, AD-11). **The non-integer edge is settled** (GM-32), so AD-16's no-rounding
-  obligation is satisfiable. **What remains
-  is the wire shape of a `valueless` stat filter.** AD-16 says it
-  carries *"the stat id and no edges at all"*, but whether the filter object omits `value`,
-  carries `"value": {}`, or is rejected by the API is unconfirmed against a live payload;
-  the wrong shape raises no error and returns nothing or the wrong population. The captured
-  live search settles nothing — its three filters all carry `min`. The one precedent found
-  (2026-09-19) is Awakened PoE Trade against PoE1's `/api/trade/`, which always emits a
-  `value` object and serialises a flat stat as `"value": {}`; nothing was found for
-  `trade2` or for omitting `value`, so the fixture should try `{}` first. **Owner for
-  that edge: `sync`'s builder**, by live verification recorded as a fixture (AD-13).
-  *Blocking for correctness, not for building.*
+- **OQ-12 — the wire shape of a `valueless` stat filter. Settled.** The trade site accepts both
+  candidate shapes and gives the same listings for each (GM-68). `statFiltersOf`
+  (`packages/core/src/stat-filters/stat-filters.ts`) sends `"value": {}`. The id stays here
+  because AD-9 and the code cite it.
 - **OQ-26 — do AD-30's two premises hold beyond one sample?** The first premise is that a live
   `POESESSID` adds a rule name to `X-Rate-Limit-Rules`, measured twice (GM-71). The
   second is that a dead cookie gets `401` or `403` on trade2, which is assumed. A capture of

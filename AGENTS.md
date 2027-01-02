@@ -3,7 +3,7 @@
 
 ## poe-crafting-base-price-checker
 
-A crafting base price checker for Path of Exile. The repository is a pnpm workspace of four packages. The stack is TypeScript, React 19, Vite, Mantine v9, Zod, Vitest and MSW. Planning documents are in `docs/`.
+A crafting base price checker for Path of Exile. The repository is a pnpm workspace of five packages: `contracts`, `core`, `sync`, `web` and `advisor`. The stack is TypeScript, React 19, Vite, Mantine v9, Zod, Vitest and MSW. Planning documents are in `docs/`.
 
 ## Policy
 
@@ -12,12 +12,32 @@ A crafting base price checker for Path of Exile. The repository is a pnpm worksp
 ## Where things are
 
 - Architecture spine, which holds the canonical stack versions: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
+- Rare Jewels spine (AD-44 to AD-54): `docs/initiative-rare-jewels/arch-spine-rare-jewels/arch-spine-rare-jewels.md`
+- Augment Advisor spine (AD-32 to AD-43): `docs/initiative-augment-advisor/arch-spine-2026-12-06/arch-spine-augment-advisor.md`. The in-game Advisor (`packages/advisor`) is parked since 2027-01-02: do no work on it until the owner asks.
 - Story specs, their reviews, `sprint-status.yaml` and `deferred-work.md`: `docs/stories/`. A story or review appends to `deferred-work.md` and does not rewrite other entries. Remove an entry in the last commit of the branch that lands its work, or in a commit that names the decision to cancel it. The run state of `deferred-work-sweep` lives in the GitHub issues, one for each entry, and `pnpm deferred:issues` creates them.
 - Mantine documentation for agents: https://mantine.dev/llms.txt
 - UX design system: `docs/ux-designs/ux-poe-crafting-base-price-checker-2026-09-13/DESIGN.md`. impeccable finds only `PROJECT_ROOT/DESIGN.md`. Give `--target <path>` to use this file.
 - Tools for `data/tracked.json`: `pnpm tracked:lookup` and `pnpm tracked:check`. The `tracked-json` skill (`.claude/skills/tracked-json/SKILL.md`) uses both. The rule for their use is in *Parallel worktrees* of `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/AGENT-WORKFLOW.md`.
 - Sync host (Raspberry Pi) runbook: `ops/pi/README.md`.
 - Game mechanics: `docs/domain/game-mechanics.md`. It owns the facts about how Path of Exile 2 and its trade site work, with stable ids (`GM-n`). Read it before you work on the valuation model, the tracked list, the trade search or the Pick-up Filter. Add a newly confirmed game fact there, with its source and date, and not to an AD, an FR or a memlog entry.
+
+## What to read and test for each area
+
+Read only the named sections. Find an AD with a search for its heading, `### AD-n`. Run the tests of a path with `pnpm exec vitest run --project='!data' <path>`.
+
+| Area | Read | Test path |
+| --- | --- | --- |
+| Schemas and file formats | AD-3, AD-5; `WEIGHTS-FILE-SCHEMA.md` for the weights file | `packages/contracts` |
+| Sync run, requests, pauses, login | AD-7, AD-8, AD-9, AD-12, AD-30 | `packages/sync` |
+| Trade search and price | AD-16, AD-20 | `packages/sync/src/pricing` |
+| Ranking and probability | AD-10, AD-11, AD-17 | `packages/core` |
+| Page | AD-4, AD-15, AD-24; the section of the view in `EXPERIENCE.md` | `packages/web` |
+| Pick-up Filter | AD-31 | `pick-up` |
+| Rare Jewels | AD-45 to AD-48 for sync, AD-49 to AD-54 for the page and the curation | `rare-jewels` |
+| `data/tracked.json` | the `tracked-json` skill | `pnpm tracked:check`, then `pnpm test:data` |
+| Sync host | `ops/pi/README.md`, AD-3, AD-46 | `test/pi-tick` (skips on Windows) |
+
+When you write a plan or a ticket, name the AD ids to read. Do not put a whole spine in `context:`, because the builder loads each listed file in full.
 
 ## Running and verifying
 

@@ -670,3 +670,34 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     without `runFinishedAt`, and a record whose `configuredLeague` is the league of `data/config.json`, or it is a false alarm.
     A carried record of the same league beside another failure still passes both tests.
   retry_when: never — needs a human
+
+## Deferred from: the architecture audit, document step (2027-01-02)
+
+- source_spec: `docs/initiative-augment-advisor/arch-spine-2026-12-06/arch-spine-augment-advisor.md`
+  summary: Take up the in-game Advisor again. The owner parked it on 2027-01-02, so no agent works on it until the owner asks.
+  evidence: First, the live gate that AD-34 puts before any verdict code is still open: about 30 minutes in the game with twelve taps.
+    Second, an installed copy can refuse the price file. Its schemas are strict (`packages/contracts/src/dataset.ts`, `strictObject`),
+    so a build from before PR #334 refuses a dataset that holds `lastSearchEmpty`, although `schemaVersion` stays `1.0.0`. The copy then
+    keeps its old set (`validateArtifacts` in `packages/advisor/src/shell/local-data/artifacts.ts`). Its log names the file and not the
+    field (`local-data-holder.ts`), and each build has version `0.0.0`. So log the first refused path, put the commit hash in the build,
+    and decide if a reader outside the repository ignores unknown fields. Third, the timed case of
+    `packages/advisor/src/domain/augment/augment-budget.data.test.ts` skips while the `Sapphire` pools are `partial`, and `t0` is the
+    time of the handler and not of the key (`tap-handler.ts`). Fourth, *Id ranges* of its spine gives AD-44 as the next id of the price
+    checker spine, and it is AD-55. The other Advisor entries of this file wait for the same decision.
+  retry_when: never — needs a human
+
+- source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
+  summary: Make the redaction of the session cookie structural, so that a new error path cannot print or publish it (AD-30).
+  evidence: No leaking path is known. `isWalkable` in `packages/sync/src/trade/session-auth.ts` leaves an object of a class that is not an
+    `Error` without redaction. `packages/sync/src/sync.ts` and `sync-batch.ts` print `String(error)` at the top level. `failRun` in
+    `packages/sync/src/chunk/run-chunk/failure-path.ts` writes the report, which is published, before it throws the error again. Request
+    errors are redacted only where they are sent (`packages/sync/src/trade/client/serial-sender.ts`). A change of error handling must
+    keep that order.
+
+- source_spec: `docs/initiative-rare-jewels/arch-spine-rare-jewels/arch-spine-rare-jewels.md`
+  summary: Crafting Bases does not rank Sapphire since 2026-12-30, because both of its pools in the weights file are partial.
+  evidence: The weights update `efe312a6` set `poolCoverage` to `partial` for the prefixes and the suffixes of `Sapphire` in
+    `data/weights.json`. `unrankableReasonOf` in `packages/core/src/rank.ts` then gives `pool partial`, and the page names that reason.
+    Sync still prices the 12 active `Sapphire` entries of `data/tracked.json`. The correction belongs to the weights producer
+    (*Explicitly deferred decisions* of the Rare Jewels spine). Remove this entry when a new weights file marks both pools `complete`.
+  retry_when: never — needs a human
