@@ -179,7 +179,7 @@ async function runSessionChunk(runtime: SessionRuntime, state: SessionState): Pr
     // The governor already redacted what it passed on; this covers the rest.
     const error = auth.redact(error_);
     // Also the text: `redact` cannot change a frozen error or a `DOMException`.
-    stderr(`${PREFIX} ${auth.redactEvidence(error instanceof Error ? error.message : String(error))}`);
+    stderr(`${PREFIX} ${auth.redactEvidence(String(error instanceof Error ? error.message : error))}`);
     return { kind: 'error', error };
   }
 }

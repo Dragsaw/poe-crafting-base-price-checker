@@ -20,10 +20,10 @@ function failureRecord(
     return {
       kind: 'league-mismatch',
       configuredLeague: error.configuredLeague,
-      availableLeagues: [...error.availableLeagues],
+      availableLeagues: error.availableLeagues.map((name) => redact(name)),
     };
   }
-  const message = redact(error instanceof Error ? error.message : String(error)) || 'unknown error';
+  const message = redact((error instanceof Error ? error.message : String(error)) || 'unknown error');
   if (error instanceof LeagueRequestRejectedError) {
     return { kind: 'run-failure', reason: 'trade-request-rejected', status: error.status, message };
   }

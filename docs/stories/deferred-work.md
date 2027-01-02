@@ -708,8 +708,8 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
 
 - source_spec: `docs/stories/plan-log-refused-and-missing-answers.md`
   summary: Give the line of a long wait and the search limits in the status file the stricter cookie check of the evidence lines.
-  evidence: The leak review of this plan. `paceLane` in `packages/sync/src/trade/client/governor-context.ts`, and `auth.redact(describePace(...))`
-    and `auth.redact(searchLimitsOf(...))` in `packages/sync/src/sync.ts` and `sync-batch.ts`, replace only complete forms of the cookie. A piece of it, or the value in another letter case, would pass. It needs a server that puts the cookie in a rate-limit
+  evidence: The leak review of this plan. `paceLane` in `packages/sync/src/trade/client/governor-context.ts`, `auth.redact(describePace(...))` in
+    `packages/sync/src/sync.ts`, and `auth.redact(searchLimitsOf(...))` in `sync.ts` and `sync-batch.ts` replace only complete forms of the cookie. A piece of it, or the value in another letter case, would pass. It needs a server that puts the cookie in a rate-limit
     header, which nobody has seen. `SessionAuth.redactEvidence` has the stricter check.
 
 - source_spec: `docs/stories/plan-log-refused-and-missing-answers.md`
@@ -722,6 +722,13 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     runs the check a second time on a copy without tags and with HTML, `\u`, `\x` and `%` escapes decoded. It caught each separator at 1, 4
     and 7 characters and the `&#57;` and `%39` forms, with no false alarm in 10,000 checks. It does not catch hex, a reversed value,
     double base64 or upper-case base64.
+
+- source_spec: `docs/stories/plan-log-refused-and-missing-answers.md`
+  summary: Redact the console lines that print a file error of sync.
+  evidence: The review of the second commit of PR #347. `failure-path.ts`, `pause-store.ts`, `pause-on-stop.ts` and `pause-deferral.ts` in
+    `packages/sync/src/chunk/run-chunk/` log a caught error with no redaction, and so do the last handlers of `sync.ts` and `sync-batch.ts`.
+    With an invented write error that quotes the cookie, the console showed the value. These are errors of files and not of requests,
+    so a real one has no reason to hold the cookie. They do not reach a file.
 
 - source_spec: `docs/stories/plan-log-refused-and-missing-answers.md`
   summary: Correct the Logging row of the spine, which says that the auth state line is the one console-only fact.

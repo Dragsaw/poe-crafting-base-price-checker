@@ -66,6 +66,36 @@ describe('the message of a thrown error, on the console and in the report', () =
     expect(piecesIn([...lines, ...captured.texts, ...(await captured.files())].join('\n'))).toEqual([]);
   });
 
+  it.each([
+    ['pnpm sync:batch', runBatch, 1],
+    ['pnpm sync', runSession, 0],
+  ] as const)('%s: an error whose message is no text ends in the same way as before', async (command, run, exit) => {
+    const captured = capturing();
+    const error = Object.defineProperty(new TypeError('x'), 'message', { value: undefined });
+
+    const { code, lines } = await run(captured, searchThrows(error), ENV);
+
+    expect(code).toBe(exit);
+    expect(lines).toContain(`${command}: undefined`);
+    expect(JSON.parse((await captured.fs.readTextFile(REPORT_PATH)) ?? '')).toMatchObject({
+      records: [{ kind: 'run-failure', message: 'unknown error' }],
+    });
+  });
+
+  // `pnpm sync` writes the same record, and then waits for a change of an input file.
+  it('pnpm sync:batch: a league name that is the cookie does not reach the report', async () => {
+    const captured = capturing();
+    const names = ['Standard', CANARY, UPPER];
+    const body = JSON.stringify({ result: names.map((id) => ({ id, realm: 'poe2', text: id })) });
+
+    const { lines } = await runBatch(captured, { send: () => Promise.resolve({ status: 200, headers: {}, body }) }, ENV);
+
+    expect(JSON.parse((await captured.fs.readTextFile(REPORT_PATH)) ?? '')).toMatchObject({
+      records: [{ kind: 'league-mismatch', availableLeagues: ['Standard', '[redacted]', '[withheld]'] }],
+    });
+    expect(piecesIn([...lines, ...captured.texts, ...(await captured.files())].join('\n'))).toEqual([]);
+  });
+
   it.each(SHOWN)('the caller of a chunk gets the same thrown value: %s', async (_label, makeError) => {
     const error = makeError();
     const { run } = composeChunk({

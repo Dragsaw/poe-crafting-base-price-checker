@@ -70,7 +70,7 @@ export async function syncCommand(dependencies: SyncCommandDependencies): Promis
     return 0;
   } catch (error) {
     // The text, not the error: `redact` cannot change a frozen error or a `DOMException`.
-    const message = auth.redactEvidence(error instanceof Error ? error.message : String(error));
+    const message = auth.redactEvidence(String(error instanceof Error ? error.message : error));
     stderr(`pnpm sync:batch: ${message}`);
     return 1;
   } finally {

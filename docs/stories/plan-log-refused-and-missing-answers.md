@@ -129,12 +129,14 @@ In the ledger, not in this step: the line of a long wait and the rule names in `
 
 It called the change safe to merge and found four gaps. Three are closed in the second commit:
 
-- [x] Gap 1, medium, older than this change: the message of a thrown error showed the cookie on the console and in the committed `data/sync-report.json`, in upper case, in cut form, in a `DOMException` and for a frozen error. The text is now checked where the console line and the report record are made. The thrown error and the reaction of sync stay the same.
+- [x] Gap 1, medium, older than this change: the message of a thrown error showed the cookie on the console and in the committed `data/sync-report.json`, in upper case, in cut form, in a `DOMException` and for a frozen error. The text is now checked where the two commands print the error that ended a chunk, and where the report record is made. The thrown error and the reaction of sync stay the same.
 - [x] Gap 3, low: a login search with no answer now checks the error name as the other requests do.
 - [x] Gap 4, low: the `429` line has the stricter check. With a piece of the cookie in it, only its time and its lane stay.
 - Gap 2, low: a value in short pieces or with each character encoded. Not built, in the ledger.
 
 The new tests failed before the change: 12 of 21 in `thrown-message.test.ts` and 3 in `failure-evidence.test.ts`. After it, each place was broken alone: the report record (12 tests fail), the console of `pnpm sync:batch` (6) and of `pnpm sync` (6).
+
+A short review of that commit found four points. Two are fixed in the third commit, each with a test that failed first: a league name from the server went into the report record with no check, and an error whose message is no text ended the session. The console lines of file errors are in the ledger. One wrong sentence in the ledger is corrected.
 
 ## Verification
 
