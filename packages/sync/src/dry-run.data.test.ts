@@ -4,9 +4,12 @@ import nodePath from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { DatasetFileSchema, rareJewelCanonicalKey, RareJewelTrackedFileSchema, SyncReportFileSchema } from '@poe/contracts';
-import type { DatasetEntry, DatasetFile, SyncReportFile } from '@poe/contracts';
+import type { DatasetEntry, DatasetFile, SyncReportFile, SyncRunRecord } from '@poe/contracts';
 import { describe, expect, it } from 'vitest';
 
+import { dryRun, readRepositorySnapshot } from './dry-run.ts';
+import { LeagueMismatchError } from './league/league-gate.ts';
+import { LEAGUES_FIXTURE_NAME } from './pricing/fixture-names.ts';
 import { SYNC_PROFILE_ENV_VAR } from './rare-jewels/profile-selection.ts';
 
 /** The dry-run script over the live data/ (pnpm test:data); dry-run.test.ts has the write guard. */
@@ -52,6 +55,14 @@ function snapshot(directory: string): Record<string, string> {
   return found;
 }
 
+function mismatchesOf(report: SyncReportFile | null): SyncRunRecord[] {
+  return (report?.records ?? []).filter(({ kind }) => kind === 'league-mismatch');
+}
+
+/** The report carries the records of earlier runs (FR-25), so only a mismatch that is not in `previous` is of this run. */
+function expectNoNewMismatch(written: SyncReportFile | null, previous: SyncReportFile): void {
+  expect(mismatchesOf(written)).toEqual(mismatchesOf(previous));
+}
 
 describe('pnpm sync:dry over the live data/', () => {
   // Two cold child processes over the live data/ outrun the 5 s default on CI runners.
@@ -103,11 +114,32 @@ describe('pnpm sync:dry over the live data/', () => {
     ]);
     // The league gate ran once, against the recorded leagues fixture (Story 1.11).
     expect(printed.figures.requestsBySource['league-validation']).toBe(1);
-    // A carried record from a run in an earlier league is history, not this gate's verdict.
-    const { league } = JSON.parse(readFileSync(nodePath.join(DATA_DIR, 'config.json'), 'utf8')) as { league: string };
-    expect(printed.records.some((record) => record.kind === 'league-mismatch' && record.configuredLeague === league)).toBe(false);
+    const previous = SyncReportFileSchema.parse(JSON.parse(readFileSync(nodePath.join(DATA_DIR, 'sync-report.json'), 'utf8')));
+    expectNoNewMismatch(printed, previous);
 
     expect(snapshot(DATA_DIR)).toEqual(before);
+  });
+
+  it('passes with a carried mismatch for the configured league', { timeout: 30_000 }, async () => {
+    const live = await readRepositorySnapshot();
+    const { league } = JSON.parse(live.config ?? '') as { league: string };
+    const published = SyncReportFileSchema.parse(JSON.parse(live.report ?? ''));
+    const carried: SyncRunRecord = { kind: 'league-mismatch', configuredLeague: league, availableLeagues: ['Standard'] };
+    const previous = { ...published, records: [...published.records, carried] };
+
+    const report = await dryRun({ ...live, report: JSON.stringify(previous) });
+
+    expect(report.outcome).toBe('completed');
+    expect(report.report?.records).toContainEqual(carried);
+    expectNoNewMismatch(report.report, previous);
+  });
+
+  // The gate rejects the run, and the exit code 0 that the first test expects depends on that.
+  it('fails on a mismatch of this run', { timeout: 30_000 }, async () => {
+    const live = await readRepositorySnapshot();
+    const fixtures = new Map(live.fixtures).set(LEAGUES_FIXTURE_NAME, JSON.stringify({ result: [{ id: 'Standard' }] }));
+
+    await expect(dryRun({ ...live, fixtures })).rejects.toBeInstanceOf(LeagueMismatchError);
   });
 
   it('rare-jewels: exits 0, names the profile, prints one JSON document and writes nothing (E03-REQ-09)', { timeout: 30_000 }, async () => {
