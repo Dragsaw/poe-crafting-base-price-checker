@@ -703,3 +703,18 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     Options: run the swap's index build off the main thread, or check cross-file per class on its first tap.
     The Advisor is parked since 2027-01-02, so this waits until the owner takes it up again.
   retry_when: never — needs a human
+
+## Deferred from: the log of refused and missing answers (2027-01-02)
+
+- source_spec: `docs/stories/plan-log-refused-and-missing-answers.md`
+  summary: Give the rate-limit text in the session log and the status file the stricter cookie check of the evidence lines.
+  evidence: The leak review of this plan. `logRedacted` in `packages/sync/src/trade/client/governor-context.ts` (the line of a `429` and of a
+    long wait) and `auth.redact(searchLimitsOf(...))` in `packages/sync/src/sync.ts` and `sync-batch.ts` replace only complete forms of the
+    cookie. A piece of it, or the value in another letter case, would pass. It needs a server that puts the cookie in a rate-limit
+    header, which nobody has seen. `SessionAuth.redactEvidence` has the stricter check.
+
+- source_spec: `docs/stories/plan-log-refused-and-missing-answers.md`
+  summary: Correct the Logging row of the spine, which says that the auth state line is the one console-only fact.
+  evidence: The row is in *Consistency Conventions* of `ARCHITECTURE-SPINE.md`. The line of a `429`, the line of a long wait and the evidence
+    line of a refused or missing answer are also only on the console. The architect owns the spine.
+  retry_when: never — needs a human

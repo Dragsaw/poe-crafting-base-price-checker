@@ -34,7 +34,7 @@ function field(key: string, value: string | undefined): string {
   return `${key}=${/[\s"]/.test(capped) ? JSON.stringify(capped) : capped}`;
 }
 
-function parsedJson(body: string): { readonly ok: true; readonly value: unknown } | { readonly ok: false } {
+export function parsedJson(body: string): { readonly ok: true; readonly value: unknown } | { readonly ok: false } {
   try {
     return { ok: true, value: JSON.parse(body) as unknown };
   } catch {

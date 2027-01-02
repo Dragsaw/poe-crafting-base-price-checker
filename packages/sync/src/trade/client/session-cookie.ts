@@ -5,7 +5,7 @@ import { LOST_LOGIN_PAUSE_MS } from '../auth-settle.ts';
 import { SEARCH_LANE } from '../endpoints.ts';
 import { invalidRequestsFor, isSuccess } from '../invalid-requests.ts';
 import { rateLimitPolicyOf, ruleNameCount } from '../rate-limit-headers.ts';
-import { describeEvidence, legOf } from './auth-evidence.ts';
+import { describeEvidence, legOf, parsedJson } from './auth-evidence.ts';
 import { fold, logRedacted } from './governor-context.ts';
 import type { FoldedResponse, GovernorContext, IssuedExchange } from './governor-context.ts';
 import { laneDecision, resetPacingState } from './pacing-state.ts';
@@ -41,15 +41,18 @@ function isDowngrade(holder: AuthHolder, response: HttpResponse): boolean {
 }
 
 // Scrubbed before `describeEvidence` cuts the body, so the cut cannot split a cookie form.
-function evidenceOf(
+export function evidenceOf(
   holder: AuthHolder,
   leg: string,
   response: HttpResponse,
 ): string {
   const scrubbed: HttpResponse = {
     status: response.status,
-    headers: holder.redact({ ...response.headers }),
-    body: holder.redact(response.body),
+    headers: Object.fromEntries(
+      Object.entries(response.headers).map(([name, value]) => [name, holder.redactEvidence(value)]),
+    ),
+    // The line shows only a number of a whole JSON body. A redaction could break the JSON, and then the line shows the text.
+    body: parsedJson(response.body).ok ? response.body : holder.redactEvidence(response.body),
   };
   return describeEvidence(leg, scrubbed);
 }
@@ -113,9 +116,13 @@ function noteOpenLogin(context: GovernorContext, evidence: string): void {
   logRedacted(context, `sync: the login check is still open: ${evidence}`);
 }
 
+export function errorNameOf(error: unknown): string {
+  return error instanceof Error ? error.name : typeof error;
+}
+
 /** A settling search with no answer. Only the error's class: its message may quote the request. */
 export function noteUnansweredLogin(context: GovernorContext, error: unknown): void {
-  noteOpenLogin(context, `leg=probe error=${error instanceof Error ? error.name : typeof error}`);
+  noteOpenLogin(context, `leg=probe error=${errorNameOf(error)}`);
 }
 
 // The verdict on a settling search. A 2xx is also the entry's answer, so only a refusal yields.
