@@ -2,7 +2,7 @@
 title: 'Agent Development Workflow'
 status: final
 created: '2026-09-12'
-updated: '2026-12-22'
+updated: '2027-01-02'
 governed_by: [AD-1, AD-13]
 ---
 
@@ -59,7 +59,7 @@ Fixtures are **real captured trade-API responses**. The project commits the fixt
 ```
 pnpm fixtures:record      # EXPLICIT, human-invoked, hits the live API
 pnpm catalogue:refresh    # EXPLICIT, human-invoked, hits the live API (AD-25)
-pnpm currencies:refresh   # EXPLICIT, human-invoked, hits poe2scout; rewrites data/currencies.json (AD-20)
+pnpm currencies:refresh   # EXPLICIT, run by a human or by the publish tick of the sync host, hits poe2scout; rewrites data/currencies.json (AD-20)
 pnpm jewels:curate        # EXPLICIT, human-invoked, sends paid AI requests; rewrites data/rare-jewels/tracked.json (AD-52)
 ```
 
@@ -67,7 +67,7 @@ No such command is part of a test run. An agent does not run any of them unatten
 
 `catalogue:refresh` reads the four trade data endpoints and writes them into `data/catalogue/` (AD-25). Run `catalogue:refresh` when GGG releases a patch. Do not run `catalogue:refresh` on a schedule. A renamed stat id appears as a line in that diff. AD-9 checks the tracked list against the catalogue. That check gives the renamed stat id an `unresolvable` state instead of a silent mismatch. After a refresh, run `pnpm jewels:pools` and commit the file that it writes (*A new Weights File*, step 5).
 
-Run `currencies:refresh` when the rates in `data/currencies.json` look stale, and review its diff before you commit it.
+The publish tick of the sync host runs `currencies:refresh` on each tick and commits the result, and nobody reviews that diff (`ops/pi/README.md`). A run by hand is necessary only when the tick does not run. Then review its diff before you commit it.
 
 Run `jewels:curate` when the jewel pools change, and review its diff before you commit it. If you then change an archetype in `data/rare-jewels/tracked.json`, run `pnpm jewels:pools` and commit the file that it writes (*A new Weights File*, step 5). An agent can run `pnpm jewels:curate --dry-run`, which sends nothing and does not read the key. No live run has tested the prompt texts yet. Before you accept the first live list, compare it with the seed. Look first at these groups: Sand Disk with one banner modifier, totem with warcry, energy shield with life recovered on kill, focus energy shield with a minion modifier, and cooldown recovery with a bow, quiver or pierce modifier.
 
@@ -88,7 +88,7 @@ Fixture hygiene:
 
 ## Parallel worktrees
 
-The package split (AD-1) is what makes parallel work possible. `contracts`, `core`, `sync` and `web` each own a separate directory. Each package has its own test suite. The dependency graph has no cycles and points in one direction. Two agents that work in two different packages change no common file.
+The package split (AD-1) is what makes parallel work possible. `contracts`, `core`, `sync`, `web` and `advisor` each own a separate directory. Each package has its own test suite. The dependency graph has no cycles and points in one direction. Two agents that work in two different packages change no common file.
 
 Rules for the division of work across worktrees:
 
@@ -118,6 +118,7 @@ An agent debugs badly when tests are unreliable. The design therefore excludes n
 | `core` | Pure valuation, probability, provenance | No I/O, no clock, no randomness, no env — ever (AD-1) |
 | `sync` | Trade client, rate-limit governor, chunk runner, catalogue refresher, dataset writer | One governed HTTP client only (AD-8); the chunk is bounded work, and each invoker (the session or the batch run) runs it unchanged, and rotation order comes from `core`, not from `sync` (AD-7); a stat filter's shape follows the reference's **kind** — a `banded` reference carries both `min` and `max`, a `valueless` one carries the stat id and **no edges at all**, and emitting a sentinel pair for a valueless stat silently prices the wrong population rather than erroring (AD-16, AD-5) |
 | `web` | Static view, read-time ranking | No backend, no write path, no authenticated request (AD-15) |
+| `advisor` | Desktop shell of the Augment Advisor, parked (`AGENTS.md`) | It imports `contracts` and `core` only, and no other package imports it (AD-32) |
 
 ## Build order
 
