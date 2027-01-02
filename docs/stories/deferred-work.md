@@ -208,12 +208,6 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
 ## Deferred from: 1.0 league switch review (2026-12-13)
 
 - source_spec: `docs/stories/plan-1-0-league-switch.md`
-  summary: Add crafted shield entries once the weights producer ships a Crest_Shields table (GM-58).
-  evidence: The 1.0 weights file has no Shields_* or Crest_Shields class; the three raw shield entries stay as
-    they are (docs/stories/1-0-league-tracked-fixes.md, decision 8).
-  retry_when: never — needs a human
-
-- source_spec: `docs/stories/plan-1-0-league-switch.md`
   summary: Re-check the Daggers, One_Hand_Swords, Two_Hand_Swords and Traps entries when the producer replaces
     their placeholder weights (all 1, provenance uniform-prior).
   evidence: Their EV ranks rest on uniform odds until then (docs/stories/1-0-league-tracked-fixes.md, decision 9).
@@ -702,4 +696,16 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     Vitest run (2026-12-07). AD-34 runs the tap path in the main process, so a tap during a swap can pass INV-7.
     Options: run the swap's index build off the main thread, or check cross-file per class on its first tap.
     The Advisor is parked since 2027-01-02, so this waits until the owner takes it up again.
+  retry_when: never — needs a human
+
+## Deferred from: refuse crafted shields that would share one price (2027-01-02)
+
+- source_spec: `docs/stories/plan-refuse-crafted-shields.md`
+  summary: Give the search a way to separate the shield classes, and then add crafted shield entries (GM-58).
+  evidence: data/weights.json has complete pools for Targes and Tower_Shields, but buildSearchBody
+    (packages/sync/src/pricing/search-body.ts) sends only the category armour.shield for both, so their prices would
+    mix. classDiscriminability (packages/core/src/cross-file/class-discriminability.ts) refuses a crafted entry of
+    either class until then, but only while data/weights.json holds two or more shield classes: a single class passes.
+    The class names do not show the defence types that AD-16 separates armour by. Crest_Shields are in the same trade
+    category and have no table in data/weights.json, so the search must leave them out too.
   retry_when: never — needs a human

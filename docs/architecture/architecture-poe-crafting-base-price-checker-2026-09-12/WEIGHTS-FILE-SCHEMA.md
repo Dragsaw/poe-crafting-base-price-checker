@@ -91,12 +91,13 @@ producer renaming a pool would silently change which items get priced.
 | Change | Reason |
 | --- | --- |
 | The inner `className` key must match one of **two grammars**: a **defence-suffixed** name `<family>_<letters>`, where `<letters>` is a `_`-separated non-repeating sequence over `str` / `dex` / `int`; or a **plain** name carrying no such suffix | These are the two shapes the source already produces. The first encodes the class's defence type — `str` armour, `dex` evasion, `int` energy shield — which is the fact the consumer's search filter needs. |
-| **Every class of one fan-out category must be distinguishable** by its grammar: the defence-suffixed classes of one `categoryId` carry **distinct** letter sets, and a `categoryId` does not mix defence-suffixed and plain classes | This is what makes the derived filter exclusive rather than merely inclusive. It holds on the conforming file by construction — the armour families are complete subset lattices — so it is a rule that documents reality rather than one that asks for work. |
-| A **plain** `className` under a `categoryId` whose classes are all plain (today: `jewel`) is a **base type name with spaces written as underscores** | The consumer isolates such a class by `query.type`, and validates the result against the trade catalogue before sending it, so a name that is not a real base type fails loudly at load. |
+| **Every class of one fan-out category must be distinguishable** by its grammar: the defence-suffixed classes of one `categoryId` carry **distinct** letter sets, and a `categoryId` does not mix defence-suffixed and plain classes | This is what makes the derived filter exclusive rather than merely inclusive. It holds on the conforming file by construction — the armour families are complete subset lattices — so it is a rule that documents reality rather than one that asks for work. **`armour.shield` is the exception since the file of 2026-12-30**: its plain classes `Targes` and `Tower_Shields` pass the schema, and the consumer cannot tell them apart (see *Validation*). |
+| A **plain** `className` under `jewel` is a **base type name with spaces written as underscores**. The plain classes of `armour.shield` are not (GM-58) | The consumer isolates a `jewel` class by `query.type`, and validates the result against the trade catalogue before sending it, so a name that is not a real base type fails loudly at load. |
 
 **This is a producer obligation with no new producer work**, and the rule is written so that
 a future patch which breaks it fails at the file rather than as a quietly wrong price. That
-is the same treatment `5.0.0` gave the three-`#` stat line.
+is the same treatment `5.0.0` gave the three-`#` stat line. It does not reach `armour.shield`:
+that file passes, and `classDiscriminability` (spine AD-17) refuses the crafted entry instead.
 
 ## 5.0.0 — what changed and why
 
@@ -315,7 +316,7 @@ How `core` applies this rule to a crafting act is spine AD-17 and
 | `gamePatch` | A free-form GGG patch string, operator-asserted. Never `"unknown"`, never inferred. A producer refuses to run without it. |
 | `producer.id` | Stable across regenerations by the same producer. |
 | `bases` key | Two levels. Outer key is a trade category filter id (`categoryId`), spelled exactly as the trade category filter list spells it. Inner key is the poe2db `className` verbatim (never a derived display label) that resolved to that `categoryId` -- `className -> categoryId` is many-to-one (e.g. six armour `className`s collapse to `armour.gloves`), so one `categoryId` can carry several distinct `className` sub-keys, each with its own `{prefix, suffix}` pools. There is no cross-class ownership guard: `(categoryId, className)` cannot collide because `className`s are already distinct. Validated report-only by `sync` (AD-9, AD-25); an item class absent from the file is unrankable. **The pair is the consumer's own key for a crafted tracked entry** (spine AD-5), so a consumer looks a pool up at both rungs directly and **never falls back to a sibling `className`** under a `categoryId` it did find. The fan-out is real and measured on the 2026-09-19 file: 6 of 29 categories carry more than one class, `armour.chest` seven and `jewel` eight. **Since `5.1.0` the inner key also carries a normative grammar** — see the row below, and `5.1.0 — the inner key's grammar becomes normative`. |
-| `className` grammar (`5.1.0`) | The inner key is either **defence-suffixed**, `<family>_<letters>` with `<letters>` a `_`-separated non-repeating sequence over `str` / `dex` / `int` (`Body_Armours_str_dex`, `Boots_int`), or **plain**, carrying no such suffix (`Bows`, `Amulets`, `Time-Lost_Diamond`). Within one `categoryId`: defence-suffixed classes carry **distinct** letter sets, and defence-suffixed and plain classes are **never mixed**. A plain class under an all-plain fan-out `categoryId` is a **base type name with spaces written as underscores**. The consumer derives its trade-search class filter from this grammar (spine AD-16; `buildSearchBody` in `packages/sync/src/pricing/search-body.ts`) and validates the base-type form against the trade catalogue before use, so a violation surfaces at load rather than as a wrong price. **`str` maps to armour, `dex` to evasion, `int` to energy shield** — that mapping is the point of the rule and is stated here because the consumer depends on it. |
+| `className` grammar (`5.1.0`) | The inner key is either **defence-suffixed**, `<family>_<letters>` with `<letters>` a `_`-separated non-repeating sequence over `str` / `dex` / `int` (`Body_Armours_str_dex`, `Boots_int`), or **plain**, carrying no such suffix (`Bows`, `Amulets`, `Time-Lost_Diamond`). Within one `categoryId`: defence-suffixed classes carry **distinct** letter sets, and defence-suffixed and plain classes are **never mixed**. A plain class under `jewel` is a **base type name with spaces written as underscores**. The plain classes of `armour.shield` are not (GM-58), so the consumer has no class filter for them and refuses a crafted entry of either (spine AD-17). The consumer derives its trade-search class filter from this grammar (spine AD-16; `buildSearchBody` in `packages/sync/src/pricing/search-body.ts`) and validates the base-type form against the trade catalogue before use, so a violation surfaces at load rather than as a wrong price. **`str` maps to armour, `dex` to evasion, `int` to energy shield** — that mapping is the point of the rule and is stated here because the consumer depends on it. |
 | `slot` | Exactly `prefix` and `suffix`. |
 | `poolCoverage` | See *The pool-completeness rule*. Required, with no default. |
 | `sourceModifierId` | **Required on every entry.** Names the poe2db tier this entry came from. One entry per tier — never split, never merged. Opaque to the app. |
@@ -364,13 +365,12 @@ source of truth; the shape above documents it and is not a parallel definition.
   class filter from this key (spine AD-16), so an unparseable or ambiguous key means it
   cannot build a correct search — and the failure mode without this error is a price
   gathered across sibling classes, which nothing downstream can distinguish from a good one.
-  **This is a whole-file refusal, and it is what makes the spine's
-  narrower, per-class check (`classDiscriminability`, AD-17) effectively unreachable against a file that passes this one** —
-  the distinctness and no-mixing halves of this same hard error are exactly what guarantee
-  every `className` lands in a discriminable arm of the `className` grammar above. That check is kept as a
-  cross-file backstop (its consequence, if it ever fires, excludes just the one affected
-  class rather than refusing the file), not as a second path to the same outcome as this
-  hard error.
+  **This is a whole-file refusal, and it does not replace the spine's
+  narrower check (`classDiscriminability`, AD-17).** The distinctness and no-mixing halves of
+  this hard error make the defence-suffixed classes discriminable. They do not cover a category
+  with two or more plain classes that are not base type names. `armour.shield` is one today: the file passes, and
+  `classDiscriminability` refuses a crafted `Targes` or `Tower_Shields` entry. AD-17 owns the
+  consequence, which never refuses the file.
 
 **Not a file error:**
 
