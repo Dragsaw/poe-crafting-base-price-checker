@@ -40,6 +40,8 @@ export interface TradeRequest {
   readonly lane?: string;
   /** True only on a pricing search or fetch; never inferred from method or lane (AD-30). */
   readonly cookieEligible?: boolean;
+  /** Whether the caller can use a 2xx body. Only for the log: the result is the same. */
+  readonly isReadable?: (body: string) => boolean;
 }
 
 interface TradeExchange {

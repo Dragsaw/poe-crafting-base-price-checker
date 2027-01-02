@@ -1,4 +1,4 @@
-// The console line of an answer that is no success, and of a request with no answer.
+// The console line of an answer that is no success or that the caller cannot read, and of a request with no answer.
 // A settling search, an ended login and a 429 have their own lines.
 
 import type { HttpResponse } from '@poe/contracts';

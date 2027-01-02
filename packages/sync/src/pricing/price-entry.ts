@@ -222,7 +222,14 @@ async function runSearch(
   const { client, league } = context;
   const search = await sendLeg(() =>
     // Cookie-eligible: the first search carries the session cookie and settles its state (AD-30).
-    client.send({ method: 'POST', url: tradeSearchUrl(league), body, lane: SEARCH_LANE, cookieEligible: true }),
+    client.send({
+      method: 'POST',
+      url: tradeSearchUrl(league),
+      body,
+      lane: SEARCH_LANE,
+      cookieEligible: true,
+      isReadable: (text) => parseSearchAnswer(text) !== undefined,
+    }),
   );
   if (search.kind === 'yield') {
     return yieldedWith(search, stamped);
@@ -253,7 +260,13 @@ async function runFetch(
 ): Promise<Fetched | Yielded> {
   const ids = answer.result.slice(0, FETCH_LIMIT);
   const fetched = await sendLeg(() =>
-    context.client.send({ method: 'GET', url: tradeFetchUrl(ids, answer.id), lane: FETCH_LANE, cookieEligible: true }),
+    context.client.send({
+      method: 'GET',
+      url: tradeFetchUrl(ids, answer.id),
+      lane: FETCH_LANE,
+      cookieEligible: true,
+      isReadable: (text) => parseListings(text) !== undefined,
+    }),
   );
   // The unit is the request (AD-9): a fetch that yields or answers 4xx keeps
   // the answered search's fields and its `stateAfterSearch`.

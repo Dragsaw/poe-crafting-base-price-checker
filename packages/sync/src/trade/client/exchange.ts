@@ -47,6 +47,10 @@ function refusalYield(
   };
 }
 
+function isUsable({ response, isReadable }: IssuedExchange): boolean {
+  return isSuccess(response.status) && isReadable?.(response.body) !== false;
+}
+
 /** Folds the answer into the ledger, then makes a downgrade yield, a `429` yield or a response. */
 function settleAnswer(context: GovernorContext, issued: IssuedExchange): TradeResult {
   const { lane, knownPolicy, waitedMs, pacedOn, response } = issued;
@@ -72,7 +76,7 @@ function settleAnswer(context: GovernorContext, issued: IssuedExchange): TradeRe
     ...(remaining !== undefined && { remaining }),
   };
   if (response.status !== TOO_MANY_REQUESTS) {
-    if (!isSuccess(response.status) && !issued.isSettling) {
+    if (!issued.isSettling && !isUsable(issued)) {
       noteFailedAnswer(context, lane, response);
     }
     return { kind: 'response', ...common, response };
@@ -113,5 +117,6 @@ export async function runExchange(context: GovernorContext, http: HttpPort, requ
     throw error;
   }
 
-  return settleAnswer(context, { lane, knownPolicy, waitedMs, pacedOn, isWithCookie, isSettling, response });
+  const { isReadable } = request;
+  return settleAnswer(context, { lane, knownPolicy, waitedMs, pacedOn, isWithCookie, isSettling, isReadable, response });
 }

@@ -1,6 +1,6 @@
 import type { ClockPort, HttpResponse } from '@poe/contracts';
 
-import type { TradeGovernorAuth } from '../client.ts';
+import type { TradeGovernorAuth, TradeRequest } from '../client.ts';
 import type { InvalidRequestCounts } from '../invalid-requests.ts';
 import type { PolicyObservation } from '../ledger.ts';
 import { recordObservation } from '../ledger.ts';
@@ -39,6 +39,7 @@ export interface IssuedExchange {
   readonly isWithCookie: boolean;
   /** Its answer settles the auth holder (AD-30). */
   readonly isSettling: boolean;
+  readonly isReadable: TradeRequest['isReadable'];
   readonly response: HttpResponse;
 }
 

@@ -138,6 +138,10 @@ The new tests failed before the change: 12 of 21 in `thrown-message.test.ts` and
 
 A short review of that commit found four points. Two are fixed in the third commit, each with a test that failed first: a league name from the server went into the report record with no check, and an error whose message is no text ended the session. The console lines of file errors are in the ledger. One wrong sentence in the ledger is corrected.
 
+### 2027-01-02 — found by the builder of step 5
+
+- [x] A block page with status `200` got no line. Pricing now tells the client how to recognise an answer that it can read (`isReadable`), with the same parsers that decide the error. A search or a fetch with an unreadable `2xx` body gets the evidence line. A login search already has the evidence in its own line. The result and the thrown error stay the same. Six of ten tests in `price-entry/unreadable-answer.test.ts` failed before the change; the other four hold what must not change.
+
 ## Verification
 
 **Commands:**
