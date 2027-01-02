@@ -688,8 +688,9 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
 ## Deferred from: one bad entry no longer stops pricing (2027-01-02)
 
 - source_spec: `docs/stories/plan-one-bad-entry-no-longer-stops-pricing.md`
-  summary: Decide if the pause after a `429` that names less than 36 s must grow when the same answer comes again and again.
-  evidence: Extra review of PR #329. Sync repeats such a request each 36 s without an end (`notBeforeAfter429` in
+  summary: Decide if the pause after a `429` that names a short wait must grow when the same answer comes again and again.
+  evidence: Extra review of PR #329, and the third review of PR #352. In a simulation, a `429` on each search with `Retry-After: 1` gave
+    2,335 refused requests in 24 h, and with `Retry-After: 60` 1,417 (`notBeforeAfter429` in
     `packages/sync/src/chunk/run-chunk/not-before.ts`). A `429` that names no time doubles its pause, and so does a `5xx` with or
     without rate-limit headers. No such answer of the trade API is known.
   retry_when: never — needs a human
