@@ -197,6 +197,18 @@ Paths are in `packages/sync/src/`.
   - `[low]` `[patch]` In a list with no other kind of entry one such pinned entry holds up the other pinned ones — the full order is used only when nothing else is left. Session test.
   - `[low]` `[reject]` AD-8 still says that a chunk that ends on a refused request saves a pause — true for the batch and for the safety stop, and no longer for one refused entry in the session. This step may edit only AD-7 and AD-9, so it is reported to the coordinator.
 
+### 2027-01-02 — Third review by a fresh reviewer: commit 796a49e2 and the safety stop as a whole
+- verdicts: 8 findings — high 0, medium 2, low 6, false 0, maybe-false 0
+- findings:
+  - `[medium]` `[defer]` A `429` that names a short wait has no daily limit: 2,335 in 24 h with `Retry-After: 1` — older than this change, and `packages/sync/src/trade` is not changed. AD-9 now says that its two numbers hold without `429`s, and the ledger entry has the measured numbers.
+  - `[medium]` `[patch]` Ten or more bad pinned entries stop the rotation: 1 of 40 good entries was priced in 14 days — after a failed pinned entry the rotation now gets the next attempt. The same simulation now prices 40 of 40 in 25 h. Session test.
+  - `[low]` `[patch]` One failure could hold back a good pinned entry for the life of the process — the same patch: any attempt in the rotation ends the turn. Session test.
+  - `[low]` `[reject]` A restart in the 36 s after a refusal sends the next request early — AD-7 wants the first request of a process without a wait, and the *Always* line holds inside one process.
+  - `[low]` `[reject]` A process that crashes after each refusal has no limit — no code path does this, and AD-9 names the restart each 4 h as the condition of its number.
+  - `[low]` `[reject]` An unreadable league check is in neither count: 54 in 24 h when each one is a block page — older than this change, and the backoff grows to 6 h. Reported.
+  - `[low]` `[reject]` A lost lock drops the pause of a `429` — AD-8 accepts it, and it costs one early request. Reported.
+  - `[low]` `[patch]` Three guards have no test — two have a test now (a control from the series, a control that the catalogue excludes). The third is gone with the patch above.
+
 ## Design Notes
 
 A control answers the question that a count cannot: is it these entries, or the site? Entries with similar keys are neighbours in the order, so several bad ones in a row are the normal form of a game patch.
@@ -212,7 +224,7 @@ The keys are saved as done at once and taken back when the control fails. Holdin
 
 The page cannot change: no file under `packages/web/`, `packages/core/`, `packages/contracts/` or `data/` is touched, so there is no agent browser list.
 
-**Guards broken once** (19, each alone, then restored; 138 tests ran each time, and at least one failed each time):
+**Guards broken once** (23, each alone, then restored; 138 tests ran each time, and at least one failed each time):
 
 | Guard | Failed tests |
 |---|---|
@@ -226,7 +238,9 @@ The page cannot change: no file under `packages/web/`, `packages/core/`, `packag
 | A step that sends no request counts as an answer | 1 |
 | An old price can be the control | 8 |
 | The session does not learn of a new pass | 2 |
-| The answer of a control frees the held-back pinned entries / nothing frees them (87 tests ran) | 2 / 4 |
+| The rotation is not first after a failed pinned entry / no exception for an empty rotation (144 tests ran) | 3 / 1 |
+| The failed pinned entries are not last / not in turn (144 tests ran) | 2 / 1 |
+| A control from the series / one that the catalogue excludes (144 tests ran) | 1 / 1 |
 | The stop saves no pause / a refusal in the session pauses at once | 16 / 28 |
 
 ## Auto Run Result
@@ -236,5 +250,5 @@ Status: built
 - **Change:** in the `pnpm sync` session a failed entry no longer holds up the others. After two failures in a row a control search tells bad entries from a site that refuses us; only then, or after ten refused or unreadable answers, sync stops for 6 h.
 - **Files:** `chunk/run-chunk/entry-failures.ts` (new, the decision), `failure-path.ts`, `chunk-ending.ts`, `step-loop.ts`, `run-start.ts`, `run-state.ts`, `publish-artifacts.ts`, `write-report.ts` (wiring), `chunk/run-chunk.ts`, `sync.ts`, `sync/session-state.ts`, `sync/session-wait.ts` (session and waits), `pricing/price-entry.ts` (`isUnusableAnswer`), `ops/pi/README.md` (log lines), and their tests.
 - **Review:** 42 findings. Patched: the request figure over passes, the pinned entry with an unexpected error, log and runbook texts, and seven missing or wrongly named tests. Deferred: none. The rejected ones have their reason in the triage log.
-- **Follow-up review:** done by a fresh reviewer: one `medium` and one `low` finding patched, one reported. No `high`, so no further pass.
+- **Follow-up review:** done by a fresh reviewer: one `medium` and one `low` finding patched, one reported. A third reviewer then broke more than 40 guards: one `medium` and two `low` findings patched. No `high` in any pass.
 - **Residual risks:** the history cannot show what the site answers directly after a refusal, because a 6 h pause followed each one. 40 entries that are bad for good cost about four stops of 6 h in each pass.

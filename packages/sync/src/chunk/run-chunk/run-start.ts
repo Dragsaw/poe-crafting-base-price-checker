@@ -95,14 +95,21 @@ function chooseControl<Entry extends CuratedEntry>(
   return newestPriced(candidates, profile.keyOf, orderDataset);
 }
 
-/** A pinned entry that failed before its attempt time was set stays first in the order, so the others go before it. */
-function withoutFailedPinned<Entry extends CuratedEntry>(
+/** Row 1 after a failure in it (AD-9): the rotation goes first once, and the pinned entries that failed go last. */
+function afterFailedPinned<Entry extends CuratedEntry>(
   { ports, profile }: RunState<Entry>,
   plan: ChunkOrder<Entry>,
 ): ChunkOrder<Entry> {
-  const heldBack = ports.session?.entryFailures?.counts.heldBack;
-  const pinned = plan.pinned.filter((entry) => heldBack?.has(profile.keyOf(entry)) !== true);
-  return pinned.length + plan.rotation.length === 0 ? plan : { ...plan, pinned };
+  const counts = ports.session?.entryFailures?.counts;
+  if (counts === undefined) {
+    return plan;
+  }
+  if (counts.isRotationNext && plan.rotation.length > 0) {
+    return { ...plan, pinned: [] };
+  }
+  const failed = [...counts.failedOnce];
+  const placeOf = (entry: Entry): number => failed.indexOf(profile.keyOf(entry));
+  return { ...plan, pinned: plan.pinned.toSorted((a, b) => placeOf(a) - placeOf(b)) };
 }
 
 export function planOrder<Entry extends CuratedEntry>(
@@ -124,7 +131,7 @@ export function planOrder<Entry extends CuratedEntry>(
   state.order = plan;
   state.control = chooseControl(state, tracked, check.orderDataset);
   ports.session?.onOrder?.(plan.newPass);
-  return withoutFailedPinned(state, plan);
+  return afterFailedPinned(state, plan);
 }
 
 /** The league gate, the one run-start check that costs a request (AD-12); a session may skip it. */

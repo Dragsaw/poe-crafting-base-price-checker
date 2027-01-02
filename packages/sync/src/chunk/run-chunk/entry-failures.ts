@@ -14,11 +14,11 @@ export type VisitRow = 'pinned' | 'rotation' | 'control';
 export interface FailureCounts {
   /** The entries that failed with no answered attempt since. */
   readonly series: ReadonlySet<string>;
-  /** The entries whose next failure with no answer ends their pass. */
+  /** The entries whose next failure with no answer ends their pass, the last one to fail last. */
   readonly failedOnce: ReadonlySet<string>;
   readonly unusableAnswers: number;
-  /** The pinned entries that failed since the last answer in the rotation: a control shows nothing about the order. */
-  readonly heldBack: ReadonlySet<string>;
+  /** The last attempt was a pinned entry and failed: the rotation gets the next attempt, or bad pinned entries would take them all. */
+  readonly isRotationNext: boolean;
 }
 
 /** A session owns one object for all its chunks. No file holds it. */
@@ -27,7 +27,7 @@ export interface EntryFailures {
 }
 
 export function createEntryFailures(): EntryFailures {
-  return { counts: { series: new Set(), failedOnce: new Set(), unusableAnswers: 0, heldBack: new Set() } };
+  return { counts: { series: new Set(), failedOnce: new Set(), unusableAnswers: 0, isRotationNext: false } };
 }
 
 export function isControlDue({ series }: FailureCounts): boolean {
@@ -50,12 +50,12 @@ export interface FailureDecision {
 
 const without = (keys: ReadonlySet<string>, removed: ReadonlySet<string>): ReadonlySet<string> => keys.difference(removed);
 
-export function countsAfterAnswer(counts: FailureCounts, key: string, row: VisitRow): FailureCounts {
+export function countsAfterAnswer(counts: FailureCounts, key: string): FailureCounts {
   return {
     ...counts,
     series: new Set(),
     failedOnce: without(counts.failedOnce, new Set([key])),
-    heldBack: row === 'rotation' ? new Set() : counts.heldBack,
+    isRotationNext: false,
   };
 }
 
@@ -76,13 +76,14 @@ export function decideFailure(before: FailureCounts, { key, kind, row }: FailedA
     ...before,
     series: new Set([...before.series, key]),
     unusableAnswers: before.unusableAnswers + (isUnusable ? 1 : 0),
-    heldBack: row === 'pinned' ? new Set([...before.heldBack, key]) : before.heldBack,
+    isRotationNext: row === 'pinned',
   };
   if (row === 'control') {
     return afterFailedControl(counted, kind);
   }
   const isDone = row !== 'pinned' && (isUnusable || before.failedOnce.has(key));
-  const failedOnce = isDone ? without(before.failedOnce, new Set([key])) : new Set([...before.failedOnce, key]);
+  const others = without(before.failedOnce, new Set([key]));
+  const failedOnce = isDone ? others : new Set([...others, key]);
   // A control was due and no entry could be one.
   const isSeriesUntested = isControlDue(before);
   const isStop = isUnusable && (isSeriesUntested || counted.unusableAnswers >= UNUSABLE_ANSWERS_BEFORE_STOP);

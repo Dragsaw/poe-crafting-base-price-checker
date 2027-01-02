@@ -8,7 +8,7 @@ import { DATASET_PATH, PROGRESS_PATH } from '../../run-chunk.ts';
 import type { ChunkSession, StepResult } from '../../run-chunk.ts';
 import { createEntryFailures } from '../entry-failures.ts';
 import type { EntryFailures } from '../entry-failures.ts';
-import { A, B, C, harness, key, noListingsEntry, NOW, progressOf, progressText, raw, reportOf, run, scriptedStep } from '../test-support.ts';
+import { A, B, C, catalogueWithout, harness, key, noListingsEntry, NOW, progressOf, progressText, raw, reportOf, run, scriptedStep } from '../test-support.ts';
 
 const EARLIER = '2026-09-26T09:00:00.000Z';
 const EARLIEST = '2026-09-26T08:00:00.000Z';
@@ -38,7 +38,7 @@ const filesWith = (entries: readonly DatasetEntry[], completed: readonly Tracked
 
 /** A session in which `A` and `B` were refused in a row. */
 const afterTwo = (): EntryFailures => ({
-  counts: { series: new Set([key(A), key(B)]), failedOnce: new Set(), unusableAnswers: 2, heldBack: new Set() },
+  counts: { series: new Set([key(A), key(B)]), failedOnce: new Set(), unusableAnswers: 2, isRotationNext: false },
 });
 const sessionOf = (entryFailures: EntryFailures): ChunkSession => ({ maxEntries: 1, entryFailures });
 const refusing = (entry: TrackedEntry) => (): Promise<StepResult> =>
@@ -91,6 +91,27 @@ describe('the control (AD-9)', () => {
     expect(visited).toEqual([key(A)]);
   });
 
+  it('is never an entry of the series, whose price can look new', async () => {
+    const memory: EntryFailures = { counts: { ...afterTwo().counts, series: new Set([key(A), key(C)]) } };
+    const { ports } = harness(TRACKED, filesWith(PRICES, [A, B, C]));
+    const { visited, step } = scriptedStep();
+
+    await run({ ...ports, session: sessionOf(memory) }, step);
+
+    expect(visited).toEqual([key(E)]);
+  });
+
+  it('is never an entry that the catalogue does not know', async () => {
+    const { ports } = harness(TRACKED, filesWith(PRICES, [A, B, C]), {
+      catalogue: () => Promise.resolve({ ok: true, value: catalogueWithout('C') }),
+    });
+    const { visited, step } = scriptedStep();
+
+    await run({ ...ports, session: sessionOf(afterTwo()) }, step);
+
+    expect(visited).toEqual([key(E)]);
+  });
+
   it('a step that sent no request is no answer', async () => {
     const memory = afterTwo();
     const { ports } = harness([A, B, D], filesWith([], [A, B]));
@@ -111,7 +132,7 @@ describe('the safety stop (AD-9)', () => {
     await expect(run({ ...ports, session: sessionOf(memory) }, refusing(C))).rejects.toBeInstanceOf(MalformedRequestError);
 
     expect(await progressOf(fs)).toMatchObject({ completed: [], notBefore: SIX_HOURS_ON });
-    expect(memory.counts).toEqual({ series: new Set(), failedOnce: new Set(), unusableAnswers: 0, heldBack: new Set() });
+    expect(memory.counts).toEqual({ series: new Set(), failedOnce: new Set(), unusableAnswers: 0, isRotationNext: false });
     expect(logs).toContain(`sync: safety stop: too many requests got a refused or an unreadable answer; no request before ${SIX_HOURS_ON}`);
   });
 

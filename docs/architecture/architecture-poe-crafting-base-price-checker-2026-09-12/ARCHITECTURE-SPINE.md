@@ -476,11 +476,11 @@ its own spine (AD-32 to AD-43) governs its inside.
   most one refused request on the chunk path, and an in-memory backoff protects nothing: the
   next invocation would spend a request inside the same penalty, and GGG counts every `4xx`
   toward an Invalid Requests Threshold past which a client is restricted from further
-  access. A chunk that ends on a refused request therefore persists a **`notBefore`**
-  instant in `sync-progress.json`, and AD-7 turns a run started before it into a no-op. A
+  access. A `429`, a failed login or first challenge, a refused league check, a refused entry of `sync:batch` and the
+  session's safety stop (AD-9) therefore each persist a **`notBefore`** instant in `sync-progress.json`, and AD-7 turns a run started before it into a no-op. A
   429 sets it to now plus the retry delay (below); AD-30's failed login or first challenge sets it to now plus its pause;
-  AD-9's malformed-request abort sets it to now plus AD-7's staleness threshold, because a request `sync` built wrong
-  will be refused again on the next tick. All are capped at that threshold, so a malformed
+  the last three set it to now plus AD-7's staleness threshold, because the next tick would probably be refused again.
+  One refused entry in the session sets none (AD-9). All are capped at that threshold, so a malformed
   header cannot wedge syncing. **A 429 always has a retry delay.** It is `Retry-After`, else the delay that the
   rate-limit headers of the same answer declare. A 429 that names neither, or only zeros, pauses for one hour, or
   for a longer penalty that an earlier reading declares. An earlier reading never shortens it, because it does not
@@ -623,8 +623,8 @@ its own spine (AD-32 to AD-43) governs its inside.
   - An entry with a **refused or unreadable answer** is done for this pass at once. Sync goes on at the normal pace.
   - An entry with **no answer or another error** is done for this pass at its second failure in the same process.
   - A `pinned` entry is in no pass, so it is never done. Its new `lastAttemptedAt` holds it back for the pinned maximum
-    age (AD-7). After an error before that time is set,
-    the other entries go first until an entry of the rotation is answered.
+    age (AD-7). After a failure of a pinned entry the rotation gets the next attempt, also when more pinned entries are
+    due, and the pinned entries that failed go last in row 1.
 
   **Two failures in a row are tested before they are believed.** They can come from two bad entries, or from a site that
   refuses this address. So when two different entries failed with no answered attempt after the first, the next attempt is a
@@ -643,9 +643,9 @@ its own spine (AD-32 to AD-43) governs its inside.
 
   Both counts live in the memory of the process, so a restart sets them to zero. After a restart between two failures, at
   most two entries wait for the next pass. The pause itself is saved (AD-8). With a restart each 4 h, a 24 h window meets
-  at most seven processes, so the site refuses at most 70 requests in it. When the site refuses each search, it is at most
+  at most seven processes, so the site refuses at most 70 requests for entries in it. When the site refuses each search, it is at most
   25: five stops, each after three refusals and at most two that a restart forgot. Without the count of ten, two bad entries and one good one in turn
-  would give more than a thousand.
+  would give more than a thousand. A `429` is in neither number: its own pause is its limit (AD-8).
 
   **`pnpm sync:batch` has no memory between runs, so it keeps the pause:** a refused entry is done for the pass, the run persists AD-8's
   `notBefore` and **aborts non-zero** (Consistency Conventions, *Error shape*). Any other failure leaves its entry
@@ -897,7 +897,7 @@ its own spine (AD-32 to AD-43) governs its inside.
   untouched, and `sync-progress.json` too unless it takes a pause from memory (AD-8) — because a run that aborts without recording why leaves
   nothing to diagnose. The report reaches the site on the player's next push, like every other
   sync output (AD-3). The league gate does the same. This rule covers the gate aborts only;
-  AD-9's malformed-request abort happens mid-chunk and is not a gate abort.
+  the abort of `sync:batch` after a refused entry (AD-9) happens mid-chunk and is not a gate abort.
 
   **The gates run in cost order, free before costly**, under the lock and in exactly this
   sequence: AD-8's `notBefore` check; the file loads and their load-time validation, including AD-7's

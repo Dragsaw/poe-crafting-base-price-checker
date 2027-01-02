@@ -136,6 +136,39 @@ describe('a pinned entry that always fails (AD-9)', () => {
     }
   });
 
+  it('twelve that are refused: the others are priced before the safety stop', async () => {
+    const pinned = Array.from({ length: 12 }, (_, index) => index);
+    const list = listOf('crafting-bases', 16, { isPriced: true, pinned });
+    const bad = new Set(list.keys.slice(0, 12));
+
+    const run = await runSession(list, {
+      answer: (key) => (bad.has(key) ? status(400) : undefined),
+      isEnd: ({ searches }) => searches.length >= 18,
+    });
+
+    for (const key of list.keys.slice(12)) {
+      expect(run.searched).toContain(key);
+    }
+    expect(run.pauses).toEqual([]);
+  });
+
+  it('a good one that failed once is tried again, also when the only other entry is always refused', async () => {
+    const list = listOf('crafting-bases', 2, { isPriced: true, pinned: [0] });
+    const pinned = keyAt(list.keys, 0);
+
+    const run = await runSession(list, {
+      argv: ['--pinned-max-age', '1'],
+      answer: (key, { nth }) => {
+        const first = nth === 1 ? status(503) : undefined;
+        return key === pinned ? first : status(400);
+      },
+      isEnd: ({ searches }) => searches.length >= 14,
+    });
+
+    expect(run.searched[0]).toBe(pinned);
+    expect(run.searches.filter(({ key, isFailed }) => key === pinned && !isFailed).length).toBeGreaterThanOrEqual(1);
+  });
+
   it('another error in a list with no other kind of entry: the other pinned entries go first', async () => {
     const list = listOf('crafting-bases', 4, { isPriced: true, pinned: [0, 1, 2, 3] });
     const bad = keyAt(list.keys, 0);
