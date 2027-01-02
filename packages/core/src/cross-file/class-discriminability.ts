@@ -1,6 +1,8 @@
 import { defenceLettersOf } from '@poe/contracts';
 import type { CraftedTrackedEntry, WeightsFile } from '@poe/contracts';
 
+import { isJewelCategory } from '../craft-cost.ts';
+
 /** `fansOut ∧ ¬discriminable`; the failure detail, else `undefined`. */
 export function classDiscriminability(
   entry: Pick<CraftedTrackedEntry, 'categoryId' | 'className'>,
@@ -13,7 +15,8 @@ export function classDiscriminability(
   if (defenceLettersOf(entry.className) !== undefined) {
     return undefined;
   }
-  if (classes.every((className) => defenceLettersOf(className) === undefined)) {
+  // The search names a plain class only when it is a jewel base type (GM-22); else it finds the siblings too (GM-58).
+  if (isJewelCategory(entry.categoryId)) {
     return undefined;
   }
   const siblings = classes.filter((className) => className !== entry.className).length;

@@ -78,13 +78,41 @@ describe('class discriminability', () => {
     }
   });
 
-  it('passes arm 1, arm 2 and arm 3', () => {
+  it('passes a defence class and the only class of a category', () => {
     const mixed = weightsOf({ 'armour.chest': { Body_Armours_dex: plain, Body_Armours_str: plain } });
-    const jewels = weightsOf({ jewel: { Emerald: plain, Ruby: plain } });
     const single = weightsOf({ 'weapon.bow': { Bows: plain } });
     expect(classDiscriminability({ categoryId: 'armour.chest', className: 'Body_Armours_dex' }, mixed)).toBeUndefined();
-    expect(classDiscriminability({ categoryId: 'jewel', className: 'Emerald' }, jewels)).toBeUndefined();
     expect(classDiscriminability({ categoryId: 'weapon.bow', className: 'Bows' }, single)).toBeUndefined();
+  });
+
+  const SHIELDS = ['Targes', 'Tower_Shields'];
+  const JEWELS = [
+    'Diamond',
+    'Emerald',
+    'Ruby',
+    'Sapphire',
+    'Time-Lost_Diamond',
+    'Time-Lost_Emerald',
+    'Time-Lost_Ruby',
+    'Time-Lost_Sapphire',
+  ];
+  const poolsOf = (classNames: readonly string[]) => Object.fromEntries(classNames.map((className) => [className, plain]));
+  const failuresIn = (categoryId: string, className: string, classNames: readonly string[]) =>
+    failuresOf([entry({ prefix: band(43, 56.5) }, { categoryId, className })], weightsOf({ [categoryId]: poolsOf(classNames) }));
+
+  it.each(SHIELDS)('fails the shield class %s beside its sibling', (className) => {
+    const failures = failuresIn('armour.shield', className, SHIELDS);
+    expect(failures.map((failure) => failure.check)).toEqual(['class-discriminability']);
+    expect(failures[0]?.detail).toContain(`className ${className}, categoryId armour.shield, 1 sibling class:`);
+  });
+
+  it.each(JEWELS)('passes the jewel class %s beside its siblings', (className) => {
+    expect(failuresIn('jewel', className, JEWELS)).toEqual([]);
+  });
+
+  it('fails a plain class of any other category whose classes are all plain', () => {
+    const failures = failuresIn('weapon.bow', 'Bows', ['Bows', 'Crossbows']);
+    expect(failures.map((failure) => failure.check)).toEqual(['class-discriminability']);
   });
 });
 
