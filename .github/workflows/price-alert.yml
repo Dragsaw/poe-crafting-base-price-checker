@@ -1,0 +1,48 @@
+# Fails when the newest price on the live page is too old, or when the page
+# cannot be read. The failed run is the message: GitHub mails the account that
+# last changed the schedule below, or that last switched the workflow on.
+#
+# When the last step is red, the Pi, the publish tick, sync or a deploy stopped.
+# When an earlier step is red, nothing was checked. Start at "The prices are old:
+# check this first" in ops/pi/README.md, which also says how to switch this
+# workflow off for a planned pause.
+#
+# Every 8 hours gives at most three mails a day while the prices stay stopped.
+# These hours come at least one hour after a tick in summer and in winter, and
+# minute 37 avoids the start of the hour, when GitHub delays scheduled runs.
+name: Price alert
+
+on:
+  schedule:
+    - cron: '37 */8 * * *'
+  workflow_dispatch:
+    inputs:
+      limit-hours:
+        description: 'Limit in hours. Empty: the default of the script. 0: a test run that must fail.'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      # Reads the version from `packageManager` in package.json.
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # Empty on a schedule. The script owns the default, so none stands here.
+      - run: node tools/price-alert/price-alert.ts --limit-hours="$LIMIT_HOURS"
+        env:
+          LIMIT_HOURS: ${{ inputs.limit-hours }}

@@ -18,7 +18,12 @@ Steps marked **HUMAN** are for the operator only. The agent does every other ste
 
 ## The prices are old: check this first
 
-Nothing sends an alert, so look here when the page shows old prices. These commands only read. From the PC,
+The workflow *Price alert* fails when the newest price on the page is older than 14 hours, or when it cannot read
+the page. GitHub then mails the account that last changed its schedule or switched it on. The mail usually comes
+within 22 hours after the last price, and again every 8 hours while the prices stay old. Open the failed run first:
+if a step before the last one failed, GitHub had a problem and nothing was checked. Otherwise look here, also when
+the page shows old prices. No mail comes while the workflow is off: `gh workflow list --all` shows it on the PC.
+These commands only read. From the PC,
 log in with `ssh <pi-user>@<pi-host>.local`, and paste:
 
 ```sh
@@ -290,6 +295,27 @@ sudo systemctl disable --now poe-sync
 A running tick is `activating`, and its `ExecStopPost` starts `poe-sync` again when it ends. The
 wait lets that start happen before the last line stops `poe-sync` for good. `disable --now` keeps
 both units off after a reboot.
+
+For a pause of more than about 5 hours, switch the price alert off first. Otherwise GitHub sends up to
+three mails a day. Run this on the PC, in the repository, not on the Pi:
+
+```sh
+gh workflow disable price-alert.yml
+```
+
+After *Resume syncing*, a missed tick can start at once, before there is a new price. So look at the age
+of the newest price on the page some hours later, also on the PC:
+
+```sh
+node tools/price-alert/price-alert.ts
+```
+
+When the time it prints is later than the resume, switch the alert on again. Do not forget this: without
+it, nobody is told when the prices stop. From then, GitHub mails the account that switched it on:
+
+```sh
+gh workflow enable price-alert.yml
+```
 
 The agent may stop and start `poe-sync` and the timer.
 
