@@ -187,7 +187,7 @@ describe('the words above the list (E07-REQ-07, INV-11)', () => {
     expect(statementKinds()).toEqual(['craft-introduction', 'every-build']);
     expect(craftText('every-build')).toContain('valuable jewels of other Archetypes');
     choose('craft-list', 'singles');
-    expect(statementKinds()).toEqual(['craft-introduction', 'every-build', 'single-alone']);
+    expect(statementKinds()).toEqual(['craft-introduction', 'every-build']);
   });
 });
 

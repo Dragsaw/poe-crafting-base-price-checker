@@ -108,7 +108,7 @@ The PRD's *Invariants* section binds every child. Each line gives the handle and
 - seed — docs/initiative-rare-jewels/seed/README.md
 - ux — docs/ux-designs/ux-poe-crafting-base-price-checker-2026-09-13/EXPERIENCE.md, *Rare Jewels mode*
 - design — docs/ux-designs/ux-poe-crafting-base-price-checker-2026-09-13/DESIGN.md, *Rare Jewels mode*
-- domain — docs/domain/game-mechanics.md, GM-10, GM-15, GM-16, GM-65 to GM-70, GM-87 to GM-89
+- domain — docs/domain/game-mechanics.md, GM-10, GM-15, GM-16, GM-65 to GM-70, GM-87 to GM-90
 - fixture — fixtures/trade-rare-jewel-exact3-search.json
 - fixture — fixtures/trade-rare-jewel-exact3-fetch.json
 - ops — ops/pi/README.md

@@ -8,7 +8,7 @@ import { BoundedList } from '../BoundedList';
 import { noMatchText } from '../mode-copy';
 import { WITHIN_WINDOW } from '../row-cells';
 import type { TriplesByType } from '../stash-search/build-queue';
-import { apartText, CRAFT_INTRODUCTION, CRAFT_LIST_WORDS, craftLabels, EVERY_BUILD, noPricesText, SINGLE_ALONE, stillPricedText, type CraftList } from './craft-copy';
+import { apartText, CRAFT_INTRODUCTION, CRAFT_LIST_WORDS, craftLabels, EVERY_BUILD, noPricesText, stillPricedText, type CraftList } from './craft-copy';
 import { CALCULATING, craftStatement } from './craft-statement';
 import { CRAFT_GRID, CraftRow } from './CraftRow';
 import { useCraftChances } from './use-craft-chances';
@@ -126,7 +126,6 @@ export function Craft({ input, counts, triples, list, stats }: CraftProperties):
     <div data-craft="" style={{ maxWidth: WITHIN_WINDOW }}>
       <StatementLine kind="craft-introduction">{CRAFT_INTRODUCTION}</StatementLine>
       {filter.archetypeTags.length === 0 ? undefined : <StatementLine kind="every-build">{EVERY_BUILD}</StatementLine>}
-      {list === 'singles' ? <StatementLine kind="single-alone">{SINGLE_ALONE}</StatementLine> : undefined}
       {board === undefined ? (
         <StatementLine kind={CALCULATING.kind}>{CALCULATING.text}</StatementLine>
       ) : (

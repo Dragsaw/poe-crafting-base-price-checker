@@ -13,7 +13,6 @@ import {
   noPricesText,
   roughChanceReason,
   SEARCH_WORD,
-  SINGLE_ALONE,
   stillPricedText,
 } from './craft-copy';
 import { CALCULATING, craftStatement, type CraftSituation } from './craft-statement';
@@ -140,7 +139,6 @@ it('prints the words of EXPERIENCE.md', () => {
     CALCULATING.text,
     CRAFT_INTRODUCTION,
     EVERY_BUILD,
-    SINGLE_ALONE,
     CRAFT_SWITCH_LABEL,
     ...Object.values(CRAFT_LIST_WORDS),
     ...labels.slice(1, 3),

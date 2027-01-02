@@ -233,7 +233,7 @@ describe('the states without a list (E07-REQ-09)', () => {
     await openCraft([RUBY], invented([pair]));
     expect(statementKinds()).toEqual([INTRODUCED]);
     choose('craft-list', 'singles');
-    expect(statementKinds()).toEqual([INTRODUCED, 'single-alone', 'no-match']);
+    expect(statementKinds()).toEqual([INTRODUCED, 'no-match']);
   });
 
   it('tells two modifiers that no magic jewel can hold (75) from two that only give no hit (55)', async () => {
