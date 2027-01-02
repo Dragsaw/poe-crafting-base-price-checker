@@ -1,13 +1,13 @@
 {
-  "runStartedAt": "2027-01-01T22:58:46.600Z",
-  "runFinishedAt": "2027-01-01T22:58:49.980Z",
+  "runStartedAt": "2027-01-02T02:59:43.116Z",
+  "runFinishedAt": "2027-01-02T02:59:46.213Z",
   "figures": {
     "requestsBySource": {
-      "tracked-list": 409,
+      "tracked-list": 485,
       "league-validation": 1,
       "session-probe": 1
     },
-    "notReachedCount": 1318,
+    "notReachedCount": 1018,
     "trackedListEditedAt": {
       "source": "git-author-date",
       "at": "2026-12-31T03:27:03.000Z"
