@@ -675,7 +675,7 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
 
 - source_spec: `docs/initiative-augment-advisor/arch-spine-2026-12-06/arch-spine-augment-advisor.md`
   summary: Take up the in-game Advisor again. The owner parked it on 2027-01-02, so no agent works on it until the owner asks.
-  evidence: First, the live gate that AD-34 puts before any verdict code is still open: about 30 minutes in the game with twelve taps.
+  evidence: First, the live gate that AD-34 puts before any verdict code is still open: twelve taps in the game, an estimated 30 minutes.
     Second, an installed copy can refuse the price file. Its schemas are strict (`packages/contracts/src/dataset.ts`, `strictObject`),
     so a build from before PR #334 refuses a dataset that holds `lastSearchEmpty`, although `schemaVersion` stays `1.0.0`. The copy then
     keeps its old set (`validateArtifacts` in `packages/advisor/src/shell/local-data/artifacts.ts`). Its log names the file and not the
@@ -690,14 +690,14 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
   summary: Make the redaction of the session cookie structural, so that a new error path cannot print or publish it (AD-30).
   evidence: No leaking path is known. `isWalkable` in `packages/sync/src/trade/session-auth.ts` leaves an object of a class that is not an
     `Error` without redaction. `packages/sync/src/sync.ts` and `sync-batch.ts` print `String(error)` at the top level. `failRun` in
-    `packages/sync/src/chunk/run-chunk/failure-path.ts` writes the report, which is published, before it throws the error again. Request
-    errors are redacted only where they are sent (`packages/sync/src/trade/client/serial-sender.ts`). A change of error handling must
-    keep that order.
+    `packages/sync/src/chunk/run-chunk/failure-path.ts` writes the report, which is published, before it throws the error again. Before
+    that write, a request error is redacted only in `packages/sync/src/trade/client/serial-sender.ts`. The second redaction, in `sync.ts`
+    and `sync-batch.ts`, runs after it. A change of error handling must keep the first redaction before the write.
 
 - source_spec: `docs/initiative-rare-jewels/arch-spine-rare-jewels/arch-spine-rare-jewels.md`
   summary: Crafting Bases does not rank Sapphire since 2026-12-30, because both of its pools in the weights file are partial.
   evidence: The weights update `efe312a6` set `poolCoverage` to `partial` for the prefixes and the suffixes of `Sapphire` in
     `data/weights.json`. `unrankableReasonOf` in `packages/core/src/rank.ts` then gives `pool partial`, and the page names that reason.
-    Sync still prices the 12 active `Sapphire` entries of `data/tracked.json`. The correction belongs to the weights producer
+    The `crafting-bases` profile of sync still prices the 12 active `Sapphire` entries of `data/tracked.json`. The correction belongs to the weights producer
     (*Explicitly deferred decisions* of the Rare Jewels spine). Remove this entry when a new weights file marks both pools `complete`.
   retry_when: never — needs a human

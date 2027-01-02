@@ -35,7 +35,7 @@ Read only the named sections. Find an AD with a search for its heading, `### AD-
 | Pick-up Filter | AD-31 | `pick-up` |
 | Rare Jewels | AD-45 to AD-48 for sync, AD-49 to AD-54 for the page and the curation | `rare-jewels` |
 | `data/tracked.json` | the `tracked-json` skill | `pnpm tracked:check`, then `pnpm test:data` |
-| Sync host | `ops/pi/README.md`, AD-3, AD-46 | `test/pi-tick` (skips on Windows) |
+| Sync host | `ops/pi/README.md`, AD-3, AD-46 | `test/pi-tick` (most tests skip on Windows) |
 
 When you write a plan or a ticket, name the AD ids to read. Do not put a whole spine in `context:`, because the builder loads each listed file in full.
 
