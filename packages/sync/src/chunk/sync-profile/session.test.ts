@@ -15,7 +15,7 @@ import { runWait } from '../../sync/session-wait.ts';
 
 describe('the session under a second descriptor (E01-REQ-08)', () => {
   const profile = gemProfile();
-  const COLD = { now: NOW, freshReading: false, evenIntervalMs: 36_000 };
+  const COLD = { now: NOW, evenIntervalMs: 36_000 };
 
   it('a refusal is a class that the active descriptor names', () => {
     const refusal = new GemRefusalError('an illegal gem');
@@ -54,17 +54,14 @@ describe('the session under a second descriptor (E01-REQ-08)', () => {
     expect(parts).toEqual([PATHS.tracked, ...shared].map((path) => [path, false, JSON_NULL]));
   });
 
-  it.each([
-    { kind: 'input-change', reason: 'a refused input' },
-    { kind: 'until', until: '2026-09-26T13:00:00.000Z', reason: 'a rejected request', orInputChange: true },
-  ] as const)('a wait of kind $kind ends on a change of its tracked file, and not of the root one', async (wait) => {
+  it('an input wait ends on a change of its tracked file, and not of the root one', async () => {
     const fs = createFakeFilesystemPort({ ...ROOT_FILES, [PATHS.tracked]: { contents: '[]', modifiedAt: SEVEN_HOURS_AGO } });
     const signature = await inputSignature(fs, profile);
     let pauses = 0;
     const edits = [TRACKED_PATH, PATHS.tracked];
 
     await runWait(
-      wait,
+      { kind: 'input-change', reason: 'a refused input' },
       {
         fs,
         clock: createFakeClockPort(NOW),

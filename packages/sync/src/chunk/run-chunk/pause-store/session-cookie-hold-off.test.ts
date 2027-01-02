@@ -2,9 +2,9 @@ import { DatasetFileSchema, SYNC_PROGRESS_SCHEMA_VERSION } from '@poe/contracts'
 import type { DatasetEntry } from '@poe/contracts';
 import { describe, expect, it } from 'vitest';
 
-import { LOCK_PATH, serialiseLock } from '../lock.ts';
-import { DATASET_PATH, PROGRESS_PATH } from '../run-chunk.ts';
-import type { ChunkPorts } from '../run-chunk.ts';
+import { LOCK_PATH, serialiseLock } from '../../lock.ts';
+import { DATASET_PATH, PROGRESS_PATH } from '../../run-chunk.ts';
+import type { ChunkPorts } from '../../run-chunk.ts';
 import {
   A,
   B,
@@ -15,7 +15,7 @@ import {
   progressOf,
   run,
   scriptedStep,
-} from './test-support.ts';
+} from '../test-support.ts';
 
 const progressWith = (fields: Record<string, unknown>) => ({
   [PROGRESS_PATH]: { contents: JSON.stringify({ schemaVersion: '1.1.0', completed: [], ...fields }) },

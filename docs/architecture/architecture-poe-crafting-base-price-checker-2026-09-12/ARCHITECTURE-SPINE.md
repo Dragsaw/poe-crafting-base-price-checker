@@ -6,7 +6,7 @@ altitude: feature
 paradigm: 'functional core / imperative shell with ports-and-adapters at the edges'
 scope: 'Whole system: trade-API sync, price estimation, valuation and ranking, published dataset, web view, and the weights-file contract.'
 status: final
-revision: 76
+revision: 77
 created: '2026-09-12'
 updated: '2027-01-02'
 binds: []
@@ -362,18 +362,18 @@ its own spine (AD-32 to AD-43) governs its inside.
   lives for the process (AD-8), and before each chunk the session pre-waits the spread delay
   of the lanes the next entry spends on — the league gate's when the gate is due — outside
   the lock. There is no startup wait: the first request goes out cold. After each chunk it
-  waits by the outcome: until AD-8's `notBefore` after a 429, a penalty, a malformed request
-  or a gate `4xx` (a malformed request's wait also ends on an input change); until an input
+  waits by the outcome: until AD-8's `notBefore` after a 429, a penalty, a safety stop (AD-9)
+  or a gate `4xx`; the even interval after a refused or unreadable answer that caused no stop; until an input
   file under `data/` changes after a refusal or a league mismatch, with no time bound;
   for the lock after a busy or dispossessed chunk; and until an input change, at most row 3's
   24h interval, when nothing is due. AD-30's failed login also waits until its `notBefore`. The
   wait line of the chunk that saw it names it, and a later process says only that a pause is set. **A request that got no answer backs off**: a yield that
-  wrote no `notBefore` and brought no State reading waits a backoff, and a throw that is none
+  wrote no `notBefore` waits a backoff, and a throw that is none
   of the above and wrote no `notBefore` waits for an input change or the backoff, whichever
   ends first. The backoff starts at the tightest known bucket's even interval, doubles per
-  consecutive such wait, is capped at AD-7's staleness threshold, and a State reading resets
-  it (formula: `backoffMs` in `packages/sync/src/sync/session-state.ts`). A yield that brought a State reading waits
-  the first backoff of an unread lane, and does not double it: the headers of a refused answer can ask for no wait. A throw never stops the session; the first
+  consecutive such wait, is capped at AD-7's staleness threshold, and only an attempt that ends without such a wait resets
+  it (formula: `backoffMs` in `packages/sync/src/sync/session-state.ts`). The rate-limit headers of a failed answer do not
+  reset it, and no such wait is shorter than the first backoff of an unread lane: those headers can ask for no wait. A throw never stops the session; the first
   SIGINT or SIGTERM ends a wait at once, or lets the running entry finish, and exits 0.
   The league gate runs on the session's first chunk, on every new pass, and whenever the
   configured league changes. A check that was sent stays due until one passes, also when it is
@@ -423,9 +423,9 @@ its own spine (AD-32 to AD-43) governs its inside.
   as an ordinary `active` entry without waiting for a retry slot. The run-start catalogue
   check (AD-9) is what observes the recovery, and it is offline and free. Without this exit,
   a patch that restores a stat id would leave the whole recovered set refreshing at one
-  entry per day forever, with no artifact invalid and nothing reporting it. What row 3
-  therefore covers is the narrow residue: an entry whose id **does** resolve but whose
-  pricing attempt keeps failing.
+  entry per day forever, with no artifact invalid and nothing reporting it. Row 3 does
+  not bound an entry whose id **does** resolve but whose pricing attempt keeps failing. AD-9's
+  rule for a failed attempt does.
 
   Rows 1, 2 and 4 select on curation status and row 3 on price state, so an entry that is
   `active` *and* `unresolvable` is selected by row 3 alone. Lifting such an entry out of
@@ -476,11 +476,11 @@ its own spine (AD-32 to AD-43) governs its inside.
   most one refused request on the chunk path, and an in-memory backoff protects nothing: the
   next invocation would spend a request inside the same penalty, and GGG counts every `4xx`
   toward an Invalid Requests Threshold past which a client is restricted from further
-  access. A chunk that ends on a refused request therefore persists a **`notBefore`**
-  instant in `sync-progress.json`, and AD-7 turns a run started before it into a no-op. A
+  access. A `429`, a failed login or first challenge, a refused league check, a refused entry of `sync:batch` and the
+  session's safety stop (AD-9) therefore each persist a **`notBefore`** instant in `sync-progress.json`, and AD-7 turns a run started before it into a no-op. A
   429 sets it to now plus the retry delay (below); AD-30's failed login or first challenge sets it to now plus its pause;
-  AD-9's malformed-request abort sets it to now plus AD-7's staleness threshold, because a request `sync` built wrong
-  will be refused again on the next tick. All are capped at that threshold, so a malformed
+  the last three set it to now plus AD-7's staleness threshold, because the next tick would probably be refused again.
+  One refused entry in the session sets none (AD-9). All are capped at that threshold, so a malformed
   header cannot wedge syncing. **A 429 always has a retry delay.** It is `Retry-After`, else the delay that the
   rate-limit headers of the same answer declare. A 429 that names neither, or only zeros, pauses for one hour, or
   for a longer penalty that an earlier reading declares. An earlier reading never shortens it, because it does not
@@ -610,16 +610,48 @@ its own spine (AD-32 to AD-43) governs its inside.
   so the crafted rows lose their EV until that first price. Outside that time, and in the rare-jewels profile, a
   search replaces the price of another league, because no view shows it.
 
-  **A 4xx other than 429 is not a market fact and
-  is not a price state:** it means
-  the request `sync` built is malformed — the `valueless` wire shape of OQ-12 is the live
-  candidate — and the same defect will fail every entry. **One exception belongs to AD-30:** a
-  `401` or `403` on a request that carried the session cookie is not a malformed request. For any other such `4xx`, `sync` stamps `lastAttemptedAt`,
+  **A 4xx other than 429 is not a market fact and is not a price state.** `sync` stamps `lastAttemptedAt`,
   leaves the entry's **price state** as it was (an answered search still sets its search
-  fields, and the no-listings exception still holds), writes a record to `sync-report.json`,
-  persists AD-8's `notBefore` and **aborts the
-  run non-zero** (Consistency Conventions, *Error shape*) rather than spending the rest of
-  the chunk on requests it knows are broken. **In `core`, `lastSearchId` and `lastSearchLeague` enter
+  fields, and the no-listings exception still holds) and writes a record to `sync-report.json`. **One exception belongs to
+  AD-30:** a `401` or `403` on a request that carried the session cookie is a lost login.
+
+  **A failed attempt of one entry never holds up the other entries.** An attempt fails when it is refused (such a `4xx`, on
+  the search or the fetch), when its answer is unreadable, when no answer comes (a 5xx, a timeout, a lost connection), or
+  when the pricing step throws another error. A `429`, a lost login and a failed league check concern
+  the host, so they never count as one. Under the session:
+
+  - An entry with a **refused or unreadable answer** is done for this pass at once. Sync goes on at the normal pace.
+  - An entry with **no answer or another error** is done for this pass at its second failure in the same process.
+  - A `pinned` entry is in no pass, so it is never done. Its new `lastAttemptedAt` holds it back for the pinned maximum
+    age (AD-7). After a failure of a pinned entry the rotation gets the next attempt, also when more pinned entries are
+    due, and the pinned entries that failed go last in row 1.
+
+  **Two failures in a row are tested before they are believed.** They can come from two bad entries, or from a site that
+  refuses this address. So when two different entries failed with no answered attempt after the first, the next attempt is a
+  **control**: the entry with the newest price whose last attempt gave that price.
+
+  - **The control is answered:** the failures belong to the entries. They stay done, and the count starts again.
+  - **The control fails:** the site fails for each entry. Each entry of the series is open again, so the series uses up
+    nothing of the pass. After a refused or unreadable answer the **safety stop** follows: AD-8's `notBefore` is now plus
+    AD-7's staleness threshold. After no answer, AD-7's backoff grows, and each next attempt is a control until one is
+    answered.
+  - **No entry has such a price:** the next entry in the order is tried. If it fails too, the same stop or backoff follows,
+    and the done entries stay done, because without a control nothing shows whose failure it is.
+
+  **Ten refused or unreadable answers in one process also cause the safety stop.** Good answers between them do not reset
+  this count, and the entries stay done. Each stop resets both counts.
+
+  Both counts live in the memory of the process, so a restart sets them to zero. After a restart between two failures, at
+  most two entries wait for the next pass. The pause itself is saved (AD-8). With a restart each 4 h, a 24 h window meets
+  at most seven processes, so the site refuses at most 70 requests for entries in it. When the site refuses each search, it is at most
+  25: five stops, each after three refusals and at most two that a restart forgot. Without the count of ten, two bad entries and one good one in turn
+  would give more than a thousand. A `429` is in neither number: its own pause is its limit (AD-8).
+
+  **`pnpm sync:batch` has no memory between runs, so it keeps the pause:** a refused entry is done for the pass, the run persists AD-8's
+  `notBefore` and **aborts non-zero** (Consistency Conventions, *Error shape*). Any other failure leaves its entry
+  open there. The constants and the count are in `packages/sync/src/chunk/run-chunk/entry-failures.ts`, binding under AD-0.
+
+  **In `core`, `lastSearchId` and `lastSearchLeague` enter
   no ranking term.** Rare Jewels code reads them (AD-49, AD-51), and the `lastSearchEmpty` rule above
   reads `lastSearchLeague`. The league test of a stored `no-listings` is one `core` function, which `sync` calls too.
 
@@ -865,7 +897,7 @@ its own spine (AD-32 to AD-43) governs its inside.
   untouched, and `sync-progress.json` too unless it takes a pause from memory (AD-8) — because a run that aborts without recording why leaves
   nothing to diagnose. The report reaches the site on the player's next push, like every other
   sync output (AD-3). The league gate does the same. This rule covers the gate aborts only;
-  AD-9's malformed-request abort happens mid-chunk and is not a gate abort.
+  the abort of `sync:batch` after a refused entry (AD-9) happens mid-chunk and is not a gate abort.
 
   **The gates run in cost order, free before costly**, under the lock and in exactly this
   sequence: AD-8's `notBefore` check; the file loads and their load-time validation, including AD-7's

@@ -33,7 +33,7 @@ export const FETCH_LIMIT = 10;
 export type RequestKind = 'search' | 'fetch';
 
 /**
- * A 4xx other than 429 would spend the Invalid Requests Threshold if repeated: abort (AD-9).
+ * A 4xx other than 429: it ends the chunk, and AD-9 says what it costs the entry and the site.
  */
 export class MalformedRequestError extends Error {
   readonly entryKey: string;
@@ -49,6 +49,11 @@ export class MalformedRequestError extends Error {
     this.status = status;
     this.entry = entry;
   }
+}
+
+/** The site refused the request, or gave an answer that `sync` cannot read (AD-9). */
+export function isUnusableAnswer(error: unknown): error is MalformedRequestError | UnexpectedTradeResponseError {
+  return error instanceof MalformedRequestError || error instanceof UnexpectedTradeResponseError;
 }
 
 export interface PricingStepOptions {

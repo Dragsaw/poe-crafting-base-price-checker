@@ -26,18 +26,6 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
       makes a new entry and a new issue.
 -->
 
-## Deferred from: trade-405 investigation (2026-12-06)
-
-- source_spec: `docs/reviews/investigations/trade-405-2026-12-06/trade-405-2026-12-06.md`
-  summary: Decide whether a non-429 4xx search on one entry should defer only that entry with notBefore and
-    let the chunk go on, instead of aborting the whole chunk under AD-9.
-  evidence: AD-9 reads a non-429 4xx as a malformed request that will fail every entry. Seven 405s from
-    2026-11-06 to 2026-11-30 were entry-specific and transient, because the same search bodies were priced on
-    2026-12-04. Each 405 aborted its chunk, so the other entries of that chunk missed the run. The abort is in
-    packages/sync/src/chunk/run-chunk/failure-path.ts (publishOnFailure, failRun). The change needs an AD-9
-    decision first.
-  retry_when: never — needs a human
-
 ## Deferred from: Augment advisor story 1.1 review (2026-12-06)
 
 - source_spec: `docs/initiative-augment-advisor/tickets/epic-settings-line/tickets/story-the-saved-pick-up-filter-opens-with-its-settings-line-plan.md`
@@ -521,13 +509,6 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     nothing: 0 prices in 7 runs at a distance of 24.5 h. With a run each 12 h it prices. The sync host runs a session.
   retry_when: never — needs a human
 
-- source_spec: `docs/architecture/architecture-poe-crafting-base-price-checker-2026-09-12/ARCHITECTURE-SPINE.md`
-  summary: Decide if a pause of 36 s must grow when the same refused answer comes again and again.
-  evidence: Extra review of PR #329. A `429` that names less than 36 s, and a `5xx` whose rate-limit headers ask for less, are repeated each
-    36 s without an end (`packages/sync/src/chunk/run-chunk/not-before.ts`, `waitAfterYield` in
-    `packages/sync/src/sync/session-state.ts`). A `5xx` without such headers doubles its wait. No such answer of the trade API is known.
-  retry_when: never — needs a human
-
 ## Deferred from: rare jewels story 5.4 (2026-12-31)
 
 - source_spec: `docs/initiative-rare-jewels/tickets/epic-lazy-rare-jewels-web/tickets/story-label-the-frozen-crafting-bases-prices-after-a-league-change-result.md`
@@ -702,4 +683,14 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     Vitest run (2026-12-07). AD-34 runs the tap path in the main process, so a tap during a swap can pass INV-7.
     Options: run the swap's index build off the main thread, or check cross-file per class on its first tap.
     The Advisor is parked since 2027-01-02, so this waits until the owner takes it up again.
+  retry_when: never — needs a human
+
+## Deferred from: one bad entry no longer stops pricing (2027-01-02)
+
+- source_spec: `docs/stories/plan-one-bad-entry-no-longer-stops-pricing.md`
+  summary: Decide if the pause after a `429` that names a short wait must grow when the same answer comes again and again.
+  evidence: Extra review of PR #329, and the third review of PR #352. In a simulation, a `429` on each search with `Retry-After: 1` gave
+    2,335 refused requests in 24 h, and with `Retry-After: 60` 1,417 (`notBeforeAfter429` in
+    `packages/sync/src/chunk/run-chunk/not-before.ts`). A `429` that names no time doubles its pause, and so does a `5xx` with or
+    without rate-limit headers. No such answer of the trade API is known.
   retry_when: never — needs a human

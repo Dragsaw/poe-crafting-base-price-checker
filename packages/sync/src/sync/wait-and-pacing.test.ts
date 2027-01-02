@@ -166,7 +166,7 @@ describe('runWait and the local polls', () => {
     const controller = new AbortController();
     const started = Date.now();
     const waiting = runWait(
-      { kind: 'until', until: new Date(Date.parse(NOW) + 3_600_000).toISOString(), reason: 'r', orInputChange: false },
+      { kind: 'until', until: new Date(Date.parse(NOW) + 3_600_000).toISOString(), reason: 'r' },
       { fs, clock, signal: controller.signal, sleep: abortableSleep },
       '',
     );
@@ -235,7 +235,7 @@ describe('pnpm sync: the session with injected ports', () => {
     expect(sleeps).toEqual([Math.ceil(100_000 / (TARGET_SHARE * 10))]);
   });
 
-  it('no answer on a cold lane waits 36 s, then 72 s, and resets after a reading', async () => {
+  it('no answer on a cold lane waits 36 s, then 72 s, and the headers of a 503 do not reset it', async () => {
     let calls = 0;
     const { deps, out } = sessionFor({
       stopAfter: 5,
@@ -243,7 +243,7 @@ describe('pnpm sync: the session with injected ports', () => {
         send: () => {
           calls += 1;
           if (calls === 3) {
-            // A 503 that carried headers: a State reading. It waits 36 s too.
+            // A 503 that carried headers: no answer, so the waits go on.
             return Promise.resolve({
               status: 503,
               headers: headers('data-policy', '600:21600:60', '0:21600:0'),
@@ -257,6 +257,6 @@ describe('pnpm sync: the session with injected ports', () => {
 
     expect(await syncSessionCommand(deps)).toBe(0);
 
-    expect(announced(out, 'no answer')).toEqual([36_000, 72_000, 36_000, 36_000]);
+    expect(announced(out, 'no answer')).toEqual([36_000, 72_000, 144_000, 288_000]);
   });
 });

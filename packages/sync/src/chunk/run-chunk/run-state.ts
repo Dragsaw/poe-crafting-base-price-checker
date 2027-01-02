@@ -11,12 +11,19 @@ import type { ChunkOrder } from '@poe/core';
 import type { RequestsBySource } from '../../request-counter.ts';
 import type { ChunkPorts, ChunkSetup, ChunkStarvation } from '../run-chunk.ts';
 import type { CuratedEntry, SyncProfile } from '../sync-profile.ts';
+import type { VisitRow } from './entry-failures.ts';
 import type { UnsavedPause } from './pause-store.ts';
 
 /** Both fields or neither (AD-27); set by the run-start checks. */
 export interface CoverageFigures {
   coverage?: number;
   rankableClassCount?: number;
+}
+
+/** One entry that the step loop attempts. */
+export interface Visit<Entry> {
+  readonly entry: Entry;
+  readonly row: VisitRow;
 }
 
 /** What the failure path reads as well as the normal one; stages and the loop mutate it. */
@@ -38,7 +45,11 @@ export interface RunState<Entry extends CuratedEntry> {
   order: ChunkOrder<Entry> | undefined;
   entries: readonly Entry[];
   coverageFigures: CoverageFigures;
-  current: Entry | undefined;
+  /** Tests if the site answers; it goes before the order and need not be in it (AD-9). */
+  control: Entry | undefined;
+  current: Visit<Entry> | undefined;
+  /** The visit whose yield is a failure of its entry. */
+  unanswered: Visit<Entry> | undefined;
   attempted: number;
   isPublishAttempted: boolean;
   isDatasetWritten: boolean;
@@ -58,6 +69,10 @@ export interface RunState<Entry extends CuratedEntry> {
   readonly stepRecords: SyncRunRecord[];
   /** Only rotation completions enter the pass: row 1 is exempt (AD-7). */
   readonly rotationCompleted: string[];
+  /** Done for the pass by a failure (AD-9), so no figure counts them as completed. */
+  readonly doneByFailure: string[];
+  /** Open again after a failed control, also when an earlier chunk completed them. */
+  reopened: readonly string[];
   pinnedVisited: number;
   discoveredAllowance: number | undefined;
   isTruncated: boolean;
@@ -94,7 +109,9 @@ export function createRunState<Entry extends CuratedEntry>(input: RunStateInput<
     order: undefined,
     entries: [],
     coverageFigures: carriedCoverage(input.previousReport),
+    control: undefined,
     current: undefined,
+    unanswered: undefined,
     attempted: 0,
     isPublishAttempted: false,
     isDatasetWritten: false,
@@ -108,6 +125,8 @@ export function createRunState<Entry extends CuratedEntry>(input: RunStateInput<
     checkRecords: [],
     stepRecords: [],
     rotationCompleted: [],
+    doneByFailure: [],
+    reopened: [],
     pinnedVisited: 0,
     discoveredAllowance: undefined,
     isTruncated: false,

@@ -69,8 +69,6 @@ describe.each(DIRECTIONS)('%s: a 429 that names no wait (AD-8)', (name) => {
   });
 
   it.each([
-    ['a 503 with only zeros', { status: 503, headers: rule('0:0:0', '0:0:0'), body: '' }],
-    ['a 503 with a short rule', { status: 503, headers: rule('5:10:60', '1:10:0'), body: '' }],
     ['a 429 that names 1 s', { status: 429, headers: { 'retry-after': '1' }, body: '' }],
     ['a 429 with a short window', { status: 429, headers: rule('12:4:10', '12:4:0'), body: '' }],
   ])('%s, again and again: 36 s between the requests, on a search and on the league check', async (_label, answer) => {
@@ -80,6 +78,18 @@ describe.each(DIRECTIONS)('%s: a 429 that names no wait (AD-8)', (name) => {
 
     expect(search.hours).toEqual([0.01, 0.01, 0.01]);
     expect(check.hours).toEqual([0.01, 0.01, 0.01]);
+  });
+
+  it.each([
+    ['only zeros', rule('0:0:0', '0:0:0')],
+    ['a short rule', rule('5:10:60', '1:10:0')],
+  ])('a 503 with %s, again and again: 36 s, then doubled, on a search and on the league check', async (_label, headers) => {
+    const refused = { stopAfter: 4, isRefused: isAlways, answer: { status: 503, headers, body: '' } };
+    const search = await loop(name, refused);
+    const check = await loop(name, { ...refused, method: 'GET' });
+
+    expect(search.hours).toEqual([0.01, 0.02, 0.04]);
+    expect(check.hours).toEqual([0.01, 0.02, 0.04]);
   });
 
   it('a normal answer ends the count', async () => {

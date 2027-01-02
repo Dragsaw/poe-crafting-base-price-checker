@@ -7,7 +7,7 @@ import type { ProfileFiles } from '../chunk/sync-profile.ts';
 import { LeagueMismatchError } from '../league/league-gate.ts';
 import { DataFileError } from '../load-data-file.ts';
 import { PinnedCapExceededError } from '../pinned-cap.ts';
-import { MalformedRequestError } from '../pricing/price-entry.ts';
+import { isUnusableAnswer } from '../pricing/price-entry.ts';
 import type { RequestsBySource } from '../request-counter.ts';
 import { COLD_EVEN_INTERVAL_MS } from '../trade/ledger.ts';
 import { inputPathsOf } from './session-inputs.ts';
@@ -15,7 +15,8 @@ import { inputPathsOf } from './session-inputs.ts';
 /** What one iteration's chunk ended with. */
 export type ChunkResult =
   | { readonly kind: 'outcome'; readonly outcome: ChunkOutcome }
-  | { readonly kind: 'error'; readonly error: unknown };
+  /** `newPass` is set once the order of the chunk existed. */
+  | { readonly kind: 'error'; readonly error: unknown; readonly newPass?: boolean };
 
 export interface SessionState {
   /** The league the last chunk confirmed; absent until one does, and after a throw or yield. */
@@ -26,7 +27,7 @@ export interface SessionState {
   readonly passStart?: RequestsBySource;
   /** `true` after a `completed` chunk: the next chunk starts a new pass. */
   readonly passEnded: boolean;
-  /** Consecutive backoff waits (decisions 5 and 6); `0` after a State reading. */
+  /** Consecutive backoff waits (AD-7); `0` after an attempt that ends without one. */
   readonly backoffCount: number;
 }
 
@@ -38,8 +39,6 @@ export interface ChunkContext {
   readonly now: string;
   /** The `notBefore` in the profile's progress file after the chunk, where it is still in the future. */
   readonly notBefore?: string;
-  /** `true` when the chunk's responses brought a State reading (the ledger changed). */
-  readonly freshReading: boolean;
   /** The tightest even interval of the lanes the entry spent on (`sessionEvenIntervalMs`). */
   readonly evenIntervalMs: number;
   /** Whose refusals count, for the wait and the backoff alike. Defaults to the crafting bases. */
@@ -48,8 +47,8 @@ export interface ChunkContext {
 
 export type SessionWait =
   | { readonly kind: 'none' }
-  /** Until an instant; with `orInputChange`, or until an input file changes if that is sooner. */
-  | { readonly kind: 'until'; readonly until: string; readonly reason: string; readonly orInputChange: boolean }
+  /** Until an instant. */
+  | { readonly kind: 'until'; readonly until: string; readonly reason: string }
   /** Until an input file changes; with `until`, at most until then. */
   | { readonly kind: 'input-change'; readonly reason: string; readonly until?: string }
   /** Until the lock file is absent or stale. */
@@ -67,12 +66,14 @@ export function isRefusal(error: unknown, profile: ProfileFiles = CRAFTING_BASES
   );
 }
 
-/** Decisions 5 and 6: no `notBefore`, and a yield with no State reading or a non-refusal throw. */
+/** No `notBefore`, and a yield or a throw that is no refusal (AD-7). */
 function isBackoff(result: ChunkResult, context: ChunkContext): boolean {
   if (context.notBefore !== undefined) {
     return false;
   }
-  return result.kind === 'outcome' ? result.outcome.kind === 'yielded' && (!context.freshReading || isSessionExpired(result)) : !isRefusal(result.error, context.profile);
+  return result.kind === 'outcome'
+    ? result.outcome.kind === 'yielded'
+    : !isUnusableAnswer(result.error) && !isRefusal(result.error, context.profile);
 }
 
 /** AD-30's lost login resets pacing in place, so only the outcome tells it apart. */
@@ -80,15 +81,15 @@ export function isSessionExpired(result: ChunkResult): boolean {
   return result.kind === 'outcome' && result.outcome.kind === 'yielded' && result.outcome.sessionExpired === true;
 }
 
-/** `1` after a State reading or a lost login, else one more than the last. */
-function backoffCountFor(state: SessionState, context: ChunkContext, result: ChunkResult): number {
-  return context.freshReading || isSessionExpired(result) ? 1 : state.backoffCount + 1;
+/** `1` after a lost login, else one more than the last. */
+function backoffCountFor(state: SessionState, result: ChunkResult): number {
+  return isSessionExpired(result) ? 1 : state.backoffCount + 1;
 }
 
-/** The even interval doubled per consecutive backoff, capped at the 6 h stale threshold. */
+/** The even interval doubled per consecutive backoff: 36 s at least, because headers can ask for no wait, and 6 h at most. */
 export function backoffMs(evenInterval: number, count: number): number {
   const doubled = evenInterval * 2 ** Math.max(0, count - 1);
-  return Math.min(doubled, STALE_LOCK_AFTER_MS);
+  return Math.min(Math.max(doubled, COLD_EVEN_INTERVAL_MS), STALE_LOCK_AFTER_MS);
 }
 
 export function plus(now: string, ms: number): string {
@@ -99,7 +100,7 @@ export function plus(now: string, ms: number): string {
 export function nextWait(result: ChunkResult, state: SessionState, context: ChunkContext): SessionWait {
   const { now } = context;
   const backoffUntil = (): string =>
-    plus(now, backoffMs(context.evenIntervalMs, backoffCountFor(state, context, result)));
+    plus(now, backoffMs(context.evenIntervalMs, backoffCountFor(state, result)));
 
   if (result.kind === 'error') {
     return waitAfterError(result.error, context, backoffUntil);
@@ -114,7 +115,7 @@ export function nextWait(result: ChunkResult, state: SessionState, context: Chun
       return { kind: 'lock', reason: 'the lock was taken over' };
     }
     case 'deferred': {
-      return { kind: 'until', until: outcome.notBefore, reason: 'a trade penalty', orInputChange: false };
+      return { kind: 'until', until: outcome.notBefore, reason: 'a trade penalty' };
     }
     case 'yielded': {
       return waitAfterYield(outcome, context, backoffUntil);
@@ -131,14 +132,12 @@ export function nextWait(result: ChunkResult, state: SessionState, context: Chun
 function waitAfterError(error: unknown, context: ChunkContext, backoffUntil: () => string): SessionWait {
   const { notBefore } = context;
   if (notBefore !== undefined) {
-    // A malformed request, or the gate's 4xx: the abort `notBefore`.
-    // An edit may fix a request `sync` built wrong, so that wait also ends on one.
-    return {
-      kind: 'until',
-      until: notBefore,
-      reason: 'a rejected request',
-      orInputChange: error instanceof MalformedRequestError,
-    };
+    // A safety stop, or the gate's 4xx. The runbook greps for this reason.
+    return { kind: 'until', until: notBefore, reason: 'a rejected request' };
+  }
+  if (isUnusableAnswer(error)) {
+    const until = plus(context.now, backoffMs(context.evenIntervalMs, 1));
+    return { kind: 'until', until, reason: 'one entry failed' };
   }
   return isRefusal(error, context.profile)
     ? { kind: 'input-change', reason: 'a refused input or a league mismatch' }
@@ -152,16 +151,9 @@ function waitAfterYield(
 ): SessionWait {
   if (outcome.sessionExpired === true) {
     // The backoff serves a pause that could not be saved.
-    return { kind: 'until', until: context.notBefore ?? backoffUntil(), reason: 'a failed login', orInputChange: false };
+    return { kind: 'until', until: context.notBefore ?? backoffUntil(), reason: 'a failed login' };
   }
-  if (context.notBefore !== undefined) {
-    return { kind: 'until', until: context.notBefore, reason: 'a 429', orInputChange: false };
-  }
-  if (context.freshReading) {
-    // The headers of a refused answer can ask for no wait at all, so the spread alone is not enough.
-    return { kind: 'until', until: plus(context.now, COLD_EVEN_INTERVAL_MS), reason: 'no answer', orInputChange: false };
-  }
-  return { kind: 'until', until: backoffUntil(), reason: 'no answer', orInputChange: false };
+  return context.notBefore === undefined ? { kind: 'until', until: backoffUntil(), reason: 'no answer' } : { kind: 'until', until: context.notBefore, reason: 'a 429' };
 }
 
 function waitAfterCompleted(outcome: Extract<ChunkOutcome, { kind: 'completed' }>, now: string): SessionWait {
@@ -184,6 +176,15 @@ function withoutLeague(state: SessionState): SessionState {
   };
 }
 
+/** An ending before the order changes nothing about the pass. */
+function passStartAfter(
+  { passStart }: SessionState,
+  newPass: boolean | undefined,
+  before: RequestsBySource,
+): RequestsBySource | undefined {
+  return newPass === true || (newPass === false && passStart === undefined) ? before : passStart;
+}
+
 /** The state after one chunk; `signature` and `before` are the iteration's, read pre-chunk. */
 export function nextState(
   state: SessionState,
@@ -192,15 +193,18 @@ export function nextState(
   iteration: { readonly signature: string; readonly before: RequestsBySource },
 ): SessionState {
   const backoffCount = isBackoff(result, context)
-    ? backoffCountFor(state, context, result)
+    ? backoffCountFor(state, result)
     : 0;
 
   if (result.kind === 'error') {
     // Only a league mismatch unconfirms the league; a transient fault keeps it,
     // so the retry does not spend an extra gate request.
-    return result.error instanceof LeagueMismatchError
-      ? { ...withoutLeague(state), backoffCount }
-      : { ...state, backoffCount };
+    const passStart = passStartAfter(state, result.newPass, iteration.before);
+    return {
+      ...(result.error instanceof LeagueMismatchError ? withoutLeague(state) : state),
+      backoffCount,
+      ...(passStart !== undefined && { passStart }),
+    };
   }
 
   const { outcome } = result;
@@ -208,8 +212,7 @@ export function nextState(
     // Busy, deferred, or a throw-free ending before the order: nothing about the pass changed.
     return { ...state, backoffCount };
   }
-  const passStart =
-    outcome.newPass || state.passStart === undefined ? iteration.before : state.passStart;
+  const passStart = passStartAfter(state, outcome.newPass, iteration.before) ?? iteration.before;
   const isPassEnded = outcome.kind === 'completed';
   if (outcome.confirmedLeague === undefined) {
     return { ...withoutLeague(state), passStart, passEnded: isPassEnded, backoffCount };
