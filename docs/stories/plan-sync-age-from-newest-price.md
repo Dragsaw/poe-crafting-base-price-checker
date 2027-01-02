@@ -3,7 +3,7 @@ title: 'The sync age is the age of the newest price'
 type: bugfix
 ticket: ''
 created: '2027-01-02'
-status: in-review
+status: built
 baseline_revision: '236284402b2150f8a10af535fea77cb12037e878'
 route: oneshot
 route_source: auto
@@ -40,6 +40,18 @@ deferred: []
 - **Ledger:** the entry about the `league-mismatch` record gives way to a new one. The record is carried forward, so a line that reads only the record is a false alarm today.
 - **UX:** EXPERIENCE.md revision 58, *An age names its clock*, was committed before the build.
 
+### Agent browser checks (after review)
+
+Session `poe-ff12c3a6ebd6`, 2027-01-02 14:47 to 14:50 local, `093b5fe51dc9576258f6f96f0139c700190d446f`, dirty only in `docs/stories/deferred-work.md`. Dev server on port 5181. Screenshots: `C:/Users/ilyal/AppData/Roaming/orca/chat-scratch/9b221cd64881374e031635821a5a2ba3/step-1/`. The expected ages were computed from the files first: 45.01 h and 2.81 h.
+
+| Check | Result |
+|---|---|
+| 1. Crafting Bases, committed data | Pass. `Synced 1d ago`, and `Last synced 1 day ago` (`1-crafting.png`) |
+| 2. Rare Jewels, committed data | Pass. `Synced 2h ago` (`2-rare.png`) |
+| 3. Both modes, a run that started a minute ago and never finished | Pass. The same ages (`3-crafting-aborted.png`, `3-rare-aborted.png`) |
+| 4. Crafting Bases without `sync-report.json` | Pass. `Not synced yet` (`4-no-report.png`) |
+| 5. Console | Pass. No error |
+
 ## Plan Change Log
 
 ## Review Triage Log
@@ -63,3 +75,14 @@ deferred: []
 3. Both modes with an aborted report from a minute ago, and the committed prices: the age stays that of the prices.
 4. Crafting Bases without `sync-report.json`: `Not synced yet`.
 5. Both modes: no console error.
+
+## Auto Run Result
+
+Status: built
+
+- **Change:** the sync age of both modes counts from the newest price of the loaded dataset. The sync report only decides if there was a sync.
+- **Files:** `header-facts.ts` (the rule), `sync-button-face.ts`, `panel-columns.ts`, `header-controls.tsx` and `RareJewels.tsx` (the callers), their tests, `EXPERIENCE.md` revision 58, and `deferred-work.md`.
+- **Review:** 2 findings, both patched (1 medium, 1 low). None deferred, none rejected.
+- **Follow-up review:** false.
+- **Verification:** the web tests of the changed files, five breaks, the browser checks above, and `pnpm check` before the push.
+- **Residual risk:** a run that finishes without a new price shows a growing age. This is the purpose of the change.
