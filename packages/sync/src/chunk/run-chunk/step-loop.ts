@@ -174,7 +174,8 @@ export async function runSteps<Entry extends CuratedEntry>(
 ): Promise<ChunkEnding> {
   const unreadable: string[] = [];
   if (state.control !== undefined) {
-    state.log(`sync: two entries failed in a row; checking the trade site with ${state.profile.keyOf(state.control)}`);
+    const failed = state.ports.session?.entryFailures?.counts.series.size ?? 0;
+    state.log(`sync: ${String(failed)} entries failed in a row; checking the trade site with ${state.profile.keyOf(state.control)}`);
   }
   try {
     return await visitEntries(state, ready, withoutControl(plan, state.control), unreadable);

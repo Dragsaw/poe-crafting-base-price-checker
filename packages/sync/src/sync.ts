@@ -160,6 +160,7 @@ async function isAbortedDuringSpreadWait(runtime: SessionRuntime, isWithGate: bo
 /** Runs one chunk bounded to one entry. A throw is printed and returned, never rethrown. */
 async function runSessionChunk(runtime: SessionRuntime, state: SessionState): Promise<ChunkResult> {
   const { ports, profile, auth, stdout, stderr } = runtime;
+  let newPass: boolean | undefined;
   try {
     const outcome = await profile.compose({
       ...ports,
@@ -173,6 +174,9 @@ async function runSessionChunk(runtime: SessionRuntime, state: SessionState): Pr
         maxEntries: 1,
         pinnedMaxAgeMs: runtime.pinnedMaxAgeMs,
         entryFailures: runtime.entryFailures,
+        onOrder: (isNewPass) => {
+          newPass = isNewPass;
+        },
         ...(state.passStart !== undefined && { requestsSince: state.passStart }),
         ...(state.confirmedLeague !== undefined && { confirmedLeague: state.confirmedLeague }),
       },
@@ -183,7 +187,7 @@ async function runSessionChunk(runtime: SessionRuntime, state: SessionState): Pr
     // The governor already redacted what it passed on; this covers the rest.
     const error = auth.redact(error_);
     stderr(`${PREFIX} ${error instanceof Error ? error.message : String(error)}`);
-    return { kind: 'error', error };
+    return { kind: 'error', error, ...(newPass !== undefined && { newPass }) };
   }
 }
 

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { DIRECTIONS } from '../../rare-jewels/test-support.ts';
-import { keyAt, listOf, runSession, status } from './test-support.ts';
+import { listOf } from './lists.test-support.ts';
+import { keyAt, runSession, status } from './test-support.ts';
 import type { Answer } from './test-support.ts';
 
 /** Each search gets its usual answer. */

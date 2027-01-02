@@ -95,6 +95,17 @@ function chooseControl<Entry extends CuratedEntry>(
   return newestPriced(candidates, profile.keyOf, orderDataset);
 }
 
+/** A pinned entry that failed before its attempt time was set stays first in the order, so it waits for an answer. */
+function withoutFailedPinned<Entry extends CuratedEntry>(
+  { ports, profile }: RunState<Entry>,
+  plan: ChunkOrder<Entry>,
+): ChunkOrder<Entry> {
+  const series = ports.session?.entryFailures?.counts.series;
+  return series === undefined || plan.rotation.length === 0
+    ? plan
+    : { ...plan, pinned: plan.pinned.filter((entry) => !series.has(profile.keyOf(entry))) };
+}
+
 export function planOrder<Entry extends CuratedEntry>(
   state: RunState<Entry>,
   check: RunStartCheck,
@@ -112,9 +123,9 @@ export function planOrder<Entry extends CuratedEntry>(
     profile,
   );
   state.order = plan;
-  const isAnythingDue = plan.pinned.length + plan.rotation.length > 0;
-  state.control = isAnythingDue ? chooseControl(state, tracked, check.orderDataset) : undefined;
-  return plan;
+  state.control = chooseControl(state, tracked, check.orderDataset);
+  ports.session?.onOrder?.(plan.newPass);
+  return withoutFailedPinned(state, plan);
 }
 
 /** The league gate, the one run-start check that costs a request (AD-12); a session may skip it. */

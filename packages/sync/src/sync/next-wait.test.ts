@@ -182,6 +182,19 @@ describe('nextWait: the session matrix', () => {
     }
   });
 
+  it('a throw that begins a pass moves the start of the pass, and any other keeps it', () => {
+    const [start, before] = [zeroRequests(), { ...zeroRequests(), 'tracked-list': 9 }];
+    const state: SessionState = { ...INITIAL_SESSION_STATE, passStart: start };
+    const error = new Error('EBUSY');
+    const startAfter = (from: SessionState, isNewPass?: boolean) =>
+      nextState(from, { kind: 'error', error, ...(isNewPass !== undefined && { newPass: isNewPass }) }, COLD, { signature: 's', before }).passStart;
+
+    expect(startAfter(state, true)).toBe(before);
+    expect(startAfter(state, false)).toBe(start);
+    expect(startAfter(state)).toBe(start);
+    expect(startAfter(INITIAL_SESSION_STATE, false)).toBe(before);
+  });
+
   it('nothing due: until an input change, or at most the unresolvable retry interval', () => {
     expect(nextWait(outcome({ ...base, kind: 'completed' }), INITIAL_SESSION_STATE, COLD)).toEqual({
       kind: 'input-change',

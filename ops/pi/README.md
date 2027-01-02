@@ -66,7 +66,8 @@ What the session log tells you. Its `waiting until` times are in UTC (`Z`):
 | `waiting until … (no answer)` | The network or the trade site is down. Sync tries again by itself: after 36 seconds, then with longer waits, 6 hours at most. | Look if the network and the trade site work |
 | `waiting until … (a trade penalty)`, `a previous chunk set a pause until …` | A pause from before a restart. An older line has the reason. | Nothing |
 | `waiting until … (one entry failed)` | The trade site refused the search of one entry, or gave an answer that sync cannot read. Sync goes on with the other entries, and tries this one again in the next pass. The line before it names the entry. | Nothing. If the same entry fails for a day, ask the agent, and give it these lines. |
-| `waiting until … (a rejected request)` | The safety stop: the trade site refused several searches, so sync sends nothing for 6 hours. Then it goes on by itself. A refused league check has the same line. | Ask the agent, and give it these lines |
+| `… entries failed in a row; checking the trade site with …` | Several entries failed one after the other. Sync asks for an entry that had a price, to see if the trade site still answers. | Nothing |
+| `safety stop: …`, `waiting until … (a rejected request)` | The safety stop: the trade site refused several requests, or gave answers that sync cannot read, so sync sends nothing for 6 hours. Then it goes on by itself. An edit of a file does not make the wait shorter. A restart does not end it, but sets the count of failures to zero. A refused league check has only the second line. | Ask the agent, and give it these lines |
 | `waiting for an input file … (nothing due)` | All prices are fresh | Nothing |
 | `waiting for an input file … (a refused input or a league mismatch)` | A file in `data/` is wrong, or the league changed. The line before it has the reason. | For `the configured league … is not one the trade API carries`, follow *After a league change*. Otherwise ask the agent, and give it these lines. |
 | `waiting for an input file … (an unexpected failure …)` | Sync failed and tries again by itself. The line before it has the reason. | Look for a full disk with `df -h`. If the line comes back, ask the agent, and give it these lines. |
@@ -779,7 +780,7 @@ is paused:
 
    ```sh
    journalctl -u poe-sync --since '-2 days' \
-     | grep -E 'waiting until .*\((a 429|a failed login|a rejected request|a trade penalty)|deferred until|unauthenticated|login check is still open|pause .*(failed|not saved)' | tail
+     | grep -E 'waiting until .*\((a 429|a failed login|a rejected request|a trade penalty)|safety stop|deferred until|unauthenticated|login check is still open|pause .*(failed|not saved)' | tail
    ```
 
    Wait until each `until` time is past. After a line with `unauthenticated (expired)`, `(probe-rejected)` or

@@ -138,6 +138,8 @@ export interface ChunkSession {
   readonly pinnedMaxAgeMs?: number;
   /** The failures of earlier chunks. Without it a refused entry pauses the next runs, as in a batch (AD-9). */
   readonly entryFailures?: EntryFailures;
+  /** Called once the order exists: a chunk that throws has no outcome that can name its pass. */
+  readonly onOrder?: (isNewPass: boolean) => void;
 }
 
 /** `'entries'` is reached only under a session's `maxEntries`. */

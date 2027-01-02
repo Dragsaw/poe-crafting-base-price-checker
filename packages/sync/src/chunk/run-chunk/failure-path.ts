@@ -62,7 +62,7 @@ function settleThrow<Entry extends CuratedEntry>(state: RunState<Entry>, error: 
     return;
   }
   const until = notBeforeAfterAbort(state.ports.clock.now());
-  state.log(`sync: safety stop: the trade site refused too many searches; no request before ${until}`);
+  state.log(`sync: safety stop: too many requests got a refused or an unreadable answer; no request before ${until}`);
   notePause(state, laterInstant(state.until, until));
 }
 

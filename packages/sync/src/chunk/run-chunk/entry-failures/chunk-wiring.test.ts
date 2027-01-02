@@ -65,7 +65,7 @@ describe('the control (AD-9)', () => {
     const report = await reportOf(fs);
     expect(report?.figures.notReachedCount).toBe(2);
     expect(memory.counts.series).toEqual(new Set());
-    expect(logs).toContain(`sync: two entries failed in a row; checking the trade site with ${key(C)}`);
+    expect(logs).toContain(`sync: 2 entries failed in a row; checking the trade site with ${key(C)}`);
   });
 
   it('that is due too is visited once, and the last one ends the pass', async () => {
@@ -80,7 +80,7 @@ describe('the control (AD-9)', () => {
     expect(report?.figures.notReachedCount).toBe(0);
   });
 
-  it('is not chosen when nothing is due', async () => {
+  it('is never a pinned entry', async () => {
     const unresolvable: DatasetEntry = { entryKey: key(A), price: { state: 'unresolvable' }, lastAttemptedAt: NOW };
     const { ports } = harness([A, raw('P', 'pinned')], filesWith([unresolvable, priced(raw('P', 'pinned'), NOW)], []));
     const { visited, step } = scriptedStep();
@@ -112,7 +112,28 @@ describe('the safety stop (AD-9)', () => {
 
     expect(await progressOf(fs)).toMatchObject({ completed: [], notBefore: SIX_HOURS_ON });
     expect(memory.counts).toEqual({ series: new Set(), failedOnce: new Set(), unusableAnswers: 0 });
-    expect(logs).toContain(`sync: safety stop: the trade site refused too many searches; no request before ${SIX_HOURS_ON}`);
+    expect(logs).toContain(`sync: safety stop: too many requests got a refused or an unreadable answer; no request before ${SIX_HOURS_ON}`);
+  });
+
+  it('a control with no answer: the entries that are saved as done are open again, with no pause', async () => {
+    const memory = afterTwo();
+    const { fs, ports } = harness(TRACKED, filesWith(PRICES, [A, B, C]));
+
+    await run({ ...ports, session: sessionOf(memory) }, () => Promise.resolve({ kind: 'yielded' }));
+
+    const progress = await progressOf(fs);
+    expect(progress).toMatchObject({ completed: [] });
+    expect(progress).not.toHaveProperty('notBefore');
+    expect(memory.counts.series).toEqual(new Set([A, B, C].map((entry) => key(entry))));
+  });
+
+  it('the line of a control names the size of the series', async () => {
+    const memory: EntryFailures = { counts: { ...afterTwo().counts, series: new Set([key(A), key(B), key(D)]) } };
+    const { ports, logs } = harness(TRACKED, filesWith(PRICES, [A, B]));
+
+    await run({ ...ports, session: sessionOf(memory) }, scriptedStep().step);
+
+    expect(logs).toContain(`sync: 3 entries failed in a row; checking the trade site with ${key(C)}`);
   });
 
   it('a dataset that cannot be written keeps the three entries open beside the pause', async () => {

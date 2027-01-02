@@ -15,7 +15,8 @@ import { inputPathsOf } from './session-inputs.ts';
 /** What one iteration's chunk ended with. */
 export type ChunkResult =
   | { readonly kind: 'outcome'; readonly outcome: ChunkOutcome }
-  | { readonly kind: 'error'; readonly error: unknown };
+  /** `newPass` is set once the order of the chunk existed. */
+  | { readonly kind: 'error'; readonly error: unknown; readonly newPass?: boolean };
 
 export interface SessionState {
   /** The league the last chunk confirmed; absent until one does, and after a throw or yield. */
@@ -175,6 +176,15 @@ function withoutLeague(state: SessionState): SessionState {
   };
 }
 
+/** An ending before the order changes nothing about the pass. */
+function passStartAfter(
+  { passStart }: SessionState,
+  newPass: boolean | undefined,
+  before: RequestsBySource,
+): RequestsBySource | undefined {
+  return newPass === true || (newPass === false && passStart === undefined) ? before : passStart;
+}
+
 /** The state after one chunk; `signature` and `before` are the iteration's, read pre-chunk. */
 export function nextState(
   state: SessionState,
@@ -189,9 +199,12 @@ export function nextState(
   if (result.kind === 'error') {
     // Only a league mismatch unconfirms the league; a transient fault keeps it,
     // so the retry does not spend an extra gate request.
-    return result.error instanceof LeagueMismatchError
-      ? { ...withoutLeague(state), backoffCount }
-      : { ...state, backoffCount };
+    const passStart = passStartAfter(state, result.newPass, iteration.before);
+    return {
+      ...(result.error instanceof LeagueMismatchError ? withoutLeague(state) : state),
+      backoffCount,
+      ...(passStart !== undefined && { passStart }),
+    };
   }
 
   const { outcome } = result;
@@ -199,8 +212,7 @@ export function nextState(
     // Busy, deferred, or a throw-free ending before the order: nothing about the pass changed.
     return { ...state, backoffCount };
   }
-  const passStart =
-    outcome.newPass || state.passStart === undefined ? iteration.before : state.passStart;
+  const passStart = passStartAfter(state, outcome.newPass, iteration.before) ?? iteration.before;
   const isPassEnded = outcome.kind === 'completed';
   if (outcome.confirmedLeague === undefined) {
     return { ...withoutLeague(state), passStart, passEnded: isPassEnded, backoffCount };

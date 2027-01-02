@@ -1,26 +1,15 @@
-import { canonicalKey, RARE_JEWELS_TRACKED_SCHEMA_VERSION, rareJewelCanonicalKey } from '@poe/contracts';
-import type { createFakeFilesystemPort, DatasetEntry, HttpPort, HttpRequest, HttpResponse, TrackedEntry } from '@poe/contracts';
+import { canonicalKey, SyncReportFileSchema } from '@poe/contracts';
+import type { FakeFilesystemPort, HttpPort, HttpRequest, HttpResponse } from '@poe/contracts';
 import { expect } from 'vitest';
 
-import { CATALOGUE_STATS_PATH } from '../../catalogue/catalogue-ids.ts';
-import { WEIGHTS_PATH } from '../../catalogue/weights-ids.ts';
 import { SYNC_PROFILE_PATHS } from '../../rare-jewels/profile-selection.ts';
 import type { SyncProfileName } from '../../rare-jewels/profile-selection.ts';
-import { environmentFor, RARE_PATHS } from '../../rare-jewels/test-support.ts';
-import {
-  ARCHETYPES,
-  P1,
-  P2,
-  PRICED_ANSWERS,
-  rareDatasetText,
-  rubyWeightsText,
-  S1,
-  searchedKeys,
-  statsText,
-  triple,
-} from '../../rare-jewels/triples.test-support.ts';
+import { environmentFor } from '../../rare-jewels/test-support.ts';
+import { PRICED_ANSWERS, searchedKeys } from '../../rare-jewels/triples.test-support.ts';
 import { syncSessionCommand } from '../../sync.ts';
-import { ENTRY, LEAGUE, NOW, sessionFor } from '../test-support.ts';
+import { TRADE_LEAGUES_URL } from '../../trade/endpoints.ts';
+import { ENTRY, sessionFor } from '../test-support.ts';
+import type { Files, List } from './lists.test-support.ts';
 
 export const HOUR_MS = 3_600_000;
 export const SIX_HOURS_MS = 6 * HOUR_MS;
@@ -43,9 +32,6 @@ interface Saved {
   readonly notBefore?: string;
 }
 
-type Files = NonNullable<Parameters<typeof createFakeFilesystemPort>[0]>;
-type Status = TrackedEntry['status'];
-
 export const status = (code: number, headers: Record<string, string> = {}): HttpResponse => ({ status: code, headers, body: '{"error":{}}' });
 export const HTML: HttpResponse = { status: 200, headers: {}, body: '<html></html>' };
 export const LIMITS: Record<string, string> = {
@@ -54,85 +40,6 @@ export const LIMITS: Record<string, string> = {
   'x-rate-limit-ip': '5:10:60',
   'x-rate-limit-ip-state': '1:10:0',
 };
-
-const suffixOf = (index: number): string => `explicit.stat_suffix_${String(index).padStart(2, '0')}`;
-
-function craftingFiles(statuses: readonly Status[]): { readonly keys: readonly string[]; readonly tracked: readonly TrackedEntry[] } {
-  const tracked = statuses.map((state, index): TrackedEntry => ({ ...ENTRY, itemLevelMin: 50 + index, status: state }));
-  return { tracked, keys: tracked.map((entry) => canonicalKey(entry)) };
-}
-
-/** Legal triples, each with its own suffix. None can be pinned. */
-function rareFiles(count: number): { readonly keys: readonly string[]; readonly files: Files } {
-  const suffixes = Array.from({ length: count }, (_, index) => suffixOf(index));
-  const entries = suffixes.map((suffix) => triple([P1, P2, suffix]));
-  const { result, ...stats } = JSON.parse(statsText()) as { result: { id: string; label: string; entries: object[] }[] };
-  return {
-    keys: entries.map((entry) => rareJewelCanonicalKey(entry)),
-    files: {
-      [RARE_PATHS.tracked]: {
-        contents: JSON.stringify({
-          schemaVersion: RARE_JEWELS_TRACKED_SCHEMA_VERSION,
-          archetypes: ARCHETYPES.map((archetype) => ({ ...archetype, suffixStatIds: [S1, ...suffixes] })),
-          entries,
-        }),
-      },
-      [CATALOGUE_STATS_PATH]: {
-        contents: JSON.stringify({
-          ...stats,
-          result: result.map((group) => ({
-            ...group,
-            entries: [...group.entries, ...suffixes.map((id) => ({ id, text: id, type: 'explicit' }))],
-          })),
-        }),
-      },
-      [WEIGHTS_PATH]: { contents: rubyWeightsText({ suffixStats: [S1, ...suffixes] }) },
-    },
-  };
-}
-
-/** A price that the last attempt gave; a later index is newer. */
-function pricedAt(entryKey: string, observedAt: string): DatasetEntry {
-  return {
-    entryKey,
-    price: {
-      state: 'priced',
-      observation: {
-        league: LEAGUE,
-        observedAt,
-        priceDivine: 7,
-        sampleSize: 1,
-        exchangeObservation: { currencyId: 'divine', rate: 1, source: 'measured', league: LEAGUE, asOf: observedAt },
-      },
-    },
-    lastAttemptedAt: observedAt,
-    lastSearchId: 'old',
-    lastSearchLeague: LEAGUE,
-  };
-}
-
-export interface List {
-  readonly name: SyncProfileName;
-  readonly keys: readonly string[];
-  readonly tracked: readonly TrackedEntry[];
-  readonly files: Files;
-}
-
-/** `isPriced`: each entry has a price, the first the oldest, so the order of the pass is the order of `keys`. */
-export function listOf(name: SyncProfileName, count: number, { isPriced, pinned = [] }: { readonly isPriced: boolean; readonly pinned?: readonly number[] }): List {
-  const statuses = Array.from({ length: count }, (_, index): Status => (pinned.includes(index) ? 'pinned' : 'active'));
-  const crafting = craftingFiles(statuses);
-  const rare = rareFiles(count);
-  const { keys } = name === 'rare-jewels' ? rare : crafting;
-  const day = Date.parse(NOW) - 24 * HOUR_MS;
-  const entries = keys.map((key, index) => pricedAt(key, new Date(day + index * 60_000).toISOString()));
-  return {
-    name,
-    keys,
-    tracked: crafting.tracked,
-    files: { ...rare.files, ...(isPriced && { [SYNC_PROFILE_PATHS[name].dataset]: { contents: rareDatasetText(LEAGUE, entries) } }) },
-  };
-}
 
 function keyOfSearch(name: SyncProfileName, request: HttpRequest): string {
   if (name === 'rare-jewels') {
@@ -147,6 +54,10 @@ function keyOfSearch(name: SyncProfileName, request: HttpRequest): string {
 export interface World {
   /** The answer to the nth search of the run; `at` is its instant. */
   readonly answer: (key: string, context: { readonly nth: number; readonly at: number }) => Answer;
+  /** The answer to the fetch that follows an answered search of `key`. */
+  readonly fetchAnswer?: (key: string) => Answer;
+  /** Runs at the start of each wait of the session. */
+  readonly onWait?: (context: { readonly fs: FakeFilesystemPort; readonly now: string; readonly saves: readonly Saved[] }) => void;
   /** Read after each chunk. The session has to end by this. */
   readonly isEnd: (run: { readonly searches: readonly Sent[]; readonly passes: number; readonly now: number }) => boolean;
   /** The files of an earlier process, and the instant at which the new one starts. */
@@ -178,22 +89,29 @@ type Time = ReturnType<typeof timeOf>;
 function siteOf(name: SyncProfileName, world: World, { http }: Session, { now, advance }: Time) {
   const searches: Sent[] = [];
   const requests: { readonly at: number; readonly isFailed: boolean }[] = [];
-  const search = (request: HttpRequest): Promise<HttpResponse> => {
-    const at = now();
-    const key = keyOfSearch(name, request);
-    const answer = world.answer(key, { nth: searches.length + 1, at });
-    searches.push({ key, at, isFailed: answer !== undefined });
-    requests.push({ at, isFailed: answer !== undefined });
+  const reply = (request: HttpRequest, answer: Answer): Promise<HttpResponse> => {
+    requests.push({ at: now(), isFailed: answer !== undefined });
     advance(world.answerMs ?? ANSWER_MS);
     if (answer instanceof Error) {
       return Promise.reject(answer);
     }
     return answer === undefined ? http.send(request) : Promise.resolve(answer);
   };
+  const search = (request: HttpRequest): Promise<HttpResponse> => {
+    const at = now();
+    const key = keyOfSearch(name, request);
+    const answer = world.answer(key, { nth: searches.length + 1, at });
+    searches.push({ key, at, isFailed: answer !== undefined });
+    return reply(request, answer);
+  };
   const port: HttpPort = {
     send: (request) => {
       if (request.method === 'POST') {
         return search(request);
+      }
+      const fetchAnswer = request.url === TRADE_LEAGUES_URL ? undefined : world.fetchAnswer?.(searches.at(-1)?.key ?? '');
+      if (fetchAnswer !== undefined) {
+        return reply(request, fetchAnswer);
       }
       requests.push({ at: now(), isFailed: false });
       return http.send(request);
@@ -202,20 +120,35 @@ function siteOf(name: SyncProfileName, world: World, { http }: Session, { now, a
   return { port, searches, requests };
 }
 
-/** Each write of the progress file, and the passes that have ended: each entry of the rotation is done. */
-function recordSaves(list: List, { fs }: Session, { now }: Time) {
-  const { progress } = SYNC_PROFILE_PATHS[list.name];
+/** One write of the report: the requests of the process so far, and those that the report counts. */
+interface Reported {
+  readonly passes: number;
+  readonly sent: number;
+  readonly counted: number;
+}
+
+/** Each write of the progress file and of the report, and the passes that have ended: each entry of the rotation is done. */
+function recordSaves(list: List, { fs }: Session, { now }: Time, sentCount: () => number) {
+  const { progress, report } = SYNC_PROFILE_PATHS[list.name];
   const rotationCount = list.tracked.filter((entry) => entry.status === 'active').length;
   const saves: Saved[] = [];
   const isEnded = (saved: Saved | undefined): boolean => saved?.completed.length === rotationCount;
+  const passes = (): number => saves.filter((saved, index) => isEnded(saved) && !isEnded(saves[index - 1])).length;
+  const reports: Reported[] = [];
   return {
     saves,
-    passes: () => saves.filter((saved, index) => isEnded(saved) && !isEnded(saves[index - 1])).length,
+    reports,
+    passes,
     fs: {
       ...fs,
       writeTextFile: (path: string, contents: string) => {
         if (path === progress) {
           saves.push({ at: now(), ...(JSON.parse(contents) as Omit<Saved, 'at'>) });
+        }
+        if (path === report) {
+          const { figures } = SyncReportFileSchema.parse(JSON.parse(contents));
+          const counted = Object.values(figures.requestsBySource).reduce((sum, count) => sum + count, 0);
+          reports.push({ passes: passes(), sent: sentCount(), counted });
         }
         return fs.writeTextFile(path, contents);
       },
@@ -287,7 +220,7 @@ export async function runSession(list: List, world: World) {
   const built = startSession(list, world);
   const time = timeOf(built);
   const site = siteOf(list.name, world, built, time);
-  const disk = recordSaves(list, built, time);
+  const disk = recordSaves(list, built, time, () => site.requests.length);
   const { searches } = site;
   const end = endOfSession(world, built, () => ({ searches, passes: disk.passes(), now: time.now() }));
   const logs: string[] = [];
@@ -297,6 +230,7 @@ export async function runSession(list: List, world: World) {
     http: site.port,
     fs: disk.fs,
     sleep: (ms) => {
+      world.onWait?.({ fs: built.fs, now: built.clock.now(), saves: disk.saves });
       time.advance(ms);
       end.onSleep();
       return Promise.resolve();
@@ -318,6 +252,7 @@ export async function runSession(list: List, world: World) {
     /** The seconds between two searches in a row. */
     gaps: searches.slice(1).map(({ at }, index) => (at - (searches[index]?.at ?? 0)) / 1000),
     saves: disk.saves,
+    reports: disk.reports,
     completed: disk.saves.at(-1)?.completed ?? [],
     pauses: [...new Set(disk.saves.flatMap(({ notBefore }) => notBefore ?? []))].map((until) => Date.parse(until)),
     logs,

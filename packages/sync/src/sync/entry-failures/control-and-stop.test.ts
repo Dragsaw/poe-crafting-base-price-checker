@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
+import { trackedText } from '../../chunk/run-chunk/test-support.ts';
+import { SYNC_PROFILE_PATHS } from '../../rare-jewels/profile-selection.ts';
 import { DIRECTIONS } from '../../rare-jewels/test-support.ts';
 import { SESSION_COOKIE_ENV_VAR } from '../../trade/session-auth.ts';
-import { COLD_MS, countOf, HOUR_MS, HTML, keyAt, LIMITS, listOf, runSession, SIX_HOURS_MS, status } from './test-support.ts';
+import { listOf } from './lists.test-support.ts';
+import { COLD_MS, countOf, HOUR_MS, HTML, keyAt, LIMITS, runSession, SIX_HOURS_MS, status } from './test-support.ts';
 import type { Sent } from './test-support.ts';
 
-const CONTROL_LINE = 'sync: two entries failed in a row; checking the trade site with';
+const CONTROL_LINE = 'sync: 2 entries failed in a row; checking the trade site with';
 const STOP_LINE = 'sync: safety stop:';
 
 const failed = (searches: readonly Sent[]): Sent[] => searches.filter(({ isFailed }) => isFailed);
@@ -130,6 +133,45 @@ describe.each(DIRECTIONS)('%s: several failures in a row (AD-9)', (name) => {
     expect(pausesIn(run.gaps)).toEqual([SIX_HOURS_MS / 1000 + 1]);
     expect(run.gaps[2]).toBe(SIX_HOURS_MS / 1000 + 1);
     expect(new Set(run.completed)).toEqual(new Set(list.keys.slice(0, 6)));
+  });
+
+  it('each search gets a 503 and no entry has a price: growing waits, and then each entry is priced', async () => {
+    const list = listOf(name, 4, { isPriced: false });
+    const failures = 10;
+
+    const run = await runSession(list, {
+      answer: (_key, { nth }) => (nth <= failures ? status(503) : undefined),
+      isEnd: ({ searches }) => new Set(searches.filter(({ isFailed }) => !isFailed).map(({ key }) => key)).size === list.keys.length,
+    });
+
+    expect(run.gaps.slice(0, failures)).toEqual(
+      Array.from({ length: failures }, (_, index) => Math.min((COLD_MS / 1000) * 2 ** index, SIX_HOURS_MS / 1000) + 1),
+    );
+    expect(run.searched.slice(0, 4)).toEqual(list.keys);
+    expect(run.pauses).toEqual([]);
+  });
+
+  it('an input file is edited during a safety stop: no request before its end', async () => {
+    const list = listOf(name, 8, { isPriced: true });
+    const { tracked } = SYNC_PROFILE_PATHS[name];
+    const contents = (list.files[tracked] ?? { contents: trackedText(list.tracked) }).contents;
+    let edits = 0;
+
+    const run = await runSession(list, {
+      answer: (_key, { nth }) => (nth <= 3 ? status(405) : undefined),
+      onWait: ({ fs, now, saves }) => {
+        if (saves.at(-1)?.notBefore === undefined) {
+          return;
+        }
+        edits += 1;
+        fs.setFile(tracked, { contents, modifiedAt: now });
+      },
+      isEnd: ({ searches }) => searches.length >= 5,
+    });
+
+    expect(edits).toBeGreaterThan(0);
+    expect(run.pauses).toHaveLength(1);
+    expect(run.searches[3]?.at).toBeGreaterThanOrEqual(run.pauses[0] ?? Infinity);
   });
 
   it('a 429 and a lost login between two refusals: not counted, never done, and no reset', async () => {

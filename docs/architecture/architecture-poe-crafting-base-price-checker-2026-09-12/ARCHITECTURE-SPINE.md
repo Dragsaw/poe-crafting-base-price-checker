@@ -623,7 +623,8 @@ its own spine (AD-32 to AD-43) governs its inside.
   - An entry with a **refused or unreadable answer** is done for this pass at once. Sync goes on at the normal pace.
   - An entry with **no answer or another error** is done for this pass at its second failure in the same process.
   - A `pinned` entry is in no pass, so it is never done. Its new `lastAttemptedAt` holds it back for the pinned maximum
-    age (AD-7). Another error before that time is set still leaves it first in the order.
+    age (AD-7). After an error before that time is set,
+    the next attempt goes to the rotation, and the pinned entry is due again after an answered attempt.
 
   **Two failures in a row are tested before they are believed.** They can come from two bad entries, or from a site that
   refuses this address. So when two different entries failed with no answered attempt after the first, the next attempt is a
