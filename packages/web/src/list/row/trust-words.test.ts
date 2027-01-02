@@ -45,8 +45,8 @@ const SAMPLES: Readonly<Record<PriceTrustReason['kind'], { readonly reason: Pric
 
 describe('the reason words of a ranked row', () => {
   // The reason makes two parallel revisions with one number conflict in git (AGENT-WORKFLOW.md, *Parallel worktrees*).
-  it('reads EXPERIENCE.md revision 57 with its reason', () => {
-    expect(experience).toMatch(/^revision: 57 # the link of a single modifier on the Craft tab$/m);
+  it('reads EXPERIENCE.md revision 58 with its reason', () => {
+    expect(experience).toMatch(/^revision: 58 # the sync age is the age of the newest price$/m);
   });
 
   it('samples every reason kind core can return', () => {

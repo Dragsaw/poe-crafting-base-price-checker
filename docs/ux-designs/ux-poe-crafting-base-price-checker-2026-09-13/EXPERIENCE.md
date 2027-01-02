@@ -1,7 +1,7 @@
 ---
 title: PoE2 Crafting Base Price Checker — Experience
 status: final
-revision: 57 # the link of a single modifier on the Craft tab
+revision: 58 # the sync age is the age of the newest price
 created: 2026-09-13
 updated: 2027-01-02
 sources:
@@ -420,6 +420,10 @@ Tracked List edit date says whether it came from a commit (Copy Deck).
   `Synced just now`, `Synced Nm ago`, `Synced Nh ago` or `Synced Nd ago`. The
   compact forms keep the header inside its width budget (DESIGN.md, Layout &
   Spacing).
+- **What the sync age means:** in both modes, on the button, in the header and after
+  `Last synced`, it is the age of the newest price in the dataset of the mode on
+  screen, never the time of the last sync run, and without a sync report or without
+  any price it is unknown (Copy Deck, *Sync button, sync time unknown*).
 
 | Do | Don't |
 |---|---|
