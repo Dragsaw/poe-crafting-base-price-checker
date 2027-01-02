@@ -9,14 +9,14 @@ import { type CliOptions, createVitest } from 'vitest/node';
 
 import { WARM_UP_TIMEOUT_MS, warmRepositoryEslint } from './repository-eslint';
 
-// Code outside every package is covered only by hand-written tsconfig, Vitest and ESLint entries,
-// and a dropped entry fails neither command. Each tool is asked whether it still covers every
+// Code outside every package is covered only by the tsconfig, Vitest and ESLint entries of the
+// root, and a dropped entry fails neither command. Each tool is asked whether it still covers every
 // `TARGETS` file; each checker also runs on a config with one entry removed (not vacuous).
 const REPO_ROOT = nodePath.resolve(fileURLToPath(new URL('..', import.meta.url)));
 const TOOLS_TSCONFIG = nodePath.join(REPO_ROOT, 'tsconfig.tools.json');
 const SOLUTION_TSCONFIG = nodePath.join(REPO_ROOT, 'tsconfig.json');
 
-/** JS too: a `.mjs` helper in a guarded directory escapes `<directory>/*.ts`, so it is reported. */
+/** JS too: a `.mjs` helper in a guarded directory escapes `*.ts`, so it is reported. */
 const SOURCE = /\.[cm]?[jt]sx?$/;
 const TEST = /\.test\.[cm]?[jt]sx?$/;
 /** Runs in the `data` project, not in `root`. */
@@ -49,36 +49,30 @@ interface Target {
 
 const DEFAULT_ESLINT: Target['eslint'] = { files: 'tools/**/*.ts' };
 
-const directoryTarget = (
-  directory: string,
-  eslint: Target['eslint'] = DEFAULT_ESLINT,
-): Target => ({
+/** `globs` is the directory part of the two include entries that cover `directory`. */
+const directoryTarget = (directory: string, globs: string, eslint: Target['eslint'] = DEFAULT_ESLINT): Target => ({
   path: directory,
   files: directoryFiles(directory),
-  tsInclude: `${directory}/*.ts`,
-  vitestInclude: `${directory}/*.test.ts`,
+  tsInclude: `${globs}/*.ts`,
+  vitestInclude: `${globs}/*.test.ts`,
   eslint,
 });
+
+/** Git leaves an empty directory behind on a branch switch, so one without a source file is no target. */
+const toolDirectories = (): string[] =>
+  readdirSync(abs('tools'), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => `tools/${entry.name}`)
+    .filter((directory) => directoryFiles(directory).length > 0);
 
 const TRACKED_JSON_SCRIPTS = '.claude/skills/tracked-json/scripts';
 
 const TARGETS: readonly Target[] = [
-  directoryTarget(TRACKED_JSON_SCRIPTS, {
+  directoryTarget(TRACKED_JSON_SCRIPTS, TRACKED_JSON_SCRIPTS, {
     files: `${TRACKED_JSON_SCRIPTS}/*.ts`,
     negation: `!${TRACKED_JSON_SCRIPTS}/`,
   }),
-  directoryTarget('tools/boundary-check'),
-  directoryTarget('tools/check'),
-  directoryTarget('tools/currencies-refresh'),
-  directoryTarget('tools/deferred-issues'),
-  directoryTarget('tools/dev-stop'),
-  directoryTarget('tools/dts-specifiers'),
-  directoryTarget('tools/entry-guard'),
-  directoryTarget('tools/eslint-rules'),
-  directoryTarget('tools/jewel-pools'),
-  directoryTarget('tools/jewels-curate'),
-  directoryTarget('tools/json-files'),
-  directoryTarget('tools/lint-on-edit'),
+  ...toolDirectories().map((directory) => directoryTarget(directory, 'tools/*')),
   // Only `tsconfig.tools.json` lists it: its test lives in `test/`, and no
   // ESLint `files` glob names `.mjs` under `tools/`.
   { path: 'tools/prune-pages.mjs', files: [abs('tools/prune-pages.mjs')], tsInclude: 'tools/prune-pages.mjs' },
@@ -184,6 +178,9 @@ const committedVitestCollected = ((): (() => Promise<Collected[]>) => {
 const idsIn = (project: string, collected: readonly Collected[]): string[] =>
   collected.filter((one) => one.project === project).map(({ moduleId }) => moduleId);
 
+/** One collection for each dropped entry: every directory of `tools/` shares one. */
+const collectedWithout = new Map<string, Promise<Collected[]>>();
+
 interface RootProject {
   test: { name: string; include: string[] };
 }
@@ -218,23 +215,23 @@ describe('tsconfig.json references tsconfig.tools.json', () => {
   });
 });
 
-const handListed = (entries: readonly string[]): string[] =>
+const outsidePackages = (entries: readonly string[]): string[] =>
   entries.filter((entry) => entry.startsWith('tools/') || entry.startsWith('.claude/'));
 
-it('TARGETS holds each directory of tools/, so a new or split one cannot lose its tests', () => {
+it('TARGETS holds each directory with TypeScript under tools/, so a nested one cannot lose its tests', () => {
   const sources = readdirSync(abs('tools'), { recursive: true, encoding: 'utf8' }).filter((path) => path.endsWith('.ts'));
   const directories = new Set(sources.map((path) => nodePath.posix.dirname(`tools/${path.replaceAll('\\', '/')}`)));
   const known = new Set(TARGETS.map((target) => target.path));
   const missing = [...directories].filter((directory) => !known.has(directory) && !directory.includes('/fixture/'));
-  expect(missing, 'add these to TARGETS, tsconfig.tools.json and vitest.config.ts').toEqual([]);
+  expect(missing, 'tools/*/*.ts does not reach these: move the files to a directory directly under tools/').toEqual([]);
 });
 
-describe('TARGETS lists every hand-listed tools/ and .claude/ entry', () => {
+describe('TARGETS knows every tools/ and .claude/ include entry', () => {
   it('each tsconfig.tools.json include entry under tools/ or .claude/ is some target tsInclude', () => {
     const include = readJsonConfig(TOOLS_TSCONFIG)['include'] as string[];
     const known = new Set(TARGETS.map((target) => target.tsInclude));
     expect(
-      handListed(include).filter((entry) => !known.has(entry)),
+      outsidePackages(include).filter((entry) => !known.has(entry)),
       'TypeScript: tsconfig.tools.json include entries with no TARGETS row',
     ).toEqual([]);
   });
@@ -244,7 +241,7 @@ describe('TARGETS lists every hand-listed tools/ and .claude/ entry', () => {
     expect(root, 'Vitest: vitest.config.ts has no root project').toBeDefined();
     const known = new Set(TARGETS.map((target) => target.vitestInclude));
     expect(
-      handListed(root?.test.include ?? []).filter((entry) => !known.has(entry)),
+      outsidePackages(root?.test.include ?? []).filter((entry) => !known.has(entry)),
       'Vitest: vitest.config.ts root project include entries with no TARGETS row',
     ).toEqual([]);
   });
@@ -360,10 +357,11 @@ describe.each(TARGETS.map((target) => [target.path, target] as const))(
             `Vitest: the root project in vitest.config.ts has no include entry ${vitestInclude}`,
           ).toContain(vitestInclude);
           const include = (root?.test.include ?? []).filter((entry) => entry !== vitestInclude);
-          const collected = await vitestCollected({
-            config: false,
-            projects: [{ test: { ...root?.test, include } }],
-          });
+          const collection =
+            collectedWithout.get(vitestInclude) ??
+            vitestCollected({ config: false, projects: [{ test: { ...root?.test, include } }] });
+          collectedWithout.set(vitestInclude, collection);
+          const collected = await collection;
           expect(
             uncovered(tests, idsIn('root', collected)),
             `Vitest: with root include ${vitestInclude} dropped, the checker did not report every test file`,
