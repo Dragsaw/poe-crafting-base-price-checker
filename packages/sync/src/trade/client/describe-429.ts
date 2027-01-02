@@ -19,11 +19,9 @@ function compareCodeUnits(left: string, right: string): number {
 }
 
 // `pacedOn` is the reading the wait was paced on: a 429 means it was wrong, and each rule's
-// `observedAt` against `at` gives its age. Both halves are JSON: header values carry commas.
+// `observedAt` against the time of the line gives its age. Both halves are JSON: header values carry commas.
 export function describe429(
   exchange: {
-    readonly at: string;
-    readonly lane: string;
     readonly policy: string | undefined;
     readonly waitedMs: number;
   },
@@ -46,7 +44,6 @@ export function describe429(
           })),
         )}`;
   return (
-    `sync: the trade API answered 429 at ${exchange.at} on lane ${exchange.lane} ` +
     `(policy ${exchange.policy ?? 'unknown'}) after waiting ${String(exchange.waitedMs)} ms; ` +
     `response headers ${JSON.stringify(Object.fromEntries(rateHeaders))}; paced on ${reading}`
   );

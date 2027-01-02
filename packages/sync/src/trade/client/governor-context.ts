@@ -1,6 +1,6 @@
 import type { ClockPort, HttpResponse } from '@poe/contracts';
 
-import type { TradeGovernorAuth } from '../client.ts';
+import type { TradeGovernorAuth, TradeRequest } from '../client.ts';
 import type { InvalidRequestCounts } from '../invalid-requests.ts';
 import type { PolicyObservation } from '../ledger.ts';
 import { recordObservation } from '../ledger.ts';
@@ -39,6 +39,7 @@ export interface IssuedExchange {
   readonly isWithCookie: boolean;
   /** Its answer settles the auth holder (AD-30). */
   readonly isSettling: boolean;
+  readonly isReadable: TradeRequest['isReadable'];
   readonly response: HttpResponse;
 }
 
@@ -66,6 +67,11 @@ function rememberPolicy(pacing: PacingState, lane: string, policy: string): void
 /** For a line with server text, such as a rule name or a header: it can echo the cookie. */
 export function logRedacted({ log, auth }: GovernorContext, line: string): void {
   log?.(auth === undefined ? line : auth.holder.redact(line));
+}
+
+/** For text that can hold a piece of the cookie, and not only the whole value. */
+export function redactedEvidence({ auth }: GovernorContext, text: string): string {
+  return auth === undefined ? text : auth.holder.redactEvidence(text);
 }
 
 // Computed once and waited once: recomputing after the wait would not terminate under a fixed test

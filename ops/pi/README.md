@@ -62,6 +62,8 @@ What the session log tells you. Its `waiting until` times are in UTC (`Z`):
 | `waiting until … (spreading requests …)` | The normal pace. A long wait also names the limit that causes it. | Nothing |
 | `waiting until … (a failed login)` | Pricing stops, for 6 hours at most | *Look at the login first* (*Rotate POESESSID*) |
 | `the login check is still open` | An answer did not show if the cookie works | Nothing: sync tries again by itself, after a pause if there is one. If the line comes back for a day, ask the agent, and give it these lines. |
+| `the trade API gave no usable answer: …` | The trade site answered with an error, sent a page that sync cannot read, or did not answer. The line shows the evidence: *Check the session cookie* explains its fields. | Read the next `waiting` line, and do what its row says. Give the agent this line too. If only this line comes back for a day, ask the agent. |
+| A line with `[withheld]` | The text held a piece of the cookie or its name, so sync does not show it | Nothing. If it comes back, ask the agent, and give it these lines and the lines around them. |
 | `waiting until … (a 429)` | The trade site refused a request, because there were too many. Sync waits as long as the answer says, 36 seconds at least. If it names no time, sync waits 1 hour, then 2, 4 and 6 hours. | Nothing |
 | `waiting until … (no answer)` | The network or the trade site is down. Sync tries again by itself: after 36 seconds when an error answer names the search limits, and otherwise with longer waits, 6 hours at most. | Look if the network and the trade site work |
 | `waiting until … (a trade penalty)`, `a previous chunk set a pause until …` | A pause from before a restart. An older line has the reason. | Nothing |
@@ -709,11 +711,15 @@ A missing value prints `-`, and each header value is cut to 160 characters. The 
 | `status` | The HTTP status of the answer. |
 | `policy`, `rules` | The `X-Rate-Limit-Policy` and the rule names of `X-Rate-Limit-Rules` of the answer. |
 | `cf-ray`, `server`, `cf-mitigated`, `content-type` | The same response headers. `cf-ray` identifies the request at Cloudflare. |
-| `body` | The first 160 characters of a body that is not JSON, with the cookie redacted. |
+| `body` | The first 160 characters of a body that is not JSON, with the cookie redacted. `[withheld]`, here or in a header field: the text held a piece of the cookie or its name, so sync does not show it. |
 | `error-code` | Only for a JSON body: the numeric `error.code` of the trade API. Nothing else of a JSON body is shown. |
 | `baseline` | Only in old lines, as is the outcome `probe-failed`. Sync no longer writes them. |
 
-How to read the evidence:
+A line `the trade API gave no usable answer` has the same fields, and its `leg` can also be the league check
+(`trade-data-get`). With `status=200`, sync could not read the answer: a `body` with HTML is a page and not prices. When no answer came, it has only `leg`, `error` (the kind of error, for example `TimeoutError`) and
+sometimes `code` (for example `ECONNRESET`). It says nothing about the cookie: do not rotate the cookie because of it.
+
+How to read the evidence of a login line:
 
 - `rules=` with more than one name, for example `Account,Ip`: the login works.
 - `status=401` or `403` with `server=cloudflare`, a `cf-mitigated` value or an HTML body: Cloudflare

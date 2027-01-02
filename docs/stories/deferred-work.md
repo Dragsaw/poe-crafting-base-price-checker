@@ -703,3 +703,35 @@ Each entry names work carved out of a spec. Append new entries. Do not rewrite o
     Options: run the swap's index build off the main thread, or check cross-file per class on its first tap.
     The Advisor is parked since 2027-01-02, so this waits until the owner takes it up again.
   retry_when: never — needs a human
+
+## Deferred from: the log of refused and missing answers (2027-01-02)
+
+- source_spec: `docs/stories/plan-log-refused-and-missing-answers.md`
+  summary: Give the line of a long wait and the search limits in the status file the stricter cookie check of the evidence lines.
+  evidence: The leak review of this plan. `paceLane` in `packages/sync/src/trade/client/governor-context.ts`, `auth.redact(describePace(...))` in
+    `packages/sync/src/sync.ts`, and `auth.redact(searchLimitsOf(...))` in `sync.ts` and `sync-batch.ts` replace only complete forms of the cookie. A piece of it, or the value in another letter case, would pass. It needs a server that puts the cookie in a rate-limit
+    header, which nobody has seen. `SessionAuth.redactEvidence` has the stricter check.
+
+- source_spec: `docs/stories/plan-log-refused-and-missing-answers.md`
+  summary: Find the cookie in log evidence also when a server splits it into short pieces or encodes each of its characters.
+  evidence: Gap 2 of the independent review of PR #347, with an invented value. `SessionAuth.redactEvidence` in
+    `packages/sync/src/trade/session-auth.ts` misses a value in pieces of 7 characters or less with letters or digits between them
+    (`<br>`, `<wbr>`, `</span><span>`, `%0A`, `&#10;`, `\u000a`), in a body or a header, when no whole name `POESESSID` is before it. It also
+    misses each character as `&#57;`, `%39` or `\u0039`, hex, a reversed value, double base64, and base64 of the upper-case value. On a `401`
+    or `403` the text also reaches `.sync-auth-status.json`, which git ignores. No server is known to do this. The reviewer's prototype
+    runs the check a second time on a copy without tags and with HTML, `\u`, `\x` and `%` escapes decoded. It caught each separator at 1, 4
+    and 7 characters and the `&#57;` and `%39` forms, with no false alarm in 10,000 checks. It does not catch hex, a reversed value,
+    double base64 or upper-case base64.
+
+- source_spec: `docs/stories/plan-log-refused-and-missing-answers.md`
+  summary: Redact the console lines that print a file error of sync.
+  evidence: The review of the second commit of PR #347. `failure-path.ts`, `pause-store.ts`, `pause-on-stop.ts` and `pause-deferral.ts` in
+    `packages/sync/src/chunk/run-chunk/` log a caught error with no redaction, and so do the last handlers of `sync.ts` and `sync-batch.ts`.
+    With an invented write error that quotes the cookie, the console showed the value. These are errors of files and not of requests,
+    so a real one has no reason to hold the cookie. They do not reach a file.
+
+- source_spec: `docs/stories/plan-log-refused-and-missing-answers.md`
+  summary: Correct the Logging row of the spine, which says that the auth state line is the one console-only fact.
+  evidence: The row is in *Consistency Conventions* of `ARCHITECTURE-SPINE.md`. The line of a `429`, the line of a long wait and the evidence
+    line of a refused or missing answer are also only on the console. The architect owns the spine.
+  retry_when: never — needs a human

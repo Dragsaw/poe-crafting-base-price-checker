@@ -116,7 +116,7 @@ describe('what is no challenge (AD-30)', () => {
     await h.search();
     await expect(h.fetch()).rejects.toThrow('fetch failed');
 
-    expect(h.logs).toEqual([]);
+    expect(h.logs).toEqual(['sync: the trade API gave no usable answer: leg=fetch error=TypeError']);
   });
 });
 

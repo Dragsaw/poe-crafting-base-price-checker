@@ -168,8 +168,8 @@ function composeProfileChunk<Entry extends CuratedEntry>(
     requests,
     load: createChunkLoad(options, governor.clients, profile),
     catalogue: () => loadCatalogueIds(fs),
-    // The runner sees two narrow ports, never the holder: the run-start
-    // hold-off settle and the pending hold-off action.
+    // The runner sees narrow ports, never the holder: the run-start hold-off
+    // settle, the pending hold-off action and the redaction.
     ...(auth !== undefined && {
       auth: {
         settleHeldOffIfDue: (holdOffUntil, now) => {
@@ -179,6 +179,7 @@ function composeProfileChunk<Entry extends CuratedEntry>(
         holdOffApplied: (action) => {
           auth.holdOffApplied(action);
         },
+        redactEvidence: (text) => auth.redactEvidence(text),
       },
     }),
     ...(log !== undefined && { log }),

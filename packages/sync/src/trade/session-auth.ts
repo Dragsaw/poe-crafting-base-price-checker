@@ -32,6 +32,18 @@ export function isCookieValue(value: string): boolean {
 }
 
 const REDACTED = '[redacted]';
+const WITHHELD = '[withheld]';
+
+/** So many letters and digits of a form in a row count as a piece of the cookie. */
+const FRAGMENT_LENGTH = 8;
+
+/** In flat text, the cookie's name before anything but a redacted value, also after `%3D` or `%253D`. */
+const NAMED_REMNANT = /poesessid(?!(?:(?:25)*3d)?redacted)/;
+
+/** A server can wrap, split or change the case of what it echoes, also with a literal `\n`. */
+function flatten(text: string): string {
+  return text.toLowerCase().replaceAll(/\\[nrt]|[^a-z0-9]/g, '');
+}
 
 /** The request header the cookie rides in, lower-case as `HttpPort` compares it. */
 const COOKIE_HEADER = 'cookie';
@@ -77,6 +89,30 @@ function redactableForms(value: string): string[] {
   return [...forms].toSorted((a, b) => b.length - a.length);
 }
 
+function fragmentsOf(forms: readonly string[]): ReadonlySet<string> {
+  const fragments = new Set<string>();
+  for (const form of forms) {
+    const flat = flatten(form);
+    for (let start = 0; start + FRAGMENT_LENGTH <= flat.length; start += 1) {
+      fragments.add(flat.slice(start, start + FRAGMENT_LENGTH));
+    }
+  }
+  return fragments;
+}
+
+function hasRemnant(text: string, fragments: ReadonlySet<string>): boolean {
+  const flat = flatten(text);
+  if (NAMED_REMNANT.test(flat)) {
+    return true;
+  }
+  for (let start = 0; start + FRAGMENT_LENGTH <= flat.length; start += 1) {
+    if (fragments.has(flat.slice(start, start + FRAGMENT_LENGTH))) {
+      return true;
+    }
+  }
+  return false;
+}
+
 function scrub(text: string, forms: readonly string[]): string {
   let result = text;
   for (const form of forms) {
@@ -90,6 +126,7 @@ export class SessionAuth {
   readonly #value: string | undefined;
   /** The value and its encoded forms, longest first; empty when no value is kept. */
   readonly #forms: readonly string[];
+  readonly #fragments: ReadonlySet<string>;
   /** `settle` leaves `unsettled`, `expire` leaves `authenticated`, and a first challenge goes back to `unsettled`. */
   #state: SessionAuthState;
   readonly #onSettle: SettleListener | undefined;
@@ -108,6 +145,7 @@ export class SessionAuth {
   ) {
     this.#value = value;
     this.#forms = value === undefined ? [] : redactableForms(value);
+    this.#fragments = fragmentsOf(this.#forms);
     this.#state = state;
     this.#onSettle = onSettle;
   }
@@ -226,6 +264,12 @@ export class SessionAuth {
   /** Scrubs in place, so an `Error` keeps its identity and class. */
   redact<T>(thrown: T): T {
     return this.#forms.length === 0 ? thrown : (redactWith(thrown, this.#forms, new Set()) as T);
+  }
+
+  /** For server text that a log line quotes: withheld whole when a piece of the cookie is left in it. */
+  redactEvidence(text: string): string {
+    const scrubbed = scrub(text, this.#forms);
+    return this.#forms.length > 0 && hasRemnant(scrubbed, this.#fragments) ? WITHHELD : scrubbed;
   }
 
   toJSON(): { readonly state: SessionAuthState } {

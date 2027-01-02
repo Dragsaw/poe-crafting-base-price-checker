@@ -15,10 +15,10 @@ import { CANARY, CONTACT, LEAGUE, LEAGUES_BODY, capturing, leaksIn, runBatch, ru
 
 const ENV = { [USER_AGENT_ENV_VAR]: CONTACT, [SESSION_COOKIE_ENV_VAR]: CANARY };
 
-/** A 403 from Cloudflare, a challenge or not, that quotes the cookie in its body, across the snippet cut, and in its headers. */
-function echoing(cookie: string, isChallenge: boolean) {
+/** An error answer of Cloudflare, by default a 403, a challenge or not, that quotes the cookie in its body, across the snippet cut, and in its headers. */
+function echoing(cookie: string, isChallenge: boolean, status = 403) {
   return {
-    status: 403,
+    status,
     headers: {
       server: 'cloudflare',
       ...(isChallenge && { 'cf-mitigated': 'challenge' }),
@@ -53,9 +53,10 @@ describe('E5: the evidence of an outcome line never carries the cookie', () => {
     'x-rate-limit-account-state': '1:300:0',
   };
 
-  /** The echo answers the first search with a challenge, or the cookie fetch after a live login. */
-  function echoingHttp(target: 'probe' | 'fetch' | 'challenged-fetch'): HttpPort {
+  /** The echo answers the first search with a challenge, or the cookie fetch after a live login; `failed-fetch` is a 503. */
+  function echoingHttp(target: 'probe' | 'fetch' | 'challenged-fetch' | 'failed-fetch'): HttpPort {
     let isProbed = false;
+    const fetchStatus = target === 'failed-fetch' ? 503 : 403;
     const fake = createFakeHttpPort({
       [`GET ${TRADE_LEAGUES_URL}`]: { status: 200, headers: {}, body: LEAGUES_BODY },
       [`POST ${tradeSearchUrl(LEAGUE)}`]: { status: 200, headers: SEARCH_HEADERS, body: SEARCHED },
@@ -72,7 +73,7 @@ describe('E5: the evidence of an outcome line never carries the cookie', () => {
         if (isProbe) {
           return Promise.resolve(target === 'probe' ? echoing(cookie, true) : { status: 200, headers: LIVE_HEADERS, body: SEARCHED });
         }
-        return request.method === 'GET' ? Promise.resolve(echoing(cookie, target !== 'fetch')) : fake.send(request);
+        return request.method === 'GET' ? Promise.resolve(echoing(cookie, target === 'challenged-fetch', fetchStatus)) : fake.send(request);
       },
     };
   }
@@ -114,6 +115,20 @@ describe('E5: the evidence of an outcome line never carries the cookie', () => {
     expect(code).toBe(0);
     const noted = lines.find((line) => line.startsWith(`sync: the login check is still open: leg=${leg} status=403`));
     expect(noted).toContain('cf-ray=ray-[redacted]');
+    expect(leaksIn(await scanned(captured, lines))).toEqual([]);
+  });
+
+  it.each([
+    ['pnpm sync:batch', runBatch],
+    ['pnpm sync', runSession],
+  ] as const)('%s: a cookie-echoing 503 on the fetch leaves no trace in its line or a file', async (_command, run) => {
+    const captured = capturing();
+
+    const { lines } = await run(captured, echoingHttp('failed-fetch'), ENV);
+
+    const noted = lines.find((line) => line.startsWith('sync: the trade API gave no usable answer: leg=fetch status=503'));
+    expect(noted).toContain('cf-ray=ray-[redacted]');
+    expect(noted).toContain('body="<!DOCTYPE html> pad');
     expect(leaksIn(await scanned(captured, lines))).toEqual([]);
   });
 
